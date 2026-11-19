@@ -127,10 +127,35 @@ static func add_zoom_zone(room: Room, box: Rect2, view: float, air: AtmosphereDe
 	return z
 
 
-static func add_enemy(room: Room, def: EnemyDef, pos: Vector2) -> Enemy:
+static func add_npc(room: Room, id: StringName, pos: Vector2, title: String, color: Color,
+		lines: PackedStringArray, build: String = "human") -> Npc:
+	var n: Npc = Npc.new()
+	n.name = "Npc_" + _node_name(String(id))
+	n.id = id
+	n.position = pos
+	n.title = title
+	n.color = color
+	n.lines = lines
+	n.build = build
+	room.get_node("Pieces").add_child(n)
+	return n
+
+
+static func add_thing(room: Room, def: ThingDef, pos: Vector2) -> Thing:
+	var t: Thing = Thing.new()
+	t.def = def
+	t.position = pos
+	var holder: Node = room.get_node("Pieces")
+	t.name = "Thing_" + _node_name(def.resource_path.get_file().get_basename())
+	holder.add_child(t)
+	return t
+
+
+static func add_enemy(room: Room, def: EnemyDef, pos: Vector2, once: bool = false) -> Enemy:
 	var e: Enemy = Enemy.new()
 	e.def = def
 	e.position = pos
+	e.once = once
 	var holder: Node = room.get_node("Enemies")
 	e.name = _node_name(String(def.resource_path.get_file().get_basename())).capitalize().replace(" ", "") + str(holder.get_child_count())
 	holder.add_child(e)

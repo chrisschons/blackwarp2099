@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="PackedScene" path="res://rigs/chain_test.tscn" id="1_dokfu"]
+[ext_resource type="Script" path="res://defs/thing_def.gd" id="2_8kfdx"]
+[ext_resource type="Script" path="res://defs/thing_state.gd" id="3_ib4cr"]
+[ext_resource type="Script" path="res://defs/thing_trigger.gd" id="4_5oxaw"]
+
+[resource]
+script = ExtResource("2_8kfdx")
+name = "Chain test"
+color = Color(0.6392157, 0.60784316, 0.7607843, 1)
+rig = ExtResource("1_dokfu")
+lines = PackedStringArray()

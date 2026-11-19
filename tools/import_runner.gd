@@ -7,6 +7,7 @@ extends Node
 ##   godot --headless --path . res://tools/import.tscn -- enemies [ids]  the enemies (or just these)
 ##   godot --headless --path . res://tools/import.tscn -- bomb_types    just the 10 bomb types
 ##   godot --headless --path . res://tools/import.tscn -- rooms [ids]   the rooms (rooms/world/) and content/world.tres
+##   godot --headless --path . res://tools/import.tscn -- things        the things (content/things/)
 
 
 func _ready() -> void:
@@ -27,6 +28,8 @@ func _ready() -> void:
 		var ids: Array[String] = []
 		ids.assign(args.slice(1))
 		RoomImport.run(ids)
+	elif args[0] == "things":
+		RoomImport.import_things()
 	elif args[0] == "relics":
 		JsonImport.import_relics()
 	elif args[0] == "statuses":

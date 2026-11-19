@@ -25,6 +25,8 @@ var stop: float = 0.0
 ## Seconds since the room started (for wobble and wing flaps).
 var t: float = 0.0
 var enemies: Array[Enemy] = []
+## Things in the room (switches, hazards, NPCs with rigs).
+var things: Array[Thing] = []
 var _events: Array[Dictionary] = []  ## { t, fn }: things to do later (a ground run's steps)
 
 

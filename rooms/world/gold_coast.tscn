@@ -1,231 +1,247 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_j73hy"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_urvui"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_lx2q2"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art10.png" id="4_6q1qe"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_s2tcj"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_bpolx"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_ru762"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_0oulm"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="9_jskph"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="10_pde2t"]
-[ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="11_mw8nq"]
-[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="12_fikjk"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="13_6ujti"]
+[ext_resource type="Script" path="res://rooms/room.gd" id="1_urvui"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_lx2q2"]
+[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_6q1qe"]
+[ext_resource type="Texture2D" path="res://img/backdrops/art10.png" id="4_s2tcj"]
+[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_bpolx"]
+[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_ru762"]
+[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_0oulm"]
+[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_jskph"]
+[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_pde2t"]
+[ext_resource type="Script" path="res://game/enemy.gd" id="10_mw8nq"]
+[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="11_fikjk"]
+[ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="12_6ujti"]
+[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="13_ceudd"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="14_vqb4v"]
 
-[sub_resource type="Resource" id="Resource_ceudd"]
-script = ExtResource("2_urvui")
+[sub_resource type="Resource" id="Resource_mgi0u"]
+script = ExtResource("2_lx2q2")
 far = Color(0.2901961, 0.5411765, 0.5411765, 1)
 
-[node name="gold_coast" type="Node2D" unique_id=1267386878]
-script = ExtResource("1_j73hy")
+[node name="gold_coast" type="Node2D" unique_id=1491961941]
+script = ExtResource("1_urvui")
 id = &"gold-coast"
 title = "gold-coast"
 size = Vector2(4269, 2863)
-atmosphere = SubResource("Resource_ceudd")
+atmosphere = SubResource("Resource_mgi0u")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1270073823]
-script = ExtResource("3_lx2q2")
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=271975336]
+script = ExtResource("3_6q1qe")
 color = Color(0.16470589, 0.14117648, 0.0627451, 1)
-texture = ExtResource("4_6q1qe")
+texture = ExtResource("4_s2tcj")
 
-[node name="Layers" type="Node2D" parent="." unique_id=561535383]
+[node name="Layers" type="Node2D" parent="." unique_id=644158989]
 
-[node name="bg_objects" type="Node2D" parent="Layers" unique_id=294526095]
+[node name="bg_objects" type="Node2D" parent="Layers" unique_id=559166971]
 z_index = -200
-script = ExtResource("5_s2tcj")
+script = ExtResource("5_bpolx")
 z = 3.5
 layer = &"bg-objects"
 
-[node name="Shape0" type="Polygon2D" parent="Layers/bg_objects" unique_id=2033525508]
+[node name="Shape0" type="Polygon2D" parent="Layers/bg_objects" unique_id=1391238900]
 color = Color(0.9254902, 0.89411765, 0.8156863, 1)
 polygon = PackedVector2Array(2250, 600, 2280, 600, 2280, 740, 2250, 740)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 
-[node name="Shape1" type="Polygon2D" parent="Layers/bg_objects" unique_id=1330188835]
+[node name="Shape1" type="Polygon2D" parent="Layers/bg_objects" unique_id=1070243107]
 color = Color(1, 0.83137256, 0.2784314, 1)
 polygon = PackedVector2Array(2235, 560, 2295, 560, 2295, 610, 2235, 610)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 
-[node name="play" type="Node2D" parent="Layers" unique_id=559090632]
+[node name="play" type="Node2D" parent="Layers" unique_id=353851156]
 z_index = -60
-script = ExtResource("5_s2tcj")
+script = ExtResource("5_bpolx")
 true_depth = true
 
-[node name="Shape0" type="Polygon2D" parent="Layers/play" unique_id=333974404]
+[node name="Shape0" type="Polygon2D" parent="Layers/play" unique_id=1511663829]
 color = Color(0.6039216, 0.47843137, 0.22745098, 1)
 polygon = PackedVector2Array(0, 2713, 90, 2711, 180, 2713, 270, 2717, 360, 2721, 450, 2719, 540, 2720, 630, 2718, 720, 2722, 810, 2721, 900, 2727, 990, 2724, 1080, 2727, 1170, 2727, 1260, 2734, 1350, 2743, 1360, 2745, 1360, 2923, 0, 2923)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape1" type="Polygon2D" parent="Layers/play" unique_id=2042193035]
+[node name="Shape1" type="Polygon2D" parent="Layers/play" unique_id=1517430989]
 color = Color(0.6039216, 0.47843137, 0.22745098, 1)
 polygon = PackedVector2Array(1300, 1400, 1360, 1400, 1360, 2923, 1300, 2923)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape2" type="Polygon2D" parent="Layers/play" unique_id=241594104]
+[node name="Shape2" type="Polygon2D" parent="Layers/play" unique_id=132179831]
 color = Color(0.7882353, 0.6313726, 0.2901961, 1)
 polygon = PackedVector2Array(1840, 2603, 1930, 2603, 2020, 2600, 2110, 2602, 2200, 2603, 2280, 2601, 2290, 2607, 2305, 2601, 2380, 2617, 2397, 2611, 2422, 2621, 2470, 2626, 2560, 2626, 2650, 2640, 2740, 2643, 2830, 2655, 2920, 2662, 3010, 2670, 3100, 2682, 3190, 2695, 3280, 2700, 3370, 2704, 3460, 2714, 3550, 2723, 3640, 2731, 3730, 2736, 3820, 2742, 3910, 2751, 4000, 2753, 4090, 2758, 4180, 2770, 4269, 2767, 4269, 2923, 1840, 2923)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape3" type="Polygon2D" parent="Layers/play" unique_id=1447150375]
+[node name="Shape3" type="Polygon2D" parent="Layers/play" unique_id=1082244894]
 color = Color(0.6039216, 0.47843137, 0.22745098, 1)
 polygon = PackedVector2Array(1838, 1700, 1868, 1700, 1868, 2900, 1838, 2900)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape4" type="Polygon2D" parent="Layers/play" unique_id=1755164906]
+[node name="Shape4" type="Polygon2D" parent="Layers/play" unique_id=559923954]
 color = Color(0.6039216, 0.47843137, 0.22745098, 1)
 polygon = PackedVector2Array(2150, 881, 2550, 881, 2620, 1760, 2080, 1760)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape5" type="Polygon2D" parent="Layers/play" unique_id=1229935903]
+[node name="Shape5" type="Polygon2D" parent="Layers/play" unique_id=1031026843]
 color = Color(0.6039216, 0.47843137, 0.22745098, 1)
 polygon = PackedVector2Array(1360, 2420, 1560, 2420, 1560, 2450, 1360, 2450)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape6" type="Polygon2D" parent="Layers/play" unique_id=204027895]
+[node name="Shape6" type="Polygon2D" parent="Layers/play" unique_id=422280865]
 color = Color(0.8784314, 0.7529412, 0.4392157, 1)
 polygon = PackedVector2Array(3659, 2252, 3643, 2266, 3618, 2264, 3590, 2256, 3595, 2245, 3610, 2234, 3648, 2236)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape7" type="Polygon2D" parent="Layers/play" unique_id=154647745]
+[node name="Shape7" type="Polygon2D" parent="Layers/play" unique_id=1026010669]
 color = Color(0.8784314, 0.7529412, 0.4392157, 1)
 polygon = PackedVector2Array(4021, 2252, 4010, 2262, 3981, 2266, 3956, 2258, 3956, 2242, 3979, 2235, 4012, 2239)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape8" type="Polygon2D" parent="Layers/play" unique_id=1753920275]
+[node name="Shape8" type="Polygon2D" parent="Layers/play" unique_id=14217087]
 color = Color(0.8784314, 0.7529412, 0.4392157, 1)
 polygon = PackedVector2Array(3654, 2250, 3635, 2262, 3613, 2266, 3580, 2256, 3580, 2242, 3610, 2236, 3638, 2234)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape9" type="Polygon2D" parent="Layers/play" unique_id=1902668602]
+[node name="Shape9" type="Polygon2D" parent="Layers/play" unique_id=1375691635]
 color = Color(0.8784314, 0.7529412, 0.4392157, 1)
 polygon = PackedVector2Array(3845, 2249, 3838, 2265, 3802, 2265, 3784, 2258, 3781, 2245, 3804, 2233, 3832, 2240)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape10" type="Polygon2D" parent="Layers/play" unique_id=768157934]
+[node name="Shape10" type="Polygon2D" parent="Layers/play" unique_id=410157079]
 color = Color(0.8784314, 0.7529412, 0.4392157, 1)
 polygon = PackedVector2Array(3910, 2248, 3893, 2265, 3864, 2267, 3838, 2256, 3842, 2245, 3869, 2235, 3889, 2237)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="Shape11" type="Polygon2D" parent="Layers/play" unique_id=1418033201]
+[node name="Shape11" type="Polygon2D" parent="Layers/play" unique_id=734211509]
 color = Color(0.6039216, 0.47843137, 0.22745098, 1)
 polygon = PackedVector2Array(990, 1242, 1390, 1242, 1460, 2121, 920, 2121)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 solid = true
 outlined = true
 
-[node name="fg_objects" type="Node2D" parent="Layers" unique_id=451446733]
+[node name="fg_objects" type="Node2D" parent="Layers" unique_id=1616519020]
 z_index = 200
-script = ExtResource("5_s2tcj")
+script = ExtResource("5_bpolx")
 z = -3.5
 layer = &"fg-objects"
 
-[node name="Shape0" type="Polygon2D" parent="Layers/fg_objects" unique_id=106577197]
+[node name="Shape0" type="Polygon2D" parent="Layers/fg_objects" unique_id=1577856409]
 color = Color(0.24705882, 0.70980394, 0.65882355, 1)
 polygon = PackedVector2Array(0, 2723, 1360, 2723, 1360, 2950, 0, 2950)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 
-[node name="Shape1" type="Polygon2D" parent="Layers/fg_objects" unique_id=1165605665]
+[node name="Shape1" type="Polygon2D" parent="Layers/fg_objects" unique_id=574331163]
 color = Color(0.24705882, 0.70980394, 0.65882355, 1)
 polygon = PackedVector2Array(1868, 2711, 4297, 2711, 4297, 2938, 1868, 2938)
-script = ExtResource("6_bpolx")
+script = ExtResource("6_ru762")
 
-[node name="Pieces" type="Node2D" parent="." unique_id=829264065]
+[node name="Pieces" type="Node2D" parent="." unique_id=807941384]
 
-[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=940641793]
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=16025226]
 position = Vector2(1598, 2723)
-script = ExtResource("7_ru762")
+script = ExtResource("7_0oulm")
 
-[node name="Entrance_from_the_descent" type="Node2D" parent="Pieces" unique_id=1682270801]
+[node name="Entrance_from_the_descent" type="Node2D" parent="Pieces" unique_id=387028770]
 position = Vector2(1598, 2723)
-script = ExtResource("7_ru762")
+script = ExtResource("7_0oulm")
 id = &"from-the-descent"
 
-[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=650840673]
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=2026276681]
 position = Vector2(2351, 841)
-script = ExtResource("7_ru762")
+script = ExtResource("7_0oulm")
 id = &"from-skyway"
 
-[node name="Entrance_from_duncan_town" type="Node2D" parent="Pieces" unique_id=373384859]
+[node name="Entrance_from_duncan_town" type="Node2D" parent="Pieces" unique_id=371662295]
 position = Vector2(4149, 1215)
-script = ExtResource("7_ru762")
+script = ExtResource("7_0oulm")
 id = &"from-duncan-town"
 face = -1
 
-[node name="Exit_the_descent" type="Node2D" parent="Pieces" unique_id=1254431216]
+[node name="Exit_the_descent" type="Node2D" parent="Pieces" unique_id=958433397]
 position = Vector2(1398, 2843)
-script = ExtResource("8_0oulm")
+script = ExtResource("8_jskph")
 to = &"the-descent"
 at = &"from-gold-coast"
 size = Vector2(400, 20)
 
-[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1920797611]
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1052363466]
 position = Vector2(2311, 741)
-script = ExtResource("8_0oulm")
+script = ExtResource("8_jskph")
 to = &"skyway"
 at = &"from-gold-coast"
 door = true
 
-[node name="Exit_duncan_town" type="Node2D" parent="Pieces" unique_id=1199908052]
+[node name="Exit_duncan_town" type="Node2D" parent="Pieces" unique_id=57320158]
 position = Vector2(4195, 200)
-script = ExtResource("8_0oulm")
+script = ExtResource("8_jskph")
 to = &"duncan-town"
 at = &"from-gold-coast"
 size = Vector2(74, 2511)
 
-[node name="Enemies" type="Node2D" parent="." unique_id=1522691920]
+[node name="Npc_beachcomber" type="Node2D" parent="Pieces" unique_id=1601425174]
+position = Vector2(3000, 1951)
+script = ExtResource("9_pde2t")
+id = &"beachcomber"
+title = "Beachcomber"
+color = Color(0.24705882, 0.70980394, 0.65882355, 1)
+lines = PackedStringArray("Gold Coast. The gold\'s sand. The coast\'s real, at least.", "There\'s a hole in the cliffs going all the way down. I don\'t go near it.")
 
-[node name="Drifter0" type="Node2D" parent="Enemies" unique_id=771172532]
+[node name="Npc_keeper" type="Node2D" parent="Pieces" unique_id=30580052]
+position = Vector2(2400, 872)
+script = ExtResource("9_pde2t")
+id = &"keeper"
+title = "Lighthouse keeper"
+lines = PackedStringArray("Light\'s for the skyway, not the sea. Nobody sails any more.")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1855640052]
+
+[node name="Drifter0" type="Node2D" parent="Enemies" unique_id=1820350061]
 position = Vector2(700, 700)
-script = ExtResource("9_jskph")
-def = ExtResource("10_pde2t")
+script = ExtResource("10_mw8nq")
+def = ExtResource("11_fikjk")
 
-[node name="Drifter1" type="Node2D" parent="Enemies" unique_id=730171163]
+[node name="Drifter1" type="Node2D" parent="Enemies" unique_id=323781271]
 position = Vector2(1600, 1100)
-script = ExtResource("9_jskph")
-def = ExtResource("10_pde2t")
+script = ExtResource("10_mw8nq")
+def = ExtResource("11_fikjk")
 
-[node name="Drifter2" type="Node2D" parent="Enemies" unique_id=46831033]
+[node name="Drifter2" type="Node2D" parent="Enemies" unique_id=1624516449]
 position = Vector2(3200, 1300)
-script = ExtResource("9_jskph")
-def = ExtResource("10_pde2t")
+script = ExtResource("10_mw8nq")
+def = ExtResource("11_fikjk")
 
-[node name="Orbiter3" type="Node2D" parent="Enemies" unique_id=214762528]
+[node name="Orbiter3" type="Node2D" parent="Enemies" unique_id=1625128820]
 position = Vector2(3700, 1500)
-script = ExtResource("9_jskph")
-def = ExtResource("11_mw8nq")
+script = ExtResource("10_mw8nq")
+def = ExtResource("12_6ujti")
 
-[node name="Hopper4" type="Node2D" parent="Enemies" unique_id=208892320]
+[node name="Hopper4" type="Node2D" parent="Enemies" unique_id=509187964]
 position = Vector2(3500, 2133)
-script = ExtResource("9_jskph")
-def = ExtResource("12_fikjk")
+script = ExtResource("10_mw8nq")
+def = ExtResource("13_ceudd")
 
-[node name="Hopper5" type="Node2D" parent="Enemies" unique_id=1257971011]
+[node name="Hopper5" type="Node2D" parent="Enemies" unique_id=1549378901]
 position = Vector2(2900, 1913)
-script = ExtResource("9_jskph")
-def = ExtResource("12_fikjk")
+script = ExtResource("10_mw8nq")
+def = ExtResource("13_ceudd")
 
-[node name="Play" parent="." unique_id=1386082279 instance=ExtResource("13_6ujti")]
+[node name="Play" parent="." unique_id=1546251225 instance=ExtResource("14_vqb4v")]

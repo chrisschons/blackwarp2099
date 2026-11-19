@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="PackedScene" path="res://rigs/test_npc.tscn" id="1_14gte"]
+[ext_resource type="Script" path="res://defs/thing_def.gd" id="2_ipypm"]
+[ext_resource type="Script" path="res://defs/thing_state.gd" id="3_02pqy"]
+[ext_resource type="Script" path="res://defs/thing_trigger.gd" id="4_0nroh"]
+
+[resource]
+script = ExtResource("2_ipypm")
+name = "Test NPC"
+template = &"npc"
+rig = ExtResource("1_14gte")
+prompt = "Talk"
+lines = PackedStringArray("I\'m made from a definition file, not from the scene.", "My head is a rig part with an aim constraint.")

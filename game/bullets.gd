@@ -186,6 +186,9 @@ func _step(delta: float) -> void:
 				continue
 			i += 1
 			continue
+		if not combat.things.is_empty() and _hit_things(i, p, combat):
+			_end(i, combat, false)
+			continue
 		var key: int = _hash_key(p.x, p.y)
 		if hash.has(key) and _hit_enemies(i, p, hash[key], combat):
 			if _stick[i] == null:
@@ -469,6 +472,22 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 				"off": (p - e.position) * 0.6 }
 			return true
 		if def.blast_radius > 0.0 or hits == null or (hits as Array).size() > _pierce[i]:
+			return true
+	return false
+
+
+## Things with a "hit" trigger (a switch) stop your shots and react. Returns true if used up.
+func _hit_things(i: int, p: Vector2, combat: Combat) -> bool:
+	for t: Thing in combat.things:
+		if not t.catches(p, _radius[i]):
+			continue
+		var hits: Variant = _hit[i]
+		if hits != null:
+			if (hits as Array).has(t):
+				continue
+			(hits as Array).append(t)
+		t.shot()
+		if hits == null or _pierce[i] <= 0:
 			return true
 	return false
 

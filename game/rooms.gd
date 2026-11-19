@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Travel between rooms (autoload `Rooms`; port of the JS loadScene, game.js go/fade and
-## interact.js). Standing in an exit (or by an NPC or a thing, T5.3) shows a prompt; Use goes.
+## interact.js). Standing in an exit, or near an NPC or a thing you can use, shows a prompt; Use
+## goes, talks (the talk box, the world holding still) or uses the thing.
 ## Going fades out, loads the room's scene, puts you at the entrance the exit names (or the room's
 ## first), then fades in. Your health comes along; Progress remembers the room and entrance and
 ## saves on every room change. F8 opens a list of every room (a debug picker).
@@ -23,6 +24,7 @@ var _prompt_alpha: float = 0.0
 var _shade: ColorRect
 var _bubble: Node2D
 var _picker: ItemList
+var _talk: TalkBox
 
 
 func _ready() -> void:
@@ -37,6 +39,25 @@ func _ready() -> void:
 	_bubble = Node2D.new()
 	_bubble.draw.connect(_draw_prompt)
 	add_child(_bubble)
+	_talk = TalkBox.new()
+	_talk.closed.connect(func() -> void: get_tree().paused = false)
+	add_child(_talk)
+
+
+## Open the talk box: who = { id, name, color, lines, build, at }. Remembers that you talked
+## ("talked:<room>:<id>" in Progress.flags).
+func talk(who: Dictionary) -> void:
+	var p: Player = _player()
+	var room: Room = Room.current(p) if p != null else null
+	if room != null:
+		Progress.flags["talked:%s:%s" % [room.id, who.id]] = true
+	var side: StringName = &"right" if p == null or (who.at as Vector2).x >= p.position.x else &"left"
+	get_tree().paused = true
+	_talk.start(who, side)
+
+
+func talking() -> bool:
+	return _talk.is_open()
 
 
 ## The scene a new game (or a continue) starts in: the saved room, else the world's start.
@@ -100,10 +121,18 @@ func _player() -> Player:
 
 
 func _physics_process(delta: float) -> void:
+	if _talk.is_open():  # (all Use presses come through here, so one press does one thing)
+		if Input.is_action_just_pressed("use"):
+			_talk.advance()
+		elif Input.is_action_just_pressed("ui_cancel"):
+			_talk.close()
+		_prompt_alpha = 0.0
+		_bubble.queue_redraw()
+		return
 	var p: Player = _player()
 	var room: Room = Room.current(p) if p != null else null
 	var now: Dictionary = {}
-	if room != null and not _going and not get_tree().paused and not p.dead:
+	if room != null and not _going and not get_tree().paused and not p.dead and not _talk.is_open():
 		now = _find_focus(room, p)
 	if not now.is_empty():
 		focus = now
@@ -112,23 +141,41 @@ func _physics_process(delta: float) -> void:
 	if now.is_empty() and _prompt_alpha == 0.0:
 		focus = {}
 	_bubble.queue_redraw()
-	if not now.is_empty() and Input.is_action_just_pressed("use"):
+	if not now.is_empty() and Input.is_action_just_pressed("use") and get_tree().paused == false:
 		_use(now)
 
 
-## What you could use from here: an exit you're standing in.
+## What you could use from here: an exit you're standing in, else the nearest NPC or usable thing
+## in range.
 func _find_focus(room: Room, p: Player) -> Dictionary:
 	for n: Node in room.get_tree().get_nodes_in_group(&"exit"):
 		var x: Exit = n
 		if x.touches(p.position, p.radius()):
 			return { "kind": "door" if x.door else "edge", "node": x, "label": x.prompt() }
-	return {}
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for n: Node in room.get_tree().get_nodes_in_group(&"npc"):
+		var d: float = (n as Node2D).global_position.distance_to(p.position)
+		if d < Npc.RANGE and d < best_d:
+			best_d = d
+			best = { "kind": "npc", "node": n, "label": "Talk" }
+	if Combat.current != null:
+		for t: Thing in Combat.current.things:
+			var d: float = t.global_position.distance_to(p.position)
+			if t.usable() and d < t.def.prompt_range and d < best_d:
+				best_d = d
+				best = { "kind": "thing", "node": t, "label": t.def.prompt }
+	return best
 
 
 func _use(f: Dictionary) -> void:
 	if f.kind == "door" or f.kind == "edge":
 		var x: Exit = f.node
 		go(x.to, x.at)
+	elif f.kind == "npc":
+		(f.node as Npc).talk()
+	elif f.kind == "thing":
+		(f.node as Thing).use()
 
 
 # ---------------- the prompt bubble ("E  Go"), a fixed size on screen ----------------

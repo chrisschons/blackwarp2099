@@ -3,12 +3,15 @@ class_name Enemy
 extends Node2D
 ## One enemy, driven by its EnemyDef's brain (port of enemies/enemies.js + motions.js).
 ## Home is where it's placed; it respawns there. A summoned one (the midboss's) is gone for good
-## when it dies and drops nothing.
+## when it dies and drops nothing. One placed with `once` stays dead: its room remembers it
+## (Progress.cleared, by node name) and it isn't there next time.
 
 @export var def: EnemyDef:
 	set(v):
 		def = v
 		queue_redraw()
+## Stays dead once killed (remembered per room, and saved).
+@export var once: bool = false
 
 var hp: float = 0.0
 var vel: Vector2 = Vector2.ZERO
@@ -40,6 +43,9 @@ var _was_flash: float = 0.0
 func _ready() -> void:
 	home = position
 	if Engine.is_editor_hint() or def == null:
+		return
+	if once and cleared(self):
+		queue_free()
 		return
 	_spawn()
 	z_index = def.layer
@@ -176,8 +182,29 @@ func die() -> void:
 	if summon:
 		queue_free()
 		return
+	if once:  # stays dead: remembered, and gone
+		_remember()
+		queue_free()
+		return
 	dead = def.respawn if def.respawn > 0.0 else INF
 	visible = false
+
+
+## Was this `once` enemy killed before (in its room, by its node name)?
+static func cleared(e: Enemy) -> bool:
+	var room: Room = Room.current(e)
+	return room != null and (Progress.cleared.get(String(room.id), []) as Array).has(String(e.name))
+
+
+func _remember() -> void:
+	var room: Room = Room.current(self)
+	if room == null:
+		return
+	var list: Array[String] = []
+	list.assign(Progress.cleared.get(String(room.id), []))
+	if not list.has(String(name)):
+		list.append(String(name))
+	Progress.cleared[String(room.id)] = list
 
 
 func _spawn() -> void:

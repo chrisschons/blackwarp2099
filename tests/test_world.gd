@@ -54,3 +54,31 @@ func test_air_blend() -> void:  # atmosphere.js blendLook
 	assert_float((m.fog as Color).r).is_equal_approx(0.5, 0.0001)
 	assert_that(AtmosphereDef.blend(a, b, 0.0)).is_equal(a)
 	assert_that(AtmosphereDef.blend(a, b, 1.0)).is_equal(b)
+
+
+func _room_with_once_enemy() -> Room:
+	var room: Room = Room.new()
+	room.id = &"test-once"
+	var e: Enemy = Enemy.new()
+	e.name = "Dummy0"
+	e.def = load("res://content/enemies/dummy.tres")
+	e.once = true
+	room.add_child(e)
+	return room
+
+
+func test_once_enemy_stays_dead() -> void:
+	var saved: Dictionary = Progress.cleared.duplicate(true)
+	Progress.cleared.erase("test-once")
+	var room: Room = _room_with_once_enemy()
+	add_child(room)
+	var e: Enemy = room.get_node("Dummy0")
+	e.die()
+	assert_array(Progress.cleared.get("test-once", [])).contains(["Dummy0"])
+	room.free()
+	var again: Room = _room_with_once_enemy()  # the room loads again: it isn't there
+	add_child(again)
+	await get_tree().process_frame
+	assert_object(again.get_node_or_null("Dummy0")).is_null()
+	again.free()
+	Progress.cleared = saved

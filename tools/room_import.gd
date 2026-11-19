@@ -6,11 +6,73 @@ extends RefCounted
 ##
 ## A scene's shapes go on DepthLayers by layer and depth (the `rough` ones keep the outline the
 ## JS baked); decor sprites go on them too; backdrop, entrances, exits, zoom zones and enemies
-## become room pieces (a zoom zone's air is the scene's with the zone's on top). NPCs and things (test-npc, test-switch...) come in T5.3.
+## become room pieces (a zoom zone's air is the scene's with the zone's on top); so do NPCs, and
+## things (entities that aren't enemies: test-npc, test-switch...), whose definitions
+## `import_things` makes in content/things/.
 
 const SRC: String = "../theblackwarp/game/src/"
 const SCENES: String = SRC + "scenes/"
 const SPRITES: String = SRC + "content/sprites/"
+const ENTITIES: String = SRC + "content/entities/"
+const THING_TEMPLATES: Array[String] = ["ambient", "scenery", "hazard", "npc"]
+
+
+## Every entity that isn't an enemy becomes a ThingDef in content/things/.
+static func import_things() -> void:
+	DirAccess.make_dir_recursive_absolute(ThingDef.DIR)
+	for f: String in DirAccess.get_files_at(ProjectSettings.globalize_path("res://") + ENTITIES):
+		var d: Dictionary = _json(ENTITIES + f)
+		if not THING_TEMPLATES.has(String(d.get("template", ""))):
+			continue
+		var t: ThingDef = thing_def(d)
+		var path: String = ThingDef.DIR.path_join("%s.tres" % d.id)
+		t.take_over_path(path)
+		print("thing ", d.id, ": ", error_string(ResourceSaver.save(t, path)))
+
+
+static func thing_def(d: Dictionary) -> ThingDef:
+	var t: ThingDef = ThingDef.new()
+	t.name = d.get("name", d.id)
+	t.color = Color(d.get("color", "#ffd447"))
+	t.template = StringName(d.get("template", "ambient"))
+	var rig_path: String = "res://rigs/%s.tscn" % String(d.get("rig", "")).replace("-", "_")
+	if d.has("rig") and ResourceLoader.exists(rig_path):
+		t.rig = load(rig_path)
+	var c: Dictionary = d.get("components", {})
+	if c.has("prompt"):
+		t.prompt = c.prompt.get("label", "Use")
+		t.prompt_range = c.prompt.get("r", 70.0)
+	if c.has("dialogue"):
+		t.lines = PackedStringArray(c.dialogue.get("lines", []))
+		t.build = StringName(c.dialogue.get("build", "human"))
+	if c.has("states"):
+		t.start = StringName(c.states.get("start", ""))
+		var list: Dictionary = c.states.get("list", {})
+		for n: String in list:
+			var st: ThingState = ThingState.new()
+			st.name = StringName(n)
+			st.pose = StringName(list[n].get("pose", ""))
+			st.hurts = list[n].get("hurts", true)
+			if list[n].has("effect"):
+				st.effect = EffectDef.find(StringName(list[n].effect))
+			t.states.append(st)
+	for tr: Dictionary in c.get("triggers", []):
+		var g: ThingTrigger = ThingTrigger.new()
+		g.on = { "use": ThingTrigger.On.USE, "hit": ThingTrigger.On.HIT, "near": ThingTrigger.On.NEAR,
+			"far": ThingTrigger.On.FAR, "timer": ThingTrigger.On.TIMER }.get(String(tr.get("on", "use")), ThingTrigger.On.USE)
+		g.from = StringName(tr.get("from", ""))
+		g.to = StringName(tr.get("to", ""))
+		g.once = tr.get("once", false)
+		g.within = tr.get("within", 120.0)
+		g.every = tr.get("every", 1.0)
+		if tr.has("effect"):
+			g.effect = EffectDef.find(StringName(tr.effect))
+		t.triggers.append(g)
+	if c.has("damageZone"):
+		t.damage_radius = c.damageZone.get("r", 0.0)
+		t.damage = int(c.damageZone.get("damage", 1))
+		t.damage_socket = StringName(c.damageZone.get("socket", ""))
+	return t
 
 
 static func run(only: Array[String] = []) -> void:
@@ -80,12 +142,17 @@ static func build(s: Dictionary) -> Room:
 	for z: Dictionary in s.get("zoomZones", []):
 		RoomTools.add_zoom_zone(room, Rect2(z.x, z.y, z.w, z.h), z.get("view", 0.0),
 			atmosphere_of(s, z) if z.has("atmosphere") else null)
-	for e: Dictionary in s.get("enemies", []):
+	for n: Dictionary in s.get("npcs", []):
+		RoomTools.add_npc(room, StringName(n.id), Vector2(n.x, n.y), n.get("name", "Someone"),
+			Color(n.get("color", "#ffd447")), PackedStringArray(n.get("lines", ["..."])), n.get("build", "human"))
+	for e: Dictionary in s.get("enemies", []):  # everything placed: enemies, and things
 		var path: String = "res://content/enemies/%s.tres" % e.type
-		if not ResourceLoader.exists(path):
-			print("  %s: %s at (%d, %d) is a thing: comes in T5.3" % [s.id, e.type, e.x, e.y])
-			continue
-		RoomTools.add_enemy(room, load(path), Vector2(e.x, e.y))
+		if ResourceLoader.exists(path):
+			RoomTools.add_enemy(room, load(path), Vector2(e.x, e.y), e.get("once", false))
+		elif ThingDef.find(StringName(e.type)) != null:
+			RoomTools.add_thing(room, ThingDef.find(StringName(e.type)), Vector2(e.x, e.y))
+		else:
+			push_warning("%s: nothing called %s" % [s.id, e.type])
 	return room
 
 

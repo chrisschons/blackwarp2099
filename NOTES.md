@@ -613,3 +613,37 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 **Checked:** a tour of all 36 exits (stand in it, press Use, arrive at the right entrance of the right room, with a way back): 36/36, 15 rooms visited; the prompt over a door; depth-test's pocket; F8 to skyway saves room, entrance and visited.
 
 **Next:** T5.3, NPCs, dialogue, things and what stays dead.
+
+## T5.3: NPCs, talking, things, and what stays dead (2026-11-19)
+
+**What changed**
+- **NPCs** (`Npc`, a room piece; the JS scenes' `npcs`): drawn as the JS placeholder (a body and a head in their colour). Within 70 the prompt says "Talk". All 37 came across.
+- **The talk box** (`ui/talk_box.gd`, port of ui/dialog.js):
+  - Placeholder portraits of you and them, each on the side of the screen they stood on, sliding in; you a little dimmer; `build: big` for the barkeep.
+  - Their name and one line in a box at the bottom, with the pink shadow on their side.
+  - E shows the next line, past the last it closes; Escape closes.
+  - The world holds still while it's open, and talking sets `talked:<room>:<id>` in Progress's flags.
+- **Things** (`ThingDef` in `content/things/`, made by `tools/import.tscn -- things` from the JS entities with template ambient, scenery, hazard or npc; placed as a `Thing`; port of things.js):
+  - Each has its rig, which looks at you.
+  - Things can also have a prompt, dialogue, states (pose plus effect), triggers (use, hit by your shots, you coming near or going away, a timer; the first that fits fires) and a damage zone (round itself or a socket).
+  - In test-room: the **test NPC** talks; the **switch** flips on (sparks) and off with E or a shot; the **hazard**'s swinging ball hurts; **chain-test**'s cables hang.
+  - Your shots stop at things with a hit trigger.
+- **Enemies that stay dead:** an enemy placed with `once` is remembered by its room when killed (Progress.cleared, by node name), and isn't there next time. No JS scene uses `once` yet; a test checks it.
+- **Use is handled in one place** (Rooms reads it once per physics step), so one press does one thing: the press that closes the talk box doesn't open it again.
+
+**What to try:**
+- F8 → test-room: talk to the yellow NPC at the left, pull the blue switch (E) and shoot it, touch the red spiked ball.
+- F8 → canyon, go to the far right: Stray has three lines.
+- brute-bar's barkeep has the big portrait.
+
+**Checked:** the test NPC conversation (opens, 2 lines, closes, world still and then moving again, flag set); switch on by E and off by a shot; the hazard took 1 health; Stray in canyon; the exit tour again after re-importing every room (36/36); a test for `once` enemies. 24 tests pass. Bomb full peak: 27.
+
+**Not done (no JS data uses them yet):** "found items remembered" (no items are placed in the JS scenes; `Progress.cleared` and `keyholes` are ready for them); weak-spot hit circles on rigs (a thing's shots use one `hit_radius`).
+
+## T5 summary: rooms and the world
+
+All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- rooms` (with `things`), with the JS perspective depth, the backdrops, decor, solids, NPCs, things and enemies. `content/world.tres` holds the order, map positions and every exit link. Travel works through all 36 exits; Progress saves where you are, what you've talked to and what stays dead; the main scene continues from the save. **Room editing happens in Godot from here:** each room scene carries the play kit, so it plays on its own (F6, or Cmd+B on a Mac); `RoomTools` in `tools/rooms.gd` builds rooms in code for the world plugin. Done-when check: all 15 linked rooms are travelled from `brute-outpost` through every exit and back, and the 6 rooms with no exits (canyon among them) load from F8.
+
+**Heads-up:** after re-running the room import, a room's scene is rebuilt from the JS. Once you start editing rooms in Godot, don't re-import them (or import only the ids you want).
+
+**Next:** T6, tools, when Chris says go.

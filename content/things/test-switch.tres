@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="PackedScene" path="res://rigs/test_switch.tscn" id="1_kmgfp"]
+[ext_resource type="Script" path="res://defs/thing_def.gd" id="2_xtf78"]
+[ext_resource type="Script" path="res://defs/thing_state.gd" id="3_cxeg4"]
+[ext_resource type="Resource" path="res://content/effects/sparks.tres" id="4_niq3q"]
+[ext_resource type="Script" path="res://defs/thing_trigger.gd" id="5_h6v1w"]
+
+[sub_resource type="Resource" id="Resource_hlewj"]
+script = ExtResource("3_cxeg4")
+name = &"off"
+pose = &"off"
+
+[sub_resource type="Resource" id="Resource_xsedf"]
+script = ExtResource("3_cxeg4")
+name = &"on"
+pose = &"on"
+effect = ExtResource("4_niq3q")
+
+[sub_resource type="Resource" id="Resource_di285"]
+script = ExtResource("5_h6v1w")
+from = &"off"
+to = &"on"
+
+[sub_resource type="Resource" id="Resource_hcd61"]
+script = ExtResource("5_h6v1w")
+from = &"on"
+to = &"off"
+
+[sub_resource type="Resource" id="Resource_hh28q"]
+script = ExtResource("5_h6v1w")
+on = 1
+from = &"off"
+to = &"on"
+
+[sub_resource type="Resource" id="Resource_kjd0l"]
+script = ExtResource("5_h6v1w")
+on = 1
+from = &"on"
+to = &"off"
+
+[resource]
+script = ExtResource("2_xtf78")
+name = "Test switch"
+color = Color(0.47843137, 0.81960785, 1, 1)
+template = &"scenery"
+rig = ExtResource("1_kmgfp")
+prompt = "Pull"
+lines = PackedStringArray()
+start = &"off"
+states = Array[ExtResource("3_cxeg4")]([SubResource("Resource_hlewj"), SubResource("Resource_xsedf")])
+triggers = Array[ExtResource("5_h6v1w")]([SubResource("Resource_di285"), SubResource("Resource_hcd61"), SubResource("Resource_hh28q"), SubResource("Resource_kjd0l")])

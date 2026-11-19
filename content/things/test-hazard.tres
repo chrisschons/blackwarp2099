@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ThingDef" format=3]
+
+[ext_resource type="PackedScene" path="res://rigs/test_hazard.tscn" id="1_d70tp"]
+[ext_resource type="Script" path="res://defs/thing_def.gd" id="2_v8w3g"]
+[ext_resource type="Script" path="res://defs/thing_state.gd" id="3_dfrjn"]
+[ext_resource type="Script" path="res://defs/thing_trigger.gd" id="4_15nkc"]
+
+[resource]
+script = ExtResource("2_v8w3g")
+name = "Test hazard"
+color = Color(1, 0.3529412, 0.23921569, 1)
+template = &"hazard"
+rig = ExtResource("1_d70tp")
+lines = PackedStringArray()
+damage_radius = 18.0
+damage_socket = &"core"
