@@ -10,7 +10,7 @@ const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun"
 ## Specials whose JSON is mapped by hand (their launches, perOrb sizes and crawl runs).
 const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer", "turret", "chaser", "bigdummy", "darter", "orbiter",
-	"hopper", "crawler"]
+	"hopper", "crawler", "midboss"]
 const HEAVIES: Array[String] = ["punch"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
 const RELICS: Array[String] = ["tentacle", "zap", "ricochet", "orbit", "burst", "mines", "bees", "seekerdrills",
@@ -915,6 +915,19 @@ static func _enemy(j: Dictionary) -> EnemyDef:
 			cb.shot = _enemy_shot(id, 3.0, 2.5, 1.0, Color("#d6ff9a"), PackedVector2Array([Vector2(-7, -1),
 				Vector2(4, -1), Vector2(4, -2), Vector2(8, 0), Vector2(4, 2), Vector2(4, 1), Vector2(-7, 1)]))
 			b = cb
+		"midboss":
+			var mb: MidbossBrain = MidbossBrain.new()
+			mb.every = params.every
+			mb.tell = params.tell
+			mb.pack = int(params.pack)
+			mb.swarm = int(params.swarm)
+			mb.most = int(params.most)
+			mb.pack_of = load("res://content/enemies/darter.tres")
+			mb.swarm_of = load("res://content/enemies/swarmer.tres")
+			b = mb
+			e.layer = -1  # big: you fly over it
+	# Elites drop the odd relic (transition plan T3; the numbers are a first guess).
+	e.relic_chance = {"midboss": 1.0, "bigdummy": 0.2}.get(id, 0.0)
 	if b != null:
 		b.speed = brain.get("speed", params.get("speed", 0.0))
 		b.sight = brain.get("sight", params.get("sight", 0.0))

@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="def_crawler"]
 [ext_resource type="Resource" path="res://content/enemies/darter.tres" id="def_darter"]
 [ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="def_hopper"]
+[ext_resource type="Resource" path="res://content/enemies/midboss.tres" id="def_midboss"]
 [ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="def_orbiter"]
 [ext_resource type="Resource" path="res://content/enemies/turret.tres" id="def_turret"]
 
@@ -144,6 +145,11 @@ def = ExtResource("def_hopper")
 position = Vector2(900, 1230)
 script = ExtResource("enemy")
 def = ExtResource("def_crawler")
+
+[node name="Midboss" type="Node2D" parent="Enemies"]
+position = Vector2(2700, 450)
+script = ExtResource("enemy")
+def = ExtResource("def_midboss")
 
 [node name="Player" type="CharacterBody2D" parent="."]
 position = Vector2(250, 1000)

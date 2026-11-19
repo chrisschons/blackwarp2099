@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="1_b04af"]
+[ext_resource type="Script" path="res://behaviours/enemies/midboss.gd" id="2_a5lwe"]
+[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="3_gsg3e"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="4_rnckk"]
+
+[sub_resource type="Resource" id="Resource_fygwu"]
+script = ExtResource("2_a5lwe")
+pack_of = ExtResource("1_b04af")
+swarm_of = ExtResource("3_gsg3e")
+sight = 950.0
+
+[resource]
+script = ExtResource("4_rnckk")
+name = "Midboss"
+color = Color(0.47843137, 0.24705882, 0.70980394, 1)
+look = 10
+hp = 400.0
+radius = 60.0
+mass = 0.0
+respawn = 12.0
+layer = -1
+ink = 1
+relic_chance = 1.0
+brain = SubResource("Resource_fygwu")

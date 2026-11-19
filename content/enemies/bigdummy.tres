@@ -12,3 +12,4 @@ radius = 38.0
 mass = 0.0
 respawn = 3.0
 ink = 1
+relic_chance = 0.2

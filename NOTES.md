@@ -477,3 +477,19 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **Checked:** the hopper landed on the plateau (y 1134, the top at 1150 less its radius), hopped twice in 3 s and fired at the top of a hop; the crawler clung to the mound with 6 parts (radii 10.4 → 6.6), fired needle bursts when the player came near, and died to Crystals fired at its body.
 
 **Next:** T3.3, the midboss, elite drops and the over/behind layering.
+
+## T3.3: midboss, elite drops, over and behind; T3 done (2026-11-19)
+
+**What changed**
+- **`MidbossBrain`** (`enemies.js midboss`): drifts round its spot. Within 950, the first wave comes 2.5 s after you arrive, then every 6 s: it swells and its eye glows for 0.9 s, then lets out 6 darters or 10 swarmers by turns (never more than 18 summons out). Below half health it's **enraged**: a pulsing red glow, drifts 2.6× faster and 1.8× wider, twice as many per wave and twice the cap. Summons (`Enemy.summon`) burst out of it, never respawn and drop nothing.
+- **Elite drops:** the midboss always drops a relic, the heavy dummy 20% of the time (`relic_chance`; the plan says "the odd relic from elites", so the numbers are a first guess).
+- **Over and behind:** the midboss draws behind the player (`EnemyDef.layer` -1), so you fly over it; summons draw over it.
+- The enemy room has the midboss up in the top-right.
+
+**Checked:** the first wave was 6 darters; enraged, the next was 20 swarmers; killed summons dropped nothing and were freed; the midboss dropped a relic pickup, which added Orbit to the run with the "RELIC" banner.
+
+**Heads-up:** the test room's backdrop is still at z 0 (milestone 7's note), so anything with `layer` -1 there would hide behind it. Fine for now (the midboss is only in the enemy room); fix when the test room is next opened in the editor or replaced in T5.
+
+**T3 summary for Chris to play** (`rooms/enemy_room.tscn`, Cmd+R with it open): every enemy from the JS: dummy, heavy dummy, drifter, swarmer, chaser, darter, orbiter, turret, hopper, crawler, midboss. Brains are behaviour resources with their numbers in the inspector (`content/enemies/<id>.tres` → `brain`). Enemy shots go through `Bullets` and the punch reflects them. **Done when** (the plan): the swarm room and the midboss play like PixiJS: a play check.
+
+**Next:** T4, looks (rigs, sprites, effects, shaders).
