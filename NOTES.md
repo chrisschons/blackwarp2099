@@ -493,3 +493,8 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **T3 summary for Chris to play** (`rooms/enemy_room.tscn`, Cmd+R with it open): every enemy from the JS: dummy, heavy dummy, drifter, swarmer, chaser, darter, orbiter, turret, hopper, crawler, midboss. Brains are behaviour resources with their numbers in the inspector (`content/enemies/<id>.tres` → `brain`). Enemy shots go through `Bullets` and the punch reflects them. **Done when** (the plan): the swarm room and the midboss play like PixiJS: a play check.
 
 **Next:** T4, looks (rigs, sprites, effects, shaders).
+
+## Decisions (2026-11-19)
+
+- **Surge key:** R (pad △/Y) stays.
+- **Scrap survives death** (it goes straight into `Progress`, as built in T1.4).
