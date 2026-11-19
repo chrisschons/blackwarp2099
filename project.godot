@@ -24,6 +24,7 @@ Progress="*res://game/progress.gd"
 Hud="*res://ui/hud.gd"
 DeathScreen="*res://ui/death_screen.gd"
 Rooms="*res://game/rooms.gd"
+Pause="*res://ui/pause_screen.gd"
 
 [display]
 

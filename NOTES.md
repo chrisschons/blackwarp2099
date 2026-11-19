@@ -647,3 +647,16 @@ All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- room
 **Heads-up:** after re-running the room import, a room's scene is rebuilt from the JS. Once you start editing rooms in Godot, don't re-import them (or import only the ids you want).
 
 **Next:** T6, tools, when Chris says go.
+
+## T6.1: the P screen (2026-11-19)
+
+**What changed:** **P pauses** and shows the debug screen (the new autoload `Pause`, `ui/pause_screen.gd`; it replaces the JS debug panel's loadout and relic sections). P again (or Resume) carries on. Changes apply at once:
+- **Loadout:** tick the primaries and specials you carry, up to `Tune.primaries_max` / `specials_max` (the rest grey out when a slot is full; each slot keeps at least one), and pick the heavy.
+- **Relics:** − / + per relic (0 to 9 copies), "None" clears them; hover a relic for its caption.
+- **You:** level − / + (sets max health and fills it), health with Fill, "Can't be hurt".
+- **Respawn** (back to the entrance you came in by), **Save**, **New game** (asks once on the button, then clears the save and starts at the start room).
+- It won't open over the death screen, a conversation, a room change or the F8 list.
+
+**Checked:** P opens and pauses; adding Gatling, two Ricochet and level 4 applied (8/8 health); P closes and unpauses. 24 tests pass.
+
+**Next:** T6.2, the world editor.
