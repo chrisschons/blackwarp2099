@@ -12,134 +12,134 @@
 [sub_resource type="Resource" id="Resource_glcmt"]
 script = ExtResource("2_nbgdw")
 
-[node name="flight_room" type="Node2D" unique_id=557868389]
+[node name="flight_room" type="Node2D" unique_id=1194982609]
 script = ExtResource("1_gdp62")
 id = &"flight-room"
 title = "Flight room"
 size = Vector2(2600, 1400)
 atmosphere = SubResource("Resource_glcmt")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=104049799]
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1881388404]
 script = ExtResource("3_3s55a")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
 
-[node name="Layers" type="Node2D" parent="." unique_id=1824040000]
+[node name="Layers" type="Node2D" parent="." unique_id=164322484]
 
-[node name="play" type="Node2D" parent="Layers" unique_id=1892177344]
+[node name="play" type="Node2D" parent="Layers" unique_id=1493795089]
 z_index = -60
 script = ExtResource("4_841vr")
 true_depth = true
 
-[node name="Shape0" type="Polygon2D" parent="Layers/play" unique_id=1545944654]
+[node name="Shape0" type="Polygon2D" parent="Layers/play" unique_id=1090816045]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(0, 0, 2600, 0, 2600, 60, 0, 60)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape1" type="Polygon2D" parent="Layers/play" unique_id=361060715]
+[node name="Shape1" type="Polygon2D" parent="Layers/play" unique_id=544791765]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(0, 1300, 2600, 1300, 2600, 1400, 0, 1400)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape2" type="Polygon2D" parent="Layers/play" unique_id=476943042]
+[node name="Shape2" type="Polygon2D" parent="Layers/play" unique_id=959384806]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(300, 1220, 480, 1220, 480, 1300, 300, 1300)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape3" type="Polygon2D" parent="Layers/play" unique_id=1732955742]
+[node name="Shape3" type="Polygon2D" parent="Layers/play" unique_id=765627532]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(480, 1160, 620, 1160, 620, 1300, 480, 1300)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape4" type="Polygon2D" parent="Layers/play" unique_id=49165664]
+[node name="Shape4" type="Polygon2D" parent="Layers/play" unique_id=1119964041]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(620, 1240, 820, 1240, 820, 1300, 620, 1300)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape5" type="Polygon2D" parent="Layers/play" unique_id=1577064919]
+[node name="Shape5" type="Polygon2D" parent="Layers/play" unique_id=1075095373]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(900, 60, 1020, 60, 1020, 580, 900, 580)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape6" type="Polygon2D" parent="Layers/play" unique_id=1811348012]
+[node name="Shape6" type="Polygon2D" parent="Layers/play" unique_id=241957000]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(900, 780, 1020, 780, 1020, 1300, 900, 1300)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape7" type="Polygon2D" parent="Layers/play" unique_id=2109327867]
+[node name="Shape7" type="Polygon2D" parent="Layers/play" unique_id=306933095]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(1300, 600, 1800, 600, 1800, 640, 1300, 640)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape8" type="Polygon2D" parent="Layers/play" unique_id=1724126219]
+[node name="Shape8" type="Polygon2D" parent="Layers/play" unique_id=1693766101]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(1300, 680, 1800, 680, 1800, 720, 1300, 720)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape9" type="Polygon2D" parent="Layers/play" unique_id=1474380095]
+[node name="Shape9" type="Polygon2D" parent="Layers/play" unique_id=634224111]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(1580, 1260, 1640, 1260, 1640, 1300, 1580, 1300)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape10" type="Polygon2D" parent="Layers/play" unique_id=357413399]
+[node name="Shape10" type="Polygon2D" parent="Layers/play" unique_id=172112185]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(1950, 380, 2110, 380, 2110, 540, 1950, 540)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape11" type="Polygon2D" parent="Layers/play" unique_id=2060736276]
+[node name="Shape11" type="Polygon2D" parent="Layers/play" unique_id=2012094163]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(2200, 850, 2320, 850, 2320, 910, 2200, 910)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape12" type="Polygon2D" parent="Layers/play" unique_id=649411121]
+[node name="Shape12" type="Polygon2D" parent="Layers/play" unique_id=2097501480]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(2300, 1100, 2600, 1100, 2600, 1300, 2300, 1300)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Shape13" type="Polygon2D" parent="Layers/play" unique_id=29528467]
+[node name="Shape13" type="Polygon2D" parent="Layers/play" unique_id=530618321]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(2450, 950, 2600, 950, 2600, 1100, 2450, 1100)
 script = ExtResource("5_suktw")
 solid = true
 outlined = true
 
-[node name="Pieces" type="Node2D" parent="." unique_id=676365184]
+[node name="Pieces" type="Node2D" parent="." unique_id=453410315]
 
-[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=542448446]
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1305427530]
 position = Vector2(150, 700)
 script = ExtResource("6_j8o5o")
 
-[node name="ZoomZone1" type="Node2D" parent="Pieces" unique_id=1778130165]
+[node name="ZoomZone1" type="Node2D" parent="Pieces" unique_id=664208198]
 position = Vector2(1500, 1000)
 script = ExtResource("7_k2mx1")
 size = Vector2(220, 300)
 view = 320.0
 
-[node name="Enemies" type="Node2D" parent="." unique_id=943937196]
+[node name="Enemies" type="Node2D" parent="." unique_id=348386754]
 
-[node name="Play" parent="." unique_id=930519170 instance=ExtResource("8_82mif")]
+[node name="Play" parent="." unique_id=1180023873 instance=ExtResource("8_82mif")]

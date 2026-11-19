@@ -116,12 +116,13 @@ static func add_exit(room: Room, box: Rect2, to: StringName, at: StringName, doo
 	return x
 
 
-static func add_zoom_zone(room: Room, box: Rect2, view: float) -> ZoomZone:
+static func add_zoom_zone(room: Room, box: Rect2, view: float, air: AtmosphereDef = null) -> ZoomZone:
 	var z: ZoomZone = ZoomZone.new()
 	z.name = "ZoomZone%d" % room.get_node("Pieces").get_child_count()
 	z.position = box.position
 	z.size = box.size
 	z.view = view
+	z.atmosphere = air
 	room.get_node("Pieces").add_child(z)
 	return z
 

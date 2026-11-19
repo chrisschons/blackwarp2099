@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## A scene's shapes go on DepthLayers by layer and depth (the `rough` ones keep the outline the
 ## JS baked); decor sprites go on them too; backdrop, entrances, exits, zoom zones and enemies
-## become room pieces. NPCs and things (test-npc, test-switch...) come in T5.3.
+## become room pieces (a zoom zone's air is the scene's with the zone's on top). NPCs and things (test-npc, test-switch...) come in T5.3.
 
 const SRC: String = "../theblackwarp/game/src/"
 const SCENES: String = SRC + "scenes/"
@@ -78,7 +78,8 @@ static func build(s: Dictionary) -> Room:
 		RoomTools.add_exit(room, Rect2(e.x, e.y, e.w, e.h), StringName(e.to), StringName(e.get("at", "")),
 			e.get("use", false), e.get("label", ""))
 	for z: Dictionary in s.get("zoomZones", []):
-		RoomTools.add_zoom_zone(room, Rect2(z.x, z.y, z.w, z.h), z.get("view", 0.0))
+		RoomTools.add_zoom_zone(room, Rect2(z.x, z.y, z.w, z.h), z.get("view", 0.0),
+			atmosphere_of(s, z) if z.has("atmosphere") else null)
 	for e: Dictionary in s.get("enemies", []):
 		var path: String = "res://content/enemies/%s.tres" % e.type
 		if not ResourceLoader.exists(path):

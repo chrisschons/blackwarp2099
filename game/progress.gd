@@ -1,6 +1,7 @@
 extends Node
 ## What persists between runs (autoload `Progress`): level, ink, scrap, what's unlocked and the
-## keyholes found. Saved as JSON to `user://progress.json`; loaded on start, saved on quit.
+## keyholes found; and where you are in the world (the room, the entrance you came in by, the
+## rooms visited, flags, and enemies that stay dead), as the JS save did. Saved as JSON to `user://progress.json`; loaded on start, saved on quit.
 
 signal changed
 ## A level was gained (ink reached the next level).
@@ -17,6 +18,14 @@ var scrap: int = 0
 var unlocked_weapons: Array[String] = []
 var unlocked_relics: Array[String] = []
 var keyholes: Array[String] = []
+## The room you're in and the entrance you came in by (a new game: empty).
+var room: String = ""
+var at: String = ""
+var visited: Array[String] = []
+## Things that happened ("talked:<room>:<npc>", switches...): name → value.
+var flags: Dictionary = {}
+## Room id → the keys of enemies there that stay dead.
+var cleared: Dictionary = {}
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH
 
@@ -67,6 +76,11 @@ func reset() -> void:
 	unlocked_weapons = START_WEAPONS.duplicate()
 	unlocked_relics = []
 	keyholes = []
+	room = ""
+	at = ""
+	visited = []
+	flags = {}
+	cleared = {}
 	changed.emit()
 
 
@@ -101,6 +115,11 @@ func to_dict() -> Dictionary:
 		"unlocked_weapons": unlocked_weapons,
 		"unlocked_relics": unlocked_relics,
 		"keyholes": keyholes,
+		"room": room,
+		"at": at,
+		"visited": visited,
+		"flags": flags,
+		"cleared": cleared,
 	}
 
 
@@ -111,6 +130,15 @@ func from_dict(d: Dictionary) -> void:
 	unlocked_weapons = _strings(d.get("unlocked_weapons", START_WEAPONS))
 	unlocked_relics = _strings(d.get("unlocked_relics", []))
 	keyholes = _strings(d.get("keyholes", []))
+	room = str(d.get("room", ""))
+	at = str(d.get("at", ""))
+	visited = _strings(d.get("visited", []))
+	flags = d.get("flags", {}) if d.get("flags") is Dictionary else {}
+	cleared = {}
+	var c: Variant = d.get("cleared", {})
+	if c is Dictionary:
+		for k: Variant in c:
+			cleared[str(k)] = _strings(c[k])
 	changed.emit()
 
 

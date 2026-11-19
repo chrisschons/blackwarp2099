@@ -27,6 +27,11 @@ const OUTLINE_PX: float = 3.0
 var solids: Solids = Solids.new()
 var _layers: Array[DepthLayer] = []
 var _outlined: Dictionary = {}  ## DepthLayer → Array[RoomShape] with outlines
+## The air: a zone's eases in over AIR_EASE seconds while the player is inside it.
+const AIR_EASE: float = 0.6
+var _air_zone: ZoomZone
+var _air_k: float = 0.0
+var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
 
 
 func _ready() -> void:
@@ -74,11 +79,13 @@ func _build_collision() -> void:
 		solids.add(poly)
 
 
-## The player starts at the first entrance (rooms without entrances leave it where it is).
+## The player starts at the entrance Rooms picks (rooms without entrances leave it where it is).
 func _place_player() -> void:
-	var e: Entrance = entrance(&"")
 	var p: Player = Combat.current.player if Combat.current != null else null
-	if e == null or p == null or Room.current(p) != self:
+	if p == null or Room.current(p) != self:
+		return
+	var e: Entrance = Rooms.arrive(self, p)
+	if e == null:
 		return
 	p.position = e.global_position
 	p.face = e.face
@@ -109,9 +116,10 @@ func view_rect() -> Rect2:
 	return Rect2(a, inv * vp - a)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _layers.is_empty():
 		return
+	_ease_air(delta)
 	var r: Rect2 = view_rect()
 	var center: Vector2 = r.get_center()
 	var cam: Camera2D = get_viewport().get_camera_2d()
@@ -122,6 +130,30 @@ func _process(_delta: float) -> void:
 		if _outlined.has(l):
 			for s: RoomShape in _outlined[l]:
 				s.outline_width = OUTLINE_PX * px / k
+
+
+## A zone's air eases in while the player is inside it, and out after (draw.js airOf): it
+## eases out of the old zone before easing into a new one.
+func _ease_air(delta: float) -> void:
+	var p: Player = Combat.current.player if Combat.current != null else null
+	var want: ZoomZone = ZoomZone.air_at(get_tree(), p.position) if p != null and is_inside_tree() else null
+	if want != _air_zone:
+		_air_k -= delta / AIR_EASE
+		if _air_k <= 0.0:
+			_air_k = 0.0
+			_air_zone = want
+	elif _air_zone != null:
+		_air_k = minf(1.0, _air_k + delta / AIR_EASE)
+	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k):
+		return
+	_air_drawn = [_air_zone, _air_k]
+	for l: DepthLayer in _layers:
+		if l.z == 0.0 or not l.material is ShaderMaterial:
+			continue
+		var look: Dictionary = atmosphere.look(l.z)
+		if _air_zone != null and _air_k > 0.0:
+			look = AtmosphereDef.blend(look, _air_zone.atmosphere.look(l.z), _air_k)
+		AtmosphereDef.set_look(l.material, look)
 
 
 ## A parallax layer's depth: its "depth" meta if set, else from how slowly it scrolls (0.6 → 12,

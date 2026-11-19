@@ -1,0 +1,218 @@
+extends CanvasLayer
+## Travel between rooms (autoload `Rooms`; port of the JS loadScene, game.js go/fade and
+## interact.js). Standing in an exit (or by an NPC or a thing, T5.3) shows a prompt; Use goes.
+## Going fades out, loads the room's scene, puts you at the entrance the exit names (or the room's
+## first), then fades in. Your health comes along; Progress remembers the room and entrance and
+## saves on every room change. F8 opens a list of every room (a debug picker).
+
+## A room was entered (after its pieces are ready and the player is placed).
+signal entered(room: Room)
+
+const FADE_OUT: float = 0.18
+const FADE_IN: float = 0.25
+## The prompt fades in over 0.2 s and out over 0.1 s, like the old balloon.
+const PROMPT_IN: float = 0.2
+const PROMPT_OUT: float = 0.1
+
+var world: WorldDef
+## Something you can use right now: { kind: "door" / "edge" / "npc" / "thing", node, label }.
+var focus: Dictionary = {}
+var _going: bool = false
+var _hp: int = -1  ## health carried into the next room (-1: none)
+var _prompt_alpha: float = 0.0
+var _shade: ColorRect
+var _bubble: Node2D
+var _picker: ItemList
+
+
+func _ready() -> void:
+	layer = 6  # over the HUD and the death screen
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	world = WorldDef.load_world()
+	_shade = ColorRect.new()
+	_shade.color = Color(0, 0, 0, 0)
+	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shade)
+	_bubble = Node2D.new()
+	_bubble.draw.connect(_draw_prompt)
+	add_child(_bubble)
+
+
+## The scene a new game (or a continue) starts in: the saved room, else the world's start.
+func start() -> void:
+	var id: StringName = StringName(Progress.room)
+	if id == &"" or not world.has_room(id):
+		id = world.start
+		Progress.at = ""
+	Progress.room = String(id)
+	get_tree().change_scene_to_file.call_deferred(WorldDef.scene_path(id))
+
+
+## Go to a room, arriving at entrance `at` (empty: its first).
+func go(to: StringName, at: StringName = &"") -> void:
+	if _going:
+		return
+	if not world.has_room(to):
+		push_warning("Rooms: no room \"%s\"" % to)
+		return
+	_going = true
+	var p: Player = _player()
+	_hp = p.hp if p != null else -1
+	get_tree().paused = true
+	var t: Tween = create_tween()
+	t.tween_property(_shade, "color:a", 1.0, FADE_OUT)
+	await t.finished
+	Progress.room = String(to)
+	Progress.at = String(at)
+	get_tree().change_scene_to_file(WorldDef.scene_path(to))
+	await get_tree().scene_changed
+	get_tree().paused = false
+	t = create_tween()
+	t.tween_property(_shade, "color:a", 0.0, FADE_IN)
+	await t.finished
+	_going = false
+
+
+## A room asks where its player arrives: the entrance Progress names if this is the room it's
+## going to, else the room's first. Also brings the carried health along, marks the room visited
+## and saves.
+func arrive(room: Room, p: Player) -> Entrance:
+	var want: StringName = StringName(Progress.at) if Progress.room == String(room.id) else &""
+	var e: Entrance = room.entrance(want)
+	if room.id != &"" and world.has_room(room.id):
+		Progress.room = String(room.id)
+		Progress.at = String(e.id) if e != null else ""
+		if not Progress.visited.has(String(room.id)):
+			Progress.visited.append(String(room.id))
+		Progress.save_file()
+	if _hp > 0 and p != null:
+		p.hp = mini(_hp, p.max_hp)
+	_hp = -1
+	focus = {}
+	_prompt_alpha = 0.0
+	entered.emit.call_deferred(room)
+	return e
+
+
+func _player() -> Player:
+	return Combat.current.player if Combat.current != null else null
+
+
+func _physics_process(delta: float) -> void:
+	var p: Player = _player()
+	var room: Room = Room.current(p) if p != null else null
+	var now: Dictionary = {}
+	if room != null and not _going and not get_tree().paused and not p.dead:
+		now = _find_focus(room, p)
+	if not now.is_empty():
+		focus = now
+	_prompt_alpha = move_toward(_prompt_alpha, 1.0 if not now.is_empty() else 0.0,
+		delta / (PROMPT_IN if not now.is_empty() else PROMPT_OUT))
+	if now.is_empty() and _prompt_alpha == 0.0:
+		focus = {}
+	_bubble.queue_redraw()
+	if not now.is_empty() and Input.is_action_just_pressed("use"):
+		_use(now)
+
+
+## What you could use from here: an exit you're standing in.
+func _find_focus(room: Room, p: Player) -> Dictionary:
+	for n: Node in room.get_tree().get_nodes_in_group(&"exit"):
+		var x: Exit = n
+		if x.touches(p.position, p.radius()):
+			return { "kind": "door" if x.door else "edge", "node": x, "label": x.prompt() }
+	return {}
+
+
+func _use(f: Dictionary) -> void:
+	if f.kind == "door" or f.kind == "edge":
+		var x: Exit = f.node
+		go(x.to, x.at)
+
+
+# ---------------- the prompt bubble ("E  Go"), a fixed size on screen ----------------
+
+func _draw_prompt() -> void:
+	if focus.is_empty() or _prompt_alpha <= 0.0 or not is_instance_valid(focus.node):
+		return
+	var p: Player = _player()
+	if p == null:
+		return
+	var ct: Transform2D = get_viewport().get_canvas_transform()
+	var node: Node2D = focus.node
+	var anchor: Vector2
+	if focus.kind == "door":  # above the door
+		var x: Exit = node
+		anchor = ct * (x.global_position + Vector2(x.size.x / 2.0, 0.0)) - Vector2(0, 8)
+	elif focus.kind == "edge":  # above the player
+		anchor = ct * p.global_position - Vector2(0, 3.0 * p.radius() * ct.get_scale().y + 6.0)
+	else:  # over its head
+		anchor = ct * node.global_position - Vector2(0, 30.0 * ct.get_scale().y)
+	anchor.y -= (1.0 - _prompt_alpha) * 6.0
+	var font: Font = ThemeDB.fallback_font
+	var size: int = 14
+	var text: String = String(focus.label)
+	var key: String = _use_key()
+	var tw: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var kw: float = font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 8.0
+	var pad: float = 7.0
+	var h: float = 26.0
+	var w: float = kw + pad * 3.0 + tw
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var bx: float = clampf(anchor.x - w / 2.0, 8.0, vp.x - 8.0 - w)
+	var by: float = maxf(anchor.y - h, 8.0)
+	var a: float = _prompt_alpha
+	var cream: Color = Color("#ece4d0")
+	_bubble.draw_rect(Rect2(bx, by, w, h), Color(0.043, 0.039, 0.07, 0.92 * a))
+	_bubble.draw_rect(Rect2(bx, by, w, h), Color(cream, a), false, 1.5)
+	var tx: float = clampf(anchor.x, bx + 8.0, bx + w - 8.0)
+	_bubble.draw_colored_polygon(PackedVector2Array([Vector2(tx - 5, by + h), Vector2(tx, by + h + 6), Vector2(tx + 5, by + h)]), Color(cream, a))
+	_bubble.draw_rect(Rect2(bx + pad, by + 4.0, kw, h - 8.0), Color(cream, a))
+	_bubble.draw_string(font, Vector2(bx + pad + 4.0, by + h / 2.0 + 5.0), key, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.043, 0.039, 0.07, a))
+	_bubble.draw_string(font, Vector2(bx + pad * 2.0 + kw, by + h / 2.0 + 5.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(cream, a))
+
+
+## The key shown in the prompt (LB on a pad).
+func _use_key() -> String:
+	return "E"
+
+
+# ---------------- F8: every room (a debug picker) ----------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	var k: InputEventKey = event as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F8:
+		_toggle_picker()
+		get_viewport().set_input_as_handled()
+
+
+func _toggle_picker() -> void:
+	if _picker != null:
+		_close_picker()
+		return
+	_picker = ItemList.new()
+	_picker.position = Vector2(40, 60)
+	_picker.size = Vector2(360, 560)
+	var bg: StyleBoxFlat = StyleBoxFlat.new()
+	bg.bg_color = Color(0.043, 0.039, 0.07, 0.96)
+	bg.border_color = Color("#ece4d0")
+	bg.set_border_width_all(1)
+	bg.set_content_margin_all(6)
+	_picker.add_theme_stylebox_override(&"panel", bg)
+	for id: StringName in world.order:
+		var visited: bool = Progress.visited.has(String(id))
+		_picker.add_item(("• " if visited else "  ") + String(id))
+	_picker.item_activated.connect(func(i: int) -> void:
+		_close_picker()
+		go(world.order[i]))
+	add_child(_picker)
+	_picker.grab_focus()
+	_picker.select(maxi(0, world.order.find(StringName(Progress.room))))
+	get_tree().paused = true
+
+
+func _close_picker() -> void:
+	_picker.queue_free()
+	_picker = null
+	get_tree().paused = false

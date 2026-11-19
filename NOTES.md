@@ -592,3 +592,24 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 **Checked:** screenshots of canyon, brute-outpost, the-descent, hot-hot-heat and depth-test; a 300-frame fight in mortal-combat (51 enemies, ~8 ms per frame). 19 tests pass. Bomb full peak: 26.
 
 **Next:** T5.2, travel.
+
+## T5.2: travel (2026-11-19)
+
+**What changed**
+- **`Rooms`** (a new autoload, `game/rooms.gd`; port of the JS loadScene, game.js `go`, interact.js):
+  - Standing in an exit shows the **"E Enter" / "E Go" prompt**, a fixed size on screen: above a door, or above you for an edge exit. It fades in over 0.2 s and out over 0.1 s.
+  - **Use** (the new `use` action: E, pad LB) goes: fade out (0.18 s), load the room, put you at the entrance the exit names (else the room's first, facing its way), fade in (0.25 s). The world holds still while it fades.
+  - Your health comes along to the next room; weapons, relics and Surge already lived in `Run`.
+- **Saving where you are:** `Progress` now holds the room, the entrance you came in by, the rooms visited, flags and cleared enemies (the last two for T5.3). It saves on every room change, as the JS did. Dying and retrying puts you back at the entrance you came in by.
+- **Main scene: `game/boot.tscn`.** It continues from the save, else starts at the world's start room. **Heads-up:** that's `canyon`, the first in the JS world order, as in the JS, but canyon (and flight-room, upper-canyon, mortal-combat, test-room, depth-test) has no exits. The 15 rooms that link up start from any of the others. Change `start` in `content/world.tres` to pick another, or use F8.
+- **F8: every room** (a debug picker, • = visited): Enter goes there.
+- **Zone air:** a zoom zone can carry an `atmosphere`. Inside it, the depth tint eases to it over 0.6 s and eases back out after (draw.js airOf). depth-test's pocket goes dark and grey. The importer builds it from the scene's air with the zone's on top.
+- **New tests** (`tests/test_world.gd`): every room loads and has an entrance; all 36 exits lead to a room that has the named entrance and a way back; the depth scale; the air blend. 23 tests now.
+
+**What to try:** run the game (F5, or Cmd+B on a Mac). Press F8 → `brute-outpost`, then walk through the doors and edge exits (E at each): brute-bar, secret-stash, death-canyon-1 and 2, undertown, the-hollow-earth, hot-hot-heat, the-descent, gold-coast, skyway, duncan-town (bedroom, garage), long-ermpty-rail. In depth-test, fly right into the dark pocket.
+
+**Heads-up for the editor:** `project.godot` changed (the `Rooms` autoload, the `use` input, the main scene) while the editor was open. Use Project → Reload Current Project, or the editor may save its old copy over it.
+
+**Checked:** a tour of all 36 exits (stand in it, press Use, arrive at the right entrance of the right room, with a way back): 36/36, 15 rooms visited; the prompt over a door; depth-test's pocket; F8 to skyway saves room, entrance and visited.
+
+**Next:** T5.3, NPCs, dialogue, things and what stays dead.

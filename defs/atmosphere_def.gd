@@ -41,18 +41,40 @@ func _curve(c: Curve, u: float, behind: bool) -> float:
 	return minf(0.85, u * DEEP / 16.0) if behind else minf(0.7, u * DEEP / 14.0)
 
 
-## Apply to a parallax layer at depth z: a depth material on it, its children using it.
+## Partway from one look to another (a zone's air easing in): the fade amounts blend, the colour
+## weighted by how much each contributes (atmosphere.js blendLook).
+static func blend(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
+	if w <= 0.0:
+		return a
+	if w >= 1.0:
+		return b
+	var ka: float = a.amount * (1.0 - w)
+	var kb: float = b.amount * w
+	var amount: float = ka + kb
+	return {
+		"fog": (a.fog as Color).lerp(b.fog, kb / amount) if amount > 0.0 else b.fog,
+		"amount": amount,
+		"grey": lerpf(a.grey, b.grey, w),
+		"darken": lerpf(a.darken, b.darken, w),
+	}
+
+
+## Apply to a layer at depth z: a depth material on it, its children using it.
 func apply(layer: CanvasItem, z: float) -> void:
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = load("res://fx/depth.gdshader")
-	var l: Dictionary = look(z)
-	m.set_shader_parameter(&"fog", l.fog)
-	m.set_shader_parameter(&"amount", l.amount)
-	m.set_shader_parameter(&"grey", l.grey)
-	m.set_shader_parameter(&"darken", l.darken)
+	set_look(m, look(z))
 	m.set_shader_parameter(&"dot_amount", pattern)
 	m.set_shader_parameter(&"dot_size", pattern_size)
 	m.set_shader_parameter(&"dot_radius", clampf(0.45 - 0.35 * clampf(z / DEEP, 0.0, 1.0), 0.05, 0.6))
 	layer.material = m
 	for n: Node in layer.find_children("*", "CanvasItem", true, false):
 		(n as CanvasItem).use_parent_material = true
+
+
+## Puts a look ({ fog, amount, grey, darken }) on a depth material.
+static func set_look(m: ShaderMaterial, l: Dictionary) -> void:
+	m.set_shader_parameter(&"fog", l.fog)
+	m.set_shader_parameter(&"amount", l.amount)
+	m.set_shader_parameter(&"grey", l.grey)
+	m.set_shader_parameter(&"darken", l.darken)
