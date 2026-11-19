@@ -12,6 +12,7 @@ SOLIDS = [
 ENEMIES = [  # name, def, (x, y)
     ("Turret", "turret", (1700, 840)), ("Chaser", "chaser", (600, 1000)), ("Darter", "darter", (1300, 700)),
     ("Orbiter", "orbiter", (2000, 600)), ("HeavyDummy", "bigdummy", (400, 1380)),
+    ("Hopper", "hopper", (2500, 1100)), ("Crawler", "crawler", (900, 1230)),
 ]
 EXT = [("Script", "res://rooms/room.gd", "room"), ("Script", "res://game/player.gd", "player"),
        ("Script", "res://game/camera.gd", "camera"), ("Texture2D", "res://img/player.png", "tex"),

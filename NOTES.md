@@ -464,3 +464,16 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **Checked** (enemy room, walking the player past each): the darter went stalk → aim → dash → rest; the orbiter held about 193 px off (ring 180) and fired; the turret aimed and fired; enemies hit the player 8 times on the way.
 
 **Next:** T3.2, the heavy dummy in place, the hopper and the crawler.
+
+## T3.2: hopper, crawler (and the heavy dummy) (2026-11-19)
+
+**What changed**
+- **`HopperBrain`** (`enemies.js hopper`): its own gravity (900), lands on terrain and settles on top, bonks off walls, bumps its head; on the ground, every 1.2 s × 0.8–1.2 while you're within 700 it hops toward you (430 × 0.8–1.1 up, up to 220 sideways) and fires at you at the top of the hop; falls out of the room → home. Squashes on take-off, stretches in the air.
+- **`CrawlerBrain`** (`enemies.js crawler`, `crawlerNeedles`, `crawlerBody`): clings to the nearest terrain outline (`Solids.nearest_edge` / `crawl`). Near you (440): skitters (a new direction and dash speed every 0.25–0.75 s) and stops to fire bursts of 5 needles 0.08 s apart every 1.8 s, flashing first. Otherwise it roams, turning back every 3–8 s. Its 6 body parts follow the path it took, each smaller; any part can be shot and hurts to touch (`Enemy.parts`).
+- **Deliberate difference:** where two shapes meet, the JS crawler hopped onto the next one. Here an edge buried in another shape (like a mound's bottom sitting on the floor) is a dead end and it turns back.
+- The heavy dummy (140 hp, armoured look) came in with T3.1.
+- `content/projectiles/enemy_hopper.tres`, `enemy_crawler.tres` (the needle look). The enemy room has a hopper on the plateau and a crawler on the mound. `tools/import.tscn -- enemies hopper crawler` imports just those.
+
+**Checked:** the hopper landed on the plateau (y 1134, the top at 1150 less its radius), hopped twice in 3 s and fired at the top of a hop; the crawler clung to the mound with 6 parts (radii 10.4 → 6.6), fired needle bursts when the player came near, and died to Crystals fired at its body.
+
+**Next:** T3.3, the midboss, elite drops and the over/behind layering.

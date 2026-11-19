@@ -9,7 +9,8 @@ const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun"
 	"tentacles"]
 ## Specials whose JSON is mapped by hand (their launches, perOrb sizes and crawl runs).
 const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
-const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer", "turret", "chaser", "bigdummy", "darter", "orbiter"]
+const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer", "turret", "chaser", "bigdummy", "darter", "orbiter",
+	"hopper", "crawler"]
 const HEAVIES: Array[String] = ["punch"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
 const RELICS: Array[String] = ["tentacle", "zap", "ricochet", "orbit", "burst", "mines", "bees", "seekerdrills",
@@ -893,9 +894,30 @@ static func _enemy(j: Dictionary) -> EnemyDef:
 			tb.shot_speed = params.shot
 			tb.shot = _enemy_shot(id, 6.0, 3.0, 1.0, e.color)  # (enemies.js turret: r 6, life 3, damage 1)
 			b = tb
+		"hopper":
+			var hb: HopperBrain = HopperBrain.new()
+			hb.hop = params.hop
+			hb.every = params.every
+			hb.gravity = params.gravity
+			hb.shot_speed = params.shot
+			hb.shot = _enemy_shot(id, 5.0, 3.0, 1.0, Color("#ffd447"))  # (enemies.js hopper's shot)
+			b = hb
+		"crawler":
+			var cb: CrawlerBrain = CrawlerBrain.new()
+			cb.parts = int(params.parts)
+			cb.range_ = params.range
+			cb.every = params.every
+			cb.burst = int(params.burst)
+			cb.gap = params.gap
+			cb.spread = params.spread
+			cb.shot_speed = params.needle
+			# (enemies.js crawlerNeedles: r 3, life 2.5, damage 1, the needle look)
+			cb.shot = _enemy_shot(id, 3.0, 2.5, 1.0, Color("#d6ff9a"), PackedVector2Array([Vector2(-7, -1),
+				Vector2(4, -1), Vector2(4, -2), Vector2(8, 0), Vector2(4, 2), Vector2(4, 1), Vector2(-7, 1)]))
+			b = cb
 	if b != null:
-		b.speed = brain.get("speed", 0.0)
-		b.sight = brain.get("sight", 0.0)
+		b.speed = brain.get("speed", params.get("speed", 0.0))
+		b.sight = brain.get("sight", params.get("sight", 0.0))
 	e.brain = b
 	return e
 
