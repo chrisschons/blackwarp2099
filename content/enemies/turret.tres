@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/turret.gd" id="1_eqsyr"]
+[ext_resource type="Resource" path="res://content/projectiles/enemy_turret.tres" id="2_qlfsm"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="3_juf3x"]
+
+[sub_resource type="Resource" id="Resource_fyg77"]
+script = ExtResource("1_eqsyr")
+shot = ExtResource("2_qlfsm")
+
+[resource]
+script = ExtResource("3_juf3x")
+name = "Turret"
+color = Color(0.9411765, 0.5411765, 0.23529412, 1)
+look = 7
+hp = 14.0
+radius = 16.0
+mass = 0.0
+respawn = 4.0
+ink = 5
+scrap = 3
+brain = SubResource("Resource_fyg77")

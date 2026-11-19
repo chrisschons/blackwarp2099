@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" path="res://game/player.gd" id="player"]
+[ext_resource type="Script" path="res://game/camera.gd" id="camera"]
+[ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
+[ext_resource type="Script" path="res://game/combat.gd" id="combat"]
+[ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
+[ext_resource type="Script" path="res://game/fx.gd" id="fx"]
+[ext_resource type="Script" path="res://game/enemy.gd" id="enemy"]
+[ext_resource type="Script" path="res://game/primary_slot.gd" id="slot"]
+[ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
+[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
+[ext_resource type="Resource" path="res://content/weapons/bomb.tres" id="bomb"]
+[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
+[ext_resource type="Resource" path="res://content/enemies/bigdummy.tres" id="def_bigdummy"]
+[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="def_chaser"]
+[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="def_darter"]
+[ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="def_orbiter"]
+[ext_resource type="Resource" path="res://content/enemies/turret.tres" id="def_turret"]
+
+[sub_resource type="CircleShape2D" id="player_shape"]
+radius = 6.0
+
+[node name="EnemyRoom" type="Node2D"]
+script = ExtResource("room")
+size = Vector2(3200, 1600)
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("player", "bullets", "fx")]
+script = ExtResource("combat")
+player = NodePath("../Player")
+bullets = NodePath("../Bullets")
+fx = NodePath("../Fx")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+z_index = -10
+offset_right = 3200.0
+offset_bottom = 1600.0
+mouse_filter = 2
+color = Color(0.11, 0.1, 0.14, 1)
+
+[node name="Solids" type="Node2D" parent="."]
+
+[node name="Solid0" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid0"]
+polygon = PackedVector2Array(0, 1450, 3200, 1450, 3200, 1600, 0, 1600)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid0"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(0, 1450, 3200, 1450, 3200, 1600, 0, 1600)
+
+[node name="Solid1" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid1"]
+polygon = PackedVector2Array(0, 0, 3200, 0, 3200, 80, 0, 80)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid1"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(0, 0, 3200, 0, 3200, 80, 0, 80)
+
+[node name="Solid2" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid2"]
+polygon = PackedVector2Array(0, 0, 80, 0, 80, 1600, 0, 1600)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid2"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(0, 0, 80, 0, 80, 1600, 0, 1600)
+
+[node name="Solid3" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid3"]
+polygon = PackedVector2Array(3120, 0, 3200, 0, 3200, 1600, 3120, 1600)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid3"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(3120, 0, 3200, 0, 3200, 1600, 3120, 1600)
+
+[node name="Solid4" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid4"]
+polygon = PackedVector2Array(700, 1450, 820, 1250, 1000, 1250, 1120, 1450)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid4"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(700, 1450, 820, 1250, 1000, 1250, 1120, 1450)
+
+[node name="Solid5" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid5"]
+polygon = PackedVector2Array(1500, 900, 1900, 880, 1950, 1000, 1550, 1030)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid5"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(1500, 900, 1900, 880, 1950, 1000, 1550, 1030)
+
+[node name="Solid6" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid6"]
+polygon = PackedVector2Array(2300, 1450, 2350, 1150, 2650, 1150, 2700, 1450)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid6"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(2300, 1450, 2350, 1150, 2650, 1150, 2700, 1450)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Turret" type="Node2D" parent="Enemies"]
+position = Vector2(1700, 840)
+script = ExtResource("enemy")
+def = ExtResource("def_turret")
+
+[node name="Chaser" type="Node2D" parent="Enemies"]
+position = Vector2(600, 1000)
+script = ExtResource("enemy")
+def = ExtResource("def_chaser")
+
+[node name="Darter" type="Node2D" parent="Enemies"]
+position = Vector2(1300, 700)
+script = ExtResource("enemy")
+def = ExtResource("def_darter")
+
+[node name="Orbiter" type="Node2D" parent="Enemies"]
+position = Vector2(2000, 600)
+script = ExtResource("enemy")
+def = ExtResource("def_orbiter")
+
+[node name="HeavyDummy" type="Node2D" parent="Enemies"]
+position = Vector2(400, 1380)
+script = ExtResource("enemy")
+def = ExtResource("def_bigdummy")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(250, 1000)
+motion_mode = 1
+script = ExtResource("player")
+
+[node name="Shape" type="CollisionShape2D" parent="Player"]
+shape = SubResource("player_shape")
+
+[node name="Visual" type="Node2D" parent="Player"]
+
+[node name="Flame" type="Polygon2D" parent="Player/Visual"]
+visible = false
+position = Vector2(-13.2, 0)
+color = Color(0.941, 0.541, 0.235, 0.8)
+polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
+
+[node name="Sprite" type="Sprite2D" parent="Player/Visual"]
+scale = Vector2(0.721, 0.721)
+texture = ExtResource("tex")
+offset = Vector2(-6, 11.6)
+
+[node name="PrimarySlot" type="Node" parent="Player"]
+script = ExtResource("slot")
+weapons = Array[Resource]([ExtResource("crystals")])
+
+[node name="SpecialSlot" type="Node2D" parent="Player"]
+script = ExtResource("special_slot")
+weapons = Array[Resource]([ExtResource("bomb")])
+
+[node name="HeavySlot" type="Node2D" parent="Player"]
+script = ExtResource("heavy_slot")
+heavy = ExtResource("punch")
+
+[node name="Bullets" type="Node2D" parent="."]
+script = ExtResource("bullets")
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("fx")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+process_callback = 0
+script = ExtResource("camera")
+target = NodePath("../Player")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Debug" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -140.0
+offset_right = 600.0
+offset_bottom = -8.0
+grow_vertical = 0
+script = ExtResource("hud")

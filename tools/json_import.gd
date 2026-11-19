@@ -9,7 +9,7 @@ const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun"
 	"tentacles"]
 ## Specials whose JSON is mapped by hand (their launches, perOrb sizes and crawl runs).
 const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
-const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
+const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer", "turret", "chaser", "bigdummy", "darter", "orbiter"]
 const HEAVIES: Array[String] = ["punch"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
 const RELICS: Array[String] = ["tentacle", "zap", "ricochet", "orbit", "burst", "mines", "bees", "seekerdrills",
@@ -24,8 +24,7 @@ const BOMB_BOUNCES: int = 2
 
 static func run() -> void:
 	import_weapons(WEAPONS)
-	for id: String in ENEMIES:
-		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
+	import_enemies(ENEMIES)
 	import_heavies()
 	import_bomb_types(BOMB_TYPES)
 	import_statuses()
@@ -356,6 +355,11 @@ static func import_weapons(ids: Array[String]) -> void:
 		var j: Dictionary = _read("weapons/%s.json" % id)
 		var w: WeaponDef = _special(id, j) if id in SPECIALS else _weapon(id, j)
 		_save(w, "res://content/weapons/%s.tres" % id)
+
+
+static func import_enemies(ids: Array[String]) -> void:
+	for id: String in ids:
+		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
 
 
 static func import_heavies() -> void:
@@ -799,40 +803,113 @@ static func _bomb(id: String, b: Dictionary, w: WeaponDef, color: Color) -> void
 
 static func _enemy(j: Dictionary) -> EnemyDef:
 	var e: EnemyDef = EnemyDef.new()
+	var id: String = j.get("id", "")
 	var comp: Dictionary = j.get("components", {})
 	var body: Dictionary = comp.get("body", {})
 	var health: Dictionary = comp.get("health", {})
+	var contact: Dictionary = comp.get("contact", {})
 	e.name = j.get("name", "")
 	e.color = Color(j.get("color", "#ffffff"))
 	e.hp = health.get("hp", 1.0)
 	e.respawn = health.get("respawn", 0.0)
 	e.radius = body.get("r", 10.0)
 	e.mass = body.get("mass", 1.0)
-	e.touch_damage = comp.get("contact", {}).get("damage", 0.0)
+	e.touch_damage = contact.get("damage", 0.0)
+	e.bite = contact.get("style") == "bite"
+	e.bite_reach = contact.get("reach", 0.0)
+	e.bounce = contact.get("bounce", 1.6)
 	e.ink = int(comp.get("drops", {}).get("ink", 1))
 	e.scrap = int(comp.get("drops", {}).get("scrap", 0))
-
+	var looks: Dictionary = { "dummy": EnemyDef.Look.DUMMY, "bigdummy": EnemyDef.Look.BIG_DUMMY,
+		"drifter": EnemyDef.Look.DRIFTER, "swarmer": EnemyDef.Look.SWARMER, "chaser": EnemyDef.Look.CHASER,
+		"darter": EnemyDef.Look.DARTER, "orbiter": EnemyDef.Look.ORBITER, "turret": EnemyDef.Look.TURRET,
+		"hopper": EnemyDef.Look.HOPPER, "crawler": EnemyDef.Look.CRAWLER, "midboss": EnemyDef.Look.MIDBOSS }
+	e.look = looks.get(id, EnemyDef.Look.DUMMY)
 	var brain: Dictionary = comp.get("brain", {})
-	e.speed = brain.get("speed", 0.0)
-	e.sight = brain.get("sight", 0.0)
-	for step: Dictionary in brain.get("steps", []):
-		match step.get("type"):
-			"hover":
-				e.brain = EnemyDef.Brain.HOVER
-				e.hover_size = Vector2(step.x.amp, step.y.amp)
-				e.hover_rate = Vector2(step.x.rate, step.y.rate)
-				e.hover_pull = step.get("pull", 0.0)
-			"seek":
-				e.brain = EnemyDef.Brain.SWARM
-				e.seek_push = step.get("push", 0.0)
-			"jitter":
-				e.jitter = step.get("amount", 0.0)
-			"separate":
-				e.apart = step.get("within", 0.0)
-				e.apart_push = step.get("push", 0.0)
-			"cap":
-				e.speed_max = step.get("speed", 0.0)
+	var steps: Array = brain.get("steps", [])
+	var params: Dictionary = brain.get("params", {})
+	var step: Callable = func(type: String) -> Dictionary:
+		for st: Dictionary in steps:
+			if st.get("type") == type:
+				return st
+		return {}
+	var b: EnemyBrain = null
+	match id:
+		"drifter":
+			var h: Dictionary = step.call("hover")
+			var hb: HoverBrain = HoverBrain.new()
+			hb.size = Vector2(h.x.amp, h.y.amp)
+			hb.rate = Vector2(h.x.rate, h.y.rate)
+			hb.pull = h.get("pull", 4.0)
+			b = hb
+		"swarmer":
+			var sb: SwarmBrain = SwarmBrain.new()
+			sb.seek_push = step.call("seek").get("push", 5.0)
+			sb.jitter = step.call("jitter").get("amount", 0.0)
+			sb.apart = step.call("separate").get("within", 0.0)
+			sb.apart_push = step.call("separate").get("push", 0.0)
+			sb.speed_max = step.call("cap").get("speed", 1.0)
+			b = sb
+		"chaser":
+			var cb: ChaserBrain = ChaserBrain.new()
+			cb.seek_push = step.call("seek").get("push", 4.0)
+			cb.home_push = step.call("goHome").get("push", 4.0)
+			for st: Dictionary in steps:
+				if st.get("type") == "cap" and st.get("when") == "clear":
+					cb.speed_max = st.speed
+			b = cb
+		"darter":
+			var S: Dictionary = brain.states
+			var stalk: Dictionary = S.stalk.steps.filter(func(x: Dictionary) -> bool: return x.type == "keepDistance")[0]
+			var db: DarterBrain = DarterBrain.new()
+			db.keep = stalk.keep
+			db.push = stalk.push
+			db.back = stalk.back
+			db.aim_within = S.stalk.next[0].when.within
+			db.aim_time = S.aim.time
+			db.dash_time = S.dash.time
+			db.dash_speed = S.dash.steps[0].speed
+			db.rest_time = S.rest.time
+			b = db
+		"orbiter":
+			var c: Dictionary = step.call("circle")
+			var sh: Dictionary = step.call("shoot")
+			var ob: OrbiterBrain = OrbiterBrain.new()
+			ob.ring = c.ring
+			ob.around = c.around
+			ob.pull = c.pull
+			ob.every = sh.every
+			ob.vary_min = sh.vary[0]
+			ob.vary_plus = sh.vary[1]
+			ob.tell = sh.tell
+			ob.shot_speed = sh.speed
+			ob.shot = _enemy_shot(id, sh.r, sh.life, sh.damage, e.color)
+			b = ob
+		"turret":
+			var tb: TurretBrain = TurretBrain.new()
+			tb.range_ = params.range
+			tb.every = params.every
+			tb.tell = params.tell
+			tb.shot_speed = params.shot
+			tb.shot = _enemy_shot(id, 6.0, 3.0, 1.0, e.color)  # (enemies.js turret: r 6, life 3, damage 1)
+			b = tb
+	if b != null:
+		b.speed = brain.get("speed", 0.0)
+		b.sight = brain.get("sight", 0.0)
+	e.brain = b
 	return e
+
+
+## An enemy's shot (it hurts the player): content/projectiles/enemy_<id>.tres.
+static func _enemy_shot(id: String, r: float, life: float, damage: float, color: Color,
+		look: PackedVector2Array = PackedVector2Array()) -> ProjectileDef:
+	var p: ProjectileDef = ProjectileDef.new()
+	p.radius = r
+	p.life = life
+	p.damage = damage
+	p.color = color
+	p.look = look
+	return _save(p, "res://content/projectiles/enemy_%s.tres" % id)
 
 
 static func _read(rel: String) -> Dictionary:

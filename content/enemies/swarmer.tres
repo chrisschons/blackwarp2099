@@ -1,22 +1,22 @@
 [gd_resource type="Resource" script_class="EnemyDef" format=3]
 
-[ext_resource type="Script" path="res://defs/enemy_def.gd" id="1_idn2d"]
+[ext_resource type="Script" path="res://behaviours/enemies/swarm.gd" id="1_uuwje"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_s1vfu"]
+
+[sub_resource type="Resource" id="Resource_qnefi"]
+script = ExtResource("1_uuwje")
+speed = 300.0
+sight = 600.0
 
 [resource]
-script = ExtResource("1_idn2d")
+script = ExtResource("2_s1vfu")
 name = "Swarmer"
 color = Color(1, 0.60784316, 0.8156863, 1)
+look = 3
 hp = 1.5
 radius = 6.0
 mass = 0.3
-touch_damage = 1.0
 respawn = 2.0
+touch_damage = 1.0
 ink = 1
-brain = 2
-speed = 300.0
-sight = 600.0
-seek_push = 5.0
-jitter = 2400.0
-apart = 22.0
-apart_push = 600.0
-speed_max = 1.3
+brain = SubResource("Resource_qnefi")

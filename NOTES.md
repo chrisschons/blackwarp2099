@@ -445,3 +445,22 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 - The T0 gate (milestone 8) is still open.
 
 **Next:** T3, enemies.
+
+## T3.1: brains as behaviour scripts; chaser, darter, orbiter, turret (2026-11-19)
+
+**What changed**
+- **`EnemyDef`** reshaped: `look` (how it's drawn), Body (`hp`, `radius`, `mass`, `respawn`, `layer`: behind / with / in front of the player), Contact (`touch_damage`, `bite` + `bite_reach`, `bounce`), Drops (`ink`, `scrap`, `relic_chance`), and **`brain: EnemyBrain`** in place of the old brain enum and its fields.
+- **`EnemyBrain`** (`defs/enemy_brain.gd`): `speed`, `sight`, `think()`, `moves_itself()`, `touched()`. **`Motions`** (`game/motions.gd`, port of `motions.js`): seek, go home, keep distance, circle, wander, jitter, separate, cap, brake.
+- **Brains** (`behaviours/enemies/`): `HoverBrain` (drifter), `SwarmBrain` (swarmer), **`ChaserBrain`** (chases and bites; wanders when confused), **`DarterBrain`** (stalk at 230 → aim 0.45 s with a flash and a dashed line → dash at 760 → rest; touching you sends it to rest), **`OrbiterBrain`** (circles at 180, fires every 2.2 s × 0.8–1.2 with a warning), **`TurretBrain`** (aims, fires every 1.7 s with a warning while you're within 720).
+- **`Enemy`**: brains think; generic contact (touch, or bite with reach) then bounce off at `bounce` × speed; `shoot()` (enemy shots through `Bullets`, which the punch reflects); `state`, `tell`, `aim`, `fire`; `summon`; body `parts` that can be hit (for the crawler; `Bullets` hashes and tests them).
+- **Looks** (`game/enemy_looks.gd`, port of `drawEnemies`): dummy, heavy dummy, drifter, swarmer, chaser, darter, orbiter, turret, hopper, crawler, midboss.
+- **Enemy shots** are ProjectileDefs: `content/projectiles/enemy_turret.tres`, `enemy_orbiter.tres`.
+- **Relic pickups** (`Pickups.drop_relic`; an enemy drops one with its `relic_chance`): a spinning gold square that adds a random relic to the run, unlocks it in `Progress`, and shows "RELIC: name" (`Events.relic_found`).
+- Imported: dummy, drifter, swarmer (re-imported to the new shape), turret, chaser, heavy dummy, darter, orbiter. `tools/import.tscn -- enemies`.
+- **`rooms/enemy_room.tscn`** (written by `tools/gen/enemy_room.py`): terrain plus one of each enemy, for T3.
+
+**Deliberate difference:** a confused turret just holds fire (the JS turned it on its friends).
+
+**Checked** (enemy room, walking the player past each): the darter went stalk → aim → dash → rest; the orbiter held about 193 px off (ring 180) and fired; the turret aimed and fired; enemies hit the player 8 times on the way.
+
+**Next:** T3.2, the heavy dummy in place, the hopper and the crawler.

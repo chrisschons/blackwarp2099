@@ -10,6 +10,8 @@ signal kill(source: HitSource, target: Enemy)
 signal full_charge(slot: StringName)
 ## The player started boosting.
 signal boost_start
+## A relic was picked up (its id).
+signal relic_found(id: StringName)
 ## The player's health hit 0.
 signal player_died
 ## The heavy struck.

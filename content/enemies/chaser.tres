@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/chaser.gd" id="1_pg8ah"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_4vbxn"]
+
+[sub_resource type="Resource" id="Resource_etvbw"]
+script = ExtResource("1_pg8ah")
+speed = 210.0
+sight = 520.0
+
+[resource]
+script = ExtResource("2_4vbxn")
+name = "Chaser"
+color = Color(1, 0.24705882, 0.49803922, 1)
+look = 4
+hp = 3.0
+radius = 9.0
+mass = 0.6
+respawn = 2.5
+touch_damage = 1.0
+bite = true
+bite_reach = 2.0
+bounce = 1.8
+ink = 2
+scrap = 1
+brain = SubResource("Resource_etvbw")

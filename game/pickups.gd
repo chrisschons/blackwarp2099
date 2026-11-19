@@ -8,7 +8,8 @@ extends Node2D
 const INK: int = 0
 const SCRAP: int = 1
 const SURGE: int = 2  ## starts a Surge at once
-const MAGNET: Array[float] = [300.0, 180.0, 220.0]  ## strong pull inside this range, per kind
+const RELIC: int = 3  ## a relic (from elites)
+const MAGNET: Array[float] = [300.0, 180.0, 220.0, 220.0]  ## strong pull inside this range, per kind
 const SURGE_COLOR: Color = Color("#ff3f7f")
 const INK_DRIFT: float = 70.0
 const LIFETIME: float = 14.0
@@ -34,6 +35,15 @@ func drop(at: Vector2, ink: int, scrap: int) -> void:
 		_vel.append(Vector2.from_angle(randf() * TAU) * (120.0 + randf() * 220.0))
 		_t.append(0.0)
 		_spin.append(randf() * 6.0)
+
+
+## A relic pickup (elites drop them): picking it up adds a random relic to the run.
+func drop_relic(at: Vector2) -> void:
+	_kind.append(RELIC)
+	_pos.append(at)
+	_vel.append(Vector2.UP * 160.0)
+	_t.append(0.0)
+	_spin.append(0.0)
 
 
 ## A surge pickup: a rare drop that starts a Surge at once.
@@ -88,6 +98,17 @@ func _collect(kind: int) -> void:
 		Progress.scrap += 1
 	elif kind == SURGE:
 		Combat.current.surge.start()
+	elif kind == RELIC:
+		var ids: PackedStringArray = []
+		for f: String in DirAccess.get_files_at(RelicDef.DIR):
+			if f.ends_with(".tres"):
+				ids.append(f.get_basename())
+		if not ids.is_empty():
+			var id: StringName = StringName(ids[randi() % ids.size()])
+			Run.relics[id] = Run.relics.get(id, 0) + 1
+			if not Progress.unlocked_relics.has(String(id)):
+				Progress.unlocked_relics.append(String(id))
+			Events.relic_found.emit(id)
 	else:
 		Run.ink += 1
 		Progress.gain_ink(1)
@@ -102,6 +123,12 @@ func _remove(i: int) -> void:
 
 func _draw() -> void:
 	for i: int in _pos.size():
+		if _kind[i] == RELIC:  # a spinning gold square
+			draw_set_transform(_pos[i], _t[i] * 2.0)
+			draw_rect(Rect2(-6, -6, 12, 12), Color("#ffd447"))
+			draw_rect(Rect2(-6, -6, 12, 12), Fx.INK, false, 1.5)
+			draw_set_transform(Vector2.ZERO)
+			continue
 		if _kind[i] == SURGE:  # a pulsing star
 			var k: float = 1.0 + sin(_t[i] * 10.0) * 0.2
 			var star: PackedVector2Array = []

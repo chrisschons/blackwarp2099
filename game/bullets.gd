@@ -398,14 +398,20 @@ func _enemy_hash(combat: Combat) -> Dictionary:
 	for e: Enemy in combat.enemies:
 		if not e.alive():
 			continue
-		var r: float = e.def.radius + HASH_MARGIN
-		for cy: int in range(floori((e.position.y - r) / HASH_CELL), floori((e.position.y + r) / HASH_CELL) + 1):
-			for cx: int in range(floori((e.position.x - r) / HASH_CELL), floori((e.position.x + r) / HASH_CELL) + 1):
-				var key: int = (cy + 1024) * 4096 + cx + 1024
-				if not hash.has(key):
-					hash[key] = []
-				hash[key].append(e)
+		_hash_circle(hash, e, e.position, e.def.radius + HASH_MARGIN)
+		for k: int in e.parts.size():  # (the crawler's body parts)
+			_hash_circle(hash, e, e.parts[k], e.part_radius[k] + HASH_MARGIN)
 	return hash
+
+
+func _hash_circle(hash: Dictionary, e: Enemy, at: Vector2, r: float) -> void:
+	for cy: int in range(floori((at.y - r) / HASH_CELL), floori((at.y + r) / HASH_CELL) + 1):
+		for cx: int in range(floori((at.x - r) / HASH_CELL), floori((at.x + r) / HASH_CELL) + 1):
+			var key: int = (cy + 1024) * 4096 + cx + 1024
+			if not hash.has(key):
+				hash[key] = []
+			if not (hash[key] as Array).has(e):
+				hash[key].append(e)
 
 
 func _hash_key(x: float, y: float) -> int:
@@ -417,8 +423,7 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 	for e: Enemy in near:
 		if not e.alive():
 			continue
-		var reach: float = _radius[i] + e.def.radius
-		if p.distance_squared_to(e.position) > reach * reach:
+		if not e.touches(p, _radius[i]):
 			continue
 		var hits: Variant = _hit[i]
 		if hits != null:

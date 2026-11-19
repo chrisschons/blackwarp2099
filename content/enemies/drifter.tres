@@ -1,17 +1,19 @@
 [gd_resource type="Resource" script_class="EnemyDef" format=3]
 
-[ext_resource type="Script" path="res://defs/enemy_def.gd" id="1_hu3pp"]
+[ext_resource type="Script" path="res://behaviours/enemies/hover.gd" id="1_8uafx"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_54ujq"]
+
+[sub_resource type="Resource" id="Resource_h4jbr"]
+script = ExtResource("1_8uafx")
 
 [resource]
-script = ExtResource("1_hu3pp")
+script = ExtResource("2_54ujq")
 name = "Drifter"
 color = Color(1, 0.5529412, 0.6901961, 1)
+look = 2
 hp = 8.0
 radius = 14.0
 respawn = 3.0
 ink = 4
 scrap = 1
-brain = 1
-hover_size = Vector2(120, 50)
-hover_rate = Vector2(0.7, 1.4)
-hover_pull = 4.0
+brain = SubResource("Resource_h4jbr")

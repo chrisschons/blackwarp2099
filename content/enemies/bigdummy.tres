@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="1_phj1a"]
+
+[resource]
+script = ExtResource("1_phj1a")
+name = "Heavy dummy"
+color = Color(0.49019608, 0.45490196, 0.6392157, 1)
+look = 1
+hp = 140.0
+radius = 38.0
+mass = 0.0
+respawn = 3.0
+ink = 1

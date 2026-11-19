@@ -1,65 +1,42 @@
 @tool
 class_name EnemyDef
 extends Resource
-## One kind of enemy. Only the settings for its `brain` show in the inspector.
+## One kind of enemy (port of content/entities/*.json). What it does is its `brain` (a behaviour
+## script with its own numbers); how it's drawn is its `look`. Every number at 0 means off.
 
-enum Brain { STILL, HOVER, SWARM }
+enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET, HOPPER, CRAWLER, MIDBOSS }
 
 @export var name: String = ""
 @export var color: Color = Color.WHITE
+@export var look: Look = Look.DUMMY
 
 @export_group("Body")
-@export_range(0, 1000, 0.5, "or_greater") var hp: float = 1.0
+@export_range(0, 2000, 0.5, "or_greater") var hp: float = 1.0
 @export_range(1, 200, 0.5, "or_greater", "suffix:px") var radius: float = 10.0
 ## 0: can't be knocked back.
 @export_range(0, 10, 0.05, "or_greater") var mass: float = 1.0
-@export_range(0, 20, 0.5) var touch_damage: float = 0.0
 ## Seconds until it comes back after dying. 0: stays dead.
-@export_range(0, 30, 0.1, "suffix:s") var respawn: float = 0.0
+@export_range(0, 60, 0.1, "suffix:s") var respawn: float = 0.0
+## Draws behind the player (-1), with it (0), or in front (+1). For big enemies that engulf you.
+@export_range(-1, 1, 1) var layer: int = 0
+
+@export_group("Contact")
+## Hurts the player on touch for this much, then bounces off. 0: harmless to touch.
+@export_range(0, 20, 0.5) var touch_damage: float = 0.0
+## Bites from its centre with a little extra reach, instead of touching.
+@export var bite: bool = false
+@export_range(0, 50, 0.5, "suffix:px") var bite_reach: float = 0.0
+## Bounces off at this × its speed after hurting you.
+@export_range(0, 5, 0.1) var bounce: float = 1.6
 
 @export_group("Drops")
 ## Ink drops when it dies (experience).
 @export_range(0, 50, 1) var ink: int = 0
 ## Scrap pieces when it dies (currency).
 @export_range(0, 50, 1) var scrap: int = 0
+## Chance it drops a relic (elites).
+@export_range(0, 1, 0.01) var relic_chance: float = 0.0
 
 @export_group("Brain")
-@export var brain: Brain = Brain.STILL:
-	set(v):
-		brain = v
-		notify_property_list_changed()
-@export_range(0, 1000, 5, "suffix:px/s") var speed: float = 0.0
-
-@export_subgroup("Hover")
-## Figure-eight size (x, y) around home.
-@export var hover_size: Vector2 = Vector2.ZERO
-## Speed round the path on each axis, in radians per second.
-@export var hover_rate: Vector2 = Vector2.ZERO
-## How hard it pulls back onto the path.
-@export_range(0, 20, 0.1) var hover_pull: float = 0.0
-
-@export_subgroup("Swarm")
-## Notices the player within this distance.
-@export_range(0, 2000, 10, "suffix:px") var sight: float = 0.0
-@export_range(0, 20, 0.1) var seek_push: float = 0.0
-@export_range(0, 5000, 50) var jitter: float = 0.0
-## Keeps this far from its pack.
-@export_range(0, 200, 1, "suffix:px") var apart: float = 0.0
-@export_range(0, 2000, 10) var apart_push: float = 0.0
-## Top speed, as a multiple of `speed`.
-@export_range(0, 3, 0.05) var speed_max: float = 0.0
-
-
-func _validate_property(property: Dictionary) -> void:
-	var hover: Array[String] = ["Hover", "hover_size", "hover_rate", "hover_pull"]
-	var swarm: Array[String] = ["Swarm", "sight", "seek_push", "jitter", "apart", "apart_push", "speed_max"]
-	if (brain != Brain.HOVER and property.name in hover) or (brain != Brain.SWARM and property.name in swarm):
-		_hide(property)
-	if brain != Brain.SWARM and property.name == "speed":
-		_hide(property)
-
-
-## Hidden fields still save; hidden group headers aren't properties at all.
-func _hide(property: Dictionary) -> void:
-	var is_group: bool = property.usage & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP) != 0
-	property.usage = PROPERTY_USAGE_NONE if is_group else PROPERTY_USAGE_NO_EDITOR
+## What it does. None: stands still.
+@export var brain: EnemyBrain

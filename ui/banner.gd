@@ -23,6 +23,10 @@ func _ready() -> void:
 	Progress.leveled.connect(func(level: int) -> void:
 		_label.text = "LEVEL %d" % level
 		_t = SHOW)
+	Events.relic_found.connect(func(id: StringName) -> void:
+		var r: RelicDef = RelicDef.find(id)
+		_label.text = "RELIC: %s" % (r.name if r != null else String(id)).to_upper()
+		_t = SHOW)
 
 
 func _process(delta: float) -> void:

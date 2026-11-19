@@ -12,6 +12,8 @@ func _ready() -> void:
 		JsonImport.run()
 	elif args[0] == "heavies":
 		JsonImport.import_heavies()
+	elif args[0] == "enemies":
+		JsonImport.import_enemies(JsonImport.ENEMIES)
 	elif args[0] == "relics":
 		JsonImport.import_relics()
 	elif args[0] == "statuses":
