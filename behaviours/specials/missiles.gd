@@ -23,7 +23,8 @@ func release(slot: SpecialSlot, w: WeaponDef, st: Dictionary, c: float, _n: int,
 	if not st.has("queue"):
 		st.queue = []
 	st.queue.append({ "n": count + count_per_charge * raw, "i": 0, "t": 0.0, "source": source })
-	Combat.current.add_shake(shake + shake_per_charge * raw)
+	if Tune.bomb_shake:
+		Combat.current.add_shake(shake + shake_per_charge * raw)
 
 
 func tick_special(slot: SpecialSlot, w: WeaponDef, st: Dictionary, delta: float) -> void:

@@ -149,7 +149,8 @@ func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: C
 					"w": g.column_width, "life": g.column_life, "damage": g.damage * Combat.damage_scale(),
 					"hit": [], "source": source })
 				fx.sparks(p + normal * 10.0, Color("#ffcf6a"), 4, 0.6)
-				add_shake(0.6)
+				if Tune.bomb_shake:
+					add_shake(0.6)
 			else:
 				explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source)
 				fx.sparks(p, color, 5, 0.5))
@@ -305,7 +306,8 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 	if Tune.blast_splat:
 		fx.play(EffectDef.find(&"halftone-splat"), { "at": p, "color": color, "power": radius / 110.0 })
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
-	add_shake(radius / 16.0)
+	if Tune.bomb_shake:
+		add_shake(radius / 16.0)
 
 
 ## The player gets hit: loses `damage` health, knocked back, a second of blinking invulnerability.

@@ -47,6 +47,9 @@ extends Node
 @export_range(0, 1, 0.001) var surge_fill_close_hit: float = 0.004
 ## Weapons without their own surge numbers fire this much faster while surging.
 @export_range(1, 10, 0.5) var surge_fire_rate: float = 3.0
+## Bombs shake the screen: throwing a special, every blast (bombs, and the Gjallarhorn, Drill spears,
+## Quake and Seeker drills too), fire columns, missiles. Off: none of them shake.
+@export var bomb_shake: bool = false
 ## Blasts also throw a gooey halftone splat (the metablob effect).
 @export var blast_splat: bool = true
 ## Chance a kill drops a surge pickup (starts a Surge at once).

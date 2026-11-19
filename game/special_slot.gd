@@ -121,7 +121,7 @@ func _release(w: WeaponDef, c: float) -> void:
 	if kick > 0.0:
 		player.position.x -= face * kick
 	var shake: float = w.fire_shake + w.shake_per_charge * raw
-	if shake > 0.0:
+	if shake > 0.0 and Tune.bomb_shake:
 		combat.add_shake(shake)
 	if w.muzzle_sparks > 0 and (kick > 0.0 or shake > 0.0):  # a back-blast behind the launcher
 		combat.fx.sparks(player.position + Vector2(-10.0 * face, 0.0), w.main_color(), w.muzzle_sparks, 0.4)

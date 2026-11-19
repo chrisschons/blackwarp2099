@@ -689,3 +689,7 @@ All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- room
 The P screen (T6.1) and the world editor (T6.2). Left for later, as you asked: the playground's final form (spawn tool, A/B), the editor layout and feature profile, icons.
 
 **Next:** T7 (builds and retiring the PixiJS repo), or more T6 once you've used Godot more.
+
+## Bombs don't shake the screen (2026-11-19)
+
+New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bombs and bomb types, and the Gjallarhorn, Drill spears, Quake and Seeker drills too), the Flare's fire columns and the Missiles special no longer shake the screen. Kills, hits, getting hurt and effects with their own shake still do. Tick it in the Tune autoload's inspector to bring it back.
