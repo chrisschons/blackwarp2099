@@ -242,3 +242,17 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **What to try:** F5, kill things and watch the ink stream in; the level banner shows at 12 ink. F4 to start over.
 
 **Next:** T1.5, the HUD (health, the charge meter, the Surge meter, ink and level) to replace the debug readout for play.
+
+## T1.5: the HUD (2026-11-19)
+
+**What changed**
+- **`Hud`** (autoload, `ui/hud.gd`), top-left like the JS (`drawHud`, `drawLoadoutHud`, `drawProgressHud`): health diamonds; LV, the ink bar toward the next level, SCRAP; PRIMARY, SPECIAL (dimmed while cooling, with seven charge pips that fill as you hold K), HEAVY; the SURGE bar (empty until T2). It shows in any room that has a player, unless the room's new `show_hud` is off (the playground turns it off). Being an autoload, rooms don't need a HUD placed, which matters for the 22 rooms in T5. The level banner lives in it too.
+- **`DeathScreen`** is an autoload now, for the same reason; its node is gone from the test room. It resets itself after Retry or Return.
+- **The debug readout** (FPS, bullets, stress test) is for development: bottom-left, hidden at start, **F1** shows it. F2, F3 and F4 work while it's hidden.
+- `Player.primary` joins `special` and `heavy`.
+
+**Checked:** in the test room the HUD showed 3 of 5 health, LV 1 with 7 of 12 ink, scrap 4, the loadout, and four charge pips while holding K; at 0 health the death screen came up over it and paused; Retry brought back full health and cleared the screen; the playground has no HUD.
+
+**What to try:** F5 and play. F1 for the readout.
+
+**Next:** T1.6, the first tests (gdUnit4) for the charge rules. That adds the gdUnit4 plugin under `addons/`, so I'll ask before installing it.

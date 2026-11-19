@@ -20,7 +20,6 @@
 [ext_resource type="Shader" path="res://fx/halftone_gradient.gdshader" id="gradient_shader"]
 [ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
 [ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
-[ext_resource type="Script" path="res://ui/death_screen.gd" id="death_screen"]
 [ext_resource type="Script" path="res://rooms/pieces/zoom_zone.gd" id="zoom_zone"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
@@ -242,10 +241,14 @@ target = NodePath("../Player")
 layer = 2
 
 [node name="Debug" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = 8.0
-offset_right = 400.0
-offset_bottom = 60.0
+offset_top = -140.0
+offset_right = 600.0
+offset_bottom = -8.0
+grow_vertical = 0
 script = ExtResource("hud")
 
 [node name="Halftone" type="CanvasLayer" parent="."]
@@ -265,5 +268,3 @@ script = ExtResource("zoom_zone")
 size = Vector2(520, 560)
 view = 810.0
 
-[node name="DeathScreen" type="CanvasLayer" parent="."]
-script = ExtResource("death_screen")

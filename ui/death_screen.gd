@@ -1,5 +1,5 @@
 extends CanvasLayer
-## When the player dies: the world fades out (a placeholder for Pon's pull-back), then Retry or
+## Autoload `DeathScreen`. When the player dies: the world fades out (a placeholder for Pon's pull-back), then Retry or
 ## Return. Either ends the run. Retry reloads this room; Return goes to the main scene.
 ## Pauses the game meanwhile.
 
@@ -59,6 +59,9 @@ func _return() -> void:
 
 
 func _leave() -> void:
+	visible = false  # (an autoload: it outlives the room, so it resets itself)
+	_shade.color.a = 0.0
+	_box.modulate.a = 0.0
 	get_tree().paused = false
 	Run.end()
 	Progress.save_file()

@@ -6,6 +6,8 @@ extends Node2D
 @export var size: Vector2 = Vector2(2400, 1400)
 ## View height in world units (540 = the old normal camera).
 @export var view: float = 540.0
+## Show the HUD in this room (the playground turns it off).
+@export var show_hud: bool = true
 
 ## Every CollisionPolygon2D under a StaticBody2D, as world-space polygons.
 var solids: Solids = Solids.new()

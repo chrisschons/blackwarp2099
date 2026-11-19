@@ -33,6 +33,7 @@ var _pick: OptionButton
 
 
 func _ready() -> void:
+	show_hud = false
 	super._ready()
 	player.position = size / 2.0
 	trajectory.player = player

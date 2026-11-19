@@ -26,6 +26,7 @@ var _flip_queued: float = 0.0
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
+@onready var primary: PrimarySlot = get_node_or_null("PrimarySlot")
 @onready var special: SpecialSlot = get_node_or_null("SpecialSlot")
 @onready var heavy: HeavySlot = get_node_or_null("HeavySlot")
 

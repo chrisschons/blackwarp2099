@@ -1,13 +1,17 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
-## F3: halftone on/off. F4: reset progress (level 1, no ink or scrap). Also makes the level banner.
+## F1: show or hide this readout (hidden at start). F3: halftone on/off. F4: reset progress
+## (level 1, no ink or scrap). The keys work while it's hidden.
 
 const STRESS: int = 2000
 
 
+## Start hidden (F1 shows it).
+@export var start_visible: bool = false
+
+
 func _ready() -> void:
-	var banner: CanvasLayer = load("res://ui/banner.gd").new()
-	get_parent().add_child.call_deferred(banner)
+	visible = start_visible
 
 
 func _process(_delta: float) -> void:
@@ -15,7 +19,7 @@ func _process(_delta: float) -> void:
 	if c == null:
 		return
 	var alive: int = c.enemies.filter(func(e: Enemy) -> bool: return e.alive()).size()
-	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF2: fire %d bullets   F3: halftone" % [
+	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF1: hide   F2: fire %d bullets   F3: halftone" % [
 		Engine.get_frames_per_second(), c.bullets.count(), alive,
 		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS]
 	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
@@ -32,6 +36,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k: InputEventKey = event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
 		_stress()
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F1:
+		visible = not visible
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4:
 		Progress.reset()
 		Progress.save_file()
