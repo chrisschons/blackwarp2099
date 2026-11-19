@@ -256,3 +256,19 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **What to try:** F5 and play. F1 for the readout.
 
 **Next:** T1.6, the first tests (gdUnit4) for the charge rules. That adds the gdUnit4 plugin under `addons/`, so I'll ask before installing it.
+
+## T1.6: first tests (gdUnit4); T1 done (2026-11-19)
+
+**What changed**
+- **gdUnit4 v6.2.3** (1 Nov 2026, the release with a Godot 4.7 fix) in `addons/gdUnit4`, enabled in `project.godot`. Installed with Chris's approval; it's third-party code (MIT, by Mike Schulze), committed as downloaded. Its HTML/XML reports go to `reports/` (git-ignored).
+- **The charge rules are static functions** on `SpecialSlot` (`charge_step`, `charges_for`, `is_full`); the slot calls them, and the tests call the same code without a scene.
+- **`tests/test_charge_rules.gd`**, 8 tests: a tap gives 1 charge; holding 0.15 + 0.5 s gives charge 0.5 → 3 or 4 bombs; a full hold gives 1.0 → 7 and counts as full; the charge never passes 1; just short of full gives 7 bombs but isn't full (no split); no charge while cooling; `charge_time` from Tune; at least 1 charge.
+- **How to run:** the GdUnit panel in the editor, or the command in `AGENTS.md` (`addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests`).
+
+**Checked:** 8 of 8 pass (20 ms). The Bomb drive still gives 1 / 2 / 7 bombs and half speed while charging.
+
+**T1 "done when":** a room plays with dying and retrying (T1.3, T1.5), levelling (T1.4) and reflecting shots (T1.3); **a save survives a restart:** a run levelled to 3 with 5 scrap and closed its window; a fresh run started at level 3 with 5 scrap. (Chris's real save was backed up and restored around that check.)
+
+**T1 summary for Chris to play:** folders tidied; Events/Run/Progress; health, death, Retry/Return; the punch, block and reflect; gamepad; zoom zones; ink, scrap and levels; the HUD; tests. Things to decide: whether scrap should survive death (now it does), and the T0 gate (milestone 8) is still open.
+
+**Next:** T2, the combat kit: the other 7 primaries first (Spread, Helix, Shotgun, Gatling, Boomerang, Blades, Chainsaw).

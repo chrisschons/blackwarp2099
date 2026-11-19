@@ -36,6 +36,27 @@ func list() -> Array[WeaponDef]:
 	return Run.specials if from_run else weapons
 
 
+# ---------------- the charge rules (static so tests can check them without a scene) ----------------
+
+## The charge after one step: while held, past the tap window, with a special ready, it fills over
+## `charge_time` (capped at 1). Otherwise it stays.
+static func charge_step(c: float, held: bool, held_for: float, delta: float, any_ready: bool,
+		tap: float, charge_time: float) -> float:
+	if held and any_ready and held_for > tap:
+		return minf(1.0, c + delta / maxf(0.05, charge_time))
+	return c
+
+
+## Charges a release at charge `c` gives a special with `charges_max`: round(c × max), at least 1.
+static func charges_for(c: float, charges_max: int) -> int:
+	return maxi(1, roundi(c * charges_max))
+
+
+## A release at this charge counts as full (the full-charge effects, ×1.5 proc, Events.full_charge).
+static func is_full(c: float) -> bool:
+	return c >= 1.0
+
+
 func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if Combat.frozen():
@@ -58,23 +79,22 @@ func _physics_process(delta: float) -> void:
 	var released: bool = (_was_held and not held) or (Input.is_action_just_pressed("special") and not held)
 	_held_for = _held_for + delta if held else 0.0
 	_was_held = held
-	if held and not ready.is_empty() and _held_for > Tune.charge_tap:
-		charge = minf(1.0, charge + delta / maxf(0.05, Tune.charge_time))
+	charge = charge_step(charge, held, _held_for, delta, not ready.is_empty(), Tune.charge_tap, Tune.charge_time)
 	if released:
 		var c: float = charge
 		charge = 0.0
 		for i: int in ready:
 			_release(ws[i], c)
 			_cool[i] = ws[i].cooldown / Tune.fire_rate
-		if c >= 1.0 and not ready.is_empty():
+		if is_full(c) and not ready.is_empty():
 			Events.full_charge.emit(&"special")
 	_run_volleys(delta)
 
 
 func _release(w: WeaponDef, c: float) -> void:
-	var n: int = maxi(1, roundi(c * w.charges_max))
-	var split: FullChargeDef = w.full_charge if c >= 1.0 else null
-	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if c >= 1.0 else 1.0)
+	var n: int = charges_for(c, w.charges_max)
+	var split: FullChargeDef = w.full_charge if is_full(c) else null
+	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if is_full(c) else 1.0)
 	_volleys.append({ "w": w, "n": n, "i": 0, "t": 0.0, "split": split, "source": source })
 
 

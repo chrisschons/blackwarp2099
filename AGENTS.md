@@ -26,3 +26,6 @@ This is a time-boxed Godot test for The Black Warp. `PLAN.md` holds the mileston
 - Main scene: `rooms/test_room.tscn`. Playground: `tools/playground/playground.tscn`.
 - **Close a scene in the Godot editor before changing its `.tscn` on disk** (or reload it from disk after). The editor once saved an open copy over a newer file.
 - `../theblackwarp` stays untouched until Chris answers the gate; freezing it (final NOTES entry, `pixi-final` tag) waits for that.
+- **Tests:** gdUnit4 (`addons/gdUnit4`, v6.2.3) with suites in `tests/`. Run them from the editor's GdUnit panel, or headless:
+  `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot bash addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests`
+  (`--ignoreHeadlessMode` is fine for tests that don't need input events.) Test the maths, not the pictures; keep rules testable as static functions.
