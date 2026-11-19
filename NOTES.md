@@ -424,3 +424,24 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **Checked:** ticking Spread, Helix and Charge shards gave Crystals + Spread + Helix in the primary slot and Charge shards in the special slot, watching their 8 files; relics Orbit ×2 and Bees ×1 ran; a status click set a dummy burning; Surge now started a Surge.
 
 **Next:** T2.7, the tests for the maths.
+
+## T2.7: tests for the kit's maths; T2 done (2026-11-19)
+
+**What changed**
+- The rules are static functions the game itself calls: `RelicRunner.can_trigger` (no proc chains, status damage never, Surge lifts it) and `trigger_chance` (chance + copies, × proc); `RelicDef.damage_multiplier`, `count_bonus`, `sum_stat` (`Run.stat` uses it); `StatusDef.tick_damage` (the Enemy uses it).
+- **`tests/test_kit_rules.gd`**, 9 tests: copies linear and diminishing (1, 1.75, 2.3125); per-copy growth (damage ×2 and +4 count at 3 copies; diminishing ×1.875); trigger chance × proc (Bees: 0.12, 0.024 for a Spread hit, 0.18 with a second copy, capped at 1); **the proc ratio** (same seed, 20,000 rolls: a proc-0.2 hit sets a relic off a fifth as often as a proc-1 hit, ±0.02); **no proc chains** (a relic's own hit can't, unless surging; status damage never); the five stat relics add up (fire rate 0.1, damage 0.16 with two Platings, shot speed 0.12, charge speed 0.15, speed 0.06); **bleed while moving** (0.15 a tick still, 0.45 moving, ×stacks; under 40 px/s counts as still); poison ignores moving.
+- With T1.6's charge tests: **17 tests, all passing** (`addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests`).
+
+**Not done:** the plan's "recorded runs" (a seeded fixed-step run per weapon into a dummy, comparing damage and hits) are left for later; the game's randomness isn't seeded yet.
+
+**Frame time at the end of T2:** the 2,000-bullet stress: bullet step ~3.1 ms, frames 10–12 ms (~85–95 fps) with halftone on; worst dip in the combat drive 69 fps.
+
+**T2 summary for Chris to play:** all 8 primaries, all 7 specials, the 10 bomb types as specials, the 8 statuses, the 22 relics (stat and trigger, stacking, proc, no chains), Surge, and the playground's loadout panel. The plan's "done when": every primary with every special, and a few relic stacks, play at least as well as PixiJS; **two runs feel different** (design doc phase 3 check). Both are play checks only Chris can make.
+
+**Open for Chris:**
+- The Surge key (R and △ for now), and its fill rates and length (Tune → Surge).
+- Which bomb types stay specials, become Supers or get cut (decision 3).
+- Whether scrap should survive death (it does now).
+- The T0 gate (milestone 8) is still open.
+
+**Next:** T3, enemies.

@@ -105,8 +105,7 @@ func _tick_statuses(delta: float, combat: Combat) -> void:
 		var s: StatusDef = StatusDef.find(id)
 		if s.dps <= 0.0 or not alive():
 			continue
-		var moving: bool = vel.length() > s.moving_above
-		var dmg: float = s.dps * statuses[id].stacks * 0.25 * (s.moving_multiplier if moving else 1.0)
+		var dmg: float = s.tick_damage(statuses[id].stacks, vel.length())
 		combat.damage_enemy(self, dmg, Vector2.ZERO, 0.0, 0.0, 0.0, true, null, true)
 		if s.spread_within > 0.0:
 			for o: Enemy in combat.enemies:

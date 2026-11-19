@@ -46,6 +46,11 @@ static var _cache: Dictionary = {}
 @export_range(0, 1, 0.05) var tint: float = 0.0
 
 
+## Damage one quarter-second tick does with this many stacks on an enemy moving this fast.
+func tick_damage(stacks: int, speed: float) -> float:
+	return dps * stacks * 0.25 * (moving_multiplier if speed > moving_above else 1.0)
+
+
 ## The status with this id (its file name), or null.
 static func find(id: StringName) -> StatusDef:
 	if not _cache.has(id):

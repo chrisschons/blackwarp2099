@@ -43,12 +43,7 @@ func ensure(slot: StringName, defaults: Array[WeaponDef]) -> void:
 ## What the stat relics carried add to `key` (fire_rate, damage, bullet_speed, charge_speed,
 ## move_speed): each copy adds its share; diminishing ones less with each copy.
 func stat(key: StringName) -> float:
-	var out: float = 0.0
-	for id: StringName in relics:
-		var r: RelicDef = RelicDef.find(id)
-		if r != null and relics[id] > 0:
-			out += float(r.get(key)) * RelicDef.copies(relics[id], r.stack_mode)
-	return out
+	return RelicDef.sum_stat(relics, key)
 
 
 ## How many times the player's shots ricochet (the Ricochet relic).

@@ -140,6 +140,27 @@ func extra(base: float, n: int) -> float:
 	return base * copies(maxi(0, n - 1), stack_mode)
 
 
+## With n copies its damage is × this (1 + stack_damage per extra copy).
+func damage_multiplier(n: int) -> float:
+	return 1.0 + extra(stack_damage, n)
+
+
+## With n copies it fires this many more (stack_count per extra copy).
+func count_bonus(n: int) -> int:
+	return roundi(extra(stack_count, n))
+
+
+## What these relics (id → copies) add to a stat key, each copy adding its share; diminishing
+## relics less with each copy.
+static func sum_stat(relics: Dictionary, key: StringName) -> float:
+	var out: float = 0.0
+	for id: StringName in relics:
+		var r: RelicDef = find(id)
+		if r != null and relics[id] > 0:
+			out += float(r.get(key)) * copies(relics[id], r.stack_mode)
+	return out
+
+
 func _validate_property(property: Dictionary) -> void:
 	var shown: Dictionary = {
 		"When": trigger != Trigger.NONE,

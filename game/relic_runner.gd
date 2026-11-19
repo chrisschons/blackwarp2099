@@ -81,10 +81,25 @@ func _physics_process(delta: float) -> void:
 			_tick_lash(r, n, st, delta, combat)
 
 
+# ---------------- the rules (static so tests can check them) ----------------
+
+## Can this hit set off relics? Not status damage; not a relic's own hit (no proc chains), unless
+## surging.
+static func can_trigger(source: HitSource, info: Dictionary, surging: bool) -> bool:
+	if info.get("status", false):
+		return false
+	return source == null or not source.from_relic or surging
+
+
+## The chance a hit with this proc sets off relic r carried n times: (chance + copies) × proc.
+static func trigger_chance(r: RelicDef, n: int, proc: float) -> float:
+	return minf(1.0, (r.chance + r.extra(r.stack_chance, n)) * proc)
+
+
 # ---------------- triggers from Events ----------------
 
 func _on_hit(source: HitSource, target: Enemy, info: Dictionary) -> void:
-	if info.get("status", false) or (source != null and source.from_relic and not Run.surging):
+	if not can_trigger(source, info, Run.surging):
 		return
 	var proc: float = source.proc if source != null else 1.0
 	for id: StringName in _carried():
@@ -94,7 +109,7 @@ func _on_hit(source: HitSource, target: Enemy, info: Dictionary) -> void:
 
 
 func _on_kill(source: HitSource, target: Enemy) -> void:
-	if source != null and source.from_relic and not Run.surging:
+	if not can_trigger(source, {}, Run.surging):
 		return
 	for id: StringName in _carried():
 		var r: RelicDef = RelicDef.find(id)
@@ -115,7 +130,7 @@ func _lucky(r: RelicDef, n: int, proc: float) -> bool:
 		return true
 	var st: Dictionary = _state(StringName(r.resource_path.get_file().get_basename()))
 	var now: float = Combat.current.t
-	if st.get("until", 0.0) > now or randf() > minf(1.0, (r.chance + r.extra(r.stack_chance, n)) * proc):
+	if st.get("until", 0.0) > now or randf() > trigger_chance(r, n, proc):
 		return false
 	st.until = now + r.cooldown
 	return true
@@ -127,8 +142,8 @@ func _lucky(r: RelicDef, n: int, proc: float) -> bool:
 func _fire(r: RelicDef, n: int, scope: Dictionary) -> bool:
 	var combat: Combat = Combat.current
 	var p: Player = combat.player
-	var dm: float = 1.0 + r.extra(r.stack_damage, n)
-	var more: int = roundi(r.extra(r.stack_count, n))
+	var dm: float = r.damage_multiplier(n)
+	var more: int = r.count_bonus(n)
 	var source: HitSource = _source(r)
 	var e: Enemy = scope.get("e")
 	match r.action:
