@@ -1,3 +1,4 @@
+@tool
 class_name Room
 extends Node2D
 ## A level. Origin is the top-left corner; the player and camera stay inside `size`.
@@ -5,7 +6,8 @@ extends Node2D
 ## Its pieces: DepthLayers (shapes and decor at a depth, scaled about the camera each frame),
 ## RoomShapes (solid ones become collision at load), a Backdrop, Entrances and Exits, ZoomZones,
 ## enemies, and the play kit (game/play.tscn: Combat, the player, shots, effects, camera, HUD).
-## Rooms made from the JS scenes live in rooms/world/ (tools/room_import.gd).
+## Rooms made from the JS scenes live in rooms/world/ (tools/room_import.gd). A tool script (so
+## the world editor can read rooms in the editor), but it only does anything while playing.
 
 ## The black outline on play-layer shapes, in screen pixels.
 const OUTLINE_PX: float = 3.0
@@ -35,6 +37,9 @@ var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		set_process(false)
+		return
 	process_priority = 1000  # after the camera has moved this frame
 	for body: Node in find_children("*", "StaticBody2D"):
 		for shape: Node in body.find_children("*", "CollisionPolygon2D"):

@@ -1,0 +1,70 @@
+extends GdUnitTestSuite
+## The world editor's model (T6.2): where passage ends go, and new rooms plus a passage between
+## them surviving a save and a reload (in a scratch folder, not the real world).
+
+const DIR: String = "user://test_world_editor/"
+
+
+func after_test() -> void:
+	if not DirAccess.dir_exists_absolute(DIR):
+		return
+	for f: String in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(DIR + f)
+
+
+func test_place_end_near_an_edge_is_an_edge_exit() -> void:
+	var e: Dictionary = WorldModel.place_end(Vector2(2400, 1200), Vector2(2390, 600))
+	assert_bool(e.door).is_false()
+	assert_that(e.exit).is_equal(Rect2(2380, 400, 20, 400))  # on the right edge, 400 long, centred
+	assert_that(e.entrance).is_equal(Vector2(2280, 600))  # just inside
+	assert_int(e.face).is_equal(-1)  # facing in
+	var top: Dictionary = WorldModel.place_end(Vector2(2400, 1200), Vector2(1200, 10))
+	assert_that(top.exit).is_equal(Rect2(1000, 0, 400, 20))
+	assert_that(top.entrance).is_equal(Vector2(1200, 140))
+
+
+func test_place_end_inside_is_a_door() -> void:
+	var e: Dictionary = WorldModel.place_end(Vector2(2400, 1200), Vector2(1200, 600))
+	assert_bool(e.door).is_true()
+	assert_that(e.exit).is_equal(Rect2(1160, 530, 80, 140))
+	assert_that(e.entrance).is_equal(Vector2(1200, 630))  # in front of the door
+
+
+func test_facing_point() -> void:  # the box's edge toward the other box
+	var r: Rect2 = Rect2(0, 0, 200, 100)
+	assert_vector(WorldModel.facing_point(r, Vector2(500, 50))).is_equal_approx(Vector2(200, 50), Vector2(0.01, 0.01))
+	assert_vector(WorldModel.facing_point(r, Vector2(100, -300))).is_equal_approx(Vector2(100, 0), Vector2(0.01, 0.01))
+
+
+func test_new_rooms_and_a_passage_survive_save() -> void:
+	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	m.load_all()
+	m.new_room(&"west-room", Vector2(0, 0))
+	m.new_room(&"east-room", Vector2(400, 0))  # to the right: they meet at west's right edge
+	m.add_passage(&"west-room", &"east-room")
+	assert_array(m.save()).is_empty()
+	m.free_rooms()
+
+	var again: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	again.load_all()
+	assert_array(again.ids()).contains_exactly([&"west-room", &"east-room"])
+	var out: Array[Exit] = again.exits(&"west-room")
+	assert_int(out.size()).is_equal(1)
+	assert_str(String(out[0].to)).is_equal("east-room")
+	assert_float(out[0].position.x).is_equal(2380.0)  # the right edge
+	var back: Array[Exit] = again.exits(&"east-room")
+	assert_float(back[0].position.x).is_equal(0.0)  # the left edge
+	assert_array(again.target(&"west-room", 0)).is_not_empty()
+	assert_array(again.target(&"east-room", 0)).is_not_empty()
+	assert_int(again.world.links.size()).is_equal(2)
+	# the template's "start" entrance, plus the passage's arrival
+	assert_int(again.entrances(&"east-room").size()).is_equal(2)
+	again.unlink(&"west-room", 0)
+	assert_array(again.target(&"west-room", 0)).is_empty()
+	again.free_rooms()
+
+
+func test_valid_ids() -> void:
+	assert_bool(WorldModel.valid_id("death-canyon-3")).is_true()
+	assert_bool(WorldModel.valid_id("Death Canyon")).is_false()
+	assert_bool(WorldModel.valid_id("")).is_false()

@@ -99,20 +99,20 @@ static func add_entrance(room: Room, id: StringName, pos: Vector2, face: int) ->
 	e.id = id
 	e.position = pos
 	e.face = 1 if face >= 0 else -1
-	room.get_node("Pieces").add_child(e)
+	room.get_node("Pieces").add_child(e, true)
 	return e
 
 
 static func add_exit(room: Room, box: Rect2, to: StringName, at: StringName, door: bool, label: String = "") -> Exit:
 	var x: Exit = Exit.new()
-	x.name = "Exit_" + _node_name(String(to))
+	x.name = "Exit_" + (_node_name(String(to)) if to != &"" else "nowhere")
 	x.position = box.position
 	x.size = box.size
 	x.to = to
 	x.at = at
 	x.door = door
 	x.label = label
-	room.get_node("Pieces").add_child(x)
+	room.get_node("Pieces").add_child(x, true)
 	return x
 
 
@@ -182,16 +182,46 @@ static func sort_layers(room: Room) -> void:
 		rank[band] += 1
 
 
-## Saves the room as a scene (everything it holds becomes part of it).
-static func save(room: Room, path: String) -> Error:
-	sort_layers(room)
+## Saves the room as a scene (everything it holds becomes part of it). `sort`: put the layers in
+## draw order first (the importer does; the world editor leaves hand-made order alone).
+static func save(room: Room, path: String, sort: bool = true) -> Error:
+	if sort:
+		sort_layers(room)
 	_own(room, room)
 	var packed: PackedScene = PackedScene.new()
 	var err: Error = packed.pack(room)
 	if err != OK:
 		return err
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	packed.take_over_path(path)  # (so nothing keeps a stale copy of the old one cached)
 	return ResourceSaver.save(packed, path)
+
+
+## The template new rooms start from (JS newScene): 2400 × 1200, a ceiling and a floor, an
+## entrance "start" at the left. Edit rooms/room_template.tscn to change what new rooms get.
+const TEMPLATE: String = "res://rooms/room_template.tscn"
+
+
+static func make_template() -> Error:
+	var room: Room = new_room(&"new-room", Vector2(2400, 1200), 540.0)
+	(room.get_node("Backdrop") as Backdrop).color = Color("#1a1726")
+	room.atmosphere = AtmosphereDef.new()
+	room.atmosphere.far = Color("#1a1726")
+	add_shape(room, &"play", 0.0, PackedVector2Array([Vector2(0, 0), Vector2(2400, 0), Vector2(2400, 40), Vector2(0, 40)]), DEFAULT_COLOR)
+	add_shape(room, &"play", 0.0, PackedVector2Array([Vector2(0, 1140), Vector2(2400, 1140), Vector2(2400, 1200), Vector2(0, 1200)]), DEFAULT_COLOR)
+	add_entrance(room, &"start", Vector2(200, 600), 1)
+	var err: Error = save(room, TEMPLATE)
+	room.free()
+	return err
+
+
+## A new room from the template, with this id (not saved yet).
+static func from_template(id: StringName, title: String = "") -> Room:
+	var room: Room = (load(TEMPLATE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	room.name = _node_name(String(id))
+	room.id = id
+	room.title = title
+	return room
 
 
 ## A polygon as clean simple pieces: as it is if it triangulates, else untangled (holes dropped).

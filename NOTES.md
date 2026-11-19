@@ -660,3 +660,32 @@ All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- room
 **Checked:** P opens and pauses; adding Gatling, two Ricochet and level 4 applied (8/8 health); P closes and unpauses. 24 tests pass.
 
 **Next:** T6.2, the world editor.
+
+## T6.2: the world editor (2026-11-19)
+
+**What changed:** a new editor plugin, `addons/world_editor`, adds a **World** tab next to 2D / Script / AssetLib. It's the JS world map as a node graph:
+- **Every room is a node** at its place on the map, its box sized like the room (× 0.1, as in the JS map). Its **entrances are ports on the left** (teal) and its **exits are ports on the right** (cream for doors, pink for edge exits). Each wire is where an exit leads.
+- **Drag** a room to move it on the map.
+- **Drag from an exit to an entrance** to lead it there. **Drag a wire off its entrance** to cut it: the exit then leads nowhere.
+- **Passage:** select two rooms (Cmd-click the second), press Passage. Each room gets an exit on the side facing the other (an edge exit near the edge, else a door) and an arrival point just inside, facing in, wired both ways (the JS makePassage / placeEnd).
+- **+exit / +entrance** on a room's title bar; **×** on a row removes that exit or entrance. Exits that led to a removed entrance go to the room's first.
+- **New room:** type an id (lower case, words joined by -), press New room. It's made from **`rooms/room_template.tscn`** (2400 × 1200, a ceiling, a floor, an entrance "start"); edit the template to change what new rooms get.
+- **Double-click a room** to open its scene in the 2D editor.
+- **Save** writes the changed rooms and `content/world.tres` (order, positions, links rebuilt from the exits). A room that's **open in the editor is skipped** (close it, Save again), so the editor never saves its old copy over the new one. **Reload** drops unsaved changes.
+- Room ids are taken from `WorldDef`; rooms whose exit names a room that doesn't exist show it in orange.
+- `Room` is now a tool script so the editor can read rooms; it does nothing in the editor.
+
+**Not in it (on purpose):** deleting a room (delete the .tscn and its line in world.tres by hand for now), resizing a room from the map (set `size` on the room), several world maps.
+
+**What to try:** reload the project first (Project → Reload Current Project: `project.godot` enables the plugin). Then open the World tab:
+- Make `test-cave`, put it right of canyon, select both, press Passage, then Save.
+- Play canyon: an edge exit on the right leads to test-cave and back.
+- Then delete `rooms/world/test_cave.tscn` and canyon's new exit, or use git to undo.
+
+**Checked:** the view drawn outside the editor (21 rooms, 36 wires, at the JS map positions); Passage between two rooms adds a linked pair; new tests (`tests/test_world_editor.gd`): where passage ends go (edge exits, doors), the facing point, two new rooms with a passage surviving save and reload (in a scratch folder), room ids. 29 tests pass; the exit tour 36/36. **Not checked:** clicking around in the real editor (I can't drive it from here), so tell me what's off.
+
+## T6 summary
+
+The P screen (T6.1) and the world editor (T6.2). Left for later, as you asked: the playground's final form (spawn tool, A/B), the editor layout and feature profile, icons.
+
+**Next:** T7 (builds and retiring the PixiJS repo), or more T6 once you've used Godot more.

@@ -1,0 +1,284 @@
+class_name WorldModel
+extends RefCounted
+## What the world editor edits (port of the JS editor's world map, editor/model.ts): the WorldDef
+## (room order and map positions) and every room's entrances and exits. Rooms are held as edit
+## copies of their scenes; save() writes back the rooms that changed and the WorldDef (with its
+## links rebuilt from the exits). Kept apart from the editor UI so tests can drive it.
+
+## Map units per room unit: a room's box on the map is its size × K (as in the JS editor).
+const K: float = 0.1
+
+var world: WorldDef
+var world_path: String
+var rooms_dir: String
+var rooms: Dictionary = {}  ## id → Room (an edit copy of its scene)
+var dirty: Dictionary = {}  ## id → true: the room changed since it was loaded or saved
+var world_dirty: bool = false
+
+
+func _init(path: String = WorldDef.PATH, dir: String = WorldDef.ROOMS_DIR) -> void:
+	world_path = path
+	rooms_dir = dir
+
+
+func scene_path(id: StringName) -> String:
+	return rooms_dir + String(id).replace("-", "_") + ".tscn"
+
+
+## Load the world and every room in it (an empty world if there's no file yet).
+func load_all() -> void:
+	free_rooms()
+	if ResourceLoader.exists(world_path):
+		world = ResourceLoader.load(world_path, "", ResourceLoader.CACHE_MODE_REPLACE)
+	else:
+		world = WorldDef.new()
+	for id: StringName in world.order:
+		var path: String = scene_path(id)
+		if not ResourceLoader.exists(path):
+			push_warning("World editor: no scene for room %s (%s)" % [id, path])
+			continue
+		var packed: PackedScene = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
+		rooms[id] = packed.instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+	dirty.clear()
+	world_dirty = false
+
+
+func free_rooms() -> void:
+	for id: StringName in rooms:
+		(rooms[id] as Node).free()
+	rooms.clear()
+
+
+func ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in world.order:
+		if rooms.has(id):
+			out.append(id)
+	return out
+
+
+func room(id: StringName) -> Room:
+	return rooms.get(id)
+
+
+func entrances(id: StringName) -> Array[Entrance]:
+	var out: Array[Entrance] = []
+	for n: Node in room(id).find_children("*", "Entrance", true, false):
+		out.append(n as Entrance)
+	return out
+
+
+func exits(id: StringName) -> Array[Exit]:
+	var out: Array[Exit] = []
+	for n: Node in room(id).find_children("*", "Exit", true, false):
+		out.append(n as Exit)
+	return out
+
+
+## Where a room sits on the map (its top-left), and its box there.
+func map_rect(id: StringName) -> Rect2:
+	var pos: Vector2 = world.positions.get(id, Vector2.ZERO)
+	return Rect2(pos, room(id).size * K)
+
+
+func move(id: StringName, pos: Vector2) -> void:
+	world.positions[id] = pos.round()
+	world_dirty = true
+
+
+# ---------------- connections ----------------
+
+## Point an exit at a room's entrance.
+func link(id: StringName, exit_i: int, to: StringName, entrance_i: int) -> void:
+	var x: Exit = exits(id)[exit_i]
+	x.to = to
+	x.at = entrances(to)[entrance_i].id
+	dirty[id] = true
+
+
+## An exit that leads nowhere (yet).
+func unlink(id: StringName, exit_i: int) -> void:
+	var x: Exit = exits(id)[exit_i]
+	x.to = &""
+	x.at = &""
+	dirty[id] = true
+
+
+## The entrance an exit leads to, as [room id, entrance index], or [] if it leads nowhere known.
+func target(id: StringName, exit_i: int) -> Array:
+	var x: Exit = exits(id)[exit_i]
+	if not rooms.has(x.to):
+		return []
+	var es: Array[Entrance] = entrances(x.to)
+	for j: int in es.size():
+		if es[j].id == x.at:
+			return [x.to, j]
+	return [x.to, 0] if x.at == &"" and not es.is_empty() else []
+
+
+## A two-way passage between rooms a and b: in each, an exit on the side facing the other on the
+## map (an edge exit, or a door if they overlap), and an entrance just inside it; each exit leads
+## to the other's new entrance (model.ts makePassage).
+func add_passage(a: StringName, b: StringName) -> void:
+	var ra: Rect2 = map_rect(a)
+	var rb: Rect2 = map_rect(b)
+	var pa: Vector2 = (facing_point(ra, rb.get_center()) - ra.position) / K
+	var pb: Vector2 = (facing_point(rb, ra.get_center()) - rb.position) / K
+	var ea: Dictionary = place_end(room(a).size, pa)
+	var eb: Dictionary = place_end(room(b).size, pb)
+	var in_b: Entrance = _add_entrance(b, unique_entrance_id(b, "from-" + String(a)), eb.entrance, eb.face)
+	var in_a: Entrance = _add_entrance(a, unique_entrance_id(a, "from-" + String(b)), ea.entrance, ea.face)
+	_add_exit(a, ea.exit, ea.door, b, in_b.id)
+	_add_exit(b, eb.exit, eb.door, a, in_a.id)
+
+
+## A door in the middle of the room, leading nowhere yet.
+func add_exit(id: StringName) -> Exit:
+	var s: Vector2 = room(id).size
+	return _add_exit(id, Rect2((s / 2.0 - Vector2(40, 70)).round(), Vector2(80, 140)), true, &"", &"")
+
+
+## An entrance in the middle of the room.
+func add_entrance(id: StringName) -> Entrance:
+	return _add_entrance(id, unique_entrance_id(id, "entrance"), (room(id).size / 2.0).round(), 1)
+
+
+func remove_exit(id: StringName, i: int) -> void:
+	exits(id)[i].free()
+	dirty[id] = true
+
+
+## Removes an entrance; exits elsewhere that led to it now lead to that room's first entrance.
+func remove_entrance(id: StringName, i: int) -> void:
+	var e: Entrance = entrances(id)[i]
+	var gone: StringName = e.id
+	e.free()
+	dirty[id] = true
+	for other: StringName in rooms:
+		for x: Exit in exits(other):
+			if x.to == id and x.at == gone:
+				x.at = &""
+				dirty[other] = true
+
+
+func unique_entrance_id(id: StringName, base: String) -> StringName:
+	var taken: Array[StringName] = []
+	for e: Entrance in entrances(id):
+		taken.append(e.id)
+	var out: String = base
+	var n: int = 2
+	while taken.has(StringName(out)):
+		out = "%s-%d" % [base, n]
+		n += 1
+	return StringName(out)
+
+
+func _add_entrance(id: StringName, eid: StringName, pos: Vector2, face: int) -> Entrance:
+	var e: Entrance = RoomTools.add_entrance(room(id), eid, pos, face)
+	e.owner = room(id)
+	dirty[id] = true
+	return e
+
+
+func _add_exit(id: StringName, box: Rect2, door: bool, to: StringName, at: StringName) -> Exit:
+	var x: Exit = RoomTools.add_exit(room(id), box, to, at, door)
+	x.owner = room(id)
+	dirty[id] = true
+	return x
+
+
+# ---------------- rooms ----------------
+
+## A new room from the template (RoomTools.TEMPLATE), placed on the map at `pos`. Saved with save().
+func new_room(id: StringName, pos: Vector2, title: String = "") -> Room:
+	assert(not rooms.has(id), "a room %s already exists" % id)
+	var r: Room = RoomTools.from_template(id, title)
+	rooms[id] = r
+	world.order.append(id)
+	world.positions[id] = pos.round()
+	dirty[id] = true
+	world_dirty = true
+	return r
+
+
+static func valid_id(id: String) -> bool:
+	return id != "" and id == id.to_lower() and id.is_valid_filename() and not id.contains(" ") \
+		and id.replace("-", "_").is_valid_identifier()
+
+
+# ---------------- saving ----------------
+
+## Writes every changed room (except the ones `skip` names: open in the editor) and the world.
+## Returns the ids it couldn't save.
+func save(skip: Array[String] = []) -> Array[StringName]:
+	var not_saved: Array[StringName] = []
+	for id: StringName in dirty.keys():
+		var path: String = scene_path(id)
+		if skip.has(path):
+			not_saved.append(id)
+			continue
+		var err: Error = RoomTools.save(room(id), path, false)
+		if err != OK:
+			push_error("World editor: couldn't save %s (%s)" % [path, error_string(err)])
+			not_saved.append(id)
+			continue
+		dirty.erase(id)
+	world.links = links()
+	DirAccess.make_dir_recursive_absolute(world_path.get_base_dir())
+	world.take_over_path(world_path)
+	ResourceSaver.save(world, world_path)
+	world_dirty = false
+	return not_saved
+
+
+## Every exit, as the WorldDef keeps them: { room, to, at }.
+func links() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: StringName in ids():
+		for x: Exit in exits(id):
+			if x.to != &"":
+				out.append({ "room": id, "to": x.to, "at": x.at })
+	return out
+
+
+# ---------------- placing passage ends (model.ts placeEnd) ----------------
+
+## The point on box `r`'s edge facing point `p` (on the map).
+static func facing_point(r: Rect2, p: Vector2) -> Vector2:
+	var c: Vector2 = r.get_center()
+	if r.has_point(p):
+		return p.clamp(r.position, r.end)
+	var d: Vector2 = p - c
+	var sx: float = absf(d.x) / maxf(r.size.x / 2.0, 0.001)
+	var sy: float = absf(d.y) / maxf(r.size.y / 2.0, 0.001)
+	var k: float = 1.0 / maxf(sx, sy)
+	return c + d * k
+
+
+## An exit's box and its arrival point for a passage end dropped at p (room units): near an edge,
+## an edge exit along it (20 thick, up to 400 long) with the arrival just inside, facing in;
+## elsewhere, a door (80 × 140) with the arrival in front of it.
+## Returns { exit: Rect2, door: bool, entrance: Vector2, face: int }.
+static func place_end(size: Vector2, p: Vector2) -> Dictionary:
+	var w: float = size.x
+	var h: float = size.y
+	var snap: float = maxf(80.0, minf(w, h) * 0.12)
+	var d: Dictionary = { "left": p.x, "right": w - p.x, "top": p.y, "bottom": h - p.y }
+	var side: String = "left"
+	for k: String in d:
+		if d[k] < d[side]:
+			side = k
+	if d[side] < snap:
+		if side == "left" or side == "right":
+			var len: float = roundf(minf(400.0, h * 0.4))
+			var y: float = roundf(clampf(p.y - len / 2.0, 0.0, h - len))
+			return { "exit": Rect2(0.0 if side == "left" else w - 20.0, y, 20.0, len), "door": false,
+				"entrance": Vector2(120.0 if side == "left" else w - 120.0, roundf(clampf(p.y, 40.0, h - 40.0))),
+				"face": 1 if side == "left" else -1 }
+		var len2: float = roundf(minf(400.0, w * 0.4))
+		var x: float = roundf(clampf(p.x - len2 / 2.0, 0.0, w - len2))
+		return { "exit": Rect2(x, 0.0 if side == "top" else h - 20.0, len2, 20.0), "door": false,
+			"entrance": Vector2(roundf(clampf(p.x, 40.0, w - 40.0)), 140.0 if side == "top" else h - 140.0), "face": 1 }
+	var dx: float = roundf(clampf(p.x - 40.0, 0.0, w - 80.0))
+	var dy: float = roundf(clampf(p.y - 70.0, 0.0, h - 140.0))
+	return { "exit": Rect2(dx, dy, 80.0, 140.0), "door": true, "entrance": Vector2(dx + 40.0, dy + 100.0), "face": 1 }
