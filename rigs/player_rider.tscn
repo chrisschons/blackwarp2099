@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rig.gd" id="1_n0lg4"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="2_uwmgs"]
+
+[node name="PlayerRider" type="Node2D" unique_id=1538996978]
+script = ExtResource("1_n0lg4")
+rig_color = Color(0.20784314, 0.8784314, 0.7529412, 1)
+
+[node name="Torso" type="Node2D" parent="." unique_id=462160137]
+script = ExtResource("2_uwmgs")
+part_id = &"torso"
+
+[node name="Art" type="Polygon2D" parent="Torso" unique_id=808373662]
+color = Color(0.20784314, 0.8784314, 0.7529412, 1)
+polygon = PackedVector2Array(-3.6, -3.6, 1.2, -12.6, 5.4, -11.4, 3, -3.6)

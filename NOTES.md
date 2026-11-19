@@ -507,3 +507,20 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 - **No sprite definitions** (decision 4): Godot imports the images as `Texture2D`. What the JS sprite files added (a pivot, `drawnAt`) only matters to rigs, and the rig importer (T4.2) reads it from them.
 
 **Next:** T4.2, the rigs.
+
+## T4.2: the rigs (2026-11-19)
+
+**What changed**
+- **`Rig`** (`game/rig.gd`, port of `game/rig/rig.js`): each step, as in the JS: the pose (blended), aim constraints (at the player, the heading or up, within limits), procedural motion on top (sine / noise on x, y, rot, scale), then **looseness**: each part chases its target through a damped spring (`follow_pos`, `follow_rot`, `damping`, `leash`), so children trail their parents; then hanging chains (verlet: gravity, stiffness rounds, pinned ends, resting on the ground); then sockets. Swappable sets (`set_option`), poses (`set_pose`), the hit flash (`hit()`: a 0.15 s lighten toward red, the JS default), blinking on the host's `tell`. It runs in the editor too, showing the rest pose.
+- **`RigPart`** (a part: its art as child nodes), **`RigSocket`**, **`RigChain`** (a Line2D).
+- **The structure:** parts are flat children of the Rig, joined by id, so a part's `order` is just its `z_index`; the spring maths needs world space anyway. **Deliberate difference:** the plan said Skeleton2D → Bone2D; nested bones would stack z-indexes and fight the springs. Milestone 7's `rigs/pon_rig.tscn` stays as the Skeleton2D example (for skinned polygons).
+- **`tools/rig_import.gd`** (`tools/import.tscn -- rigs`): all 8 JS rigs → `rigs/<id>.tscn`: `player_beast`, `player_rider`, `test_bossman`, `chain_test`, `test_npc`, `test_hazard`, `test_switch`, `crawler` (its head only). Shapes (sprite, circle, ellipse, dome, box, poly, line) become Sprite2D / Polygon2D + outline Line2D / Line2D; sprites take their texture, pivot and `drawnAt` from the JS sprite files.
+- **In use:** the player is now the beast rig with the rider rig on its saddle socket (boost lights the flame set, facing flips it, the hurt blink covers it); the old sprite hides. Enemies can have a `rig` (`EnemyDef.rig`): it's drawn instead of their look, aims at the player, flashes on hits, blinks on its tell. **The midboss is the test bossman rig**, as in the JS.
+
+**Heads-up: the rider is now half the size.** The JS draws a sprite at its scale ÷ `drawnAt` (default 2), so the player was about 56 world units wide there; since milestone 1 it had been drawn at 112 here. Now it matches PixiJS.
+
+**Left for later:** path chains (the crawler's body: it keeps its drawn look), IK, weak-spot hitboxes, parts breaking off on death, rough outlines on sprites, sleeping off-screen.
+
+**Checked:** a gallery of all 8 rigs animating (boost flame on, the switch posed on, chain-test alert, the bossman's crouching legs, a hit flash); in the enemy room the player is the beast with the rider on its saddle, and the midboss is the bossman rig with its health bar.
+
+**Next:** T4.3, effects.

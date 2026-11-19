@@ -926,6 +926,7 @@ static func _enemy(j: Dictionary) -> EnemyDef:
 			mb.swarm_of = load("res://content/enemies/swarmer.tres")
 			b = mb
 			e.layer = -1  # big: you fly over it
+			e.rig = load("res://rigs/test_bossman.tscn")  # (the JS midboss is drawn as this rig)
 	# Elites drop the odd relic (transition plan T3; the numbers are a first guess).
 	e.relic_chance = {"midboss": 1.0, "bigdummy": 0.2}.get(id, 0.0)
 	if b != null:

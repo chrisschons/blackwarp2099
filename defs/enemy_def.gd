@@ -9,6 +9,8 @@ enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET,
 @export var name: String = ""
 @export var color: Color = Color.WHITE
 @export var look: Look = Look.DUMMY
+## A rig scene drawn instead of its look (the midboss: test_bossman).
+@export var rig: PackedScene
 
 @export_group("Body")
 @export_range(0, 2000, 0.5, "or_greater") var hp: float = 1.0

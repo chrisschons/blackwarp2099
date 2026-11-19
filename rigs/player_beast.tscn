@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rig.gd" id="1_3qve7"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="2_h402v"]
+[ext_resource type="Texture2D" path="res://img/sprites/player.png" id="3_mepof"]
+[ext_resource type="Script" path="res://game/rig_socket.gd" id="4_q7afe"]
+
+[node name="PlayerBeast" type="Node2D" unique_id=734119668]
+script = ExtResource("1_3qve7")
+sets = {
+"boost": {
+"default": "off",
+"options": ["off", "on"]
+}
+}
+motions = Array[Dictionary]([{
+"amp": 0.18,
+"channel": "scale",
+"freq": 14.0,
+"part": "flame",
+"type": "noise"
+}])
+
+[node name="Body" type="Node2D" parent="." unique_id=734348823]
+z_index = 1
+script = ExtResource("2_h402v")
+part_id = &"body"
+
+[node name="Art" type="Sprite2D" parent="Body" unique_id=1861884427]
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("3_mepof")
+centered = false
+offset = Vector2(-336.5, -242)
+
+[node name="Flame" type="Node2D" parent="." unique_id=435213644]
+z_index = -1
+script = ExtResource("2_h402v")
+part_id = &"flame"
+parent_id = &"body"
+rest = Vector2(-13.2, 0)
+set_option = "boost:on"
+own_color = true
+
+[node name="Art" type="Polygon2D" parent="Flame" unique_id=2090139661]
+modulate = Color(1, 1, 1, 0.8)
+color = Color(0.9411765, 0.5411765, 0.23529412, 1)
+polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
+
+[node name="SocketSaddle" type="Marker2D" parent="." unique_id=1209718507]
+script = ExtResource("4_q7afe")
+socket_id = &"saddle"
+part_id = &"body"
+
+[node name="SocketMuzzle" type="Marker2D" parent="." unique_id=942650109]
+script = ExtResource("4_q7afe")
+socket_id = &"muzzle"
+part_id = &"body"
+at = Vector2(15.6, 1.2)

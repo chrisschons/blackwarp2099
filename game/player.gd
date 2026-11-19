@@ -11,6 +11,15 @@ const FLIP_QUEUE: float = 0.25
 
 ## Stays where it is (the playground): no flying, and facing only flips with F.
 @export var fixed: bool = false
+## The beast and the rider who sits on its saddle (the JS player entity: two rigs, linked). Empty:
+## the old sprite.
+@export var beast_rig: PackedScene = load("res://rigs/player_beast.tscn")
+@export var rider_rig: PackedScene = load("res://rigs/player_rider.tscn")
+@export var rider_color: Color = Color("#35e0c0")
+@export var rider_on: StringName = &"saddle"
+
+var beast: Rig
+var rider: Rig
 
 ## 1 = facing right, -1 = facing left.
 var face: int = 1
@@ -34,6 +43,16 @@ var _flip_queued: float = 0.0
 
 func _ready() -> void:
 	_fixed_at = position
+	if beast_rig != null:
+		beast = beast_rig.instantiate()
+		add_child(beast)
+		visual.get_node("Sprite").visible = false
+		flame.visible = false
+		var seat: RigSocket = beast.socket(rider_on)
+		if rider_rig != null and seat != null:
+			rider = rider_rig.instantiate()
+			rider.rig_color = rider_color
+			seat.add_child(rider)
 	max_hp = Progress.max_hp_for(Progress.level)
 	hp = max_hp
 	Progress.leveled.connect(_on_leveled)
@@ -44,6 +63,17 @@ func _on_leveled(level: int) -> void:
 	max_hp = Progress.max_hp_for(level)
 	if not dead:
 		hp = max_hp
+
+
+func _update_rigs() -> void:
+	if beast == null:
+		return
+	beast.flip = face
+	beast.heading = velocity
+	beast.visible = visual.visible  # (the hurt blink)
+	beast.set_option(&"boost", &"on" if boosting else &"off")
+	if rider != null:
+		rider.flip = face
 
 
 func radius() -> float:
@@ -91,6 +121,7 @@ func _physics_process(delta: float) -> void:
 		position = _fixed_at
 		_update_facing(delta)
 		visual.scale.x = face
+		_update_rigs()
 		return
 	var slow: float = Tune.charge_slow if special != null and special.charge > 0.0 else 1.0
 	if heavy != null and heavy.blocking:
@@ -109,7 +140,9 @@ func _physics_process(delta: float) -> void:
 	_clamp_to_room()
 
 	visual.scale.x = face
-	flame.visible = boosting
+	if beast == null:
+		flame.visible = boosting
+	_update_rigs()
 
 
 func _update_facing(delta: float) -> void:

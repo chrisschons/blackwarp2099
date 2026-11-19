@@ -32,6 +32,9 @@ var summon: bool = false
 ## Extra body points that can be hit, and their radius (the crawler's parts).
 var parts: PackedVector2Array = []
 var part_radius: PackedFloat32Array = []
+## Its rig, if its def has one (drawn instead of its look).
+var rig: Rig
+var _was_flash: float = 0.0
 
 
 func _ready() -> void:
@@ -40,6 +43,10 @@ func _ready() -> void:
 		return
 	_spawn()
 	z_index = def.layer
+	if def.rig != null:
+		rig = def.rig.instantiate()
+		rig.rig_color = def.color
+		add_child(rig)
 	if Combat.current != null:
 		Combat.current.enemies.append(self)
 
@@ -205,6 +212,14 @@ func _physics_process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
 	wobble *= exp(-delta * 14.0)
 	var combat: Combat = Combat.current
+	if rig != null:  # the rig: looks at the player, flashes on a new hit, blinks on its tell
+		rig.target = combat.player.position
+		rig.has_target = true
+		rig.tell = tell
+		rig.heading = vel
+		if flash > _was_flash + 0.0001:
+			rig.hit()
+		_was_flash = flash
 	var brain: EnemyBrain = def.brain
 	if brain != null:
 		brain.think(self, combat, delta)
@@ -261,7 +276,8 @@ func _draw() -> void:
 	var ink: Color = Color("#0b0a12")
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	draw_set_transform(Vector2(sin(t * 60.0) * wobble, 0.0))
-	EnemyLooks.draw(self, col, ink, t)
+	if rig == null:
+		EnemyLooks.draw(self, col, ink, t)
 	draw_set_transform(Vector2.ZERO)
 	_draw_statuses(t)
 	if hp < def.hp:  # health bar once it's been hurt

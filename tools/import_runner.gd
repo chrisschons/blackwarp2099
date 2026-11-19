@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --path . res://tools/import.tscn                 everything
 ##   godot --headless --path . res://tools/import.tscn -- spread helix  just these weapons
 ##   godot --headless --path . res://tools/import.tscn -- heavies       just the heavies
+##   godot --headless --path . res://tools/import.tscn -- rigs          the rig scenes (rigs/*.tscn)
 ##   godot --headless --path . res://tools/import.tscn -- enemies [ids]  the enemies (or just these)
 ##   godot --headless --path . res://tools/import.tscn -- bomb_types    just the 10 bomb types
 
@@ -13,6 +14,8 @@ func _ready() -> void:
 		JsonImport.run()
 	elif args[0] == "heavies":
 		JsonImport.import_heavies()
+	elif args[0] == "rigs":
+		RigImport.run()
 	elif args[0] == "enemies":  # all of them, or the ids after it
 		var ids: Array[String] = []
 		ids.assign(args.slice(1) if args.size() > 1 else PackedStringArray(JsonImport.ENEMIES))

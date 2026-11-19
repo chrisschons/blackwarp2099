@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rig.gd" id="1_b2yri"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="2_timco"]
+[ext_resource type="Texture2D" path="res://img/sprites/test-bossman/body.png" id="3_th5va"]
+[ext_resource type="Texture2D" path="res://img/sprites/test-bossman/legs--stand.png" id="4_i82pw"]
+[ext_resource type="Texture2D" path="res://img/sprites/test-bossman/legs--crouch.png" id="5_h0jwk"]
+[ext_resource type="Texture2D" path="res://img/sprites/test-bossman/arm-back.png" id="6_kxdbi"]
+[ext_resource type="Texture2D" path="res://img/sprites/test-bossman/head.png" id="7_ys407"]
+[ext_resource type="Texture2D" path="res://img/sprites/test-bossman/gun.png" id="8_vqsnj"]
+[ext_resource type="Script" path="res://game/rig_socket.gd" id="9_4bpt7"]
+
+[node name="TestBossman" type="Node2D" unique_id=1610132070]
+script = ExtResource("1_b2yri")
+rig_color = Color(0.7607843, 0.09411765, 0.35686275, 1)
+sets = {
+"legs": {
+"default": "stand",
+"options": ["stand", "crouch"]
+}
+}
+motions = Array[Dictionary]([{
+"amp": 17.26,
+"channel": "y",
+"freq": 1.248,
+"part": "body",
+"type": "sine"
+}, {
+"amp": 0.08,
+"channel": "rot",
+"freq": 0.6,
+"part": "head",
+"type": "noise"
+}, {
+"amp": 15.95,
+"channel": "x",
+"freq": 0.679,
+"part": "body",
+"type": "sine"
+}])
+aims = Array[Dictionary]([{
+"limits": [-0.6, 0.6],
+"part": "gun",
+"speed": 3.0,
+"target": "player",
+"type": "aim"
+}])
+
+[node name="Body" type="Node2D" parent="." unique_id=1951654292]
+script = ExtResource("2_timco")
+part_id = &"body"
+rest = Vector2(0, -8)
+
+[node name="Art" type="Sprite2D" parent="Body" unique_id=1136086637]
+texture = ExtResource("3_th5va")
+centered = false
+offset = Vector2(-54, -46.5)
+
+[node name="LegsStand" type="Node2D" parent="." unique_id=626513206]
+z_index = -1
+script = ExtResource("2_timco")
+part_id = &"legs-stand"
+parent_id = &"body"
+rest = Vector2(4, 52)
+set_option = "legs:stand"
+
+[node name="Art" type="Sprite2D" parent="LegsStand" unique_id=89696701]
+texture = ExtResource("4_i82pw")
+centered = false
+offset = Vector2(-60, -15.5)
+
+[node name="LegsCrouch" type="Node2D" parent="." unique_id=407356290]
+z_index = -1
+script = ExtResource("2_timco")
+part_id = &"legs-crouch"
+parent_id = &"body"
+rest = Vector2(2, 46)
+set_option = "legs:crouch"
+
+[node name="Art" type="Sprite2D" parent="LegsCrouch" unique_id=1272996231]
+texture = ExtResource("5_h0jwk")
+centered = false
+offset = Vector2(-40, -12)
+
+[node name="ArmBack" type="Node2D" parent="." unique_id=1537473334]
+z_index = -2
+script = ExtResource("2_timco")
+part_id = &"arm-back"
+parent_id = &"body"
+rest = Vector2(30, 6)
+follow_rot = 0.4
+damping = 0.6
+
+[node name="Art" type="Sprite2D" parent="ArmBack" unique_id=758385876]
+texture = ExtResource("6_kxdbi")
+centered = false
+offset = Vector2(-28, -22.5)
+
+[node name="Head" type="Node2D" parent="." unique_id=648456984]
+z_index = 1
+script = ExtResource("2_timco")
+part_id = &"head"
+parent_id = &"body"
+rest = Vector2(-3.5, -18)
+follow_rot = 0.35
+has_limits = true
+limits = Vector2(-0.4, 0.4)
+
+[node name="Art" type="Sprite2D" parent="Head" unique_id=912747544]
+texture = ExtResource("7_ys407")
+centered = false
+offset = Vector2(-27, -72)
+
+[node name="Gun" type="Node2D" parent="." unique_id=322367021]
+z_index = 2
+script = ExtResource("2_timco")
+part_id = &"gun"
+parent_id = &"body"
+rest = Vector2(-20.5, 4)
+follow_rot = 0.25
+damping = 0.8
+has_limits = true
+limits = Vector2(-0.6, 0.6)
+
+[node name="Art" type="Sprite2D" parent="Gun" unique_id=672065898]
+texture = ExtResource("8_vqsnj")
+centered = false
+offset = Vector2(-20.5, -33)
+
+[node name="SocketMuzzle" type="Marker2D" parent="." unique_id=1144333271]
+script = ExtResource("9_4bpt7")
+socket_id = &"muzzle"
+part_id = &"gun"
+at = Vector2(62, -10)

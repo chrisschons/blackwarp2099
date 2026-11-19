@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/rig.gd" id="1_26cy5"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="2_smdv8"]
+
+[node name="TestNpc" type="Node2D" unique_id=1316810154]
+script = ExtResource("1_26cy5")
+rig_color = Color(1, 0.83137256, 0.2784314, 1)
+motions = Array[Dictionary]([{
+"amp": 0.8,
+"channel": "y",
+"freq": 0.35,
+"part": "body",
+"type": "sine"
+}])
+aims = Array[Dictionary]([{
+"part": "head",
+"speed": 5.0,
+"target": "player",
+"type": "aim"
+}])
+
+[node name="Body" type="Node2D" parent="." unique_id=1239233794]
+script = ExtResource("2_smdv8")
+part_id = &"body"
+rest = Vector2(0, 1)
+
+[node name="Art" type="Polygon2D" parent="Body" unique_id=1737814034]
+color = Color(1, 0.83137256, 0.2784314, 1)
+polygon = PackedVector2Array(-6, -11, 6, -11, 6, 11, -6, 11)
+
+[node name="Head" type="Node2D" parent="." unique_id=629399579]
+z_index = 1
+script = ExtResource("2_smdv8")
+part_id = &"head"
+parent_id = &"body"
+rest = Vector2(0, -18)
+follow_rot = 0.3
+damping = 0.8
+
+[node name="Art" type="Polygon2D" parent="Head" unique_id=698815318]
+color = Color(1, 0.83137256, 0.2784314, 1)
+polygon = PackedVector2Array(7, 0, 6.761481, 1.8117332, 6.0621777, 3.5, 4.9497476, 4.9497476, 3.4999998, 6.062178, 1.8117335, 6.761481, -3.059797e-07, 7, -1.8117332, 6.761481, -3.5000005, 6.0621777, -4.9497476, 4.9497476, -6.0621777, 3.5000005, -6.761481, 1.811734, -7, -6.119594e-07, -6.761481, -1.8117335, -6.0621777, -3.4999998, -4.949748, -4.949747, -3.4999993, -6.062178, -1.8117329, -6.7614813, 8.347416e-08, -7, 1.8117331, -6.761481, 3.4999993, -6.062178, 4.9497466, -4.949748, 6.062177, -3.5000012, 6.7614813, -1.8117318)
+
+[node name="Nose" type="Node2D" parent="." unique_id=1286728859]
+z_index = 2
+script = ExtResource("2_smdv8")
+part_id = &"nose"
+parent_id = &"head"
+rest = Vector2(6, 0)
+own_color = true
+
+[node name="Art" type="Polygon2D" parent="Nose" unique_id=1990698757]
+color = Color(0.043137256, 0.039215688, 0.07058824, 1)
+polygon = PackedVector2Array(-2.5, -1.5, 2.5, -1.5, 2.5, 1.5, -2.5, 1.5)
