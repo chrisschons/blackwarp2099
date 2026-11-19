@@ -25,7 +25,41 @@ static func run(ids: Array[String] = EFFECTS) -> void:
 		var err: Error = ResourceSaver.save(e, "res://content/effects/%s.tres" % id)
 		if err != OK:
 			push_error("EffectImport: can't save %s" % id)
+	make_presets()
 	print("EffectImport: done ", ids)
+
+
+## Godot-native effects (not from the JS): the metablob halftone splat on blasts (the stray-thoughts
+## programmatic effect, and the "ink as goo" look).
+static func make_presets() -> void:
+	var e: EffectDef = EffectDef.new()
+	e.name = "Halftone splat"
+	e.color = Color("#ffd447")
+	var blobs: EffectLayer = EffectLayer.new()
+	blobs.kind = EffectLayer.Kind.EMITTER
+	blobs.burst = 12
+	blobs.speed = 40.0
+	blobs.speed_plus = 220.0
+	blobs.speed_scales = EffectLayer.Scales.ALL
+	blobs.life = 0.5
+	blobs.life_plus = 0.4
+	blobs.size = 10.0
+	blobs.size_plus = 14.0
+	blobs.size_scales = EffectLayer.Scales.ALL
+	blobs.drag = 4.0
+	blobs.gravity = 60.0
+	blobs.size_over = _curve([[0, 0.5], [0.2, 1], [1, 0.6]])
+	blobs.alpha_over = _curve([[0, 1], [0.7, 1], [1, 0]])
+	var goo: EffectLayer = EffectLayer.new()
+	goo.kind = EffectLayer.Kind.SHADER
+	goo.shader = &"metaball"
+	goo.params = { "blur": 8, "threshold": 0.45 }
+	var dots: EffectLayer = EffectLayer.new()
+	dots.kind = EffectLayer.Kind.SHADER
+	dots.shader = &"halftone"
+	dots.params = { "size": 6, "strength": 0.6, "cut": true }
+	e.layers = [blobs, goo, dots]
+	ResourceSaver.save(e, "res://content/effects/halftone-splat.tres")
 
 
 static func _layer(l: Dictionary) -> EffectLayer:

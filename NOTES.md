@@ -543,3 +543,29 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **Checked:** all 13 effects play in the playground (the blast ring, the halftone explosion's disc and sparks, the ink splat's splats and drips, the picture burst's leaves and blots, the spark spray's ribbon, smoke, goo, fog); print-hit posterizes and halftones the screen for a moment; the Gjallarhorn's rockets trail tails and smoke; the Bomb: tap 1, half 3, full 26 at the peak (with bomblets). Bullet stress: step ~3.3 ms.
 
 **Next:** T4.4, shaders.
+
+## T4.4: shaders (2026-11-19)
+
+**What changed**
+- **Shaders over an effect's own drawing:** an effect with shader layers draws inside **one CanvasGroup** running `fx/group_effect.gdshader`, which has a stage for each JS effect shader (displace, metaball, fog, bleed, dissolve, halftone, posterize, outline), switched on in the JS order. The effect's layers set each stage's settings, and its progress drives them over time. **Why one shader:** nested CanvasGroups (one per shader) and mipmap blurs both draw white boxes in the Compatibility renderer, so the stages share a group, and the blur is a hand-written disc. Shared helpers live in `fx/fx_common.gdshaderinc`.
+  - goo-blob: a metaball (blurred, cut and outlined), as in PixiJS.
+  - dissolve-burst: a noise dissolve with a glowing edge.
+  - bleed-fog: fog and an ink bleed.
+  - heat-haze: `fx/refract.gdshader`, a material on its particles that warps the screen behind them.
+- **Blast splat:** a new preset, `halftone-splat`: a gooey blob cut into halftone dots (big in the middle, small at the edge). Every blast (`Combat.explode`) plays it in the blast's colour. Turn it off with `Tune.blast_splat`.
+- **Depth fog:** `AtmosphereDef` (`defs/`, set as `Room.atmosphere`; empty uses the JS defaults). It tints each Parallax2D layer by its depth through `fx/depth.gdshader`: fog colour, amount, grey and darken (the JS depth curve), plus an optional pattern fill. A layer's depth comes from its `depth` meta, or else from its scroll speed (0.6 → 12, the JS "background far").
+
+**What to try**
+- Throw bombs in the test room: each blast leaves a yellow-to-colour halftone blob as well as its ring and ink.
+- In the playground, set Click to Effect: goo-blob, dissolve-burst, bleed-fog or heat-haze, then click.
+- The test room's hill (Decor) is now fogged back toward the sky colour.
+
+**Checked:** in the playground, goo is a green blob, dissolve a pink disc eaten by noise, the splat yellow with dotted edges, and heat-haze warps faintly; effects that own a group clean it up when they end (5 running, then the 2 looping ones). The depth tint on the test room's hill works. **Not confirmed:** the pattern fill (`pattern` > 0) made no visible difference on the hill in a screenshot, so check it by eye. 19 tests pass. Bullet stress: ~10 ms per frame, step ~3 ms at 1,900 bullets. Bomb full peak: 27 shots.
+
+**Next:** stop for Chris to play T4.
+
+## T4 summary: looks
+
+T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (13 effects, screen shaders, tails and smoke, plus the full-charge split fix and its test), T4.4 shaders (effect shaders, the blast splat, depth fog). **Left for later:** rig path chains, IK, parts breaking off, and rough outlines on sprites; backdrops beyond the 8 in use (T5); the test room's backdrop still sits at z 0 (it moves to the room layout in T5).
+
+**Next:** T5, rooms and the world, when Chris says go.

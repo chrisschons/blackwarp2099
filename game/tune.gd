@@ -46,6 +46,8 @@ extends Node
 @export_range(0, 1, 0.001) var surge_fill_close_hit: float = 0.004
 ## Weapons without their own surge numbers fire this much faster while surging.
 @export_range(1, 10, 0.5) var surge_fire_rate: float = 3.0
+## Blasts also throw a gooey halftone splat (the metablob effect).
+@export var blast_splat: bool = true
 ## Chance a kill drops a surge pickup (starts a Surge at once).
 @export_range(0, 1, 0.005) var surge_drop: float = 0.01
 

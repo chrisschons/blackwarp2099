@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_bbj52"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_xxmwn"]
+
+[sub_resource type="Curve" id="Curve_etb0n"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_qnio2"]
+_data = [Vector2(0, 0.5), 0.0, 2.5, 1, 1, Vector2(0.2, 1), 2.5, -0.49999994, 1, 1, Vector2(1, 0.6), -0.49999994, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_scv1k"]
+script = ExtResource("1_bbj52")
+alpha_over = SubResource("Curve_etb0n")
+burst = 12
+speed = 40.0
+speed_plus = 220.0
+speed_scales = 2
+life_plus = 0.4
+size = 10.0
+size_plus = 14.0
+size_scales = 2
+size_over = SubResource("Curve_qnio2")
+drag = 4.0
+gravity = 60.0
+
+[sub_resource type="Resource" id="Resource_xtolq"]
+script = ExtResource("1_bbj52")
+kind = 4
+shader = &"metaball"
+params = {
+"blur": 8,
+"threshold": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_4c5m0"]
+script = ExtResource("1_bbj52")
+kind = 4
+shader = &"halftone"
+params = {
+"cut": true,
+"size": 6,
+"strength": 0.6
+}
+
+[resource]
+script = ExtResource("2_xxmwn")
+name = "Halftone splat"
+color = Color(1, 0.83137256, 0.2784314, 1)
+layers = Array[ExtResource("1_bbj52")]([SubResource("Resource_scv1k"), SubResource("Resource_xtolq"), SubResource("Resource_4c5m0")])

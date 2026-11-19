@@ -3,8 +3,11 @@ extends Node2D
 ## The effects engine (port of game/vfx/vfx.js): plays EffectDefs. An effect's layers start
 ## together (or `at` seconds in): emitters (particles: bursts and steady rates), shapes (rings,
 ## discs), ribbons (tapering trails behind a host), feel (shake, hitstop, a camera punch, a screen
-## flash) and screen shaders. Effects marked `under` draw under the shots. Keeps running during
-## hitstop. Shaders over an effect's own drawing come in T4.4.
+## flash) and shaders: over the whole screen for a while, or over the effect's own drawing (each
+## such effect draws its particles inside one CanvasGroup running fx/group_effect.gdshader, its
+## stages switched on in the JS order; nested groups don't work in this renderer; heat-haze's refract
+## is a material on the particles that reads the screen behind). Effects marked `under` draw under
+## the shots. Keeps running during hitstop.
 ##   play(EffectDef.find(&"ink"), { "at": p, "dir": n, "color": c, "count": 16, "power": 1.6 })
 ## Callers can pass: at, dir, color, count, power, radius, host (a Node2D to follow; a looping
 ## effect runs until it's gone or play()'s result gets "stopped" = true), set ({ size, grow, life }).
@@ -27,6 +30,10 @@ var _flash_time: float = 0.0
 var _flash_alpha: float = 0.0
 var _screen_fx: Array[Dictionary] = []  ## { rect, t, for }
 var _t: float = 0.0
+var _owned: Array[Dictionary] = []  ## instances with shaders over their own drawing
+
+## JS shader setting names → ours.
+const SHADER_PARAMS: Dictionary = { "edgeColor": "edge_color" }
 
 
 func _ready() -> void:
@@ -78,6 +85,7 @@ func play(def: EffectDef, args: Dictionary = {}) -> Dictionary:
 	for L: EffectLayer in def.layers:
 		inst.fired.append(false)
 		inst.acc.append(0.0)
+	_own_layer(inst)
 	for i: int in def.layers.size():
 		var L: EffectLayer = def.layers[i]
 		if L.at <= 0.0:
@@ -95,7 +103,70 @@ func play(def: EffectDef, args: Dictionary = {}) -> Dictionary:
 
 
 func _group(inst: Dictionary) -> Dictionary:
+	if inst.has("own"):
+		return inst.own
 	return _under if (inst.def as EffectDef).under else _over
+
+
+## An effect with shaders over its own drawing gets its own particles, drawn inside a CanvasGroup
+## whose one shader (fx/group_effect.gdshader) runs each shader layer's stage. Refract goes on the
+## particles themselves (it reads the screen behind).
+func _own_layer(inst: Dictionary) -> void:
+	var def: EffectDef = inst.def
+	var shaders: Array[EffectLayer] = []
+	for L: EffectLayer in def.layers:
+		if L.kind == EffectLayer.Kind.SHADER and not L.on_screen:
+			shaders.append(L)
+	if shaders.is_empty():
+		return
+	inst.own = { "parts": [], "shapes": [], "ribbons": [] }
+	var drawer: Node2D = Node2D.new()
+	drawer.draw.connect(func() -> void: _draw_group(drawer, inst.own))
+	var top: Node2D = drawer
+	var mats: Array[Dictionary] = []
+	var group_mat: ShaderMaterial = null
+	var reach: float = 0.0
+	for L: EffectLayer in shaders:
+		if L.shader == &"refract":
+			var m: ShaderMaterial = ShaderMaterial.new()
+			m.shader = load("res://fx/refract.gdshader")
+			for k: Variant in L.params:
+				m.set_shader_parameter(StringName(k), L.params[k])
+			drawer.material = m
+			mats.append({ "mat": m, "L": L })
+			continue
+		if group_mat == null:
+			group_mat = ShaderMaterial.new()
+			group_mat.shader = load("res://fx/group_effect.gdshader")
+		var stage: String = String(L.shader)
+		group_mat.set_shader_parameter(StringName("use_" + stage), true)
+		for k: Variant in L.params:
+			var v: Variant = L.params[k]
+			if v is String and (v as String).begins_with("#"):
+				v = Color(v)
+			group_mat.set_shader_parameter(StringName(_param_name(stage, String(k))), v)
+		reach = maxf(reach, float(L.params.get("blur", L.params.get("soft", L.params.get("width", 0.0)))))
+		mats.append({ "mat": group_mat, "L": L, "stage": stage })
+	if group_mat != null:
+		var g: CanvasGroup = CanvasGroup.new()
+		g.material = group_mat
+		g.fit_margin = 40.0 + reach * 3.0  # (room round the drawing for blurs and outlines)
+		g.clear_margin = g.fit_margin
+		g.add_child(drawer)
+		top = g
+	(_under_node if def.under else self).add_child(top)
+	inst.own_root = top
+	inst.own_drawer = drawer
+	inst.own_mats = mats
+	_owned.append(inst)
+
+
+## A JS shader setting → its uniform in group_effect.gdshader (metaball's are bare: blur, threshold).
+static func _param_name(stage: String, key: String) -> String:
+	if stage == "metaball":
+		return key
+	var k: String = { "edgeColor": "color", "levels": "levels", "ink": "ink", "cut": "cut" }.get(key, key)
+	return "%s_%s" % [stage, k]
 
 
 func _spread(base: float, plus: float, scales: EffectLayer.Scales, power: float) -> float:
@@ -241,6 +312,7 @@ func _physics_process(delta: float) -> void:
 	_live = _live.filter(func(i: Dictionary) -> bool: return not i.over)
 	_step_group(_over, delta, CAP_OVER)
 	_step_group(_under, delta, CAP_UNDER)
+	_step_owned(delta)
 	if _flash.visible:
 		_flash_t += delta
 		_flash.color.a = _flash_alpha * maxf(0.0, 1.0 - _flash_t / _flash_time)
@@ -253,6 +325,32 @@ func _physics_process(delta: float) -> void:
 	punch = punch * exp(-delta * 14.0) if punch > 0.0005 else 0.0
 	queue_redraw()
 	_under_node.queue_redraw()
+
+
+## Effects with their own shaders: step their particles, feed their shaders, free them when done.
+func _step_owned(delta: float) -> void:
+	var ct: Transform2D = get_viewport().get_canvas_transform()
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	for inst: Dictionary in _owned:
+		var g: Dictionary = inst.own
+		_step_group(g, delta, CAP_OVER)
+		for m: Dictionary in inst.own_mats:
+			var L: EffectLayer = m.L
+			var mat: ShaderMaterial = m.mat
+			mat.set_shader_parameter(&"shift", ct.origin)
+			mat.set_shader_parameter(&"zoom", ct.x.x)
+			mat.set_shader_parameter(&"view_size", view)
+			mat.set_shader_parameter(&"time", inst.t)
+			var run: float = L.duration if L.duration > 0.0 else 1.0
+			var k: float = clampf((inst.t - L.at) / run, 0.0, 1.0)
+			mat.set_shader_parameter(&"progress", k)
+			if m.has("stage"):  # (bleed and dissolve run start to finish over their layer)
+				mat.set_shader_parameter(StringName(m.stage + "_progress"), k)
+		(inst.own_drawer as Node2D).queue_redraw()
+		inst.done = inst.get("over", false) and g.parts.is_empty() and g.shapes.is_empty() and g.ribbons.is_empty()
+		if inst.done:
+			(inst.own_root as Node).queue_free()
+	_owned = _owned.filter(func(i: Dictionary) -> bool: return not i.get("done", false))
 
 
 static func _length(def: EffectDef) -> float:

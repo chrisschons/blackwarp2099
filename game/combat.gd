@@ -300,6 +300,8 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		var k: float = 1.0 - d / reach * 0.5
 		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
+	if Tune.blast_splat:
+		fx.play(EffectDef.find(&"halftone-splat"), { "at": p, "color": color, "power": radius / 110.0 })
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
 	add_shake(radius / 16.0)
 
