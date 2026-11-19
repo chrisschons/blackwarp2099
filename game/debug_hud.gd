@@ -1,5 +1,6 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
+## F3: halftone on/off.
 
 const STRESS: int = 2000
 
@@ -9,7 +10,7 @@ func _process(_delta: float) -> void:
 	if c == null:
 		return
 	var alive: int = c.enemies.filter(func(e: Enemy) -> bool: return e.alive()).size()
-	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF2: fire %d bullets" % [
+	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF2: fire %d bullets   F3: halftone" % [
 		Engine.get_frames_per_second(), c.bullets.count(), alive,
 		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS]
 	var slot: SpecialSlot = c.player.special
@@ -23,6 +24,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k: InputEventKey = event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
 		_stress()
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F3:
+		var layer: CanvasLayer = owner.get_node_or_null("Halftone")
+		if layer != null:
+			layer.visible = not layer.visible
 
 
 ## A burst in every direction, slow enough to stay on screen for a while.

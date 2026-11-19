@@ -109,3 +109,23 @@
 2. Try `Tune.charge_time`, the Bomb's `charges_max` / `volley_*`, and `full_charge.split_*` in `content/weapons/bomb.tres`.
 
 **Next:** milestone 5, halftone and one programmatic effect.
+
+## Milestone 5: halftone and one programmatic effect (2026-11-19)
+
+**What changed**
+- `fx/halftone.gdshader`: the JS `halftone` filter, same maths (45° dot grid, dot size from darkness `(1 - luma) × 0.6`, edge ±0.06, strength 0.55, size 7). A `canvas_item` shader reading `hint_screen_texture`, on a full-screen `ColorRect` in the `Halftone` CanvasLayer (layer 1). The HUD moved to layer 2, so it stays sharp. Uniforms: `size`, `strength`, `angle`.
+- **One difference:** `size` is measured in pixels of a 720-high view, not the canvas's own pixels, so the dots look the same at any window size and on a Retina screen. Set `size` higher if they read smaller than in PixiJS.
+- **The extra effect: a gradient backdrop with a halftone gradient** (`fx/halftone_gradient.gdshader`, on the room's `Backdrop`). A vertical colour gradient, with dots in world space (they scroll with the room) growing from `dot_min` at `from` to `dot_max` at `to`. Uniforms: `top_color`, `bottom_color`, `dot_color`, `size`, `angle`, `dot_min`, `dot_max`, `from`, `to`.
+- **F3** turns the halftone layer on and off, for comparing.
+
+**Renderer (from milestone 0):** both shaders work in Compatibility; `hint_screen_texture` is fine there. 120 fps with halftone on and off.
+
+**Time for the extra effect:** well under the two-hour budget: one short shader file and a material on an existing node, with every setting live in the inspector. The world-space dots needed a varying from `vertex()` (`MODEL_MATRIX × VERTEX`); that was the only Godot-specific thing to know.
+
+**To look at:** the backdrop dots and the halftone grid are both at 45°, so they can interfere into a cross-hatch. Try the backdrop's `angle` at 0 or 15, or a bigger `size`. The colours are placeholders.
+
+**What to try**
+1. F6, then F3 to compare on and off. Select `Halftone/Dots` and change `size` and `strength` on its material while the game runs (with the Remote tree, or in the editor, then F6).
+2. Select `Backdrop` and play with the gradient's uniforms in the editor: it updates live in the 2D view.
+
+**Next:** milestone 6, the weapon playground.

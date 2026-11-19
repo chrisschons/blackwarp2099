@@ -16,9 +16,17 @@
 [ext_resource type="Resource" path="res://content/enemies/dummy.tres" id="dummy"]
 [ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="drifter"]
 [ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="swarmer"]
+[ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
+[ext_resource type="Shader" path="res://fx/halftone_gradient.gdshader" id="gradient_shader"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
+
+[sub_resource type="ShaderMaterial" id="halftone_mat"]
+shader = ExtResource("halftone_shader")
+
+[sub_resource type="ShaderMaterial" id="gradient_mat"]
+shader = ExtResource("gradient_shader")
 
 [node name="TestRoom" type="Node2D"]
 script = ExtResource("room")
@@ -30,6 +38,7 @@ bullets = NodePath("../Bullets")
 fx = NodePath("../Fx")
 
 [node name="Backdrop" type="ColorRect" parent="."]
+material = SubResource("gradient_mat")
 offset_right = 2400.0
 offset_bottom = 1400.0
 mouse_filter = 2
@@ -222,6 +231,7 @@ script = ExtResource("camera")
 target = NodePath("../Player")
 
 [node name="Hud" type="CanvasLayer" parent="."]
+layer = 2
 
 [node name="Debug" type="Label" parent="Hud"]
 offset_left = 12.0
@@ -229,3 +239,14 @@ offset_top = 8.0
 offset_right = 400.0
 offset_bottom = 60.0
 script = ExtResource("hud")
+
+[node name="Halftone" type="CanvasLayer" parent="."]
+
+[node name="Dots" type="ColorRect" parent="Halftone"]
+material = SubResource("halftone_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
