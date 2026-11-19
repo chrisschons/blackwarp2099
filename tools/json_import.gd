@@ -142,6 +142,8 @@ static func _enemy(j: Dictionary) -> EnemyDef:
 	e.radius = body.get("r", 10.0)
 	e.mass = body.get("mass", 1.0)
 	e.touch_damage = comp.get("contact", {}).get("damage", 0.0)
+	e.ink = int(comp.get("drops", {}).get("ink", 1))
+	e.scrap = int(comp.get("drops", {}).get("scrap", 0))
 
 	var brain: Dictionary = comp.get("brain", {})
 	e.speed = brain.get("speed", 0.0)

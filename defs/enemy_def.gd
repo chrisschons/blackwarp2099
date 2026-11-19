@@ -17,6 +17,12 @@ enum Brain { STILL, HOVER, SWARM }
 ## Seconds until it comes back after dying. 0: stays dead.
 @export_range(0, 30, 0.1, "suffix:s") var respawn: float = 0.0
 
+@export_group("Drops")
+## Ink drops when it dies (experience).
+@export_range(0, 50, 1) var ink: int = 0
+## Scrap pieces when it dies (currency).
+@export_range(0, 50, 1) var scrap: int = 0
+
 @export_group("Brain")
 @export var brain: Brain = Brain.STILL:
 	set(v):

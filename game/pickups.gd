@@ -1,0 +1,101 @@
+class_name Pickups
+extends Node2D
+## Ink and scrap drops: one node, packed arrays (port of theblackwarp game/progress.js
+## dropLoot / updatePickups / drawPickups). They burst out of a kill, then are pulled in harder the
+## closer they are; ink also creeps toward the player from anywhere and never fades, scrap fades
+## after LIFETIME. Ink is experience (Progress.gain_ink), scrap the currency.
+
+const INK: int = 0
+const SCRAP: int = 1
+const MAGNET: Array[float] = [300.0, 180.0]  ## strong pull inside this range, per kind
+const INK_DRIFT: float = 70.0
+const LIFETIME: float = 14.0
+const SCRAP_COLOR: Color = Color("#c4582f")
+const INK_RIM: Color = Color(0.925, 0.894, 0.816, 0.55)
+const SCRAP_SHAPE: PackedVector2Array = [Vector2(-5, -3), Vector2(4, -4), Vector2(5, 3), Vector2(-3, 4)]
+
+var _kind: PackedByteArray = []
+var _pos: PackedVector2Array = []
+var _vel: PackedVector2Array = []
+var _t: PackedFloat32Array = []
+var _spin: PackedFloat32Array = []
+
+
+func count() -> int:
+	return _pos.size()
+
+
+func drop(at: Vector2, ink: int, scrap: int) -> void:
+	for i: int in ink + scrap:
+		_kind.append(INK if i < ink else SCRAP)
+		_pos.append(at)
+		_vel.append(Vector2.from_angle(randf() * TAU) * (120.0 + randf() * 220.0))
+		_t.append(0.0)
+		_spin.append(randf() * 6.0)
+
+
+func _physics_process(delta: float) -> void:
+	var combat: Combat = Combat.current
+	if combat == null or Combat.frozen():
+		return
+	var player: Player = combat.player
+	var reach: float = player.radius() + 8.0
+	var drag: float = exp(-delta * 4.0)
+	var i: int = 0
+	while i < _pos.size():
+		_t[i] += delta
+		_spin[i] += delta * 5.0
+		var t: float = _t[i]
+		var to: Vector2 = player.position - _pos[i]
+		var d: float = maxf(to.length(), 0.001)
+		var dir: Vector2 = to / d
+		var v: Vector2 = _vel[i]
+		var magnet: float = MAGNET[_kind[i]]
+		if t > 0.35 and d < magnet:  # pulled harder the closer it gets
+			v += dir * (2600.0 * (1.0 - d / magnet) + 600.0) * delta
+		v *= drag
+		if _kind[i] == INK and t > 0.35:  # a slow creep toward the player from anywhere
+			var along: float = v.dot(dir)
+			if along < INK_DRIFT:
+				v += dir * (INK_DRIFT - along) * minf(1.0, delta * 6.0)
+		_vel[i] = v
+		_pos[i] += v * delta
+		if d < reach and t > 0.2 and not player.dead:
+			_collect(_kind[i])
+			_remove(i)
+			continue
+		if _kind[i] == SCRAP and t >= LIFETIME:
+			_remove(i)
+			continue
+		i += 1
+	queue_redraw()
+
+
+func _collect(kind: int) -> void:
+	if kind == SCRAP:
+		Run.scrap += 1
+		Progress.scrap += 1
+	else:
+		Run.ink += 1
+		Progress.gain_ink(1)
+
+
+func _remove(i: int) -> void:
+	var last: int = _pos.size() - 1
+	_kind[i] = _kind[last]; _pos[i] = _pos[last]; _vel[i] = _vel[last]; _t[i] = _t[last]; _spin[i] = _spin[last]
+	_kind.resize(last); _pos.resize(last); _vel.resize(last); _t.resize(last); _spin.resize(last)
+
+
+func _draw() -> void:
+	for i: int in _pos.size():
+		if _kind[i] == INK:  # a drop of solid black ink, with a faint rim so it shows on dark rooms
+			draw_circle(_pos[i], 4.0, Color.BLACK)
+			draw_circle(_pos[i], 4.5, INK_RIM, false, 1.0)
+			continue
+		var fade: float = clampf((LIFETIME - _t[i]) / 2.0, 0.0, 1.0)
+		draw_set_transform(_pos[i], _spin[i])
+		draw_colored_polygon(SCRAP_SHAPE, Color(SCRAP_COLOR, fade))
+		var outline: PackedVector2Array = SCRAP_SHAPE.duplicate()
+		outline.append(SCRAP_SHAPE[0])
+		draw_polyline(outline, Color(Fx.INK, fade), 1.2)
+	draw_set_transform(Vector2.ZERO)

@@ -9,6 +9,8 @@ static var current: Combat
 @export var player: Player
 @export var bullets: Bullets
 @export var fx: Fx
+## Ink and scrap drops. Made at start if not set.
+@export var pickups: Pickups
 
 ## Screen shake in world units. Decays 40 per second.
 var shake: float = 0.0
@@ -21,6 +23,23 @@ var enemies: Array[Enemy] = []
 
 func _enter_tree() -> void:
 	current = self
+
+
+func _ready() -> void:
+	if pickups == null:
+		pickups = Pickups.new()
+		pickups.name = "Pickups"
+		get_parent().add_child.call_deferred(pickups)
+	Progress.leveled.connect(_on_leveled)
+
+
+## Every damage the player deals is scaled by this: the tune multiplier and the level's.
+static func damage_scale() -> float:
+	return Tune.damage * Progress.damage_for(Progress.level)
+
+
+func _on_leveled(_level: int) -> void:
+	shake += 4.0 * Tune.shake
 
 
 func _exit_tree() -> void:
@@ -65,6 +84,8 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 
 func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	e.die()
+	if pickups != null:
+		pickups.drop(e.position, e.def.ink, e.def.scrap)
 	Events.kill.emit(source, e)
 	fx.ink(e.position, n, e.def.color, 16, 1.6)
 	fx.ink(e.position, n, Fx.INK, 10, 1.3)

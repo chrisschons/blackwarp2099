@@ -69,7 +69,7 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_vel.append(vel)
 	_life.append(def.life + randf() * def.life_random if def.life > 0.0 else MAX_LIFE)
 	_screen.append(0 if def.life > 0.0 else 1)
-	_damage.append(def.damage if enemy else def.damage * Tune.damage)
+	_damage.append(def.damage if enemy else def.damage * Combat.damage_scale())
 	_radius.append(def.radius)
 	_gravity.append(def.gravity)
 	_pierce.append(def.pierce)
@@ -165,7 +165,7 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 	var source: HitSource = _src[i]
 	_remove(i)
 	if def.blast_radius > 0.0:
-		combat.explode(p, def.blast_radius, def.blast_damage * Tune.damage, def.color, source)
+		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source)
 		if split != null:
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
@@ -197,7 +197,7 @@ func reflect(at: Vector2, face: float, reach: float, damage: float, source: HitS
 			continue
 		_enemy[i] = 0
 		_vel[i] = Vector2(face * REFLECT_SPEED, d.y * 2.0)
-		_damage[i] = damage * Tune.damage
+		_damage[i] = damage * Combat.damage_scale()
 		_color[i] = REFLECT_COLOR
 		_life[i] = REFLECT_LIFE
 		_screen[i] = 0

@@ -31,8 +31,16 @@ var _flip_queued: float = 0.0
 
 
 func _ready() -> void:
-	max_hp = Tune.hp_base
+	max_hp = Progress.max_hp_for(Progress.level)
 	hp = max_hp
+	Progress.leveled.connect(_on_leveled)
+
+
+## A level raises max health and heals you fully.
+func _on_leveled(level: int) -> void:
+	max_hp = Progress.max_hp_for(level)
+	if not dead:
+		hp = max_hp
 
 
 func radius() -> float:

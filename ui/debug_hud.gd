@@ -1,8 +1,13 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
-## F3: halftone on/off.
+## F3: halftone on/off. F4: reset progress (level 1, no ink or scrap). Also makes the level banner.
 
 const STRESS: int = 2000
+
+
+func _ready() -> void:
+	var banner: CanvasLayer = load("res://ui/banner.gd").new()
+	get_parent().add_child.call_deferred(banner)
 
 
 func _process(_delta: float) -> void:
@@ -13,7 +18,9 @@ func _process(_delta: float) -> void:
 	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF2: fire %d bullets   F3: halftone" % [
 		Engine.get_frames_per_second(), c.bullets.count(), alive,
 		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS]
-	text += "\nhp %d / %d%s" % [c.player.hp, c.player.max_hp, "   (god)" if Tune.god else ""]
+	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
+		c.player.hp, c.player.max_hp, "   (god)" if Tune.god else "", Progress.level, Progress.ink,
+		Progress.ink_to_next(Progress.level), Progress.scrap]
 	var slot: SpecialSlot = c.player.special
 	if slot != null:
 		var bars: int = roundi(slot.charge * 10.0)
@@ -25,10 +32,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k: InputEventKey = event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
 		_stress()
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4:
+		Progress.reset()
+		Progress.save_file()
+		c_player_refresh()
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F3:
 		var layer: CanvasLayer = owner.get_node_or_null("Halftone")
 		if layer != null:
 			layer.visible = not layer.visible
+
+
+func c_player_refresh() -> void:
+	var c: Combat = Combat.current
+	if c != null:
+		c.player.max_hp = Progress.max_hp_for(Progress.level)
+		c.player.hp = mini(c.player.hp, c.player.max_hp)
 
 
 ## A burst in every direction, slow enough to stay on screen for a while.

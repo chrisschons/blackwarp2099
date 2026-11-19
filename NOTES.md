@@ -225,3 +225,20 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 3. Plug in a pad.
 
 **Next:** T1.4, ink as experience (droplets fly to you; levels give health and damage) and scrap.
+
+## T1.4: ink as experience, scrap (2026-11-19)
+
+**What changed**
+- **Drops** (`game/pickups.gd`, `Pickups`: one node, packed arrays): a kill bursts out the enemy's `ink` and `scrap` (new Drops group on `EnemyDef`: dummy 2 ink, drifter 4 ink + 1 scrap, swarmer 1 ink, from the entity files). After 0.35 s they're pulled in, harder the closer (ink within 300, scrap within 180); ink also creeps toward you from anywhere and never fades; scrap fades after 14 s. Same numbers as `progress.js`. `Combat` makes the `Pickups` node itself if the room has none, so rooms don't need one placed.
+- **Levels:** the JS had ink levelling switched off (`INK_LEVELS = false`); here it's on, with the old notes' curves: ink to next level `12 × 1.6^(level−1)`, max health `hp_base × 1.15^(level−1)`, damage `× 1.13^(level−1)`. A level heals you fully, shakes 4 and shows a "LEVEL n" banner (`ui/banner.gd`). All player damage (shots, blasts, the punch, reflected shots) goes through `Combat.damage_scale()` = `Tune.damage × the level's`.
+- **Where it's kept:** level, ink toward the next level and scrap go straight into `Progress` (they persist, and survive death); `Run.ink` / `Run.scrap` count what this run picked up. **Choice for Chris:** levels and scrap are permanent right away. If scrap should be lost on death, or only banked at the end of a run, that's a small change.
+- **Deliberate difference:** ink drops have a faint light rim; plain black didn't show on the dark rooms.
+- Readout: level, ink / next, scrap. **F4** resets progress (level 1, nothing collected) and saves.
+
+**Checked** (with `Progress` pointed at a scratch file): the dummy's 2 ink came to the player and counted; enough ink for a level → level 2, max hp 5 → 6 and healed from 2 to 6, damage ×1.13, banner "LEVEL 2"; the drifter dropped 4 ink + 1 scrap and both were collected.
+
+**Heads-up:** the T1.3 death test called Retry, which saves `Progress` to your real `user://progress.json` (level 1, nothing collected, so harmless). Tests now save to a scratch file.
+
+**What to try:** F5, kill things and watch the ink stream in; the level banner shows at 12 ink. F4 to start over.
+
+**Next:** T1.5, the HUD (health, the charge meter, the Surge meter, ink and level) to replace the debug readout for play.

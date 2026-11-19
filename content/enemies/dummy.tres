@@ -10,3 +10,4 @@ hp = 30.0
 radius = 20.0
 mass = 0.0
 respawn = 2.0
+ink = 2

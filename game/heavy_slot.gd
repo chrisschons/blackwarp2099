@@ -56,7 +56,7 @@ func _strike(h: HeavyDef) -> void:
 		var dy: float = e.position.y - player.position.y
 		if dx < -10.0 or dx > h.reach + e.def.radius or absf(dy) > h.half_height + e.def.radius:
 			continue
-		combat.damage_enemy(e, h.damage * Tune.damage, Vector2(face, dy / 100.0), h.knock, h.shake,
+		combat.damage_enemy(e, h.damage * Combat.damage_scale(), Vector2(face, dy / 100.0), h.knock, h.shake,
 			h.hitstop, false, _source)
 	if combat.bullets.reflect(player.position, face, h.reflect_reach, h.reflect_damage, _source):
 		combat.shake += 2.0 * Tune.shake

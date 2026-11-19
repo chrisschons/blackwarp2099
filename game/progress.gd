@@ -3,6 +3,8 @@ extends Node
 ## keyholes found. Saved as JSON to `user://progress.json`; loaded on start, saved on quit.
 
 signal changed
+## A level was gained (ink reached the next level).
+signal leveled(level: int)
 
 const PATH: String = "user://progress.json"
 const VERSION: int = 1
@@ -17,6 +19,34 @@ var unlocked_relics: Array[String] = []
 var keyholes: Array[String] = []
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH
+
+
+# The old notes' curves (theblackwarp game/progress.js; there INK_LEVELS was off, here it's on).
+
+## Ink needed to go from `lv` to the next level.
+static func ink_to_next(lv: int) -> int:
+	return roundi(12.0 * pow(1.6, lv - 1))
+
+
+static func max_hp_for(lv: int) -> int:
+	return roundi(Tune.hp_base * pow(1.15, lv - 1))
+
+
+static func damage_for(lv: int) -> float:
+	return pow(1.13, lv - 1)
+
+
+## Add experience ink; levels up as often as it fills. Returns the levels gained.
+func gain_ink(n: int) -> int:
+	ink += n
+	var gained: int = 0
+	while ink >= ink_to_next(level):
+		ink -= ink_to_next(level)
+		level += 1
+		gained += 1
+		leveled.emit(level)
+	changed.emit()
+	return gained
 
 
 func _ready() -> void:
