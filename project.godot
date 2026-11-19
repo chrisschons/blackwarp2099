@@ -18,6 +18,9 @@ config/icon="res://icon.svg"
 [autoload]
 
 Tune="*res://game/tune.gd"
+Events="*res://game/events.gd"
+Run="*res://game/run.gd"
+Progress="*res://game/progress.gd"
 
 [display]
 

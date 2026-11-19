@@ -39,7 +39,10 @@ func _physics_process(delta: float) -> void:
 	hurt = maxf(0.0, hurt - delta)
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var was_boosting: bool = boosting
 	boosting = Input.is_action_pressed("boost")
+	if boosting and not was_boosting:
+		Events.boost_start.emit()
 	if fixed:
 		velocity = Vector2.ZERO
 		_update_facing(delta)

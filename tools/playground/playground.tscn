@@ -61,9 +61,11 @@ offset = Vector2(-6, 11.6)
 
 [node name="PrimarySlot" type="Node" parent="Player"]
 script = ExtResource("primary_slot")
+from_run = false
 
 [node name="SpecialSlot" type="Node2D" parent="Player"]
 script = ExtResource("special_slot")
+from_run = false
 
 [node name="Bullets" type="Node2D" parent="."]
 script = ExtResource("bullets")

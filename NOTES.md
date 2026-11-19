@@ -192,3 +192,17 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **What to try:** open the project in Godot. The FileSystem dock should show `rooms/`, `rigs/`, `ui/`, `tools/playground/`; F5 runs the test room, and `tools/playground/playground.tscn` runs with F6.
 
 **Next:** T1.2, the `Events`, `Run` and `Progress` autoloads (save and load to `user://`).
+
+## T1.2: Events, Run and Progress autoloads (2026-11-19)
+
+**What changed**
+- **`Events`** (`game/events.gd`): the signal bus. `hit(source, target, info)`, `kill(source, target)`, `full_charge(slot)`, `boost_start` fire now; `heavy` (T1.3), `surge_start` and `surge_end` (T2) are declared for later.
+- **`HitSource`** (`game/hit_source.gd`): who did a hit: the weapon, its `proc` and a `from_relic` flag. Every shot carries one (`Bullets` keeps it per shot, bomblets inherit their bomb's), blasts pass it on, and `Combat.damage_enemy` sends it with `Events.hit` / `Events.kill`. A full-charge special's proc is ×1.5 (the JS `FULL_PROC`). This is what T2's relics hook into.
+- **`Run`** (`game/run.gd`): the run's loadout (`primaries`, `specials`, `heavy`), `relics` (id → count until `RelicDef` exists), `surge`, `ink`, `scrap`. `begin()`, `end()`. The slots now fire `Run.primaries` / `Run.specials`; their own `weapons` only seed the first run. The playground's slots have `from_run` off and keep using their own.
+- **`Progress`** (`game/progress.gd`): `level`, `ink`, `scrap`, `unlocked_weapons` (starts with crystals and bomb), `unlocked_relics`, `keyholes`. Saved as versioned JSON to `user://progress.json` (on macOS: `~/Library/Application Support/Godot/app_userdata/Godot Game Project/`). Loads on start, saves on quit. A missing file means a new player; a broken one is reported and ignored.
+
+**Checked:** in the test room `Run` picked up Crystals and Bomb from the slots; 29 `hit`s, a `kill`, one `full_charge` and two `boost_start`s came through, with sources "Crystals 0.5" and "Bomb 1.5" (full charge). `Progress` saved, reset, loaded back equal; a broken file and a missing file were handled. `Run.end()` cleared the loadout.
+
+**What to try:** nothing new to see in play. In the Remote tree while the game runs, the `Events`, `Run` and `Progress` autoloads are there to inspect.
+
+**Next:** T1.3, the player: health, death and retry, the heavy (punch with bullet reflection), gamepad input, zoom zones.

@@ -25,6 +25,7 @@ var _screen: PackedByteArray = []  ## 1: ends when it leaves the screen
 var _def: Array[ProjectileDef] = []
 var _hit: Array = []  ## per bullet: null, or the Enemies it already hit (for pierce)
 var _split: Array = []  ## per bullet: null, or the FullChargeDef it splits by when it blows
+var _src: Array = []  ## per bullet: its HitSource (or null)
 
 var _room: Room
 var _mm: MultiMesh
@@ -54,7 +55,8 @@ func count() -> int:
 
 
 ## Fire one projectile. vel already includes speed and direction.
-func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null) -> void:
+func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null,
+		source: HitSource = null) -> void:
 	_pos.append(at)
 	_vel.append(vel)
 	_life.append(def.life + randf() * def.life_random if def.life > 0.0 else MAX_LIFE)
@@ -68,6 +70,7 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_def.append(def)
 	_hit.append([] if def.pierce > 0 else null)
 	_split.append(split if split != null and split.split_count > 0 and split.split_into != null else null)
+	_src.append(source)
 
 
 func clear() -> void:
@@ -142,13 +145,14 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 	var def: ProjectileDef = _def[i]
 	var p: Vector2 = _pos[i]
 	var split: FullChargeDef = _split[i]
+	var source: HitSource = _src[i]
 	_remove(i)
 	if def.blast_radius > 0.0:
-		combat.explode(p, def.blast_radius, def.blast_damage * Tune.damage, def.color)
+		combat.explode(p, def.blast_radius, def.blast_damage * Tune.damage, def.color, source)
 		if split != null:
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
-				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed)
+				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed, null, source)
 	elif wall:
 		combat.fx.sparks(p, def.color, 4, 0.6)
 
@@ -189,7 +193,7 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 		var def: ProjectileDef = _def[i]
 		if def.blast_radius > 0.0:
 			return true  # a bomb blows on contact instead of hitting
-		combat.damage_enemy(e, _damage[i], _vel[i].normalized(), def.knock, def.shake, def.hitstop)
+		combat.damage_enemy(e, _damage[i], _vel[i].normalized(), def.knock, def.shake, def.hitstop, false, _src[i])
 		if hits == null or (hits as Array).size() > _pierce[i]:
 			return true
 	return false
@@ -201,6 +205,7 @@ func _remove(i: int) -> void:
 	_radius[i] = _radius[last]; _gravity[i] = _gravity[last]; _pierce[i] = _pierce[last]
 	_bounces[i] = _bounces[last]; _age[i] = _age[last]
 	_screen[i] = _screen[last]; _def[i] = _def[last]; _hit[i] = _hit[last]; _split[i] = _split[last]
+	_src[i] = _src[last]
 	_resize(last)
 
 
@@ -208,7 +213,7 @@ func _remove(i: int) -> void:
 func _resize(n: int) -> void:
 	_pos.resize(n); _vel.resize(n); _life.resize(n); _damage.resize(n); _radius.resize(n)
 	_gravity.resize(n); _pierce.resize(n); _bounces.resize(n); _age.resize(n)
-	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n)
+	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
 
 
 func _view_rect() -> Rect2:

@@ -40,8 +40,10 @@ static func frozen() -> bool:
 
 
 ## Hurt an enemy. n: hit direction (unit). quiet: no ink burst.
+## Every hit goes through here: damage → knockback, flash, ink, shake, hitstop → Events.hit →
+## kill check → Events.kill.
 func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: float = 0.0,
-		hitstop: float = 0.0, quiet: bool = false) -> void:
+		hitstop: float = 0.0, quiet: bool = false, source: HitSource = null) -> void:
 	if not e.alive():
 		return
 	e.hp -= dmg
@@ -56,19 +58,21 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 	shake += hit_shake * Tune.shake
 	if hitstop > 0.0:
 		stop = maxf(stop, hitstop * Tune.hitstop)
+	Events.hit.emit(source, e, { "damage": dmg, "dir": n, "status": false })
 	if e.hp <= 0.0:
-		_kill(e, n)
+		_kill(e, n, source)
 
 
-func _kill(e: Enemy, n: Vector2) -> void:
+func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	e.die()
+	Events.kill.emit(source, e)
 	fx.ink(e.position, n, e.def.color, 16, 1.6)
 	fx.ink(e.position, n, Fx.INK, 10, 1.3)
 	shake += 5.0 * Tune.shake
 
 
 ## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.
-func explode(p: Vector2, radius: float, dmg: float, color: Color) -> void:
+func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null) -> void:
 	for e: Enemy in enemies:
 		if not e.alive():
 			continue
@@ -78,7 +82,7 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color) -> void:
 		if d > reach:
 			continue
 		var k: float = 1.0 - d / reach * 0.5
-		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true)
+		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
 	shake += radius / 16.0 * Tune.shake

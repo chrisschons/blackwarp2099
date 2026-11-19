@@ -7,8 +7,12 @@ extends Node2D
 ## Draws the orb ring: the charge while charging (7 at full), otherwise one orb per ready special.
 
 const RING_ORBS: int = 7
+## A full-charge release sets off relics this much more strongly (JS FULL_PROC).
+const FULL_PROC: float = 1.5
 
+## Seeds the first run (`Run.specials`); with `from_run` off (the playground) it fires these.
 @export var weapons: Array[WeaponDef] = []
+@export var from_run: bool = true
 ## 0 to 1: releases at this charge whenever a special is ready (the playground). Below 0: off.
 @export_range(-1, 1, 0.05) var auto_charge: float = -1.0
 
@@ -22,21 +26,32 @@ var _volleys: Array[Dictionary] = []  ## { w, n, i, t, split }
 @onready var player: Player = get_parent()
 
 
+func _ready() -> void:
+	if from_run:
+		Run.ensure(&"special", weapons)
+
+
+## The specials it fires now.
+func list() -> Array[WeaponDef]:
+	return Run.specials if from_run else weapons
+
+
 func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if Combat.frozen():
 		return
-	_cool.resize(weapons.size())
+	var ws: Array[WeaponDef] = list()
+	_cool.resize(ws.size())
 	var ready: Array[int] = []
-	for i: int in mini(weapons.size(), Tune.specials_max):
+	for i: int in mini(ws.size(), Tune.specials_max):
 		_cool[i] = maxf(0.0, _cool[i] - delta)
-		if weapons[i] != null and _cool[i] == 0.0:
+		if ws[i] != null and _cool[i] == 0.0:
 			ready.append(i)
 
 	if auto_charge >= 0.0:
 		for i: int in ready:
-			_release(weapons[i], auto_charge)
-			_cool[i] = weapons[i].cooldown / Tune.fire_rate
+			_release(ws[i], auto_charge)
+			_cool[i] = ws[i].cooldown / Tune.fire_rate
 		_run_volleys(delta)
 		return
 	var held: bool = Input.is_action_pressed("special")
@@ -49,15 +64,18 @@ func _physics_process(delta: float) -> void:
 		var c: float = charge
 		charge = 0.0
 		for i: int in ready:
-			_release(weapons[i], c)
-			_cool[i] = weapons[i].cooldown / Tune.fire_rate
+			_release(ws[i], c)
+			_cool[i] = ws[i].cooldown / Tune.fire_rate
+		if c >= 1.0 and not ready.is_empty():
+			Events.full_charge.emit(&"special")
 	_run_volleys(delta)
 
 
 func _release(w: WeaponDef, c: float) -> void:
 	var n: int = maxi(1, roundi(c * w.charges_max))
 	var split: FullChargeDef = w.full_charge if c >= 1.0 else null
-	_volleys.append({ "w": w, "n": n, "i": 0, "t": 0.0, "split": split })
+	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if c >= 1.0 else 1.0)
+	_volleys.append({ "w": w, "n": n, "i": 0, "t": 0.0, "split": split, "source": source })
 
 
 ## Each volley throws its next charge once its time comes; spread runs -0.5 to 0.5 across it.
@@ -66,14 +84,14 @@ func _run_volleys(delta: float) -> void:
 		var w: WeaponDef = v.w
 		while v.i < v.n and v.t >= v.i * w.volley_every:
 			var spread: float = 0.0 if v.n == 1 else float(v.i) / (v.n - 1) - 0.5
-			_throw(w, spread, v.split)
+			_throw(w, spread, v.split, v.source)
 			v.i += 1
 		v.t += delta
 	_volleys = _volleys.filter(func(v: Dictionary) -> bool: return v.i < v.n)
 
 
 ## One set of on_fire projectiles, lobbed: later ones in a volley go farther and higher.
-func _throw(w: WeaponDef, spread: float, split: FullChargeDef) -> void:
+func _throw(w: WeaponDef, spread: float, split: FullChargeDef, source: HitSource) -> void:
 	var combat: Combat = Combat.current
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
@@ -81,24 +99,26 @@ func _throw(w: WeaponDef, spread: float, split: FullChargeDef) -> void:
 		var v: Vector2 = Vector2(face * p.speed * (1.0 + spread * w.volley_farther),
 			-p.lift - spread * w.volley_higher)
 		v += player.velocity * w.inherit
-		combat.bullets.add(p, at, v, split)
+		combat.bullets.add(p, at, v, split, source)
 
 
 func ready_count() -> int:
+	var ws: Array[WeaponDef] = list()
 	var n: int = 0
-	for i: int in mini(weapons.size(), Tune.specials_max):
-		if weapons[i] != null and (i >= _cool.size() or _cool[i] == 0.0):
+	for i: int in mini(ws.size(), Tune.specials_max):
+		if ws[i] != null and (i >= _cool.size() or _cool[i] == 0.0):
 			n += 1
 	return n
 
 
 func _draw() -> void:
-	if weapons.is_empty() or weapons[0] == null:
+	var ws: Array[WeaponDef] = list()
+	if ws.is_empty() or ws[0] == null:
 		return
 	var n: int = maxi(1, roundi(charge * RING_ORBS)) if charge > 0.0 else ready_count()
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	for i: int in mini(n, RING_ORBS):
 		var a: float = t * 2.2 + float(i) / maxf(n, 1) * TAU
 		var p: Vector2 = Vector2(cos(a) * 26.0, sin(a) * 18.0)
-		draw_circle(p, 3.5, weapons[0].main_color())
+		draw_circle(p, 3.5, ws[0].main_color())
 		draw_circle(p, 3.5, Fx.INK, false, 1.5)
