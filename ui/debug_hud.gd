@@ -13,6 +13,7 @@ func _process(_delta: float) -> void:
 	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF2: fire %d bullets   F3: halftone" % [
 		Engine.get_frames_per_second(), c.bullets.count(), alive,
 		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS]
+	text += "\nhp %d / %d%s" % [c.player.hp, c.player.max_hp, "   (god)" if Tune.god else ""]
 	var slot: SpecialSlot = c.player.special
 	if slot != null:
 		var bars: int = roundi(slot.charge * 10.0)

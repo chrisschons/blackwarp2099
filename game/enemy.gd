@@ -116,7 +116,7 @@ func _touch_player(combat: Combat, to: Vector2, d: float) -> void:
 	var pr: float = (combat.player.get_node("Shape").shape as CircleShape2D).radius
 	if d > def.radius + pr + 2.0:
 		return
-	combat.hurt_player(to / d)
+	combat.hurt_player(to / d, def.touch_damage)
 	vel = -to / d * (def.speed if def.speed > 0.0 else 200.0) * 1.6
 
 

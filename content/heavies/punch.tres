@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="1_dc2hd"]
+
+[resource]
+script = ExtResource("1_dc2hd")
+name = "Punch"
+cooldown = 0.38
+anim = 0.18
+damage = 4.5
+knock = 520.0
+shake = 5.0
+hitstop = 0.06
+lunge = 14.0
+reach = 120.0
+half_height = 45.0
+reflect_reach = 110.0
+reflect_damage = 2.0
+block_after = 0.22
+block_slow = 0.5
+block_reach = 46.0
+block_damage = 1.0

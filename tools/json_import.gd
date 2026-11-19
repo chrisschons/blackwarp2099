@@ -6,6 +6,7 @@ extends RefCounted
 const SRC: String = "../theblackwarp/game/src/content"
 const WEAPONS: Array[String] = ["crystals", "bomb"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
+const HEAVIES: Array[String] = ["punch"]
 ## Not in bomb.json: the JS build's tune default (`bombBounce`), used for bombs and bomblets.
 const BOMB_BOUNCES: int = 2
 
@@ -15,7 +16,37 @@ static func run() -> void:
 		_save(_weapon(id, _read("weapons/%s.json" % id)), "res://content/weapons/%s.tres" % id)
 	for id: String in ENEMIES:
 		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
+	import_heavies()
 	print("JsonImport: done")
+
+
+static func import_heavies() -> void:
+	for id: String in HEAVIES:
+		_save(_heavy(id, _read("weapons/%s.json" % id)), "res://content/heavies/%s.tres" % id)
+
+
+## A heavy's strike numbers are under "params", its block under "hold.block".
+static func _heavy(id: String, j: Dictionary) -> HeavyDef:
+	var h: HeavyDef = HeavyDef.new()
+	var p: Dictionary = j.get("params", {})
+	var b: Dictionary = j.get("hold", {}).get("block", {})
+	h.name = j.get("name", id)
+	h.cooldown = p.get("cool", 0.0)
+	h.anim = p.get("anim", 0.0)
+	h.damage = p.get("damage", 0.0)
+	h.knock = p.get("knock", 0.0)
+	h.shake = p.get("shake", 0.0)
+	h.hitstop = p.get("stop", 0.0)
+	h.lunge = p.get("lunge", 0.0)
+	h.reach = p.get("reach", 0.0)
+	h.half_height = p.get("half", 0.0)
+	h.reflect_reach = p.get("reflectReach", 0.0)
+	h.reflect_damage = p.get("reflectDamage", 0.0)
+	h.block_after = b.get("after", 0.0)
+	h.block_slow = b.get("slow", 1.0)
+	h.block_reach = b.get("reach", 0.0)
+	h.block_damage = b.get("damage", 0.0)
+	return h
 
 
 static func _weapon(id: String, j: Dictionary) -> WeaponDef:

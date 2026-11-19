@@ -2,8 +2,9 @@ class_name Player
 extends CharacterBody2D
 ## Free flight in X and Y, no gravity (port of theblackwarp game/player.js).
 
-## Which device is in use. Mouse buttons switch to MOUSE; flip/primary/special keys switch to KEYS.
-## Moving the mouse or pressing WASD doesn't change it (both hands rest there either way).
+## Which device is in use. Mouse buttons switch to MOUSE; flip/primary/special/heavy keys and any
+## gamepad button or stick switch to KEYS (facing by flip). Moving the mouse or pressing WASD
+## doesn't change it (both hands rest there either way).
 enum Device { KEYS, MOUSE }
 
 const FLIP_QUEUE: float = 0.25
@@ -16,6 +17,9 @@ var face: int = 1
 var boosting: bool = false
 ## Seconds of invulnerability left after a hit (blinks meanwhile).
 var hurt: float = 0.0
+var hp: int = 5
+var max_hp: int = 5
+var dead: bool = false
 var device: Device = Device.KEYS
 var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
@@ -23,18 +27,46 @@ var _flip_queued: float = 0.0
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
 @onready var special: SpecialSlot = get_node_or_null("SpecialSlot")
+@onready var heavy: HeavySlot = get_node_or_null("HeavySlot")
+
+
+func _ready() -> void:
+	max_hp = Tune.hp_base
+	hp = max_hp
+
+
+func radius() -> float:
+	return ($Shape.shape as CircleShape2D).radius
+
+
+## Lose health; at 0 the player dies (Events.player_died). Returns true if that killed them.
+func take_damage(amount: int) -> bool:
+	if dead or Tune.god:
+		return false
+	hp = maxi(0, hp - amount)
+	if hp == 0:
+		dead = true
+		visual.visible = false
+		Events.player_died.emit()
+		return true
+	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		device = Device.MOUSE
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.is_action("flip") or event.is_action("primary") or event.is_action("special"):
+		if event.is_action("flip") or event.is_action("primary") or event.is_action("special") \
+				or event.is_action("heavy"):
 			device = Device.KEYS
+	elif event is InputEventJoypadButton and event.pressed:
+		device = Device.KEYS
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		device = Device.KEYS
 
 
 func _physics_process(delta: float) -> void:
-	if Combat.frozen():
+	if Combat.frozen() or dead:
 		return
 	hurt = maxf(0.0, hurt - delta)
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
@@ -49,6 +81,8 @@ func _physics_process(delta: float) -> void:
 		visual.scale.x = face
 		return
 	var slow: float = Tune.charge_slow if special != null and special.charge > 0.0 else 1.0
+	if heavy != null and heavy.blocking:
+		slow = minf(slow, heavy.def().block_slow)
 	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0) * slow
 
 	if Tune.accel <= 0.0:

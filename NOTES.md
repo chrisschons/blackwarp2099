@@ -206,3 +206,22 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **What to try:** nothing new to see in play. In the Remote tree while the game runs, the `Events`, `Run` and `Progress` autoloads are there to inspect.
 
 **Next:** T1.3, the player: health, death and retry, the heavy (punch with bullet reflection), gamepad input, zoom zones.
+
+## T1.3: health, death, the punch, gamepad, zoom zones (2026-11-19)
+
+**What changed**
+- **Health:** the player has `Tune.hp_base` (5, the JS `BASE_HP`) health. Enemy touches hurt for their `touch_damage`, enemy shots for their damage; each hit still knocks back, shakes and gives a second of blinking invulnerability (`combat.js hurtPlayer`). `Tune.god` turns damage off for testing. The readout shows hp.
+- **Death** (`ui/death_screen.gd`, in the test room): the game pauses, the screen fades (the placeholder for Pon's pull-back), then **Retry** (ends the run, reloads the room) or **Return** (ends the run, goes to the main scene; the same room for now). Both save `Progress`. `Events.player_died` is new. **Deliberate difference:** the JS sent you back to the room's entrance at full health; the transition plan says death ends the run.
+- **The punch** (`HeavyDef` + `game/heavy_slot.gd`, from `punch.json` and `behaviours/heavies.js` punch/block/reflect): tap `heavy` (L, M, middle mouse, pad ✕/A) to lunge 14, hit everything in a 120 × ±45 box in front for 4.5 (knock 520, shake 5, hitstop 0.06), and reflect enemy shots within 110. Hold past 0.22 s to **block**: half speed, and enemy shots within 46 bounce back for 1. Reflected shots turn teal, fly at 720 for 1.2 s and hurt enemies. `Run.heavy` is now a `HeavyDef`; `content/heavies/punch.tres` is imported (`JsonImport.import_heavies()`). `Events.heavy` fires on each strike.
+- **Enemy shots:** `Bullets.add(..., enemy = true)` makes a shot that hurts the player (radius × 0.7 + the player's, like the JS) and ignores enemies; `Bullets.reflect()` flips them. Shots now keep their own colour and knock, so a reflected one can change. (Enemies that fire come in T3; for now enemy shots only come from tests.)
+- **Gamepad** (the JS pad layout): left stick and d-pad move, R2 boost, L2 flip, □/X primary, ○/B special, ✕/A heavy. Any pad button or stick switches facing to flip mode, like the keys.
+- **Zoom zones** (`rooms/pieces/zoom_zone.gd`, `ZoomZone`): a rectangle with a `view`; inside it the camera eases to that view and drops the look-ahead (`game.js updateZoomZones`). Drawn only in the editor. The test room has one round the swarm (view 810, the old "big space").
+
+**Checked:** the punch took the dummy from 30 to 25.5 with hitstop and a lunge; a punch reflected an incoming enemy shot, and so did a block (blocking speed 190); an unblocked shot cost 1 hp; at 0 hp the death screen showed and paused, and Retry reloaded with a fresh run (Punch back in `Run.heavy`) and full health; in the swarm zone the camera eased to view 808 of 810; a stick push moved the player at 380.
+
+**What to try**
+1. F5. Punch the dummies (L), hold L to block. Fly up into the swarm: the camera zooms out.
+2. Let the swarm kill you, then Retry.
+3. Plug in a pad.
+
+**Next:** T1.4, ink as experience (droplets fly to you; levels give health and damage) and scrap.

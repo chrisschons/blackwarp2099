@@ -8,8 +8,7 @@ signal changed
 var active: bool = false
 var primaries: Array[WeaponDef] = []
 var specials: Array[WeaponDef] = []
-## The heavy's id (the heavy itself comes in T1.3).
-var heavy: StringName = &"punch"
+var heavy: HeavyDef
 ## Relic id → how many carried. (RelicDef comes in T2; then the keys become RelicDefs.)
 var relics: Dictionary = {}
 ## Surge meter, 0 to 1 (T2).
@@ -44,7 +43,7 @@ func end() -> void:
 	active = false
 	primaries = []
 	specials = []
-	heavy = &"punch"
+	heavy = null
 	relics = {}
 	surge = 0.0
 	ink = 0

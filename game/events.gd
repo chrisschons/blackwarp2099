@@ -10,7 +10,9 @@ signal kill(source: HitSource, target: Enemy)
 signal full_charge(slot: StringName)
 ## The player started boosting.
 signal boost_start
-## The heavy struck (T1.3).
+## The player's health hit 0.
+signal player_died
+## The heavy struck.
 signal heavy(strike: StringName)
 ## Surge began / ended (T2).
 signal surge_start

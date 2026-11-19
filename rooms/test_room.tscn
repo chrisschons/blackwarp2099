@@ -18,6 +18,10 @@
 [ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="swarmer"]
 [ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
 [ext_resource type="Shader" path="res://fx/halftone_gradient.gdshader" id="gradient_shader"]
+[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
+[ext_resource type="Script" path="res://ui/death_screen.gd" id="death_screen"]
+[ext_resource type="Script" path="res://rooms/pieces/zoom_zone.gd" id="zoom_zone"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
@@ -219,6 +223,10 @@ weapons = Array[Resource]([ExtResource("crystals")])
 script = ExtResource("special_slot")
 weapons = Array[Resource]([ExtResource("bomb_weapon")])
 
+[node name="HeavySlot" type="Node2D" parent="Player"]
+script = ExtResource("heavy_slot")
+heavy = ExtResource("punch")
+
 [node name="Bullets" type="Node2D" parent="."]
 script = ExtResource("bullets")
 
@@ -250,3 +258,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="SwarmZoom" type="Node2D" parent="."]
+position = Vector2(1880, 280)
+script = ExtResource("zoom_zone")
+size = Vector2(520, 560)
+view = 810.0
+
+[node name="DeathScreen" type="CanvasLayer" parent="."]
+script = ExtResource("death_screen")

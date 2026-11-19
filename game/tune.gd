@@ -2,6 +2,12 @@ extends Node
 ## Live-tunable numbers, one place for all of them (port of theblackwarp game/tuning.js).
 ## Autoloaded as `Tune`. While the game runs, edit them in Scene → Remote → Tune.
 
+@export_group("Player")
+## Health at level 1 (the JS BASE_HP).
+@export_range(1, 50, 1) var hp_base: int = 5
+## Hits don't hurt (testing).
+@export var god: bool = false
+
 @export_group("Flight")
 @export_range(40, 900, 5) var speed: float = 380.0
 @export_range(1, 3, 0.05) var boost: float = 1.5

@@ -88,14 +88,16 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 	shake += radius / 16.0 * Tune.shake
 
 
-## The player gets hit: knocked back, a second of blinking invulnerability. (No health yet.)
-func hurt_player(n: Vector2) -> void:
-	if player.hurt > 0.0:
+## The player gets hit: loses `damage` health, knocked back, a second of blinking invulnerability.
+## (Port of combat.js hurtPlayer.)
+func hurt_player(n: Vector2, damage: float = 1.0) -> void:
+	if player.hurt > 0.0 or player.dead:
 		return
 	player.hurt = 1.0
 	player.position += n * 26.0
 	shake += 9.0 * Tune.shake
 	fx.ink(player.position, n, Color("#35e0c0"), 10, 1.2)
+	player.take_damage(maxi(1, roundi(damage)))
 
 
 func nearest_enemy(p: Vector2, max_d: float = INF) -> Enemy:
