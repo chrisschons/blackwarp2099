@@ -1,0 +1,69 @@
+class_name Player
+extends CharacterBody2D
+## Free flight in X and Y, no gravity (port of theblackwarp game/player.js).
+
+## Which device is in use. Mouse buttons switch to MOUSE; flip/primary/special keys switch to KEYS.
+## Moving the mouse or pressing WASD doesn't change it (both hands rest there either way).
+enum Device { KEYS, MOUSE }
+
+const FLIP_QUEUE: float = 0.25
+
+## 1 = facing right, -1 = facing left.
+var face: int = 1
+var boosting: bool = false
+var device: Device = Device.KEYS
+var _flip_timer: float = 0.0
+var _flip_queued: float = 0.0
+
+@onready var visual: Node2D = $Visual
+@onready var flame: Polygon2D = $Visual/Flame
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		device = Device.MOUSE
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.is_action("flip") or event.is_action("primary") or event.is_action("special"):
+			device = Device.KEYS
+
+
+func _physics_process(delta: float) -> void:
+	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	boosting = Input.is_action_pressed("boost")
+	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0)
+
+	if Tune.accel <= 0.0:
+		velocity = target
+	else:
+		velocity += (target - velocity) * (1.0 - exp(-Tune.accel * delta))
+
+	_update_facing(delta)
+	move_and_slide()
+	_clamp_to_room()
+
+	visual.scale.x = face
+	flame.visible = boosting
+
+
+func _update_facing(delta: float) -> void:
+	_flip_timer = maxf(0.0, _flip_timer - delta)
+	if Tune.always_face_mouse or device == Device.MOUSE:
+		face = 1 if get_global_mouse_position().x >= global_position.x else -1
+		return
+	# A press during the cooldown isn't lost: it's held for a moment and flips as soon as it can.
+	if Input.is_action_just_pressed("flip"):
+		_flip_queued = FLIP_QUEUE
+	_flip_queued = maxf(0.0, _flip_queued - delta)
+	if _flip_queued > 0.0 and _flip_timer == 0.0:
+		face = -face
+		_flip_timer = Tune.flip_cooldown
+		_flip_queued = 0.0
+
+
+func _clamp_to_room() -> void:
+	var room: Room = Room.current(self)
+	if room == null:
+		return
+	var r: float = ($Shape.shape as CircleShape2D).radius
+	position.x = clampf(position.x, r, room.size.x - r)
+	position.y = clampf(position.y, r, room.size.y - r)

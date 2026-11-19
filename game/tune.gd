@@ -1,0 +1,41 @@
+extends Node
+## Live-tunable numbers, one place for all of them (port of theblackwarp game/tuning.js).
+## Autoloaded as `Tune`. While the game runs, edit them in Scene → Remote → Tune.
+
+@export_group("Flight")
+@export_range(40, 900, 5) var speed: float = 380.0
+@export_range(1, 3, 0.05) var boost: float = 1.5
+## 0 = instant. Higher eases into speed (per second).
+@export_range(0, 40, 0.5) var accel: float = 0.0
+@export_range(0, 1, 0.01, "suffix:s") var flip_cooldown: float = 0.33
+## Face the mouse even when playing with keys.
+@export var always_face_mouse: bool = false
+
+@export_group("Camera")
+@export_range(0, 300, 1) var look_ahead: float = 80.0
+## Fraction of the way to the target per 60 fps frame.
+@export_range(0.005, 1, 0.005) var follow_x: float = 0.03
+@export_range(0.005, 1, 0.005) var follow_y: float = 0.03
+@export_range(0.005, 0.3, 0.005) var zoom_ease: float = 0.03
+## Multiplies every room's view height.
+@export_range(0.4, 2.5, 0.05) var view_scale: float = 1.0
+@export_range(0, 20, 0.25) var parallax: float = 6.0
+
+@export_group("Combat")
+@export_range(0.25, 4, 0.05) var fire_rate: float = 1.0
+@export_range(0.25, 3, 0.05) var bullet_speed: float = 1.0
+@export_range(0.25, 5, 0.05) var damage: float = 1.0
+@export_range(0, 4, 0.05) var shake: float = 1.0
+@export_range(0, 4, 0.05) var hitstop: float = 1.0
+## Bombs bounce this many times, then blow on the next contact (0 = blow on first contact).
+@export_range(0, 8, 1) var bomb_bounce: int = 2
+
+@export_group("Kit")
+@export_range(1, 8, 1) var primaries_max: int = 4
+@export_range(1, 8, 1) var specials_max: int = 4
+@export_range(0.2, 3, 0.05, "suffix:s") var charge_time: float = 1.0
+
+
+## "Fraction per 60 fps frame" → fraction for this delta, so easing feels the same at any rate.
+func ease_step(per_frame: float, delta: float) -> float:
+	return 1.0 - pow(1.0 - per_frame, delta * 60.0)

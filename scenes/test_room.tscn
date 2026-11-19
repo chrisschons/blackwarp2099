@@ -1,6 +1,128 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://scenes/test_room.gd" id="1"]
+[ext_resource type="Script" path="res://game/room.gd" id="1_room"]
+[ext_resource type="Script" path="res://game/player.gd" id="2_player"]
+[ext_resource type="Script" path="res://game/camera.gd" id="3_camera"]
+[ext_resource type="Texture2D" path="res://img/player.png" id="4_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_player"]
+radius = 6.0
 
 [node name="TestRoom" type="Node2D"]
-script = ExtResource("1")
+script = ExtResource("1_room")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+offset_right = 2400.0
+offset_bottom = 1400.0
+mouse_filter = 2
+color = Color(0.105, 0.11, 0.14, 1)
+
+[node name="Decor" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.6, 0.6)
+
+[node name="Hill0" type="Polygon2D" parent="Decor"]
+color = Color(0.17, 0.18, 0.23, 1)
+polygon = PackedVector2Array(200, 1300, 500, 700, 800, 1300)
+
+[node name="Hill1" type="Polygon2D" parent="Decor"]
+color = Color(0.17, 0.18, 0.23, 1)
+polygon = PackedVector2Array(900, 1300, 1300, 550, 1700, 1300)
+
+[node name="Hill2" type="Polygon2D" parent="Decor"]
+color = Color(0.17, 0.18, 0.23, 1)
+polygon = PackedVector2Array(1600, 1300, 1900, 800, 2300, 1300)
+
+[node name="Hill3" type="Polygon2D" parent="Decor"]
+color = Color(0.17, 0.18, 0.23, 1)
+polygon = PackedVector2Array(2200, 1300, 2600, 650, 3000, 1300)
+
+[node name="Solids" type="Node2D" parent="."]
+
+[node name="Solid0" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid0"]
+polygon = PackedVector2Array(0, 1250, 2400, 1250, 2400, 1400, 0, 1400)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid0"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(0, 1250, 2400, 1250, 2400, 1400, 0, 1400)
+
+[node name="Solid1" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid1"]
+polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 90, 0, 90)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid1"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 90, 0, 90)
+
+[node name="Solid2" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid2"]
+polygon = PackedVector2Array(500, 1250, 620, 1050, 760, 1050, 880, 1250)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid2"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(500, 1250, 620, 1050, 760, 1050, 880, 1250)
+
+[node name="Solid3" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid3"]
+polygon = PackedVector2Array(1100, 500, 1400, 460, 1450, 620, 1150, 680)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid3"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(1100, 500, 1400, 460, 1450, 620, 1150, 680)
+
+[node name="Solid4" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid4"]
+polygon = PackedVector2Array(1750, 90, 1850, 90, 1820, 600, 1780, 600)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid4"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(1750, 90, 1850, 90, 1820, 600, 1780, 600)
+
+[node name="Solid5" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid5"]
+polygon = PackedVector2Array(1900, 1250, 2000, 900, 2150, 880, 2250, 1250)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid5"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(1900, 1250, 2000, 900, 2150, 880, 2250, 1250)
+
+[node name="Solid6" type="StaticBody2D" parent="Solids"]
+
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid6"]
+polygon = PackedVector2Array(300, 350, 450, 330, 470, 420, 320, 440)
+
+[node name="Look" type="Polygon2D" parent="Solids/Solid6"]
+color = Color(0.36, 0.34, 0.31, 1)
+polygon = PackedVector2Array(300, 350, 450, 330, 470, 420, 320, 440)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(300, 800)
+motion_mode = 1
+script = ExtResource("2_player")
+
+[node name="Shape" type="CollisionShape2D" parent="Player"]
+shape = SubResource("CircleShape2D_player")
+
+[node name="Visual" type="Node2D" parent="Player"]
+
+[node name="Flame" type="Polygon2D" parent="Player/Visual"]
+visible = false
+position = Vector2(-13.2, 0)
+color = Color(0.941, 0.541, 0.235, 0.8)
+polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
+
+[node name="Sprite" type="Sprite2D" parent="Player/Visual"]
+scale = Vector2(0.721, 0.721)
+texture = ExtResource("4_tex")
+offset = Vector2(-6, 11.6)
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+process_callback = 0
+script = ExtResource("3_camera")
+target = NodePath("../Player")

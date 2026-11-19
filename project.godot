@@ -8,6 +8,10 @@
 
 config_version=5
 
+[autoload]
+
+Tune="*res://game/tune.gd"
+
 [application]
 
 config/name="Godot Game Project"
@@ -77,6 +81,9 @@ pause={
 }
 
 [physics]
+
+common/physics_ticks_per_second=120
+common/physics_interpolation=true
 
 3d/physics_engine="Jolt Physics"
 
