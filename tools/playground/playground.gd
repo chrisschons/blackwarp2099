@@ -1,25 +1,32 @@
 class_name Playground
 extends Room
-## The weapon playground: the player sits in the middle firing `weapon`; click to place enemies.
-## When the weapon's .tres (or a projectile .tres it links to) is saved, it reloads within half a
-## second, so inspector changes show while it keeps firing. Run it with F6.
+## The weapon playground: the player sits in the middle firing its loadout; click to place enemies
+## or put statuses on them. The left panel picks one weapon quickly; the Loadout panel on the right
+## picks any primaries and specials together, and relics with how many copies. When a weapon's
+## .tres (or a projectile .tres it links to) is saved, it reloads within half a second, so
+## inspector changes show while it keeps firing. Run it with F6.
 
 const WATCH_EVERY: float = 0.5
 const WEAPONS_DIR: String = "res://content/weapons"
 const ENEMIES_DIR: String = "res://content/enemies"
+const STATUSES_DIR: String = "res://content/statuses"
+const RELICS_DIR: String = "res://content/relics"
 const CHARGES: Array[float] = [0.0, 0.5, 1.0]
 
-## The weapon to try. Drop any weapon .tres here (or pick one in the overlay while it runs).
+## The weapon to start with. Drop any weapon .tres here (or pick in the overlay while it runs).
 @export var weapon: WeaponDef
 @export var auto_fire: bool = true
 ## Special release charge for auto-fire: 0 tap, 1 half, 2 full.
 @export_range(0, 2) var charge_choice: int = 2
 
+var _primaries: Array[WeaponDef] = []
+var _specials: Array[WeaponDef] = []
 var _watch: Dictionary = {}  ## path → modified time
 var _watch_t: float = 0.0
-var _place: EnemyDef
-var _enemy_defs: Array[EnemyDef] = []
+var _click: int = 0  ## index into _click_items
+var _click_items: Array[Dictionary] = []  ## { "enemy": EnemyDef } or { "status": StringName }
 var _weapon_paths: Array[String] = []
+var _boxes: Dictionary = {}  ## weapon path → its CheckBox in the Loadout panel
 var _status: Label
 var _title: Label
 var _charge_row: Control
@@ -39,45 +46,76 @@ func _ready() -> void:
 	player._fixed_at = player.position
 	trajectory.player = player
 	for path: String in _tres_in(ENEMIES_DIR):
-		_enemy_defs.append(load(path))
+		_click_items.append({ "enemy": load(path), "label": "Place %s" % (load(path) as EnemyDef).name })
+	for path: String in _tres_in(STATUSES_DIR):
+		var s: StatusDef = load(path)
+		_click_items.append({ "status": StringName(path.get_file().get_basename()), "label": "Status: %s" % s.name })
 	_weapon_paths = _tres_in(WEAPONS_DIR)
-	_place = _enemy_defs[0] if not _enemy_defs.is_empty() else null
 	_build_overlay()
+	_build_loadout()
 	_use(weapon)
 
 
 func _process(delta: float) -> void:
 	_watch_t += delta
-	if _watch_t < WATCH_EVERY or weapon == null:
+	if _watch_t < WATCH_EVERY:
 		return
 	_watch_t = 0.0
 	for path: String in _watch:
 		if FileAccess.get_modified_time(path) != _watch[path]:
-			var fresh: WeaponDef = ResourceLoader.load(weapon.resource_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP)
-			_use(fresh)
+			_reload()
 			_status.text = "Reloaded %s at %s" % [path.get_file(), Time.get_time_string_from_system()]
 			return
 
 
-## Put a weapon in its slot, set auto-fire, and watch its files.
+## Reload every weapon in the loadout from disk (and what they link to), keeping the selection.
+func _reload() -> void:
+	var fresh: Callable = func(w: WeaponDef) -> WeaponDef:
+		return ResourceLoader.load(w.resource_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP)
+	_primaries.assign(_primaries.map(fresh))
+	_specials.assign(_specials.map(fresh))
+	if weapon != null:
+		weapon = fresh.call(weapon)
+	_apply()
+
+
+## The quick pick: this weapon alone in its slot.
 func _use(w: WeaponDef) -> void:
 	weapon = w
-	primary.weapons = []
-	special.weapons = []
-	trajectory.weapon = w
 	if w == null:
 		return
 	if w.slot == WeaponDef.Slot.PRIMARY:
-		primary.weapons = [w]
+		_primaries = [w]
 	else:
-		special.weapons = [w]
+		_specials = [w]
+	_apply()
+
+
+## Put the loadout in the slots, set auto-fire, sync the panels, watch the files.
+func _apply() -> void:
+	primary.weapons = _primaries.slice(0, Tune.primaries_max)
+	special.weapons = _specials.slice(0, Tune.specials_max)
 	_apply_auto()
-	_title.text = "%s   (%s)" % [w.name, w.resource_path.get_file()]
-	_charge_row.visible = w.slot == WeaponDef.Slot.SPECIAL
-	_pick.select(_weapon_paths.find(w.resource_path))
+	var shown: WeaponDef = weapon if weapon != null else (_primaries[0] if not _primaries.is_empty() else null)
+	trajectory.weapon = shown
+	var names: PackedStringArray = []
+	for w: WeaponDef in _primaries + _specials:
+		names.append(w.name)
+	_title.text = " + ".join(names) if not names.is_empty() else "(nothing carried)"
+	_charge_row.visible = not _specials.is_empty()
+	if weapon != null:
+		_pick.select(_weapon_paths.find(weapon.resource_path))
+	for path: String in _boxes:
+		var box: CheckBox = _boxes[path]
+		box.set_pressed_no_signal(_has(_primaries + _specials, path))
 	_watch.clear()
-	for path: String in _files_of(w):
-		_watch[path] = FileAccess.get_modified_time(path)
+	for w: WeaponDef in _primaries + _specials:
+		for path: String in _files_of(w):
+			_watch[path] = FileAccess.get_modified_time(path)
+
+
+static func _has(ws: Array[WeaponDef], path: String) -> bool:
+	return ws.any(func(w: WeaponDef) -> bool: return w.resource_path == path)
 
 
 func _apply_auto() -> void:
@@ -99,16 +137,37 @@ func _files_of(w: WeaponDef) -> Array[String]:
 	return out
 
 
-## Click on the playground (not the overlay): place the chosen enemy there.
+## Click on the playground (not the overlay): place the chosen enemy, or put the chosen status on
+## the enemy under the cursor.
 func _unhandled_input(event: InputEvent) -> void:
 	var mb: InputEventMouseButton = event as InputEventMouseButton
-	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or _place == null:
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or _click_items.is_empty():
 		return
-	var e: Enemy = Enemy.new()
-	e.def = _place
-	e.position = get_viewport().get_canvas_transform().affine_inverse() * mb.position
-	enemies.add_child(e)
+	var at: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * mb.position
+	var item: Dictionary = _click_items[_click]
+	if item.has("enemy"):
+		var e: Enemy = Enemy.new()
+		e.def = item.enemy
+		e.position = at
+		enemies.add_child(e)
+	else:
+		var target: Enemy = _enemy_at(at)
+		if target != null:
+			Combat.current.apply_status(target, item.status)
 	get_viewport().set_input_as_handled()
+
+
+func _enemy_at(at: Vector2) -> Enemy:
+	var best: Enemy = null
+	var bd: float = 12.0
+	for e: Node in enemies.get_children():
+		var en: Enemy = e as Enemy
+		if en != null and en.alive():
+			var d: float = at.distance_to(en.position) - en.def.radius
+			if d < bd:
+				bd = d
+				best = en
+	return best
 
 
 func _clear_enemies() -> void:
@@ -124,11 +183,13 @@ static func _tres_in(dir: String) -> Array[String]:
 	return out
 
 
-# ---------------- overlay ----------------
+# ---------------- the left panel ----------------
 
 func _build_overlay() -> void:
 	var box: VBoxContainer = $Overlay/Panel/Margin/Box
 	_title = Label.new()
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.custom_minimum_size.x = 300
 	box.add_child(_title)
 
 	_pick = OptionButton.new()
@@ -161,19 +222,25 @@ func _build_overlay() -> void:
 	path.toggled.connect(func(on: bool) -> void: trajectory.visible = on)
 	box.add_child(path)
 
-	var place: OptionButton = OptionButton.new()
-	for d: EnemyDef in _enemy_defs:
-		place.add_item(d.name)
-	place.item_selected.connect(func(i: int) -> void: _place = _enemy_defs[i])
-	box.add_child(_row("Click places", place))
+	var click: OptionButton = OptionButton.new()
+	for item: Dictionary in _click_items:
+		click.add_item(item.label)
+	click.item_selected.connect(func(i: int) -> void: _click = i)
+	box.add_child(_row("Click", click))
 
+	var buttons: HBoxContainer = HBoxContainer.new()
 	var clear: Button = Button.new()
 	clear.text = "Clear enemies"
 	clear.pressed.connect(_clear_enemies)
-	box.add_child(clear)
+	buttons.add_child(clear)
+	var surge: Button = Button.new()
+	surge.text = "Surge now"
+	surge.pressed.connect(func() -> void: Combat.current.surge.start())
+	buttons.add_child(surge)
+	box.add_child(buttons)
 
 	_status = Label.new()
-	_status.text = "Save the weapon's .tres to reload it here."
+	_status.text = "Save a weapon's .tres to reload it here."
 	_status.modulate = Color(1, 1, 1, 0.6)
 	box.add_child(_status)
 
@@ -187,3 +254,74 @@ func _row(label: String, control: Control) -> HBoxContainer:
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(control)
 	return row
+
+
+# ---------------- the Loadout panel (right) ----------------
+
+func _build_loadout() -> void:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	panel.offset_left = -250.0
+	panel.offset_right = -12.0
+	panel.offset_top = 12.0
+	panel.offset_bottom = -12.0
+	$Overlay.add_child(panel)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+
+	for slot: int in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
+		_header(box, "Primaries (up to %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY
+			else "Specials (up to %d)" % Tune.specials_max)
+		for path: String in _weapon_paths:
+			var w: WeaponDef = load(path)
+			if w.slot != slot:
+				continue
+			var cb: CheckBox = CheckBox.new()
+			cb.text = w.name
+			cb.toggled.connect(func(on: bool) -> void: _toggle(path, on))
+			box.add_child(cb)
+			_boxes[path] = cb
+
+	_header(box, "Relics (copies)")
+	for path: String in _tres_in(RELICS_DIR):
+		var r: RelicDef = load(path)
+		var id: StringName = StringName(path.get_file().get_basename())
+		var row: HBoxContainer = HBoxContainer.new()
+		var l: Label = Label.new()
+		l.text = r.name
+		l.tooltip_text = r.caption
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(l)
+		var n: SpinBox = SpinBox.new()
+		n.max_value = 9
+		n.value = Run.relics.get(id, 0)
+		n.value_changed.connect(func(v: float) -> void:
+			if v > 0:
+				Run.relics[id] = int(v)
+			else:
+				Run.relics.erase(id))
+		row.add_child(n)
+		box.add_child(row)
+
+
+func _header(box: VBoxContainer, text: String) -> void:
+	var l: Label = Label.new()
+	l.text = text
+	l.modulate = Color(1, 1, 1, 0.6)
+	box.add_child(l)
+
+
+func _toggle(path: String, on: bool) -> void:
+	var w: WeaponDef = load(path)
+	var list: Array[WeaponDef] = _primaries if w.slot == WeaponDef.Slot.PRIMARY else _specials
+	if on and not _has(list, path):
+		list.append(w)
+	elif not on:
+		list.assign(list.filter(func(x: WeaponDef) -> bool: return x.resource_path != path))
+	weapon = null
+	_apply()

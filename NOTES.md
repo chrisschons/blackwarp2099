@@ -410,3 +410,17 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **For Chris:** pick the Surge key (R and △ for now), and the fill rates and length are in Tune → Surge.
 
 **Next:** T2.6, playground upgrades.
+
+## T2.6: playground upgrades (2026-11-19)
+
+**What changed** (`tools/playground/playground.gd`)
+- **Loadout panel** (right): checkboxes for every primary and every special (any number; the first `Tune.primaries_max` / `specials_max` fire), and every relic with a copies box (0–9, hover for its caption). The left panel's Weapon dropdown is still the quick pick (that weapon alone in its slot).
+- **Click:** places the chosen enemy, or puts the chosen status on the enemy under the cursor ("Status: Burning" and so on, all 8).
+- **Surge now** button.
+- Live reload follows every weapon in the loadout (and the projectiles they link to).
+- Trajectory lines were already in (milestone 6).
+- The overlay sits on layer 4, above the Surge wash.
+
+**Checked:** ticking Spread, Helix and Charge shards gave Crystals + Spread + Helix in the primary slot and Charge shards in the special slot, watching their 8 files; relics Orbit ×2 and Bees ×1 ran; a status click set a dummy burning; Surge now started a Surge.
+
+**Next:** T2.7, the tests for the maths.

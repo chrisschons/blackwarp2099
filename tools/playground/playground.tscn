@@ -79,7 +79,7 @@ script = ExtResource("camera")
 target = NodePath("../Player")
 
 [node name="Overlay" type="CanvasLayer" parent="."]
-layer = 2
+layer = 4
 
 [node name="Panel" type="PanelContainer" parent="Overlay"]
 offset_left = 12.0
