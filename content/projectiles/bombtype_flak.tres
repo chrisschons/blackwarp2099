@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_pr344"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_flak_piece.tres" id="2_vy4p7"]
+
+[resource]
+script = ExtResource("1_pr344")
+look = PackedVector2Array()
+color = Color(1, 0.72156864, 0.2901961, 1)
+speed = 400.0
+lift = 160.0
+gravity = 900.0
+life = 2.2
+bounces = 2
+radius = 7.0
+split_into = ExtResource("2_vy4p7")
+split_count = 10
+split_speed = 440.0
+split_arc = 6.283185307179586
+blast_radius = 110.0
+blast_damage = 8.0

@@ -247,6 +247,16 @@ func _boomerang(i: int, delta: float, combat: Combat) -> bool:
 	return false
 
 
+## Enemy shots within `reach` of `at` are pulled toward it by `dv` (a black hole).
+func pull_enemy_shots(at: Vector2, reach: float, dv: float) -> void:
+	for i: int in _pos.size():
+		if _enemy[i] == 1:
+			var to: Vector2 = at - _pos[i]
+			var d: float = to.length()
+			if d > 0.0 and d < reach:
+				_vel[i] += to / d * (1.0 - d / reach) * dv
+
+
 ## How many of this source's shots are out (a weapon's `limit`).
 func count_from(source: HitSource) -> int:
 	var n: int = 0
@@ -296,8 +306,15 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 	var charges: int = _charges[i]
 	var dir: float = _dir[i]
 	_remove(i)
-	if def.blast_radius > 0.0:
+	var mine: bool = def.on_blow != null and def.on_blow.kind == OnBlowDef.Kind.MINE
+	if mine:  # settles, arms, and blows (its own blast) when something comes close
+		combat.zones.add({ "kind": &"mine", "at": p, "arm": def.on_blow.arm, "reach": def.on_blow.reach,
+			"life": def.on_blow.life, "blast_r": def.blast_radius,
+			"blast_d": def.blast_damage * Combat.damage_scale(), "color": def.color, "source": source })
+	elif def.blast_radius > 0.0:
 		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source)
+		if def.on_blow != null:
+			combat.on_blow(def.on_blow, p, def.color, source)
 		if split != null:
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
@@ -389,6 +406,8 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 				continue
 			(hits as Array).append(e)
 		var def: ProjectileDef = _def[i]
+		if def.on_blow != null and def.on_blow.kind == OnBlowDef.Kind.MINE:
+			continue  # a mine bomb doesn't blow on contact: it settles where it ends up
 		if _damage[i] > 0.0:  # (a bomb has none: it just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
 		if def.stick_time > 0.0:  # sticks in, at the angle it went in, to grind it

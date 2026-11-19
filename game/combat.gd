@@ -11,6 +11,8 @@ static var current: Combat
 @export var fx: Fx
 ## Ink and scrap drops. Made at start if not set.
 @export var pickups: Pickups
+## Lingering zones and lines. Made at start if not set.
+@export var zones: Zones
 
 ## Screen shake in world units. Decays 40 per second. Add to it with add_shake (capped).
 var shake: float = 0.0
@@ -31,6 +33,10 @@ func _ready() -> void:
 		pickups = Pickups.new()
 		pickups.name = "Pickups"
 		get_parent().add_child.call_deferred(pickups)
+	if zones == null:
+		zones = Zones.new()
+		zones.name = "Zones"
+		get_parent().add_child.call_deferred(zones)
 	Progress.leveled.connect(_on_leveled)
 
 
@@ -95,12 +101,109 @@ func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: C
 				if i > 0 and solids.has_point(p):
 					run.stopped = true
 					return
-			else:
+			var normal: Vector2 = Vector2.UP
+			if not run.edge.is_empty():
 				if i > 0:
 					solids.crawl(run.edge, g.gap, run.way)
-				p = solids.edge_point(run.edge).point
-			explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source)
-			fx.sparks(p, color, 5, 0.5))
+				var ep: Dictionary = solids.edge_point(run.edge)
+				p = ep.point
+				normal = ep.normal
+			if g.column_height > 0.0:  # a column of fire out of the surface (the Flare)
+				zones.add({ "kind": &"column", "at": p, "normal": normal, "h": g.column_height,
+					"w": g.column_width, "life": g.column_life, "damage": g.damage * Combat.damage_scale(),
+					"hit": [], "source": source })
+				fx.sparks(p + normal * 10.0, Color("#ffcf6a"), 4, 0.6)
+				add_shake(0.6)
+			else:
+				explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source)
+				fx.sparks(p, color, 5, 0.5))
+
+
+## Put a status on an enemy (statuses arrive in T2.3).
+func apply_status(e: Enemy, id: StringName) -> void:
+	e.add_status(id)
+
+
+## The shot's extra on blowing (the bomb types).
+func on_blow(b: OnBlowDef, at: Vector2, color: Color, source: HitSource) -> void:
+	match b.kind:
+		OnBlowDef.Kind.CHAIN:
+			chain_from(at, b.chain_reach, b.chain_hops, b.chain_damage * Combat.damage_scale(), Color("#d8f0ff"), source)
+		OnBlowDef.Kind.BEAMS:
+			var targets: Array[Enemy] = enemies.filter(func(e: Enemy) -> bool:
+				return e.alive() and e.position.distance_to(at) < b.beam_within)
+			targets.sort_custom(func(p: Enemy, q: Enemy) -> bool: return p.position.distance_to(at) < q.position.distance_to(at))
+			var dirs: Array[float] = []
+			for e: Enemy in targets.slice(0, b.beam_count):
+				dirs.append((e.position - at).angle())
+			if dirs.is_empty():
+				dirs = [0.0, PI]
+			for a: float in dirs:
+				laser_line(at, Vector2.from_angle(a), b.beam_reach, b.beam_damage * Combat.damage_scale(), source)
+		OnBlowDef.Kind.HOLE:
+			zones.add({ "kind": &"hole", "at": at, "reach": b.reach, "life": b.life, "dps": b.dps,
+				"pop_r": b.pop_radius, "pop_d": b.pop_damage, "source": source })
+		OnBlowDef.Kind.INK:
+			zones.add({ "kind": &"ink", "at": at, "reach": b.reach, "life": b.life })
+			fx.ink(at, Vector2.ZERO, Fx.INK, 14, 1.4)
+
+
+## Lightning from `at` to the nearest enemy in reach, then hopping on (230 reach, ×0.8 damage),
+## leaving each shocked. Returns how many it hit. (weapons/bomb.js chainFrom.)
+func chain_from(at: Vector2, reach: float, hops: int, dmg: float, color: Color, source: HitSource) -> int:
+	var pts: PackedVector2Array = [at]
+	var hit: Array[Enemy] = []
+	var from: Vector2 = at
+	var r: float = reach
+	for i: int in hops + 1:
+		var best: Enemy = null
+		var bd: float = r
+		for e: Enemy in enemies:
+			if not e.alive() or hit.has(e):
+				continue
+			var d: float = from.distance_to(e.position) - e.def.radius
+			if d < bd:
+				bd = d
+				best = e
+		if best == null:
+			break
+		hit.append(best)
+		pts.append(best.position)
+		damage_enemy(best, dmg, (best.position - from) / r, 80.0, 1.5, 0.0, false, source)
+		apply_status(best, &"shock")
+		from = best.position
+		r = 230.0
+		dmg *= 0.8
+	if pts.size() > 1:
+		zones.add({ "kind": &"bolt", "pts": pts, "life": 0.18, "color": color, "seed": randf() * 100.0 })
+	return hit.size()
+
+
+## An instant laser line from `at` along `dir`, stopped by walls; hits everything on it.
+## (weapons/bomb.js laserLine.)
+func laser_line(at: Vector2, dir: Vector2, reach: float, dmg: float, source: HitSource, width: float = 6.0) -> float:
+	var room: Room = get_parent() as Room
+	var length: float = reach
+	if room != null:
+		var t: float = 0.0
+		while t < reach:
+			if room.solids.has_point_fast(at + dir * t):
+				length = t
+				break
+			t += 8.0
+	for e: Enemy in enemies:
+		if not e.alive():
+			continue
+		var d: Vector2 = e.position - at
+		var along: float = d.dot(dir)
+		if along < -e.def.radius or along > length + e.def.radius or absf(d.cross(dir)) > e.def.radius + width:
+			continue
+		damage_enemy(e, dmg, dir, 160.0, 2.0, 0.0, false, source)
+	bullets.cut_enemy_shots(func(q: Vector2, _r: float) -> bool:
+		var d: Vector2 = q - at
+		return d.dot(dir) > 0.0 and d.dot(dir) < length and absf(d.cross(dir)) < 10.0, Color("#9ef0ff"))
+	zones.add({ "kind": &"ray", "at": at, "b": at + dir * length, "life": 0.22 })
+	return length
 
 
 ## True while hitstop holds everything.

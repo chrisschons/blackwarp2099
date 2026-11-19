@@ -82,6 +82,9 @@ extends Resource
 @export_range(0, 3.1416, 0.01, "suffix:rad") var split_jitter: float = 0.0
 ## A run of explosions crawling along the ground from where it blew (the Quake).
 @export var ground_run: GroundRunDef
+## Something extra when it blows: chain lightning, laser beams, a black hole, an ink blob, or a mine
+## (the bomb types).
+@export var on_blow: OnBlowDef
 
 @export_group("Blast")
 ## Blows up when it ends or touches an enemy. 0: no blast.

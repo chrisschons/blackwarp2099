@@ -341,3 +341,24 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **What to try:** the playground's Weapon list now has all 15; set Release to Tap / Half / Full. In the test room, put one in the SpecialSlot's `weapons` (or several: one release fires them all).
 
 **Next:** T2.2b, the 10 bomb types as specials.
+
+## T2.2b: the 10 bomb types as specials (2026-11-19)
+
+**What changed**
+- **All 10 bomb types** (decision 3) are specials, `content/weapons/bomb_<type>.tres`: the Bomb's throw, charge, bounces, fuse and full-charge cluster, in the type's colour, plus its blow. Their projectile files are `content/projectiles/bombtype_*.tres` (`bomb_cluster.tres` is still the plain Bomb's bomblet). Pickable in the playground; nothing offers them in a run yet.
+  - **Mine:** passes through enemies, settles after 0.9 s (or its bounces), arms after 0.3 s, then blows when an enemy comes within 65 (life 15 s).
+  - **Black hole:** a hole that pulls enemies (with mass) and enemy shots in for 1.4 s, grinds what's at its heart (5/s), then pops (120, 5).
+  - **Cluster:** splits into 5 bomblets (half blasts).
+  - **Ink:** an ink blob (120) for 4 s that inks what's in it (the ink status, T2.3).
+  - **Chain:** lightning to the nearest enemy within 320, hopping 4 more times (230 reach, ×0.8 each), shocking them (T2.3).
+  - **Flak:** a ring of 10 pellets.
+  - **Missiles:** 8 homing shards fanned upward (the JS sent them as a zig-zag volley; here all at once).
+  - **Laser:** beams at the 3 nearest enemies within 600 (left and right if none), stopped by walls.
+  - **Quake:** blows on first contact; a ground run of blasts; charging makes the run longer instead of a volley.
+  - **Flare:** the same, but each step is a column of fire out of the surface (130 tall), burning what's in it once.
+- **`OnBlowDef`** (chain, beams, hole, ink, mine; only the chosen kind's settings show) and **`GroundRunDef`** columns. **`Zones`** (`game/zones.gd`, made by `Combat` like `Pickups`): holes, ink blobs, mines, fire columns, plus lightning bolts and laser rays. `Combat.chain_from`, `laser_line`, `on_blow`, `apply_status` (a stub until T2.3).
+- Importer: `JsonImport.import_bomb_types()`; `tools/import.tscn -- bomb_types`.
+
+**Checked:** in the playground, all ten at tap and full into three dummies dealt 66–139 damage in 3 s (the Mine only once something comes near: in the test room a settled mine blew on a dummy for 7). The Flare's columns stand out of the mound's slope along its normal.
+
+**Next:** T2.3, statuses.

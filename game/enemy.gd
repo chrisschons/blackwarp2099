@@ -33,6 +33,14 @@ func _exit_tree() -> void:
 		Combat.current.enemies.erase(self)
 
 
+## Statuses on it: id → its state (T2.3 gives them effects).
+var statuses: Dictionary = {}
+
+
+func add_status(id: StringName) -> void:
+	statuses[id] = statuses.get(id, {})
+
+
 func alive() -> bool:
 	return dead <= 0.0
 

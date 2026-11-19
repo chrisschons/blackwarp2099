@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/full_charge_def.gd" id="1_bia7b"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_cluster_cluster.tres" id="2_07ix7"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="3_fyb5f"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_cluster.tres" id="4_piv8g"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="5_us6ul"]
+
+[sub_resource type="Resource" id="Resource_c3afw"]
+script = ExtResource("1_bia7b")
+split_count = 5
+split_into = ExtResource("2_07ix7")
+split_speed = 330.0
+split_arc = 2.4
+
+[resource]
+script = ExtResource("5_us6ul")
+name = "Cluster bomb"
+slot = 1
+cooldown = 0.55
+on_fire = Array[ExtResource("3_fyb5f")]([ExtResource("4_piv8g")])
+from = Vector2(10, -4)
+inherit = Vector2(0.4, 0.3)
+charges_max = 7
+full_charge = SubResource("Resource_c3afw")
+volley_every = 0.07
+volley_farther = 0.7
+volley_higher = 220.0

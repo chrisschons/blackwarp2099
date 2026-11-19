@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_vldyy"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_cluster_piece.tres" id="2_63qbf"]
+
+[resource]
+script = ExtResource("1_vldyy")
+look = PackedVector2Array()
+color = Color(0.9411765, 0.5411765, 0.23529412, 1)
+speed = 400.0
+lift = 160.0
+gravity = 900.0
+life = 2.2
+bounces = 2
+radius = 7.0
+split_into = ExtResource("2_63qbf")
+split_count = 5
+split_speed = 330.0
+split_arc = 2.4
+blast_radius = 110.0
+blast_damage = 8.0

@@ -19,3 +19,10 @@ extends Resource
 @export_range(0, 300, 1, "suffix:px") var radius_min: float = 44.0
 @export_range(0, 300, 1, "suffix:px") var radius_max: float = 80.0
 @export_range(0, 50, 0.1) var damage: float = 3.0
+
+@export_group("Columns")
+## Each step is a column of fire out of the surface instead of a blast (the Flare): this tall and
+## wide, burning what's in it once. 0 height: blasts.
+@export_range(0, 500, 5, "suffix:px") var column_height: float = 0.0
+@export_range(0, 200, 1, "suffix:px") var column_width: float = 26.0
+@export_range(0, 3, 0.05, "suffix:s") var column_life: float = 0.5

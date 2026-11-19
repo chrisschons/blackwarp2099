@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_eti2k"]
+
+[resource]
+script = ExtResource("1_eti2k")
+look = PackedVector2Array()
+color = Color(0.9411765, 0.5411765, 0.23529412, 1)
+gravity = 900.0
+life = 0.55
+life_random = 0.3
+bounces = 2
+radius = 4.0
+blast_radius = 55.0
+blast_damage = 4.0

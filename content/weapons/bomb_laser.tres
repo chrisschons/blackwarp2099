@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/full_charge_def.gd" id="1_nuw6o"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_laser_cluster.tres" id="2_tlhd4"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="3_yj5el"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_laser.tres" id="4_07g3e"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="5_grp83"]
+
+[sub_resource type="Resource" id="Resource_qrrcl"]
+script = ExtResource("1_nuw6o")
+split_count = 5
+split_into = ExtResource("2_tlhd4")
+split_speed = 330.0
+split_arc = 2.4
+
+[resource]
+script = ExtResource("5_grp83")
+name = "Laser bomb"
+slot = 1
+cooldown = 0.55
+on_fire = Array[ExtResource("3_yj5el")]([ExtResource("4_07g3e")])
+from = Vector2(10, -4)
+inherit = Vector2(0.4, 0.3)
+charges_max = 7
+full_charge = SubResource("Resource_qrrcl")
+volley_every = 0.07
+volley_farther = 0.7
+volley_higher = 220.0

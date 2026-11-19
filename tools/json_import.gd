@@ -11,6 +11,9 @@ const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun"
 const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
 const HEAVIES: Array[String] = ["punch"]
+## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
+const BOMB_TYPES: Array[String] = ["mine", "hole", "cluster", "ink", "chain", "flak", "missiles", "laser",
+	"quake", "flare"]
 ## Not in bomb.json: the JS build's tune default (`bombBounce`), used for bombs and bomblets.
 const BOMB_BOUNCES: int = 2
 
@@ -20,7 +23,131 @@ static func run() -> void:
 	for id: String in ENEMIES:
 		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
 	import_heavies()
+	import_bomb_types(BOMB_TYPES)
 	print("JsonImport: done")
+
+
+## Each bomb type as a special, `content/weapons/bomb_<type>.tres`: the Bomb's throw, charge,
+## bounces and fuse, in the type's colour, with its blow.
+static func import_bomb_types(types: Array[String]) -> void:
+	var bomb_json: Dictionary = _read("weapons/bomb.json")
+	for t: String in types:
+		var j: Dictionary = _read("bomb-types/%s.json" % t)
+		var id: String = "bombtype_" + t  # (its projectile files; "bomb_cluster" is the Bomb's own bomblet)
+		var w: WeaponDef = _weapon(id, bomb_json)
+		w.name = "%s bomb" % j.get("name", t)
+		var p: ProjectileDef = w.on_fire[0]
+		p.color = Color(j.get("color", "#ffd447"))
+		if j.get("contactFuse", false):
+			p.bounces = 0
+		if j.get("chargeRuns", false):
+			w.charges_as = WeaponDef.ChargesAs.ONE_SHOT
+		var blow: Array = j.get("onBlow", [])
+		match t:
+			"mine":
+				var g: Dictionary = j.trigger
+				var b: OnBlowDef = OnBlowDef.new()
+				b.kind = OnBlowDef.Kind.MINE
+				b.arm = g.arm
+				b.reach = g.reach + g.pad
+				b.life = g.life
+				p.life = g.settle
+				p.on_blow = b
+			"hole":
+				var z: Dictionary = blow[0].zone
+				var b: OnBlowDef = OnBlowDef.new()
+				b.kind = OnBlowDef.Kind.HOLE
+				b.reach = z.reach.base
+				b.life = z.life
+				b.dps = z.dps.base
+				b.pop_radius = z.pop.radius.base
+				b.pop_damage = z.pop.damage.base
+				p.on_blow = b
+			"ink":
+				var b: OnBlowDef = OnBlowDef.new()
+				b.kind = OnBlowDef.Kind.INK
+				b.reach = blow[0].zone.reach.base
+				b.life = blow[0].zone.life
+				p.on_blow = b
+			"chain":
+				var b: OnBlowDef = OnBlowDef.new()
+				b.kind = OnBlowDef.Kind.CHAIN
+				b.chain_reach = blow[0].reach
+				b.chain_hops = int(blow[0].hops)
+				b.chain_damage = blow[0].damage.base
+				p.on_blow = b
+			"laser":
+				var b: OnBlowDef = OnBlowDef.new()
+				b.kind = OnBlowDef.Kind.BEAMS
+				b.beam_count = int(blow[0].count.base)
+				b.beam_within = blow[0].within
+				b.beam_reach = blow[0].reach
+				b.beam_damage = blow[0].damage.base
+				p.on_blow = b
+			"cluster":
+				var s: Dictionary = j.split
+				var piece: ProjectileDef = ProjectileDef.new()
+				piece.color = p.color
+				piece.radius = s.r
+				piece.life = s.life.base
+				piece.life_random = s.life.random
+				piece.gravity = p.gravity
+				piece.bounces = BOMB_BOUNCES
+				piece.blast_radius = p.blast_radius * s.size
+				piece.blast_damage = p.blast_damage * s.size
+				p.split_into = _save(piece, "res://content/projectiles/%s_piece.tres" % id)
+				p.split_count = int(s.count)
+				p.split_speed = s.speed
+				p.split_arc = s.arc
+			"flak":
+				var pr: Dictionary = blow[0].projectile
+				var piece: ProjectileDef = ProjectileDef.new()
+				piece.color = p.color
+				piece.radius = pr.r
+				piece.life = pr.life
+				piece.damage = pr.damage
+				piece.knock = pr.knock
+				p.split_into = _save(piece, "res://content/projectiles/%s_piece.tres" % id)
+				p.split_count = int(blow[0].count.base)
+				p.split_speed = blow[0].pattern.speed
+				p.split_arc = TAU
+			"missiles":  # (all at once, fanned up; the JS sent them out as a zig-zag volley)
+				var each: Dictionary = blow[0].each[0]
+				var pr: Dictionary = each.projectile
+				var piece: ProjectileDef = ProjectileDef.new()
+				piece.color = p.color
+				piece.radius = pr.r
+				piece.life = pr.life
+				piece.damage = pr.damage
+				piece.knock = pr.knock
+				piece.home_rate = pr.motion[0].rate
+				piece.look = _shard(piece.radius)
+				p.split_into = _save(piece, "res://content/projectiles/%s_piece.tres" % id)
+				p.split_count = int(blow[0].count.base)
+				p.split_speed = each.pattern.speed
+				p.split_arc = 2.4
+			"quake", "flare":
+				var cr: Dictionary = blow[0]
+				var g: GroundRunDef = GroundRunDef.new()
+				g.search = cr.search
+				g.steps = int(cr.steps)
+				g.steps_min = int(cr.least)
+				g.gap = cr.gap
+				g.every = cr.every
+				var e0: Dictionary = cr.each[0]
+				if t == "quake":
+					g.radius_min = e0.radius.from
+					g.radius_max = e0.radius.to
+					g.damage = e0.damage.base
+				else:
+					var z: Dictionary = e0.zone
+					g.column_height = z.height.base
+					g.column_width = z.width.base
+					g.column_life = z.life
+					g.damage = z.damage.base
+				p.ground_run = g
+		_save(p, p.resource_path)
+		_save(w, "res://content/weapons/bomb_%s.tres" % t)
 
 
 static func import_weapons(ids: Array[String]) -> void:

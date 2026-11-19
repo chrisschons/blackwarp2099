@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/on_blow_def.gd" id="1_eweer"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_gxkrx"]
+
+[sub_resource type="Resource" id="Resource_vjnp2"]
+script = ExtResource("1_eweer")
+kind = 5
+reach = 65.0
+life = 15.0
+
+[resource]
+script = ExtResource("1_gxkrx")
+look = PackedVector2Array()
+color = Color(1, 0.41568628, 0.23921569, 1)
+speed = 400.0
+lift = 160.0
+gravity = 900.0
+life = 0.9
+bounces = 2
+radius = 7.0
+on_blow = SubResource("Resource_vjnp2")
+blast_radius = 110.0
+blast_damage = 8.0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_2pxqc"]
+[ext_resource type="Script" path="res://defs/ground_run_def.gd" id="1_n0u1s"]
+
+[sub_resource type="Resource" id="Resource_cjwd4"]
+script = ExtResource("1_n0u1s")
+column_height = 130.0
+
+[resource]
+script = ExtResource("1_2pxqc")
+look = PackedVector2Array()
+color = Color(1, 0.47843137, 0.18039216, 1)
+speed = 400.0
+lift = 160.0
+gravity = 900.0
+life = 2.2
+radius = 7.0
+ground_run = SubResource("Resource_cjwd4")
+blast_radius = 110.0
+blast_damage = 8.0

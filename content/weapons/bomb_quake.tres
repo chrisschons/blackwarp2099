@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/full_charge_def.gd" id="1_36f1p"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_quake_cluster.tres" id="2_p1j1s"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="3_kyv72"]
+[ext_resource type="Resource" path="res://content/projectiles/bombtype_quake.tres" id="4_y2rck"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="5_vixia"]
+
+[sub_resource type="Resource" id="Resource_3rii7"]
+script = ExtResource("1_36f1p")
+split_count = 5
+split_into = ExtResource("2_p1j1s")
+split_speed = 330.0
+split_arc = 2.4
+
+[resource]
+script = ExtResource("5_vixia")
+name = "Quake bomb"
+slot = 1
+cooldown = 0.55
+on_fire = Array[ExtResource("3_kyv72")]([ExtResource("4_y2rck")])
+from = Vector2(10, -4)
+inherit = Vector2(0.4, 0.3)
+charges_as = 1
+charges_max = 7
+full_charge = SubResource("Resource_3rii7")
+volley_every = 0.07
+volley_farther = 0.7
+volley_higher = 220.0
