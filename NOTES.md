@@ -498,3 +498,12 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 
 - **Surge key:** R (pad △/Y) stays.
 - **Scrap survives death** (it goes straight into `Progress`, as built in T1.4).
+
+## T4.1: the art (2026-11-19)
+
+**What changed**
+- **Sprites:** `../theblackwarp/game/public/art/sprites/` → `img/sprites/` (same folders): the player, pon, lips, momma, drill bulb, the four decor pieces, the test-bossman parts, the test blot and leaf. Full size (the old `img/player.png` etc. are small copies; they stay for the scenes that use them until the rigs replace them). `_test-images/` (loose scraps nothing references) stayed behind.
+- **Backdrops:** only the 8 that scenes use: `art2/4/5/6/8/9/10.png` and `dusk.png` → `img/backdrops/` (14 MB), ready for T5. The other 8 `art*.png` stay behind until a room needs them.
+- **No sprite definitions** (decision 4): Godot imports the images as `Texture2D`. What the JS sprite files added (a pivot, `drawnAt`) only matters to rigs, and the rig importer (T4.2) reads it from them.
+
+**Next:** T4.2, the rigs.
