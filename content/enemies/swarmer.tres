@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_idn2d")
 name = "Swarmer"
-desc = "Tiny, fast, weak, with a jittery flight; keeps a little apart from its pack. Comes in packs"
 color = Color(1, 0.60784316, 0.8156863, 1)
 hp = 1.5
 radius = 6.0

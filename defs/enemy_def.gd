@@ -6,7 +6,6 @@ extends Resource
 enum Brain { STILL, HOVER, SWARM }
 
 @export var name: String = ""
-@export_multiline var desc: String = ""
 @export var color: Color = Color.WHITE
 
 @export_group("Body")

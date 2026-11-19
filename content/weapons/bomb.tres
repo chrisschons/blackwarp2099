@@ -16,8 +16,6 @@ split_arc = 2.4
 [resource]
 script = ExtResource("5_pn2yi")
 name = "Bomb"
-desc = "Lobbed, bounces, blows. Tap: one bomb. Hold: a volley, up to 7; a full charge splits each into bomblets"
-color = Color(1, 0.83137256, 0.2784314, 1)
 slot = 1
 cooldown = 0.55
 on_fire = Array[ExtResource("3_0k85j")]([ExtResource("4_c4grg")])

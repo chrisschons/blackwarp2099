@@ -100,5 +100,5 @@ func _draw() -> void:
 	for i: int in mini(n, RING_ORBS):
 		var a: float = t * 2.2 + float(i) / maxf(n, 1) * TAU
 		var p: Vector2 = Vector2(cos(a) * 26.0, sin(a) * 18.0)
-		draw_circle(p, 3.5, weapons[0].color)
+		draw_circle(p, 3.5, weapons[0].main_color())
 		draw_circle(p, 3.5, Fx.INK, false, 1.5)

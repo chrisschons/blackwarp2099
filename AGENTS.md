@@ -22,4 +22,7 @@ This is a time-boxed Godot test for The Black Warp. `PLAN.md` holds the mileston
 - Renderer: Compatibility (keeps a web build possible).
 - Base size 1280×720, stretch mode `canvas_items`, aspect `expand`.
 - Input actions: `move_left`, `move_right`, `move_up`, `move_down` (WASD + arrows), `boost` (Shift), `flip` (F), `primary` (J / left mouse), `special` (K / right mouse), `pause` (P). Keys use physical keycodes.
-- Folders: `defs/` Resource classes, `content/` `.tres` files, `game/` gameplay, `fx/` shaders, `scenes/`, `tools/` editor scripts.
+- Folders (`godot-transition.md` section 3): `defs/` Resource classes, `content/` `.tres` files, `game/` gameplay, `rooms/` room scenes and `room.gd`, `rigs/` rig scenes, `fx/` shaders, `ui/` HUD and debug screens, `tools/` editor scripts and the playground (`tools/playground/`).
+- Main scene: `rooms/test_room.tscn`. Playground: `tools/playground/playground.tscn`.
+- **Close a scene in the Godot editor before changing its `.tscn` on disk** (or reload it from disk after). The editor once saved an open copy over a newer file.
+- `../theblackwarp` stays untouched until Chris answers the gate; freezing it (final NOTES entry, `pixi-final` tag) waits for that.

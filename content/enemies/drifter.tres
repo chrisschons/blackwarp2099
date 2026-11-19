@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_hu3pp")
 name = "Drifter"
-desc = "Floats on a slow figure-eight, doesn't attack. A moving target; can be grabbed and thrown"
 color = Color(1, 0.5529412, 0.6901961, 1)
 hp = 8.0
 radius = 14.0

@@ -21,8 +21,7 @@ static func run() -> void:
 static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 	var w: WeaponDef = WeaponDef.new()
 	w.name = j.get("name", id)
-	w.desc = j.get("desc", "")
-	w.color = Color(j.get("color", "#ece4d0"))
+	var color: Color = Color(j.get("color", "#ece4d0"))  # goes on its projectiles (section 4)
 	w.slot = WeaponDef.Slot.SPECIAL if j.get("slot") == "special" else WeaponDef.Slot.PRIMARY
 	w.proc = j.get("proc", 1.0)
 	var fire: Dictionary = j.get("fire", {})
@@ -38,7 +37,7 @@ static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 			push_warning("JsonImport: %s: skipped on_fire action '%s'" % [id, a.get("do")])
 			continue
 		var p: ProjectileDef = ProjectileDef.new()
-		p.color = w.color
+		p.color = color
 		p.speed = a.get("speed", 0.0)
 		p.damage = a.get("damage", 0.0)
 		p.radius = a.get("r", 3.0)
@@ -53,15 +52,15 @@ static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 		w.inherit = Vector2(0.3, 0.3)
 
 	if j.has("bomb"):
-		_bomb(id, j["bomb"], w)
+		_bomb(id, j["bomb"], w, color)
 	return w
 
 
 ## The Bomb's own numbers: one bomb projectile per charge, and the cluster split at full charge.
-static func _bomb(id: String, b: Dictionary, w: WeaponDef) -> void:
+static func _bomb(id: String, b: Dictionary, w: WeaponDef, color: Color) -> void:
 	var t: Dictionary = b.get("throw", {})
 	var p: ProjectileDef = ProjectileDef.new()
-	p.color = w.color
+	p.color = color
 	p.speed = t.get("speed", 0.0)
 	p.lift = t.get("lift", 0.0)
 	p.gravity = t.get("gravity", 0.0)
@@ -106,7 +105,6 @@ static func _enemy(j: Dictionary) -> EnemyDef:
 	var body: Dictionary = comp.get("body", {})
 	var health: Dictionary = comp.get("health", {})
 	e.name = j.get("name", "")
-	e.desc = j.get("desc", "")
 	e.color = Color(j.get("color", "#ffffff"))
 	e.hp = health.get("hp", 1.0)
 	e.respawn = health.get("respawn", 0.0)

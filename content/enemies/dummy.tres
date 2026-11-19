@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_02egm")
 name = "Dummy"
-desc = "Stands still, soaks hits, comes back. For feeling out weapons"
 color = Color(0.6392157, 0.60784316, 0.7607843, 1)
 hp = 30.0
 radius = 20.0

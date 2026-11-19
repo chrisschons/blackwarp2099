@@ -6,8 +6,6 @@ extends Resource
 enum Slot { PRIMARY, SPECIAL }
 
 @export var name: String = ""
-@export_multiline var desc: String = ""
-@export var color: Color = Color("#ece4d0")
 @export var slot: Slot = Slot.PRIMARY:
 	set(v):
 		slot = v
@@ -39,6 +37,11 @@ enum Slot { PRIMARY, SPECIAL }
 @export_range(0, 2, 0.05) var volley_farther: float = 0.0
 ## Later ones in a volley get this much more lift.
 @export_range(0, 1000, 5, "suffix:px/s") var volley_higher: float = 0.0
+
+
+## The weapon's colour (muzzle sparks, the orb ring): its first projectile's.
+func main_color() -> Color:
+	return on_fire[0].color if not on_fire.is_empty() and on_fire[0] != null else Color("#ece4d0")
 
 
 func _validate_property(property: Dictionary) -> void:

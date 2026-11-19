@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://tools/playground.gd" id="playground"]
-[ext_resource type="Script" path="res://tools/grid.gd" id="grid"]
-[ext_resource type="Script" path="res://tools/trajectory.gd" id="trajectory"]
+[ext_resource type="Script" path="res://tools/playground/playground.gd" id="playground"]
+[ext_resource type="Script" path="res://tools/playground/grid.gd" id="grid"]
+[ext_resource type="Script" path="res://tools/playground/trajectory.gd" id="trajectory"]
 [ext_resource type="Script" path="res://game/combat.gd" id="combat"]
 [ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
 [ext_resource type="Script" path="res://game/fx.gd" id="fx"]
@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://game/primary_slot.gd" id="primary_slot"]
 [ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
 [ext_resource type="Script" path="res://game/camera.gd" id="camera"]
-[ext_resource type="Script" path="res://game/debug_hud.gd" id="hud"]
+[ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
 

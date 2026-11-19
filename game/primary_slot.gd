@@ -37,4 +37,4 @@ func fire(w: WeaponDef) -> void:
 		var v: Vector2 = Vector2(cos(a) * face, sin(a)) * p.speed * Tune.bullet_speed
 		v += player.velocity * w.inherit
 		combat.bullets.add(p, at, v)
-	combat.fx.sparks(player.position + Vector2(16.0 * face, 0.0), w.color, 2, 0.3)
+	combat.fx.sparks(player.position + Vector2(16.0 * face, 0.0), w.main_color(), 2, 0.3)

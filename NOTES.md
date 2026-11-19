@@ -170,3 +170,25 @@
 3. Open `scenes/rig_check.tscn`, F6, fly through the creature.
 
 **Next:** milestone 8, laptop and Cursor review (that one is yours: editor layout, feature profile, distraction-free, 30 minutes in the playground, and the Cursor notes).
+
+## T1.1: tidy into the transition folders (2026-11-19)
+
+Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answered. Freezing `../theblackwarp` waits for the gate.
+
+**What changed**
+- Moved with `git mv` (history kept) into `godot-transition.md` section 3's folders:
+  - `scenes/test_room.tscn` → `rooms/test_room.tscn` (still the main scene); `game/room.gd` → `rooms/room.gd`
+  - `scenes/playground.tscn` and its scripts (`playground.gd`, `grid.gd`, `trajectory.gd`) → `tools/playground/`
+  - `scenes/rig_check.tscn` → `rigs/rig_check.tscn`
+  - `game/debug_hud.gd` → `ui/debug_hud.gd`
+  - `scenes/` is gone. Every `res://` path in `project.godot` and the scenes was rewritten.
+- Section 4 rules applied to the defs:
+  - no `desc` on `WeaponDef` or `EnemyDef` (removed from the `.tres` files too)
+  - weapon colour lives on projectiles: `WeaponDef.color` is gone; the muzzle sparks and orb ring use `WeaponDef.main_color()` (its first projectile's colour). The importer puts the JSON colour on the projectiles only.
+- `AGENTS.md`: the new folder list, the main scene, the close-before-editing rule, and that the freeze waits for the gate.
+
+**Checked:** all three scenes load clean headless; the combat drive (Crystals on the dummy, the swarm, 2,000-bullet stress at 84–107 fps), the Bomb drive (tap 1, half 2, full 7 → 26 at the peak) and the playground's live reload (149 ms) behave as before.
+
+**What to try:** open the project in Godot. The FileSystem dock should show `rooms/`, `rigs/`, `ui/`, `tools/playground/`; F5 runs the test room, and `tools/playground/playground.tscn` runs with F6.
+
+**Next:** T1.2, the `Events`, `Run` and `Progress` autoloads (save and load to `user://`).

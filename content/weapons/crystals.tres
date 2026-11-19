@@ -7,7 +7,6 @@
 [resource]
 script = ExtResource("3_nyusi")
 name = "Crystals"
-desc = "Rapid small shots"
 cooldown = 0.085
 proc = 0.5
 on_fire = Array[ExtResource("1_rrjtg")]([ExtResource("2_oqqfc")])
