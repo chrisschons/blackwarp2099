@@ -4,7 +4,8 @@ extends RefCounted
 ## Run it from the editor with tools/import_json.gd (File → Run in the script editor).
 
 const SRC: String = "../theblackwarp/game/src/content"
-const WEAPONS: Array[String] = ["crystals", "bomb"]
+const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun", "gatling",
+	"boomerang", "blades", "chainsaw"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
 const HEAVIES: Array[String] = ["punch"]
 ## Not in bomb.json: the JS build's tune default (`bombBounce`), used for bombs and bomblets.
@@ -12,12 +13,16 @@ const BOMB_BOUNCES: int = 2
 
 
 static func run() -> void:
-	for id: String in WEAPONS:
-		_save(_weapon(id, _read("weapons/%s.json" % id)), "res://content/weapons/%s.tres" % id)
+	import_weapons(WEAPONS)
 	for id: String in ENEMIES:
 		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
 	import_heavies()
 	print("JsonImport: done")
+
+
+static func import_weapons(ids: Array[String]) -> void:
+	for id: String in ids:
+		_save(_weapon(id, _read("weapons/%s.json" % id)), "res://content/weapons/%s.tres" % id)
 
 
 static func import_heavies() -> void:
@@ -64,27 +69,146 @@ static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 
 	var i: int = 0
 	for a: Dictionary in j.get("onFire", []):
-		if a.get("do") != "shoot":
-			push_warning("JsonImport: %s: skipped on_fire action '%s'" % [id, a.get("do")])
-			continue
-		var p: ProjectileDef = ProjectileDef.new()
-		p.color = color
-		p.speed = a.get("speed", 0.0)
-		p.damage = a.get("damage", 0.0)
-		p.radius = a.get("r", 3.0)
-		p.jitter = a.get("jitter", 0.0)
-		p.knock = a.get("knock", 30.0)
-		p.pierce = int(a.get("pierce", 0))
-		w.on_fire.append(_save(p, _projectile_path(id, i)))
-		i += 1
-	if i > 0:
-		# The JS gun() fires from 14 ahead of the player and keeps 0.3 of the player's velocity.
-		w.from = Vector2(14, 0)
-		w.inherit = Vector2(0.3, 0.3)
+		match a.get("do"):
+			"shoot":  # the JS gun(): from 14 ahead, keeps 0.3 of the player's velocity, a fan
+				var p: ProjectileDef = ProjectileDef.new()
+				p.color = color
+				p.speed = a.get("speed", 0.0)
+				p.damage = a.get("damage", 0.0)
+				p.radius = a.get("r", 3.0)
+				p.jitter = a.get("jitter", 0.0)
+				p.knock = a.get("knock", 30.0)
+				p.pierce = int(a.get("pierce", 0))
+				w.on_fire.append(_save(p, _projectile_path(id, i)))
+				w.from = Vector2(14, 0)
+				w.inherit = Vector2(0.3, 0.3)
+				w.count = int(a.get("count", 1))
+				w.arc = a.get("arc", 0.0)
+				i += 1
+			"launch":
+				w.on_fire.append(_save(_launched(a, color, w), _projectile_path(id, i)))
+				i += 1
+			"kick":
+				w.kick = a.get("amount", 0.0)
+			"shake":
+				w.fire_shake = a.get("amount", 0.0)
+			"sparks":
+				w.muzzle_sparks = int(a.get("count", 2))
+			_:
+				push_warning("JsonImport: %s: skipped on_fire action '%s'" % [id, a.get("do")])
+	if j.has("behaviour") and j.get("slot") == "primary":
+		_behaviour(id, j, w, color)
 
 	if j.has("bomb"):
 		_bomb(id, j["bomb"], w, color)
 	return w
+
+
+## A `launch` action: its pattern goes on the weapon, its projectile becomes a ProjectileDef.
+static func _launched(a: Dictionary, color: Color, w: WeaponDef) -> ProjectileDef:
+	var pat: Dictionary = a.get("pattern", {})
+	var pr: Dictionary = a.get("projectile", {})
+	w.count = int(a.get("count", 1))
+	w.limit = int(a.get("limit", 0))
+	w.from = _vec(pat.get("from", [0, 0]))
+	w.inherit = _vec(pat.get("inherit", [0, 0]))
+	w.uses_bullet_speed = pat.get("tuned", false)
+	if pat.get("type") == "scatter":
+		w.pattern = WeaponDef.Pattern.SCATTER
+	w.arc = pat.get("arc", 0.0)
+	var p: ProjectileDef = ProjectileDef.new()
+	p.color = color
+	var speed: Variant = pat.get("speed", 0.0)
+	p.speed = speed.get("base", 0.0) if speed is Dictionary else speed
+	p.speed_random = speed.get("random", 0.0) if speed is Dictionary else 0.0
+	var life: Variant = pr.get("life", 0.0)
+	p.life = life.get("base", 0.0) if life is Dictionary else life
+	p.life_random = life.get("random", 0.0) if life is Dictionary else 0.0
+	p.radius = pr.get("r", 3.0)
+	p.damage = pr.get("damage", 0.0)
+	p.knock = pr.get("knock", 30.0)
+	p.pierce = int(pr.get("pierce", 0))
+	p.shake = pr.get("shake", 0.0)
+	p.spin = pr.get("spin", 0.0)
+	if pr.get("look") == "blade":
+		p.look = _crescent(p.radius)
+	for m: Dictionary in pr.get("motion", []):
+		match m.get("type"):
+			"wave":  # amp { from, to, by: side }: flips across the group
+				var amp: Variant = m.get("amp", 0.0)
+				p.wave = amp.get("from", 0.0) if amp is Dictionary else amp
+			"boomerang":
+				p.returns_after = m.get("after", 0.0)
+	return p
+
+
+## The JS "blade" look: a crescent of radius r, its horns pointing ahead. (The JS cut a circle out
+## of a circle, and its outline crossed itself, which Godot can't fill. Here the inner edge pulls in
+## by up to 55% of r in the middle and meets the outer arc at both horns, so it never crosses.)
+static func _crescent(r: float) -> PackedVector2Array:
+	const STEPS: int = 16
+	var a0: float = 0.3
+	var a1: float = PI * 1.7
+	var pts: PackedVector2Array = []
+	for k: int in STEPS + 1:
+		pts.append(Vector2.from_angle(lerpf(a0, a1, float(k) / STEPS)) * r)
+	for k: int in range(STEPS - 1, 0, -1):
+		var t: float = float(k) / STEPS
+		pts.append(Vector2.from_angle(lerpf(a0, a1, t)) * r * (1.0 - 0.55 * sin(PI * t)))
+	return pts
+
+
+## Weapons with their own code: their "params" become the behaviour's fields.
+static func _behaviour(id: String, j: Dictionary, w: WeaponDef, color: Color) -> void:
+	var p: Dictionary = j.get("params", {})
+	match j.get("behaviour"):
+		"gatling":
+			var b: GatlingBehaviour = GatlingBehaviour.new()
+			b.spin_up = p.get("up", 0.9)
+			b.spin_down = p.get("down", 0.5)
+			b.faster = p.get("faster", 0.0)
+			b.wild = p.get("wild", 0.0)
+			b.push = p.get("push", 0.0)
+			b.color = color
+			w.behaviour = b
+			var shot: ProjectileDef = ProjectileDef.new()  # the gun() shot from its params
+			shot.color = color
+			shot.speed = p.get("speed", 0.0)
+			shot.damage = p.get("damage", 0.0)
+			shot.radius = p.get("r", 3.0)
+			shot.knock = p.get("knock", 30.0)
+			shot.jitter = p.get("jitter", 0.0)
+			w.on_fire.append(_save(shot, _projectile_path(id, 0)))
+			w.from = Vector2(14, 0)
+			w.inherit = Vector2(0.3, 0.3)
+		"blades":
+			var b: BladesBehaviour = BladesBehaviour.new()
+			b.life = p.get("life", 1.0)
+			b.speed_x = p.get("speed", 700.0)
+			b.under = p.get("under", 22.0)
+			b.back = p.get("back", 6.0)
+			b.length = p.get("len", 92.0)
+			b.spin = p.get("spin", 8.73)
+			b.from_above = p.get("fromAbove", 0.35)
+			b.damage = p.get("damage", 2.5)
+			b.knock = p.get("knock", 180.0)
+			for s: String in p.get("inflicts", []):
+				b.inflicts.append(StringName(s))
+			b.color = color
+			w.behaviour = b
+		"chainsaw":
+			var b: ChainsawBehaviour = ChainsawBehaviour.new()
+			b.length = p.get("len", 78.0)
+			b.half = p.get("half", 7.0)
+			b.low = p.get("low", 9.0)
+			b.damage = p.get("damage", 0.9)
+			b.kick = p.get("kick", 30.0)
+			b.slow = p.get("slow", 0.7)
+			b.slow_biting = p.get("slowBiting", 0.4)
+			b.color = color
+			w.behaviour = b
+		_:
+			push_warning("JsonImport: %s: no Godot behaviour for '%s'" % [id, j.get("behaviour")])
 
 
 ## The Bomb's own numbers: one bomb projectile per charge, and the cluster split at full charge.

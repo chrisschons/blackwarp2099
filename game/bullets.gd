@@ -34,6 +34,9 @@ var _src: Array = []  ## per bullet: its HitSource (or null)
 var _enemy: PackedByteArray = []  ## 1: an enemy's shot (hurts the player)
 var _color: PackedColorArray = []  ## its colour (the def's, until reflected)
 var _knock: PackedFloat32Array = []
+var _wave: PackedFloat32Array = []  ## signed weave amplitude
+var _back: PackedFloat32Array = []  ## returns to the player after this long (0: never)
+var _returned: PackedByteArray = []  ## 1 once it has turned back (its hits were cleared once)
 
 var _room: Room
 var _mm: MultiMesh
@@ -63,8 +66,9 @@ func count() -> int:
 
 
 ## Fire one projectile. vel already includes speed and direction.
+## side: the weave's sign (flips across a group fired together).
 func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null,
-		source: HitSource = null, enemy: bool = false) -> void:
+		source: HitSource = null, enemy: bool = false, side: float = 1.0) -> void:
 	_pos.append(at)
 	_vel.append(vel)
 	_life.append(def.life + randf() * def.life_random if def.life > 0.0 else MAX_LIFE)
@@ -82,6 +86,9 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_enemy.append(1 if enemy else 0)
 	_color.append(def.color)
 	_knock.append(def.knock)
+	_wave.append(def.wave * side)
+	_back.append(def.returns_after)
+	_returned.append(0)
 
 
 func clear() -> void:
@@ -113,8 +120,15 @@ func _step(delta: float) -> void:
 		if g > 0.0:
 			v.y += g * delta
 			_vel[i] = v
+		if _back[i] > 0.0 and _age[i] > _back[i] and _boomerang(i, delta, combat):
+			continue
 		var p: Vector2
-		if _bounces[i] > 0:
+		if _wave[i] != 0.0:
+			var w: float = cos(_age[i] * 14.0) * _wave[i] * 14.0 * delta
+			var d0: float = maxf(v.length(), 0.001)
+			p = _pos[i] + v * delta + Vector2(-v.y, v.x) / d0 * w
+			_pos[i] = p
+		elif _bounces[i] > 0:
 			p = _move_bouncing(i, v, delta, solids)
 		else:
 			p = _pos[i] + v * delta
@@ -134,6 +148,45 @@ func _step(delta: float) -> void:
 		var key: int = _hash_key(p.x, p.y)
 		if hash.has(key) and _hit_enemies(i, p, hash[key], combat):
 			_end(i, combat, false)
+			continue
+		i += 1
+
+
+## A boomerang on its way back: pulled hard toward the player (capped at 900), caught within 20.
+## Its hits are cleared once as it turns, so it can hit each enemy once more. Returns true if caught.
+## (combat.js `back`; the JS cleared hits every frame on the way back, hitting 120 times a second.)
+func _boomerang(i: int, delta: float, combat: Combat) -> bool:
+	var to: Vector2 = combat.player.position - _pos[i]
+	var d: float = maxf(to.length(), 0.001)
+	if d < 20.0:
+		_remove(i)
+		return true
+	var v: Vector2 = _vel[i] + to / d * 2600.0 * delta
+	_vel[i] = v.limit_length(900.0)
+	if _returned[i] == 0 and _age[i] > _back[i] + 0.4:
+		_returned[i] = 1
+		if _hit[i] != null:
+			_hit[i] = []
+	return false
+
+
+## How many of this source's shots are out (a weapon's `limit`).
+func count_from(source: HitSource) -> int:
+	var n: int = 0
+	for s: Variant in _src:
+		if s == source:
+			n += 1
+	return n
+
+
+## Remove enemy shots for which hit(position, radius) is true, with a puff of sparks (the saw, the
+## blades).
+func cut_enemy_shots(hit: Callable, color: Color) -> void:
+	var i: int = 0
+	while i < _pos.size():
+		if _enemy[i] == 1 and hit.call(_pos[i], _radius[i]):
+			Combat.current.fx.sparks(_pos[i], color, 3, 0.5)
+			_remove(i)
 			continue
 		i += 1
 
@@ -259,6 +312,7 @@ func _remove(i: int) -> void:
 	_bounces[i] = _bounces[last]; _age[i] = _age[last]
 	_screen[i] = _screen[last]; _def[i] = _def[last]; _hit[i] = _hit[last]; _split[i] = _split[last]
 	_src[i] = _src[last]; _enemy[i] = _enemy[last]; _color[i] = _color[last]; _knock[i] = _knock[last]
+	_wave[i] = _wave[last]; _back[i] = _back[last]; _returned[i] = _returned[last]
 	_resize(last)
 
 
@@ -267,7 +321,7 @@ func _resize(n: int) -> void:
 	_pos.resize(n); _vel.resize(n); _life.resize(n); _damage.resize(n); _radius.resize(n)
 	_gravity.resize(n); _pierce.resize(n); _bounces.resize(n); _age.resize(n)
 	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
-	_enemy.resize(n); _color.resize(n); _knock.resize(n)
+	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 
 
 func _view_rect() -> Rect2:
@@ -318,7 +372,7 @@ func _draw() -> void:
 	for i: int in _pos.size():
 		var def: ProjectileDef = _def[i]
 		if not def.look.is_empty():
-			draw_set_transform(_pos[i], _vel[i].angle())
+			draw_set_transform(_pos[i], _age[i] * def.spin if def.spin != 0.0 else _vel[i].angle())
 			draw_colored_polygon(def.look, _color[i])
 		elif def.blast_radius > 0.0:  # a bomb: its colour, with a blinking core
 			draw_set_transform(Vector2.ZERO)

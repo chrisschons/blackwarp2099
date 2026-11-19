@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/chainsaw.gd" id="1_4xuha"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_u1d3h"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_igjc8"]
+
+[sub_resource type="Resource" id="Resource_vdxg7"]
+script = ExtResource("1_4xuha")
+color = Color(1, 0.6901961, 0.18039216, 1)
+
+[resource]
+script = ExtResource("3_igjc8")
+name = "Chainsaw"
+cooldown = 0.06
+proc = 1.5
+behaviour = SubResource("Resource_vdxg7")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_sv15o"]
+[ext_resource type="Resource" path="res://content/projectiles/boomerang.tres" id="2_3wayy"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_g2qff"]
+
+[resource]
+script = ExtResource("3_g2qff")
+name = "Boomerang"
+cooldown = 0.3
+on_fire = Array[ExtResource("1_sv15o")]([ExtResource("2_3wayy")])
+from = Vector2(16, 0)
+inherit = Vector2(0, 0.3)
+limit = 2
+uses_bullet_speed = false

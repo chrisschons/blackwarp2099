@@ -4,6 +4,7 @@ extends Resource
 ## A primary or a special. What it fires lives in `on_fire`; the slot does the timing.
 
 enum Slot { PRIMARY, SPECIAL }
+enum Pattern { FAN, SCATTER }
 
 @export var name: String = ""
 @export var slot: Slot = Slot.PRIMARY:
@@ -14,6 +15,8 @@ enum Slot { PRIMARY, SPECIAL }
 @export_range(0, 5, 0.005, "suffix:s") var cooldown: float = 0.0
 ## How strongly its hits set off relics (many small bullets: less).
 @export_range(0, 2, 0.05) var proc: float = 1.0
+## Its own code (Gatling, Blades, Chainsaw). Its numbers are in the behaviour.
+@export var behaviour: WeaponBehaviour
 
 @export_group("Fire")
 ## Fired together on each shot.
@@ -22,6 +25,24 @@ enum Slot { PRIMARY, SPECIAL }
 @export var from: Vector2 = Vector2.ZERO
 ## How much of the player's velocity each projectile keeps (x, y).
 @export var inherit: Vector2 = Vector2.ZERO
+## Each on_fire projectile is fired this many times per shot.
+@export_range(1, 32, 1) var count: int = 1
+## How the `count` copies spread: an even fan, or random within `arc`.
+@export var pattern: Pattern = Pattern.FAN
+## Width of the fan or the scatter.
+@export_range(0, 3.1416, 0.01, "suffix:rad") var arc: float = 0.0
+## At most this many of its projectiles out at once. 0: no limit.
+@export_range(0, 20, 1) var limit: int = 0
+## Tune.bullet_speed applies to its shots.
+@export var uses_bullet_speed: bool = true
+
+@export_group("Feel")
+## Pushes the player back this far on each shot.
+@export_range(0, 50, 0.5, "suffix:px") var kick: float = 0.0
+## Screen shake on each shot.
+@export_range(0, 10, 0.5) var fire_shake: float = 0.0
+## Sparks at the muzzle on each shot.
+@export_range(0, 20, 1) var muzzle_sparks: int = 2
 
 @export_group("Charge")
 ## Charges at full charge (the slot's charge, 0 to 1, times this; at least 1). One projectile
@@ -39,9 +60,11 @@ enum Slot { PRIMARY, SPECIAL }
 @export_range(0, 1000, 5, "suffix:px/s") var volley_higher: float = 0.0
 
 
-## The weapon's colour (muzzle sparks, the orb ring): its first projectile's.
+## The weapon's colour (muzzle sparks, the orb ring): its first projectile's, or its behaviour's.
 func main_color() -> Color:
-	return on_fire[0].color if not on_fire.is_empty() and on_fire[0] != null else Color("#ece4d0")
+	if not on_fire.is_empty() and on_fire[0] != null:
+		return on_fire[0].color
+	return behaviour.color if behaviour != null else Color("#ece4d0")
 
 
 func _validate_property(property: Dictionary) -> void:

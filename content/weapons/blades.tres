@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/blades.gd" id="1_00gkw"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_r61ko"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_fitqu"]
+
+[sub_resource type="Resource" id="Resource_u0mrn"]
+script = ExtResource("1_00gkw")
+spin = 8.726646259971648
+inflicts = Array[StringName]([&"bleed"])
+color = Color(1, 0.5529412, 0.6901961, 1)
+
+[resource]
+script = ExtResource("3_fitqu")
+name = "Blades"
+cooldown = 0.24
+behaviour = SubResource("Resource_u0mrn")

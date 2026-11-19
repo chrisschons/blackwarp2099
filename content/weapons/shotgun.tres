@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_8egwc"]
+[ext_resource type="Resource" path="res://content/projectiles/shotgun.tres" id="2_n1nb3"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_luoo8"]
+
+[resource]
+script = ExtResource("3_luoo8")
+name = "Shotgun"
+cooldown = 0.55
+proc = 0.3
+on_fire = Array[ExtResource("1_8egwc")]([ExtResource("2_n1nb3")])
+from = Vector2(14, 0)
+count = 8
+pattern = 1
+arc = 0.6
+kick = 5.0
+fire_shake = 2.0
+muzzle_sparks = 5

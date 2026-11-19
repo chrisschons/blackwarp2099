@@ -280,3 +280,29 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **Fix:** every shake now goes through `Combat.add_shake(amount)`, which scales by `Tune.shake` and caps at the new **`Tune.shake_max` (10 world units)**. It still decays 40 per second, so the biggest burst settles in about a quarter of a second. Same test: peak 10.
 
 **What to try:** play the swarm with full-charge bombs. If it's still too much, lower `shake_max` (or `shake`) live in Remote → Tune and tell me the number to keep.
+
+## T2.1: the other seven primaries (2026-11-19)
+
+**What changed**
+- **New def fields** (all 0 / off by default):
+  - `WeaponDef`: `count`, `pattern` (fan or scatter) and `arc`; `limit` (most of its shots out at once); `uses_bullet_speed`; Feel group: `kick`, `fire_shake`, `muzzle_sparks`; `behaviour` (its own code).
+  - `ProjectileDef`: `speed_random`, `wave` (weaves side to side; flips across a group, so two shots weave round each other), `returns_after` (boomerang), `spin` (its look turns as it flies).
+- **Behaviours** (`defs/weapon_behaviour.gd`, `behaviours/weapons/`): a weapon can carry a `WeaponBehaviour` resource with its own fields and tick / draw / speed code; the primary slot runs it instead of the plain cooldown loop, and gives it a canvas to draw on. Three so far:
+  - `GatlingBehaviour` (`guns.js` gatling): spins up over 0.9 s, shots come 0.155 s faster at full spin and go wilder, slows you while winding up, pushes you back at full fire.
+  - `BladesBehaviour` (`melee.js` blades): long blades from under you (35% from above), spinning forward; each hits an enemy once, cuts enemy shots. `inflicts: [bleed]` is imported but does nothing until statuses (T2.3).
+  - `ChainsawBehaviour` (`melee.js` chainsaw): a bar in front while held; chews what touches it every 0.06 s, holds it on the bar, eats enemy shots, slows you (0.7, 0.4 while chewing) and pushes back.
+- **The seven primaries**, imported to `content/weapons/` (and their projectiles): **Spread** (5-way fan), **Helix** (twin weaving shots), **Shotgun** (8 scattered pellets, short life, kick 5, shake 2), **Gatling**, **Boomerang** (spinning crescent, out and back, 2 at once, pierces), **Blades**, **Chainsaw**. Proc: Spread 0.2, Shotgun 0.3, Crystals 0.5, Chainsaw 1.5, the rest 1.
+- **Importer:** reads `launch` (forward / scatter, limit, base + random speed and life, `wave` and `boomerang` motions, the blade look), `kick` / `shake` / `sparks`, and the three behaviours' params. New **`tools/import.tscn`** runs it headless with the autoloads (`godot --headless --path . res://tools/import.tscn -- spread helix`); `--script` mode can't, because the defs now reach code that uses autoloads.
+- `Bullets`: weave, boomerang return, spinning looks, `count_from(source)` (for `limit`), `cut_enemy_shots()`. `Player.fixed` now holds its spot against kick and recoil (the playground).
+
+**Deliberate differences**
+- **Boomerang:** the JS cleared its hit list every frame on the way back, so it could hit the same enemy 120 times a second. Here it hits each enemy once going out and once coming back.
+- **The blade look:** the JS crescent's outline crossed itself (a circle cut out at −0.35r pokes past the edge), which Godot can't fill. Rebuilt as a clean crescent of the same size.
+
+**Checked** (playground, 2 s each into three dummies): Crystals 22 damage, Spread 39, Helix 30, Shotgun 41.6, Gatling 23 (spinning up), Boomerang 45 (2 out at once), Blades 55, Chainsaw 28 on a dummy on the bar. Four primaries carried at once (Crystals + Spread + Shotgun + Boomerang) all fire and show on the HUD.
+
+**Frame time:** the 2,000-bullet stress: bullet step ~3.0 ms (was ~2.8 before the new per-shot features), about 100 fps in the test room. With four primaries firing on top of the stress burst: 46–69 fps. Normal play is well above 60; the extremes are worth a look before T2 ends (halftone, or a lower physics rate for bullets).
+
+**What to try:** open the playground (`tools/playground/playground.tscn`, F6) and go through the Weapon list; tune any of them in the inspector (behaviours are inside the weapon's `behaviour`) and save to see it live. To carry several in the test room, set the PrimarySlot's `weapons`.
+
+**Next:** T2.2, the specials (Charge shards, Homing missiles, Gjallarhorn, Drill spears, Quake, Tentacles) and the 10 bomb types.

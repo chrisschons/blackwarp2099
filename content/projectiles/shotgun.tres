@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_a6d72"]
+
+[resource]
+script = ExtResource("1_a6d72")
+look = PackedVector2Array()
+color = Color(1, 0.8784314, 0.627451, 1)
+speed = 620.0
+speed_random = 320.0
+life = 0.26
+life_random = 0.06
+damage = 1.3
+knock = 110.0
+shake = 1.0

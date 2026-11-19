@@ -20,6 +20,7 @@ var hurt: float = 0.0
 var hp: int = 5
 var max_hp: int = 5
 var dead: bool = false
+var _fixed_at: Vector2
 var device: Device = Device.KEYS
 var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
@@ -32,6 +33,7 @@ var _flip_queued: float = 0.0
 
 
 func _ready() -> void:
+	_fixed_at = position
 	max_hp = Progress.max_hp_for(Progress.level)
 	hp = max_hp
 	Progress.leveled.connect(_on_leveled)
@@ -84,14 +86,17 @@ func _physics_process(delta: float) -> void:
 	boosting = Input.is_action_pressed("boost")
 	if boosting and not was_boosting:
 		Events.boost_start.emit()
-	if fixed:
+	if fixed:  # stays put, even against kick and recoil
 		velocity = Vector2.ZERO
+		position = _fixed_at
 		_update_facing(delta)
 		visual.scale.x = face
 		return
 	var slow: float = Tune.charge_slow if special != null and special.charge > 0.0 else 1.0
 	if heavy != null and heavy.blocking:
 		slow = minf(slow, heavy.def().block_slow)
+	if primary != null:
+		slow = minf(slow, primary.speed())
 	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0) * slow
 
 	if Tune.accel <= 0.0:

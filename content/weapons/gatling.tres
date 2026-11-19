@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/gatling.gd" id="1_yppvi"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_qfq8m"]
+[ext_resource type="Resource" path="res://content/projectiles/gatling.tres" id="3_l6rjo"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_osusx"]
+
+[sub_resource type="Resource" id="Resource_tuvqy"]
+script = ExtResource("1_yppvi")
+color = Color(0.9098039, 0.9098039, 0.9098039, 1)
+
+[resource]
+script = ExtResource("4_osusx")
+name = "Gatling"
+cooldown = 0.2
+behaviour = SubResource("Resource_tuvqy")
+on_fire = Array[ExtResource("2_qfq8m")]([ExtResource("3_l6rjo")])
+from = Vector2(14, 0)
+inherit = Vector2(0.3, 0.3)

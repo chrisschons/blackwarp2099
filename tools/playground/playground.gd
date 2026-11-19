@@ -36,6 +36,7 @@ func _ready() -> void:
 	show_hud = false
 	super._ready()
 	player.position = size / 2.0
+	player._fixed_at = player.position
 	trajectory.player = player
 	for path: String in _tres_in(ENEMIES_DIR):
 		_enemy_defs.append(load(path))
