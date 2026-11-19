@@ -3,7 +3,7 @@ class_name BladesBehaviour
 extends WeaponBehaviour
 ## Long blades thrown like a sword swing: mostly from under you swinging up, sometimes from above
 ## swinging down, flying forward and spinning. Each hits an enemy once and cuts enemy shots.
-## Causes bleeding (once statuses exist, T2.3). (Port of behaviours/melee.js blades.)
+## Causes bleeding (`inflicts`). (Port of behaviours/melee.js blades.)
 
 @export_range(0, 5, 0.05, "suffix:s") var life: float = 1.0
 @export_range(0, 3000, 10, "suffix:px/s") var speed_x: float = 700.0
@@ -17,7 +17,7 @@ extends WeaponBehaviour
 @export_range(0, 1, 0.05) var from_above: float = 0.35
 @export_range(0, 50, 0.1) var damage: float = 2.5
 @export_range(0, 1000, 10) var knock: float = 180.0
-## Status ids it puts on what it hits (statuses come in T2.3).
+## Status ids it puts on what it hits.
 @export var inflicts: Array[StringName] = []
 
 
@@ -44,6 +44,8 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 			if _seg_dist(e.position, ends[0], ends[1]) > e.def.radius + 6.0:
 				continue
 			s.hit.append(e)
+			for id: StringName in inflicts:
+				combat.apply_status(e, id)
 			combat.damage_enemy(e, damage * Combat.damage_scale(), Vector2(s.face * 0.6, -0.8 * s.dir), knock,
 				1.5, 0.0, false, slot.source_of(w))
 		combat.bullets.cut_enemy_shots(func(q: Vector2, r: float) -> bool:

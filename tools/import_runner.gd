@@ -12,6 +12,8 @@ func _ready() -> void:
 		JsonImport.run()
 	elif args[0] == "heavies":
 		JsonImport.import_heavies()
+	elif args[0] == "statuses":
+		JsonImport.import_statuses()
 	elif args[0] == "bomb_types":
 		JsonImport.import_bomb_types(JsonImport.BOMB_TYPES)
 	else:

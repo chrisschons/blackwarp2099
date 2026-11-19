@@ -119,7 +119,7 @@ func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: C
 				fx.sparks(p, color, 5, 0.5))
 
 
-## Put a status on an enemy (statuses arrive in T2.3).
+## Put a status on an enemy.
 func apply_status(e: Enemy, id: StringName) -> void:
 	e.add_status(id)
 
@@ -214,10 +214,12 @@ static func frozen() -> bool:
 ## Hurt an enemy. n: hit direction (unit). quiet: no ink burst.
 ## Every hit goes through here: damage → knockback, flash, ink, shake, hitstop → Events.hit →
 ## kill check → Events.kill.
+## status: damage from a status (it doesn't arc, and Events.hit says so: relics ignore it).
 func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: float = 0.0,
-		hitstop: float = 0.0, quiet: bool = false, source: HitSource = null) -> void:
+		hitstop: float = 0.0, quiet: bool = false, source: HitSource = null, status: bool = false) -> void:
 	if not e.alive():
 		return
+	dmg *= e.damage_taken()
 	e.hp -= dmg
 	e.flash = 0.07
 	if knock > 0.0:
@@ -230,7 +232,9 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 	add_shake(hit_shake)
 	if hitstop > 0.0:
 		stop = maxf(stop, hitstop * Tune.hitstop)
-	Events.hit.emit(source, e, { "damage": dmg, "dir": n, "status": false })
+	Events.hit.emit(source, e, { "damage": dmg, "dir": n, "status": status })
+	if not status:
+		e.arc_hit(dmg, self)
 	if e.hp <= 0.0:
 		_kill(e, n, source)
 

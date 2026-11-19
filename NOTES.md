@@ -362,3 +362,14 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **Checked:** in the playground, all ten at tap and full into three dummies dealt 66–139 damage in 3 s (the Mine only once something comes near: in the test room a settled mine blew on a dummy for 7). The Flare's columns stand out of the mound's slope along its normal.
 
 **Next:** T2.3, statuses.
+
+## T2.3: statuses (2026-11-19)
+
+**What changed**
+- **`StatusDef`** (`defs/status_def.gd`; all 8 imported to `content/statuses/`; `StatusDef.find(id)`): `time`, `max_stacks`; Damage over time (`dps` per stack, four ticks a second; `moving_multiplier` above `moving_above` for bleed; `spread_within` for burn); Effects (`freezes` + `freeze_guard`, `takes`, `slow`, `leaves_reach` / `leaves_life`, `arc_reach` / `arc_share` / `arc_cooldown`, `confuses`); Look (`tint`).
+- **On enemies** (`Enemy.add_status`, `has_status`; port of `effects/status.js`): statuses tick in real time; damage over time is *status damage* (`Events.hit` says `status: true`, so relics will ignore it, and it doesn't arc); ice freezes it (its time stops) and can't refreeze during the guard; ink slows everything about it and leaves an ink blob when it dies; weak multiplies the damage it takes; a hit on a shocked enemy arcs half on to one nearby (a bolt); confused swarmers stop chasing and can't hurt you. Markers drawn as in the JS (ink spatters and drip, ice block, crackles, poison bubbles, flames, chevron, stars) plus new bleed drops, and the enemy is tinted.
+- **Shots put their `inflicts` on** what they hit (the Gjallarhorn and its shards burn); the Blades bleed. The Ink bomb's blob inks; the Chain bomb shocks.
+
+**Checked** (playground): poison ×3 dealt 2.4 in a second (3 × 0.8); bleed 0.6 on a still dummy, 1.5 on a moving drifter (×3 while moving); burn spread to the next dummy; ice held a drifter still (0.4 px), and couldn't refreeze straight after thawing; weak: a 2-damage hit did 3; shock: a 4 hit arced 2 on; ink left a blob on death; the Blades made enemies bleed.
+
+**Next:** T2.4, relics.

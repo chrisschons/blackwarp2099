@@ -12,6 +12,7 @@ const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspea
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
 const HEAVIES: Array[String] = ["punch"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
+const STATUSES: Array[String] = ["bleed", "burn", "confuse", "ice", "ink", "poison", "shock", "weak"]
 const BOMB_TYPES: Array[String] = ["mine", "hole", "cluster", "ink", "chain", "flak", "missiles", "laser",
 	"quake", "flare"]
 ## Not in bomb.json: the JS build's tune default (`bombBounce`), used for bombs and bomblets.
@@ -24,7 +25,39 @@ static func run() -> void:
 		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
 	import_heavies()
 	import_bomb_types(BOMB_TYPES)
+	import_statuses()
 	print("JsonImport: done")
+
+
+## All 8 statuses, content/statuses/<id>.tres.
+static func import_statuses() -> void:
+	for id: String in STATUSES:
+		var j: Dictionary = _read("statuses/%s.json" % id)
+		var s: StatusDef = StatusDef.new()
+		s.name = j.get("name", id)
+		s.color = Color(j.get("color", "#ffffff"))
+		s.time = j.get("time", 3.0)
+		var st: Dictionary = j.get("stacking", {})
+		s.max_stacks = int(st.get("max", 1)) if st.get("mode") == "stack" else 1
+		var tick: Dictionary = j.get("tick", {})
+		s.dps = tick.get("dps", 0.0)
+		s.moving_multiplier = tick.get("moving", 1.0)
+		s.moving_above = tick.get("above", 40.0)
+		s.spread_within = j.get("spread", {}).get("within", 0.0)
+		if j.has("freeze"):
+			s.freezes = true
+			s.freeze_guard = j.freeze.get("guard", 0.0)
+		s.takes = j.get("takes", 1.0)
+		s.slow = j.get("slow", 1.0)
+		s.leaves_reach = j.get("leaves", {}).get("reach", 0.0)
+		s.leaves_life = j.get("leaves", {}).get("life", 0.0)
+		var arcs: Dictionary = j.get("arcs", {})
+		s.arc_reach = arcs.get("reach", 0.0)
+		s.arc_share = arcs.get("share", 0.0)
+		s.arc_cooldown = arcs.get("cooldown", 0.25)
+		s.confuses = j.get("confuses", false)
+		s.tint = j.get("overlay", {}).get("amount", 0.0)
+		_save(s, "res://content/statuses/%s.tres" % id)
 
 
 ## Each bomb type as a special, `content/weapons/bomb_<type>.tres`: the Bomb's throw, charge,

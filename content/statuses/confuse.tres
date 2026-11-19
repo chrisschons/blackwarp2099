@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://defs/status_def.gd" id="1_mjp6t"]
+
+[resource]
+script = ExtResource("1_mjp6t")
+name = "Confused"
+color = Color(1, 0.8901961, 0.41568628, 1)
+time = 2.5
+confuses = true

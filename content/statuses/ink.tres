@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://defs/status_def.gd" id="1_5jv1j"]
+
+[resource]
+script = ExtResource("1_5jv1j")
+name = "Inked"
+color = Color(0.41960785, 0.3882353, 0.5019608, 1)
+slow = 0.55
+leaves_reach = 30.0
+leaves_life = 5.0
+tint = 0.5

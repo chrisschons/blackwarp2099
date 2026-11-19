@@ -408,6 +408,8 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 		var def: ProjectileDef = _def[i]
 		if def.on_blow != null and def.on_blow.kind == OnBlowDef.Kind.MINE:
 			continue  # a mine bomb doesn't blow on contact: it settles where it ends up
+		for id: StringName in def.inflicts:  # statuses the shot itself puts on
+			combat.apply_status(e, id)
 		if _damage[i] > 0.0:  # (a bomb has none: it just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
 		if def.stick_time > 0.0:  # sticks in, at the angle it went in, to grind it
