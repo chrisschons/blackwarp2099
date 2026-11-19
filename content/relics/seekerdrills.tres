@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_82mjy"]
+[ext_resource type="Resource" path="res://content/projectiles/relic_seekerdrills.tres" id="2_e21ja"]
+
+[resource]
+script = ExtResource("1_82mjy")
+name = "Seeker drills"
+caption = "A rack of mining drills that still answer the call. A chance on hit to launch two seeking drills that bore through terrain, stick and grind"
+color = Color(0.76862746, 0.34509805, 0.18431373, 1)
+trigger = 1
+action = 2
+chance = 0.1
+cooldown = 0.8
+stack_chance = 0.05
+stack_count = 1
+shot = ExtResource("2_e21ja")
+shot_count = 2
+shot_pattern = 2
+shot_speed = 420.0
+fan_y = 24.0
+fan_vy = 520.0

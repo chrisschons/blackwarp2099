@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_6maxq"]
+
+[resource]
+script = ExtResource("1_6maxq")
+name = "Coffee mug"
+caption = "A navigator's coffee mug, still warm. Fire rate up."
+color = Color(0.6901961, 0.47843137, 0.2901961, 1)
+fire_rate = 0.1

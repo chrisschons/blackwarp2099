@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 			continue
 		st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
 		if held and st.cool == 0.0:
-			st.cool = w.cooldown / Tune.fire_rate
+			st.cool = w.cooldown / Combat.fire_rate()
 			fire(w)
 
 
@@ -70,7 +70,7 @@ func fire(w: WeaponDef, extra_jitter: float = 0.0) -> void:
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
 	var n: int = maxi(1, w.count)
-	var speed_scale: float = Tune.bullet_speed if w.uses_bullet_speed else 1.0
+	var speed_scale: float = Combat.bullet_speed() if w.uses_bullet_speed else 1.0
 	for p: ProjectileDef in w.on_fire:
 		for k: int in n:
 			var a: float

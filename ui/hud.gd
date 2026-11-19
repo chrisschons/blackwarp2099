@@ -77,6 +77,15 @@ func _draw_hud() -> void:
 	if p.heavy != null and p.heavy.def() != null:
 		_row(y, "HEAVY", p.heavy.def().name)
 		y += 18.0
+	# Relics carried
+	var names: PackedStringArray = []
+	for id: StringName in Run.relics:
+		var r: RelicDef = RelicDef.find(id)
+		if r != null and Run.relics[id] > 0:
+			names.append(r.name if Run.relics[id] == 1 else "%s ×%d" % [r.name, Run.relics[id]])
+	if not names.is_empty():
+		_row(y, "RELICS", "  ".join(names))
+		y += 18.0
 	# Surge (fills in T2)
 	_text(Vector2(X, y + 10), "SURGE", LABEL)
 	_bar(Vector2(X + 66, y + 3), BAR_W, 6.0, Run.surge, SURGE)

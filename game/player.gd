@@ -97,7 +97,7 @@ func _physics_process(delta: float) -> void:
 		slow = minf(slow, heavy.def().block_slow)
 	if primary != null:
 		slow = minf(slow, primary.speed())
-	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0) * slow
+	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * (Tune.boost if boosting else 1.0) * slow
 
 	if Tune.accel <= 0.0:
 		velocity = target

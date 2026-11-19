@@ -373,3 +373,18 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **Checked** (playground): poison ×3 dealt 2.4 in a second (3 × 0.8); bleed 0.6 on a still dummy, 1.5 on a moving drifter (×3 while moving); burn spread to the next dummy; ice held a drifter still (0.4 px), and couldn't refreeze straight after thawing; weak: a 2-damage hit did 3; shock: a 4 hit arced 2 on; ink left a blob on death; the Blades made enemies bleed.
 
 **Next:** T2.4, relics.
+
+## T2.4: relics (2026-11-19)
+
+**What changed**
+- **`RelicDef`** (`defs/relic_def.gd`; all 22 imported to `content/relics/`, their projectiles to `content/projectiles/relic_*.tres`; `RelicDef.find(id)`): `name`, `caption` (the dry one-liner), `color`; `trigger` (none = a stat relic; on hit, kill, shoot, full charge, boost, heavy, Surge; timer, ready, enemy near, always) with its When settings (`chance`, `cooldown`, `every`, `first`, `needs_within`, `retry`, `within`); the Stat group (`fire_rate`, `damage`, `bullet_speed`, `charge_speed`, `move_speed`, per copy); the Stack group (`stack_chance`, `stack_count`, `stack_damage`, `stack_mode` linear or diminishing); and an `action`: status, shoot (a ProjectileDef with a pattern: ring, ring at the target, forward fan, forward at the target, lobbed at the target), chain, wave, mine, orbit, ricochet, tentacle. Only the chosen trigger's and action's settings show.
+- **`RelicRunner`** (`game/relic_runner.gd`, made by `Combat`): runs `Run.relics` (id → copies). Hit and kill triggers come from `Events`; a hit trigger's chance is × the hit's proc (Spread 0.2 … Chainsaw 1.5, full-charge specials ×1.5). A relic's own hits carry `HitSource.from_relic`, so they can't set off relics (**no proc chains**) unless `Run.surging` (T2.5). Status damage never triggers relics. Draws the Orbit's orbs, Howl's rings and the Tentacle's lash.
+- **Stat relics** fold in through `Run.stat(key)`: `Combat.fire_rate()`, `bullet_speed()`, `charge_time()`, `damage_scale()` and the player's speed now read them (everything that read `Tune.fire_rate` etc. goes through these).
+- **New bits:** `Bullets` ricochet (the Ricochet relic: the player's own shots bounce off walls at full speed twice and can hit again); `ProjectileDef.hop` (the teeth bounce up off what they bite); ink zones can hurt (`dps`: the ink spitter's puddle); a shot's `on_blow` now happens without a blast too; mines can be tagged and capped (`mine_most`).
+- **HUD:** a RELICS row (with ×n for copies).
+
+**Simplified, for later:** the Seeker drills don't dig through walls (the JS's `dig`); bees, globs and teeth use plain shapes, not their JS drawings (T4 looks); the ink spitter's puddle is a round ink zone, not the JS's tilted puddle.
+
+**Checked** (playground, each relic alone for 3 s with Crystals): Coffee mug + Honed plating ×2 + Stuck gauge + Humming capacitor + Lucky dice → fire rate ×1.1, damage ×1.16, shot speed ×1.12, charge time ×0.87, speed +6%. Every trigger relic fired and hit (Tentacle 6 hits, Zap 10 with shock, Orbit 8, Flak burst 2 on kills, Mines 4, Bees 7, Seeker drills 7, Ink spitter 15, Teeth 18, Howl 6); the six status relics put their status on; Ricochet gave the shots 2 ricochets.
+
+**Next:** T2.5, Surge.

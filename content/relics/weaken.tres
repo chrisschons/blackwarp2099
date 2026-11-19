@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_evx8i"]
+
+[resource]
+script = ExtResource("1_evx8i")
+name = "Weaken"
+caption = "Hits weaken: enemies take half again as much damage for a few seconds"
+color = Color(0.7647059, 0.54509807, 1, 1)
+trigger = 1
+action = 1
+status = &"weak"

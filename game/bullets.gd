@@ -43,6 +43,7 @@ var _darted: PackedByteArray = []  ## 1 once a dart has picked its line
 var _stick: Array = []  ## per bullet: null, or { t, tick, ang, enemy, off } while stuck (no enemy: a wall)
 var _scale: PackedFloat32Array = []  ## its look's size (its radius / the def's)
 var _dir: PackedFloat32Array = []  ## which way it was thrown (+1 right, -1 left): a ground run's way
+var _ricochet: PackedInt32Array = []  ## bounces off walls at full speed this many more times (a relic)
 
 var _room: Room
 var _mm: MultiMesh
@@ -105,6 +106,10 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_stick.append(null)
 	_scale.append(r / def.radius if def.radius > 0.0 else 1.0)
 	_dir.append(1.0 if vel.x >= 0.0 else -1.0)
+	var rico: int = 0  # (the player's own shots only; not ones that bounce or stick anyway)
+	if not enemy and source != null and not source.from_relic and def.bounces == 0 and def.stick_wall_time == 0.0:
+		rico = Run.ricochet()
+	_ricochet.append(rico)
 
 
 func clear() -> void:
@@ -151,7 +156,7 @@ func _step(delta: float) -> void:
 			var d0: float = maxf(v.length(), 0.001)
 			p = _pos[i] + v * delta + Vector2(-v.y, v.x) / d0 * w
 			_pos[i] = p
-		elif _bounces[i] > 0:
+		elif _bounces[i] > 0 or _ricochet[i] > 0:
 			p = _move_bouncing(i, v, delta, solids)
 		else:
 			p = _pos[i] + v * delta
@@ -282,19 +287,34 @@ func cut_enemy_shots(hit: Callable, color: Color) -> void:
 func _move_bouncing(i: int, v: Vector2, delta: float, solids: Solids) -> Vector2:
 	var p: Vector2 = _pos[i]
 	p.x += v.x * delta
-	if solids != null and solids.has_point_fast(p) and _bounces[i] > 0:
+	if solids != null and solids.has_point_fast(p) and (_bounces[i] > 0 or _ricochet[i] > 0):
 		p.x -= v.x * delta
-		v.x *= -0.5
-		_bounces[i] -= 1
+		if _ricochet[i] > 0:  # ricochet: full speed, and it can hit again
+			v.x = -v.x
+			_ricocheted(i, p)
+		else:
+			v.x *= -0.5
+			_bounces[i] -= 1
 	p.y += v.y * delta
-	if solids != null and solids.has_point_fast(p) and _bounces[i] > 0:
+	if solids != null and solids.has_point_fast(p) and (_bounces[i] > 0 or _ricochet[i] > 0):
 		p.y -= v.y * delta
-		v.y *= -0.45
-		v.x *= 0.8
-		_bounces[i] -= 1
+		if _ricochet[i] > 0:
+			v.y = -v.y
+			_ricocheted(i, p)
+		else:
+			v.y *= -0.45
+			v.x *= 0.8
+			_bounces[i] -= 1
 	_pos[i] = p
 	_vel[i] = v
 	return p
+
+
+func _ricocheted(i: int, p: Vector2) -> void:
+	_ricochet[i] -= 1
+	if _hit[i] != null:
+		_hit[i] = []
+	Combat.current.fx.sparks(p, _color[i], 2, 0.3)
 
 
 ## It's done: a blast if it has one (and its split), else sparks if it hit a wall.
@@ -313,8 +333,8 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 			"blast_d": def.blast_damage * Combat.damage_scale(), "color": def.color, "source": source })
 	elif def.blast_radius > 0.0:
 		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source)
-		if def.on_blow != null:
-			combat.on_blow(def.on_blow, p, def.color, source)
+	if def.on_blow != null and not mine:
+		combat.on_blow(def.on_blow, p, def.color, source)
 		if split != null:
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
@@ -412,6 +432,10 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 			combat.apply_status(e, id)
 		if _damage[i] > 0.0:  # (a bomb has none: it just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
+		if def.hop > 0.0:  # bounces up off it (the teeth)
+			var hv: Vector2 = _vel[i]
+			hv.y = -def.hop
+			_vel[i] = hv
 		if def.stick_time > 0.0:  # sticks in, at the angle it went in, to grind it
 			_stick[i] = { "t": def.stick_time, "tick": 0.0, "ang": _vel[i].angle(), "enemy": e,
 				"off": (p - e.position) * 0.6 }
@@ -430,7 +454,7 @@ func _remove(i: int) -> void:
 	_src[i] = _src[last]; _enemy[i] = _enemy[last]; _color[i] = _color[last]; _knock[i] = _knock[last]
 	_wave[i] = _wave[last]; _back[i] = _back[last]; _returned[i] = _returned[last]
 	_charges[i] = _charges[last]; _curl[i] = _curl[last]; _darted[i] = _darted[last]; _stick[i] = _stick[last]
-	_scale[i] = _scale[last]; _dir[i] = _dir[last]
+	_scale[i] = _scale[last]; _dir[i] = _dir[last]; _ricochet[i] = _ricochet[last]
 	_resize(last)
 
 
@@ -441,6 +465,7 @@ func _resize(n: int) -> void:
 	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
+	_ricochet.resize(n)
 
 
 func _view_rect() -> Rect2:

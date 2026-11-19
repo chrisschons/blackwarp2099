@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_i072b"]
+
+[resource]
+script = ExtResource("1_i072b")
+name = "Lucky dice"
+caption = "Dice from a casino ship, loaded both ways. Flying speed up."
+color = Color(0.9490196, 0.9019608, 0.78431374, 1)
+move_speed = 0.06

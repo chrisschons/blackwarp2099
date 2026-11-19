@@ -25,7 +25,7 @@ func _draw() -> void:
 		if lobbed:
 			v = Vector2(face * p.speed, -p.lift)
 		else:
-			v = Vector2(face * p.speed * Tune.bullet_speed, 0.0)
+			v = Vector2(face * p.speed * Combat.bullet_speed(), 0.0)
 		var c: Color = p.color
 		c.a = 0.35
 		_path(at, v, p, c)

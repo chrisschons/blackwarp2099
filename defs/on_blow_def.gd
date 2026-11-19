@@ -28,7 +28,7 @@ enum Kind { NONE, CHAIN, BEAMS, HOLE, INK, MINE }
 
 @export_group("Zone")
 ## Hole: pulls things in within `reach`, grinds what's at its heart (`dps`), then pops.
-## Ink: inks (slows) anything within `reach`. Mine: arms after `arm`, then blows (the shot's own
+## Ink: inks (slows) anything within `reach`, hurting it by `dps` if set (a puddle). Mine: arms after `arm`, then blows (the shot's own
 ## blast) when an enemy comes within `reach`; gone after `life`.
 @export_range(0, 1000, 5, "suffix:px") var reach: float = 120.0
 @export_range(0, 60, 0.1, "suffix:s") var life: float = 4.0
@@ -44,7 +44,7 @@ func _validate_property(property: Dictionary) -> void:
 		"Beams": [Kind.BEAMS], "beam_count": [Kind.BEAMS], "beam_within": [Kind.BEAMS], "beam_reach": [Kind.BEAMS],
 		"beam_damage": [Kind.BEAMS],
 		"Zone": [Kind.HOLE, Kind.INK, Kind.MINE], "reach": [Kind.HOLE, Kind.INK, Kind.MINE],
-		"life": [Kind.HOLE, Kind.INK, Kind.MINE], "dps": [Kind.HOLE], "pop_radius": [Kind.HOLE],
+		"life": [Kind.HOLE, Kind.INK, Kind.MINE], "dps": [Kind.HOLE, Kind.INK], "pop_radius": [Kind.HOLE],
 		"pop_damage": [Kind.HOLE], "arm": [Kind.MINE],
 	}
 	if groups.has(property.name) and not (kind in groups[property.name]):

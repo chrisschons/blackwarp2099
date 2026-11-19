@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_5ofkh"]
+
+[resource]
+script = ExtResource("1_5ofkh")
+look = PackedVector2Array(12.5, 0, -7.5, -3.75, -7.5, 3.75)
+color = Color(0.76862746, 0.34509805, 0.18431373, 1)
+life = 2.5
+radius = 5.0
+knock = 30.0
+home_rate = 5.0
+stick_time = 1.0
+stick_grind = 1.0
+blast_radius = 40.0
+blast_damage = 3.0

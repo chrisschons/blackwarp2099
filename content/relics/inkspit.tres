@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_f1p5f"]
+[ext_resource type="Resource" path="res://content/projectiles/relic_inkspit.tres" id="2_s05ho"]
+
+[resource]
+script = ExtResource("1_f1p5f")
+name = "Ink spitter"
+caption = "Now and then lobs a glob of ink at the nearest enemy; it leaves a pool that inks (slows) and hurts"
+color = Color(0.6039216, 0.56078434, 0.6901961, 1)
+trigger = 8
+action = 2
+every = 1.6
+first = 0.5
+needs_within = 520.0
+retry = 0.2
+stack_count = 1
+shot = ExtResource("2_s05ho")
+shot_pattern = 4
+shot_speed = 420.0
+shot_min_time = 0.35
+shot_from = Vector2(0, -6)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_k8s4o"]
+
+[resource]
+script = ExtResource("1_k8s4o")
+name = "Orbit"
+caption = "Three orbs circle you all the time, hitting enemies and eating shots"
+color = Color(0.20784314, 0.8784314, 0.7529412, 1)
+trigger = 11
+action = 6
+stack_damage = 0.5
+orbit_damage = 1.2

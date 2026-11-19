@@ -12,6 +12,9 @@ const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspea
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
 const HEAVIES: Array[String] = ["punch"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
+const RELICS: Array[String] = ["tentacle", "zap", "ricochet", "orbit", "burst", "mines", "bees", "seekerdrills",
+	"inkspit", "teeth", "howl", "poison", "burning", "iced", "weaken", "inked", "confuse", "mug", "plating", "gauge",
+	"capacitor", "dice"]
 const STATUSES: Array[String] = ["bleed", "burn", "confuse", "ice", "ink", "poison", "shock", "weak"]
 const BOMB_TYPES: Array[String] = ["mine", "hole", "cluster", "ink", "chain", "flak", "missiles", "laser",
 	"quake", "flare"]
@@ -26,7 +29,172 @@ static func run() -> void:
 	import_heavies()
 	import_bomb_types(BOMB_TYPES)
 	import_statuses()
+	import_relics()
 	print("JsonImport: done")
+
+
+## All 22 relics, content/relics/<id>.tres (their projectiles: content/projectiles/relic_<id>.tres).
+static func import_relics() -> void:
+	for id: String in RELICS:
+		var j: Dictionary = _read("relics/%s.json" % id)
+		var r: RelicDef = RelicDef.new()
+		r.name = j.get("name", id)
+		r.caption = j.get("desc", "")
+		r.color = Color(j.get("color", "#ffffff"))
+		var when: Dictionary = j.get("when", {})
+		var stack: Dictionary = j.get("stack", {})
+		r.stack_chance = stack.get("chance", 0.0)
+		r.stack_count = int(stack.get("count", 0))
+		r.stack_damage = stack.get("damage", 0.0)
+		if stack.get("mode") == "diminishing":
+			r.stack_mode = RelicDef.StackMode.DIMINISHING
+		r.chance = when.get("chance", 0.0)
+		r.cooldown = when.get("cooldown", 0.0)
+		r.retry = when.get("retry", 0.0)
+		if when.has("every"):
+			r.trigger = RelicDef.Trigger.TIMER
+			r.every = when.every
+			r.first = when.get("first", 0.0)
+			r.needs_within = when.get("needs", {}).get("enemyWithin", 0.0)
+		else:
+			r.trigger = {"hit": RelicDef.Trigger.ON_HIT, "kill": RelicDef.Trigger.ON_KILL,
+				"shoot": RelicDef.Trigger.ON_SHOOT, "ready": RelicDef.Trigger.READY,
+				"enemyNear": RelicDef.Trigger.ENEMY_NEAR, "always": RelicDef.Trigger.ALWAYS,
+				"fullCharge": RelicDef.Trigger.ON_FULL_CHARGE, "boost": RelicDef.Trigger.ON_BOOST,
+				"heavy": RelicDef.Trigger.ON_HEAVY, "surge": RelicDef.Trigger.ON_SURGE}.get(when.get("on"), RelicDef.Trigger.NONE)
+		r.within = when.get("within", 0.0)
+		var stat: Dictionary = j.get("stat", {})
+		r.fire_rate = stat.get("fireRate", 0.0)
+		r.damage = stat.get("damage", 0.0)
+		r.bullet_speed = stat.get("bulletSpeed", 0.0)
+		r.charge_speed = stat.get("chargeSpeed", 0.0)
+		r.move_speed = stat.get("moveSpeed", 0.0)
+		var what: Array = j.get("what", [])
+		var a: Dictionary = what[0] if not what.is_empty() else {}
+		match a.get("do", ""):
+			"status":
+				r.action = RelicDef.Action.STATUS
+				r.status = StringName(a.id)
+				r.ink_splat = what.any(func(x: Dictionary) -> bool: return x.get("do") == "inkSplat")
+			"chain":
+				r.action = RelicDef.Action.CHAIN
+				r.chain_reach = a.reach
+				r.chain_hops = int(a.hops)
+				r.chain_damage = a.damage
+			"wave":
+				r.action = RelicDef.Action.WAVE
+				r.wave_reach = a.reach
+				r.wave_time = a.time
+				r.wave_linger = a.linger
+				r.wave_damage = a.damage
+				r.wave_knock = a.knock
+				r.wave_wipes_shots = a.get("wipesShots", false)
+				for x: Dictionary in what:
+					if x.get("do") == "shake":
+						r.wave_shake = x.amount
+			"zone":
+				var z: Dictionary = a.zone
+				if z.type == "mine":
+					r.action = RelicDef.Action.MINE
+					r.mine_at = _vec(z.at)
+					r.mine_arm = z.arm
+					r.mine_reach = z.reach
+					r.mine_blast = z.blast
+					r.mine_damage = z.damage
+					r.mine_life = z.life
+					r.mine_most = int(z.most)
+				elif z.type == "orbit":
+					r.action = RelicDef.Action.ORBIT
+					r.trigger = RelicDef.Trigger.ALWAYS
+					r.orbit_count = int(z.count)
+					r.orbit_reach = z.reach
+					r.orbit_spin = z.spin
+					r.orbit_damage = z.damage
+			"modifyShot":
+				r.action = RelicDef.Action.RICOCHET
+				r.ricochet = int(a.ricochet)
+			"launch":
+				r.action = RelicDef.Action.SHOOT
+				_relic_shot(id, r, a)
+		if j.get("behaviour") == "tentacle":
+			var p: Dictionary = j.params
+			var lash: TentaclesBehaviour = TentaclesBehaviour.new()
+			lash.reach = p.reach
+			lash.width = p.width
+			lash.time = p.time
+			lash.damage = p.damage
+			lash.knock = p.knock
+			lash.color = r.color
+			r.action = RelicDef.Action.TENTACLE
+			r.lash = lash
+			r.lash_every = p.every
+		_save(r, "res://content/relics/%s.tres" % id)
+
+
+## A relic's `launch`: its pattern on the relic, its projectile as a ProjectileDef.
+static func _relic_shot(id: String, r: RelicDef, a: Dictionary) -> void:
+	var pat: Dictionary = a.pattern
+	var pr: Dictionary = a.projectile
+	r.shot_count = int(a.get("count", 1))
+	r.shot_speed = pat.get("speed", 0.0)
+	r.shot_jitter = pat.get("jitter", 0.0)
+	r.shot_from = _vec(pat.get("from", [0, 0]))
+	match pat.type:
+		"ring":
+			r.shot_pattern = RelicDef.Pattern.RING_AT_TARGET if pat.get("radius") == "target" else RelicDef.Pattern.RING
+		"forward":
+			if pat.has("fan"):
+				r.shot_pattern = RelicDef.Pattern.FORWARD_FAN
+				r.fan_y = pat.fan.y
+				r.fan_vy = pat.fan.vy
+			else:
+				r.shot_pattern = RelicDef.Pattern.FORWARD_AT_TARGET
+				r.shot_rise = pat.get("rise", 0.0)
+		"lobAt":
+			r.shot_pattern = RelicDef.Pattern.LOB_AT_TARGET
+			r.shot_min_time = pat.get("minTime", 0.0)
+	var p: ProjectileDef = ProjectileDef.new()
+	p.color = Color(pr.get("color", r.color.to_html()))
+	p.radius = pr.get("r", 3.0)
+	p.life = pr.get("life", 0.0)
+	p.damage = pr.get("damage", 0.0)
+	p.knock = pr.get("knock", 30.0)
+	p.pierce = int(pr.get("pierce", 0))
+	match pr.get("look", ""):
+		"shard", "drill":
+			p.look = _shard(p.radius)
+	for m: Dictionary in pr.get("motion", []):
+		match m.type:
+			"gravity":
+				p.gravity = m.g
+			"home":
+				p.home_rate = m.rate
+				p.home_after = m.get("after", 0.0)
+			"bounce":
+				p.bounces = 99
+	for h: Dictionary in pr.get("onHit", []):
+		match h.get("do"):
+			"damage":
+				p.damage = h.amount
+				p.knock = h.get("knock", p.knock)
+				p.shake = h.get("shake", 0.0)
+			"hop":
+				p.hop = -h.vy
+			"status":
+				p.inflicts.append(StringName(h.id))
+			"stick":
+				p.stick_time = h.time
+				p.stick_grind = h.grind
+				p.blast_radius = h.get("blast", 40.0)
+				p.blast_damage = h.pop
+			"zone":
+				var b: OnBlowDef = OnBlowDef.new()
+				b.kind = OnBlowDef.Kind.INK
+				b.reach = h.zone.reach
+				b.life = h.zone.life
+				b.dps = h.zone.dps
+				p.on_blow = b
+	r.shot = _save(p, "res://content/projectiles/relic_%s.tres" % id)
 
 
 ## All 8 statuses, content/statuses/<id>.tres.

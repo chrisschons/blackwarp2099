@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_r61a2"]
+[ext_resource type="Resource" path="res://content/projectiles/relic_burst.tres" id="2_t0kwm"]
+
+[resource]
+script = ExtResource("1_r61a2")
+name = "Flak burst"
+caption = "Enemies burst into a ring of fragments when they die"
+color = Color(1, 0.72156864, 0.2901961, 1)
+trigger = 2
+action = 2
+stack_count = 2
+shot = ExtResource("2_t0kwm")
+shot_count = 8
+shot_speed = 420.0
+shot_jitter = 0.3

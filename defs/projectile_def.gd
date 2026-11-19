@@ -42,6 +42,8 @@ extends Resource
 @export_range(0, 20, 0.5) var shake: float = 0.0
 ## Everything holds this long when it hits (hitstop).
 @export_range(0, 0.3, 0.005, "suffix:s") var hitstop: float = 0.0
+## Bounces up off an enemy it hits at this speed (and keeps going). 0: no hop.
+@export_range(0, 1000, 10, "suffix:px/s") var hop: float = 0.0
 ## Status ids it puts on what it hits.
 @export var inflicts: Array[StringName] = []
 

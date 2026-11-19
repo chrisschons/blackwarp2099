@@ -76,20 +76,20 @@ func _physics_process(delta: float) -> void:
 	if auto_charge >= 0.0:
 		for i: int in ready:
 			_release(ws[i], auto_charge)
-			_cool[i] = ws[i].cooldown / Tune.fire_rate
+			_cool[i] = ws[i].cooldown / Combat.fire_rate()
 		_run_volleys(delta)
 		return
 	var held: bool = Input.is_action_pressed("special")
 	var released: bool = (_was_held and not held) or (Input.is_action_just_pressed("special") and not held)
 	_held_for = _held_for + delta if held else 0.0
 	_was_held = held
-	charge = charge_step(charge, held, _held_for, delta, not ready.is_empty(), Tune.charge_tap, Tune.charge_time)
+	charge = charge_step(charge, held, _held_for, delta, not ready.is_empty(), Tune.charge_tap, Combat.charge_time())
 	if released:
 		var c: float = charge
 		charge = 0.0
 		for i: int in ready:
 			_release(ws[i], c)
-			_cool[i] = ws[i].cooldown / Tune.fire_rate
+			_cool[i] = ws[i].cooldown / Combat.fire_rate()
 		if is_full(c) and not ready.is_empty():
 			Events.full_charge.emit(&"special")
 	_run_volleys(delta)
@@ -148,7 +148,7 @@ func _throw(w: WeaponDef, spread: float, split: FullChargeDef, source: HitSource
 	for p: ProjectileDef in w.on_fire:
 		var v: Vector2
 		if w.throw == WeaponDef.Throw.FORWARD:
-			v = Vector2(face * p.speed * (Tune.bullet_speed if w.uses_bullet_speed else 1.0), 0.0)
+			v = Vector2(face * p.speed * (Combat.bullet_speed() if w.uses_bullet_speed else 1.0), 0.0)
 		else:
 			var k: float = 1.0 + spread * w.volley_farther - absf(spread) * w.volley_flatter
 			v = Vector2(face * p.speed * k, -p.lift - spread * w.volley_higher)

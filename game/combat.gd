@@ -13,6 +13,8 @@ static var current: Combat
 @export var pickups: Pickups
 ## Lingering zones and lines. Made at start if not set.
 @export var zones: Zones
+## Runs the relics carried. Made at start if not set.
+@export var relics: RelicRunner
 
 ## Screen shake in world units. Decays 40 per second. Add to it with add_shake (capped).
 var shake: float = 0.0
@@ -37,12 +39,30 @@ func _ready() -> void:
 		zones = Zones.new()
 		zones.name = "Zones"
 		get_parent().add_child.call_deferred(zones)
+	if relics == null:
+		relics = RelicRunner.new()
+		relics.name = "Relics"
+		get_parent().add_child.call_deferred(relics)
 	Progress.leveled.connect(_on_leveled)
 
 
-## Every damage the player deals is scaled by this: the tune multiplier and the level's.
+## Every damage the player deals is scaled by this: the tune multiplier, the level's, and the stat
+## relics'.
 static func damage_scale() -> float:
-	return Tune.damage * Progress.damage_for(Progress.level)
+	return Tune.damage * Progress.damage_for(Progress.level) * (1.0 + Run.stat(&"damage"))
+
+
+## Fire rate, shot speed and charge time, with the stat relics.
+static func fire_rate() -> float:
+	return Tune.fire_rate * (1.0 + Run.stat(&"fire_rate"))
+
+
+static func bullet_speed() -> float:
+	return Tune.bullet_speed * (1.0 + Run.stat(&"bullet_speed"))
+
+
+static func charge_time() -> float:
+	return Tune.charge_time / (1.0 + Run.stat(&"charge_speed"))
 
 
 func _on_leveled(_level: int) -> void:
@@ -144,7 +164,7 @@ func on_blow(b: OnBlowDef, at: Vector2, color: Color, source: HitSource) -> void
 			zones.add({ "kind": &"hole", "at": at, "reach": b.reach, "life": b.life, "dps": b.dps,
 				"pop_r": b.pop_radius, "pop_d": b.pop_damage, "source": source })
 		OnBlowDef.Kind.INK:
-			zones.add({ "kind": &"ink", "at": at, "reach": b.reach, "life": b.life })
+			zones.add({ "kind": &"ink", "at": at, "reach": b.reach, "life": b.life, "dps": b.dps, "source": source })
 			fx.ink(at, Vector2.ZERO, Fx.INK, 14, 1.4)
 
 

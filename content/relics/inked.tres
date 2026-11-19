@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_whtjf"]
+
+[resource]
+script = ExtResource("1_whtjf")
+name = "Inked"
+caption = "Hits spatter enemies with ink: they drip, and slow to about half speed for a few seconds"
+color = Color(0.41960785, 0.3882353, 0.5019608, 1)
+trigger = 1
+action = 1
+status = &"ink"
+ink_splat = true

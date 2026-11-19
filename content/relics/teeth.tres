@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_ar0cv"]
+[ext_resource type="Resource" path="res://content/projectiles/relic_teeth.tres" id="2_bl710"]
+
+[resource]
+script = ExtResource("1_ar0cv")
+name = "Chattering teeth"
+caption = "Every few seconds a set of wind-up teeth hops out toward the nearest enemy, biting whatever it lands on"
+color = Color(1, 0.5529412, 0.6901961, 1)
+trigger = 8
+action = 2
+every = 2.5
+first = 1.0
+needs_within = 500.0
+retry = 0.25
+stack_count = 1
+shot = ExtResource("2_bl710")
+shot_pattern = 3
+shot_speed = 340.0
+shot_rise = 140.0
+shot_from = Vector2(10, 0)

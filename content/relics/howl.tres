@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_mh00p"]
+
+[resource]
+script = ExtResource("1_mh00p")
+name = "Howl"
+caption = "When enemies crowd you, you let out a howl: a ring of sound that shoves them back and wipes their shots"
+color = Color(0.7176471, 0.627451, 1, 1)
+trigger = 10
+action = 4
+cooldown = 3.5
+within = 110.0
+stack_damage = 0.5
+wave_reach = 190.0
+wave_time = 0.3
+wave_linger = 0.25
+wave_damage = 2.0
+wave_knock = 600.0
+wave_wipes_shots = true
+wave_shake = 4.0

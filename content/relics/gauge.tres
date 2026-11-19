@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_ae6ji"]
+
+[resource]
+script = ExtResource("1_ae6ji")
+name = "Stuck gauge"
+caption = "A pressure gauge stuck in the red. Shot speed up."
+color = Color(0.9098039, 0.34117648, 0.2901961, 1)
+bullet_speed = 0.12

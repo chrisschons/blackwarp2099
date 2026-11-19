@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_a6qab"]
+
+[resource]
+script = ExtResource("1_a6qab")
+look = PackedVector2Array()
+color = Color(1, 0.5529412, 0.6901961, 1)
+gravity = 800.0
+life = 3.2
+bounces = 99
+damage = 2.2
+radius = 7.0
+knock = 90.0
+pierce = 6
+shake = 1.0
+hop = 260.0

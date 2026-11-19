@@ -23,7 +23,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 	st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
 	st.winding = held and spin < 1.0
 	if held and st.cool == 0.0:
-		st.cool = (w.cooldown - faster * spin) / Tune.fire_rate
+		st.cool = (w.cooldown - faster * spin) / Combat.fire_rate()
 		slot.fire(w, wild * spin)
 	if held:
 		slot.player.position.x -= slot.player.face * push * spin * spin * delta

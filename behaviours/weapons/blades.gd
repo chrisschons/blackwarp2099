@@ -29,7 +29,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 		st.list = []
 	st.list = (st.list as Array).filter(func(s: Dictionary) -> bool: return s.t < life)
 	if held and st.cool == 0.0:
-		st.cool = w.cooldown / Tune.fire_rate
+		st.cool = w.cooldown / Combat.fire_rate()
 		var dir: float = -1.0 if randf() < from_above else 1.0
 		var jit: float = (randf() - 0.5) * 12.0
 		st.list.append({ "t": 0.0, "x": p.position.x + jit, "y": p.position.y + dir * under + jit,

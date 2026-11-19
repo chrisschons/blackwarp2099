@@ -14,6 +14,15 @@ func add(z: Dictionary) -> void:
 	_list.append(z)
 
 
+## The zones of this kind with this tag (a relic's mines), oldest first.
+func tagged(kind: StringName, tag: StringName) -> Array[Dictionary]:
+	return _list.filter(func(z: Dictionary) -> bool: return z.kind == kind and z.get("tag", &"") == tag)
+
+
+func remove(z: Dictionary) -> void:
+	_list.erase(z)
+
+
 func _physics_process(delta: float) -> void:
 	var combat: Combat = Combat.current
 	if combat == null or Combat.frozen():
@@ -24,9 +33,15 @@ func _physics_process(delta: float) -> void:
 			&"hole":
 				_hole(z, combat, delta)
 			&"ink":
+				z.tick = z.get("tick", 0.0) - delta
 				for e: Enemy in combat.enemies:
 					if e.alive() and e.position.distance_to(z.at) < z.reach + e.def.radius:
 						combat.apply_status(e, &"ink")
+						if z.get("dps", 0.0) > 0.0 and z.tick <= 0.0:  # an ink puddle hurts too
+							combat.damage_enemy(e, z.dps * 0.2 * Combat.damage_scale(), Vector2.ZERO, 0.0, 0.0, 0.0,
+								true, z.get("source"))
+				if z.tick <= 0.0:
+					z.tick = 0.2
 			&"mine":
 				if z.t > z.arm:
 					for e: Enemy in combat.enemies:

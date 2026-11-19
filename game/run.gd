@@ -9,8 +9,10 @@ var active: bool = false
 var primaries: Array[WeaponDef] = []
 var specials: Array[WeaponDef] = []
 var heavy: HeavyDef
-## Relic id → how many carried. (RelicDef comes in T2; then the keys become RelicDefs.)
+## Relic id (its file name) → how many carried.
 var relics: Dictionary = {}
+## True during Surge (T2.5): relic-made hits can set off relics then.
+var surging: bool = false
 ## Surge meter, 0 to 1 (T2).
 var surge: float = 0.0
 var ink: int = 0
@@ -38,6 +40,27 @@ func ensure(slot: StringName, defaults: Array[WeaponDef]) -> void:
 		changed.emit()
 
 
+## What the stat relics carried add to `key` (fire_rate, damage, bullet_speed, charge_speed,
+## move_speed): each copy adds its share; diminishing ones less with each copy.
+func stat(key: StringName) -> float:
+	var out: float = 0.0
+	for id: StringName in relics:
+		var r: RelicDef = RelicDef.find(id)
+		if r != null and relics[id] > 0:
+			out += float(r.get(key)) * RelicDef.copies(relics[id], r.stack_mode)
+	return out
+
+
+## How many times the player's shots ricochet (the Ricochet relic).
+func ricochet() -> int:
+	var n: int = 0
+	for id: StringName in relics:
+		var r: RelicDef = RelicDef.find(id)
+		if r != null and relics[id] > 0 and r.action == RelicDef.Action.RICOCHET:
+			n = maxi(n, r.ricochet)
+	return n
+
+
 ## The run is over: drop the loadout and everything picked up.
 func end() -> void:
 	active = false
@@ -46,6 +69,7 @@ func end() -> void:
 	heavy = null
 	relics = {}
 	surge = 0.0
+	surging = false
 	ink = 0
 	scrap = 0
 	changed.emit()

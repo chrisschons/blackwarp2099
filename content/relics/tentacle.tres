@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/specials/tentacles.gd" id="1_dw6ie"]
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="2_0xncb"]
+
+[sub_resource type="Resource" id="Resource_gt5kd"]
+script = ExtResource("1_dw6ie")
+reach = 300.0
+color = Color(0.6509804, 0.41960785, 1, 1)
+
+[resource]
+script = ExtResource("2_0xncb")
+name = "Tentacle"
+caption = "Lashes out at the nearest enemy in reach, on its own"
+color = Color(0.6509804, 0.41960785, 1, 1)
+action = 8
+stack_damage = 0.5
+lash = SubResource("Resource_gt5kd")

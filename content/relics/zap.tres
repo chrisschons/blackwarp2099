@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RelicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/relic_def.gd" id="1_2dn2e"]
+
+[resource]
+script = ExtResource("1_2dn2e")
+name = "Zap"
+caption = "Every so often, lightning jumps from you through nearby enemies, leaving them shocked"
+color = Color(1, 0.9490196, 0.47843137, 1)
+trigger = 9
+action = 3
+cooldown = 1.2
+retry = 0.15
+stack_damage = 0.5
+chain_reach = 380.0
+chain_hops = 3
+chain_damage = 3.0
