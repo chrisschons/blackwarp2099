@@ -151,3 +151,22 @@
 **Known quirks:** Godot prints "2 resources still in use" for `room.gd`/`solids.gd` when the playground quits; it's only at exit and harmless. The mouse buttons are still `primary`/`special`, so with Auto-fire off, clicking also fires.
 
 **Next:** milestone 7, rig check.
+
+## Milestone 7: rig check (2026-11-19)
+
+**What changed**
+- `rigs/pon_rig.tscn` (the `rigs/` folder from `godot-transition.md`): a `Skeleton2D` with six `Bone2D`s (Body → Neck → Head → Jaw, Body → Tail1 → Tail2). Parts mix kinds: the body is a `Polygon2D` blob on the Body bone, the head is `img/pon.png` on Head, the lips are `img/lips.png` on Jaw, and the **tail is a `Polygon2D` skinned to Tail1 and Tail2** with weights, so it bends smoothly between them.
+- A 2 s idle loop in `AnimationPlayer` (autoplay): the body bobs, the neck and head sway, the jaw chomps twice, the tail swishes.
+- **Layering:** the body and tail have `z_index` -1 (behind the player), the lips +1 (in front). That's the "boss engulfs the player" check.
+- `scenes/rig_check.tscn`: the rig plus a flyable player starting under the lips. F6 and fly through it.
+
+**Did it fight the editor?** No. Everything is plain nodes in a text `.tscn`; it loaded and animated first time. Two things to know:
+- `z_index` -1 also puts a part behind a backdrop at 0, so the body vanished at first. The rule from here: **backgrounds at -10 or lower**, the play layer at 0, "behind the player" at -1, "in front" at +1. (The test room's backdrop is still at 0; fix it when a rig goes in there.)
+- The skinned tail's weights were written as data here. Doing it by hand is the Polygon2D editor's UV/Bones tab (paint weights per bone); worth five minutes trying, since that's where rig work gets fiddly.
+
+**What to try**
+1. Open `rigs/pon_rig.tscn`: select the bones and rotate them in the 2D view; open the Animation panel and scrub the idle.
+2. Select `Tail`, open the Polygon2D editor (UV button in the toolbar) → Bones, and paint a weight.
+3. Open `scenes/rig_check.tscn`, F6, fly through the creature.
+
+**Next:** milestone 8, laptop and Cursor review (that one is yours: editor layout, feature profile, distraction-free, 30 minutes in the playground, and the Cursor notes).
