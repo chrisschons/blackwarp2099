@@ -11,6 +11,9 @@ var _life: PackedFloat32Array = []
 var _max: PackedFloat32Array = []
 var _size: PackedFloat32Array = []
 var _color: PackedColorArray = []
+var _rings: Array[Dictionary] = []  ## { at, radius, color, t }
+
+const RING_LIFE: float = 0.28
 
 
 ## A spray of droplets thrown along `dir` (arc 2.2 rad). power scales speed and the droplets' size.
@@ -27,6 +30,11 @@ func sparks(at: Vector2, color: Color, count: int, power: float) -> void:
 	for i: int in count:
 		var speed: float = 60.0 + randf() * 160.0 * power
 		_add(at, Vector2.from_angle(randf() * TAU) * speed, 0.12 + randf() * 0.15, 1.0 + randf() * 1.5, color)
+
+
+## The ring that opens out from a blast: 0.4 → 1 of its radius, thinning and fading.
+func ring(at: Vector2, radius: float, color: Color) -> void:
+	_rings.append({ "at": at, "radius": radius, "color": color, "t": 0.0 })
 
 
 func _add(p: Vector2, v: Vector2, life: float, size: float, color: Color) -> void:
@@ -49,6 +57,9 @@ func _physics_process(delta: float) -> void:
 		_vel[i] *= drag
 		_pos[i] += _vel[i] * delta
 		i += 1
+	for r: Dictionary in _rings:
+		r.t += delta
+	_rings = _rings.filter(func(r: Dictionary) -> bool: return r.t < RING_LIFE)
 	queue_redraw()
 
 
@@ -61,6 +72,11 @@ func _remove(i: int) -> void:
 
 
 func _draw() -> void:
+	for r: Dictionary in _rings:
+		var k: float = r.t / RING_LIFE
+		var c: Color = r.color
+		c.a *= 1.0 - k
+		draw_arc(r.at, r.radius * lerpf(0.4, 1.0, k), 0.0, TAU, 48, c, 12.0 * lerpf(1.0, 1.0 / 3.0, k))
 	for i: int in _pos.size():
 		var k: float = 1.0 - _life[i] / _max[i]  # 0 → 1 over its life
 		var c: Color = _color[i]

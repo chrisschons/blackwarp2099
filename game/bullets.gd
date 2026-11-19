@@ -1,8 +1,10 @@
 class_name Bullets
 extends Node2D
 ## Every projectile in one node: parallel arrays and one physics step (port of combat.js
-## moveBullets). Plain shots draw through one MultiMesh; shots with a custom `look` polygon draw
-## in _draw. Walls: the room's solid-cell grid. Enemies: a spatial hash rebuilt every step.
+## moveBullets). Plain shots draw through one MultiMesh; shots with a custom `look` polygon, and
+## bombs, draw in _draw. Walls: the room's solid-cell grid. Enemies: a spatial hash rebuilt every
+## step. A shot with a blast blows when it ends, touches an enemy or runs out of bounces; one
+## carrying a FullChargeDef splits as it blows.
 
 const OFFSCREEN: float = 30.0  ## world units past the screen edge before a shot is gone
 const MAX_LIFE: float = 4.0  ## safety net for shots that never leave the screen
@@ -17,9 +19,12 @@ var _damage: PackedFloat32Array = []
 var _radius: PackedFloat32Array = []
 var _gravity: PackedFloat32Array = []
 var _pierce: PackedInt32Array = []
+var _bounces: PackedInt32Array = []
+var _age: PackedFloat32Array = []
 var _screen: PackedByteArray = []  ## 1: ends when it leaves the screen
 var _def: Array[ProjectileDef] = []
 var _hit: Array = []  ## per bullet: null, or the Enemies it already hit (for pierce)
+var _split: Array = []  ## per bullet: null, or the FullChargeDef it splits by when it blows
 
 var _room: Room
 var _mm: MultiMesh
@@ -49,7 +54,7 @@ func count() -> int:
 
 
 ## Fire one projectile. vel already includes speed and direction.
-func add(def: ProjectileDef, at: Vector2, vel: Vector2) -> void:
+func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null) -> void:
 	_pos.append(at)
 	_vel.append(vel)
 	_life.append(def.life + randf() * def.life_random if def.life > 0.0 else MAX_LIFE)
@@ -58,8 +63,11 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2) -> void:
 	_radius.append(def.radius)
 	_gravity.append(def.gravity)
 	_pierce.append(def.pierce)
+	_bounces.append(def.bounces)
+	_age.append(0.0)
 	_def.append(def)
 	_hit.append([] if def.pierce > 0 else null)
+	_split.append(split if split != null and split.split_count > 0 and split.split_into != null else null)
 
 
 func clear() -> void:
@@ -73,8 +81,7 @@ func _physics_process(_delta: float) -> void:
 	_step(get_physics_process_delta_time())
 	_fill_multimesh()
 	step_usec = Time.get_ticks_usec() - t0
-	if _custom > 0 or draw_usec > 0:
-		queue_redraw()
+	queue_redraw()
 
 
 func _step(delta: float) -> void:
@@ -86,25 +93,64 @@ func _step(delta: float) -> void:
 	while i < _pos.size():
 		var life: float = _life[i] - delta
 		_life[i] = life
+		_age[i] += delta
 		var v: Vector2 = _vel[i]
 		var g: float = _gravity[i]
 		if g > 0.0:
 			v.y += g * delta
 			_vel[i] = v
-		var p: Vector2 = _pos[i] + v * delta
-		_pos[i] = p
+		var p: Vector2
+		if _bounces[i] > 0:
+			p = _move_bouncing(i, v, delta, solids)
+		else:
+			p = _pos[i] + v * delta
+			_pos[i] = p
 		if life <= 0.0 or (_screen[i] == 1 and not view.has_point(p)):
-			_remove(i)
+			_end(i, combat, false)
 			continue
 		if solids != null and solids.has_point_fast(p):
-			combat.fx.sparks(p, _def[i].color, 4, 0.6)
-			_remove(i)
+			_end(i, combat, true)
 			continue
 		var key: int = _hash_key(p.x, p.y)
 		if hash.has(key) and _hit_enemies(i, p, hash[key], combat):
-			_remove(i)
+			_end(i, combat, false)
 			continue
 		i += 1
+
+
+## Moves one axis at a time so it knows which way to bounce (like the JS). Returns where it is.
+func _move_bouncing(i: int, v: Vector2, delta: float, solids: Solids) -> Vector2:
+	var p: Vector2 = _pos[i]
+	p.x += v.x * delta
+	if solids != null and solids.has_point_fast(p) and _bounces[i] > 0:
+		p.x -= v.x * delta
+		v.x *= -0.5
+		_bounces[i] -= 1
+	p.y += v.y * delta
+	if solids != null and solids.has_point_fast(p) and _bounces[i] > 0:
+		p.y -= v.y * delta
+		v.y *= -0.45
+		v.x *= 0.8
+		_bounces[i] -= 1
+	_pos[i] = p
+	_vel[i] = v
+	return p
+
+
+## It's done: a blast if it has one (and its split), else sparks if it hit a wall.
+func _end(i: int, combat: Combat, wall: bool) -> void:
+	var def: ProjectileDef = _def[i]
+	var p: Vector2 = _pos[i]
+	var split: FullChargeDef = _split[i]
+	_remove(i)
+	if def.blast_radius > 0.0:
+		combat.explode(p, def.blast_radius, def.blast_damage * Tune.damage, def.color)
+		if split != null:
+			for k: int in split.split_count:
+				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
+				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed)
+	elif wall:
+		combat.fx.sparks(p, def.color, 4, 0.6)
 
 
 ## Living enemies by hash cell (each in every cell its circle, plus a margin, overlaps).
@@ -141,6 +187,8 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 				continue
 			(hits as Array).append(e)
 		var def: ProjectileDef = _def[i]
+		if def.blast_radius > 0.0:
+			return true  # a bomb blows on contact instead of hitting
 		combat.damage_enemy(e, _damage[i], _vel[i].normalized(), def.knock, def.shake, def.hitstop)
 		if hits == null or (hits as Array).size() > _pierce[i]:
 			return true
@@ -151,14 +199,16 @@ func _remove(i: int) -> void:
 	var last: int = _pos.size() - 1
 	_pos[i] = _pos[last]; _vel[i] = _vel[last]; _life[i] = _life[last]; _damage[i] = _damage[last]
 	_radius[i] = _radius[last]; _gravity[i] = _gravity[last]; _pierce[i] = _pierce[last]
-	_screen[i] = _screen[last]; _def[i] = _def[last]; _hit[i] = _hit[last]
+	_bounces[i] = _bounces[last]; _age[i] = _age[last]
+	_screen[i] = _screen[last]; _def[i] = _def[last]; _hit[i] = _hit[last]; _split[i] = _split[last]
 	_resize(last)
 
 
 ## (Packed arrays are values: each one has to be resized by name.)
 func _resize(n: int) -> void:
 	_pos.resize(n); _vel.resize(n); _life.resize(n); _damage.resize(n); _radius.resize(n)
-	_gravity.resize(n); _pierce.resize(n); _screen.resize(n); _def.resize(n); _hit.resize(n)
+	_gravity.resize(n); _pierce.resize(n); _bounces.resize(n); _age.resize(n)
+	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n)
 
 
 func _view_rect() -> Rect2:
@@ -176,7 +226,7 @@ func _fill_multimesh() -> void:
 	_custom = 0
 	for i: int in n:
 		var def: ProjectileDef = _def[i]
-		if not def.look.is_empty():
+		if not def.look.is_empty() or def.blast_radius > 0.0:
 			_custom += 1
 			continue
 		var v: Vector2 = _vel[i]
@@ -200,15 +250,22 @@ func _fill_multimesh() -> void:
 	_mm.visible_instance_count = k
 
 
-## Shots with a custom look polygon.
+## Shots with a custom look polygon, and bombs.
 func _draw() -> void:
 	var t0: int = Time.get_ticks_usec()
+	if _custom == 0:
+		draw_usec = 0
+		return
 	for i: int in _pos.size():
 		var def: ProjectileDef = _def[i]
-		if def.look.is_empty():
-			continue
-		draw_set_transform(_pos[i], _vel[i].angle())
-		draw_colored_polygon(def.look, def.color)
+		if not def.look.is_empty():
+			draw_set_transform(_pos[i], _vel[i].angle())
+			draw_colored_polygon(def.look, def.color)
+		elif def.blast_radius > 0.0:  # a bomb: its colour, with a blinking core
+			draw_set_transform(Vector2.ZERO)
+			draw_circle(_pos[i], def.radius, def.color)
+			var core: Color = Color("#ff3f7f") if int(_age[i] * 10.0) % 2 == 1 else Fx.INK
+			draw_circle(_pos[i], def.radius * 0.4, core)
 	draw_set_transform(Vector2.ZERO)
 	draw_usec = Time.get_ticks_usec() - t0
 

@@ -19,6 +19,7 @@ var _flip_queued: float = 0.0
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
+@onready var special: SpecialSlot = get_node_or_null("SpecialSlot")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -36,7 +37,8 @@ func _physics_process(delta: float) -> void:
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	boosting = Input.is_action_pressed("boost")
-	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0)
+	var slow: float = Tune.charge_slow if special != null and special.charge > 0.0 else 1.0
+	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0) * slow
 
 	if Tune.accel <= 0.0:
 		velocity = target

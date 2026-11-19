@@ -4,7 +4,7 @@ extends Resource
 ## What a special does differently when released at full charge.
 
 @export_group("Split")
-## Each projectile splits into this many when it ends. 0: no split.
+## Each projectile splits into this many when it blows. 0: no split.
 @export_range(0, 20, 1) var split_count: int = 0
 @export var split_into: ProjectileDef
 ## Speed the pieces fly out at.

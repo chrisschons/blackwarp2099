@@ -26,15 +26,14 @@ enum Slot { PRIMARY, SPECIAL }
 @export var inherit: Vector2 = Vector2.ZERO
 
 @export_group("Charge")
-## Released before this: a tap (one charge).
-@export_range(0, 1, 0.01, "suffix:s") var charge_tap: float = 0.0
-## Holding adds a charge this often.
-@export_range(0, 2, 0.01, "suffix:s") var charge_every: float = 0.0
+## Charges at full charge (the slot's charge, 0 to 1, times this; at least 1). One projectile
+## set is fired per charge.
 @export_range(0, 20, 1) var charges_max: int = 0
+## What changes when released at full charge.
 @export var full_charge: FullChargeDef
 
 @export_group("Volley")
-## A release fires one projectile set per charge, this far apart.
+## The charges' projectile sets come out this far apart.
 @export_range(0, 1, 0.005, "suffix:s") var volley_every: float = 0.0
 ## Later ones in a volley are thrown this much harder (fraction of speed).
 @export_range(0, 2, 0.05) var volley_farther: float = 0.0
@@ -43,7 +42,7 @@ enum Slot { PRIMARY, SPECIAL }
 
 
 func _validate_property(property: Dictionary) -> void:
-	var special_only: Array[String] = ["charge_tap", "charge_every", "charges_max", "full_charge",
+	var special_only: Array[String] = ["charges_max", "full_charge",
 		"volley_every", "volley_farther", "volley_higher", "Charge", "Volley"]
 	if slot != Slot.SPECIAL and property.name in special_only:
 		_hide(property)

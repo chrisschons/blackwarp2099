@@ -15,10 +15,12 @@ extends Resource
 ## Thrown upward this fast at launch.
 @export_range(0, 1000, 1, "or_greater", "suffix:px/s") var lift: float = 0.0
 @export_range(0, 3000, 10, "or_greater", "suffix:px/s²") var gravity: float = 0.0
-## Seconds before it ends. 0: until it leaves the screen.
+## Seconds before it ends (and blows, if it has a blast). 0: until it leaves the screen.
 @export_range(0, 10, 0.01, "or_greater", "suffix:s") var life: float = 0.0
 ## Extra random life, 0 to this much.
 @export_range(0, 5, 0.01, "suffix:s") var life_random: float = 0.0
+## Bounces off terrain this many times; the next contact ends it.
+@export_range(0, 8, 1) var bounces: int = 0
 
 @export_group("Hit")
 @export_range(0, 100, 0.1, "or_greater") var damage: float = 0.0
@@ -33,13 +35,8 @@ extends Resource
 ## Status ids it puts on what it hits.
 @export var inflicts: Array[StringName] = []
 
-@export_group("Fuse")
-## Seconds until it blows by itself. 0: no fuse.
-@export_range(0, 10, 0.05, "suffix:s") var fuse: float = 0.0
-## Bounces off terrain this many times, then blows on the next contact.
-@export_range(0, 8, 1) var bounces: int = 0
 
 @export_group("Blast")
-## Blows up when it ends. 0: no blast.
+## Blows up when it ends or touches an enemy. 0: no blast.
 @export_range(0, 400, 1, "or_greater", "suffix:px") var blast_radius: float = 0.0
 @export_range(0, 100, 0.1, "or_greater") var blast_damage: float = 0.0

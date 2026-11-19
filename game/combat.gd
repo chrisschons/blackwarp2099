@@ -67,6 +67,23 @@ func _kill(e: Enemy, n: Vector2) -> void:
 	shake += 5.0 * Tune.shake
 
 
+## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.
+func explode(p: Vector2, radius: float, dmg: float, color: Color) -> void:
+	for e: Enemy in enemies:
+		if not e.alive():
+			continue
+		var to: Vector2 = e.position - p
+		var reach: float = radius + e.def.radius
+		var d: float = to.length()
+		if d > reach:
+			continue
+		var k: float = 1.0 - d / reach * 0.5
+		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true)
+	fx.ring(p, radius, color)
+	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
+	shake += radius / 16.0 * Tune.shake
+
+
 ## The player gets hit: knocked back, a second of blinking invulnerability. (No health yet.)
 func hurt_player(n: Vector2) -> void:
 	if player.hurt > 0.0:

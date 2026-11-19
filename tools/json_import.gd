@@ -6,7 +6,7 @@ extends RefCounted
 const SRC: String = "../theblackwarp/game/src/content"
 const WEAPONS: Array[String] = ["crystals", "bomb"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
-## Not in bomb.json: the JS build's tune default (`bombBounce`).
+## Not in bomb.json: the JS build's tune default (`bombBounce`), used for bombs and bomblets.
 const BOMB_BOUNCES: int = 2
 
 
@@ -29,10 +29,8 @@ static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 	if w.slot == WeaponDef.Slot.PRIMARY:
 		w.cooldown = fire.get("every", 0.0)
 	else:
+		# (fire.tap, per and rate don't count: the slot owns the charge. See bomb.json's note.)
 		w.cooldown = fire.get("cooldown", 0.0)
-		w.charge_tap = fire.get("tap", 0.0)
-		w.charge_every = fire.get("per", 0.0)
-		w.charges_max = int(fire.get("max", 0))
 
 	var i: int = 0
 	for a: Dictionary in j.get("onFire", []):
@@ -68,7 +66,7 @@ static func _bomb(id: String, b: Dictionary, w: WeaponDef) -> void:
 	p.lift = t.get("lift", 0.0)
 	p.gravity = t.get("gravity", 0.0)
 	p.radius = t.get("r", 7.0)
-	p.fuse = b.get("fuse", 0.0)
+	p.life = b.get("fuse", 0.0)
 	p.bounces = BOMB_BOUNCES
 	p.blast_radius = b.get("blast", {}).get("radius", 0.0)
 	p.blast_damage = b.get("blast", {}).get("damage", 0.0)
@@ -77,6 +75,7 @@ static func _bomb(id: String, b: Dictionary, w: WeaponDef) -> void:
 	w.inherit = _vec(t.get("inherit", [0, 0]))
 
 	var c: Dictionary = b.get("charge", {})
+	w.charges_max = int(c.get("max", 0))
 	w.volley_every = c.get("every", 0.0)
 	w.volley_farther = t.get("farther", 0.0)
 	w.volley_higher = t.get("higher", 0.0)
@@ -87,6 +86,7 @@ static func _bomb(id: String, b: Dictionary, w: WeaponDef) -> void:
 		piece.color = Color(_read("bomb-types/%s.json" % c["split"]).get("color", "#f08a3c"))
 		piece.radius = s.get("r", 4.0)
 		piece.gravity = p.gravity
+		piece.bounces = BOMB_BOUNCES
 		var life: Dictionary = s.get("life", {})
 		piece.life = life.get("base", 0.5)
 		piece.life_random = life.get("random", 0.0)

@@ -12,6 +12,11 @@ func _process(_delta: float) -> void:
 	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF2: fire %d bullets" % [
 		Engine.get_frames_per_second(), c.bullets.count(), alive,
 		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS]
+	var slot: SpecialSlot = c.player.special
+	if slot != null:
+		var bars: int = roundi(slot.charge * 10.0)
+		text += "\nspecial  [%s%s] %s" % ["#".repeat(bars), "-".repeat(10 - bars),
+			"FULL" if slot.charge >= 1.0 else ("ready" if slot.ready_count() > 0 else "cooling")]
 
 
 func _unhandled_input(event: InputEvent) -> void:

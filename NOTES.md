@@ -84,3 +84,28 @@
 **Heads-up:** the Godot editor saved its open copy of `test_room.tscn` over mine once while I worked. If the scene looks like milestone 1 (no enemies), close its tab without saving and reopen it.
 
 **Next:** milestone 4, the special slot and the Bomb.
+
+## Milestone 4: special slot and the Bomb (2026-11-19)
+
+**What changed**
+- `game/special_slot.gd` (`SpecialSlot`, under the Player, holds `weapons: Array[WeaponDef]`, the Bomb for now). It owns one charge, 0 to 1. Hold `special`: after `Tune.charge_tap` (0.15 s) it fills over `Tune.charge_time` (1 s). Let go: every special off cooldown fires `round(charge × charges_max)` charges (at least 1) as a volley `volley_every` (0.07 s) apart, then waits its `cooldown` (0.55 s). At full charge each projectile carries the weapon's `full_charge`. Charging slows you to `Tune.charge_slow` (0.5). The orb ring round the player shows the charge (7 at full), or one orb per ready special. The readout has a charge bar too.
+- Throws are lobs like the JS: `speed × (1 + spread × volley_farther)` forward, `lift + spread × volley_higher` up, plus `inherit` of your velocity; spread runs -0.5 → 0.5 across a volley.
+- `Bullets`: shots with `bounces` bounce off walls (one axis at a time, like the JS: ×-0.5 sideways, ×-0.45 up and down and ×0.8 sideways); a shot with a blast blows when its life ends, when it touches an enemy, or at the first wall contact after its bounces run out. If it carries a `FullChargeDef`, it splits as it blows into `split_count` × `split_into`, fanned upward over `split_arc`. Bombs draw with a blinking core.
+- `Combat.explode`: damage and knock (300) fall off to half at the edge; ring, ink, shake `radius / 16`. `Fx.ring` is the JS blast ring.
+
+**This works differently from the plan's wording, as in the JS.** The JS doesn't add "a charge every 0.2 s": the slot's charge fills in 1 s and the bomb count is `round(charge × 7)`, so one more bomb every ~0.14 s. `fire.per` (0.2), `fire.tap` and `fire.rate` aren't read by the JS, so I took them out of the defs.
+
+**Definition changes**
+- `WeaponDef`: removed `charge_tap` and `charge_every` (the slot owns the charge). `charges_max` now comes from `bomb.charge.max`.
+- `ProjectileDef`: removed `fuse` (it was the same as `life`: the Bomb's life is 2.2 s, and it blows when life ends). `bounces` moved into Flight. Bomblets bounce twice too, like the JS.
+- `Tune`: removed `bomb_bounce` (the defs' `bounces` wins); added `charge_tap` and `charge_slow`.
+
+**How "full charge splits" felt as data:** good. There's no `if bomb` anywhere: the special slot hands the weapon's `full_charge` to each projectile, and `Bullets` splits anything carrying one when it blows. It's one small `FullChargeDef` resource in the inspector. The JS needed a bomb-type JSON file plus `detonate()` code reading it. One thing is hard-coded: `SpecialSlot` assumes every special is lobbed (the volley's farther/higher spread). A second special that fires straight would need a "pattern" on `WeaponDef`; that's the next design question if Godot wins.
+
+**Checked:** a tap throws 1 bomb; a 0.5 s hold → charge 0.35 → 2 bombs; a full charge → 7 bombs, then 5 bomblets each (25 shots at the peak). A bomb on the dummy takes it from 30 to 22.8 (8 × the falloff); shake 6.9 (= 110 / 16). Charging halves your speed (190).
+
+**What to try**
+1. F6. Tap K, hold K about half a second, hold K for more than 1 s and let go next to the dummies and the swarm.
+2. Try `Tune.charge_time`, the Bomb's `charges_max` / `volley_*`, and `full_charge.split_*` in `content/weapons/bomb.tres`.
+
+**Next:** milestone 5, halftone and one programmatic effect.

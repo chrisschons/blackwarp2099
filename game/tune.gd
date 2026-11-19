@@ -27,13 +27,16 @@ extends Node
 @export_range(0.25, 5, 0.05) var damage: float = 1.0
 @export_range(0, 4, 0.05) var shake: float = 1.0
 @export_range(0, 4, 0.05) var hitstop: float = 1.0
-## Bombs bounce this many times, then blow on the next contact (0 = blow on first contact).
-@export_range(0, 8, 1) var bomb_bounce: int = 2
 
 @export_group("Kit")
 @export_range(1, 8, 1) var primaries_max: int = 4
 @export_range(1, 8, 1) var specials_max: int = 4
+## Seconds from the end of a tap to the special slot's full charge.
 @export_range(0.2, 3, 0.05, "suffix:s") var charge_time: float = 1.0
+## A special press shorter than this is a tap; the charge starts after it.
+@export_range(0, 0.5, 0.01, "suffix:s") var charge_tap: float = 0.15
+## Speed while charging (1 = full speed).
+@export_range(0, 1, 0.05) var charge_slow: float = 0.5
 
 
 ## "Fraction per 60 fps frame" → fraction for this delta, so easing feels the same at any rate.
