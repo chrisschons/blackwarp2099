@@ -32,6 +32,9 @@ extends Node
 @export_range(0.25, 3, 0.05) var bullet_speed: float = 1.0
 @export_range(0.25, 5, 0.05) var damage: float = 1.0
 @export_range(0, 4, 0.05) var shake: float = 1.0
+## Screen shake never goes above this (world units). Without it, shakes pile up: a full-charge
+## Bomb's blasts and kills added up to ~150. 0: no shake at all.
+@export_range(0, 60, 0.5) var shake_max: float = 10.0
 @export_range(0, 4, 0.05) var hitstop: float = 1.0
 
 @export_group("Kit")

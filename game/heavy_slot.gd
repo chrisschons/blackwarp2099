@@ -59,7 +59,7 @@ func _strike(h: HeavyDef) -> void:
 		combat.damage_enemy(e, h.damage * Combat.damage_scale(), Vector2(face, dy / 100.0), h.knock, h.shake,
 			h.hitstop, false, _source)
 	if combat.bullets.reflect(player.position, face, h.reflect_reach, h.reflect_damage, _source):
-		combat.shake += 2.0 * Tune.shake
+		combat.add_shake(2.0)
 	Events.heavy.emit(StringName(h.name.to_snake_case()))
 
 

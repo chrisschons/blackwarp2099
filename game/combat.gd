@@ -12,7 +12,7 @@ static var current: Combat
 ## Ink and scrap drops. Made at start if not set.
 @export var pickups: Pickups
 
-## Screen shake in world units. Decays 40 per second.
+## Screen shake in world units. Decays 40 per second. Add to it with add_shake (capped).
 var shake: float = 0.0
 ## Hitstop seconds left. While > 0, the player, enemies and bullets hold; effects keep going.
 var stop: float = 0.0
@@ -39,7 +39,12 @@ static func damage_scale() -> float:
 
 
 func _on_leveled(_level: int) -> void:
-	shake += 4.0 * Tune.shake
+	add_shake(4.0)
+
+
+## Add screen shake (× Tune.shake), never past Tune.shake_max, so shakes don't pile up.
+func add_shake(amount: float) -> void:
+	shake = minf(Tune.shake_max, shake + amount * Tune.shake)
 
 
 func _exit_tree() -> void:
@@ -74,7 +79,7 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 			e.wobble = minf(8.0, e.wobble + knock / 40.0)
 	if not quiet:
 		fx.ink(e.position - n * e.def.radius * 0.5, n, e.def.color, 3 + roundi(dmg))
-	shake += hit_shake * Tune.shake
+	add_shake(hit_shake)
 	if hitstop > 0.0:
 		stop = maxf(stop, hitstop * Tune.hitstop)
 	Events.hit.emit(source, e, { "damage": dmg, "dir": n, "status": false })
@@ -89,7 +94,7 @@ func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	Events.kill.emit(source, e)
 	fx.ink(e.position, n, e.def.color, 16, 1.6)
 	fx.ink(e.position, n, Fx.INK, 10, 1.3)
-	shake += 5.0 * Tune.shake
+	add_shake(5.0)
 
 
 ## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.
@@ -106,7 +111,7 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
-	shake += radius / 16.0 * Tune.shake
+	add_shake(radius / 16.0)
 
 
 ## The player gets hit: loses `damage` health, knocked back, a second of blinking invulnerability.
@@ -116,7 +121,7 @@ func hurt_player(n: Vector2, damage: float = 1.0) -> void:
 		return
 	player.hurt = 1.0
 	player.position += n * 26.0
-	shake += 9.0 * Tune.shake
+	add_shake(9.0)
 	fx.ink(player.position, n, Color("#35e0c0"), 10, 1.2)
 	player.take_damage(maxi(1, roundi(damage)))
 

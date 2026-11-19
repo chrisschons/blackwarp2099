@@ -272,3 +272,11 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **T1 summary for Chris to play:** folders tidied; Events/Run/Progress; health, death, Retry/Return; the punch, block and reflect; gamepad; zoom zones; ink, scrap and levels; the HUD; tests. Things to decide: whether scrap should survive death (now it does), and the T0 gate (milestone 8) is still open.
 
 **Next:** T2, the combat kit: the other 7 primaries first (Spread, Helix, Shotgun, Gatling, Boomerang, Blades, Chainsaw).
+
+## T1 fix: screen shake cap (2026-11-19)
+
+**Problem (Chris):** screen shake stacks and makes the game unplayable. Every source added to it with no limit (kills 5, blasts `radius / 16`, getting hit 9, a level 4, punch hits, reflects). A full-charge Bomb into the swarm with Crystals firing measured a **peak of ~156 world units** (over a quarter of the screen), above 5 for most of the fight. The JS added up the same way.
+
+**Fix:** every shake now goes through `Combat.add_shake(amount)`, which scales by `Tune.shake` and caps at the new **`Tune.shake_max` (10 world units)**. It still decays 40 per second, so the biggest burst settles in about a quarter of a second. Same test: peak 10.
+
+**What to try:** play the swarm with full-charge bombs. If it's still too much, lower `shake_max` (or `shake`) live in Remote → Tune and tell me the number to keep.
