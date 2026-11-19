@@ -431,6 +431,10 @@ static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 				push_warning("JsonImport: %s: skipped on_fire action '%s'" % [id, a.get("do")])
 	if j.has("behaviour") and j.get("slot") == "primary":
 		_behaviour(id, j, w, color)
+	if id == "spread":  # Surge (kit plan, milestone 4: the example surge block)
+		w.surge_cooldown = 0.03
+		w.surge_count = 11
+		w.surge_arc = 1.6
 
 	if j.has("bomb"):
 		_bomb(id, j["bomb"], w, color)

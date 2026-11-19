@@ -16,6 +16,8 @@ extends WeaponBehaviour
 ## Your speed while it's out, and while it's chewing.
 @export_range(0, 1, 0.05) var slow: float = 0.7
 @export_range(0, 1, 0.05) var slow_biting: float = 0.4
+## While surging the bar is this many times longer.
+@export_range(1, 5, 0.1) var surge_length: float = 2.5
 
 const SPARK: Color = Color("#ffd27a")
 const BAR: Color = Color("#6a6470")
@@ -32,6 +34,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 	var face: float = p.face
 	var x0: float = p.position.x + face * 10.0
 	var y0: float = p.position.y + low
+	var length: float = _length()
 	st.tick = st.get("tick", 0.0) - delta
 	for e: Enemy in combat.enemies:
 		if not e.alive():
@@ -82,8 +85,13 @@ func draw(canvas: Node2D, slot: PrimarySlot, _w: WeaponDef, st: Dictionary) -> v
 	canvas.draw_rect(Rect2(o + Vector2(-10.0 if face > 0.0 else -2.0, -half - 3.0), Vector2(12, half * 2.0 + 6.0)), color)
 
 
-## The bar: a long rounded rectangle from 0 to `length`, in many short segments (for the chain).
+func _length() -> float:
+	return length * (surge_length if Run.surging else 1.0)
+
+
+## The bar: a long rounded rectangle from 0 to its length, in many short segments (for the chain).
 func _bar_outline() -> PackedVector2Array:
+	var length: float = _length()
 	var pts: PackedVector2Array = []
 	var straight: float = length - half
 	for i: int in 12:

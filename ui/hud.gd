@@ -22,7 +22,7 @@ var _font: Font
 
 
 func _ready() -> void:
-	layer = 2
+	layer = 4
 	_font = ThemeDB.fallback_font
 	_canvas = Control.new()
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -86,9 +86,15 @@ func _draw_hud() -> void:
 	if not names.is_empty():
 		_row(y, "RELICS", "  ".join(names))
 		y += 18.0
-	# Surge (fills in T2)
+	# Surge: the meter; "R" when it's ready; draining while it runs
 	_text(Vector2(X, y + 10), "SURGE", LABEL)
-	_bar(Vector2(X + 66, y + 3), BAR_W, 6.0, Run.surge, SURGE)
+	var full: bool = Run.surge >= 1.0 and not Run.surging
+	var col: Color = SURGE if not full or int(Time.get_ticks_msec() / 150) % 2 == 0 else PAPER
+	_bar(Vector2(X + 66, y + 3), BAR_W, 6.0, Run.surge, col)
+	if full:
+		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "R", PAPER)
+	elif Run.surging:
+		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "SURGE!", SURGE)
 
 
 ## A loadout row: grey label, then the names. Returns where the text ends.

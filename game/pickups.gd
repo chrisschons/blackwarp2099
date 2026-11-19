@@ -7,7 +7,9 @@ extends Node2D
 
 const INK: int = 0
 const SCRAP: int = 1
-const MAGNET: Array[float] = [300.0, 180.0]  ## strong pull inside this range, per kind
+const SURGE: int = 2  ## starts a Surge at once
+const MAGNET: Array[float] = [300.0, 180.0, 220.0]  ## strong pull inside this range, per kind
+const SURGE_COLOR: Color = Color("#ff3f7f")
 const INK_DRIFT: float = 70.0
 const LIFETIME: float = 14.0
 const SCRAP_COLOR: Color = Color("#c4582f")
@@ -32,6 +34,15 @@ func drop(at: Vector2, ink: int, scrap: int) -> void:
 		_vel.append(Vector2.from_angle(randf() * TAU) * (120.0 + randf() * 220.0))
 		_t.append(0.0)
 		_spin.append(randf() * 6.0)
+
+
+## A surge pickup: a rare drop that starts a Surge at once.
+func drop_surge(at: Vector2) -> void:
+	_kind.append(SURGE)
+	_pos.append(at)
+	_vel.append(Vector2.from_angle(randf() * TAU) * 150.0)
+	_t.append(0.0)
+	_spin.append(0.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -64,7 +75,7 @@ func _physics_process(delta: float) -> void:
 			_collect(_kind[i])
 			_remove(i)
 			continue
-		if _kind[i] == SCRAP and t >= LIFETIME:
+		if _kind[i] != INK and t >= LIFETIME:
 			_remove(i)
 			continue
 		i += 1
@@ -75,9 +86,12 @@ func _collect(kind: int) -> void:
 	if kind == SCRAP:
 		Run.scrap += 1
 		Progress.scrap += 1
+	elif kind == SURGE:
+		Combat.current.surge.start()
 	else:
 		Run.ink += 1
 		Progress.gain_ink(1)
+		Combat.current.surge.fill(Tune.surge_fill_ink)
 
 
 func _remove(i: int) -> void:
@@ -88,6 +102,13 @@ func _remove(i: int) -> void:
 
 func _draw() -> void:
 	for i: int in _pos.size():
+		if _kind[i] == SURGE:  # a pulsing star
+			var k: float = 1.0 + sin(_t[i] * 10.0) * 0.2
+			var star: PackedVector2Array = []
+			for s: int in 10:
+				star.append(_pos[i] + Vector2.from_angle(TAU * s / 10.0 - PI / 2.0) * (9.0 if s % 2 == 0 else 4.0) * k)
+			draw_colored_polygon(star, SURGE_COLOR)
+			continue
 		if _kind[i] == INK:  # a drop of solid black ink, with a faint rim so it shows on dark rooms
 			draw_circle(_pos[i], 4.0, Color.BLACK)
 			draw_circle(_pos[i], 4.5, INK_RIM, false, 1.0)

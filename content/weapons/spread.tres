@@ -14,3 +14,6 @@ from = Vector2(14, 0)
 inherit = Vector2(0.3, 0.3)
 count = 5
 arc = 0.55
+surge_cooldown = 0.03
+surge_count = 11
+surge_arc = 1.6

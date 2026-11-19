@@ -1,6 +1,6 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
-## F1: show or hide this readout (hidden at start). F3: halftone on/off. F4: reset progress
+## F1: show or hide this readout (hidden at start). F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
 ## (level 1, no ink or scrap). The keys work while it's hidden.
 
 const STRESS: int = 2000
@@ -36,6 +36,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k: InputEventKey = event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
 		_stress()
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
+		Run.surge = 1.0
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F1:
 		visible = not visible
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4:

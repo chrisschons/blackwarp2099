@@ -52,6 +52,13 @@ enum ChargesAs { VOLLEY, ONE_SHOT }
 @export_range(0, 20, 0.1, "suffix:px") var kick_per_charge: float = 0.0
 @export_range(0, 5, 0.05) var shake_per_charge: float = 0.0
 
+@export_group("Surge")
+## While surging: seconds between shots. 0: the cooldown ÷ Tune.surge_fire_rate.
+@export_range(0, 5, 0.005, "suffix:s") var surge_cooldown: float = 0.0
+## While surging: its count and arc. 0: the same as usual.
+@export_range(0, 64, 1) var surge_count: int = 0
+@export_range(0, 3.1416, 0.01, "suffix:rad") var surge_arc: float = 0.0
+
 @export_group("Charge")
 @export var throw: Throw = Throw.LOB
 @export var charges_as: ChargesAs = ChargesAs.VOLLEY

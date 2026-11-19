@@ -15,6 +15,8 @@ static var current: Combat
 @export var zones: Zones
 ## Runs the relics carried. Made at start if not set.
 @export var relics: RelicRunner
+## The Surge meter and the Surge itself. Made at start if not set.
+@export var surge: Surge
 
 ## Screen shake in world units. Decays 40 per second. Add to it with add_shake (capped).
 var shake: float = 0.0
@@ -43,6 +45,10 @@ func _ready() -> void:
 		relics = RelicRunner.new()
 		relics.name = "Relics"
 		get_parent().add_child.call_deferred(relics)
+	if surge == null:
+		surge = Surge.new()
+		surge.name = "Surge"
+		add_child(surge)
 	Progress.leveled.connect(_on_leveled)
 
 
@@ -63,6 +69,14 @@ static func bullet_speed() -> float:
 
 static func charge_time() -> float:
 	return Tune.charge_time / (1.0 + Run.stat(&"charge_speed"))
+
+
+## A weapon's time between shots now: its surge numbers while surging, ÷ the fire rate.
+static func cooldown_of(w: WeaponDef, base: float = -1.0) -> float:
+	var c: float = w.cooldown if base < 0.0 else base
+	if Run.surging:
+		c = w.surge_cooldown if w.surge_cooldown > 0.0 else c / Tune.surge_fire_rate
+	return c / fire_rate()
 
 
 func _on_leveled(_level: int) -> void:
@@ -263,6 +277,8 @@ func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	e.die()
 	if pickups != null:
 		pickups.drop(e.position, e.def.ink, e.def.scrap)
+		if randf() < Tune.surge_drop:
+			pickups.drop_surge(e.position)
 	Events.kill.emit(source, e)
 	fx.ink(e.position, n, e.def.color, 16, 1.6)
 	fx.ink(e.position, n, Fx.INK, 10, 1.3)

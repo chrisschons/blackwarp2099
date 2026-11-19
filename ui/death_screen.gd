@@ -10,7 +10,7 @@ var _box: VBoxContainer
 
 
 func _ready() -> void:
-	layer = 3
+	layer = 5
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_shade = ColorRect.new()

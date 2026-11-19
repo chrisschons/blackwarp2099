@@ -388,3 +388,25 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **Checked** (playground, each relic alone for 3 s with Crystals): Coffee mug + Honed plating ×2 + Stuck gauge + Humming capacitor + Lucky dice → fire rate ×1.1, damage ×1.16, shot speed ×1.12, charge time ×0.87, speed +6%. Every trigger relic fired and hit (Tentacle 6 hits, Zap 10 with shock, Orbit 8, Flak burst 2 on kills, Mines 4, Bees 7, Seeker drills 7, Ink spitter 15, Teeth 18, Howl 6); the six status relics put their status on; Ricochet gave the shots 2 ricochets.
 
 **Next:** T2.5, Surge.
+
+## T2.5: Surge (2026-11-19)
+
+Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit/plan.md` (milestone 4).
+
+**What changed**
+- **`Surge`** (`game/surge.gd`, made by `Combat`): the meter (`Run.surge`) fills from kills (`Tune.surge_fill_kill` 0.05), ink drops (0.01) and hits from within 120 (0.004), × the `surge_fill` relic stat; nothing fills it while surging. At full, **`surge` (R, pad △/Y: a placeholder, the kit plan leaves the key to Chris)** starts it: `Tune.surge_time` (6 s) × the `surge_time` relic stat, the meter draining, then a **hard stop** and an empty meter. `Events.surge_start` / `surge_end`.
+- **While surging** (`Run.surging`):
+  - primaries fire their own surge numbers (`WeaponDef` Surge group: `surge_cooldown`, `surge_count`, `surge_arc`) or `Tune.surge_fire_rate` (×3) faster; Spread has the kit plan's example (every 0.03 s, 11 shots, a 1.6 rad fan);
+  - the Gatling is at full spin at once; the Chainsaw's bar is 2.5× longer (`surge_length`);
+  - every special release is a full charge, and specials cool down ×3 faster;
+  - **the no-proc-chain rule is lifted** (a relic's own hits can set off relics).
+- **The look:** `fx/surge.gdshader` on its own layer (over the world and the halftone, under the HUD): a palette flip to ink-on-paper (lights and darks swapped, the hottest colours kept as a pink accent) with an ink wash creeping in from the edges; fades in and out in a quarter second.
+- **Surge pickup:** a pink star; a kill drops one with `Tune.surge_drop` (1%); collecting it starts a Surge at once.
+- **Relics:** `ON_SURGE_END` joins `ON_SURGE`; stat keys `surge_time`, `surge_fill`. (None of the 22 use them yet.)
+- **HUD:** the SURGE bar fills; it flashes with "R" when ready and shows "SURGE!" while running. Canvas layers are now: halftone 1, Surge 3, HUD 4, death screen 5. **F7** (dev) fills the meter.
+
+**Checked** (test room): 3 s in the swarm filled the meter to 0.53; R started it; Crystals' gap went from 0.085 to 0.028 s, Spread poured out its 11-shot fan; a hard stop with an empty meter; a relic's own hits counted while surging (10); a surge pickup started one.
+
+**For Chris:** pick the Surge key (R and △ for now), and the fill rates and length are in Tune → Surge.
+
+**Next:** T2.6, playground upgrades.

@@ -8,7 +8,7 @@ var _t: float = 0.0
 
 
 func _ready() -> void:
-	layer = 2
+	layer = 4
 	_label = Label.new()
 	_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_label.position.y = 50.0

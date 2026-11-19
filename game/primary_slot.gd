@@ -56,7 +56,7 @@ func _physics_process(delta: float) -> void:
 			continue
 		st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
 		if held and st.cool == 0.0:
-			st.cool = w.cooldown / Combat.fire_rate()
+			st.cool = Combat.cooldown_of(w)
 			fire(w)
 
 
@@ -69,15 +69,16 @@ func fire(w: WeaponDef, extra_jitter: float = 0.0) -> void:
 		return
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
-	var n: int = maxi(1, w.count)
+	var n: int = maxi(1, w.surge_count if Run.surging and w.surge_count > 0 else w.count)
+	var arc: float = w.surge_arc if Run.surging and w.surge_arc > 0.0 else w.arc
 	var speed_scale: float = Combat.bullet_speed() if w.uses_bullet_speed else 1.0
 	for p: ProjectileDef in w.on_fire:
 		for k: int in n:
 			var a: float
 			if w.pattern == WeaponDef.Pattern.SCATTER:
-				a = (randf() - 0.5) * w.arc
+				a = (randf() - 0.5) * arc
 			else:
-				a = (float(k) / (n - 1) - 0.5) * w.arc if n > 1 else 0.0
+				a = (float(k) / (n - 1) - 0.5) * arc if n > 1 else 0.0
 			a += (randf() - 0.5) * 2.0 * (p.jitter + extra_jitter)
 			var speed: float = (p.speed + randf() * p.speed_random) * speed_scale
 			var v: Vector2 = Vector2(cos(a) * face, sin(a)) * speed + player.velocity * w.inherit

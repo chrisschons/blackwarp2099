@@ -18,12 +18,14 @@ extends WeaponBehaviour
 func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: float) -> void:
 	var spin: float = st.get("spin", 0.0)
 	spin = minf(1.0, spin + delta / maxf(0.01, spin_up)) if held else maxf(0.0, spin - delta / maxf(0.01, spin_down))
+	if Run.surging and held:
+		spin = 1.0  # Surge: full spin at once
 	st.spin = spin
 	st.turn = st.get("turn", 0.0) + spin * delta * 40.0
 	st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
 	st.winding = held and spin < 1.0
 	if held and st.cool == 0.0:
-		st.cool = (w.cooldown - faster * spin) / Combat.fire_rate()
+		st.cool = Combat.cooldown_of(w, w.cooldown - faster * spin)
 		slot.fire(w, wild * spin)
 	if held:
 		slot.player.position.x -= slot.player.face * push * spin * spin * delta

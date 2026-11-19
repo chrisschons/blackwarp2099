@@ -6,7 +6,7 @@ extends Resource
 ## goes off. Only the chosen trigger's and action's settings show. Files: content/relics/<id>.tres.
 
 enum Trigger { NONE, ON_HIT, ON_KILL, ON_SHOOT, ON_FULL_CHARGE, ON_BOOST, ON_HEAVY, ON_SURGE,
-	TIMER, READY, ENEMY_NEAR, ALWAYS }
+	TIMER, READY, ENEMY_NEAR, ALWAYS, ON_SURGE_END }
 enum Action { NONE, STATUS, SHOOT, CHAIN, WAVE, MINE, ORBIT, RICOCHET, TENTACLE }
 enum Pattern { RING, RING_AT_TARGET, FORWARD_FAN, FORWARD_AT_TARGET, LOB_AT_TARGET }
 enum StackMode { LINEAR, DIMINISHING }
@@ -48,6 +48,9 @@ static var _cache: Dictionary = {}
 @export_range(0, 2, 0.01) var bullet_speed: float = 0.0
 @export_range(0, 2, 0.01) var charge_speed: float = 0.0
 @export_range(0, 2, 0.01) var move_speed: float = 0.0
+## Surge lasts this share longer / the meter fills this share faster.
+@export_range(0, 2, 0.01) var surge_time: float = 0.0
+@export_range(0, 2, 0.01) var surge_fill: float = 0.0
 
 @export_group("Stack")
 ## What each copy after the first adds: to the chance, to how many it fires, to its damage (share).
@@ -146,7 +149,8 @@ func _validate_property(property: Dictionary) -> void:
 		"within": trigger == Trigger.ENEMY_NEAR,
 		"Stat": trigger == Trigger.NONE, "fire_rate": trigger == Trigger.NONE, "damage": trigger == Trigger.NONE,
 		"bullet_speed": trigger == Trigger.NONE, "charge_speed": trigger == Trigger.NONE,
-		"move_speed": trigger == Trigger.NONE,
+		"move_speed": trigger == Trigger.NONE, "surge_time": trigger == Trigger.NONE,
+		"surge_fill": trigger == Trigger.NONE,
 		"Status": action == Action.STATUS, "status": action == Action.STATUS, "ink_splat": action == Action.STATUS,
 		"Chain": action == Action.CHAIN, "Wave": action == Action.WAVE, "Mine": action == Action.MINE,
 		"Orbit": action == Action.ORBIT, "Ricochet": action == Action.RICOCHET, "Tentacle": action == Action.TENTACLE,

@@ -37,6 +37,18 @@ extends Node
 @export_range(0, 60, 0.5) var shake_max: float = 10.0
 @export_range(0, 4, 0.05) var hitstop: float = 1.0
 
+@export_group("Surge")
+## How long a Surge lasts.
+@export_range(1, 20, 0.5, "suffix:s") var surge_time: float = 6.0
+## What fills the meter (1 = full): a kill, an ink drop, a hit from close range (within 120).
+@export_range(0, 1, 0.005) var surge_fill_kill: float = 0.05
+@export_range(0, 1, 0.005) var surge_fill_ink: float = 0.01
+@export_range(0, 1, 0.001) var surge_fill_close_hit: float = 0.004
+## Weapons without their own surge numbers fire this much faster while surging.
+@export_range(1, 10, 0.5) var surge_fire_rate: float = 3.0
+## Chance a kill drops a surge pickup (starts a Surge at once).
+@export_range(0, 1, 0.005) var surge_drop: float = 0.01
+
 @export_group("Kit")
 @export_range(1, 8, 1) var primaries_max: int = 4
 @export_range(1, 8, 1) var specials_max: int = 4
