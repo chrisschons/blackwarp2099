@@ -19,6 +19,7 @@ var stop: float = 0.0
 ## Seconds since the room started (for wobble and wing flaps).
 var t: float = 0.0
 var enemies: Array[Enemy] = []
+var _events: Array[Dictionary] = []  ## { t, fn }: things to do later (a ground run's steps)
 
 
 func _enter_tree() -> void:
@@ -56,6 +57,50 @@ func _physics_process(delta: float) -> void:
 	t += delta
 	shake = maxf(0.0, shake - delta * 40.0)
 	stop = maxf(0.0, stop - delta)
+	if stop > 0.0 or _events.is_empty():
+		return
+	var due: Array[Dictionary] = []
+	for ev: Dictionary in _events:
+		ev.t -= delta
+		if ev.t <= 0.0:
+			due.append(ev)
+	_events = _events.filter(func(ev: Dictionary) -> bool: return ev.t > 0.0)
+	for ev: Dictionary in due:
+		(ev.fn as Callable).call()
+
+
+## Call fn after `seconds` (held during hitstop).
+func after(seconds: float, fn: Callable) -> void:
+	_events.append({ "t": seconds, "fn": fn })
+
+
+## A run of explosions crawling along the terrain from `at` the way `dir` points (the Quake;
+## actions/blast.js crawlRun). Longer with more charges.
+func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: Color, source: HitSource) -> void:
+	var room: Room = get_parent() as Room
+	if room == null:
+		return
+	var solids: Solids = room.solids
+	var n: int = maxi(g.steps_min, roundi(g.steps * (1.0 + g.steps_per_charge * charges)))
+	var edge: Dictionary = solids.nearest_edge(at, g.search)
+	var run: Dictionary = { "stopped": false, "edge": edge, "way": solids.pick_way(edge, dir) if not edge.is_empty() else 1 }
+	for i: int in n:
+		after(i * g.every + 0.0001, func() -> void:
+			if run.stopped:
+				return
+			var k: float = minf(1.0, float(i) / maxf(1.0, g.steps - 1))
+			var p: Vector2
+			if run.edge.is_empty():  # no surface near: along at its own height, until a wall
+				p = Vector2(at.x + dir * g.gap * i, at.y)
+				if i > 0 and solids.has_point(p):
+					run.stopped = true
+					return
+			else:
+				if i > 0:
+					solids.crawl(run.edge, g.gap, run.way)
+				p = solids.edge_point(run.edge).point
+			explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source)
+			fx.sparks(p, color, 5, 0.5))
 
 
 ## True while hitstop holds everything.

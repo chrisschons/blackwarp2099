@@ -51,6 +51,66 @@ func has_point(p: Vector2) -> bool:
 	return false
 
 
+# ---------------- crawling along outlines (the Quake's ground run) ----------------
+
+## The nearest point on any shape's outline within max_d of p: { poly, edge, along } (edge k runs
+## from vertex k to k+1; along is the distance from vertex k). Empty if none is near.
+func nearest_edge(p: Vector2, max_d: float) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d: float = max_d
+	for i: int in polys.size():
+		if not boxes[i].grow(max_d).has_point(p):
+			continue
+		var poly: PackedVector2Array = polys[i]
+		for k: int in poly.size():
+			var a: Vector2 = poly[k]
+			var b: Vector2 = poly[(k + 1) % poly.size()]
+			var q: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
+			var d: float = p.distance_to(q)
+			if d < best_d:
+				best_d = d
+				best = { "poly": i, "edge": k, "along": a.distance_to(q) }
+	return best
+
+
+## The point at `at` and the outward normal there.
+func edge_point(at: Dictionary) -> Dictionary:
+	var poly: PackedVector2Array = polys[at.poly]
+	var a: Vector2 = poly[at.edge]
+	var b: Vector2 = poly[(at.edge + 1) % poly.size()]
+	var t: Vector2 = (b - a).normalized()
+	var p: Vector2 = a + t * at.along
+	var n: Vector2 = Vector2(t.y, -t.x)
+	if Geometry2D.is_point_in_polygon(p + n * 2.0, poly):
+		n = -n
+	return { "point": p, "normal": n }
+
+
+## Which way round the outline (+1 or -1) heads along `dir` (the facing) from here.
+func pick_way(at: Dictionary, dir: float) -> int:
+	var poly: PackedVector2Array = polys[at.poly]
+	var t: Vector2 = poly[(at.edge + 1) % poly.size()] - poly[at.edge]
+	return 1 if t.x * dir >= 0.0 else -1
+
+
+## Move `at` along its outline by dist, round corners onto the next edges, the way `way` says.
+func crawl(at: Dictionary, dist: float, way: int) -> void:
+	var poly: PackedVector2Array = polys[at.poly]
+	var n: int = poly.size()
+	var along: float = at.along + way * dist
+	for guard: int in 64:
+		var length: float = poly[at.edge].distance_to(poly[(at.edge + 1) % n])
+		if along > length:
+			along -= length
+			at.edge = (at.edge + 1) % n
+		elif along < 0.0:
+			at.edge = (at.edge - 1 + n) % n
+			along += poly[at.edge].distance_to(poly[(at.edge + 1) % n])
+		else:
+			break
+	at.along = along
+
+
 ## Moves a circle out of any shape it overlaps. Returns the pushed position (unchanged if clear).
 func push_out(p: Vector2, r: float) -> Vector2:
 	for i: int in polys.size():

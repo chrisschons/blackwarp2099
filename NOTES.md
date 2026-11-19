@@ -306,3 +306,38 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **What to try:** open the playground (`tools/playground/playground.tscn`, F6) and go through the Weapon list; tune any of them in the inspector (behaviours are inside the weapon's `behaviour`) and save to see it live. To carry several in the test room, set the PrimarySlot's `weapons`.
 
 **Next:** T2.2, the specials (Charge shards, Homing missiles, Gjallarhorn, Drill spears, Quake, Tentacles) and the 10 bomb types.
+
+## T2.2a: the six specials (2026-11-19)
+
+**What changed**
+- **New projectile features** (`ProjectileDef`, `Bullets`), all 0 / off by default:
+  - **Homing** (`home_rate`, `home_after`, `curl` + `curl_random`, sides alternating across a group).
+  - **Dart** (`dart_after`, `dart_speed`, `dart_drag`): hangs, slowing, then flies straight at the nearest enemy.
+  - **Stick** (`stick_time`, `stick_grind`, `stick_wall_time`): hits for its `damage`, sticks in at the angle it went in, grinds every 0.1 s, then pops (its blast); or sticks in a wall, then pops.
+  - **Split** (`split_into`, `split_count` (0 = the release's charges), `split_speed`, `split_arc` (6.28 = ring), `split_jitter`).
+  - **Ground run** (`ground_run: GroundRunDef`): a run of explosions crawling along the terrain outline from where it blew (`Solids.nearest_edge` / `crawl`), longer per charge; with no surface near, along at its own height to the next wall.
+  - Per-shot `radius` / `damage` / `knock` overrides (for per-charge growth); the look scales with the radius.
+  - On contact, a shot with damage now deals it and then blows if it has a blast (the Gjallarhorn's shards need both); damage 0 (the Bomb, the rocket) still just blows.
+- **New special options** (`WeaponDef`): `throw` (lob / forward), `charges_as` (a volley, or one throw carrying the charges), `volley_flatter`, `kick_per_charge`, `shake_per_charge`.
+- **Special behaviours** (`SpecialBehaviour`: release, plus tick and draw for what keeps going): `ShardsBehaviour`, `MissilesBehaviour`, `TentaclesBehaviour`.
+- `Combat.after()` (timed events, held during hitstop) and `Combat.ground_run()`.
+- **The specials** (imported to `content/weapons/`, mapped by hand in `JsonImport._special`):
+  - **Charge shards:** a leaning ring of shards (one per charge) that darts at enemies; bigger and harder per charge.
+  - **Homing missiles:** a zig-zag volley upward (3 + 2 per charge), then homing.
+  - **Gjallarhorn:** a rocket straight ahead; blows (85, 7) into one homing shard per charge, each with its own small blast. Kick and shake grow per charge.
+  - **Drill spears:** a volley of javelins (one per charge), lobbed; they stick in enemies (2 + grinding) or walls, then pop (75, 7).
+  - **Quake:** a lobbed bomb (70, 5) that sets off a run of blasts along the ground: 10 steps, ×(1 + 0.6 per charge), 44 → 80 radius.
+  - **Tentacles:** 2 to 6 lashes at the nearest enemies, longer and harder with charge.
+
+**Simplified, for later**
+- No smoke puffs or tails (the Gjallarhorn's and its shards'). That's T4's effects.
+- `inflicts: [burn]` (Gjallarhorn) does nothing until statuses (T2.3).
+- Drill spears pop with one blast (75, 7) whether stuck or not; the JS used a smaller one (52.5, 4.2) when the life ran out in flight.
+- Missiles always fan round straight up; the JS turned the fan away from nearby terrain.
+- The ground run crawls round one shape; the JS also hopped onto the next shape where two meet. The JS's upward "lift" on its blasts isn't in.
+
+**Checked** (playground, 3 s into three dummies, tap → full): Bomb 57 → 111, Shards 7.5 → 95, Missiles 18 → 75, Gjallarhorn 31 → 64 (7 shards at full), Drill spears 34 → 94, Tentacles 56 → 92. Quake in the test room: the full-charge run crawled along the mound's outline (52 steps queued).
+
+**What to try:** the playground's Weapon list now has all 15; set Release to Tap / Half / Full. In the test room, put one in the SpecialSlot's `weapons` (or several: one release fires them all).
+
+**Next:** T2.2b, the 10 bomb types as specials.

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/specials/missiles.gd" id="1_af76f"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_gxrms"]
+[ext_resource type="Resource" path="res://content/projectiles/missiles.tres" id="3_lh1u6"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_xqdnu"]
+
+[sub_resource type="Resource" id="Resource_a3yvg"]
+script = ExtResource("1_af76f")
+color = Color(1, 0.60784316, 0.36862746, 1)
+
+[resource]
+script = ExtResource("4_xqdnu")
+name = "Homing missiles"
+slot = 1
+cooldown = 0.8
+behaviour = SubResource("Resource_a3yvg")
+on_fire = Array[ExtResource("2_gxrms")]([ExtResource("3_lh1u6")])
+charges_max = 7

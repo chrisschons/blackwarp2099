@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/specials/shards.gd" id="1_6ku6q"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_4nl7s"]
+[ext_resource type="Resource" path="res://content/projectiles/shards.tres" id="3_8hdu6"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_yjull"]
+
+[sub_resource type="Resource" id="Resource_fq3n4"]
+script = ExtResource("1_6ku6q")
+color = Color(0.47843137, 1, 0.78431374, 1)
+
+[resource]
+script = ExtResource("4_yjull")
+name = "Charge shards"
+slot = 1
+cooldown = 0.6
+behaviour = SubResource("Resource_fq3n4")
+on_fire = Array[ExtResource("2_4nl7s")]([ExtResource("3_8hdu6")])
+charges_max = 7

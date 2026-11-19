@@ -21,7 +21,8 @@ var charge: float = 0.0
 var _held_for: float = 0.0
 var _was_held: bool = false
 var _cool: PackedFloat32Array = []
-var _volleys: Array[Dictionary] = []  ## { w, n, i, t, split }
+var _volleys: Array[Dictionary] = []  ## { w, n, i, t, split, source, charges }
+var _states: Dictionary = {}  ## WeaponDef → a special behaviour's own state
 
 @onready var player: Player = get_parent()
 
@@ -68,6 +69,9 @@ func _physics_process(delta: float) -> void:
 		_cool[i] = maxf(0.0, _cool[i] - delta)
 		if ws[i] != null and _cool[i] == 0.0:
 			ready.append(i)
+	for w: WeaponDef in ws:  # behaviours with things still going (tentacles lashing)
+		if w != null and w.behaviour is SpecialBehaviour:
+			(w.behaviour as SpecialBehaviour).tick_special(self, w, _state(w), delta)
 
 	if auto_charge >= 0.0:
 		for i: int in ready:
@@ -91,11 +95,36 @@ func _physics_process(delta: float) -> void:
 	_run_volleys(delta)
 
 
+func _state(w: WeaponDef) -> Dictionary:
+	if not _states.has(w):
+		_states[w] = {}
+	return _states[w]
+
+
+## Let go at charge c: a special behaviour does its own thing; otherwise a volley of throws (one per
+## charge) or one throw carrying the charges, with kick, shake and sparks growing per charge.
 func _release(w: WeaponDef, c: float) -> void:
 	var n: int = charges_for(c, w.charges_max)
-	var split: FullChargeDef = w.full_charge if is_full(c) else null
 	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if is_full(c) else 1.0)
-	_volleys.append({ "w": w, "n": n, "i": 0, "t": 0.0, "split": split, "source": source })
+	if w.behaviour is SpecialBehaviour:
+		(w.behaviour as SpecialBehaviour).release(self, w, _state(w), c, n, source)
+		return
+	var split: FullChargeDef = w.full_charge if is_full(c) else null
+	var raw: int = roundi(c * w.charges_max)
+	if w.charges_as == WeaponDef.ChargesAs.ONE_SHOT:
+		_volleys.append({ "w": w, "n": 1, "i": 0, "t": 0.0, "split": split, "source": source, "charges": raw })
+	else:
+		_volleys.append({ "w": w, "n": n, "i": 0, "t": 0.0, "split": split, "source": source, "charges": 0 })
+	var combat: Combat = Combat.current
+	var face: float = player.face
+	var kick: float = w.kick + w.kick_per_charge * raw
+	if kick > 0.0:
+		player.position.x -= face * kick
+	var shake: float = w.fire_shake + w.shake_per_charge * raw
+	if shake > 0.0:
+		combat.add_shake(shake)
+	if w.muzzle_sparks > 0 and (kick > 0.0 or shake > 0.0):  # a back-blast behind the launcher
+		combat.fx.sparks(player.position + Vector2(-10.0 * face, 0.0), w.main_color(), w.muzzle_sparks, 0.4)
 
 
 ## Each volley throws its next charge once its time comes; spread runs -0.5 to 0.5 across it.
@@ -104,22 +133,27 @@ func _run_volleys(delta: float) -> void:
 		var w: WeaponDef = v.w
 		while v.i < v.n and v.t >= v.i * w.volley_every:
 			var spread: float = 0.0 if v.n == 1 else float(v.i) / (v.n - 1) - 0.5
-			_throw(w, spread, v.split, v.source)
+			_throw(w, spread, v.split, v.source, v.charges)
 			v.i += 1
 		v.t += delta
 	_volleys = _volleys.filter(func(v: Dictionary) -> bool: return v.i < v.n)
 
 
-## One set of on_fire projectiles, lobbed: later ones in a volley go farther and higher.
-func _throw(w: WeaponDef, spread: float, split: FullChargeDef, source: HitSource) -> void:
+## One set of on_fire projectiles. Lobbed: later ones in a volley go farther and higher, the ones
+## at either end softer. Forward: straight ahead.
+func _throw(w: WeaponDef, spread: float, split: FullChargeDef, source: HitSource, charges: int = 0) -> void:
 	var combat: Combat = Combat.current
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
 	for p: ProjectileDef in w.on_fire:
-		var v: Vector2 = Vector2(face * p.speed * (1.0 + spread * w.volley_farther),
-			-p.lift - spread * w.volley_higher)
+		var v: Vector2
+		if w.throw == WeaponDef.Throw.FORWARD:
+			v = Vector2(face * p.speed * (Tune.bullet_speed if w.uses_bullet_speed else 1.0), 0.0)
+		else:
+			var k: float = 1.0 + spread * w.volley_farther - absf(spread) * w.volley_flatter
+			v = Vector2(face * p.speed * k, -p.lift - spread * w.volley_higher)
 		v += player.velocity * w.inherit
-		combat.bullets.add(p, at, v, split, source)
+		combat.bullets.add(p, at, v, split, source, false, 1.0, charges)
 
 
 func ready_count() -> int:
@@ -135,6 +169,9 @@ func _draw() -> void:
 	var ws: Array[WeaponDef] = list()
 	if ws.is_empty() or ws[0] == null:
 		return
+	for w: WeaponDef in ws:
+		if w != null and w.behaviour is SpecialBehaviour:
+			(w.behaviour as SpecialBehaviour).draw_special(self, w, _state(w))
 	var n: int = maxi(1, roundi(charge * RING_ORBS)) if charge > 0.0 else ready_count()
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	for i: int in mini(n, RING_ORBS):

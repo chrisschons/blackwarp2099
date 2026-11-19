@@ -5,7 +5,10 @@ extends RefCounted
 
 const SRC: String = "../theblackwarp/game/src/content"
 const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun", "gatling",
-	"boomerang", "blades", "chainsaw"]
+	"boomerang", "blades", "chainsaw", "shards", "missiles", "gjallarhorn", "drillspears", "quake",
+	"tentacles"]
+## Specials whose JSON is mapped by hand (their launches, perOrb sizes and crawl runs).
+const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
 const HEAVIES: Array[String] = ["punch"]
 ## Not in bomb.json: the JS build's tune default (`bombBounce`), used for bombs and bomblets.
@@ -22,7 +25,9 @@ static func run() -> void:
 
 static func import_weapons(ids: Array[String]) -> void:
 	for id: String in ids:
-		_save(_weapon(id, _read("weapons/%s.json" % id)), "res://content/weapons/%s.tres" % id)
+		var j: Dictionary = _read("weapons/%s.json" % id)
+		var w: WeaponDef = _special(id, j) if id in SPECIALS else _weapon(id, j)
+		_save(w, "res://content/weapons/%s.tres" % id)
 
 
 static func import_heavies() -> void:
@@ -140,6 +145,212 @@ static func _launched(a: Dictionary, color: Color, w: WeaponDef) -> ProjectileDe
 			"boomerang":
 				p.returns_after = m.get("after", 0.0)
 	return p
+
+
+# ---------------- the specials (each mapped by hand) ----------------
+
+static func _special(id: String, j: Dictionary) -> WeaponDef:
+	var w: WeaponDef = WeaponDef.new()
+	var color: Color = Color(j.get("color", "#ece4d0"))
+	var fire: Dictionary = j.get("fire", {})
+	w.name = j.get("name", id)
+	w.slot = WeaponDef.Slot.SPECIAL
+	w.cooldown = fire.get("cooldown", 0.0)
+	w.charges_max = int(fire.get("max", 7))
+	w.proc = j.get("proc", 1.0)
+	var acts: Array = j.get("onFire", [])
+	match id:
+		"shards":
+			var a: Dictionary = acts[0]
+			var pat: Dictionary = a.pattern
+			var pr: Dictionary = a.projectile
+			var p: ProjectileDef = ProjectileDef.new()
+			p.color = color
+			p.radius = pr.r.base
+			p.damage = pr.damage.base
+			p.knock = pr.knock.base
+			p.life = pr.life
+			p.look = _shard(p.radius)
+			var dart: Dictionary = pr.motion[0]
+			p.dart_after = dart.after
+			p.dart_speed = dart.speed
+			p.dart_drag = dart.drag
+			w.on_fire.append(_save(p, _projectile_path(id, 0)))
+			var b: ShardsBehaviour = ShardsBehaviour.new()
+			b.radius = pat.radius
+			b.out = pat.out
+			b.lean = pat.lean
+			b.spin = pat.spin
+			b.shot_speed = pat.speed
+			b.radius_per_charge = pr.r.perOrb
+			b.damage_per_charge = pr.damage.perOrb
+			b.knock_per_charge = pr.knock.perOrb
+			b.color = color
+			w.behaviour = b
+		"missiles":
+			var vol: Dictionary = acts[0]
+			var each: Dictionary = vol.each[0]
+			var pr: Dictionary = each.projectile
+			var p: ProjectileDef = ProjectileDef.new()
+			p.color = color
+			p.radius = pr.r
+			p.life = pr.life
+			p.damage = pr.damage
+			p.knock = pr.knock
+			p.home_rate = pr.motion[0].rate
+			p.look = _shard(p.radius)
+			w.on_fire.append(_save(p, _projectile_path(id, 0)))
+			var b: MissilesBehaviour = MissilesBehaviour.new()
+			b.count = int(vol.count.base)
+			b.count_per_charge = int(vol.count.perOrb)
+			b.every = vol.every
+			b.shot_speed = each.pattern.speed
+			b.start = each.pattern.start
+			b.widen = each.pattern.widen
+			b.over = int(each.pattern.over)
+			b.shake = acts[1].amount.base
+			b.shake_per_charge = acts[1].amount.perOrb
+			b.color = color
+			w.behaviour = b
+		"gjallarhorn":
+			var a: Dictionary = acts[0]
+			var pr: Dictionary = a.projectile
+			var boom: Dictionary = pr.onEnd[0]
+			var burst: Dictionary = pr.onEnd[1]
+			var sp: Dictionary = burst.projectile
+			var shard: ProjectileDef = ProjectileDef.new()
+			shard.color = Color(sp.color)
+			shard.radius = sp.r
+			shard.life = sp.life
+			shard.damage = sp.damage
+			shard.knock = sp.knock
+			shard.look = _shard(shard.radius)
+			var home: Dictionary = sp.motion[0]
+			shard.home_rate = home.rate
+			shard.home_after = home.after
+			shard.curl = home.curl.base
+			shard.curl_random = home.curl.random
+			shard.blast_radius = sp.onEnd[0].radius
+			shard.blast_damage = sp.onEnd[0].damage
+			shard.inflicts.assign(sp.inflicts.map(func(s: String) -> StringName: return StringName(s)))
+			var p: ProjectileDef = ProjectileDef.new()
+			p.color = color
+			p.speed = a.pattern.speed
+			p.radius = pr.r
+			p.life = pr.life
+			p.look = _rocket()
+			p.blast_radius = boom.radius
+			p.blast_damage = boom.damage
+			p.inflicts.assign(pr.inflicts.map(func(s: String) -> StringName: return StringName(s)))
+			p.split_into = _save(shard, "res://content/projectiles/%s_shard.tres" % id)
+			p.split_count = 0  # as many as the charges
+			p.split_speed = burst.pattern.speed
+			p.split_arc = TAU
+			p.split_jitter = burst.pattern.jitter
+			w.on_fire.append(_save(p, _projectile_path(id, 0)))
+			w.throw = WeaponDef.Throw.FORWARD
+			w.charges_as = WeaponDef.ChargesAs.ONE_SHOT
+			w.from = _vec(a.pattern.from)
+			w.inherit = _vec(a.pattern.inherit)
+			w.uses_bullet_speed = a.pattern.get("tuned", false)
+			w.kick = acts[1].amount.base
+			w.kick_per_charge = acts[1].amount.perOrb
+			w.fire_shake = acts[2].amount.base
+			w.shake_per_charge = acts[2].amount.perOrb
+			w.muzzle_sparks = int(acts[3].count)
+		"drillspears":
+			var vol: Dictionary = acts[0]
+			var each: Dictionary = vol.each[0]
+			var pat: Dictionary = each.pattern
+			var pr: Dictionary = each.projectile
+			var hit: Dictionary = pr.onHit[0]
+			var stick: Dictionary = pr.onHit[1]
+			var p: ProjectileDef = ProjectileDef.new()
+			p.color = color
+			p.speed = pat.speed
+			p.lift = pat.lift
+			p.radius = pr.r
+			p.life = pr.life
+			p.gravity = pr.motion[0].g
+			p.look = _javelin()
+			p.damage = hit.amount
+			p.knock = hit.knock
+			p.shake = hit.shake
+			p.stick_time = stick.time
+			p.stick_grind = stick.grind
+			p.stick_wall_time = pr.stickWall.time
+			p.blast_radius = stick.blast
+			p.blast_damage = stick.pop
+			w.on_fire.append(_save(p, _projectile_path(id, 0)))
+			w.from = _vec(pat.from)
+			w.inherit = _vec(pat.inherit)
+			w.volley_every = vol.every
+			w.volley_flatter = pat.get("flatter", 0.0)
+			w.volley_higher = pat.get("higher", 0.0)
+		"quake":
+			var a: Dictionary = acts[0]
+			var pat: Dictionary = a.pattern
+			var pr: Dictionary = a.projectile
+			var boom: Dictionary = pr.onEnd[0]
+			var cr: Dictionary = pr.onEnd[1]
+			var g: GroundRunDef = GroundRunDef.new()
+			g.search = cr.search
+			g.steps = int(cr.steps)
+			g.steps_min = int(cr.least)
+			g.gap = cr.gap
+			g.every = cr.every
+			g.steps_per_charge = cr.run.perOrb
+			g.radius_min = cr.each[0].radius.from
+			g.radius_max = cr.each[0].radius.to
+			g.damage = cr.each[0].damage.base
+			var p: ProjectileDef = ProjectileDef.new()
+			p.color = color
+			p.speed = pat.speed
+			p.lift = pat.lift
+			p.radius = pr.r
+			p.life = pr.life
+			p.gravity = pr.motion[0].g
+			p.blast_radius = boom.radius
+			p.blast_damage = boom.damage
+			p.ground_run = g
+			w.on_fire.append(_save(p, _projectile_path(id, 0)))
+			w.charges_as = WeaponDef.ChargesAs.ONE_SHOT
+			w.from = _vec(pat.from)
+			w.inherit = _vec(pat.inherit)
+		"tentacles":
+			var pp: Dictionary = j.get("params", {})
+			var b: TentaclesBehaviour = TentaclesBehaviour.new()
+			b.count_min = int(pp.least)
+			b.count_max = int(pp.most)
+			b.reach = pp.reach
+			b.longer = pp.longer
+			b.width = pp.width
+			b.time = pp.time
+			b.damage = pp.damage
+			b.harder = pp.harder
+			b.knock = pp.knock
+			b.color = color
+			w.behaviour = b
+	return w
+
+
+## The JS "shard" look: a long sharp triangle, scaled to r.
+static func _shard(r: float) -> PackedVector2Array:
+	var l: float = r * 2.5
+	var w: float = r * 0.75
+	return [Vector2(l, 0), Vector2(-0.6 * l, -w), Vector2(-0.6 * l, w)]
+
+
+## The JS "rocket" look: body and nose (no exhaust flicker).
+static func _rocket() -> PackedVector2Array:
+	return [Vector2(-12, -3.5), Vector2(4, -3.5), Vector2(4, -4.5), Vector2(10, 0), Vector2(4, 4.5),
+		Vector2(4, 3.5), Vector2(-12, 3.5)]
+
+
+## The JS "javelin" look: shaft and head.
+static func _javelin() -> PackedVector2Array:
+	return [Vector2(-30, -1.5), Vector2(0, -1.5), Vector2(0, -4.5), Vector2(18, 0), Vector2(0, 4.5),
+		Vector2(0, 1.5), Vector2(-30, 1.5)]
 
 
 ## The JS "blade" look: a crescent of radius r, its horns pointing ahead. (The JS cut a circle out

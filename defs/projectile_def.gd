@@ -46,6 +46,43 @@ extends Resource
 @export var inflicts: Array[StringName] = []
 
 
+@export_group("Homing")
+## Turns toward the nearest enemy this fast. 0: doesn't home.
+@export_range(0, 30, 0.1, "suffix:rad/s") var home_rate: float = 0.0
+## Flies free this long first…
+@export_range(0, 5, 0.01, "suffix:s") var home_after: float = 0.0
+## …curling this fast meanwhile (sides alternate across a group), plus up to `curl_random` more.
+@export_range(0, 20, 0.1, "suffix:rad/s") var curl: float = 0.0
+@export_range(0, 20, 0.1, "suffix:rad/s") var curl_random: float = 0.0
+
+@export_group("Dart")
+## Hangs this long, slowing (by `dart_drag`), then flies straight at the nearest enemy at
+## `dart_speed` and doesn't turn again. 0: no dart.
+@export_range(0, 3, 0.01, "suffix:s") var dart_after: float = 0.0
+@export_range(0, 3000, 10, "suffix:px/s") var dart_speed: float = 0.0
+@export_range(0, 30, 0.5) var dart_drag: float = 5.0
+
+@export_group("Stick")
+## Sticks into an enemy it hits (after doing its `damage`) for this long, grinding it, then pops
+## (its blast). 0: doesn't stick.
+@export_range(0, 5, 0.05, "suffix:s") var stick_time: float = 0.0
+## Damage every 0.1 s while stuck in an enemy.
+@export_range(0, 20, 0.1) var stick_grind: float = 0.0
+## Sticks into a wall it hits for this long, then pops. 0: ends at walls as usual.
+@export_range(0, 5, 0.05, "suffix:s") var stick_wall_time: float = 0.0
+
+@export_group("Split")
+## Splits into `split_count` of these when it blows. 0 count: as many as the shot's charges.
+@export var split_into: ProjectileDef
+@export_range(0, 30, 1) var split_count: int = 0
+@export_range(0, 2000, 10, "suffix:px/s") var split_speed: float = 0.0
+## Width of the fan they fly out in, upward (6.28: a full ring).
+@export_range(0, 6.2832, 0.01, "suffix:rad") var split_arc: float = 0.0
+## Random turn of each piece.
+@export_range(0, 3.1416, 0.01, "suffix:rad") var split_jitter: float = 0.0
+## A run of explosions crawling along the ground from where it blew (the Quake).
+@export var ground_run: GroundRunDef
+
 @export_group("Blast")
 ## Blows up when it ends or touches an enemy. 0: no blast.
 @export_range(0, 400, 1, "or_greater", "suffix:px") var blast_radius: float = 0.0

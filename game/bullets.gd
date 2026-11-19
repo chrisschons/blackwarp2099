@@ -37,6 +37,12 @@ var _knock: PackedFloat32Array = []
 var _wave: PackedFloat32Array = []  ## signed weave amplitude
 var _back: PackedFloat32Array = []  ## returns to the player after this long (0: never)
 var _returned: PackedByteArray = []  ## 1 once it has turned back (its hits were cleared once)
+var _charges: PackedInt32Array = []  ## the release's charges it carries (split count, ground run)
+var _curl: PackedFloat32Array = []  ## signed curl before homing
+var _darted: PackedByteArray = []  ## 1 once a dart has picked its line
+var _stick: Array = []  ## per bullet: null, or { t, tick, ang, enemy, off } while stuck (no enemy: a wall)
+var _scale: PackedFloat32Array = []  ## its look's size (its radius / the def's)
+var _dir: PackedFloat32Array = []  ## which way it was thrown (+1 right, -1 left): a ground run's way
 
 var _room: Room
 var _mm: MultiMesh
@@ -66,15 +72,19 @@ func count() -> int:
 
 
 ## Fire one projectile. vel already includes speed and direction.
-## side: the weave's sign (flips across a group fired together).
+## side: the weave's and curl's sign (flips across a group fired together). charges: the release's
+## charges it carries. over: per-shot "radius", "damage", "knock" in place of the def's.
 func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null,
-		source: HitSource = null, enemy: bool = false, side: float = 1.0) -> void:
+		source: HitSource = null, enemy: bool = false, side: float = 1.0, charges: int = 0,
+		over: Dictionary = {}) -> void:
 	_pos.append(at)
 	_vel.append(vel)
 	_life.append(def.life + randf() * def.life_random if def.life > 0.0 else MAX_LIFE)
 	_screen.append(0 if def.life > 0.0 else 1)
-	_damage.append(def.damage if enemy else def.damage * Combat.damage_scale())
-	_radius.append(def.radius)
+	var dmg: float = over.get("damage", def.damage)
+	var r: float = over.get("radius", def.radius)
+	_damage.append(dmg if enemy else dmg * Combat.damage_scale())
+	_radius.append(r)
 	_gravity.append(def.gravity)
 	_pierce.append(def.pierce)
 	_bounces.append(def.bounces)
@@ -85,10 +95,16 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_src.append(source)
 	_enemy.append(1 if enemy else 0)
 	_color.append(def.color)
-	_knock.append(def.knock)
+	_knock.append(over.get("knock", def.knock))
 	_wave.append(def.wave * side)
 	_back.append(def.returns_after)
 	_returned.append(0)
+	_charges.append(charges)
+	_curl.append((def.curl + randf() * def.curl_random) * signf(side))
+	_darted.append(0)
+	_stick.append(null)
+	_scale.append(r / def.radius if def.radius > 0.0 else 1.0)
+	_dir.append(1.0 if vel.x >= 0.0 else -1.0)
 
 
 func clear() -> void:
@@ -112,9 +128,16 @@ func _step(delta: float) -> void:
 	var hash: Dictionary = _enemy_hash(combat)
 	var i: int = 0
 	while i < _pos.size():
+		if _stick[i] != null:
+			if not _step_stuck(i, delta, combat):
+				i += 1
+			continue
 		var life: float = _life[i] - delta
 		_life[i] = life
 		_age[i] += delta
+		var def0: ProjectileDef = _def[i]
+		if def0.dart_after > 0.0 or def0.home_rate > 0.0:
+			_steer(i, def0, delta, combat)
 		var v: Vector2 = _vel[i]
 		var g: float = _gravity[i]
 		if g > 0.0:
@@ -137,6 +160,12 @@ func _step(delta: float) -> void:
 			_end(i, combat, false)
 			continue
 		if solids != null and solids.has_point_fast(p):
+			if def0.stick_wall_time > 0.0:  # sticks in the wall, just the tip in
+				var dir: Vector2 = _vel[i].normalized()
+				_pos[i] = p - dir * 4.0
+				_stick[i] = { "t": def0.stick_wall_time, "tick": 0.0, "ang": dir.angle(), "enemy": null }
+				i += 1
+				continue
 			_end(i, combat, true)
 			continue
 		if _enemy[i] == 1:
@@ -147,9 +176,57 @@ func _step(delta: float) -> void:
 			continue
 		var key: int = _hash_key(p.x, p.y)
 		if hash.has(key) and _hit_enemies(i, p, hash[key], combat):
-			_end(i, combat, false)
-			continue
+			if _stick[i] == null:
+				_end(i, combat, false)
+				continue
 		i += 1
+
+
+## A dart hangs, slowing, then flies straight at the nearest enemy. A homing shot curls for a while,
+## then turns toward the nearest enemy, keeping its speed.
+func _steer(i: int, def: ProjectileDef, delta: float, combat: Combat) -> void:
+	var v: Vector2 = _vel[i]
+	if def.dart_after > 0.0 and _darted[i] == 0:
+		if _age[i] < def.dart_after:
+			v *= exp(-delta * def.dart_drag)
+		else:
+			var e: Enemy = combat.nearest_enemy(_pos[i], 700.0)
+			var to: Vector2 = e.position - _pos[i] if e != null else v
+			v = to.normalized() * def.dart_speed
+			_darted[i] = 1
+	elif def.home_rate > 0.0:
+		if _age[i] < def.home_after:
+			v = v.rotated(_curl[i] * delta)
+		else:
+			var e: Enemy = combat.nearest_enemy(_pos[i], 700.0)
+			if e != null:
+				var turn: float = wrapf((e.position - _pos[i]).angle() - v.angle(), -PI, PI)
+				v = v.rotated(clampf(turn, -def.home_rate * delta, def.home_rate * delta))
+	_vel[i] = v
+
+
+## Stuck in an enemy (grinding it every 0.1 s) or a wall. When its time is up, or the enemy dies, it
+## pops. Returns true if it's gone.
+func _step_stuck(i: int, delta: float, combat: Combat) -> bool:
+	var s: Dictionary = _stick[i]
+	s.t -= delta
+	var e: Enemy = s.enemy
+	if e != null:
+		if not e.alive():
+			_end(i, combat, false)
+			return true
+		_pos[i] = e.position + s.off
+		s.tick -= delta
+		var def: ProjectileDef = _def[i]
+		if def.stick_grind > 0.0 and s.tick <= 0.0:
+			s.tick = 0.1
+			var n: Vector2 = -(s.off as Vector2).normalized()
+			combat.damage_enemy(e, def.stick_grind * Combat.damage_scale(), n, 20.0, 0.0, 0.0, true, _src[i])
+			combat.fx.sparks(_pos[i], _color[i], 2, 0.4)
+	if s.t <= 0.0:
+		_end(i, combat, false)
+		return true
+	return false
 
 
 ## A boomerang on its way back: pulled hard toward the player (capped at 900), caught within 20.
@@ -216,6 +293,8 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 	var p: Vector2 = _pos[i]
 	var split: FullChargeDef = _split[i]
 	var source: HitSource = _src[i]
+	var charges: int = _charges[i]
+	var dir: float = _dir[i]
 	_remove(i)
 	if def.blast_radius > 0.0:
 		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source)
@@ -225,6 +304,19 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed, null, source)
 	elif wall:
 		combat.fx.sparks(p, def.color, 4, 0.6)
+	if def.split_into != null:  # its own split: a fan upward, or a ring
+		var n: int = def.split_count if def.split_count > 0 else maxi(1, charges)
+		for k: int in n:
+			var a: float
+			if def.split_arc >= TAU - 0.01:
+				a = TAU * k / n
+			else:
+				a = -PI / 2.0 + ((float(k) / (n - 1) - 0.5) * def.split_arc if n > 1 else 0.0)
+			a += randf() * def.split_jitter
+			add(def.split_into, p, Vector2.from_angle(a) * def.split_speed, null, source, false,
+				1.0 if k % 2 == 0 else -1.0)
+	if def.ground_run != null:
+		combat.ground_run(p, dir, def.ground_run, charges, def.color, source)
 
 
 ## An enemy shot touching the player hurts them (radius × 0.7 + the player's, like the JS).
@@ -297,10 +389,13 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 				continue
 			(hits as Array).append(e)
 		var def: ProjectileDef = _def[i]
-		if def.blast_radius > 0.0:
-			return true  # a bomb blows on contact instead of hitting
-		combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
-		if hits == null or (hits as Array).size() > _pierce[i]:
+		if _damage[i] > 0.0:  # (a bomb has none: it just blows on contact)
+			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
+		if def.stick_time > 0.0:  # sticks in, at the angle it went in, to grind it
+			_stick[i] = { "t": def.stick_time, "tick": 0.0, "ang": _vel[i].angle(), "enemy": e,
+				"off": (p - e.position) * 0.6 }
+			return true
+		if def.blast_radius > 0.0 or hits == null or (hits as Array).size() > _pierce[i]:
 			return true
 	return false
 
@@ -313,6 +408,8 @@ func _remove(i: int) -> void:
 	_screen[i] = _screen[last]; _def[i] = _def[last]; _hit[i] = _hit[last]; _split[i] = _split[last]
 	_src[i] = _src[last]; _enemy[i] = _enemy[last]; _color[i] = _color[last]; _knock[i] = _knock[last]
 	_wave[i] = _wave[last]; _back[i] = _back[last]; _returned[i] = _returned[last]
+	_charges[i] = _charges[last]; _curl[i] = _curl[last]; _darted[i] = _darted[last]; _stick[i] = _stick[last]
+	_scale[i] = _scale[last]; _dir[i] = _dir[last]
 	_resize(last)
 
 
@@ -322,6 +419,7 @@ func _resize(n: int) -> void:
 	_gravity.resize(n); _pierce.resize(n); _bounces.resize(n); _age.resize(n)
 	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
+	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
 
 
 func _view_rect() -> Rect2:
@@ -372,7 +470,10 @@ func _draw() -> void:
 	for i: int in _pos.size():
 		var def: ProjectileDef = _def[i]
 		if not def.look.is_empty():
-			draw_set_transform(_pos[i], _age[i] * def.spin if def.spin != 0.0 else _vel[i].angle())
+			var rot: float = _age[i] * def.spin if def.spin != 0.0 else _vel[i].angle()
+			if _stick[i] != null:
+				rot = _stick[i].ang
+			draw_set_transform(_pos[i], rot, Vector2(_scale[i], _scale[i]))
 			draw_colored_polygon(def.look, _color[i])
 		elif def.blast_radius > 0.0:  # a bomb: its colour, with a blinking core
 			draw_set_transform(Vector2.ZERO)

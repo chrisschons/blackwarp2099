@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_q5r3g"]
+[ext_resource type="Resource" path="res://content/projectiles/gjallarhorn_shard.tres" id="2_qrrom"]
+
+[resource]
+script = ExtResource("1_q5r3g")
+look = PackedVector2Array(-12, -3.5, 4, -3.5, 4, -4.5, 10, 0, 4, 4.5, 4, 3.5, -12, 3.5)
+color = Color(1, 0.60784316, 0.23921569, 1)
+speed = 520.0
+life = 2.5
+radius = 7.0
+inflicts = Array[StringName]([&"burn"])
+split_into = ExtResource("2_qrrom")
+split_speed = 340.0
+split_arc = 6.283185307179586
+split_jitter = 0.5
+blast_radius = 85.0
+blast_damage = 7.0

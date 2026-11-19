@@ -5,6 +5,11 @@ extends Resource
 
 enum Slot { PRIMARY, SPECIAL }
 enum Pattern { FAN, SCATTER }
+## How a special sends its projectiles: lobbed (forward and up, falling), or straight ahead.
+enum Throw { LOB, FORWARD }
+## What a special's charges become: a volley (one throw per charge), or one throw that carries them
+## (its split count and ground run grow with them).
+enum ChargesAs { VOLLEY, ONE_SHOT }
 
 @export var name: String = ""
 @export var slot: Slot = Slot.PRIMARY:
@@ -43,8 +48,13 @@ enum Pattern { FAN, SCATTER }
 @export_range(0, 10, 0.5) var fire_shake: float = 0.0
 ## Sparks at the muzzle on each shot.
 @export_range(0, 20, 1) var muzzle_sparks: int = 2
+## Specials: kick and shake grow this much per charge.
+@export_range(0, 20, 0.1, "suffix:px") var kick_per_charge: float = 0.0
+@export_range(0, 5, 0.05) var shake_per_charge: float = 0.0
 
 @export_group("Charge")
+@export var throw: Throw = Throw.LOB
+@export var charges_as: ChargesAs = ChargesAs.VOLLEY
 ## Charges at full charge (the slot's charge, 0 to 1, times this; at least 1). One projectile
 ## set is fired per charge.
 @export_range(0, 20, 1) var charges_max: int = 0
@@ -58,6 +68,8 @@ enum Pattern { FAN, SCATTER }
 @export_range(0, 2, 0.05) var volley_farther: float = 0.0
 ## Later ones in a volley get this much more lift.
 @export_range(0, 1000, 5, "suffix:px/s") var volley_higher: float = 0.0
+## The ones at either end of a volley are thrown this much softer (fraction of speed).
+@export_range(0, 1, 0.01) var volley_flatter: float = 0.0
 
 
 ## The weapon's colour (muzzle sparks, the orb ring): its first projectile's, or its behaviour's.
@@ -68,7 +80,8 @@ func main_color() -> Color:
 
 
 func _validate_property(property: Dictionary) -> void:
-	var special_only: Array[String] = ["charges_max", "full_charge",
+	var special_only: Array[String] = ["charges_max", "full_charge", "throw", "charges_as",
+		"volley_flatter", "kick_per_charge", "shake_per_charge",
 		"volley_every", "volley_farther", "volley_higher", "Charge", "Volley"]
 	if slot != Slot.SPECIAL and property.name in special_only:
 		_hide(property)

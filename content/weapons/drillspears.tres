@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_dx10s"]
+[ext_resource type="Resource" path="res://content/projectiles/drillspears.tres" id="2_igv0p"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_h1cdi"]
+
+[resource]
+script = ExtResource("3_h1cdi")
+name = "Drill spears"
+slot = 1
+cooldown = 0.6
+on_fire = Array[ExtResource("1_dx10s")]([ExtResource("2_igv0p")])
+from = Vector2(10, -4)
+inherit = Vector2(0.3, 0)
+charges_max = 7
+volley_every = 0.045
+volley_higher = 340.0
+volley_flatter = 0.15

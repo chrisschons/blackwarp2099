@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/specials/tentacles.gd" id="1_qc8ak"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_sdudo"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_4ptcf"]
+
+[sub_resource type="Resource" id="Resource_4cy07"]
+script = ExtResource("1_qc8ak")
+color = Color(0.6509804, 0.41960785, 1, 1)
+
+[resource]
+script = ExtResource("3_4ptcf")
+name = "Tentacles"
+slot = 1
+cooldown = 0.7
+behaviour = SubResource("Resource_4cy07")
+charges_max = 7
