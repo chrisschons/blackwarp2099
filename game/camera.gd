@@ -27,6 +27,12 @@ func _physics_process(delta: float) -> void:
 	position = _clamp_view(position, room)
 
 
+func _process(_delta: float) -> void:
+	# Screen shake: a random nudge each frame, in world units.
+	var s: float = Combat.current.shake if Combat.current != null else 0.0
+	offset = Vector2(randf_range(-s, s), randf_range(-s, s)) if s > 0.01 else Vector2.ZERO
+
+
 ## Jump straight to the resting position (scene load, respawn).
 func snap() -> void:
 	var room: Room = Room.current(self)

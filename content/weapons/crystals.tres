@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="WeaponDef" format=3]
+[gd_resource type="Resource" script_class="WeaponDef" format=3 uid="uid://c1ob3bc8mjxxk"]
 
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_rrjtg"]
-[ext_resource type="Resource" path="res://content/projectiles/crystals.tres" id="2_oqqfc"]
-[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_nyusi"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="1_rrjtg"]
+[ext_resource type="Resource" uid="uid://dpvgbtl8k8tk8" path="res://content/projectiles/crystals.tres" id="2_oqqfc"]
+[ext_resource type="Script" uid="uid://tkaoc145vsgv" path="res://defs/weapon_def.gd" id="3_nyusi"]
 
 [resource]
 script = ExtResource("3_nyusi")
@@ -11,3 +11,5 @@ desc = "Rapid small shots"
 cooldown = 0.085
 proc = 0.5
 on_fire = Array[ExtResource("1_rrjtg")]([ExtResource("2_oqqfc")])
+from = Vector2(14, 0)
+inherit = Vector2(0.3, 0.3)

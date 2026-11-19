@@ -188,4 +188,4 @@ After milestone 8, fill in Results and decide:
 | 7 | | |
 | 8 | | |
 
-**Bullet stress test:** ____ bullets at ____ fps.
+**Bullet stress test:** 2,000 bullets at ~95–117 fps (120 Hz display; bullet step ≈2.5 ms). See NOTES.md, milestone 3.

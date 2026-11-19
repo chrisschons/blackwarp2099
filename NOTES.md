@@ -58,3 +58,29 @@
 2. Tell me any names or groups that read badly. That's the point of this milestone.
 
 **Next:** milestone 3, bullets, Crystals, three enemies, hit feel.
+
+## Milestone 3: bullets, Crystals, three enemies, hit feel (2026-11-19)
+
+**What changed**
+- `game/bullets.gd` (`Bullets`): every projectile in one node, as packed arrays. Walls use a 4 px grid of solid cells baked from the room's shapes (`Solids.bake`), so a wall test is one lookup. Enemies go into a 64 px spatial hash each step, so a bullet only checks enemies near it. Plain shots draw through one `MultiMeshInstance2D` as the JS stretched dot. Shots with a `look` polygon draw in `_draw`.
+- `game/primary_slot.gd` (`PrimarySlot`, under the Player): holds `weapons: Array[WeaponDef]` (Crystals for now) and fires the first `Tune.primaries_max` of them together while `primary` is held, each on its own cooldown. Fires from `from`, keeps `inherit` of the player's velocity (Crystals: 14 ahead, 0.3, like the JS `gun()`), muzzle sparks.
+- `game/enemy.gd` (`Enemy`, `@tool` so it draws in the editor): Still (dummy), Hover (drifter's figure-eight) and Swarm (seek when within `sight`, else go home; jitter; keep `apart`; cap at `speed × speed_max`; touch damage and bounce off). Respawns at its placed position after `respawn`. Drawn like the JS looks: egg with rings, diamond, dot with buzzing wings; health bar once hurt.
+- `game/combat.gd` (`Combat`, first in the room so it ticks first): `damage_enemy` (white flash 0.07 s, knockback `knock / mass`, or a wobble for mass 0, ink spray), kills (two ink bursts, shake 5), `hurt_player` (knocked 26, shake 9, a second of blinking invulnerability), hitstop. Shake and hitstop use the `Tune.shake` / `Tune.hitstop` multipliers.
+- `game/fx.gd` (`Fx`): ink spray and sparks from `ink.json` / `sparks.json`. Keeps running during hitstop.
+- Hitstop freezes the player, enemies and bullets (the JS also freezes the player); the camera and effects keep going.
+- `ProjectileDef` gained `shake` and `hitstop` (Hit group), both 0. The JS Crystals have neither, so nothing hitstops yet. Try `hitstop` 0.03 on `content/projectiles/crystals.tres` to feel it.
+- Debug readout top-left: FPS, bullets, enemies, bullet step and draw time. **F2** fires 2,000 bullets.
+- `test_room.tscn`: 2 dummies, 2 drifters, a pack of 8 swarmers up by the stalactite.
+
+**Stress test:** 2,000 bullets at **95–117 fps** on a 120 Hz display (bullet step about 2.5 ms per 120 Hz tick). My first version (one `draw_circle` per bullet, every polygon tested per bullet) ran 8 ms step + 8 ms draw and fell to single-digit fps, because physics then runs several steps per frame to catch up. The grid, the hash and the MultiMesh fixed that.
+
+**Not ported:** player health and death (hits only knock and blink), status effects, `proc`/relics, the grab and throw, enemy rigs. Swarmers use the player's position directly; the JS also has a "confused" state.
+
+**What to try**
+1. In Godot, reload the scene from disk (see below), then F6. Shoot the dummies (they wobble), the drifters (they get knocked off their path), then fly up right into the swarm.
+2. Press F2 and watch the readout.
+3. Change `content/projectiles/crystals.tres` (speed, jitter, knock), save, F6 again.
+
+**Heads-up:** the Godot editor saved its open copy of `test_room.tscn` over mine once while I worked. If the scene looks like milestone 1 (no enemies), close its tab without saving and reopen it.
+
+**Next:** milestone 4, the special slot and the Bomb.

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+[gd_resource type="Resource" script_class="ProjectileDef" format=3 uid="uid://dpvgbtl8k8tk8"]
 
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_2f8wt"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="1_2f8wt"]
 
 [resource]
 script = ExtResource("1_2f8wt")

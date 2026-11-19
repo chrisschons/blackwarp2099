@@ -26,6 +26,10 @@ extends Resource
 @export_range(0, 500, 1, "or_greater") var knock: float = 0.0
 ## Enemies it passes through before it ends.
 @export_range(0, 20, 1, "or_greater") var pierce: int = 0
+## Screen shake on each hit.
+@export_range(0, 20, 0.5) var shake: float = 0.0
+## Everything holds this long when it hits (hitstop).
+@export_range(0, 0.3, 0.005, "suffix:s") var hitstop: float = 0.0
 ## Status ids it puts on what it hits.
 @export var inflicts: Array[StringName] = []
 

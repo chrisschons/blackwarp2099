@@ -1,0 +1,73 @@
+class_name Solids
+extends RefCounted
+## The room's solid shapes as world-space polygons, for code that doesn't use physics bodies
+## (bullets, enemies). Each polygon keeps its bounding box for a quick reject. `bake()` also makes
+## a grid of solid cells, so a bullet's wall test is a single array lookup.
+
+const CELL: float = 4.0  ## grid cell size in world units
+
+var polys: Array[PackedVector2Array] = []
+var boxes: Array[Rect2] = []
+var _grid: PackedByteArray = []
+var _cols: int = 0
+var _rows: int = 0
+
+
+func add(poly: PackedVector2Array) -> void:
+	polys.append(poly)
+	var box: Rect2 = Rect2(poly[0], Vector2.ZERO)
+	for p: Vector2 in poly:
+		box = box.expand(p)
+	boxes.append(box)
+
+
+## Makes the solid-cell grid for a room of this size (cells whose centre is inside a shape).
+func bake(size: Vector2) -> void:
+	_cols = ceili(size.x / CELL)
+	_rows = ceili(size.y / CELL)
+	_grid.resize(_cols * _rows)
+	_grid.fill(0)
+	for i: int in polys.size():
+		var b: Rect2 = boxes[i]
+		for y: int in range(maxi(0, floori(b.position.y / CELL)), mini(_rows, ceili(b.end.y / CELL))):
+			for x: int in range(maxi(0, floori(b.position.x / CELL)), mini(_cols, ceili(b.end.x / CELL))):
+				if Geometry2D.is_point_in_polygon(Vector2((x + 0.5) * CELL, (y + 0.5) * CELL), polys[i]):
+					_grid[y * _cols + x] = 1
+
+
+## Fast, to the nearest cell. Outside the room counts as clear.
+func has_point_fast(p: Vector2) -> bool:
+	var x: int = int(p.x / CELL)
+	var y: int = int(p.y / CELL)
+	if p.x < 0.0 or p.y < 0.0 or x >= _cols or y >= _rows:
+		return false
+	return _grid[y * _cols + x] == 1
+
+
+func has_point(p: Vector2) -> bool:
+	for i: int in polys.size():
+		if boxes[i].has_point(p) and Geometry2D.is_point_in_polygon(p, polys[i]):
+			return true
+	return false
+
+
+## Moves a circle out of any shape it overlaps. Returns the pushed position (unchanged if clear).
+func push_out(p: Vector2, r: float) -> Vector2:
+	for i: int in polys.size():
+		if not boxes[i].grow(r).has_point(p):
+			continue
+		var poly: PackedVector2Array = polys[i]
+		var inside: bool = Geometry2D.is_point_in_polygon(p, poly)
+		var best: Vector2 = p
+		var best_d: float = INF
+		for k: int in poly.size():
+			var q: Vector2 = Geometry2D.get_closest_point_to_segment(p, poly[k], poly[(k + 1) % poly.size()])
+			var d: float = p.distance_to(q)
+			if d < best_d:
+				best_d = d
+				best = q
+		if inside:
+			p = best + (best - p).normalized() * r
+		elif best_d < r:
+			p = best + (p - best).normalized() * r
+	return p

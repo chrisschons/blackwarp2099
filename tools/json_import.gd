@@ -49,6 +49,10 @@ static func _weapon(id: String, j: Dictionary) -> WeaponDef:
 		p.pierce = int(a.get("pierce", 0))
 		w.on_fire.append(_save(p, _projectile_path(id, i)))
 		i += 1
+	if i > 0:
+		# The JS gun() fires from 14 ahead of the player and keeps 0.3 of the player's velocity.
+		w.from = Vector2(14, 0)
+		w.inherit = Vector2(0.3, 0.3)
 
 	if j.has("bomb"):
 		_bomb(id, j["bomb"], w)

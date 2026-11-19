@@ -8,16 +8,16 @@
 
 config_version=5
 
-[autoload]
-
-Tune="*res://game/tune.gd"
-
 [application]
 
 config/name="Godot Game Project"
 run/main_scene="res://scenes/test_room.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[autoload]
+
+Tune="*res://game/tune.gd"
 
 [display]
 
@@ -83,9 +83,8 @@ pause={
 [physics]
 
 common/physics_ticks_per_second=120
-common/physics_interpolation=true
-
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 
