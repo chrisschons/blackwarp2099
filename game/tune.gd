@@ -25,6 +25,7 @@ extends Node
 @export_range(0.005, 0.3, 0.005) var zoom_ease: float = 0.03
 ## Multiplies every room's view height.
 @export_range(0.4, 2.5, 0.05) var view_scale: float = 1.0
+## Parallax strength: multiplies the depth of decor layers (1: the original Unity depths).
 @export_range(0, 20, 0.25) var parallax: float = 6.0
 
 @export_group("Combat")

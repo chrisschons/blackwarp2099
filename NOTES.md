@@ -569,3 +569,26 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (13 effects, screen shaders, tails and smoke, plus the full-charge split fix and its test), T4.4 shaders (effect shaders, the blast splat, depth fog). **Left for later:** rig path chains, IK, parts breaking off, and rough outlines on sprites; backdrops beyond the 8 in use (T5); the test room's backdrop still sits at z 0 (it moves to the room layout in T5).
 
 **Next:** T5, rooms and the world, when Chris says go.
+
+## T5.1: the rooms come across (2026-11-19)
+
+**What changed**
+- **All 21 JS scenes are rooms now:** `rooms/world/<id>.tscn` (snake_case file names; the room's `id` keeps the JS id). `content/world.tres` is a new `WorldDef`: the picker order and map positions from `world.json`, the start room, and all 36 exit links. The importer is `tools/room_import.gd` (`tools/import.tscn -- rooms [ids]`). Its building blocks are in `tools/rooms.gd` (`RoomTools`: new room, layer, shape, decor, entrance, exit, zoom zone, enemy, save), so the world plugin can use them later.
+- **How a room is laid out:**
+  - `Backdrop`: the room's colour, plus the big picture that pans across its spare as you cross the room (draw.js).
+  - `Layers`: one **`DepthLayer`** per JS layer and depth (bg-far … fg-near).
+  - `Pieces`: entrances, exits (doors drawn as frames, edge exits as faint bands), zoom zones.
+  - `Enemies`.
+  - `Play`: an instance of the new **`game/play.tscn`** (Combat, the player, shots, effects, camera, HUD, halftone). Every room carries it, so **any room plays on its own** (F6, or Cmd+B on a Mac).
+- **Depth works like the JS:** each frame the Room scales every DepthLayer about the camera, `k = D / (D + z)` with `D = view / 2.7`, so far layers shrink and lag and near ones grow and lead, also while a zoom zone changes the view. Decor layers' depth is × `Tune.parallax` (6, the JS default). Solid layers keep their true depth. In the editor every layer shows at its true size and place. **Deliberate difference:** the plan said Parallax2D; it only scrolls and can't scale with perspective, so I made DepthLayer instead.
+- **Shapes:** each JS shape is a `RoomShape` (a Polygon2D). The play layer's shapes get the 3-screen-pixel black outline. Solid ones (play, bg-terrain, fg-terrain) become collision when the room loads, at their true place. The depth tint comes from the room's `AtmosphereDef` (fog, darken, grey from the scene). `rough` shapes keep the outline the JS baked; their settings stay on as metadata. All 679 shapes came across, none split or dropped.
+- **Decor sprites** sit on their layers at the JS size (`scale ÷ drawnAt`). The 5 backdrops the rooms use that T4.1 hadn't copied (`art3/7/11/12/15`) are in `img/backdrops/` now.
+- **Fix for the move:** Combat and rigs found the room as their parent; now they use `Room.current()`, because they sit inside the play kit.
+
+**What to try:** open any room in `rooms/world/` and play it with F6 (Cmd+B on a Mac). Good ones: `brute_outpost` (the picture backdrop), `depth_test` (decor at every depth, with fog), `mortal_combat` (45 enemies), `the_descent` and `hot_hot_heat` (big rough-edged rooms). The player starts at the room's first entrance.
+
+**Not yet:** exits don't take you anywhere (T5.2); NPCs and the things in test-room (chain-test, switch, hazard, NPC) come in T5.3; the zone atmosphere (depth-test's dark pocket) comes in T5.2.
+
+**Checked:** screenshots of canyon, brute-outpost, the-descent, hot-hot-heat and depth-test; a 300-frame fight in mortal-combat (51 enemies, ~8 ms per frame). 19 tests pass. Bomb full peak: 26.
+
+**Next:** T5.2, travel.

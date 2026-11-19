@@ -117,7 +117,7 @@ func after(seconds: float, fn: Callable) -> void:
 ## A run of explosions crawling along the terrain from `at` the way `dir` points (the Quake;
 ## actions/blast.js crawlRun). Longer with more charges.
 func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: Color, source: HitSource) -> void:
-	var room: Room = get_parent() as Room
+	var room: Room = Room.current(self)
 	if room == null:
 		return
 	var solids: Solids = room.solids
@@ -216,7 +216,7 @@ func chain_from(at: Vector2, reach: float, hops: int, dmg: float, color: Color, 
 ## An instant laser line from `at` along `dir`, stopped by walls; hits everything on it.
 ## (weapons/bomb.js laserLine.)
 func laser_line(at: Vector2, dir: Vector2, reach: float, dmg: float, source: HitSource, width: float = 6.0) -> float:
-	var room: Room = get_parent() as Room
+	var room: Room = Room.current(self)
 	var length: float = reach
 	if room != null:
 		var t: float = 0.0

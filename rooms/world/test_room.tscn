@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1_qfcms"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_h0iy1"]
+[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_xw4ae"]
+[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="4_0ur0d"]
+[ext_resource type="Script" path="res://rooms/room_shape.gd" id="5_4t2aq"]
+[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="6_ds2y3"]
+[ext_resource type="Script" path="res://game/enemy.gd" id="7_oacsu"]
+[ext_resource type="Resource" path="res://content/enemies/dummy.tres" id="8_cy1vd"]
+[ext_resource type="Resource" path="res://content/enemies/bigdummy.tres" id="9_bbt8i"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="10_5uedy"]
+
+[sub_resource type="Resource" id="Resource_5k4v7"]
+script = ExtResource("2_h0iy1")
+far = Color(0.2901961, 0.16470589, 0.30588236, 1)
+
+[node name="test_room" type="Node2D" unique_id=252211965]
+script = ExtResource("1_qfcms")
+id = &"test-room"
+title = "Test room"
+size = Vector2(2200, 1000)
+view = 560.0
+atmosphere = SubResource("Resource_5k4v7")
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1872636316]
+script = ExtResource("3_xw4ae")
+color = Color(0.11372549, 0.08627451, 0.14901961, 1)
+
+[node name="Layers" type="Node2D" parent="." unique_id=1759557163]
+
+[node name="play" type="Node2D" parent="Layers" unique_id=2135694542]
+z_index = -60
+script = ExtResource("4_0ur0d")
+true_depth = true
+
+[node name="Shape0" type="Polygon2D" parent="Layers/play" unique_id=822966458]
+color = Color(0.3019608, 0.24705882, 0.3882353, 1)
+polygon = PackedVector2Array(0, 700, 2200, 700, 2200, 1000, 0, 1000)
+script = ExtResource("5_4t2aq")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/play" unique_id=1100101186]
+color = Color(0.3019608, 0.24705882, 0.3882353, 1)
+polygon = PackedVector2Array(0, 0, 60, 0, 60, 700, 0, 700)
+script = ExtResource("5_4t2aq")
+solid = true
+outlined = true
+
+[node name="Shape2" type="Polygon2D" parent="Layers/play" unique_id=591574395]
+color = Color(0.3019608, 0.24705882, 0.3882353, 1)
+polygon = PackedVector2Array(2140, 0, 2200, 0, 2200, 700, 2140, 700)
+script = ExtResource("5_4t2aq")
+solid = true
+outlined = true
+
+[node name="Shape3" type="Polygon2D" parent="Layers/play" unique_id=44403456]
+color = Color(0.3019608, 0.24705882, 0.3882353, 1)
+polygon = PackedVector2Array(0, 0, 2200, 0, 2200, 60, 0, 60)
+script = ExtResource("5_4t2aq")
+solid = true
+outlined = true
+
+[node name="Shape4" type="Polygon2D" parent="Layers/play" unique_id=319228472]
+color = Color(0.3019608, 0.24705882, 0.3882353, 1)
+polygon = PackedVector2Array(1500, 430, 1570, 430, 1570, 700, 1500, 700)
+script = ExtResource("5_4t2aq")
+solid = true
+outlined = true
+
+[node name="Shape5" type="Polygon2D" parent="Layers/play" unique_id=2043416432]
+color = Color(0.3019608, 0.24705882, 0.3882353, 1)
+polygon = PackedVector2Array(820, 300, 1120, 300, 1120, 335, 820, 335)
+script = ExtResource("5_4t2aq")
+solid = true
+outlined = true
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1428595773]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=637090155]
+position = Vector2(420, 560)
+script = ExtResource("6_ds2y3")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1810746118]
+
+[node name="Dummy0" type="Node2D" parent="Enemies" unique_id=1304174126]
+position = Vector2(700, 600)
+script = ExtResource("7_oacsu")
+def = ExtResource("8_cy1vd")
+
+[node name="Dummy1" type="Node2D" parent="Enemies" unique_id=1671559560]
+position = Vector2(860, 600)
+script = ExtResource("7_oacsu")
+def = ExtResource("8_cy1vd")
+
+[node name="Dummy2" type="Node2D" parent="Enemies" unique_id=2141994147]
+position = Vector2(1020, 600)
+script = ExtResource("7_oacsu")
+def = ExtResource("8_cy1vd")
+
+[node name="Dummy3" type="Node2D" parent="Enemies" unique_id=117178006]
+position = Vector2(1180, 600)
+script = ExtResource("7_oacsu")
+def = ExtResource("8_cy1vd")
+
+[node name="Bigdummy4" type="Node2D" parent="Enemies" unique_id=174399086]
+position = Vector2(1360, 590)
+script = ExtResource("7_oacsu")
+def = ExtResource("9_bbt8i")
+
+[node name="Dummy5" type="Node2D" parent="Enemies" unique_id=1895844145]
+position = Vector2(960, 240)
+script = ExtResource("7_oacsu")
+def = ExtResource("8_cy1vd")
+
+[node name="Dummy6" type="Node2D" parent="Enemies" unique_id=1229229007]
+position = Vector2(260, 600)
+script = ExtResource("7_oacsu")
+def = ExtResource("8_cy1vd")
+
+[node name="Play" parent="." unique_id=1606389321 instance=ExtResource("10_5uedy")]

@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/player.gd" id="player"]
+[ext_resource type="Script" path="res://game/camera.gd" id="camera"]
+[ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
+[ext_resource type="Script" path="res://game/combat.gd" id="combat"]
+[ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
+[ext_resource type="Script" path="res://game/fx.gd" id="fx"]
+[ext_resource type="Script" path="res://game/primary_slot.gd" id="slot"]
+[ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
+[ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
+[ext_resource type="Resource" path="res://content/weapons/bomb.tres" id="bomb_weapon"]
+[ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
+[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
+
+[sub_resource type="CircleShape2D" id="player_shape"]
+radius = 6.0
+
+[sub_resource type="ShaderMaterial" id="halftone_mat"]
+shader = ExtResource("halftone_shader")
+
+[node name="Play" type="Node2D"]
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("player", "bullets", "fx")]
+script = ExtResource("combat")
+player = NodePath("../Player")
+bullets = NodePath("../Bullets")
+fx = NodePath("../Fx")
+
+[node name="Player" type="CharacterBody2D" parent="."]
+motion_mode = 1
+script = ExtResource("player")
+
+[node name="Shape" type="CollisionShape2D" parent="Player"]
+shape = SubResource("player_shape")
+
+[node name="Visual" type="Node2D" parent="Player"]
+
+[node name="Flame" type="Polygon2D" parent="Player/Visual"]
+visible = false
+position = Vector2(-13.2, 0)
+color = Color(0.941, 0.541, 0.235, 0.8)
+polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
+
+[node name="Sprite" type="Sprite2D" parent="Player/Visual"]
+scale = Vector2(0.721, 0.721)
+texture = ExtResource("tex")
+offset = Vector2(-6, 11.6)
+
+[node name="PrimarySlot" type="Node" parent="Player"]
+script = ExtResource("slot")
+weapons = Array[Resource]([ExtResource("crystals")])
+
+[node name="SpecialSlot" type="Node2D" parent="Player"]
+script = ExtResource("special_slot")
+weapons = Array[Resource]([ExtResource("bomb_weapon")])
+
+[node name="HeavySlot" type="Node2D" parent="Player"]
+script = ExtResource("heavy_slot")
+heavy = ExtResource("punch")
+
+[node name="Bullets" type="Node2D" parent="."]
+script = ExtResource("bullets")
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("fx")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+process_callback = 0
+script = ExtResource("camera")
+target = NodePath("../Player")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Debug" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -140.0
+offset_right = 600.0
+offset_bottom = -8.0
+grow_vertical = 0
+script = ExtResource("hud")
+
+[node name="Halftone" type="CanvasLayer" parent="."]
+
+[node name="Dots" type="ColorRect" parent="Halftone"]
+material = SubResource("halftone_mat")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

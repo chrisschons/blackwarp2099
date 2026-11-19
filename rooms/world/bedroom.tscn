@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1_ubveh"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_gaa14"]
+[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_7dp3t"]
+[ext_resource type="Texture2D" path="res://img/backdrops/art4.png" id="4_80i10"]
+[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_23ege"]
+[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_tx4l6"]
+[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_eh6u7"]
+[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_ur0lb"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="9_uf23p"]
+
+[sub_resource type="Resource" id="Resource_hwldl"]
+script = ExtResource("2_gaa14")
+far = Color(0.23921569, 0.14117648, 0.2509804, 1)
+
+[node name="bedroom" type="Node2D" unique_id=237223092]
+script = ExtResource("1_ubveh")
+id = &"bedroom"
+title = "bedroom"
+size = Vector2(900, 577)
+view = 460.0
+atmosphere = SubResource("Resource_hwldl")
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=2130216748]
+script = ExtResource("3_7dp3t")
+color = Color(0.16470589, 0.101960786, 0.18039216, 1)
+texture = ExtResource("4_80i10")
+scroll = 0.0
+
+[node name="Layers" type="Node2D" parent="." unique_id=645483025]
+
+[node name="bg_objects" type="Node2D" parent="Layers" unique_id=812128094]
+z_index = -200
+script = ExtResource("5_23ege")
+z = 3.5
+layer = &"bg-objects"
+
+[node name="Shape0" type="Polygon2D" parent="Layers/bg_objects" unique_id=728505258]
+color = Color(0.2901961, 0.16470589, 0.25882354, 1)
+polygon = PackedVector2Array(196, 351, 210, 351, 210, 520, 196, 520)
+script = ExtResource("6_tx4l6")
+
+[node name="Shape1" type="Polygon2D" parent="Layers/bg_objects" unique_id=253483929]
+color = Color(0.22745098, 0.37254903, 0.5411765, 1)
+polygon = PackedVector2Array(470, 90, 620, 90, 620, 200, 470, 200)
+script = ExtResource("6_tx4l6")
+
+[node name="Shape2" type="Polygon2D" parent="Layers/bg_objects" unique_id=568843748]
+color = Color(0.16470589, 0.101960786, 0.18039216, 1)
+polygon = PackedVector2Array(540, 90, 550, 90, 550, 200, 540, 200)
+script = ExtResource("6_tx4l6")
+
+[node name="Shape3" type="Polygon2D" parent="Layers/bg_objects" unique_id=772063082]
+color = Color(0.16470589, 0.101960786, 0.18039216, 1)
+polygon = PackedVector2Array(470, 140, 620, 140, 620, 148, 470, 148)
+script = ExtResource("6_tx4l6")
+
+[node name="Shape4" type="Polygon2D" parent="Layers/bg_objects" unique_id=613839978]
+color = Color(1, 0.56078434, 0.72156864, 1)
+polygon = PackedVector2Array(690, 150, 750, 150, 750, 230, 690, 230)
+script = ExtResource("6_tx4l6")
+
+[node name="play" type="Node2D" parent="Layers" unique_id=731617604]
+z_index = -60
+script = ExtResource("5_23ege")
+true_depth = true
+
+[node name="Shape0" type="Polygon2D" parent="Layers/play" unique_id=524308074]
+color = Color(0.41960785, 0.24705882, 0.36862746, 1)
+polygon = PackedVector2Array(0, 34, 52, 34, 77, 34, 80, 34, 160, 34, 169, 34, 194, 34, 240, 34, 320, 34, 400, 34, 480, 34, 560, 34, 640, 34, 720, 34, 800, 34, 880, 34, 900, 34, 900, -60, 0, -60)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/play" unique_id=1294103517]
+color = Color(0.41960785, 0.24705882, 0.36862746, 1)
+polygon = PackedVector2Array(0, 520, 52, 520, 77, 520, 80, 520, 160, 520, 169, 520, 194, 520, 240, 520, 320, 520, 400, 520, 480, 520, 560, 520, 640, 520, 720, 520, 800, 520, 880, 520, 900, 520, 900, 637, 0, 637)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape2" type="Polygon2D" parent="Layers/play" unique_id=1117437580]
+color = Color(0.41960785, 0.24705882, 0.36862746, 1)
+polygon = PackedVector2Array(30, 0, 30, 80, 30, 160, 30, 170, 30, 240, 30, 265, 30, 320, 30, 352, 30, 357, 30, 400, 30, 480, 30, 560, 30, 577, -60, 577, -60, 0)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape3" type="Polygon2D" parent="Layers/play" unique_id=1390676841]
+color = Color(0.41960785, 0.24705882, 0.36862746, 1)
+polygon = PackedVector2Array(870, 0, 870, 80, 870, 160, 870, 170, 870, 240, 870, 265, 870, 320, 870, 352, 870, 357, 870, 400, 870, 480, 870, 560, 870, 577, 960, 577, 960, 0)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape4" type="Polygon2D" parent="Layers/play" unique_id=240773243]
+color = Color(0.5411765, 0.33333334, 0.47058824, 1)
+polygon = PackedVector2Array(33, 351, 213, 351, 213, 379, 33, 379)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape5" type="Polygon2D" parent="Layers/play" unique_id=175921732]
+color = Color(0.7529412, 0.3764706, 0.49411765, 1)
+polygon = PackedVector2Array(600, 468, 830, 468, 830, 520, 600, 520)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape6" type="Polygon2D" parent="Layers/play" unique_id=363821633]
+color = Color(0.9254902, 0.89411765, 0.8156863, 1)
+polygon = PackedVector2Array(780, 440, 830, 440, 830, 470, 780, 470)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape7" type="Polygon2D" parent="Layers/play" unique_id=387774818]
+color = Color(0.3529412, 0.20392157, 0.3137255, 1)
+polygon = PackedVector2Array(300, 430, 390, 430, 390, 520, 300, 520)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Shape8" type="Polygon2D" parent="Layers/play" unique_id=1062110092]
+color = Color(1, 0.83137256, 0.2784314, 1)
+polygon = PackedVector2Array(320, 404, 338, 404, 338, 430, 320, 430)
+script = ExtResource("6_tx4l6")
+solid = true
+outlined = true
+
+[node name="Pieces" type="Node2D" parent="." unique_id=153536522]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=110179363]
+position = Vector2(123, 311)
+script = ExtResource("7_eh6u7")
+
+[node name="Entrance_from_duncan_town" type="Node2D" parent="Pieces" unique_id=1377229639]
+position = Vector2(123, 311)
+script = ExtResource("7_eh6u7")
+id = &"from-duncan-town"
+
+[node name="Exit_duncan_town" type="Node2D" parent="Pieces" unique_id=1153488030]
+position = Vector2(83, 211)
+script = ExtResource("8_ur0lb")
+to = &"duncan-town"
+at = &"from-bedroom"
+door = true
+
+[node name="Enemies" type="Node2D" parent="." unique_id=650599486]
+
+[node name="Play" parent="." unique_id=1705329677 instance=ExtResource("9_uf23p")]
