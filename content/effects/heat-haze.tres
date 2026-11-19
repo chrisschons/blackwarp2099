@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_006pa"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_6580e"]
+
+[sub_resource type="Curve" id="Curve_q21xg"]
+_data = [Vector2(0, 0), 0.0, 3.3333333, 1, 1, Vector2(0.3, 1), 3.3333333, -1.4285716, 1, 1, Vector2(1, 0), -1.4285716, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_aao55"]
+script = ExtResource("1_006pa")
+alpha_over = SubResource("Curve_q21xg")
+rate = 10.0
+from = 1
+from_radius = 30.0
+aim = 1
+angle = -1.5708
+arc = 0.5
+speed = 30.0
+speed_plus = 40.0
+life = 0.8
+life_plus = 0.5
+size = 22.0
+size_plus = 14.0
+
+[sub_resource type="Resource" id="Resource_nscps"]
+script = ExtResource("1_006pa")
+kind = 4
+shader = &"refract"
+params = {
+"amount": 7.0,
+"scale": 22.0,
+"speed": 1.5
+}
+
+[resource]
+script = ExtResource("2_6580e")
+name = "Heat haze (starter)"
+loop = true
+layers = Array[ExtResource("1_006pa")]([SubResource("Resource_aao55"), SubResource("Resource_nscps")])

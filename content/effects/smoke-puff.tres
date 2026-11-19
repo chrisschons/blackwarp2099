@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_awam1"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_p0h82"]
+
+[sub_resource type="Curve" id="Curve_v8x04"]
+_data = [Vector2(0, 1), 0.0, -1.0, 1, 1, Vector2(1, 0), -1.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_18ucd"]
+script = ExtResource("1_awam1")
+alpha = 0.35
+alpha_over = SubResource("Curve_v8x04")
+burst = 1
+arc = 0.0
+life = 2.0
+size = 4.0
+grow = 14.0
+drift = Vector2(0, -6)
+jitter = 1.5
+
+[resource]
+script = ExtResource("2_p0h82")
+name = "Smoke puff"
+under = true
+layers = Array[ExtResource("1_awam1")]([SubResource("Resource_18ucd")])

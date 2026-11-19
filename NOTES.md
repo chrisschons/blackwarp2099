@@ -524,3 +524,22 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **Checked:** a gallery of all 8 rigs animating (boost flame on, the switch posed on, chain-test alert, the bossman's crouching legs, a hit flash); in the enemy room the player is the beast with the rider on its saddle, and the midboss is the bossman rig with its health bar.
 
 **Next:** T4.3, effects.
+
+## T4.3: effects; and a fix for the full-charge split (2026-11-19)
+
+**Fix (a bug from T2.4):** since T2.4 (`4267f35`) a full-charge Bomb (and every bomb type) hadn't split into bomblets when it blew, and plain shots didn't spark on walls: an edit that let shots without a blast use `on_blow` moved the split under it. Found by a regression drive in this step; fixed in `Bullets._end`. **New test** `tests/test_bullets.gd` (it runs the real test room): a full-charge bomb leaves its 5 bomblets; a plain one leaves none. 19 tests now, all passing.
+
+**What changed**
+- **`EffectDef`** + **`EffectLayer`** (`defs/`; all 13 JS effects imported to `content/effects/` by `tools/effect_import.gd`, `tools/import.tscn -- effects`): emitters (bursts and rates, rates that follow the host's speed; from a point, circle, line or box; aimed along the effect's direction, fixed or outward; speed, life and size with random parts that `power` can scale; grow, drag, gravity, drift, jitter, a flow field; alpha and size **Curves**, a colour **Gradient**; circle, drip, splat or sprite particles; ghosts; outlines), shapes (rings and discs with radius, width and alpha curves), ribbons (a tapering trail behind a host), feel (shake, hitstop, a camera punch, a screen flash) and screen shaders. Only the chosen kind's settings show.
+- **`Fx`** (`game/fx.gd`) is now the effects engine (port of `game/vfx/vfx.js`): `play(def, { at, dir, color, count, power, radius, host, set })`; looping effects follow a host until it's gone or stopped; under / over the shots; capped particles (oldest go first). `ink()`, `sparks()` and `ring()` now play the `ink`, `sparks` and `blast-ring` presets, as in the JS.
+- **Screen shaders:** `fx/posterize.gdshader` (new) and the halftone, for `print-hit`.
+- **Projectile tails and smoke** (`ProjectileDef` Trail group): the Gjallarhorn's rocket and shards now leave their JS tails and smoke puffs (they were missing since T2.2a).
+- **Socket effects:** a rig socket can carry a looping effect (chain-test's cable sparks).
+- **Camera punch:** the camera kicks its zoom by `Fx.punch`.
+- **Playground:** Click → "Effect: …" plays any effect where you click.
+
+**Left for T4.4:** shaders over an effect's own drawing (goo-blob's metaball, dissolve-burst, bleed-fog's fog, heat-haze's refraction, outlines). Those effects play without them for now (they look plainer than in PixiJS).
+
+**Checked:** all 13 effects play in the playground (the blast ring, the halftone explosion's disc and sparks, the ink splat's splats and drips, the picture burst's leaves and blots, the spark spray's ribbon, smoke, goo, fog); print-hit posterizes and halftones the screen for a moment; the Gjallarhorn's rockets trail tails and smoke; the Bomb: tap 1, half 3, full 26 at the peak (with bomblets). Bullet stress: step ~3.3 ms.
+
+**Next:** T4.4, shaders.

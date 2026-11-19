@@ -32,6 +32,18 @@ extends Resource
 ## Bounces off terrain this many times; the next contact ends it.
 @export_range(0, 8, 1) var bounces: int = 0
 
+@export_group("Trail")
+## A fading, tapering tail through where it's been, this many steps long. 0: none.
+@export_range(0, 60, 1) var tail_length: int = 0
+@export var tail_color: Color = Color.WHITE
+## Puffs of smoke left behind every `smoke_every` (the smoke-puff effect, at this size, growth and
+## life). 0: none.
+@export_range(0, 1, 0.002, "suffix:s") var smoke_every: float = 0.0
+@export_range(0, 50, 0.5) var smoke_size: float = 4.0
+@export_range(0, 100, 0.5) var smoke_grow: float = 14.0
+@export_range(0, 10, 0.1, "suffix:s") var smoke_life: float = 2.0
+@export var smoke_color: Color = Color(0.6, 0.56, 0.59)
+
 @export_group("Hit")
 @export_range(0, 100, 0.1, "or_greater") var damage: float = 0.0
 @export_range(0, 50, 0.5, "or_greater", "suffix:px") var radius: float = 3.0

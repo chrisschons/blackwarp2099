@@ -51,7 +51,8 @@ func _target_view(room: Room) -> float:
 
 
 func _apply_zoom() -> void:
-	var z: float = get_viewport_rect().size.y / view
+	var kick: float = Combat.current.fx.punch if Combat.current != null and Combat.current.fx != null else 0.0
+	var z: float = get_viewport_rect().size.y / view * (1.0 + kick)
 	zoom = Vector2(z, z)
 
 

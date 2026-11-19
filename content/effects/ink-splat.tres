@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_iliuo"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_t1nev"]
+
+[sub_resource type="Curve" id="Curve_xoji6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.8, 1), 0.0, -5.0, 1, 1, Vector2(1, 0), -5.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_to5vj"]
+_data = [Vector2(0, 0.3), 0.0, 4.6666665, 1, 1, Vector2(0.15, 1), 4.6666665, -0.17647055, 1, 1, Vector2(1, 0.85), -0.17647055, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_b0pjj"]
+script = ExtResource("1_iliuo")
+has_color = true
+color = Color(0.043137256, 0.039215688, 0.07058824, 1)
+alpha_over = SubResource("Curve_xoji6")
+burst = 12
+arc = 1.6
+speed = 120.0
+speed_plus = 380.0
+speed_scales = 2
+life_plus = 0.6
+size = 4.0
+size_plus = 9.0
+size_scales = 1
+size_over = SubResource("Curve_to5vj")
+drag = 7.0
+particle = 2
+splat_points = 8
+splat_rough = 0.55
+
+[sub_resource type="Curve" id="Curve_8piua"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_hht6b"]
+script = ExtResource("1_iliuo")
+has_color = true
+color = Color(0.043137256, 0.039215688, 0.07058824, 1)
+alpha_over = SubResource("Curve_8piua")
+burst = 9
+arc = 1.1
+speed = 260.0
+speed_plus = 420.0
+speed_scales = 2
+life = 0.3
+life_plus = 0.4
+size_plus = 3.0
+drag = 4.0
+gravity = 500.0
+particle = 1
+drip_stretch = 3.0
+drip_full_at = 400.0
+
+[sub_resource type="Resource" id="Resource_4g5sw"]
+script = ExtResource("1_iliuo")
+kind = 3
+shake = 2.0
+feel_scales = true
+
+[resource]
+script = ExtResource("2_t1nev")
+name = "Ink splat (starter)"
+color = Color(0.043137256, 0.039215688, 0.07058824, 1)
+layers = Array[ExtResource("1_iliuo")]([SubResource("Resource_b0pjj"), SubResource("Resource_hht6b"), SubResource("Resource_4g5sw")])

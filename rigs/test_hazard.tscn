@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://game/rig_chain.gd" id="3_5g0se"]
 [ext_resource type="Script" path="res://game/rig_socket.gd" id="4_s03at"]
 
-[node name="TestHazard" type="Node2D" unique_id=477612044]
+[node name="TestHazard" type="Node2D" unique_id=1070300587]
 script = ExtResource("1_3f6vd")
 rig_color = Color(1, 0.3529412, 0.23921569, 1)
 motions = Array[Dictionary]([{
@@ -22,24 +22,24 @@ motions = Array[Dictionary]([{
 "type": "sine"
 }])
 
-[node name="Anchor" type="Node2D" parent="." unique_id=1095650083]
+[node name="Anchor" type="Node2D" parent="." unique_id=834850905]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"anchor"
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Anchor" unique_id=306486423]
+[node name="Art" type="Polygon2D" parent="Anchor" unique_id=1727140266]
 color = Color(0.3529412, 0.32156864, 0.4392157, 1)
 polygon = PackedVector2Array(-9, -4, 9, -4, 9, 4, -9, 4)
 
-[node name="Outline" type="Line2D" parent="Anchor" unique_id=409421435]
+[node name="Outline" type="Line2D" parent="Anchor" unique_id=926337207]
 points = PackedVector2Array(-9, -4, 9, -4, 9, 4, -9, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Ball" type="Node2D" parent="." unique_id=439931636]
+[node name="Ball" type="Node2D" parent="." unique_id=606908145]
 z_index = 2
 script = ExtResource("2_d0qac")
 part_id = &"ball"
@@ -49,125 +49,125 @@ follow_pos = 0.9
 damping = 0.25
 leash = 26.0
 
-[node name="Art" type="Polygon2D" parent="Ball" unique_id=1126097593]
+[node name="Art" type="Polygon2D" parent="Ball" unique_id=1562650075]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(14, 0, 13.522962, 3.6234665, 12.124355, 7, 9.899495, 9.899495, 6.9999995, 12.124356, 3.623467, 13.522962, -6.119594e-07, 14, -3.6234665, 13.522962, -7.000001, 12.124355, -9.899495, 9.899495, -12.124355, 7.000001, -13.522962, 3.623468, -14, -1.2239188e-06, -13.522962, -3.623467, -12.124355, -6.9999995, -9.899496, -9.899494, -6.9999986, -12.124356, -3.6234658, -13.522963, 1.6694833e-07, -14, 3.6234663, -13.522962, 6.9999986, -12.124356, 9.899493, -9.899496, 12.124354, -7.0000024, 13.522963, -3.6234636)
 
-[node name="Outline" type="Line2D" parent="Ball" unique_id=1016137233]
+[node name="Outline" type="Line2D" parent="Ball" unique_id=493661003]
 points = PackedVector2Array(14, 0, 13.522962, 3.6234665, 12.124355, 7, 9.899495, 9.899495, 6.9999995, 12.124356, 3.623467, 13.522962, -6.119594e-07, 14, -3.6234665, 13.522962, -7.000001, 12.124355, -9.899495, 9.899495, -12.124355, 7.000001, -13.522962, 3.623468, -14, -1.2239188e-06, -13.522962, -3.623467, -12.124355, -6.9999995, -9.899496, -9.899494, -6.9999986, -12.124356, -3.6234658, -13.522963, 1.6694833e-07, -14, 3.6234663, -13.522962, 6.9999986, -12.124356, 9.899493, -9.899496, 12.124354, -7.0000024, 13.522963, -3.6234636)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Spike0" type="Node2D" parent="." unique_id=994117571]
+[node name="Spike0" type="Node2D" parent="." unique_id=999546881]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"spike0"
 parent_id = &"ball"
 
-[node name="Art" type="Polygon2D" parent="Spike0" unique_id=68885141]
+[node name="Art" type="Polygon2D" parent="Spike0" unique_id=1602102296]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(12, -4, 24, 0, 12, 4)
 
-[node name="Outline" type="Line2D" parent="Spike0" unique_id=34940758]
+[node name="Outline" type="Line2D" parent="Spike0" unique_id=376825632]
 points = PackedVector2Array(12, -4, 24, 0, 12, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Spike1" type="Node2D" parent="." unique_id=1362321229]
+[node name="Spike1" type="Node2D" parent="." unique_id=181978372]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"spike1"
 parent_id = &"ball"
 rest_rot = 1.0472
 
-[node name="Art" type="Polygon2D" parent="Spike1" unique_id=1272015364]
+[node name="Art" type="Polygon2D" parent="Spike1" unique_id=1817805230]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(12, -4, 24, 0, 12, 4)
 
-[node name="Outline" type="Line2D" parent="Spike1" unique_id=2021223876]
+[node name="Outline" type="Line2D" parent="Spike1" unique_id=1567943753]
 points = PackedVector2Array(12, -4, 24, 0, 12, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Spike2" type="Node2D" parent="." unique_id=183705730]
+[node name="Spike2" type="Node2D" parent="." unique_id=323407806]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"spike2"
 parent_id = &"ball"
 rest_rot = 2.0944
 
-[node name="Art" type="Polygon2D" parent="Spike2" unique_id=1939738688]
+[node name="Art" type="Polygon2D" parent="Spike2" unique_id=405861558]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(12, -4, 24, 0, 12, 4)
 
-[node name="Outline" type="Line2D" parent="Spike2" unique_id=1251353312]
+[node name="Outline" type="Line2D" parent="Spike2" unique_id=1406365055]
 points = PackedVector2Array(12, -4, 24, 0, 12, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Spike3" type="Node2D" parent="." unique_id=1584946394]
+[node name="Spike3" type="Node2D" parent="." unique_id=2100105478]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"spike3"
 parent_id = &"ball"
 rest_rot = -3.1416
 
-[node name="Art" type="Polygon2D" parent="Spike3" unique_id=480754984]
+[node name="Art" type="Polygon2D" parent="Spike3" unique_id=2020736658]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(12, -4, 24, 0, 12, 4)
 
-[node name="Outline" type="Line2D" parent="Spike3" unique_id=785464979]
+[node name="Outline" type="Line2D" parent="Spike3" unique_id=585890619]
 points = PackedVector2Array(12, -4, 24, 0, 12, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Spike4" type="Node2D" parent="." unique_id=347351303]
+[node name="Spike4" type="Node2D" parent="." unique_id=883698808]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"spike4"
 parent_id = &"ball"
 rest_rot = -2.0944
 
-[node name="Art" type="Polygon2D" parent="Spike4" unique_id=1796439288]
+[node name="Art" type="Polygon2D" parent="Spike4" unique_id=914900069]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(12, -4, 24, 0, 12, 4)
 
-[node name="Outline" type="Line2D" parent="Spike4" unique_id=1556960453]
+[node name="Outline" type="Line2D" parent="Spike4" unique_id=561497948]
 points = PackedVector2Array(12, -4, 24, 0, 12, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Spike5" type="Node2D" parent="." unique_id=1242685050]
+[node name="Spike5" type="Node2D" parent="." unique_id=580723355]
 z_index = 1
 script = ExtResource("2_d0qac")
 part_id = &"spike5"
 parent_id = &"ball"
 rest_rot = -1.0472
 
-[node name="Art" type="Polygon2D" parent="Spike5" unique_id=355076571]
+[node name="Art" type="Polygon2D" parent="Spike5" unique_id=1034133185]
 color = Color(1, 0.3529412, 0.23921569, 1)
 polygon = PackedVector2Array(12, -4, 24, 0, 12, 4)
 
-[node name="Outline" type="Line2D" parent="Spike5" unique_id=209507273]
+[node name="Outline" type="Line2D" parent="Spike5" unique_id=1574037638]
 points = PackedVector2Array(12, -4, 24, 0, 12, 4)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Chain" type="Line2D" parent="." unique_id=1190094917]
+[node name="Chain" type="Line2D" parent="." unique_id=1013025246]
 width = 3.0
 default_color = Color(0.3529412, 0.32156864, 0.4392157, 1)
 joint_mode = 2
@@ -180,7 +180,7 @@ to_part = &"ball"
 segments = 6
 length = 72.0
 
-[node name="SocketCore" type="Marker2D" parent="." unique_id=1632332964]
+[node name="SocketCore" type="Marker2D" parent="." unique_id=1841587998]
 script = ExtResource("4_s03at")
 socket_id = &"core"
 part_id = &"ball"

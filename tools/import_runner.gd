@@ -14,6 +14,8 @@ func _ready() -> void:
 		JsonImport.run()
 	elif args[0] == "heavies":
 		JsonImport.import_heavies()
+	elif args[0] == "effects":
+		EffectImport.run()
 	elif args[0] == "rigs":
 		RigImport.run()
 	elif args[0] == "enemies":  # all of them, or the ids after it

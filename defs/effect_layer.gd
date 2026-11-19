@@ -1,0 +1,141 @@
+@tool
+class_name EffectLayer
+extends Resource
+## One layer of an effect (port of the JS effect layers; see game/vfx/vfx.js). All start together,
+## or `at` seconds in. Only the chosen kind's settings show. Numbers with a "plus" have a random part
+## (base + up to plus); "scales" says which part an effect's `power` multiplies.
+
+enum Kind { EMITTER, SHAPE, RIBBON, FEEL, SHADER }
+enum Aim { DIR, FIXED, OUT }
+enum From { POINT, CIRCLE, LINE, BOX }
+enum Scales { NONE, PLUS, ALL }
+enum Particle { CIRCLE, DRIP, SPLAT, SPRITE }
+enum Turn { ALONG, SPIN }
+enum Shape { RING, DISC }
+
+@export var kind: Kind = Kind.EMITTER:
+	set(v):
+		kind = v
+		notify_property_list_changed()
+## Starts this long after the effect does.
+@export_range(0, 10, 0.01, "suffix:s") var at: float = 0.0
+## A steady rate or a shader runs this long (a looping effect: until it's stopped).
+@export_range(0, 30, 0.05, "suffix:s") var duration: float = 0.0
+## Its own colour (otherwise the effect's / the caller's).
+@export var has_color: bool = false
+@export var color: Color = Color.WHITE
+@export_range(0, 1, 0.01) var alpha: float = 1.0
+## Over its life (0 to 1).
+@export var alpha_over: Curve
+
+@export_group("Emitter")
+## Particles at once (the caller's `count` replaces it).
+@export_range(0, 500, 1) var burst: int = 0
+## Particles a second; with `rate_by_speed`, from `rate` at host speed `rate_range.x` to `rate_max`
+## at `rate_range.y`.
+@export_range(0, 1000, 1) var rate: float = 0.0
+@export var rate_by_speed: bool = false
+@export_range(0, 2000, 1) var rate_max: float = 0.0
+@export var rate_range: Vector2 = Vector2(0, 600)
+@export var from: From = From.POINT
+@export_range(0, 1000, 1) var from_radius: float = 0.0
+## Circle: only on its edge.
+@export var from_edge: bool = false
+@export var from_size: Vector2 = Vector2.ZERO
+@export var aim: Aim = Aim.DIR
+@export_range(-6.2832, 6.2832, 0.01) var angle: float = 0.0
+## Spread round the aim (6.28: all round).
+@export_range(0, 6.2832, 0.01) var arc: float = 6.2832
+@export_range(0, 3000, 1) var speed: float = 0.0
+@export_range(0, 3000, 1) var speed_plus: float = 0.0
+@export var speed_scales: Scales = Scales.NONE
+@export_range(0, 20, 0.01, "suffix:s") var life: float = 0.5
+@export_range(0, 20, 0.01, "suffix:s") var life_plus: float = 0.0
+## Curves run over this long instead of each particle's own life (0: its life).
+@export_range(0, 20, 0.01, "suffix:s") var curves_over: float = 0.0
+@export_range(0, 200, 0.1) var size: float = 2.0
+@export_range(0, 200, 0.1) var size_plus: float = 0.0
+@export var size_scales: Scales = Scales.NONE
+@export var size_over: Curve
+@export_range(0, 200, 0.5) var grow: float = 0.0
+@export_range(0, 30, 0.1) var drag: float = 0.0
+@export_range(-3000, 3000, 10) var gravity: float = 0.0
+@export var drift: Vector2 = Vector2.ZERO
+@export_range(0, 50, 0.5) var jitter: float = 0.0
+## Drifts along a slowly changing field (smoke in moving air).
+@export_range(0, 500, 1) var flow_strength: float = 0.0
+@export_range(0, 0.1, 0.001) var flow_scale: float = 0.01
+@export_range(0, 5, 0.05) var flow_speed: float = 0.0
+## Colour over its life (otherwise `color` / the effect's).
+@export var colors: Gradient
+@export var particle: Particle = Particle.CIRCLE
+## Drip: stretched along its way, fully at `drip_full_at` speed.
+@export_range(0, 10, 0.1) var drip_stretch: float = 2.0
+@export_range(1, 2000, 10) var drip_full_at: float = 300.0
+## Splat: a jagged blob of `splat_points`, each dipping up to `splat_rough`.
+@export_range(3, 24, 1) var splat_points: int = 7
+@export_range(0, 1, 0.05) var splat_rough: float = 0.5
+@export var texture: Texture2D
+@export var turn: Turn = Turn.ALONG
+@export_range(0, 30, 0.5) var spin: float = 6.0
+## Fading copies behind it.
+@export_range(0, 10, 1) var ghosts: int = 0
+@export_range(0, 0.2, 0.001, "suffix:s") var ghost_gap: float = 0.03
+@export_range(0, 10, 0.5) var outline: float = 0.0
+
+@export_group("Shape")
+@export var shape: Shape = Shape.RING
+@export_range(0, 1000, 1) var radius: float = 40.0
+@export var radius_over: Curve
+@export_range(0, 100, 0.5) var width: float = 4.0
+@export var width_over: Curve
+## Follows its host.
+@export var follow: bool = false
+
+@export_group("Feel")
+@export_range(0, 30, 0.5) var shake: float = 0.0
+@export_range(0, 0.5, 0.005, "suffix:s") var hitstop: float = 0.0
+## A quick camera zoom kick.
+@export_range(0, 0.5, 0.005) var punch: float = 0.0
+## Shake and punch × the effect's power.
+@export var feel_scales: bool = false
+## A screen flash (0: none).
+@export_range(0, 2, 0.01, "suffix:s") var flash_time: float = 0.0
+@export var flash_color: Color = Color.WHITE
+@export_range(0, 1, 0.05) var flash_alpha: float = 0.6
+
+@export_group("Shader")
+## Over the whole screen for `duration` (otherwise over the effect's own drawing: T4.4).
+@export var on_screen: bool = false
+@export var shader: StringName = &""
+@export var params: Dictionary = {}
+
+
+func _validate_property(property: Dictionary) -> void:
+	var groups: Dictionary = { "Emitter": Kind.EMITTER, "Shape": Kind.SHAPE, "Feel": Kind.FEEL, "Shader": Kind.SHADER }
+	var owner_group: String = ""
+	if groups.has(property.name):
+		owner_group = property.name
+	else:
+		for g: String in _members:
+			if (_members[g] as Array).has(property.name):
+				owner_group = g
+	if owner_group == "" or owner_group == "Ribbon":
+		return
+	var show: bool = kind == groups[owner_group] or (kind == Kind.RIBBON
+		and property.name in ["width", "width_over", "Shape", "life"])
+	if not show:
+		var is_group: bool = property.usage & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP) != 0
+		property.usage = PROPERTY_USAGE_NONE if is_group else PROPERTY_USAGE_NO_EDITOR
+
+
+const _members: Dictionary = {
+	"Emitter": ["burst", "rate", "rate_by_speed", "rate_max", "rate_range", "from", "from_radius", "from_edge",
+		"from_size", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
+		"size", "size_plus", "size_scales", "size_over", "grow", "drag", "gravity", "drift", "jitter", "flow_strength",
+		"flow_scale", "flow_speed", "colors", "particle", "drip_stretch", "drip_full_at", "splat_points", "splat_rough",
+		"texture", "turn", "spin", "ghosts", "ghost_gap", "outline"],
+	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
+	"Feel": ["shake", "hitstop", "punch", "feel_scales", "flash_time", "flash_color", "flash_alpha"],
+	"Shader": ["on_screen", "shader", "params"],
+}

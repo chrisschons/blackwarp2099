@@ -106,6 +106,8 @@ static func _build(j: Dictionary) -> Rig:
 		k.rot = s.get("rot", 0.0)
 		k.chain_id = StringName(s.get("chain", ""))
 		k.along = s.get("along", 1.0)
+		if s.has("effect"):
+			k.effect = load("res://content/effects/%s.tres" % s.effect)
 		rig.add_child(k)
 	for n: Node in rig.get_children():
 		_own(n, rig)

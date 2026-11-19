@@ -53,6 +53,10 @@ func _ready() -> void:
 		_options[StringName(name)] = StringName(sets[name].get("default", ""))
 	_paint()
 	_step(0.0, true)
+	if not Engine.is_editor_hint() and Combat.current != null:  # effects that live on sockets
+		for s: RigSocket in _sockets:
+			if s.effect != null:
+				Combat.current.fx.play.call_deferred(s.effect, { "host": s, "color": rig_color })
 
 
 func _collect() -> void:

@@ -11,6 +11,7 @@ const WEAPONS_DIR: String = "res://content/weapons"
 const ENEMIES_DIR: String = "res://content/enemies"
 const STATUSES_DIR: String = "res://content/statuses"
 const RELICS_DIR: String = "res://content/relics"
+const EFFECTS_DIR: String = "res://content/effects"
 const CHARGES: Array[float] = [0.0, 0.5, 1.0]
 
 ## The weapon to start with. Drop any weapon .tres here (or pick in the overlay while it runs).
@@ -24,7 +25,7 @@ var _specials: Array[WeaponDef] = []
 var _watch: Dictionary = {}  ## path → modified time
 var _watch_t: float = 0.0
 var _click: int = 0  ## index into _click_items
-var _click_items: Array[Dictionary] = []  ## { "enemy": EnemyDef } or { "status": StringName }
+var _click_items: Array[Dictionary] = []  ## { "enemy": EnemyDef }, { "status": StringName } or { "effect": EffectDef }
 var _weapon_paths: Array[String] = []
 var _boxes: Dictionary = {}  ## weapon path → its CheckBox in the Loadout panel
 var _status: Label
@@ -50,6 +51,9 @@ func _ready() -> void:
 	for path: String in _tres_in(STATUSES_DIR):
 		var s: StatusDef = load(path)
 		_click_items.append({ "status": StringName(path.get_file().get_basename()), "label": "Status: %s" % s.name })
+	for path: String in _tres_in(EFFECTS_DIR):
+		var fx: EffectDef = load(path)
+		_click_items.append({ "effect": fx, "label": "Effect: %s" % fx.name })
 	_weapon_paths = _tres_in(WEAPONS_DIR)
 	_build_overlay()
 	_build_loadout()
@@ -137,15 +141,17 @@ func _files_of(w: WeaponDef) -> Array[String]:
 	return out
 
 
-## Click on the playground (not the overlay): place the chosen enemy, or put the chosen status on
-## the enemy under the cursor.
+## Click on the playground (not the overlay): place the chosen enemy, put the chosen status on the
+## enemy under the cursor, or play the chosen effect there.
 func _unhandled_input(event: InputEvent) -> void:
 	var mb: InputEventMouseButton = event as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or _click_items.is_empty():
 		return
 	var at: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * mb.position
 	var item: Dictionary = _click_items[_click]
-	if item.has("enemy"):
+	if item.has("effect"):
+		Combat.current.fx.play(item.effect, { "at": at, "dir": Vector2.from_angle(randf() * TAU), "radius": 80.0 })
+	elif item.has("enemy"):
 		var e: Enemy = Enemy.new()
 		e.def = item.enemy
 		e.position = at

@@ -1,13 +1,14 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/rig.gd" id="1_v0vgo"]
-[ext_resource type="Script" path="res://game/rig_part.gd" id="2_yiebe"]
-[ext_resource type="Texture2D" path="res://img/sprites/lips.png" id="3_51j1l"]
-[ext_resource type="Script" path="res://game/rig_chain.gd" id="4_fo8ip"]
-[ext_resource type="Script" path="res://game/rig_socket.gd" id="5_8d3bi"]
+[ext_resource type="Script" path="res://game/rig.gd" id="1_yiebe"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="2_51j1l"]
+[ext_resource type="Texture2D" path="res://img/sprites/lips.png" id="3_fo8ip"]
+[ext_resource type="Script" path="res://game/rig_chain.gd" id="4_8d3bi"]
+[ext_resource type="Script" path="res://game/rig_socket.gd" id="5_8wuai"]
+[ext_resource type="Resource" path="res://content/effects/spark-spray.tres" id="6_tbu85"]
 
-[node name="ChainTest" type="Node2D" unique_id=531526888]
-script = ExtResource("1_v0vgo")
+[node name="ChainTest" type="Node2D" unique_id=1982380983]
+script = ExtResource("1_yiebe")
 rig_color = Color(0.6392157, 0.60784316, 0.7607843, 1)
 sets = {
 "hat": {
@@ -54,24 +55,24 @@ poses = {
 }
 }
 
-[node name="Body" type="Node2D" parent="." unique_id=645875484]
-script = ExtResource("2_yiebe")
+[node name="Body" type="Node2D" parent="." unique_id=18101705]
+script = ExtResource("2_51j1l")
 part_id = &"body"
 
-[node name="Art" type="Polygon2D" parent="Body" unique_id=1618084430]
+[node name="Art" type="Polygon2D" parent="Body" unique_id=773546455]
 color = Color(0.6392157, 0.60784316, 0.7607843, 1)
 polygon = PackedVector2Array(30, 0, 29.247837, 4.4504185, 27.029066, 8.677675, 23.454945, 12.469796, 18.704695, 15.63663, 13.016512, 18.019377, 6.675628, 19.498558, 1.83697e-15, 20, -6.675628, 19.498558, -13.016512, 18.019377, -18.704695, 15.63663, -23.454945, 12.469796, -27.029066, 8.677675, -29.247837, 4.4504185, -30, 2.4492936e-15, -29.247837, -4.4504185, -27.029066, -8.677675, -23.454945, -12.469796, -18.704695, -15.63663, -13.016512, -18.019377, -6.675628, -19.498558, -5.5109107e-15, -20, 6.675628, -19.498558, 13.016512, -18.019377, 18.704695, -15.63663, 23.454945, -12.469796, 27.029066, -8.677675, 29.247837, -4.4504185)
 
-[node name="Outline" type="Line2D" parent="Body" unique_id=689641581]
+[node name="Outline" type="Line2D" parent="Body" unique_id=505969664]
 points = PackedVector2Array(30, 0, 29.247837, 4.4504185, 27.029066, 8.677675, 23.454945, 12.469796, 18.704695, 15.63663, 13.016512, 18.019377, 6.675628, 19.498558, 1.83697e-15, 20, -6.675628, 19.498558, -13.016512, 18.019377, -18.704695, 15.63663, -23.454945, 12.469796, -27.029066, 8.677675, -29.247837, 4.4504185, -30, 2.4492936e-15, -29.247837, -4.4504185, -27.029066, -8.677675, -23.454945, -12.469796, -18.704695, -15.63663, -13.016512, -18.019377, -6.675628, -19.498558, -5.5109107e-15, -20, 6.675628, -19.498558, 13.016512, -18.019377, 18.704695, -15.63663, 23.454945, -12.469796, 27.029066, -8.677675, 29.247837, -4.4504185)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Head" type="Node2D" parent="." unique_id=852834961]
+[node name="Head" type="Node2D" parent="." unique_id=1304772579]
 z_index = 2
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"head"
 parent_id = &"body"
 rest = Vector2(26, -22)
@@ -82,32 +83,32 @@ leash = 10.0
 has_limits = true
 limits = Vector2(-0.6, 0.6)
 
-[node name="Art" type="Polygon2D" parent="Head" unique_id=1398451771]
+[node name="Art" type="Polygon2D" parent="Head" unique_id=1806836826]
 color = Color(0.6392157, 0.60784316, 0.7607843, 1)
 polygon = PackedVector2Array(12, -8, 11.59111, -4.8941717, 10.392304, -2, 8.485281, 0.485281, 5.9999995, 2.3923054, 3.1058288, 3.5911102, -5.2453663e-07, 4, -3.1058285, 3.5911102, -6.000001, 2.3923044, -8.485281, 0.485281, -10.392304, -1.999999, -11.59111, -4.8941703, -12, -8.000001, -11.59111, -11.105829, -10.392304, -14, -8.485282, -16.485281, -5.999999, -18.392305, -3.1058278, -19.59111, 1.4309856e-07, -20, 3.1058283, -19.59111, 5.999999, -18.392305, 8.48528, -16.485283, 10.392303, -14.000002, 11.59111, -11.105825)
 
-[node name="Outline" type="Line2D" parent="Head" unique_id=1680967757]
+[node name="Outline" type="Line2D" parent="Head" unique_id=1966641851]
 points = PackedVector2Array(12, -8, 11.59111, -4.8941717, 10.392304, -2, 8.485281, 0.485281, 5.9999995, 2.3923054, 3.1058288, 3.5911102, -5.2453663e-07, 4, -3.1058285, 3.5911102, -6.000001, 2.3923044, -8.485281, 0.485281, -10.392304, -1.999999, -11.59111, -4.8941703, -12, -8.000001, -11.59111, -11.105829, -10.392304, -14, -8.485282, -16.485281, -5.999999, -18.392305, -3.1058278, -19.59111, 1.4309856e-07, -20, 3.1058283, -19.59111, 5.999999, -18.392305, 8.48528, -16.485283, 10.392303, -14.000002, 11.59111, -11.105825)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Eye" type="Node2D" parent="." unique_id=1495250244]
+[node name="Eye" type="Node2D" parent="." unique_id=1218735160]
 z_index = 3
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"eye"
 parent_id = &"head"
 rest = Vector2(5, -2)
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Eye" unique_id=935281503]
+[node name="Art" type="Polygon2D" parent="Eye" unique_id=1172118886]
 color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 polygon = PackedVector2Array(3, 0, 2.8977776, 0.77645713, 2.598076, 1.5, 2.1213202, 2.1213202, 1.4999999, 2.5980763, 0.7764572, 2.8977776, -1.3113416e-07, 3, -0.77645713, 2.8977776, -1.5000002, 2.598076, -2.1213202, 2.1213202, -2.598076, 1.5000002, -2.8977776, 0.7764574, -3, -2.6226832e-07, -2.8977776, -0.7764572, -2.598076, -1.4999999, -2.1213205, -2.1213202, -1.4999998, -2.5980763, -0.77645695, -2.8977776, 3.577464e-08, -3, 0.7764571, -2.8977776, 1.4999998, -2.5980763, 2.12132, -2.1213207, 2.5980759, -1.5000005, 2.8977776, -0.7764565)
 
-[node name="Badge" type="Node2D" parent="." unique_id=1614506376]
+[node name="Badge" type="Node2D" parent="." unique_id=36965976]
 z_index = 1
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"badge"
 parent_id = &"body"
 rest = Vector2(-6, 2)
@@ -115,15 +116,15 @@ own_color = true
 follow_rot = 0.6
 damping = 0.4
 
-[node name="Art" type="Sprite2D" parent="Badge" unique_id=93945454]
+[node name="Art" type="Sprite2D" parent="Badge" unique_id=909105192]
 scale = Vector2(0.23, 0.23)
-texture = ExtResource("3_51j1l")
+texture = ExtResource("3_fo8ip")
 centered = false
 offset = Vector2(-339, -195.5)
 
-[node name="Arm" type="Node2D" parent="." unique_id=1269382679]
+[node name="Arm" type="Node2D" parent="." unique_id=772563334]
 z_index = -1
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"arm"
 parent_id = &"body"
 rest = Vector2(-24, 6)
@@ -131,85 +132,85 @@ rest_rot = 1.9
 follow_rot = 0.75
 damping = 0.3
 
-[node name="Art" type="Polygon2D" parent="Arm" unique_id=357949546]
+[node name="Art" type="Polygon2D" parent="Arm" unique_id=188369085]
 color = Color(0.6392157, 0.60784316, 0.7607843, 1)
 polygon = PackedVector2Array(-2, -3.5, 28, -3.5, 28, 3.5, -2, 3.5)
 
-[node name="Outline" type="Line2D" parent="Arm" unique_id=397284252]
+[node name="Outline" type="Line2D" parent="Arm" unique_id=304391881]
 points = PackedVector2Array(-2, -3.5, 28, -3.5, 28, 3.5, -2, 3.5)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Hand" type="Node2D" parent="." unique_id=931761189]
+[node name="Hand" type="Node2D" parent="." unique_id=1114147913]
 z_index = -1
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"hand"
 parent_id = &"arm"
 rest = Vector2(28, 0)
 follow_rot = 0.8
 damping = 0.25
 
-[node name="Art" type="Polygon2D" parent="Hand" unique_id=1228982740]
+[node name="Art" type="Polygon2D" parent="Hand" unique_id=22800735]
 color = Color(0.6392157, 0.60784316, 0.7607843, 1)
 polygon = PackedVector2Array(-2, -4.5, 14, -4.5, 14, 4.5, -2, 4.5)
 
-[node name="Outline" type="Line2D" parent="Hand" unique_id=1715512847]
+[node name="Outline" type="Line2D" parent="Hand" unique_id=1695038581]
 points = PackedVector2Array(-2, -4.5, 14, -4.5, 14, 4.5, -2, 4.5)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Hat" type="Node2D" parent="." unique_id=1098445337]
+[node name="Hat" type="Node2D" parent="." unique_id=414439915]
 z_index = 4
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"hat"
 parent_id = &"head"
 rest = Vector2(0, -12)
 set_option = "hat:point"
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Hat" unique_id=1892387912]
+[node name="Art" type="Polygon2D" parent="Hat" unique_id=163352343]
 color = Color(1, 0.24705882, 0.49803922, 1)
 polygon = PackedVector2Array(-10, 0, 10, 0, 0, -14)
 
-[node name="Outline" type="Line2D" parent="Hat" unique_id=496786041]
+[node name="Outline" type="Line2D" parent="Hat" unique_id=1498164739]
 points = PackedVector2Array(-10, 0, 10, 0, 0, -14)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Cap" type="Node2D" parent="." unique_id=1026836177]
+[node name="Cap" type="Node2D" parent="." unique_id=289939330]
 z_index = 4
-script = ExtResource("2_yiebe")
+script = ExtResource("2_51j1l")
 part_id = &"cap"
 parent_id = &"head"
 rest = Vector2(0, -11)
 set_option = "hat:cap"
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Cap" unique_id=42949519]
+[node name="Art" type="Polygon2D" parent="Cap" unique_id=1103736611]
 color = Color(0.20784314, 0.8784314, 0.7529412, 1)
 polygon = PackedVector2Array(-11, 9.797175e-16, -10.724207, -1.7801675, -9.910658, -3.4710698, -8.600146, -4.9879184, -6.858388, -6.254652, -4.7727213, -7.207751, -2.4477303, -7.799423, -2.0206672e-15, -8, 2.4477303, -7.799423, 4.7727213, -7.207751, 6.858388, -6.254652, 8.600146, -4.9879184, 9.910658, -3.4710698, 10.724207, -1.7801675, 11, -1.959435e-15)
 
-[node name="Outline" type="Line2D" parent="Cap" unique_id=80046229]
+[node name="Outline" type="Line2D" parent="Cap" unique_id=1248093045]
 points = PackedVector2Array(-11, 9.797175e-16, -10.724207, -1.7801675, -9.910658, -3.4710698, -8.600146, -4.9879184, -6.858388, -6.254652, -4.7727213, -7.207751, -2.4477303, -7.799423, -2.0206672e-15, -8, 2.4477303, -7.799423, 4.7727213, -7.207751, 6.858388, -6.254652, 8.600146, -4.9879184, 9.910658, -3.4710698, 10.724207, -1.7801675, 11, -1.959435e-15)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Cable" type="Line2D" parent="." unique_id=1167715532]
+[node name="Cable" type="Line2D" parent="." unique_id=1445575333]
 z_index = -2
 width = 5.0
 default_color = Color(0.3529412, 0.32156864, 0.4392157, 1)
 joint_mode = 2
 begin_cap_mode = 2
 end_cap_mode = 2
-script = ExtResource("4_fo8ip")
+script = ExtResource("4_8d3bi")
 chain_id = &"cable"
 from_part = &"body"
 from_at = Vector2(-20, 18)
@@ -219,14 +220,15 @@ stiffness = 0.9
 wind = 1.0
 collide_ground = true
 
-[node name="SocketMuzzle" type="Marker2D" parent="." unique_id=1941588245]
-script = ExtResource("5_8d3bi")
+[node name="SocketMuzzle" type="Marker2D" parent="." unique_id=43495644]
+script = ExtResource("5_8wuai")
 socket_id = &"muzzle"
 part_id = &"head"
 at = Vector2(14, 0)
 
-[node name="SocketSpark" type="Marker2D" parent="." unique_id=1956667849]
-script = ExtResource("5_8d3bi")
+[node name="SocketSpark" type="Marker2D" parent="." unique_id=262497915]
+script = ExtResource("5_8wuai")
 socket_id = &"spark"
 chain_id = &"cable"
 along = 0.5
+effect = ExtResource("6_tbu85")

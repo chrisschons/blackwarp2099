@@ -570,6 +570,7 @@ static func _special(id: String, j: Dictionary) -> WeaponDef:
 			shard.blast_radius = sp.onEnd[0].radius
 			shard.blast_damage = sp.onEnd[0].damage
 			shard.inflicts.assign(sp.inflicts.map(func(s: String) -> StringName: return StringName(s)))
+			_trail_of(shard, sp)
 			var p: ProjectileDef = ProjectileDef.new()
 			p.color = color
 			p.speed = a.pattern.speed
@@ -579,6 +580,7 @@ static func _special(id: String, j: Dictionary) -> WeaponDef:
 			p.blast_radius = boom.radius
 			p.blast_damage = boom.damage
 			p.inflicts.assign(pr.inflicts.map(func(s: String) -> StringName: return StringName(s)))
+			_trail_of(p, pr)
 			p.split_into = _save(shard, "res://content/projectiles/%s_shard.tres" % id)
 			p.split_count = 0  # as many as the charges
 			p.split_speed = burst.pattern.speed
@@ -669,6 +671,19 @@ static func _special(id: String, j: Dictionary) -> WeaponDef:
 			b.color = color
 			w.behaviour = b
 	return w
+
+
+## A JS projectile's tail and smoke.
+static func _trail_of(p: ProjectileDef, pr: Dictionary) -> void:
+	if pr.has("tail"):
+		p.tail_length = int(pr.tail.length)
+		p.tail_color = Color(pr.tail.get("color", "#ffffff"))
+	if pr.has("smoke"):
+		p.smoke_every = pr.smoke.every
+		p.smoke_size = pr.smoke.size
+		p.smoke_grow = pr.smoke.grow
+		p.smoke_life = pr.smoke.life
+		p.smoke_color = Color(pr.smoke.get("color", "#9a8e96"))
 
 
 ## The JS "shard" look: a long sharp triangle, scaled to r.

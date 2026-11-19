@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://game/rig.gd" id="1_qhnwx"]
 [ext_resource type="Script" path="res://game/rig_part.gd" id="2_y13j8"]
 
-[node name="Crawler" type="Node2D" unique_id=315022699]
+[node name="Crawler" type="Node2D" unique_id=783998007]
 script = ExtResource("1_qhnwx")
 motions = Array[Dictionary]([{
 "amp": 3.0,
@@ -47,24 +47,24 @@ motions = Array[Dictionary]([{
 "type": "sine"
 }])
 
-[node name="Head" type="Node2D" parent="." unique_id=1180526718]
+[node name="Head" type="Node2D" parent="." unique_id=1340574104]
 z_index = 10
 script = ExtResource("2_y13j8")
 part_id = &"head"
 blinks = true
 
-[node name="Art" type="Polygon2D" parent="Head" unique_id=2088501015]
+[node name="Art" type="Polygon2D" parent="Head" unique_id=1768942014]
 color = Color(0.9254902, 0.89411765, 0.8156863, 1)
 polygon = PackedVector2Array(-13.2, 1.0776892e-15, -12.869048, -1.9581842, -11.892789, -3.818177, -10.320175, -5.48671, -8.230065, -6.880117, -5.7272654, -7.928526, -2.9372764, -8.579366, -2.4248006e-15, -8.8, 2.9372764, -8.579366, 5.7272654, -7.928526, 8.230065, -6.880117, 10.320175, -5.48671, 11.892789, -3.818177, 12.869048, -1.9581842, 13.2, -2.1553785e-15)
 
-[node name="Outline" type="Line2D" parent="Head" unique_id=1539245789]
+[node name="Outline" type="Line2D" parent="Head" unique_id=2124682938]
 points = PackedVector2Array(-13.2, 1.0776892e-15, -12.869048, -1.9581842, -11.892789, -3.818177, -10.320175, -5.48671, -8.230065, -6.880117, -5.7272654, -7.928526, -2.9372764, -8.579366, -2.4248006e-15, -8.8, 2.9372764, -8.579366, 5.7272654, -7.928526, 8.230065, -6.880117, 10.320175, -5.48671, 11.892789, -3.818177, 12.869048, -1.9581842, 13.2, -2.1553785e-15)
 closed = true
 width = 2.0
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 joint_mode = 2
 
-[node name="Leg0" type="Node2D" parent="." unique_id=1766931584]
+[node name="Leg0" type="Node2D" parent="." unique_id=1689908495]
 z_index = 8
 script = ExtResource("2_y13j8")
 part_id = &"leg0"
@@ -72,11 +72,11 @@ parent_id = &"head"
 rest = Vector2(-7.7, 6.6)
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Leg0" unique_id=564586960]
+[node name="Art" type="Polygon2D" parent="Leg0" unique_id=1666856954]
 color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 polygon = PackedVector2Array(-1.5, -4.4, 1.5, -4.4, 1.5, 4.4, -1.5, 4.4)
 
-[node name="Leg1" type="Node2D" parent="." unique_id=2071027170]
+[node name="Leg1" type="Node2D" parent="." unique_id=1731716945]
 z_index = 8
 script = ExtResource("2_y13j8")
 part_id = &"leg1"
@@ -84,11 +84,11 @@ parent_id = &"head"
 rest = Vector2(0, 6.6)
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Leg1" unique_id=558070887]
+[node name="Art" type="Polygon2D" parent="Leg1" unique_id=887489853]
 color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 polygon = PackedVector2Array(-1.5, -4.4, 1.5, -4.4, 1.5, 4.4, -1.5, 4.4)
 
-[node name="Leg2" type="Node2D" parent="." unique_id=665401884]
+[node name="Leg2" type="Node2D" parent="." unique_id=1642796418]
 z_index = 8
 script = ExtResource("2_y13j8")
 part_id = &"leg2"
@@ -96,11 +96,11 @@ parent_id = &"head"
 rest = Vector2(7.7, 6.6)
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Leg2" unique_id=1188614696]
+[node name="Art" type="Polygon2D" parent="Leg2" unique_id=95070890]
 color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 polygon = PackedVector2Array(-1.5, -4.4, 1.5, -4.4, 1.5, 4.4, -1.5, 4.4)
 
-[node name="Antenna0" type="Node2D" parent="." unique_id=1537510099]
+[node name="Antenna0" type="Node2D" parent="." unique_id=652122634]
 z_index = 7
 script = ExtResource("2_y13j8")
 part_id = &"antenna0"
@@ -108,12 +108,12 @@ parent_id = &"head"
 rest = Vector2(-3.3, -6.6)
 own_color = true
 
-[node name="Art" type="Line2D" parent="Antenna0" unique_id=49724978]
+[node name="Art" type="Line2D" parent="Antenna0" unique_id=1608368441]
 points = PackedVector2Array(0, 0, -4.4, -7.7)
 width = 1.5
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 
-[node name="Antenna1" type="Node2D" parent="." unique_id=25982761]
+[node name="Antenna1" type="Node2D" parent="." unique_id=1822168903]
 z_index = 7
 script = ExtResource("2_y13j8")
 part_id = &"antenna1"
@@ -121,12 +121,12 @@ parent_id = &"head"
 rest = Vector2(3.3, -6.6)
 own_color = true
 
-[node name="Art" type="Line2D" parent="Antenna1" unique_id=468556266]
+[node name="Art" type="Line2D" parent="Antenna1" unique_id=2056316986]
 points = PackedVector2Array(0, 0, 4.4, -7.7)
 width = 1.5
 default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 
-[node name="Eye0" type="Node2D" parent="." unique_id=579844880]
+[node name="Eye0" type="Node2D" parent="." unique_id=8381336]
 z_index = 11
 script = ExtResource("2_y13j8")
 part_id = &"eye0"
@@ -134,11 +134,11 @@ parent_id = &"head"
 rest = Vector2(-4.4, -3.3)
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Eye0" unique_id=1664688312]
+[node name="Art" type="Polygon2D" parent="Eye0" unique_id=748867572]
 color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 polygon = PackedVector2Array(2, 0, 1.9318516, 0.5176381, 1.7320508, 1, 1.4142135, 1.4142135, 0.99999994, 1.7320509, 0.51763815, 1.9318516, -8.742278e-08, 2, -0.5176381, 1.9318516, -1.0000001, 1.7320508, -1.4142135, 1.4142135, -1.7320508, 1.0000001, -1.9318516, 0.51763827, -2, -1.7484555e-07, -1.9318516, -0.51763815, -1.7320508, -0.99999994, -1.4142137, -1.4142134, -0.9999998, -1.7320509, -0.51763797, -1.9318517, 2.3849761e-08, -2, 0.517638, -1.9318516, 0.9999998, -1.7320509, 1.4142133, -1.4142138, 1.7320507, -1.0000004, 1.9318517, -0.51763767)
 
-[node name="Eye1" type="Node2D" parent="." unique_id=1067697087]
+[node name="Eye1" type="Node2D" parent="." unique_id=630060966]
 z_index = 11
 script = ExtResource("2_y13j8")
 part_id = &"eye1"
@@ -146,6 +146,6 @@ parent_id = &"head"
 rest = Vector2(4.4, -3.3)
 own_color = true
 
-[node name="Art" type="Polygon2D" parent="Eye1" unique_id=985230825]
+[node name="Art" type="Polygon2D" parent="Eye1" unique_id=815797136]
 color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 polygon = PackedVector2Array(2, 0, 1.9318516, 0.5176381, 1.7320508, 1, 1.4142135, 1.4142135, 0.99999994, 1.7320509, 0.51763815, 1.9318516, -8.742278e-08, 2, -0.5176381, 1.9318516, -1.0000001, 1.7320508, -1.4142135, 1.4142135, -1.7320508, 1.0000001, -1.9318516, 0.51763827, -2, -1.7484555e-07, -1.9318516, -0.51763815, -1.7320508, -0.99999994, -1.4142137, -1.4142134, -0.9999998, -1.7320509, -0.51763797, -1.9318517, 2.3849761e-08, -2, 0.517638, -1.9318516, 0.9999998, -1.7320509, 1.4142133, -1.4142138, 1.7320507, -1.0000004, 1.9318517, -0.51763767)

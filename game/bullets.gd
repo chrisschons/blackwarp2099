@@ -44,6 +44,9 @@ var _stick: Array = []  ## per bullet: null, or { t, tick, ang, enemy, off } whi
 var _scale: PackedFloat32Array = []  ## its look's size (its radius / the def's)
 var _dir: PackedFloat32Array = []  ## which way it was thrown (+1 right, -1 left): a ground run's way
 var _ricochet: PackedInt32Array = []  ## bounces off walls at full speed this many more times (a relic)
+var _trail: Array = []  ## per bullet: null, or its tail (PackedVector2Array, newest last)
+var _smoke_t: PackedFloat32Array = []
+var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
 var _room: Room
 var _mm: MultiMesh
@@ -110,6 +113,8 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	if not enemy and source != null and not source.from_relic and def.bounces == 0 and def.stick_wall_time == 0.0:
 		rico = Run.ricochet()
 	_ricochet.append(rico)
+	_trail.append(PackedVector2Array() if def.tail_length > 0 else null)
+	_smoke_t.append(0.0)
 
 
 func clear() -> void:
@@ -141,6 +146,8 @@ func _step(delta: float) -> void:
 		_life[i] = life
 		_age[i] += delta
 		var def0: ProjectileDef = _def[i]
+		if def0.tail_length > 0 or def0.smoke_every > 0.0:
+			_trail_and_smoke(i, def0, delta, combat)
 		if def0.dart_after > 0.0 or def0.home_rate > 0.0:
 			_steer(i, def0, delta, combat)
 		var v: Vector2 = _vel[i]
@@ -185,6 +192,22 @@ func _step(delta: float) -> void:
 				_end(i, combat, false)
 				continue
 		i += 1
+
+
+## A tail through where it's been; puffs of smoke left behind (combat.js tail / smoke).
+func _trail_and_smoke(i: int, def: ProjectileDef, delta: float, combat: Combat) -> void:
+	if def.tail_length > 0:
+		var tr: PackedVector2Array = _trail[i]
+		tr.append(_pos[i])
+		if tr.size() > def.tail_length:
+			tr = tr.slice(tr.size() - def.tail_length)
+		_trail[i] = tr
+	if def.smoke_every > 0.0:
+		_smoke_t[i] -= delta
+		if _smoke_t[i] <= 0.0:
+			_smoke_t[i] = def.smoke_every
+			combat.fx.play(EffectDef.find(&"smoke-puff"), { "at": _pos[i], "color": def.smoke_color,
+				"set": { "size": def.smoke_size, "grow": def.smoke_grow, "life": def.smoke_life } })
 
 
 ## A dart hangs, slowing, then flies straight at the nearest enemy. A homing shot curls for a while,
@@ -333,14 +356,14 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 			"blast_d": def.blast_damage * Combat.damage_scale(), "color": def.color, "source": source })
 	elif def.blast_radius > 0.0:
 		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source)
-	if def.on_blow != null and not mine:
-		combat.on_blow(def.on_blow, p, def.color, source)
-		if split != null:
+		if split != null:  # a full charge: it splits as it blows
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
 				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed, null, source)
 	elif wall:
 		combat.fx.sparks(p, def.color, 4, 0.6)
+	if def.on_blow != null and not mine:
+		combat.on_blow(def.on_blow, p, def.color, source)
 	if def.split_into != null:  # its own split: a fan upward, or a ring
 		var n: int = def.split_count if def.split_count > 0 else maxi(1, charges)
 		for k: int in n:
@@ -460,6 +483,7 @@ func _remove(i: int) -> void:
 	_wave[i] = _wave[last]; _back[i] = _back[last]; _returned[i] = _returned[last]
 	_charges[i] = _charges[last]; _curl[i] = _curl[last]; _darted[i] = _darted[last]; _stick[i] = _stick[last]
 	_scale[i] = _scale[last]; _dir[i] = _dir[last]; _ricochet[i] = _ricochet[last]
+	_trail[i] = _trail[last]; _smoke_t[i] = _smoke_t[last]
 	_resize(last)
 
 
@@ -470,7 +494,7 @@ func _resize(n: int) -> void:
 	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
-	_ricochet.resize(n)
+	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n)
 
 
 func _view_rect() -> Rect2:
@@ -486,8 +510,11 @@ func _fill_multimesh() -> void:
 		_buf.resize(_mm.instance_count * FLOATS)
 	var k: int = 0
 	_custom = 0
+	_tails = 0
 	for i: int in n:
 		var def: ProjectileDef = _def[i]
+		if def.tail_length > 0:
+			_tails += 1
 		if not def.look.is_empty() or def.blast_radius > 0.0:
 			_custom += 1
 			continue
@@ -515,9 +542,19 @@ func _fill_multimesh() -> void:
 ## Shots with a custom look polygon, and bombs.
 func _draw() -> void:
 	var t0: int = Time.get_ticks_usec()
-	if _custom == 0:
+	if _custom == 0 and _tails == 0:
 		draw_usec = 0
 		return
+	for i: int in _pos.size():  # tails first, under the shots
+		var tr: Variant = _trail[i]
+		if tr == null or (tr as PackedVector2Array).size() < 2:
+			continue
+		var pts: PackedVector2Array = tr
+		var col: Color = (_def[i] as ProjectileDef).tail_color
+		var r: float = _radius[i]
+		for k: int in range(1, pts.size()):
+			var t: float = float(k) / pts.size()
+			draw_line(pts[k - 1], pts[k], Color(col, t * 0.7), maxf(1.0, r * 1.4 * t))
 	for i: int in _pos.size():
 		var def: ProjectileDef = _def[i]
 		if not def.look.is_empty():

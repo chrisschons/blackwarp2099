@@ -10,3 +10,5 @@ extends Marker2D
 ## Along a chain instead (0 its start, 1 its end).
 @export var chain_id: StringName = &""
 @export_range(0, 1, 0.01) var along: float = 1.0
+## An effect that lives on it (it loops while the rig is in play).
+@export var effect: EffectDef

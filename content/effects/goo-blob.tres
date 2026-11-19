@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_2ftqn"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_ls1tl"]
+
+[sub_resource type="Curve" id="Curve_71g6h"]
+_data = [Vector2(0, 0.6), 0.0, 1.9999998, 1, 1, Vector2(0.2, 1), 1.9999998, -1.125, 1, 1, Vector2(1, 0.1), -1.125, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_ihj8q"]
+script = ExtResource("1_2ftqn")
+burst = 10
+speed = 20.0
+speed_plus = 150.0
+life = 0.9
+life_plus = 0.6
+size = 9.0
+size_plus = 12.0
+size_over = SubResource("Curve_71g6h")
+drag = 3.0
+gravity = 120.0
+
+[sub_resource type="Resource" id="Resource_xartr"]
+script = ExtResource("1_2ftqn")
+kind = 4
+shader = &"metaball"
+params = {
+"blur": 9.0,
+"threshold": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_c2f60"]
+script = ExtResource("1_2ftqn")
+kind = 4
+shader = &"displace"
+params = {
+"amount": 3.0,
+"scale": 26.0,
+"speed": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_uvehy"]
+script = ExtResource("1_2ftqn")
+kind = 4
+shader = &"outline"
+params = {
+"color": "#000000",
+"width": 3.0
+}
+
+[resource]
+script = ExtResource("2_ls1tl")
+name = "Goo blob (starter)"
+color = Color(0.60784316, 0.8901961, 0.3529412, 1)
+layers = Array[ExtResource("1_2ftqn")]([SubResource("Resource_ihj8q"), SubResource("Resource_xartr"), SubResource("Resource_c2f60"), SubResource("Resource_uvehy")])
