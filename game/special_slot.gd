@@ -9,6 +9,8 @@ extends Node2D
 const RING_ORBS: int = 7
 
 @export var weapons: Array[WeaponDef] = []
+## 0 to 1: releases at this charge whenever a special is ready (the playground). Below 0: off.
+@export_range(-1, 1, 0.05) var auto_charge: float = -1.0
 
 ## The shared charge, 0 to 1.
 var charge: float = 0.0
@@ -31,6 +33,12 @@ func _physics_process(delta: float) -> void:
 		if weapons[i] != null and _cool[i] == 0.0:
 			ready.append(i)
 
+	if auto_charge >= 0.0:
+		for i: int in ready:
+			_release(weapons[i], auto_charge)
+			_cool[i] = weapons[i].cooldown / Tune.fire_rate
+		_run_volleys(delta)
+		return
 	var held: bool = Input.is_action_pressed("special")
 	var released: bool = (_was_held and not held) or (Input.is_action_just_pressed("special") and not held)
 	_held_for = _held_for + delta if held else 0.0

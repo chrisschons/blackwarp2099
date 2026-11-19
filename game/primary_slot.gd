@@ -4,6 +4,8 @@ extends Node
 ## `primary` is held. Each keeps its own cooldown. (Port of the gun() helper in weapons/kit.js.)
 
 @export var weapons: Array[WeaponDef] = []
+## Fires as if `primary` were held (the playground).
+@export var auto_fire: bool = false
 
 var _cool: PackedFloat32Array = []
 
@@ -14,7 +16,7 @@ func _physics_process(delta: float) -> void:
 	if Combat.frozen():
 		return
 	_cool.resize(weapons.size())
-	var held: bool = Input.is_action_pressed("primary")
+	var held: bool = auto_fire or Input.is_action_pressed("primary")
 	for i: int in mini(weapons.size(), Tune.primaries_max):
 		var w: WeaponDef = weapons[i]
 		if w == null:

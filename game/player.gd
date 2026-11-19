@@ -8,6 +8,9 @@ enum Device { KEYS, MOUSE }
 
 const FLIP_QUEUE: float = 0.25
 
+## Stays where it is (the playground): no flying, and facing only flips with F.
+@export var fixed: bool = false
+
 ## 1 = facing right, -1 = facing left.
 var face: int = 1
 var boosting: bool = false
@@ -37,6 +40,11 @@ func _physics_process(delta: float) -> void:
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	boosting = Input.is_action_pressed("boost")
+	if fixed:
+		velocity = Vector2.ZERO
+		_update_facing(delta)
+		visual.scale.x = face
+		return
 	var slow: float = Tune.charge_slow if special != null and special.charge > 0.0 else 1.0
 	var target: Vector2 = move * Tune.speed * (Tune.boost if boosting else 1.0) * slow
 
@@ -55,7 +63,7 @@ func _physics_process(delta: float) -> void:
 
 func _update_facing(delta: float) -> void:
 	_flip_timer = maxf(0.0, _flip_timer - delta)
-	if Tune.always_face_mouse or device == Device.MOUSE:
+	if not fixed and (Tune.always_face_mouse or device == Device.MOUSE):
 		face = 1 if get_global_mouse_position().x >= global_position.x else -1
 		return
 	# A press during the cooldown isn't lost: it's held for a moment and flips as soon as it can.

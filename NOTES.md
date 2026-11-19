@@ -129,3 +129,25 @@
 2. Select `Backdrop` and play with the gradient's uniforms in the editor: it updates live in the 2D view.
 
 **Next:** milestone 6, the weapon playground.
+
+## Milestone 6: weapon playground (2026-11-19)
+
+**What changed**
+- `scenes/playground.tscn` + `tools/playground.gd` (`Playground`, a `Room`): a grid (`tools/grid.gd`, drawn, visible in the editor), the player pinned in the middle (`Player.fixed`; F still flips), auto-firing. The exported `weapon: WeaponDef` is the one it starts with; drop any weapon `.tres` there.
+- **Overlay** (top-left): the weapon's name and file; a Weapon dropdown listing every `.tres` in `content/weapons/`; Auto-fire; Release (Tap / Half / Full charge, shown for specials); Trajectory; Click places (every `.tres` in `content/enemies/`) and Clear enemies; a status line. Clicking anywhere off the overlay places the chosen enemy there.
+- **Live edits:** twice a second it checks the modified time of the weapon's file **and every projectile file it links to** (Crystals' speed lives in `content/projectiles/crystals.tres`, not the weapon file). When one changes, it reloads the weapon with `CACHE_MODE_REPLACE_DEEP` and puts it back in its slot, without stopping. The status line says what reloaded and when.
+- **Trajectory preview (the stretch goal):** `tools/trajectory.gd` draws each projectile's path, with gravity (faint), plus the jitter cone for straight shots; for specials, the middle throw of a volley. It ignores walls and bounces.
+- Small hooks in the game code: `Player.fixed`, `PrimarySlot.auto_fire`, `SpecialSlot.auto_charge`.
+
+**Checked:** placed enemies by clicking; changed Crystals' speed and jitter in the `.tres` on disk while it ran, and the playground picked it up **83 ms** later (it checks every 0.5 s, so up to ~0.5 s) and kept firing with the new numbers; switched to the Bomb at full charge.
+
+**How long it took:** short. The playground is one ~200-line script plus two small drawing scripts; the overlay is built in code with plain containers. It reused the room, combat, bullets and slots unchanged except for three small flags. Two bugs on the way: the trajectory never got the player, and `get_global_mouse_position()` reads the OS cursor rather than the click (now the click's own position). Compared with a Studio panel: no layout code to speak of, no saving and loading code (the inspector and `.tres` do it), and no separate preview renderer (it's the game).
+
+**What to try (the milestone's "done when")**
+1. Open `scenes/playground.tscn`, press F6 (the editor's embedded Game view is fine).
+2. In the FileSystem dock, open `content/projectiles/crystals.tres`. Change `speed` or `jitter`, then save (Cmd+S). Within about a second the stream changes and the status line says "Reloaded crystals.tres".
+3. Pick Bomb in the dropdown and try the three Release options; click to drop dummies and swarmers in its path.
+
+**Known quirks:** Godot prints "2 resources still in use" for `room.gd`/`solids.gd` when the playground quits; it's only at exit and harmless. The mouse buttons are still `primary`/`special`, so with Auto-fire off, clicking also fires.
+
+**Next:** milestone 7, rig check.
