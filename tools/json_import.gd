@@ -1,0 +1,159 @@
+class_name JsonImport
+extends RefCounted
+## Reads theblackwarp's JSON content and writes matching .tres files into res://content/.
+## Run it from the editor with tools/import_json.gd (File → Run in the script editor).
+
+const SRC: String = "../theblackwarp/game/src/content"
+const WEAPONS: Array[String] = ["crystals", "bomb"]
+const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer"]
+## Not in bomb.json: the JS build's tune default (`bombBounce`).
+const BOMB_BOUNCES: int = 2
+
+
+static func run() -> void:
+	for id: String in WEAPONS:
+		_save(_weapon(id, _read("weapons/%s.json" % id)), "res://content/weapons/%s.tres" % id)
+	for id: String in ENEMIES:
+		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
+	print("JsonImport: done")
+
+
+static func _weapon(id: String, j: Dictionary) -> WeaponDef:
+	var w: WeaponDef = WeaponDef.new()
+	w.name = j.get("name", id)
+	w.desc = j.get("desc", "")
+	w.color = Color(j.get("color", "#ece4d0"))
+	w.slot = WeaponDef.Slot.SPECIAL if j.get("slot") == "special" else WeaponDef.Slot.PRIMARY
+	w.proc = j.get("proc", 1.0)
+	var fire: Dictionary = j.get("fire", {})
+	if w.slot == WeaponDef.Slot.PRIMARY:
+		w.cooldown = fire.get("every", 0.0)
+	else:
+		w.cooldown = fire.get("cooldown", 0.0)
+		w.charge_tap = fire.get("tap", 0.0)
+		w.charge_every = fire.get("per", 0.0)
+		w.charges_max = int(fire.get("max", 0))
+
+	var i: int = 0
+	for a: Dictionary in j.get("onFire", []):
+		if a.get("do") != "shoot":
+			push_warning("JsonImport: %s: skipped on_fire action '%s'" % [id, a.get("do")])
+			continue
+		var p: ProjectileDef = ProjectileDef.new()
+		p.color = w.color
+		p.speed = a.get("speed", 0.0)
+		p.damage = a.get("damage", 0.0)
+		p.radius = a.get("r", 3.0)
+		p.jitter = a.get("jitter", 0.0)
+		p.knock = a.get("knock", 30.0)
+		p.pierce = int(a.get("pierce", 0))
+		w.on_fire.append(_save(p, _projectile_path(id, i)))
+		i += 1
+
+	if j.has("bomb"):
+		_bomb(id, j["bomb"], w)
+	return w
+
+
+## The Bomb's own numbers: one bomb projectile per charge, and the cluster split at full charge.
+static func _bomb(id: String, b: Dictionary, w: WeaponDef) -> void:
+	var t: Dictionary = b.get("throw", {})
+	var p: ProjectileDef = ProjectileDef.new()
+	p.color = w.color
+	p.speed = t.get("speed", 0.0)
+	p.lift = t.get("lift", 0.0)
+	p.gravity = t.get("gravity", 0.0)
+	p.radius = t.get("r", 7.0)
+	p.fuse = b.get("fuse", 0.0)
+	p.bounces = BOMB_BOUNCES
+	p.blast_radius = b.get("blast", {}).get("radius", 0.0)
+	p.blast_damage = b.get("blast", {}).get("damage", 0.0)
+	w.on_fire.append(_save(p, _projectile_path(id, 0)))
+	w.from = _vec(t.get("from", [0, 0]))
+	w.inherit = _vec(t.get("inherit", [0, 0]))
+
+	var c: Dictionary = b.get("charge", {})
+	w.volley_every = c.get("every", 0.0)
+	w.volley_farther = t.get("farther", 0.0)
+	w.volley_higher = t.get("higher", 0.0)
+	if c.has("split"):
+		var s: Dictionary = _read("bomb-types/%s.json" % c["split"]).get("split", {})
+		var size: float = s.get("size", 1.0)
+		var piece: ProjectileDef = ProjectileDef.new()
+		piece.color = Color(_read("bomb-types/%s.json" % c["split"]).get("color", "#f08a3c"))
+		piece.radius = s.get("r", 4.0)
+		piece.gravity = p.gravity
+		var life: Dictionary = s.get("life", {})
+		piece.life = life.get("base", 0.5)
+		piece.life_random = life.get("random", 0.0)
+		piece.blast_radius = p.blast_radius * size
+		piece.blast_damage = p.blast_damage * size
+		var full: FullChargeDef = FullChargeDef.new()
+		full.split_count = int(s.get("count", 0))
+		full.split_speed = s.get("speed", 0.0)
+		full.split_arc = s.get("arc", 0.0)
+		full.split_into = _save(piece, "res://content/projectiles/%s_%s.tres" % [id, c["split"]])
+		w.full_charge = full
+
+
+static func _enemy(j: Dictionary) -> EnemyDef:
+	var e: EnemyDef = EnemyDef.new()
+	var comp: Dictionary = j.get("components", {})
+	var body: Dictionary = comp.get("body", {})
+	var health: Dictionary = comp.get("health", {})
+	e.name = j.get("name", "")
+	e.desc = j.get("desc", "")
+	e.color = Color(j.get("color", "#ffffff"))
+	e.hp = health.get("hp", 1.0)
+	e.respawn = health.get("respawn", 0.0)
+	e.radius = body.get("r", 10.0)
+	e.mass = body.get("mass", 1.0)
+	e.touch_damage = comp.get("contact", {}).get("damage", 0.0)
+
+	var brain: Dictionary = comp.get("brain", {})
+	e.speed = brain.get("speed", 0.0)
+	e.sight = brain.get("sight", 0.0)
+	for step: Dictionary in brain.get("steps", []):
+		match step.get("type"):
+			"hover":
+				e.brain = EnemyDef.Brain.HOVER
+				e.hover_size = Vector2(step.x.amp, step.y.amp)
+				e.hover_rate = Vector2(step.x.rate, step.y.rate)
+				e.hover_pull = step.get("pull", 0.0)
+			"seek":
+				e.brain = EnemyDef.Brain.SWARM
+				e.seek_push = step.get("push", 0.0)
+			"jitter":
+				e.jitter = step.get("amount", 0.0)
+			"separate":
+				e.apart = step.get("within", 0.0)
+				e.apart_push = step.get("push", 0.0)
+			"cap":
+				e.speed_max = step.get("speed", 0.0)
+	return e
+
+
+static func _read(rel: String) -> Dictionary:
+	var path: String = ProjectSettings.globalize_path("res://").path_join(SRC).path_join(rel).simplify_path()
+	var text: String = FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		push_error("JsonImport: can't read %s" % path)
+		return {}
+	return JSON.parse_string(text)
+
+
+static func _save(res: Resource, path: String) -> Resource:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	var err: Error = ResourceSaver.save(res, path)
+	if err != OK:
+		push_error("JsonImport: can't save %s (%s)" % [path, error_string(err)])
+	res.take_over_path(path)  # so whatever refers to it links to the file instead of embedding it
+	return res
+
+
+static func _projectile_path(id: String, i: int) -> String:
+	return "res://content/projectiles/%s.tres" % id if i == 0 else "res://content/projectiles/%s_%d.tres" % [id, i]
+
+
+static func _vec(a: Array) -> Vector2:
+	return Vector2(a[0], a[1])

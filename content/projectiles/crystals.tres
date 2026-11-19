@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_2f8wt"]
+
+[resource]
+script = ExtResource("1_2f8wt")
+look = PackedVector2Array()
+speed = 950.0
+jitter = 0.035
+damage = 1.0
+knock = 30.0

@@ -35,3 +35,26 @@
 2. If it feels off, tune live in Remote → `Tune` and tell me which numbers moved.
 
 **Next:** milestone 2, definitions as Resources.
+
+## Milestone 2: definitions as Resources (2026-11-19)
+
+**What changed**
+- `defs/projectile_def.gd` (`ProjectileDef`): one class for bullets, bombs and bomblets. Groups: Look (`look` points or a circle, `color`), Flight (`speed`, `jitter`, `lift`, `gravity`, `life`, `life_random`), Hit (`damage`, `radius`, `knock`, `pierce`, `inflicts`), Fuse (`fuse`, `bounces`), Blast (`blast_radius`, `blast_damage`). Every number at 0 means off, so a bullet simply leaves the bomb groups at 0.
+- `defs/weapon_def.gd` (`WeaponDef`): `name`, `desc`, `color`, `slot`, `cooldown`, `proc`; Fire (`on_fire: Array[ProjectileDef]`, `from`, `inherit`). Charge and Volley groups show only when `slot` is Special.
+- `defs/full_charge_def.gd` (`FullChargeDef`): what a full-charge release changes. For now: split each projectile into `split_count` × `split_into`, flying out at `split_speed` over `split_arc`. This is the data version of "a full charge splits each bomb", for milestone 4.
+- `defs/enemy_def.gd` (`EnemyDef`): Body (`hp`, `radius`, `mass`, `touch_damage`, `respawn`) and `brain` (Still, Hover, Swarm). Only the chosen brain's settings show (Hover: `hover_size`, `hover_rate`, `hover_pull`; Swarm: `speed`, `sight`, `seek_push`, `jitter`, `apart`, `apart_push`, `speed_max`).
+- `tools/import_json.gd` (EditorScript; open it, File → Run) calls `tools/json_import.gd`, which wrote `content/weapons/{crystals,bomb}.tres`, `content/projectiles/{crystals,bomb,bomb_cluster}.tres` and `content/enemies/{dummy,drifter,swarmer}.tres`. Projectiles are their own files, linked from the weapons.
+
+**Import choices**
+- Crystals: `fire.every` 0.085 → `cooldown`.
+- Bomb: `fire.tap`/`per`/`max`/`cooldown` → `charge_tap` 0.15, `charge_every` 0.2, `charges_max` 7, `cooldown` 0.55. `fire.rate` (0.4) is dropped: the JSON note says only `cooldown` counts. `bomb.charge.every` → `volley_every` 0.07; `throw.farther`/`higher` → `volley_farther`/`volley_higher`.
+- `bounces` 2 comes from the JS tune default (`bombBounce`), not the JSON. `Tune.bomb_bounce` now duplicates it; decide in milestone 4 which one wins.
+- The cluster bomblet: its blast is the bomb's × the cluster's `size` 0.5 (radius 55, damage 4). It keeps the bomb's gravity.
+- Hover `rate` is radians per second (`sin(t * rate)`), so `hover_rate` is too.
+- Swarmer's `goHome` step is left out of the data; it will be part of the Swarm brain's code.
+
+**What to try**
+1. Open `content/weapons/crystals.tres` and `bomb.tres` in the inspector. Switch `slot` and watch Charge/Volley come and go. Open the three enemies and switch `brain`.
+2. Tell me any names or groups that read badly. That's the point of this milestone.
+
+**Next:** milestone 3, bullets, Crystals, three enemies, hit feel.

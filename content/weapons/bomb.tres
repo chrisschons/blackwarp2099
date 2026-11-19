@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/full_charge_def.gd" id="1_7p70w"]
+[ext_resource type="Resource" path="res://content/projectiles/bomb_cluster.tres" id="2_f3wmh"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="3_0k85j"]
+[ext_resource type="Resource" path="res://content/projectiles/bomb.tres" id="4_c4grg"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="5_pn2yi"]
+
+[sub_resource type="Resource" id="Resource_5cujg"]
+script = ExtResource("1_7p70w")
+split_count = 5
+split_into = ExtResource("2_f3wmh")
+split_speed = 330.0
+split_arc = 2.4
+
+[resource]
+script = ExtResource("5_pn2yi")
+name = "Bomb"
+desc = "Lobbed, bounces, blows. Tap: one bomb. Hold: a volley, up to 7; a full charge splits each into bomblets"
+color = Color(1, 0.83137256, 0.2784314, 1)
+slot = 1
+cooldown = 0.55
+on_fire = Array[ExtResource("3_0k85j")]([ExtResource("4_c4grg")])
+from = Vector2(10, -4)
+inherit = Vector2(0.4, 0.3)
+charge_tap = 0.15
+charge_every = 0.2
+charges_max = 7
+full_charge = SubResource("Resource_5cujg")
+volley_every = 0.07
+volley_farther = 0.7
+volley_higher = 220.0

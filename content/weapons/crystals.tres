@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_rrjtg"]
+[ext_resource type="Resource" path="res://content/projectiles/crystals.tres" id="2_oqqfc"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_nyusi"]
+
+[resource]
+script = ExtResource("3_nyusi")
+name = "Crystals"
+desc = "Rapid small shots"
+cooldown = 0.085
+proc = 0.5
+on_fire = Array[ExtResource("1_rrjtg")]([ExtResource("2_oqqfc")])

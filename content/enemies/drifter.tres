@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="1_hu3pp"]
+
+[resource]
+script = ExtResource("1_hu3pp")
+name = "Drifter"
+desc = "Floats on a slow figure-eight, doesn't attack. A moving target; can be grabbed and thrown"
+color = Color(1, 0.5529412, 0.6901961, 1)
+hp = 8.0
+radius = 14.0
+respawn = 3.0
+brain = 1
+hover_size = Vector2(120, 50)
+hover_rate = Vector2(0.7, 1.4)
+hover_pull = 4.0

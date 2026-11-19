@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="1_idn2d"]
+
+[resource]
+script = ExtResource("1_idn2d")
+name = "Swarmer"
+desc = "Tiny, fast, weak, with a jittery flight; keeps a little apart from its pack. Comes in packs"
+color = Color(1, 0.60784316, 0.8156863, 1)
+hp = 1.5
+radius = 6.0
+mass = 0.3
+touch_damage = 1.0
+respawn = 2.0
+brain = 2
+speed = 300.0
+sight = 600.0
+seek_push = 5.0
+jitter = 2400.0
+apart = 22.0
+apart_push = 600.0
+speed_max = 1.3
