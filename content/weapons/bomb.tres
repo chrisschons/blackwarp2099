@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="WeaponDef" format=3]
+[gd_resource type="Resource" script_class="WeaponDef" format=3 uid="uid://cyuq8mor4pjwh"]
 
-[ext_resource type="Script" path="res://defs/full_charge_def.gd" id="1_7p70w"]
+[ext_resource type="Script" uid="uid://bagdon67282pq" path="res://defs/full_charge_def.gd" id="1_7p70w"]
 [ext_resource type="Resource" path="res://content/projectiles/bomb_cluster.tres" id="2_f3wmh"]
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="3_0k85j"]
-[ext_resource type="Resource" path="res://content/projectiles/bomb.tres" id="4_c4grg"]
-[ext_resource type="Script" path="res://defs/weapon_def.gd" id="5_pn2yi"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="3_0k85j"]
+[ext_resource type="Resource" uid="uid://ugy111x8rdmn" path="res://content/projectiles/bomb.tres" id="4_c4grg"]
+[ext_resource type="Script" uid="uid://tkaoc145vsgv" path="res://defs/weapon_def.gd" id="5_pn2yi"]
 
 [sub_resource type="Resource" id="Resource_5cujg"]
 script = ExtResource("1_7p70w")

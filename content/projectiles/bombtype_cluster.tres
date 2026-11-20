@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+[gd_resource type="Resource" script_class="ProjectileDef" format=3 uid="uid://bbycbf5s841qi"]
 
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_vldyy"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="1_vldyy"]
 [ext_resource type="Resource" path="res://content/projectiles/bombtype_cluster_piece.tres" id="2_63qbf"]
 
 [resource]

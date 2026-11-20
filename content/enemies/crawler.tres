@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyDef" format=3]
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://d1gd8v4ijsmot"]
 
-[ext_resource type="Script" path="res://behaviours/enemies/crawler.gd" id="1_d3gob"]
+[ext_resource type="Script" uid="uid://dfcdab25t6jpr" path="res://behaviours/enemies/crawler.gd" id="1_d3gob"]
 [ext_resource type="Resource" path="res://content/projectiles/enemy_crawler.tres" id="2_nkrct"]
-[ext_resource type="Script" path="res://defs/enemy_def.gd" id="3_24nk6"]
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="3_24nk6"]
 
 [sub_resource type="Resource" id="Resource_ud38s"]
 script = ExtResource("1_d3gob")

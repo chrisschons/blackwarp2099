@@ -2,7 +2,9 @@ class_name HeavySlot
 extends Node2D
 ## The heavy slot (the beast): tap `heavy` for the strike, keep holding past `block_after` to
 ## block. The strike lunges, hits enemies in a box in front, and reflects enemy shots; the block
-## slows you and bounces back shots that reach you. Uses `Run.heavy`; `heavy` here seeds it.
+## slows you and bounces back shots that reach you. L is both `heavy` and `use`: a press that has
+## something to use (Rooms.can_use) interacts instead of striking. Use's pad button (LB) strikes
+## too when there's nothing to use. Uses `Run.heavy`; `heavy` here seeds it.
 ## (Port of behaviours/heavies.js: punch, block, reflect.)
 
 @export var heavy: HeavyDef
@@ -12,6 +14,7 @@ var blocking: bool = false
 var _cool: float = 0.0
 var _anim: float = 0.0
 var _held_for: float = 0.0
+var _interacting: bool = false  ## the current press went to Use (an exit, NPC or thing), not the heavy
 var _source: HitSource = HitSource.new()
 
 @onready var player: Player = get_parent()
@@ -34,9 +37,15 @@ func _physics_process(delta: float) -> void:
 		return
 	_cool = maxf(0.0, _cool - delta)
 	_anim = maxf(0.0, _anim - delta)
-	var held: bool = Input.is_action_pressed("heavy")
+	var pressed: bool = Input.is_action_just_pressed("heavy") or Input.is_action_just_pressed("use")
+	var down: bool = Input.is_action_pressed("heavy") or Input.is_action_pressed("use")
+	if pressed:
+		_interacting = Input.is_action_just_pressed("use") and Rooms.can_use
+	elif not down:
+		_interacting = false
+	var held: bool = down and not _interacting
 	_held_for = _held_for + delta if held else 0.0
-	if Input.is_action_just_pressed("heavy") and _cool == 0.0:
+	if pressed and not _interacting and _cool == 0.0:
 		_strike(h)
 	blocking = h.block_after > 0.0 and held and _held_for > h.block_after
 	if blocking:

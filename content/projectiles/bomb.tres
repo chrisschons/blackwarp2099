@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+[gd_resource type="Resource" script_class="ProjectileDef" format=3 uid="uid://ugy111x8rdmn"]
 
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_sx1hh"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="1_sx1hh"]
 
 [resource]
 script = ExtResource("1_sx1hh")
@@ -10,7 +10,7 @@ speed = 400.0
 lift = 160.0
 gravity = 900.0
 life = 2.2
-bounces = 2
+bounces = 1
 radius = 7.0
 blast_radius = 110.0
 blast_damage = 8.0

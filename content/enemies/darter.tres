@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyDef" format=3]
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://dqrry806x56m"]
 
-[ext_resource type="Script" path="res://behaviours/enemies/darter.gd" id="1_ngc1h"]
-[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_tts1s"]
+[ext_resource type="Script" uid="uid://dnsjssc80ekjl" path="res://behaviours/enemies/darter.gd" id="1_ngc1h"]
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="2_tts1s"]
 
 [sub_resource type="Resource" id="Resource_e7v64"]
 script = ExtResource("1_ngc1h")

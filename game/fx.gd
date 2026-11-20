@@ -13,6 +13,11 @@ extends Node2D
 ## effect runs until it's gone or play()'s result gets "stopped" = true), set ({ size, grow, life }).
 
 const INK: Color = Color("#0b0a12")
+## Held for good, so they're not freed and reloaded (and recompiled: a hitch) between effects.
+const GROUP_SHADER: Shader = preload("res://fx/group_effect.gdshader")
+const REFRACT_SHADER: Shader = preload("res://fx/refract.gdshader")
+const SCREEN_SHADERS: Dictionary = { &"posterize": preload("res://fx/posterize.gdshader"),
+	&"halftone": preload("res://fx/halftone.gdshader") }
 const CAP_OVER: int = 700
 const CAP_UNDER: int = 900
 
@@ -129,7 +134,7 @@ func _own_layer(inst: Dictionary) -> void:
 	for L: EffectLayer in shaders:
 		if L.shader == &"refract":
 			var m: ShaderMaterial = ShaderMaterial.new()
-			m.shader = load("res://fx/refract.gdshader")
+			m.shader = REFRACT_SHADER
 			for k: Variant in L.params:
 				m.set_shader_parameter(StringName(k), L.params[k])
 			drawer.material = m
@@ -137,7 +142,7 @@ func _own_layer(inst: Dictionary) -> void:
 			continue
 		if group_mat == null:
 			group_mat = ShaderMaterial.new()
-			group_mat.shader = load("res://fx/group_effect.gdshader")
+			group_mat.shader = GROUP_SHADER
 		var stage: String = String(L.shader)
 		group_mat.set_shader_parameter(StringName("use_" + stage), true)
 		for k: Variant in L.params:
@@ -250,14 +255,14 @@ func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
 
 
 func _screen_shader(L: EffectLayer) -> void:
-	var path: String = { &"posterize": "res://fx/posterize.gdshader", &"halftone": "res://fx/halftone.gdshader" }.get(L.shader, "")
-	if path == "":
+	var shader: Shader = SCREEN_SHADERS.get(L.shader)
+	if shader == null:
 		return
 	var rect: ColorRect = ColorRect.new()
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var m: ShaderMaterial = ShaderMaterial.new()
-	m.shader = load(path)
+	m.shader = shader
 	for k: Variant in L.params:
 		m.set_shader_parameter(StringName(k), L.params[k])
 	rect.material = m

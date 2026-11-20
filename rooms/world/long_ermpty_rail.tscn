@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://blhd3amdabrmr"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_7glhr"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_06byk"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_l7efg"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art8.png" id="4_jp0x5"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_fp3uv"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_lun51"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_emwew"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_l8quy"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_g4kqk"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="10_axw3h"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="11_vp7d6"]
-[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="12_qtrgq"]
-[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="13_vr2un"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_7glhr"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_06byk"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_l7efg"]
+[ext_resource type="Texture2D" uid="uid://du0m5h183xnpe" path="res://img/backdrops/art8.png" id="4_jp0x5"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_fp3uv"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_lun51"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_emwew"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_l8quy"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_g4kqk"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="10_axw3h"]
+[ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="11_vp7d6"]
+[ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="12_qtrgq"]
+[ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="13_vr2un"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="14_e8ge7"]
 
 [sub_resource type="Resource" id="Resource_krije"]
@@ -27,6 +27,7 @@ size = Vector2(6748, 1758)
 atmosphere = SubResource("Resource_krije")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=79017014]
+layer = -10
 script = ExtResource("3_l7efg")
 color = Color(0.105882354, 0.1254902, 0.1882353, 1)
 texture = ExtResource("4_jp0x5")

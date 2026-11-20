@@ -98,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		device = Device.MOUSE
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action("flip") or event.is_action("primary") or event.is_action("special") \
-				or event.is_action("heavy"):
+				or event.is_action("heavy") or event.is_action("use"):
 			device = Device.KEYS
 	elif event is InputEventJoypadButton and event.pressed:
 		device = Device.KEYS

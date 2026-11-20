@@ -97,7 +97,7 @@ func _draw() -> void:
 		Color(who.color as Color, a))
 	draw_multiline_string(font, box.position + Vector2(16, 50), text, HORIZONTAL_ALIGNMENT_LEFT, w - 32.0, 17, -1,
 		Color(CREAM, a))
-	draw_string(font, box.position + Vector2(16, h - 10), "E ▸", HORIZONTAL_ALIGNMENT_RIGHT, w - 32.0, 12,
+	draw_string(font, box.position + Vector2(16, h - 10), "L ▸", HORIZONTAL_ALIGNMENT_RIGHT, w - 32.0, 12,
 		Color(Color("#9a92ae"), a))
 
 

@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="ThingDef" format=3]
+[gd_resource type="Resource" script_class="ThingDef" format=3 uid="uid://csvhrdr7nkhm2"]
 
 [ext_resource type="PackedScene" path="res://rigs/test_switch.tscn" id="1_kmgfp"]
-[ext_resource type="Script" path="res://defs/thing_def.gd" id="2_xtf78"]
-[ext_resource type="Script" path="res://defs/thing_state.gd" id="3_cxeg4"]
-[ext_resource type="Resource" path="res://content/effects/sparks.tres" id="4_niq3q"]
-[ext_resource type="Script" path="res://defs/thing_trigger.gd" id="5_h6v1w"]
+[ext_resource type="Script" uid="uid://drp4mm23358yt" path="res://defs/thing_def.gd" id="2_xtf78"]
+[ext_resource type="Script" uid="uid://duvulmq4mh8gl" path="res://defs/thing_state.gd" id="3_cxeg4"]
+[ext_resource type="Resource" uid="uid://rmu8ksqnorcu" path="res://content/effects/sparks.tres" id="4_niq3q"]
+[ext_resource type="Script" uid="uid://bn3anfhnxq3qn" path="res://defs/thing_trigger.gd" id="5_h6v1w"]
 
 [sub_resource type="Resource" id="Resource_hlewj"]
 script = ExtResource("3_cxeg4")
@@ -46,7 +46,6 @@ color = Color(0.47843137, 0.81960785, 1, 1)
 template = &"scenery"
 rig = ExtResource("1_kmgfp")
 prompt = "Pull"
-lines = PackedStringArray()
 start = &"off"
 states = Array[ExtResource("3_cxeg4")]([SubResource("Resource_hlewj"), SubResource("Resource_xsedf")])
 triggers = Array[ExtResource("5_h6v1w")]([SubResource("Resource_di285"), SubResource("Resource_hcd61"), SubResource("Resource_hh28q"), SubResource("Resource_kjd0l")])

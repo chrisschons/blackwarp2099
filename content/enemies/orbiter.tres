@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyDef" format=3]
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://j53ee7q6nihn"]
 
-[ext_resource type="Script" path="res://behaviours/enemies/orbiter.gd" id="1_1e3ln"]
+[ext_resource type="Script" uid="uid://colywx3ynt1hf" path="res://behaviours/enemies/orbiter.gd" id="1_1e3ln"]
 [ext_resource type="Resource" path="res://content/projectiles/enemy_orbiter.tres" id="2_ca2yg"]
-[ext_resource type="Script" path="res://defs/enemy_def.gd" id="3_ho6uf"]
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="3_ho6uf"]
 
 [sub_resource type="Resource" id="Resource_yn4jp"]
 script = ExtResource("1_1e3ln")

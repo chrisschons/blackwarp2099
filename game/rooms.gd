@@ -18,6 +18,9 @@ const PROMPT_OUT: float = 0.1
 var world: WorldDef
 ## Something you can use right now: { kind: "door" / "edge" / "npc" / "thing", node, label }.
 var focus: Dictionary = {}
+## Use has a target this frame (an exit, NPC or thing in reach, or the talk box open). When it
+## doesn't, Use is a heavy attack (HeavySlot reads this; interaction takes priority).
+var can_use: bool = false
 var _going: bool = false
 var _hp: int = -1  ## health carried into the next room (-1: none)
 var _prompt_alpha: float = 0.0
@@ -122,6 +125,7 @@ func _player() -> Player:
 
 func _physics_process(delta: float) -> void:
 	if _talk.is_open():  # (all Use presses come through here, so one press does one thing)
+		can_use = true
 		if Input.is_action_just_pressed("use"):
 			_talk.advance()
 		elif Input.is_action_just_pressed("ui_cancel"):
@@ -134,6 +138,7 @@ func _physics_process(delta: float) -> void:
 	var now: Dictionary = {}
 	if room != null and not _going and not get_tree().paused and not p.dead and not _talk.is_open():
 		now = _find_focus(room, p)
+	can_use = not now.is_empty() or _going
 	if not now.is_empty():
 		focus = now
 	_prompt_alpha = move_toward(_prompt_alpha, 1.0 if not now.is_empty() else 0.0,
@@ -222,7 +227,7 @@ func _draw_prompt() -> void:
 
 ## The key shown in the prompt (LB on a pad).
 func _use_key() -> String:
-	return "E"
+	return "L"
 
 
 # ---------------- F8: every room (a debug picker) ----------------

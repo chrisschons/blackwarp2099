@@ -87,6 +87,7 @@ grow_vertical = 0
 script = ExtResource("hud")
 
 [node name="Halftone" type="CanvasLayer" parent="."]
+visible = false
 
 [node name="Dots" type="ColorRect" parent="Halftone"]
 material = SubResource("halftone_mat")

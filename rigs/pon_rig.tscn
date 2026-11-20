@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cstwa288ma1cd"]
 
-[ext_resource type="Texture2D" path="res://img/pon.png" id="pon"]
-[ext_resource type="Texture2D" path="res://img/lips.png" id="lips"]
+[ext_resource type="Texture2D" uid="uid://cfxiqejsabh2i" path="res://img/lips.png" id="lips"]
+[ext_resource type="Texture2D" uid="uid://w3pmku1jvgjm" path="res://img/pon.png" id="pon"]
 
 [sub_resource type="Animation" id="idle"]
 resource_name = "idle"
@@ -85,72 +85,73 @@ _data = {
 &"idle": SubResource("idle")
 }
 
-[node name="PonRig" type="Node2D"]
+[node name="PonRig" type="Node2D" unique_id=2127103980]
 
-[node name="Skeleton" type="Skeleton2D" parent="."]
+[node name="Skeleton" type="Skeleton2D" parent="." unique_id=135036856]
 
-[node name="Body" type="Bone2D" parent="Skeleton"]
+[node name="Body" type="Bone2D" parent="Skeleton" unique_id=853837661]
 rest = Transform2D(1, 0, 0, 1, 0, 0)
 auto_calculate_length_and_angle = false
 length = 60.0
+bone_angle = 0.0
 
-[node name="Blob" type="Polygon2D" parent="Skeleton/Body"]
+[node name="Blob" type="Polygon2D" parent="Skeleton/Body" unique_id=246612428]
 z_index = -1
 color = Color(0.29, 0.16, 0.36, 1)
-polygon = PackedVector2Array(110.0, 0.0, 111.4, 24.7, 95.8, 44.2, 66.3, 64.7, 32.4, 80.6, 0.0, 80.0, -32.4, 71.5, -66.3, 64.7, -95.8, 49.8, -111.4, 24.7, -110.0, 0.0, -97.8, -24.7, -82.2, -49.8, -63.1, -64.7, -35.6, -71.5, -0.0, -80.0, 35.6, -80.6, 63.1, -64.7, 82.2, -44.2, 97.8, -24.7)
+polygon = PackedVector2Array(110, 0, 111.4, 24.7, 95.8, 44.2, 66.3, 64.7, 32.4, 80.6, 0, 80, -32.4, 71.5, -66.3, 64.7, -95.8, 49.8, -111.4, 24.7, -110, 0, -97.8, -24.7, -82.2, -49.8, -63.1, -64.7, -35.6, -71.5, 0, -80, 35.6, -80.6, 63.1, -64.7, 82.2, -44.2, 97.8, -24.7)
 
-[node name="Neck" type="Bone2D" parent="Skeleton/Body"]
+[node name="Neck" type="Bone2D" parent="Skeleton/Body" unique_id=308355497]
 position = Vector2(40, -55)
 rest = Transform2D(1, 0, 0, 1, 40, -55)
 auto_calculate_length_and_angle = false
 length = 40.0
-bone_angle = -50.0
+bone_angle = -49.999996
 
-[node name="Head" type="Bone2D" parent="Skeleton/Body/Neck"]
+[node name="Head" type="Bone2D" parent="Skeleton/Body/Neck" unique_id=408476390]
 position = Vector2(30, -40)
 rest = Transform2D(1, 0, 0, 1, 30, -40)
 auto_calculate_length_and_angle = false
 length = 40.0
+bone_angle = 0.0
 
-[node name="Pon" type="Sprite2D" parent="Skeleton/Body/Neck/Head"]
+[node name="Pon" type="Sprite2D" parent="Skeleton/Body/Neck/Head" unique_id=774113938]
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("pon")
 
-[node name="Jaw" type="Bone2D" parent="Skeleton/Body/Neck/Head"]
+[node name="Jaw" type="Bone2D" parent="Skeleton/Body/Neck/Head" unique_id=1991764894]
 position = Vector2(20, 40)
 rest = Transform2D(1, 0, 0, 1, 20, 40)
 auto_calculate_length_and_angle = false
 length = 30.0
+bone_angle = 0.0
 
-[node name="Lips" type="Sprite2D" parent="Skeleton/Body/Neck/Head/Jaw"]
+[node name="Lips" type="Sprite2D" parent="Skeleton/Body/Neck/Head/Jaw" unique_id=1185936780]
 z_index = 1
 position = Vector2(10, 15)
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("lips")
 
-[node name="Tail1" type="Bone2D" parent="Skeleton/Body"]
+[node name="Tail1" type="Bone2D" parent="Skeleton/Body" unique_id=585261993]
 position = Vector2(-90, 10)
 rest = Transform2D(1, 0, 0, 1, -90, 10)
 auto_calculate_length_and_angle = false
 length = 80.0
 bone_angle = 180.0
 
-[node name="Tail2" type="Bone2D" parent="Skeleton/Body/Tail1"]
+[node name="Tail2" type="Bone2D" parent="Skeleton/Body/Tail1" unique_id=541958744]
 position = Vector2(-80, 0)
 rest = Transform2D(1, 0, 0, 1, -80, 0)
 auto_calculate_length_and_angle = false
 length = 80.0
 bone_angle = 180.0
 
-[node name="Tail" type="Polygon2D" parent="."]
+[node name="Tail" type="Polygon2D" parent="." unique_id=349611743]
 z_index = -1
 color = Color(0.42, 0.24, 0.5, 1)
 skeleton = NodePath("../Skeleton")
-polygon = PackedVector2Array(-90.0, -12.0, -130.0, -8.0, -170.0, -3.0, -210.0, 2.0, -250.0, 7.0, -250.0, 13.0, -210.0, 18.0, -170.0, 23.0, -130.0, 28.0, -90.0, 32.0)
-bones = [NodePath("Body/Tail1"), PackedFloat32Array(1.000, 1.000, 0.500, 0.000, 0.000, 0.000, 0.000, 0.500, 1.000, 1.000), NodePath("Body/Tail1/Tail2"), PackedFloat32Array(0.000, 0.000, 0.500, 1.000, 1.000, 1.000, 1.000, 0.500, 0.000, 0.000)]
+polygon = PackedVector2Array(-90, -12, -130, -8, -170, -3, -210, 2, -250, 7, -250, 13, -210, 18, -170, 23, -130, 28, -90, 32)
+bones = ["Body/Tail1", PackedFloat32Array(1, 1, 0.5, 0, 0, 0, 0, 0.5, 1, 1), "Body/Tail1/Tail2", PackedFloat32Array(0, 0, 0.5, 1, 1, 1, 1, 0.5, 0, 0)]
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("lib")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1753970543]
+libraries/ = SubResource("lib")
 autoplay = &"idle"
