@@ -742,3 +742,19 @@ The play kit's special slot (`game/play.tscn`) and `Progress.START_WEAPONS` now 
 A regular wave enemy that has been off screen for **`Tune.wave_recycle_after`** (5 s) and is further than **`Tune.wave_recycle_distance`** (900) from you is quietly removed: no kill, no drops, no kill count. That frees its place in the count, so the next tear brings a fresh one near the view, and `alive_max` means roughly "how many are on you". Elites (the heavy dummy, the midboss) are never recycled. `wave_recycle_after` 0 turns it off. The F1 wave line shows how many were recycled. The rule is static (`WaveSpawner.should_recycle`) for W4's tests.
 
 **Checked:** a headless run with it set to trigger fast (1 s, 300): removed enemies leave `Combat.enemies` with no kill events or pickups, and the spawner refills to the target (132 alive at 70 s on your edited starter wave, no errors). 31 tests pass.
+
+## H1: heavies as behaviours (2026-11-20)
+
+**What changed:**
+
+- **`HeavyBehaviour`** (`defs/heavy_behaviour.gd`): a heavy's own code, like `WeaponBehaviour` and `SpecialBehaviour`: `strike(slot, h, st)` on the press, `tick(slot, h, st, delta)` every step (for strikes that last: the ram's dash, the slam's ring), `draw(canvas, slot, h, st)`. `st` is the heavy's own state in the slot, emptied when you pick another heavy.
+- **`HeavyDef`** keeps what every heavy shares: `name`, **`color`** (new; the Punch's cream), `behaviour`, `cooldown`, `damage`, `knock`, `shake`, `hitstop`, and the Block group. `anim`, `lunge`, `reach`, `half_height`, `reflect_reach` and `reflect_damage` moved to the Punch's behaviour.
+- **`PunchBehaviour`** (`behaviours/heavies/punch.gd`) with the same numbers; its box is a static `PunchBehaviour.reaches()` for H3. `content/heavies/punch.tres` carries it; `JsonImport._heavy` fills it from `punch.json` (and warns for heavies with no behaviour yet).
+- **`HeavySlot`** now does only the shared part: the L key (Use first), the cooldown, the block, `Events.heavy`, the guard arc, plus helpers for the behaviours: `hit(e, dir, h)` (the heavy's damage, knock, shake, hitstop) and `reflect(reach, damage)`. `strike()` is public (a press without input; the tests use it).
+- **`Player.dash(time, velocity)`**: overrides movement for `time` (as the JS `dash` / `dashVx` / `dashVy`); does nothing while `fixed` (the playground); walls and the room's bounds still stop it. `dashing()` says whether one is running. Nothing calls it yet (the ram and uppercut in H2).
+
+**What to try:** the Punch should play exactly as before: tap L next to a dummy (lunge, hit, hitstop), punch a turret's shot back, hold L to block (half speed, shots bounce back). Swap heavies on the P screen still works (only the Punch exists until H2).
+
+**Checked:** new `tests/test_heavies.gd`: the Punch's numbers are unchanged, its box, a punch takes a dummy from 30 to 25.5 (at level 1's damage) with hitstop and the 14 lunge, a punch reflects a shot, the block reflects one for 1, and a dash moves the player but not a fixed one. 36 tests pass. **Not checked:** by hand (the feel).
+
+**Next:** H2, the five heavies.

@@ -189,3 +189,105 @@ After milestone 8, fill in Results and decide:
 | 8 | | |
 
 **Bullet stress test:** 2,000 bullets at ~95–117 fps (120 Hz display; bullet step ≈2.5 ms). See NOTES.md, milestone 3.
+
+---
+
+# Game milestones (after the move)
+
+Written 2026-11-20 from the design doc (Claude Project "game on", `claude/design doc`, sections 5a, 5b and 6). The design doc's phase order is now: **1. combat kit** (built in T2; left: tune it), 2. feel pass, 3. world loop. The same rules apply as above and in `AGENTS.md`: Godot 4.7, typed GDScript, text scenes, **stop after each step for Chris to play**, one `NOTES.md` entry and one git commit per step, close a scene in the editor before changing its `.tscn` on disk.
+
+**Order (2026-11-20):** W1 (done) → **H, the other heavies** → W2, W3, W4. H is tried out in the wave room, so it needs only W1.
+
+## W. The wave room
+
+**Why:** the kit (8 primaries, 7 specials, 10 bomb types, 22 relics, 8 statuses, Surge) is built, but it has only been tried on dummies in the playground and on placed enemies. A wave room puts it under pressure: enemies spawning offscreen in growing numbers, so hold-to-fire, charge timing, proc rates and Surge are tuned while being chased. The spawner is also the wreck heart's ~90-second swarm phase later (design doc 5a), so build it to be reused, not as a one-off.
+
+**Terminology:** the slot stays "special" (the specials are summons torn out of the Warp; the Bomb is one of them). Don't use "bomb" for anything that means specials or blasts in general (see the NOTES entry "Bomb only where it means the Bomb").
+
+### W1. The spawner and the room (one day)
+
+- **`WaveDef`** (`defs/wave_def.gd`, files in `content/waves/`):
+  - `length` (seconds; 0 = endless)
+  - `alive` (Curve): how many enemies should be alive at time t, over `ramp_time` seconds (x 0–1 = 0–`ramp_time`, y × `alive_max`); after `ramp_time` it holds the curve's end
+  - `alive_max`
+  - `gap_min` / `gap_max`: seconds between spawns while below the target
+  - `group_min` / `group_max`: how many come out of one tear
+  - `mix: Array[WaveEntry]`
+  - `elites: Array[WaveElite]`
+  - `quiet`: seconds of nothing at the start (default 2)
+- **`WaveEntry`** (`defs/wave_entry.gd`): `enemy: EnemyDef`, `weight`, `from` / `until` (seconds; `until` 0 = to the end). Picked by weight among the entries active at time t.
+- **`WaveElite`**: `enemy: EnemyDef`, `at` (seconds). One-off arrivals: the heavy dummy, the midboss.
+- **`WaveSpawner`** (`game/wave_spawner.gd`, a node a room carries, `@export var wave: WaveDef`):
+  - Starts when the room is entered (after `quiet`). Signals: `started`, `spawned(enemy)`, `finished` (when `length` runs out). Exposes the time, alive count, target and kills for the HUD.
+  - **Where they come from:** a point just outside the camera's view (margin `Tune.wave_margin`, start at 80), inside the room, not inside a solid (`Solids.has_point`, with the enemy's radius via `push_out`), and at least `Tune.wave_min_distance` (start at 420) from the player. Try a handful of random points round the view's edge; skip that spawn if none fit.
+  - **Ground enemies:** a crawler starts on the nearest terrain edge to the chosen point (`Solids.nearest_edge`); a hopper drops in from above the view. Turrets don't move, so leave them out of wave mixes for now.
+  - **Telegraph:** spawns are offscreen, so show the warning on the **screen edge**: a small ink Warp-tear mark on the edge facing the spawn point for `Tune.wave_tell` (start at 0.6 s), then the enemy comes in. Use existing `Fx` pieces (ink splat, dissolve burst) for the tear; no new art. A tear right at the spawn point too, for when the camera catches it.
+  - **Spawned enemies don't respawn but do drop** ink, scrap and relics (the kit needs ink for levels and the Surge meter). Today `Enemy.summon` means both "no respawn" and "no drops". Split it (for example `respawns` and `drops`, with the midboss's summons setting both off), and keep the midboss working as it does now.
+  - Spawned enemies go into `Combat.current.enemies` like placed ones and are freed when they die.
+- **`rooms/wave_room.tscn`**, from `rooms/room_template.tscn`: about 3200 × 1400, a floor and ceiling, two or three solids for cover and corners (a mound, a floating slab), the play kit and a `WaveSpawner`. Add it to `content/world.tres` with no exits so F8 lists it (like canyon).
+- **Death:** the existing death screen. Retry restarts the wave from 0 with the same loadout; return goes to the world.
+- **Done when:** in the wave room, enemies come in from offscreen behind an edge warning, the count climbs along the curve, kills drop ink, and dying then retrying starts it over.
+
+### W2. Readout and controls (half a day)
+
+- **HUD, in a room with a `WaveSpawner` only:** time, alive / target, kills, **DPS** (the player's damage over the last 5 s, from `Events.hit`; relic hits counted, status damage counted separately), damage taken this wave.
+- **The P screen** gets a Wave section when the room has a spawner: Restart wave, Hold spawns (on/off), Ramp speed (× 0.5 / 1 / 2 / 4), and a picker for the `WaveDef` (every file in `content/waves/`). The loadout and relic sections already there stay as they are; changing the loadout mid-wave is the point.
+- **Done when:** Chris can pause mid-wave, swap the loadout or add relics, change the ramp speed, resume, and see DPS change.
+
+### W3. Three waves (half a day)
+
+Starting numbers; Chris tunes them.
+
+- **`swarm.tres`:** swarmers (weight 6) and drifters (2), then chasers from 30 s (2). `alive_max` 40, `ramp_time` 120, gap 0.3–0.8, groups 3–6. Endless.
+- **`mixed.tres`:** chasers (3), darters (2) from 20 s, orbiters (2) from 40 s, hoppers (1) and crawlers (1) from 60 s. `alive_max` 24, `ramp_time` 180, gap 0.6–1.4, groups 1–3. Elites: heavy dummy at 90 s and 150 s, midboss at 210 s. Endless.
+- **`heart.tres`** (the wreck heart's swarm phase, design doc 5a): `length` 90; builds over 60 s to `alive_max` 30, holds, `finished` at 90 s. Swarmers and chasers, darters from 30 s. This is the reuse check: the wreck will listen for `finished` to start the boss.
+- **Done when:** all three play, and the heart wave ends itself at 90 s.
+
+### W4. Tests and frame time (2 hours)
+
+- Keep the rules static so they're testable: the target at time t (curve, `ramp_time`, hold after), the weighted pick with `from` / `until` windows, a spawn point's validity (outside the view plus margin, inside the room, not in a solid, far enough from the player). **`tests/test_wave_rules.gd`** for these; the pick test seeds its RNG and checks the ratios over many rolls (like the proc-ratio test).
+- **Frame time:** the swarm wave at 40 alive with four primaries, a full-charge special and Surge running. Note the fps in `NOTES.md` next to the 2,000-bullet numbers. If it drops under 60, find out whether it's the enemies (brains, `Combat.enemies` scans, the spatial hash) or the bullets before changing anything.
+- **Done when:** the tests pass and the frame time is written down.
+
+### W done when
+
+Chris plays three minutes of `mixed` twice with two different loadouts, and **the two runs feel different** (the design doc's phase 1 check). Then: which weapons, relics and statuses felt weak or too strong, written up in `NOTES.md` as a tuning list for the next steps.
+
+### Not in W (on purpose)
+
+Wave rewards, scrap chests, shrines, seals or anything else from the wreck loop (5a); new enemies; Supers; a score screen. Enemy variety and readable tells come after W, probably shaped by what the wave room shows is missing.
+
+## H. The other heavies (next, after W1)
+
+**Why:** the heavy slot only has the Punch. The PixiJS build had six heavies the player could pick from (`punch`, `swipe`, `longswipe`, `ram`, `uppercut`, `slam`), plus a hidden `grab`. Each is a strike with its own shape and feel, and every heavy also blocks (hold past `block_after`). The heavy is picked in the loadout like the primaries and specials (the P screen already has a heavy picker).
+
+**Source** (read only): the PixiJS repo, `../theblackwarp` in `AGENTS.md` (on disk it is now `~/Dev/zzztheblackwarp`; ask Chris if that path isn't readable). The numbers are in `game/src/content/weapons/<id>.json` (the strike under `params`, the block under `hold.block`); the code and drawings are in `game/src/game/behaviours/heavies.js`; the list and order are in `game/src/game/weapons/heavies.js`; recorded runs are in `game/tests/heavies.test.js` and `tests/recorded/heavies.json` (scripts worth copying as play checks: a tap, fast taps, strike then block, a strike while flying into enemies).
+
+### H1. Heavies as behaviours (half a day)
+
+- Today `HeavySlot._strike` is the Punch, hard-coded, and `HeavyDef`'s fields are the Punch's. Give heavies their own code the same way primaries and specials have it: **`HeavyBehaviour`** (`defs/heavy_behaviour.gd`, scripts in `behaviours/heavies/`) with `strike()`, `tick()` (for strikes that last: the ram's dash, the slam's ring) and `draw()`, and `HeavyDef.behaviour`.
+- **What stays in `HeavySlot` for every heavy:** the input (the shared L key with Use, as now), the cooldown, the block (hold past `block_after`: slow, shots in front bounce back), `Events.heavy`, and the shared reflect helper.
+- `HeavyDef` keeps what every heavy shares (name, colour, cooldown, damage, knock, shake, hitstop, the block group). Shape numbers that only one heavy uses move into its behaviour (as `GatlingBehaviour` holds the gatling's).
+- **Move the Punch** into `PunchBehaviour` with the same numbers. The T1.3 checks must still hold: a dummy from 30 to 25.5 with hitstop and the lunge, a punch reflects a shot, a block reflects a shot at half speed.
+- **The player needs a dash:** the ram and uppercut move the player for a moment (the JS set `dash` time and a `dashVx` / `dashVy` velocity on the player, overriding movement). Add a small `Player.dash(time, velocity)` that the behaviours call; it respects `fixed` (the playground) and the room bounds.
+- **Done when:** the Punch plays exactly as before, now through its behaviour.
+
+### H2. The five heavies (one day)
+
+Import their JSON (extend `JsonImport.import_heavies()` and `tools/import.tscn -- heavies`) to `content/heavies/<id>.tres`, and port each strike and its drawing:
+
+- **Swipe** (pink): a wide claw swipe, reach 105, ±90 tall; **cuts enemy shots** near the front (within 70 of a point 45 ahead); alternates an up-swipe and a down-swipe each strike; drawn as three claw arcs. Cooldown 0.32.
+- **Long swipe** (light pink): a long, flat swipe, reach 210, ±48; drawn as flat crescents sweeping from above the line to below. Cooldown 0.34.
+- **Ram** (orange): a shoulder charge, a dash at 1100 for 0.16 s (keeping 30% of your vertical speed); hits each enemy it touches once along the way (radius 26), knock 700; reflects shots within 40 while dashing; sparks behind. Cooldown 0.6.
+- **Uppercut** (green): a rising strike with a hop (0.09 s, 120 forward, 520 up); hits a tall box (reach 100, 150 up, 50 down) and launches enemies upward (knock 820); cuts enemy shots in that box. Cooldown 0.45.
+- **Shockwave** (`slam`, blue): a ring grows from where you were to 170 over 0.28 s, hitting each enemy once as it passes (knock 600, pushed straight away from the centre) and wiping enemy shots inside it; a thump of screen shake at the start. Cooldown 0.8. Drawn as two rings.
+- **Proc:** heavies are close and personal, so they should trigger relics well (the design doc gives the Chainsaw 1.5). Add `HeavyDef.proc` (start: 1.5 for all) and pass it with the hit like the weapons do. Chris tunes it.
+- **Screen shake:** heavies keep their own shake (it isn't behind `Tune.blast_shake`), capped by `shake_max` like everything else.
+- **Loadout:** the P screen's heavy picker lists all six (it reads `content/heavies/`). Add the heavy to the **playground's** loadout panel too.
+- **Not in H:** `grab` (hidden in the JS; it was meant to become part of the block on every heavy; that's a separate decision), relics that change heavies (the old notes' drill punch and hammer), any new heavies.
+- **Done when:** all six can be picked mid-wave from the P screen in the wave room, and each plays like the JS (Chris compares; the recorded scripts above are the checklist).
+
+### H3. Tests (2 hours)
+
+- Keep each strike's "who does it reach" as a static function and test it: the punch and swipe boxes, the long swipe's reach, the uppercut's tall box, the slam ring's radius at time t (and that it hits each enemy only once), the ram's sweep along its dash. Also that every heavy blocks, and that the Punch's numbers didn't change.
+- **Done when:** the tests pass alongside the rest.

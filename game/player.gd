@@ -33,6 +33,8 @@ var _fixed_at: Vector2
 var device: Device = Device.KEYS
 var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
+var _dash: float = 0.0  ## seconds left of a dash (a heavy's: the ram, the uppercut's hop)
+var _dash_velocity: Vector2
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
@@ -134,6 +136,9 @@ func _physics_process(delta: float) -> void:
 		velocity = target
 	else:
 		velocity += (target - velocity) * (1.0 - exp(-Tune.accel * delta))
+	if _dash > 0.0:  # a dash overrides movement while it lasts
+		_dash -= delta
+		velocity = _dash_velocity
 
 	_update_facing(delta)
 	move_and_slide()
@@ -143,6 +148,19 @@ func _physics_process(delta: float) -> void:
 	if beast == null:
 		flame.visible = boosting
 	_update_rigs()
+
+
+## Moves the player at `vel` for `time` seconds, overriding movement (heavies: the ram, the
+## uppercut's hop). Nothing while `fixed`; walls and the room's bounds still stop it.
+func dash(time: float, vel: Vector2) -> void:
+	if fixed:
+		return
+	_dash = time
+	_dash_velocity = vel
+
+
+func dashing() -> bool:
+	return _dash > 0.0
 
 
 func _update_facing(delta: float) -> void:

@@ -368,27 +368,35 @@ static func import_heavies() -> void:
 		_save(_heavy(id, _read("weapons/%s.json" % id)), "res://content/heavies/%s.tres" % id)
 
 
-## A heavy's strike numbers are under "params", its block under "hold.block".
+## A heavy's strike numbers are under "params", its block under "hold.block". What every heavy
+## shares goes on the HeavyDef; the strike's shape numbers go on its behaviour.
 static func _heavy(id: String, j: Dictionary) -> HeavyDef:
 	var h: HeavyDef = HeavyDef.new()
 	var p: Dictionary = j.get("params", {})
 	var b: Dictionary = j.get("hold", {}).get("block", {})
 	h.name = j.get("name", id)
+	h.color = Color(j.get("color", "#ece4d0"))
 	h.cooldown = p.get("cool", 0.0)
-	h.anim = p.get("anim", 0.0)
 	h.damage = p.get("damage", 0.0)
 	h.knock = p.get("knock", 0.0)
 	h.shake = p.get("shake", 0.0)
 	h.hitstop = p.get("stop", 0.0)
-	h.lunge = p.get("lunge", 0.0)
-	h.reach = p.get("reach", 0.0)
-	h.half_height = p.get("half", 0.0)
-	h.reflect_reach = p.get("reflectReach", 0.0)
-	h.reflect_damage = p.get("reflectDamage", 0.0)
 	h.block_after = b.get("after", 0.0)
 	h.block_slow = b.get("slow", 1.0)
 	h.block_reach = b.get("reach", 0.0)
 	h.block_damage = b.get("damage", 0.0)
+	match id:
+		"punch":
+			var punch: PunchBehaviour = PunchBehaviour.new()
+			punch.anim = p.get("anim", 0.0)
+			punch.lunge = p.get("lunge", 0.0)
+			punch.reach = p.get("reach", 0.0)
+			punch.half_height = p.get("half", 0.0)
+			punch.reflect_reach = p.get("reflectReach", 0.0)
+			punch.reflect_damage = p.get("reflectDamage", 0.0)
+			h.behaviour = punch
+		_:
+			push_warning("JsonImport: %s: no Godot behaviour for this heavy" % id)
 	return h
 
 
