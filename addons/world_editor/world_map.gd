@@ -2,7 +2,9 @@
 extends Control
 ## The world map (like the JS editor's): every room a rectangle at its place, its real size × 0.1,
 ## in its colour, with its name. Passages are curves from box edge to box edge, an arrow where you
-## arrive (a two-way passage is one curve with an arrow at each end).
+## arrive (a two-way passage is one curve with an arrow at each end). Inside each box: its doors
+## (cream frames), edge exits (pink bands) and entrances (teal dots); a door or an entrance away
+## from the edge is joined to where its curve meets the box by a dotted line.
 ##   drag a room          move it          click: select it      double-click: open its scene
 ##   scroll / pinch        zoom             two-finger scroll, middle-drag, Space-drag: pan
 
@@ -16,6 +18,11 @@ const CREAM: Color = Color("#ece4d0")
 const LINK: Color = Color("#35e0c0")
 const LINK_ONE_WAY: Color = Color("#ffd447")
 const LINK_BROKEN: Color = Color("#ff5a3d")
+const DOOR: Color = Color("#ece4d0")
+const EDGE_EXIT: Color = Color("#ff3f7f")
+const ENTRANCE: Color = Color("#35e0c0")
+## An end farther than this (screen px) from its box's edge gets a dotted line out to it.
+const DOT_MIN: float = 3.0
 
 var model: WorldModel
 var selection: StringName = &""
@@ -179,6 +186,7 @@ func _draw_room(id: StringName) -> void:
 	var fill: Color = c.lightened(0.12)
 	draw_rect(box, fill)
 	var sel: bool = id == selection
+	_draw_pieces(id, box)
 	draw_rect(box, CREAM if sel else c.lightened(0.4), false, 2.0 if sel else 1.0)
 	var font: Font = get_theme_default_font()
 	var fs: int = 13
@@ -191,6 +199,23 @@ func _draw_room(id: StringName) -> void:
 		var at: Vector2 = box.position + Vector2(0, -4)
 		draw_rect(Rect2(at - Vector2(0, fs + 2), Vector2(tw + 8, fs + 6)), Color(BG, 0.85))
 		draw_string(font, at + Vector2(4, 0), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM if sel else c.lightened(0.6))
+
+
+## Doors as small frames, edge exits as bands, entrances as dots, all at their place in the room.
+func _draw_pieces(id: StringName, box: Rect2) -> void:
+	var k: float = WorldModel.K * zoom  # room units → screen px
+	for x: Exit in model.exits(id):
+		var r: Rect2 = Rect2(box.position + x.position * k, (x.size * k).max(Vector2(3, 3)))
+		if x.door:  # at least 7 × 12 on screen, centred on the real door, so it reads as a door
+			var c: Vector2 = r.get_center()
+			r = Rect2(c - r.size.max(Vector2(7, 12)) / 2.0, r.size.max(Vector2(7, 12)))
+			draw_rect(r, Color(Fx.INK, 0.9))
+			draw_rect(r, DOOR, false, 1.0)
+		else:
+			draw_rect(r, Color(EDGE_EXIT, 0.75))
+	for e: Entrance in model.entrances(id):
+		var p: Vector2 = box.position + e.position * k
+		draw_circle(p, clampf(3.0 * zoom / 0.35, 2.0, 5.0), ENTRANCE)
 
 
 ## Each exit that leads somewhere: a curve from where it leaves its box to where it arrives in the
@@ -208,14 +233,21 @@ func _draw_links() -> void:
 			var from: Vector2 = model.exit_map_point(id, i)
 			if not model.rooms.has(x.to):  # leads to a room that doesn't exist
 				var a: Dictionary = _edge(model.map_rect(id), from)
+				_dotted(from, a.at, LINK_BROKEN)
 				_curve(a, { "at": a.at + a.out * 40.0 / zoom, "out": -a.out }, LINK_BROKEN, false, true)
 				continue
 			var back: int = _way_back(id, i)
 			if back >= 0:
 				done["%s:%d" % [x.to, back]] = true
 			var to: Vector2 = model.entrance_map_point(x.to, x.at)
-			_curve(_edge(model.map_rect(id), from), _edge(model.map_rect(x.to), to),
-				LINK if back >= 0 else LINK_ONE_WAY, back >= 0, true)
+			var col: Color = LINK if back >= 0 else LINK_ONE_WAY
+			var ea: Dictionary = _edge(model.map_rect(id), from)
+			var eb: Dictionary = _edge(model.map_rect(x.to), to)
+			_dotted(from, ea.at, col)  # the door (or exit) out to the edge
+			_dotted(to, eb.at, col)  # the edge in to where you arrive
+			if back >= 0:  # and the way back's door, at the other end
+				_dotted(model.exit_map_point(x.to, back), eb.at, col)
+			_curve(ea, eb, col, back >= 0, true)
 
 
 ## The exit in the other room that comes back to this one, nearest to where this one arrives.
@@ -233,6 +265,14 @@ func _way_back(id: StringName, i: int) -> int:
 			best_d = d
 			best = j
 	return best
+
+
+## A dotted line between two map points (skipped when they're as good as the same point).
+func _dotted(a: Vector2, b: Vector2, col: Color) -> void:
+	var p: Vector2 = to_screen(a)
+	var q: Vector2 = to_screen(b)
+	if p.distance_to(q) > DOT_MIN:
+		draw_dashed_line(p, q, col, 1.5, 4.0, true, true)
 
 
 ## Where a line to p meets box r's edge, and the way out of the box there (links.tsx boxEdge).

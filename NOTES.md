@@ -710,3 +710,4 @@ New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bomb
 - Save, Reload and the open-scene safety work as before.
 
 **Checked:** the map and the panel drawn outside the editor; a new test for the panel's edits (renaming an entrance moves the exits that use it, door and edge, retargeting, size and colour). 30 tests pass.
+- **Doors, exits and entrances on the map** (same day): inside each room's rectangle, doors are small cream frames (at least 7 × 12 on screen, centred on the real door), edge exits are pink bands, entrances are teal dots. A door or an arrival point away from the edge is joined to where its passage curve meets the box by a dotted line, as in the JS map.
