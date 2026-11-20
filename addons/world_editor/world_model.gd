@@ -266,6 +266,55 @@ func set_door(id: StringName, i: int, door: bool) -> void:
 	dirty[id] = true
 
 
+## Move an exit (its top-left, room units), kept inside the room. A door goes anywhere; an edge
+## exit slides along its edge. Where the passage back arrives (the entrance in this room another
+## room's exit leads to, nearest this one) comes along, so you still arrive in front of it.
+## Returns how far it moved.
+func move_exit(id: StringName, i: int, pos: Vector2) -> Vector2:
+	var x: Exit = exits(id)[i]
+	var s: Vector2 = room(id).size
+	var p: Vector2 = pos.clamp(Vector2.ZERO, (s - x.size).max(Vector2.ZERO)).round()
+	if not x.door:  # an edge exit stays on its edge
+		if x.size.y >= x.size.x:  # a band down the left or right edge
+			p.x = x.position.x
+		else:
+			p.y = x.position.y
+	var d: Vector2 = p - x.position
+	if d == Vector2.ZERO:
+		return d
+	var arrive: Entrance = arrival_for(id, i)
+	x.position = p
+	if arrive != null:
+		arrive.position = (arrive.position + d).clamp(Vector2.ZERO, s).round()
+	dirty[id] = true
+	return d
+
+
+## The entrance in this room where the passage back through exit i arrives (null if one-way).
+func arrival_for(id: StringName, i: int) -> Entrance:
+	var x: Exit = exits(id)[i]
+	if not rooms.has(x.to):
+		return null
+	var c: Vector2 = x.position + x.size / 2.0
+	var best: Entrance = null
+	var best_d: float = INF
+	for back: Exit in exits(x.to):
+		if back.to != id:
+			continue
+		for e: Entrance in entrances(id):
+			if e.id == back.at and e.position.distance_to(c) < best_d:
+				best_d = e.position.distance_to(c)
+				best = e
+	return best
+
+
+## Move an entrance (room units), kept inside the room.
+func move_entrance(id: StringName, i: int, pos: Vector2) -> void:
+	var e: Entrance = entrances(id)[i]
+	e.position = pos.clamp(Vector2.ZERO, room(id).size).round()
+	dirty[id] = true
+
+
 ## Where an exit sits on the map (its middle), and where an entrance does.
 func exit_map_point(id: StringName, i: int) -> Vector2:
 	var x: Exit = exits(id)[i]

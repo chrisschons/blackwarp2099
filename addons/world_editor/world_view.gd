@@ -42,6 +42,7 @@ func _ready() -> void:
 		model.move(id, pos)
 		_changed(false))
 	_map.open_requested.connect(_open)
+	_map.pieces_changed.connect(func(_id: StringName) -> void: _changed())
 
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.custom_minimum_size.x = 340
@@ -187,6 +188,8 @@ func _build_room(id: StringName) -> void:
 		var row: HBoxContainer = HBoxContainer.new()
 		var eid: LineEdit = LineEdit.new()
 		eid.text = String(es[i].id)
+		if _map._is_piece(id, "entrance", i):  # selected on the map
+			eid.add_theme_color_override(&"font_color", ENTRANCE_COLOR)
 		eid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		eid.custom_minimum_size.x = 60
 		var rename: Callable = func(_t: Variant = null) -> void:
@@ -259,6 +262,9 @@ func _exit_rows(id: StringName, i: int, x: Exit) -> void:
 	var where: Label = Label.new()
 	where.text = "at %d, %d" % [x.position.x, x.position.y]
 	where.modulate = DIM
+	if _map._is_piece(id, "exit", i):  # selected on the map
+		where.text += "   ◂ selected"
+		where.modulate = Color.WHITE
 	where.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(where)
 	top.add_child(_x("Remove this exit", func() -> void:

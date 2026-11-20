@@ -96,3 +96,29 @@ func test_side_panel_edits() -> void:
 	m.set_color(&"west-room", Color.RED)
 	assert_that(m.color_of(&"west-room")).is_equal(Color.RED)
 	m.free_rooms()
+
+
+func test_moving_doors() -> void:
+	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	m.load_all()
+	m.new_room(&"west-room", Vector2(0, 0))
+	m.new_room(&"east-room", Vector2(0, 300))  # below: a door-less edge passage on the bottom edge
+	m.add_passage(&"west-room", &"east-room")
+	var edge: Exit = m.exits(&"west-room")[0]
+	var y0: float = edge.position.y
+	m.move_exit(&"west-room", 0, edge.position + Vector2(300, 500))  # an edge exit slides along its edge
+	assert_float(edge.position.y).is_equal(y0)
+	assert_float(edge.position.x).is_greater(0.0)
+	# A door moves anywhere inside, and its arrival point comes along.
+	m.set_door(&"west-room", 0, true)
+	var door: Exit = m.exits(&"west-room")[0]
+	var arrive: Entrance = m.arrival_for(&"west-room", 0)
+	assert_object(arrive).is_not_null()
+	var a0: Vector2 = arrive.position
+	var d: Vector2 = m.move_exit(&"west-room", 0, door.position + Vector2(-200, -300))
+	assert_that(arrive.position).is_equal(a0 + d)
+	m.move_exit(&"west-room", 0, Vector2(-999, -999))  # kept inside the room
+	assert_that(door.position).is_equal(Vector2.ZERO)
+	m.move_entrance(&"east-room", 0, Vector2(99999, 50))
+	assert_float(m.entrances(&"east-room")[0].position.x).is_equal(2400.0)
+	m.free_rooms()

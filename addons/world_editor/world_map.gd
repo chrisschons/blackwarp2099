@@ -6,11 +6,15 @@ extends Control
 ## (cream frames), edge exits (pink bands) and entrances (teal dots); a door or an entrance away
 ## from the edge is joined to where its curve meets the box by a dotted line.
 ##   drag a room          move it          click: select it      double-click: open its scene
+##   drag a door / entrance  move it (an edge exit slides along its edge; a two-way door's
+##                         arrival point comes with it)          Delete: remove the selected one
 ##   scroll / pinch        zoom             two-finger scroll, middle-drag, Space-drag: pan
 
 signal selected(id: StringName)  ## &"" when nothing is
 signal moved(id: StringName, pos: Vector2)
 signal open_requested(id: StringName)
+## A door, edge exit or entrance was moved, removed or picked (the panel shows the change).
+signal pieces_changed(id: StringName)
 
 const BG: Color = Color("#121019")
 const GRID: Color = Color(1, 1, 1, 0.035)
@@ -28,7 +32,9 @@ var model: WorldModel
 var selection: StringName = &""
 var zoom: float = 0.35
 var pan: Vector2 = Vector2.ZERO  ## screen position of map (0, 0)
-var _drag: Dictionary = {}  ## { id, grab (map offset), start (screen) } while dragging a room
+## The selected door / edge exit / entrance: { id, kind: "exit" or "entrance", i }, or empty.
+var piece: Dictionary = {}
+var _drag: Dictionary = {}  ## { id, kind ("room", "exit", "entrance"), i, grab, start, moved }
 var _panning: bool = false
 var _space: bool = false
 
@@ -58,6 +64,48 @@ func frame_all() -> void:
 	zoom = clampf(minf(size.x / box.size.x, size.y / box.size.y), 0.05, 4.0)
 	pan = size / 2.0 - box.get_center() * zoom
 	queue_redraw()
+
+
+## The door, edge exit or entrance under a screen point: { id, kind, i }, or empty. The selected
+## room's come first, then the others from the top.
+func piece_at(screen: Vector2) -> Dictionary:
+	var ids: Array[StringName] = model.ids()
+	ids.reverse()
+	if ids.has(selection):
+		ids.erase(selection)
+		ids.push_front(selection)
+	for id: StringName in ids:  # right on a door (its arrival dot often sits inside it) wins
+		for i: int in model.exits(id).size():
+			if exit_screen_rect(id, i).has_point(screen):
+				return { "id": id, "kind": "exit", "i": i }
+	for id: StringName in ids:  # then an entrance, then near a door
+		var es: Array[Entrance] = model.entrances(id)
+		for i: int in es.size():
+			if entrance_screen(id, i).distance_to(screen) <= _dot_radius() + 4.0:
+				return { "id": id, "kind": "entrance", "i": i }
+		for i: int in model.exits(id).size():
+			if exit_screen_rect(id, i).grow(3.0).has_point(screen):
+				return { "id": id, "kind": "exit", "i": i }
+	return {}
+
+
+## Where an exit is drawn (screen): its box; a door at least 7 × 12, centred on the real one.
+func exit_screen_rect(id: StringName, i: int) -> Rect2:
+	var x: Exit = model.exits(id)[i]
+	var k: float = WorldModel.K * zoom
+	var r: Rect2 = Rect2(to_screen(model.map_rect(id).position) + x.position * k, (x.size * k).max(Vector2(3, 3)))
+	if x.door:
+		var c: Vector2 = r.get_center()
+		r = Rect2(c - r.size.max(Vector2(7, 12)) / 2.0, r.size.max(Vector2(7, 12)))
+	return r
+
+
+func entrance_screen(id: StringName, i: int) -> Vector2:
+	return to_screen(model.map_rect(id).position) + model.entrances(id)[i].position * WorldModel.K * zoom
+
+
+func _dot_radius() -> float:
+	return clampf(3.0 * zoom / 0.35, 2.0, 5.0)
 
 
 func room_at(screen: Vector2) -> StringName:
@@ -92,16 +140,27 @@ func _gui_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				grab_focus()
-				var id: StringName = room_at(mb.position)
+				var hit: Dictionary = piece_at(mb.position)
+				var id: StringName = hit.id if not hit.is_empty() else room_at(mb.position)
 				if mb.double_click and id != &"":
 					open_requested.emit(id)
 					return
 				_select(id)
-				if id != &"":
-					_drag = { "id": id, "grab": to_map(mb.position) - model.map_rect(id).position, "start": mb.position, "moved": false }
+				piece = hit
+				if not hit.is_empty():  # a door or an entrance: grab it where it was clicked
+					var at: Vector2 = model.exits(id)[hit.i].position if hit.kind == "exit" else model.entrances(id)[hit.i].position
+					_drag = { "id": id, "kind": hit.kind, "i": hit.i, "start": mb.position, "moved": false,
+						"grab": _room_point(id, mb.position) - at }
+					pieces_changed.emit(id)
+				elif id != &"":
+					_drag = { "id": id, "kind": "room", "grab": to_map(mb.position) - model.map_rect(id).position, "start": mb.position, "moved": false }
+				queue_redraw()
 			elif not _drag.is_empty():
 				if _drag.moved:
-					moved.emit(_drag.id, model.map_rect(_drag.id).position)
+					if _drag.kind == "room":
+						moved.emit(_drag.id, model.map_rect(_drag.id).position)
+					else:
+						pieces_changed.emit(_drag.id)
 				_drag = {}
 			accept_event()
 		return
@@ -112,7 +171,12 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 		elif not _drag.is_empty() and (_drag.moved or mm.position.distance_to(_drag.start) > 4.0):
 			_drag.moved = true
-			model.world.positions[_drag.id] = (to_map(mm.position) - _drag.grab).round()
+			if _drag.kind == "room":
+				model.world.positions[_drag.id] = (to_map(mm.position) - _drag.grab).round()
+			elif _drag.kind == "exit":
+				model.move_exit(_drag.id, _drag.i, _room_point(_drag.id, mm.position) - _drag.grab)
+			else:
+				model.move_entrance(_drag.id, _drag.i, _room_point(_drag.id, mm.position) - _drag.grab)
 			queue_redraw()
 		return
 	var pg: InputEventPanGesture = event as InputEventPanGesture  # trackpad: two fingers
@@ -133,6 +197,25 @@ func _gui_input(event: InputEvent) -> void:
 	elif k != null and k.pressed and k.keycode == KEY_F:
 		frame_all()
 		accept_event()
+	elif k != null and k.pressed and (k.keycode == KEY_DELETE or k.keycode == KEY_BACKSPACE) and not piece.is_empty():
+		var count: int = model.exits(piece.id).size() if piece.kind == "exit" else model.entrances(piece.id).size()
+		if piece.i >= count:  # (stale: it was removed from the panel)
+			piece = {}
+			return
+		if piece.kind == "exit":
+			model.remove_exit(piece.id, piece.i)
+		else:
+			model.remove_entrance(piece.id, piece.i)
+		var id: StringName = piece.id
+		piece = {}
+		pieces_changed.emit(id)
+		queue_redraw()
+		accept_event()
+
+
+## A screen point in a room's own units.
+func _room_point(id: StringName, screen: Vector2) -> Vector2:
+	return (to_map(screen) - model.map_rect(id).position) / WorldModel.K
 
 
 func _zoom_at(at: Vector2, by: float) -> void:
@@ -144,6 +227,7 @@ func _zoom_at(at: Vector2, by: float) -> void:
 
 func _select(id: StringName) -> void:
 	if id != selection:
+		piece = {}
 		selection = id
 		selected.emit(id)
 	queue_redraw()
@@ -202,20 +286,26 @@ func _draw_room(id: StringName) -> void:
 
 
 ## Doors as small frames, edge exits as bands, entrances as dots, all at their place in the room.
-func _draw_pieces(id: StringName, box: Rect2) -> void:
-	var k: float = WorldModel.K * zoom  # room units → screen px
-	for x: Exit in model.exits(id):
-		var r: Rect2 = Rect2(box.position + x.position * k, (x.size * k).max(Vector2(3, 3)))
-		if x.door:  # at least 7 × 12 on screen, centred on the real door, so it reads as a door
-			var c: Vector2 = r.get_center()
-			r = Rect2(c - r.size.max(Vector2(7, 12)) / 2.0, r.size.max(Vector2(7, 12)))
+func _draw_pieces(id: StringName, _box: Rect2) -> void:
+	var xs: Array[Exit] = model.exits(id)
+	for i: int in xs.size():
+		var r: Rect2 = exit_screen_rect(id, i)
+		if xs[i].door:
 			draw_rect(r, Color(Fx.INK, 0.9))
 			draw_rect(r, DOOR, false, 1.0)
 		else:
 			draw_rect(r, Color(EDGE_EXIT, 0.75))
-	for e: Entrance in model.entrances(id):
-		var p: Vector2 = box.position + e.position * k
-		draw_circle(p, clampf(3.0 * zoom / 0.35, 2.0, 5.0), ENTRANCE)
+		if _is_piece(id, "exit", i):
+			draw_rect(r.grow(3.0), CREAM, false, 2.0)
+	for i: int in model.entrances(id).size():
+		var p: Vector2 = entrance_screen(id, i)
+		draw_circle(p, _dot_radius(), ENTRANCE)
+		if _is_piece(id, "entrance", i):
+			draw_arc(p, _dot_radius() + 4.0, 0.0, TAU, 20, CREAM, 2.0)
+
+
+func _is_piece(id: StringName, kind: String, i: int) -> bool:
+	return not piece.is_empty() and piece.id == id and piece.kind == kind and piece.i == i
 
 
 ## Each exit that leads somewhere: a curve from where it leaves its box to where it arrives in the
