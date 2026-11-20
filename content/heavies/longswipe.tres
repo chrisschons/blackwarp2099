@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/heavies/long_swipe.gd" id="1_4ssmv"]
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_38ore"]
+
+[sub_resource type="Resource" id="Resource_rmfym"]
+script = ExtResource("1_4ssmv")
+
+[resource]
+script = ExtResource("2_38ore")
+name = "Long swipe"
+color = Color(1, 0.7019608, 0.8117647, 1)
+behaviour = SubResource("Resource_rmfym")
+cooldown = 0.34
+damage = 3.5
+knock = 300.0
+shake = 3.0
+hitstop = 0.03
+proc = 1.5
+block_after = 0.22
+block_slow = 0.5
+block_reach = 46.0
+block_damage = 1.0

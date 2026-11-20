@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/heavies/slam.gd" id="1_dm7vx"]
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_kn4xn"]
+
+[sub_resource type="Resource" id="Resource_qa5qr"]
+script = ExtResource("1_dm7vx")
+
+[resource]
+script = ExtResource("2_kn4xn")
+name = "Shockwave"
+color = Color(0.47843137, 0.72156864, 1, 1)
+behaviour = SubResource("Resource_qa5qr")
+cooldown = 0.8
+damage = 3.5
+knock = 600.0
+shake = 2.0
+hitstop = 0.02
+proc = 1.5
+block_after = 0.22
+block_slow = 0.5
+block_reach = 46.0
+block_damage = 1.0

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/heavies/uppercut.gd" id="1_coeuv"]
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_isyku"]
+
+[sub_resource type="Resource" id="Resource_g05nj"]
+script = ExtResource("1_coeuv")
+
+[resource]
+script = ExtResource("2_isyku")
+name = "Uppercut"
+color = Color(0.62352943, 0.9098039, 0.4392157, 1)
+behaviour = SubResource("Resource_g05nj")
+cooldown = 0.45
+damage = 5.0
+knock = 820.0
+shake = 5.0
+hitstop = 0.07
+proc = 1.5
+block_after = 0.22
+block_slow = 0.5
+block_reach = 46.0
+block_damage = 1.0

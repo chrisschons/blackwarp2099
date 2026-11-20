@@ -233,6 +233,15 @@ func _sub(box: VBoxContainer, text: String) -> void:
 
 
 func _build_loadout(box: VBoxContainer) -> void:
+	_sub(box, "Heavy")
+	_heavy = OptionButton.new()
+	_heavy_paths = HeavyDef.paths()
+	for path: String in _heavy_paths:
+		_heavy.add_item((load(path) as HeavyDef).name)
+	_heavy.item_selected.connect(func(i: int) -> void:
+		Run.heavy = load(_heavy_paths[i])
+		Run.changed.emit())
+	box.add_child(_heavy)
 	var paths: Array[String] = _tres_in(WEAPONS_DIR)
 	for slot: int in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
 		_sub(box, "Primaries (max %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY
@@ -246,15 +255,6 @@ func _build_loadout(box: VBoxContainer) -> void:
 			cb.toggled.connect(func(on: bool) -> void: _toggle_weapon(path, on))
 			box.add_child(cb)
 			_weapon_boxes[path] = cb
-	_sub(box, "Heavy")
-	_heavy = OptionButton.new()
-	_heavy_paths = _tres_in(HEAVIES_DIR)
-	for path: String in _heavy_paths:
-		_heavy.add_item((load(path) as HeavyDef).name)
-	_heavy.item_selected.connect(func(i: int) -> void:
-		Run.heavy = load(_heavy_paths[i])
-		Run.changed.emit())
-	box.add_child(_heavy)
 
 
 func _build_relics(box: VBoxContainer) -> void:

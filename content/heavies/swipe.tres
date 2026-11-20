@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/heavies/swipe.gd" id="1_bxyhb"]
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_tpv66"]
+
+[sub_resource type="Resource" id="Resource_v5whw"]
+script = ExtResource("1_bxyhb")
+
+[resource]
+script = ExtResource("2_tpv66")
+name = "Swipe"
+color = Color(1, 0.5529412, 0.6901961, 1)
+behaviour = SubResource("Resource_v5whw")
+cooldown = 0.32
+damage = 4.0
+knock = 320.0
+shake = 3.0
+hitstop = 0.03
+proc = 1.5
+block_after = 0.22
+block_slow = 0.5
+block_reach = 46.0
+block_damage = 1.0

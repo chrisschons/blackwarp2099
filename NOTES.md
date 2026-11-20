@@ -758,3 +758,29 @@ A regular wave enemy that has been off screen for **`Tune.wave_recycle_after`** 
 **Checked:** new `tests/test_heavies.gd`: the Punch's numbers are unchanged, its box, a punch takes a dummy from 30 to 25.5 (at level 1's damage) with hitstop and the 14 lunge, a punch reflects a shot, the block reflects one for 1, and a dash moves the player but not a fixed one. 36 tests pass. **Not checked:** by hand (the feel).
 
 **Next:** H2, the five heavies.
+
+## H2: the five heavies (2026-11-20)
+
+**What changed:**
+
+- **Five new behaviours** in `behaviours/heavies/`, ported from `heavies.js` with their drawings:
+  - **Swipe** (`swipe.gd`, pink): hits within 105 in front, ±90 tall, each enemy pushed straight away from you; cuts enemy shots within 70 of a point 45 ahead; alternates up and down; three claw arcs. Cooldown 0.32.
+  - **Long swipe** (`long_swipe.gd`, light pink): a 210 × ±48 box; cuts shots in it; flat crescents sweeping down (alternating). Cooldown 0.34.
+  - **Ram** (`ram.gd`, orange): a dash at 1100 for 0.16 s, keeping 30% of your vertical speed (`Player.dash`); hits each enemy it touches once (radius 26 around a point 12 ahead), knock 700; reflects shots within 40 while dashing; sparks behind; a shoulder wedge and speed lines. Cooldown 0.6.
+  - **Uppercut** (`uppercut.gd`, green): a hop (0.09 s, 120 forward, 520 up); hits a box 100 in front, 150 up, 50 down, and launches enemies upward (knock 820); cuts shots in that box; a tall crescent. Cooldown 0.45.
+  - **Shockwave** (`slam.gd`, blue): a ring grows from where you were to 170 over 0.28 s, hitting each enemy once as it passes (pushed straight away from the centre) and wiping enemy shots inside it; a thump of shake (4) at the start; two rings. Cooldown 0.8.
+- Each shape is a static function (`reaches`, `touches`, `ring_radius`) ready for H3.
+- **Imported:** `JsonImport.HEAVIES` lists all six; `tools/import.tscn -- heavies` writes `content/heavies/<id>.tres` (punch re-imported, same numbers). The importer now falls back to `../zzztheblackwarp` when `../theblackwarp` isn't there.
+- **Proc:** new `HeavyDef.proc` (1.5 for all six), carried on every heavy hit like a weapon's.
+- **Shake:** the heavies' own shake goes through `add_shake` (capped by `shake_max`), not behind `Tune.blast_shake`.
+- **`HeavySlot.cut_shots(inside, color)`**: a helper for strikes that cut enemy shots.
+- **P screen:** the heavy picker is now **at the top of the loadout**, before primaries and specials, listing all six in the JS order (`HeavyDef.paths()`: `HeavyDef.ORDER`, then any other files by name).
+- **Playground:** the player has a `HeavySlot` (Punch to start), and the Loadout panel has a Heavy picker at the top. The playground player is `fixed`, so the ram and uppercut strike without moving.
+
+**What to try:** F8 → wave-room, P → pick each heavy, tap L into the wave. Compare with the JS: the ram's charge into a group, the uppercut launching, the Shockwave clearing shots, the swipe's alternating claws. Hold L on any of them: they all block.
+
+**Checked:** 40 tests pass (new: every heavy loads in order with a behaviour, blocks and has proc 1.5; each hits a dummy in front exactly once; the ram and uppercut move the player; the swipe cuts a shot). A headless run of the wave room striking with each heavy in turn: no errors, every heavy landed hits, the ram and uppercut moved the player. **Not checked:** the drawings and feel by eye, and the playground's picker by hand.
+
+**Heads-up:** `tools/playground/playground.tscn` was changed on disk (the HeavySlot node). If it was open in the editor, reload it before saving.
+
+**Next:** H3, the tests.

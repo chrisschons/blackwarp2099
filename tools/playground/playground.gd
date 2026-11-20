@@ -2,7 +2,7 @@ class_name Playground
 extends Room
 ## The weapon playground: the player sits in the middle firing its loadout; click to place enemies
 ## or put statuses on them. The left panel picks one weapon quickly; the Loadout panel on the right
-## picks any primaries and specials together, and relics with how many copies. When a weapon's
+## picks the heavy, any primaries and specials together, and relics with how many copies. When a weapon's
 ## .tres (or a projectile .tres it links to) is saved, it reloads within half a second, so
 ## inspector changes show while it keeps firing. Run it with F6.
 
@@ -36,6 +36,7 @@ var _pick: OptionButton
 @onready var player: Player = $Player
 @onready var primary: PrimarySlot = $Player/PrimarySlot
 @onready var special: SpecialSlot = $Player/SpecialSlot
+@onready var heavy: HeavySlot = $Player/HeavySlot
 @onready var enemies: Node2D = $Enemies
 @onready var trajectory: Node2D = $Trajectory
 
@@ -278,6 +279,15 @@ func _build_loadout() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
+
+	_header(box, "Heavy (L)")
+	var heavies: OptionButton = OptionButton.new()
+	var heavy_paths: Array[String] = HeavyDef.paths()
+	for path: String in heavy_paths:
+		heavies.add_item((load(path) as HeavyDef).name)
+	heavies.select(heavy_paths.find(heavy.heavy.resource_path) if heavy.heavy != null else -1)
+	heavies.item_selected.connect(func(i: int) -> void: heavy.heavy = load(heavy_paths[i]))
+	box.add_child(heavies)
 
 	for slot: int in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
 		_header(box, "Primaries (up to %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY

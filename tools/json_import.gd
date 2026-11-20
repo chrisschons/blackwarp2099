@@ -4,6 +4,8 @@ extends RefCounted
 ## Run it from the editor with tools/import_json.gd (File → Run in the script editor).
 
 const SRC: String = "../theblackwarp/game/src/content"
+## Where the JS repo sits now (renamed on disk); read from here when SRC isn't there.
+const SRC_RENAMED: String = "../zzztheblackwarp/game/src/content"
 const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun", "gatling",
 	"boomerang", "blades", "chainsaw", "shards", "missiles", "gjallarhorn", "drillspears", "quake",
 	"tentacles"]
@@ -11,7 +13,7 @@ const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun"
 const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer", "turret", "chaser", "bigdummy", "darter", "orbiter",
 	"hopper", "crawler", "midboss"]
-const HEAVIES: Array[String] = ["punch"]
+const HEAVIES: Array[String] = ["punch", "swipe", "longswipe", "ram", "uppercut", "slam"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
 const RELICS: Array[String] = ["tentacle", "zap", "ricochet", "orbit", "burst", "mines", "bees", "seekerdrills",
 	"inkspit", "teeth", "howl", "poison", "burning", "iced", "weaken", "inked", "confuse", "mug", "plating", "gauge",
@@ -385,6 +387,7 @@ static func _heavy(id: String, j: Dictionary) -> HeavyDef:
 	h.block_slow = b.get("slow", 1.0)
 	h.block_reach = b.get("reach", 0.0)
 	h.block_damage = b.get("damage", 0.0)
+	h.proc = 1.5  # heavies are close and personal (the design doc gives the Chainsaw 1.5)
 	match id:
 		"punch":
 			var punch: PunchBehaviour = PunchBehaviour.new()
@@ -395,6 +398,42 @@ static func _heavy(id: String, j: Dictionary) -> HeavyDef:
 			punch.reflect_reach = p.get("reflectReach", 0.0)
 			punch.reflect_damage = p.get("reflectDamage", 0.0)
 			h.behaviour = punch
+		"swipe":
+			var swipe: SwipeBehaviour = SwipeBehaviour.new()
+			swipe.anim = p.get("anim", 0.0)
+			swipe.reach = p.get("reach", 0.0)
+			swipe.half_height = p.get("half", 0.0)
+			h.behaviour = swipe
+		"longswipe":
+			var long: LongSwipeBehaviour = LongSwipeBehaviour.new()
+			long.anim = p.get("anim", 0.0)
+			long.reach = p.get("reach", 0.0)
+			long.half_height = p.get("half", 0.0)
+			h.behaviour = long
+		"ram":
+			var ram: RamBehaviour = RamBehaviour.new()
+			ram.speed = p.get("speed", 0.0)
+			ram.time = p.get("time", 0.0)
+			ram.radius = p.get("r", 0.0)
+			ram.reflect_reach = p.get("reflectReach", 0.0)
+			ram.reflect_damage = p.get("reflectDamage", 0.0)
+			h.behaviour = ram
+		"uppercut":
+			var cut: UppercutBehaviour = UppercutBehaviour.new()
+			cut.anim = p.get("anim", 0.0)
+			cut.hop = p.get("hop", 0.0)
+			cut.hop_forward = p.get("hopForward", 0.0)
+			cut.hop_up = p.get("hopUp", 0.0)
+			cut.reach = p.get("reach", 0.0)
+			cut.up = p.get("up", 0.0)
+			cut.down = p.get("down", 0.0)
+			h.behaviour = cut
+		"slam":
+			var slam: SlamBehaviour = SlamBehaviour.new()
+			slam.reach = p.get("reach", 0.0)
+			slam.time = p.get("time", 0.0)
+			slam.thump = p.get("thump", 0.0)
+			h.behaviour = slam
 		_:
 			push_warning("JsonImport: %s: no Godot behaviour for this heavy" % id)
 	return h
@@ -973,6 +1012,8 @@ static func _enemy_shot(id: String, r: float, life: float, damage: float, color:
 
 static func _read(rel: String) -> Dictionary:
 	var path: String = ProjectSettings.globalize_path("res://").path_join(SRC).path_join(rel).simplify_path()
+	if not FileAccess.file_exists(path):
+		path = ProjectSettings.globalize_path("res://").path_join(SRC_RENAMED).path_join(rel).simplify_path()
 	var text: String = FileAccess.get_file_as_string(path)
 	if text.is_empty():
 		push_error("JsonImport: can't read %s" % path)

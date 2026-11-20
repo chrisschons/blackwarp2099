@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://game/player.gd" id="player"]
 [ext_resource type="Script" path="res://game/primary_slot.gd" id="primary_slot"]
 [ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
+[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
 [ext_resource type="Script" path="res://game/camera.gd" id="camera"]
 [ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
@@ -65,6 +67,11 @@ from_run = false
 
 [node name="SpecialSlot" type="Node2D" parent="Player"]
 script = ExtResource("special_slot")
+from_run = false
+
+[node name="HeavySlot" type="Node2D" parent="Player"]
+script = ExtResource("heavy_slot")
+heavy = ExtResource("punch")
 from_run = false
 
 [node name="Bullets" type="Node2D" parent="."]

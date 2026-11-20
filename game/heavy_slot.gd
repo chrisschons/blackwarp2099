@@ -64,6 +64,7 @@ func strike() -> void:
 	if h == null:
 		return
 	_cool = h.cooldown
+	_source.proc = h.proc
 	if h.behaviour != null:
 		h.behaviour.strike(self, h, _st)
 	Events.heavy.emit(StringName(h.name.to_snake_case()))
@@ -78,6 +79,11 @@ func hit(e: Enemy, dir: Vector2, h: HeavyDef) -> void:
 ## Enemy shots within `reach` in front fly back, hurting for `damage`. True if any did.
 func reflect(reach: float, damage: float) -> bool:
 	return Combat.current.bullets.reflect(player.position, player.face, reach, damage, _source)
+
+
+## Enemy shots for which `inside(at)` is true are cut (gone, with sparks in `color`).
+func cut_shots(inside: Callable, color: Color) -> void:
+	Combat.current.bullets.cut_enemy_shots(func(at: Vector2, _r: float) -> bool: return inside.call(at), color)
 
 
 func _draw() -> void:

@@ -86,3 +86,58 @@ func test_dash_overrides_movement_and_respects_fixed() -> void:
 	player._dash = 0.0
 	player.dash(0.1, Vector2(600, 0))
 	assert_bool(player.dashing()).is_false()
+
+
+func test_every_heavy_loads_in_order_with_a_behaviour() -> void:
+	var paths: Array[String] = HeavyDef.paths()
+	assert_array(paths.slice(0, 6).map(func(p: String) -> String: return p.get_file().get_basename())) \
+		.is_equal(["punch", "swipe", "longswipe", "ram", "uppercut", "slam"])
+	for path: String in paths:
+		var h: HeavyDef = load(path)
+		assert_object(h.behaviour).override_failure_message(path).is_not_null()
+		assert_float(h.block_after).override_failure_message(path).is_greater(0.0)  # every heavy blocks
+		assert_float(h.proc).is_equal(1.5)
+
+
+func test_every_heavy_hits_a_dummy_in_front_once() -> void:
+	for path: String in HeavyDef.paths():
+		Run.heavy = load(path)
+		var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+		var player: Player = runner.find_child("Player")
+		var dummy: Enemy = runner.find_child("Dummy1")
+		await runner.simulate_frames(2)
+		player.face = 1
+		dummy.position = player.position + Vector2(60, 0)
+		player.heavy.strike()
+		await runner.simulate_frames(30, 16)
+		assert_float(dummy.hp).override_failure_message(path) \
+			.is_equal_approx(30.0 - Run.heavy.damage * Combat.damage_scale(), 0.001)
+
+
+func test_ram_and_uppercut_move_the_player() -> void:
+	for id: String in ["ram", "uppercut"]:
+		Run.heavy = load("res://content/heavies/%s.tres" % id)
+		var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+		var player: Player = runner.find_child("Player")
+		await runner.simulate_frames(2)
+		player.face = 1
+		var at: Vector2 = player.position
+		player.heavy.strike()
+		await runner.simulate_frames(10, 16)
+		assert_float(player.position.x).override_failure_message(id).is_greater(at.x + 8.0)
+		if id == "uppercut":
+			assert_float(player.position.y).is_less(at.y - 20.0)
+
+
+func test_swipe_cuts_a_shot_in_front() -> void:
+	Run.heavy = load("res://content/heavies/swipe.tres")
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	var player: Player = runner.find_child("Player")
+	var bullets: Bullets = runner.find_child("Bullets")
+	await runner.simulate_frames(2)
+	player.face = 1
+	bullets.clear()
+	bullets.add(load("res://content/projectiles/enemy_turret.tres"), player.position + Vector2(60, 10),
+		Vector2(-50, 0), null, null, true)
+	player.heavy.strike()
+	assert_int(bullets.count()).is_equal(0)
