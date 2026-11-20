@@ -693,3 +693,20 @@ The P screen (T6.1) and the world editor (T6.2). Left for later, as you asked: t
 ## Bombs don't shake the screen (2026-11-19)
 
 New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bombs and bomb types, and the Gjallarhorn, Drill spears, Quake and Seeker drills too), the Flare's fire columns and the Missiles special no longer shake the screen. Kills, hits, getting hurt and effects with their own shake still do. Tick it in the Tune autoload's inspector to bring it back.
+
+## T6.2b: the world editor, closer to the JS map (2026-11-19)
+
+**What changed:** the World tab is no longer a node graph. It's the JS world map again:
+- **Every room is a rectangle** at its place, at its real size (× 0.1), in its colour (its backdrop's background colour), with just its name. A name too long for its box sits above it.
+- **Passages are curves** from box edge to box edge: teal with an arrow at each end for two-way, yellow for one-way, red for an exit to a room that doesn't exist.
+- **Map:** drag a room to move it; click to select it; double-click to open its scene. Scroll or pinch to zoom; two-finger scroll, middle-drag or Space-drag to pan; F or "Frame all" to see everything.
+- **All editing is in the side panel.**
+  - With nothing selected: the world's counts and **New room** (from the template).
+  - With a room selected:
+    - its name, size, view and colour, and Open scene
+    - **entrances**: rename one (exits that led to it follow), which way you face, ×, + Entrance
+    - **exits**: Door or Edge (an edge exit snaps to the nearest edge), where it leads (room, then entrance), ×, + Exit
+    - **Two-way passage** to any other room
+- Save, Reload and the open-scene safety work as before.
+
+**Checked:** the map and the panel drawn outside the editor; a new test for the panel's edits (renaming an entrance moves the exits that use it, door and edge, retargeting, size and colour). 30 tests pass.

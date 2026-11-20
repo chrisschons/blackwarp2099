@@ -68,3 +68,31 @@ func test_valid_ids() -> void:
 	assert_bool(WorldModel.valid_id("death-canyon-3")).is_true()
 	assert_bool(WorldModel.valid_id("Death Canyon")).is_false()
 	assert_bool(WorldModel.valid_id("")).is_false()
+
+
+func test_side_panel_edits() -> void:
+	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	m.load_all()
+	m.new_room(&"west-room", Vector2(0, 0))
+	m.new_room(&"east-room", Vector2(400, 0))
+	m.add_passage(&"west-room", &"east-room")
+	# Renaming an entrance: the exit that led to it follows.
+	var es: Array[Entrance] = m.entrances(&"east-room")
+	var i: int = es.map(func(e: Entrance) -> StringName: return e.id).find(&"from-west-room")
+	m.rename_entrance(&"east-room", i, &"gate")
+	assert_str(String(m.exits(&"west-room")[0].at)).is_equal("gate")
+	# An edge exit made a door keeps its place, 80 × 140; back to an edge, it snaps to the edge.
+	m.set_door(&"west-room", 0, true)
+	var x: Exit = m.exits(&"west-room")[0]
+	assert_bool(x.door).is_true()
+	assert_that(x.size).is_equal(Vector2(80, 140))
+	m.set_door(&"west-room", 0, false)
+	assert_float(m.exits(&"west-room")[0].position.x).is_equal(2380.0)
+	# Pointing an exit somewhere else, and the room's own settings.
+	m.set_target(&"west-room", 0, &"west-room", &"start")
+	assert_array(m.target(&"west-room", 0)).is_equal([&"west-room", 0])
+	m.set_room(&"west-room", "West", Vector2(3000, 1000), 600.0)
+	assert_that(m.room(&"west-room").size).is_equal(Vector2(3000, 1000))
+	m.set_color(&"west-room", Color.RED)
+	assert_that(m.color_of(&"west-room")).is_equal(Color.RED)
+	m.free_rooms()

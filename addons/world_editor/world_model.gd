@@ -187,6 +187,99 @@ func _add_exit(id: StringName, box: Rect2, door: bool, to: StringName, at: Strin
 	return x
 
 
+# ---------------- editing a room (the side panel) ----------------
+
+## The room's colour (its backdrop's background colour): its box on the map.
+func color_of(id: StringName) -> Color:
+	var bd: Node = room(id).get_node_or_null("Backdrop")
+	return bd.get(&"color") if bd != null else Color("#1a1726")
+
+
+func set_color(id: StringName, c: Color) -> void:
+	var bd: Node = room(id).get_node_or_null("Backdrop")
+	if bd != null:
+		bd.set(&"color", c)
+		dirty[id] = true
+
+
+## Its name in pickers (`title`), size and view. Resizing doesn't move anything inside it.
+func set_room(id: StringName, title: String, size: Vector2, view: float) -> void:
+	var r: Room = room(id)
+	r.title = title
+	r.size = size.round().max(Vector2(200, 200))
+	r.view = view
+	dirty[id] = true
+
+
+## Rename an entrance; exits anywhere that led to it follow.
+func rename_entrance(id: StringName, i: int, new_id: StringName) -> void:
+	var e: Entrance = entrances(id)[i]
+	if new_id == e.id or new_id == &"":
+		return
+	new_id = unique_entrance_id(id, String(new_id))
+	for other: StringName in rooms:
+		for x: Exit in exits(other):
+			if x.to == id and x.at == e.id:
+				x.at = new_id
+				dirty[other] = true
+	e.id = new_id
+	e.name = "Entrance_" + String(new_id).replace("-", "_").validate_node_name()
+	dirty[id] = true
+
+
+func set_face(id: StringName, i: int, face: int) -> void:
+	entrances(id)[i].face = 1 if face >= 0 else -1
+	dirty[id] = true
+
+
+## Where an exit leads: a room and one of its entrances (empty room: nowhere).
+func set_target(id: StringName, i: int, to: StringName, at: StringName) -> void:
+	var x: Exit = exits(id)[i]
+	x.to = to
+	x.at = at
+	dirty[id] = true
+
+
+## A door (80 × 140, drawn, prompt above it) or an edge exit (a band along the nearest edge),
+## keeping it where it is.
+func set_door(id: StringName, i: int, door: bool) -> void:
+	var x: Exit = exits(id)[i]
+	if x.door == door:
+		return
+	var c: Vector2 = x.position + x.size / 2.0
+	var placed: Dictionary
+	if door:
+		var s: Vector2 = room(id).size
+		placed = { "exit": Rect2((c - Vector2(40, 70)).clamp(Vector2.ZERO, s - Vector2(80, 140)).round(), Vector2(80, 140)) }
+	else:  # snap it to the nearest edge
+		var s: Vector2 = room(id).size
+		var d: Dictionary = { "left": c.x, "right": s.x - c.x, "top": c.y, "bottom": s.y - c.y }
+		var side: String = "left"
+		for k: String in d:
+			if d[k] < d[side]:
+				side = k
+		var on_edge: Vector2 = { "left": Vector2(0, c.y), "right": Vector2(s.x, c.y), "top": Vector2(c.x, 0), "bottom": Vector2(c.x, s.y) }[side]
+		placed = place_end(s, on_edge)
+	x.position = placed.exit.position
+	x.size = placed.exit.size
+	x.door = door
+	dirty[id] = true
+
+
+## Where an exit sits on the map (its middle), and where an entrance does.
+func exit_map_point(id: StringName, i: int) -> Vector2:
+	var x: Exit = exits(id)[i]
+	return map_rect(id).position + (x.position + x.size / 2.0) * K
+
+
+func entrance_map_point(id: StringName, at: StringName) -> Vector2:
+	var es: Array[Entrance] = entrances(id)
+	for e: Entrance in es:
+		if e.id == at:
+			return map_rect(id).position + e.position * K
+	return map_rect(id).position + (es[0].position * K if not es.is_empty() else map_rect(id).size / 2.0)
+
+
 # ---------------- rooms ----------------
 
 ## A new room from the template (RoomTools.TEMPLATE), placed on the map at `pos`. Saved with save().

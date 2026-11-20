@@ -1,0 +1,274 @@
+@tool
+extends Control
+## The world map (like the JS editor's): every room a rectangle at its place, its real size × 0.1,
+## in its colour, with its name. Passages are curves from box edge to box edge, an arrow where you
+## arrive (a two-way passage is one curve with an arrow at each end).
+##   drag a room          move it          click: select it      double-click: open its scene
+##   scroll / pinch        zoom             two-finger scroll, middle-drag, Space-drag: pan
+
+signal selected(id: StringName)  ## &"" when nothing is
+signal moved(id: StringName, pos: Vector2)
+signal open_requested(id: StringName)
+
+const BG: Color = Color("#121019")
+const GRID: Color = Color(1, 1, 1, 0.035)
+const CREAM: Color = Color("#ece4d0")
+const LINK: Color = Color("#35e0c0")
+const LINK_ONE_WAY: Color = Color("#ffd447")
+const LINK_BROKEN: Color = Color("#ff5a3d")
+
+var model: WorldModel
+var selection: StringName = &""
+var zoom: float = 0.35
+var pan: Vector2 = Vector2.ZERO  ## screen position of map (0, 0)
+var _drag: Dictionary = {}  ## { id, grab (map offset), start (screen) } while dragging a room
+var _panning: bool = false
+var _space: bool = false
+
+
+func _ready() -> void:
+	clip_contents = true
+	focus_mode = Control.FOCUS_CLICK
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func to_screen(p: Vector2) -> Vector2:
+	return pan + p * zoom
+
+
+func to_map(p: Vector2) -> Vector2:
+	return (p - pan) / zoom
+
+
+## Zoom and pan so every room shows.
+func frame_all() -> void:
+	if model == null or model.ids().is_empty() or size.x < 10.0:
+		return
+	var box: Rect2 = model.map_rect(model.ids()[0])
+	for id: StringName in model.ids():
+		box = box.merge(model.map_rect(id))
+	box = box.grow(40.0)
+	zoom = clampf(minf(size.x / box.size.x, size.y / box.size.y), 0.05, 4.0)
+	pan = size / 2.0 - box.get_center() * zoom
+	queue_redraw()
+
+
+func room_at(screen: Vector2) -> StringName:
+	var p: Vector2 = to_map(screen)
+	var ids: Array[StringName] = model.ids()
+	ids.reverse()  # the ones drawn last are on top
+	if ids.has(selection):  # the selected one is drawn on top of all
+		ids.erase(selection)
+		ids.push_front(selection)
+	for id: StringName in ids:
+		if model.map_rect(id).has_point(p):
+			return id
+	return &""
+
+
+# ---------------- input ----------------
+
+func _gui_input(event: InputEvent) -> void:
+	if model == null:
+		return
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null:
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if mb.pressed:
+				_zoom_at(mb.position, 1.12 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12)
+			accept_event()
+			return
+		if mb.button_index == MOUSE_BUTTON_MIDDLE or (mb.button_index == MOUSE_BUTTON_LEFT and _space):
+			_panning = mb.pressed
+			accept_event()
+			return
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				grab_focus()
+				var id: StringName = room_at(mb.position)
+				if mb.double_click and id != &"":
+					open_requested.emit(id)
+					return
+				_select(id)
+				if id != &"":
+					_drag = { "id": id, "grab": to_map(mb.position) - model.map_rect(id).position, "start": mb.position, "moved": false }
+			elif not _drag.is_empty():
+				if _drag.moved:
+					moved.emit(_drag.id, model.map_rect(_drag.id).position)
+				_drag = {}
+			accept_event()
+		return
+	var mm: InputEventMouseMotion = event as InputEventMouseMotion
+	if mm != null:
+		if _panning:
+			pan += mm.relative
+			queue_redraw()
+		elif not _drag.is_empty() and (_drag.moved or mm.position.distance_to(_drag.start) > 4.0):
+			_drag.moved = true
+			model.world.positions[_drag.id] = (to_map(mm.position) - _drag.grab).round()
+			queue_redraw()
+		return
+	var pg: InputEventPanGesture = event as InputEventPanGesture  # trackpad: two fingers
+	if pg != null:
+		pan -= pg.delta * 12.0
+		queue_redraw()
+		accept_event()
+		return
+	var mg: InputEventMagnifyGesture = event as InputEventMagnifyGesture  # trackpad: pinch
+	if mg != null:
+		_zoom_at(mg.position, mg.factor)
+		accept_event()
+		return
+	var k: InputEventKey = event as InputEventKey
+	if k != null and k.keycode == KEY_SPACE:
+		_space = k.pressed
+		accept_event()
+	elif k != null and k.pressed and k.keycode == KEY_F:
+		frame_all()
+		accept_event()
+
+
+func _zoom_at(at: Vector2, by: float) -> void:
+	var before: Vector2 = to_map(at)
+	zoom = clampf(zoom * by, 0.05, 4.0)
+	pan = at - before * zoom
+	queue_redraw()
+
+
+func _select(id: StringName) -> void:
+	if id != selection:
+		selection = id
+		selected.emit(id)
+	queue_redraw()
+
+
+# ---------------- drawing ----------------
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), BG)
+	if model == null:
+		return
+	_draw_grid()
+	var ids: Array[StringName] = model.ids()
+	if ids.has(selection):
+		ids.erase(selection)
+		ids.append(selection)  # on top
+	for id: StringName in ids:
+		_draw_room(id)
+	_draw_links()
+
+
+func _draw_grid() -> void:
+	var step: float = 100.0 * zoom  # every 100 map units (1000 in a room)
+	if step < 8.0:
+		return
+	var x: float = fposmod(pan.x, step)
+	while x < size.x:
+		draw_line(Vector2(x, 0), Vector2(x, size.y), GRID)
+		x += step
+	var y: float = fposmod(pan.y, step)
+	while y < size.y:
+		draw_line(Vector2(0, y), Vector2(size.x, y), GRID)
+		y += step
+
+
+func _draw_room(id: StringName) -> void:
+	var r: Rect2 = model.map_rect(id)
+	var box: Rect2 = Rect2(to_screen(r.position), r.size * zoom)
+	var c: Color = model.color_of(id)
+	var fill: Color = c.lightened(0.12)
+	draw_rect(box, fill)
+	var sel: bool = id == selection
+	draw_rect(box, CREAM if sel else c.lightened(0.4), false, 2.0 if sel else 1.0)
+	var font: Font = get_theme_default_font()
+	var fs: int = 13
+	var name_text: String = String(id) + ("  •" if model.dirty.has(id) else "")
+	var tw: float = font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if tw + 12.0 <= box.size.x and box.size.y > fs + 6.0:  # fits inside
+		var text_col: Color = Color.BLACK if fill.get_luminance() > 0.55 else CREAM
+		draw_string(font, box.position + Vector2(6, fs + 3), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
+	else:  # too narrow: above the box, on a dark tab
+		var at: Vector2 = box.position + Vector2(0, -4)
+		draw_rect(Rect2(at - Vector2(0, fs + 2), Vector2(tw + 8, fs + 6)), Color(BG, 0.85))
+		draw_string(font, at + Vector2(4, 0), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM if sel else c.lightened(0.6))
+
+
+## Each exit that leads somewhere: a curve from where it leaves its box to where it arrives in the
+## other's. An exit and the one coming back are one curve with an arrow at each end.
+func _draw_links() -> void:
+	var done: Dictionary = {}  ## "room:i" of exits already drawn as the way back
+	for id: StringName in model.ids():
+		var xs: Array[Exit] = model.exits(id)
+		for i: int in xs.size():
+			if done.has("%s:%d" % [id, i]):
+				continue
+			var x: Exit = xs[i]
+			if x.to == &"":
+				continue
+			var from: Vector2 = model.exit_map_point(id, i)
+			if not model.rooms.has(x.to):  # leads to a room that doesn't exist
+				var a: Dictionary = _edge(model.map_rect(id), from)
+				_curve(a, { "at": a.at + a.out * 40.0 / zoom, "out": -a.out }, LINK_BROKEN, false, true)
+				continue
+			var back: int = _way_back(id, i)
+			if back >= 0:
+				done["%s:%d" % [x.to, back]] = true
+			var to: Vector2 = model.entrance_map_point(x.to, x.at)
+			_curve(_edge(model.map_rect(id), from), _edge(model.map_rect(x.to), to),
+				LINK if back >= 0 else LINK_ONE_WAY, back >= 0, true)
+
+
+## The exit in the other room that comes back to this one, nearest to where this one arrives.
+func _way_back(id: StringName, i: int) -> int:
+	var x: Exit = model.exits(id)[i]
+	var arrive: Vector2 = model.entrance_map_point(x.to, x.at)
+	var best: int = -1
+	var best_d: float = INF
+	var xs: Array[Exit] = model.exits(x.to)
+	for j: int in xs.size():
+		if xs[j].to != id:
+			continue
+		var d: float = model.exit_map_point(x.to, j).distance_to(arrive)
+		if d < best_d:
+			best_d = d
+			best = j
+	return best
+
+
+## Where a line to p meets box r's edge, and the way out of the box there (links.tsx boxEdge).
+func _edge(r: Rect2, p: Vector2) -> Dictionary:
+	var sides: Array = [
+		[p.x - r.position.x, Vector2(r.position.x, p.y), Vector2.LEFT],
+		[r.end.x - p.x, Vector2(r.end.x, p.y), Vector2.RIGHT],
+		[p.y - r.position.y, Vector2(p.x, r.position.y), Vector2.UP],
+		[r.end.y - p.y, Vector2(p.x, r.end.y), Vector2.DOWN],
+	]
+	var s: Array = sides[0]
+	for o: Array in sides:
+		if o[0] < s[0]:
+			s = o
+	return { "at": (s[1] as Vector2).clamp(r.position, r.end), "out": s[2] }
+
+
+## A curve leaving each end straight out before bending round; arrows at the ends asked for.
+func _curve(a: Dictionary, b: Dictionary, col: Color, arrow_a: bool, arrow_b: bool) -> void:
+	var p0: Vector2 = to_screen(a.at)
+	var p3: Vector2 = to_screen(b.at)
+	var k: float = clampf(p0.distance_to(p3) * 0.4, 24.0, 180.0)
+	var p1: Vector2 = p0 + (a.out as Vector2) * k
+	var p2: Vector2 = p3 + (b.out as Vector2) * k
+	var pts: PackedVector2Array = []
+	for n: int in 25:
+		var t: float = n / 24.0
+		pts.append(p0.bezier_interpolate(p1, p2, p3, t))
+	draw_polyline(pts, Color(BG, 0.8), 5.0, true)
+	draw_polyline(pts, col, 2.0, true)
+	if arrow_b:
+		_arrow(p3, (p3 - p2).normalized(), col)
+	if arrow_a:
+		_arrow(p0, (p0 - p1).normalized(), col)
+
+
+func _arrow(tip: Vector2, dir: Vector2, col: Color) -> void:
+	var side: Vector2 = Vector2(-dir.y, dir.x)
+	draw_colored_polygon(PackedVector2Array([tip, tip - dir * 10.0 + side * 5.0, tip - dir * 10.0 - side * 5.0]), col)
