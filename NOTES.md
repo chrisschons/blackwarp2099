@@ -732,3 +732,7 @@ New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bomb
 **Checked:** 31 tests pass (`test_world` now expects 22 rooms). A headless run of the wave room with god mode on, killing three enemies every 10 s: no errors. It started after 2 s, alive tracked the target (2 at 8 s, 12 at 68 s), every spawn was 420+ from the player when its tear opened, kills dropped ink, and the heavy dummy arrived at 60 s. Hopper-only and crawler-only runs: hoppers drop from above, side by side; crawlers land on the slab, the mound and the ceiling, spread along them. **Not checked:** how the tear looks and reads at speed (the headless run has no screen), and Retry by hand.
 
 **Next:** W2 (wave HUD and the P screen's Wave section).
+
+## Charge shards is the starting special (2026-11-20)
+
+The play kit's special slot (`game/play.tscn`) and `Progress.START_WEAPONS` now start you with **Charge shards** instead of the Bomb, in every world room. The Bomb is still unlocked in existing saves and can be picked on the P screen. The hand-made `rooms/test_room.tscn` and `rooms/enemy_room.tscn` and the playground keep their own kits (still the Bomb).

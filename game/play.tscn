@@ -10,7 +10,7 @@
 [ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
 [ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
-[ext_resource type="Resource" path="res://content/weapons/bomb.tres" id="bomb_weapon"]
+[ext_resource type="Resource" path="res://content/weapons/shards.tres" id="shards_weapon"]
 [ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
 [ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
 [ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
@@ -55,7 +55,7 @@ weapons = Array[Resource]([ExtResource("crystals")])
 
 [node name="SpecialSlot" type="Node2D" parent="Player"]
 script = ExtResource("special_slot")
-weapons = Array[Resource]([ExtResource("bomb_weapon")])
+weapons = Array[Resource]([ExtResource("shards_weapon")])
 
 [node name="HeavySlot" type="Node2D" parent="Player"]
 script = ExtResource("heavy_slot")

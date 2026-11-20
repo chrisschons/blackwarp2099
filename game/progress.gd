@@ -9,7 +9,7 @@ signal leveled(level: int)
 
 const PATH: String = "user://progress.json"
 const VERSION: int = 1
-const START_WEAPONS: Array[String] = ["crystals", "bomb"]
+const START_WEAPONS: Array[String] = ["crystals", "shards"]
 
 var level: int = 1
 var ink: int = 0
