@@ -3,6 +3,7 @@
 ## Milestone 0: setup (2026-11-19)
 
 **What changed**
+
 - `git init`; existing `.gitignore` kept.
 - Cursor: installed `geequlim.godot-tools` (v2.7.1).
 - Godot Editor Settings → Text Editor → External (set by hand in the editor): Use External Editor on, exec path `/Applications/Cursor.app/Contents/MacOS/Cursor`, flags `{project} --goto {file}:{line}:{col}`.
@@ -13,6 +14,7 @@
 **Renderer change:** nothing to compare yet (the room is empty). Re-check when the halftone shader lands in milestone 5.
 
 **What to try**
+
 1. Godot: Project → Reload Current Project, then open `test_room.tscn` and press F6.
 2. In Cursor, open this folder with Godot still running (the language server is on port 6005). Add a typo to any `.gd` file, run it, and click the error in Godot's debugger: it should open Cursor at that line.
 
@@ -21,6 +23,7 @@
 ## Milestone 1: flight and camera (2026-11-19)
 
 **What changed**
+
 - `game/tune.gd`, autoloaded as `Tune`: every number from `tuning.js` with the same defaults, in snake_case and grouped (`flip_cooldown`, `look_ahead`, `follow_x`, `primaries_max`, `charge_time`…). Edit them live while the game runs: Scene dock → **Remote** → `Tune`.
 - `game/player.gd` (`CharacterBody2D`, floating motion): speed 380, boost ×1.5, accel 0 = instant. Facing follows the mouse once you click a mouse button; J/K/F switch back to keys, where F flips with a 0.33 s cooldown and a 0.25 s queue. Same as the JS, including that a second F within ~0.08 s of a flip is lost (the queue runs out before the cooldown does). The boost flame from the beast rig shows while Shift is held.
 - `game/camera.gd`: chases a guide point (player + 80 × facing), easing 0.03 per 60 fps frame converted to time (the same `ease()` as `camera.js`), zoom = view height 540 → zoom 1.33 at 720 high. Guide and view stay inside the room. Lerped by hand, not `position_smoothing`, so the numbers mean the same as in JS.
@@ -31,6 +34,7 @@
 **Not ported:** gamepad, dash, `slow`/`speedUp`, zoom zones. The `parallax` tune isn't wired up (the Parallax2D uses a fixed 0.6).
 
 **What to try**
+
 1. F6 in `test_room.tscn` next to the PixiJS build. Fly, boost, flip with F, then click and move the mouse around the rider.
 2. If it feels off, tune live in Remote → `Tune` and tell me which numbers moved.
 
@@ -39,6 +43,7 @@
 ## Milestone 2: definitions as Resources (2026-11-19)
 
 **What changed**
+
 - `defs/projectile_def.gd` (`ProjectileDef`): one class for bullets, bombs and bomblets. Groups: Look (`look` points or a circle, `color`), Flight (`speed`, `jitter`, `lift`, `gravity`, `life`, `life_random`), Hit (`damage`, `radius`, `knock`, `pierce`, `inflicts`), Fuse (`fuse`, `bounces`), Blast (`blast_radius`, `blast_damage`). Every number at 0 means off, so a bullet simply leaves the bomb groups at 0.
 - `defs/weapon_def.gd` (`WeaponDef`): `name`, `desc`, `color`, `slot`, `cooldown`, `proc`; Fire (`on_fire: Array[ProjectileDef]`, `from`, `inherit`). Charge and Volley groups show only when `slot` is Special.
 - `defs/full_charge_def.gd` (`FullChargeDef`): what a full-charge release changes. For now: split each projectile into `split_count` × `split_into`, flying out at `split_speed` over `split_arc`. This is the data version of "a full charge splits each bomb", for milestone 4.
@@ -46,6 +51,7 @@
 - `tools/import_json.gd` (EditorScript; open it, File → Run) calls `tools/json_import.gd`, which wrote `content/weapons/{crystals,bomb}.tres`, `content/projectiles/{crystals,bomb,bomb_cluster}.tres` and `content/enemies/{dummy,drifter,swarmer}.tres`. Projectiles are their own files, linked from the weapons.
 
 **Import choices**
+
 - Crystals: `fire.every` 0.085 → `cooldown`.
 - Bomb: `fire.tap`/`per`/`max`/`cooldown` → `charge_tap` 0.15, `charge_every` 0.2, `charges_max` 7, `cooldown` 0.55. `fire.rate` (0.4) is dropped: the JSON note says only `cooldown` counts. `bomb.charge.every` → `volley_every` 0.07; `throw.farther`/`higher` → `volley_farther`/`volley_higher`.
 - `bounces` 2 comes from the JS tune default (`bombBounce`), not the JSON. `Tune.bomb_bounce` now duplicates it; decide in milestone 4 which one wins.
@@ -54,6 +60,7 @@
 - Swarmer's `goHome` step is left out of the data; it will be part of the Swarm brain's code.
 
 **What to try**
+
 1. Open `content/weapons/crystals.tres` and `bomb.tres` in the inspector. Switch `slot` and watch Charge/Volley come and go. Open the three enemies and switch `brain`.
 2. Tell me any names or groups that read badly. That's the point of this milestone.
 
@@ -62,6 +69,7 @@
 ## Milestone 3: bullets, Crystals, three enemies, hit feel (2026-11-19)
 
 **What changed**
+
 - `game/bullets.gd` (`Bullets`): every projectile in one node, as packed arrays. Walls use a 4 px grid of solid cells baked from the room's shapes (`Solids.bake`), so a wall test is one lookup. Enemies go into a 64 px spatial hash each step, so a bullet only checks enemies near it. Plain shots draw through one `MultiMeshInstance2D` as the JS stretched dot. Shots with a `look` polygon draw in `_draw`.
 - `game/primary_slot.gd` (`PrimarySlot`, under the Player): holds `weapons: Array[WeaponDef]` (Crystals for now) and fires the first `Tune.primaries_max` of them together while `primary` is held, each on its own cooldown. Fires from `from`, keeps `inherit` of the player's velocity (Crystals: 14 ahead, 0.3, like the JS `gun()`), muzzle sparks.
 - `game/enemy.gd` (`Enemy`, `@tool` so it draws in the editor): Still (dummy), Hover (drifter's figure-eight) and Swarm (seek when within `sight`, else go home; jitter; keep `apart`; cap at `speed × speed_max`; touch damage and bounce off). Respawns at its placed position after `respawn`. Drawn like the JS looks: egg with rings, diamond, dot with buzzing wings; health bar once hurt.
@@ -77,6 +85,7 @@
 **Not ported:** player health and death (hits only knock and blink), status effects, `proc`/relics, the grab and throw, enemy rigs. Swarmers use the player's position directly; the JS also has a "confused" state.
 
 **What to try**
+
 1. In Godot, reload the scene from disk (see below), then F6. Shoot the dummies (they wobble), the drifters (they get knocked off their path), then fly up right into the swarm.
 2. Press F2 and watch the readout.
 3. Change `content/projectiles/crystals.tres` (speed, jitter, knock), save, F6 again.
@@ -88,6 +97,7 @@
 ## Milestone 4: special slot and the Bomb (2026-11-19)
 
 **What changed**
+
 - `game/special_slot.gd` (`SpecialSlot`, under the Player, holds `weapons: Array[WeaponDef]`, the Bomb for now). It owns one charge, 0 to 1. Hold `special`: after `Tune.charge_tap` (0.15 s) it fills over `Tune.charge_time` (1 s). Let go: every special off cooldown fires `round(charge × charges_max)` charges (at least 1) as a volley `volley_every` (0.07 s) apart, then waits its `cooldown` (0.55 s). At full charge each projectile carries the weapon's `full_charge`. Charging slows you to `Tune.charge_slow` (0.5). The orb ring round the player shows the charge (7 at full), or one orb per ready special. The readout has a charge bar too.
 - Throws are lobs like the JS: `speed × (1 + spread × volley_farther)` forward, `lift + spread × volley_higher` up, plus `inherit` of your velocity; spread runs -0.5 → 0.5 across a volley.
 - `Bullets`: shots with `bounces` bounce off walls (one axis at a time, like the JS: ×-0.5 sideways, ×-0.45 up and down and ×0.8 sideways); a shot with a blast blows when its life ends, when it touches an enemy, or at the first wall contact after its bounces run out. If it carries a `FullChargeDef`, it splits as it blows into `split_count` × `split_into`, fanned upward over `split_arc`. Bombs draw with a blinking core.
@@ -96,6 +106,7 @@
 **This works differently from the plan's wording, as in the JS.** The JS doesn't add "a charge every 0.2 s": the slot's charge fills in 1 s and the bomb count is `round(charge × 7)`, so one more bomb every ~0.14 s. `fire.per` (0.2), `fire.tap` and `fire.rate` aren't read by the JS, so I took them out of the defs.
 
 **Definition changes**
+
 - `WeaponDef`: removed `charge_tap` and `charge_every` (the slot owns the charge). `charges_max` now comes from `bomb.charge.max`.
 - `ProjectileDef`: removed `fuse` (it was the same as `life`: the Bomb's life is 2.2 s, and it blows when life ends). `bounces` moved into Flight. Bomblets bounce twice too, like the JS.
 - `Tune`: removed `bomb_bounce` (the defs' `bounces` wins); added `charge_tap` and `charge_slow`.
@@ -105,6 +116,7 @@
 **Checked:** a tap throws 1 bomb; a 0.5 s hold → charge 0.35 → 2 bombs; a full charge → 7 bombs, then 5 bomblets each (25 shots at the peak). A bomb on the dummy takes it from 30 to 22.8 (8 × the falloff); shake 6.9 (= 110 / 16). Charging halves your speed (190).
 
 **What to try**
+
 1. F6. Tap K, hold K about half a second, hold K for more than 1 s and let go next to the dummies and the swarm.
 2. Try `Tune.charge_time`, the Bomb's `charges_max` / `volley_*`, and `full_charge.split_*` in `content/weapons/bomb.tres`.
 
@@ -113,6 +125,7 @@
 ## Milestone 5: halftone and one programmatic effect (2026-11-19)
 
 **What changed**
+
 - `fx/halftone.gdshader`: the JS `halftone` filter, same maths (45° dot grid, dot size from darkness `(1 - luma) × 0.6`, edge ±0.06, strength 0.55, size 7). A `canvas_item` shader reading `hint_screen_texture`, on a full-screen `ColorRect` in the `Halftone` CanvasLayer (layer 1). The HUD moved to layer 2, so it stays sharp. Uniforms: `size`, `strength`, `angle`.
 - **One difference:** `size` is measured in pixels of a 720-high view, not the canvas's own pixels, so the dots look the same at any window size and on a Retina screen. Set `size` higher if they read smaller than in PixiJS.
 - **The extra effect: a gradient backdrop with a halftone gradient** (`fx/halftone_gradient.gdshader`, on the room's `Backdrop`). A vertical colour gradient, with dots in world space (they scroll with the room) growing from `dot_min` at `from` to `dot_max` at `to`. Uniforms: `top_color`, `bottom_color`, `dot_color`, `size`, `angle`, `dot_min`, `dot_max`, `from`, `to`.
@@ -125,6 +138,7 @@
 **To look at:** the backdrop dots and the halftone grid are both at 45°, so they can interfere into a cross-hatch. Try the backdrop's `angle` at 0 or 15, or a bigger `size`. The colours are placeholders.
 
 **What to try**
+
 1. F6, then F3 to compare on and off. Select `Halftone/Dots` and change `size` and `strength` on its material while the game runs (with the Remote tree, or in the editor, then F6).
 2. Select `Backdrop` and play with the gradient's uniforms in the editor: it updates live in the 2D view.
 
@@ -133,6 +147,7 @@
 ## Milestone 6: weapon playground (2026-11-19)
 
 **What changed**
+
 - `scenes/playground.tscn` + `tools/playground.gd` (`Playground`, a `Room`): a grid (`tools/grid.gd`, drawn, visible in the editor), the player pinned in the middle (`Player.fixed`; F still flips), auto-firing. The exported `weapon: WeaponDef` is the one it starts with; drop any weapon `.tres` there.
 - **Overlay** (top-left): the weapon's name and file; a Weapon dropdown listing every `.tres` in `content/weapons/`; Auto-fire; Release (Tap / Half / Full charge, shown for specials); Trajectory; Click places (every `.tres` in `content/enemies/`) and Clear enemies; a status line. Clicking anywhere off the overlay places the chosen enemy there.
 - **Live edits:** twice a second it checks the modified time of the weapon's file **and every projectile file it links to** (Crystals' speed lives in `content/projectiles/crystals.tres`, not the weapon file). When one changes, it reloads the weapon with `CACHE_MODE_REPLACE_DEEP` and puts it back in its slot, without stopping. The status line says what reloaded and when.
@@ -144,6 +159,7 @@
 **How long it took:** short. The playground is one ~200-line script plus two small drawing scripts; the overlay is built in code with plain containers. It reused the room, combat, bullets and slots unchanged except for three small flags. Two bugs on the way: the trajectory never got the player, and `get_global_mouse_position()` reads the OS cursor rather than the click (now the click's own position). Compared with a Studio panel: no layout code to speak of, no saving and loading code (the inspector and `.tres` do it), and no separate preview renderer (it's the game).
 
 **What to try (the milestone's "done when")**
+
 1. Open `scenes/playground.tscn`, press F6 (the editor's embedded Game view is fine).
 2. In the FileSystem dock, open `content/projectiles/crystals.tres`. Change `speed` or `jitter`, then save (Cmd+S). Within about a second the stream changes and the status line says "Reloaded crystals.tres".
 3. Pick Bomb in the dropdown and try the three Release options; click to drop dummies and swarmers in its path.
@@ -155,16 +171,19 @@
 ## Milestone 7: rig check (2026-11-19)
 
 **What changed**
+
 - `rigs/pon_rig.tscn` (the `rigs/` folder from `godot-transition.md`): a `Skeleton2D` with six `Bone2D`s (Body → Neck → Head → Jaw, Body → Tail1 → Tail2). Parts mix kinds: the body is a `Polygon2D` blob on the Body bone, the head is `img/pon.png` on Head, the lips are `img/lips.png` on Jaw, and the **tail is a `Polygon2D` skinned to Tail1 and Tail2** with weights, so it bends smoothly between them.
 - A 2 s idle loop in `AnimationPlayer` (autoplay): the body bobs, the neck and head sway, the jaw chomps twice, the tail swishes.
 - **Layering:** the body and tail have `z_index` -1 (behind the player), the lips +1 (in front). That's the "boss engulfs the player" check.
 - `scenes/rig_check.tscn`: the rig plus a flyable player starting under the lips. F6 and fly through it.
 
 **Did it fight the editor?** No. Everything is plain nodes in a text `.tscn`; it loaded and animated first time. Two things to know:
+
 - `z_index` -1 also puts a part behind a backdrop at 0, so the body vanished at first. The rule from here: **backgrounds at -10 or lower**, the play layer at 0, "behind the player" at -1, "in front" at +1. (The test room's backdrop is still at 0; fix it when a rig goes in there.)
 - The skinned tail's weights were written as data here. Doing it by hand is the Polygon2D editor's UV/Bones tab (paint weights per bone); worth five minutes trying, since that's where rig work gets fiddly.
 
 **What to try**
+
 1. Open `rigs/pon_rig.tscn`: select the bones and rotate them in the 2D view; open the Animation panel and scrub the idle.
 2. Select `Tail`, open the Polygon2D editor (UV button in the toolbar) → Bones, and paint a weight.
 3. Open `scenes/rig_check.tscn`, F6, fly through the creature.
@@ -176,6 +195,7 @@
 Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answered. Freezing `../theblackwarp` waits for the gate.
 
 **What changed**
+
 - Moved with `git mv` (history kept) into `godot-transition.md` section 3's folders:
   - `scenes/test_room.tscn` → `rooms/test_room.tscn` (still the main scene); `game/room.gd` → `rooms/room.gd`
   - `scenes/playground.tscn` and its scripts (`playground.gd`, `grid.gd`, `trajectory.gd`) → `tools/playground/`
@@ -196,6 +216,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T1.2: Events, Run and Progress autoloads (2026-11-19)
 
 **What changed**
+
 - **`Events`** (`game/events.gd`): the signal bus. `hit(source, target, info)`, `kill(source, target)`, `full_charge(slot)`, `boost_start` fire now; `heavy` (T1.3), `surge_start` and `surge_end` (T2) are declared for later.
 - **`HitSource`** (`game/hit_source.gd`): who did a hit: the weapon, its `proc` and a `from_relic` flag. Every shot carries one (`Bullets` keeps it per shot, bomblets inherit their bomb's), blasts pass it on, and `Combat.damage_enemy` sends it with `Events.hit` / `Events.kill`. A full-charge special's proc is ×1.5 (the JS `FULL_PROC`). This is what T2's relics hook into.
 - **`Run`** (`game/run.gd`): the run's loadout (`primaries`, `specials`, `heavy`), `relics` (id → count until `RelicDef` exists), `surge`, `ink`, `scrap`. `begin()`, `end()`. The slots now fire `Run.primaries` / `Run.specials`; their own `weapons` only seed the first run. The playground's slots have `from_run` off and keep using their own.
@@ -210,6 +231,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T1.3: health, death, the punch, gamepad, zoom zones (2026-11-19)
 
 **What changed**
+
 - **Health:** the player has `Tune.hp_base` (5, the JS `BASE_HP`) health. Enemy touches hurt for their `touch_damage`, enemy shots for their damage; each hit still knocks back, shakes and gives a second of blinking invulnerability (`combat.js hurtPlayer`). `Tune.god` turns damage off for testing. The readout shows hp.
 - **Death** (`ui/death_screen.gd`, in the test room): the game pauses, the screen fades (the placeholder for Pon's pull-back), then **Retry** (ends the run, reloads the room) or **Return** (ends the run, goes to the main scene; the same room for now). Both save `Progress`. `Events.player_died` is new. **Deliberate difference:** the JS sent you back to the room's entrance at full health; the transition plan says death ends the run.
 - **The punch** (`HeavyDef` + `game/heavy_slot.gd`, from `punch.json` and `behaviours/heavies.js` punch/block/reflect): tap `heavy` (L, M, middle mouse, pad ✕/A) to lunge 14, hit everything in a 120 × ±45 box in front for 4.5 (knock 520, shake 5, hitstop 0.06), and reflect enemy shots within 110. Hold past 0.22 s to **block**: half speed, and enemy shots within 46 bounce back for 1. Reflected shots turn teal, fly at 720 for 1.2 s and hurt enemies. `Run.heavy` is now a `HeavyDef`; `content/heavies/punch.tres` is imported (`JsonImport.import_heavies()`). `Events.heavy` fires on each strike.
@@ -220,6 +242,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 **Checked:** the punch took the dummy from 30 to 25.5 with hitstop and a lunge; a punch reflected an incoming enemy shot, and so did a block (blocking speed 190); an unblocked shot cost 1 hp; at 0 hp the death screen showed and paused, and Retry reloaded with a fresh run (Punch back in `Run.heavy`) and full health; in the swarm zone the camera eased to view 808 of 810; a stick push moved the player at 380.
 
 **What to try**
+
 1. F5. Punch the dummies (L), hold L to block. Fly up into the swarm: the camera zooms out.
 2. Let the swarm kill you, then Retry.
 3. Plug in a pad.
@@ -229,6 +252,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T1.4: ink as experience, scrap (2026-11-19)
 
 **What changed**
+
 - **Drops** (`game/pickups.gd`, `Pickups`: one node, packed arrays): a kill bursts out the enemy's `ink` and `scrap` (new Drops group on `EnemyDef`: dummy 2 ink, drifter 4 ink + 1 scrap, swarmer 1 ink, from the entity files). After 0.35 s they're pulled in, harder the closer (ink within 300, scrap within 180); ink also creeps toward you from anywhere and never fades; scrap fades after 14 s. Same numbers as `progress.js`. `Combat` makes the `Pickups` node itself if the room has none, so rooms don't need one placed.
 - **Levels:** the JS had ink levelling switched off (`INK_LEVELS = false`); here it's on, with the old notes' curves: ink to next level `12 × 1.6^(level−1)`, max health `hp_base × 1.15^(level−1)`, damage `× 1.13^(level−1)`. A level heals you fully, shakes 4 and shows a "LEVEL n" banner (`ui/banner.gd`). All player damage (shots, blasts, the punch, reflected shots) goes through `Combat.damage_scale()` = `Tune.damage × the level's`.
 - **Where it's kept:** level, ink toward the next level and scrap go straight into `Progress` (they persist, and survive death); `Run.ink` / `Run.scrap` count what this run picked up. **Choice for Chris:** levels and scrap are permanent right away. If scrap should be lost on death, or only banked at the end of a run, that's a small change.
@@ -246,6 +270,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T1.5: the HUD (2026-11-19)
 
 **What changed**
+
 - **`Hud`** (autoload, `ui/hud.gd`), top-left like the JS (`drawHud`, `drawLoadoutHud`, `drawProgressHud`): health diamonds; LV, the ink bar toward the next level, SCRAP; PRIMARY, SPECIAL (dimmed while cooling, with seven charge pips that fill as you hold K), HEAVY; the SURGE bar (empty until T2). It shows in any room that has a player, unless the room's new `show_hud` is off (the playground turns it off). Being an autoload, rooms don't need a HUD placed, which matters for the 22 rooms in T5. The level banner lives in it too.
 - **`DeathScreen`** is an autoload now, for the same reason; its node is gone from the test room. It resets itself after Retry or Return.
 - **The debug readout** (FPS, bullets, stress test) is for development: bottom-left, hidden at start, **F1** shows it. F2, F3 and F4 work while it's hidden.
@@ -260,6 +285,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T1.6: first tests (gdUnit4); T1 done (2026-11-19)
 
 **What changed**
+
 - **gdUnit4 v6.2.3** (1 Nov 2026, the release with a Godot 4.7 fix) in `addons/gdUnit4`, enabled in `project.godot`. Installed with Chris's approval; it's third-party code (MIT, by Mike Schulze), committed as downloaded. Its HTML/XML reports go to `reports/` (git-ignored).
 - **The charge rules are static functions** on `SpecialSlot` (`charge_step`, `charges_for`, `is_full`); the slot calls them, and the tests call the same code without a scene.
 - **`tests/test_charge_rules.gd`**, 8 tests: a tap gives 1 charge; holding 0.15 + 0.5 s gives charge 0.5 → 3 or 4 bombs; a full hold gives 1.0 → 7 and counts as full; the charge never passes 1; just short of full gives 7 bombs but isn't full (no split); no charge while cooling; `charge_time` from Tune; at least 1 charge.
@@ -284,6 +310,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T2.1: the other seven primaries (2026-11-19)
 
 **What changed**
+
 - **New def fields** (all 0 / off by default):
   - `WeaponDef`: `count`, `pattern` (fan or scatter) and `arc`; `limit` (most of its shots out at once); `uses_bullet_speed`; Feel group: `kick`, `fire_shake`, `muzzle_sparks`; `behaviour` (its own code).
   - `ProjectileDef`: `speed_random`, `wave` (weaves side to side; flips across a group, so two shots weave round each other), `returns_after` (boomerang), `spin` (its look turns as it flies).
@@ -296,6 +323,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 - `Bullets`: weave, boomerang return, spinning looks, `count_from(source)` (for `limit`), `cut_enemy_shots()`. `Player.fixed` now holds its spot against kick and recoil (the playground).
 
 **Deliberate differences**
+
 - **Boomerang:** the JS cleared its hit list every frame on the way back, so it could hit the same enemy 120 times a second. Here it hits each enemy once going out and once coming back.
 - **The blade look:** the JS crescent's outline crossed itself (a circle cut out at −0.35r pokes past the edge), which Godot can't fill. Rebuilt as a clean crescent of the same size.
 
@@ -310,6 +338,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T2.2a: the six specials (2026-11-19)
 
 **What changed**
+
 - **New projectile features** (`ProjectileDef`, `Bullets`), all 0 / off by default:
   - **Homing** (`home_rate`, `home_after`, `curl` + `curl_random`, sides alternating across a group).
   - **Dart** (`dart_after`, `dart_speed`, `dart_drag`): hangs, slowing, then flies straight at the nearest enemy.
@@ -330,6 +359,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
   - **Tentacles:** 2 to 6 lashes at the nearest enemies, longer and harder with charge.
 
 **Simplified, for later**
+
 - No smoke puffs or tails (the Gjallarhorn's and its shards'). That's T4's effects.
 - `inflicts: [burn]` (Gjallarhorn) does nothing until statuses (T2.3).
 - Drill spears pop with one blast (75, 7) whether stuck or not; the JS used a smaller one (52.5, 4.2) when the life ran out in flight.
@@ -345,6 +375,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T2.2b: the 10 bomb types as specials (2026-11-19)
 
 **What changed**
+
 - **All 10 bomb types** (decision 3) are specials, `content/weapons/bomb_<type>.tres`: the Bomb's throw, charge, bounces, fuse and full-charge cluster, in the type's colour, plus its blow. Their projectile files are `content/projectiles/bombtype_*.tres` (`bomb_cluster.tres` is still the plain Bomb's bomblet). Pickable in the playground; nothing offers them in a run yet.
   - **Mine:** passes through enemies, settles after 0.9 s (or its bounces), arms after 0.3 s, then blows when an enemy comes within 65 (life 15 s).
   - **Black hole:** a hole that pulls enemies (with mass) and enemy shots in for 1.4 s, grinds what's at its heart (5/s), then pops (120, 5).
@@ -366,8 +397,9 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T2.3: statuses (2026-11-19)
 
 **What changed**
+
 - **`StatusDef`** (`defs/status_def.gd`; all 8 imported to `content/statuses/`; `StatusDef.find(id)`): `time`, `max_stacks`; Damage over time (`dps` per stack, four ticks a second; `moving_multiplier` above `moving_above` for bleed; `spread_within` for burn); Effects (`freezes` + `freeze_guard`, `takes`, `slow`, `leaves_reach` / `leaves_life`, `arc_reach` / `arc_share` / `arc_cooldown`, `confuses`); Look (`tint`).
-- **On enemies** (`Enemy.add_status`, `has_status`; port of `effects/status.js`): statuses tick in real time; damage over time is *status damage* (`Events.hit` says `status: true`, so relics will ignore it, and it doesn't arc); ice freezes it (its time stops) and can't refreeze during the guard; ink slows everything about it and leaves an ink blob when it dies; weak multiplies the damage it takes; a hit on a shocked enemy arcs half on to one nearby (a bolt); confused swarmers stop chasing and can't hurt you. Markers drawn as in the JS (ink spatters and drip, ice block, crackles, poison bubbles, flames, chevron, stars) plus new bleed drops, and the enemy is tinted.
+- **On enemies** (`Enemy.add_status`, `has_status`; port of `effects/status.js`): statuses tick in real time; damage over time is _status damage_ (`Events.hit` says `status: true`, so relics will ignore it, and it doesn't arc); ice freezes it (its time stops) and can't refreeze during the guard; ink slows everything about it and leaves an ink blob when it dies; weak multiplies the damage it takes; a hit on a shocked enemy arcs half on to one nearby (a bolt); confused swarmers stop chasing and can't hurt you. Markers drawn as in the JS (ink spatters and drip, ice block, crackles, poison bubbles, flames, chevron, stars) plus new bleed drops, and the enemy is tinted.
 - **Shots put their `inflicts` on** what they hit (the Gjallarhorn and its shards burn); the Blades bleed. The Ink bomb's blob inks; the Chain bomb shocks.
 
 **Checked** (playground): poison ×3 dealt 2.4 in a second (3 × 0.8); bleed 0.6 on a still dummy, 1.5 on a moving drifter (×3 while moving); burn spread to the next dummy; ice held a drifter still (0.4 px), and couldn't refreeze straight after thawing; weak: a 2-damage hit did 3; shock: a 4 hit arced 2 on; ink left a blob on death; the Blades made enemies bleed.
@@ -377,6 +409,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 ## T2.4: relics (2026-11-19)
 
 **What changed**
+
 - **`RelicDef`** (`defs/relic_def.gd`; all 22 imported to `content/relics/`, their projectiles to `content/projectiles/relic_*.tres`; `RelicDef.find(id)`): `name`, `caption` (the dry one-liner), `color`; `trigger` (none = a stat relic; on hit, kill, shoot, full charge, boost, heavy, Surge; timer, ready, enemy near, always) with its When settings (`chance`, `cooldown`, `every`, `first`, `needs_within`, `retry`, `within`); the Stat group (`fire_rate`, `damage`, `bullet_speed`, `charge_speed`, `move_speed`, per copy); the Stack group (`stack_chance`, `stack_count`, `stack_damage`, `stack_mode` linear or diminishing); and an `action`: status, shoot (a ProjectileDef with a pattern: ring, ring at the target, forward fan, forward at the target, lobbed at the target), chain, wave, mine, orbit, ricochet, tentacle. Only the chosen trigger's and action's settings show.
 - **`RelicRunner`** (`game/relic_runner.gd`, made by `Combat`): runs `Run.relics` (id → copies). Hit and kill triggers come from `Events`; a hit trigger's chance is × the hit's proc (Spread 0.2 … Chainsaw 1.5, full-charge specials ×1.5). A relic's own hits carry `HitSource.from_relic`, so they can't set off relics (**no proc chains**) unless `Run.surging` (T2.5). Status damage never triggers relics. Draws the Orbit's orbs, Howl's rings and the Tentacle's lash.
 - **Stat relics** fold in through `Run.stat(key)`: `Combat.fire_rate()`, `bullet_speed()`, `charge_time()`, `damage_scale()` and the player's speed now read them (everything that read `Tune.fire_rate` etc. goes through these).
@@ -394,6 +427,7 @@ Started on Chris's go-ahead before milestone 8 and the gate (`PLAN.md`) are answ
 Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit/plan.md` (milestone 4).
 
 **What changed**
+
 - **`Surge`** (`game/surge.gd`, made by `Combat`): the meter (`Run.surge`) fills from kills (`Tune.surge_fill_kill` 0.05), ink drops (0.01) and hits from within 120 (0.004), × the `surge_fill` relic stat; nothing fills it while surging. At full, **`surge` (R, pad △/Y: a placeholder, the kit plan leaves the key to Chris)** starts it: `Tune.surge_time` (6 s) × the `surge_time` relic stat, the meter draining, then a **hard stop** and an empty meter. `Events.surge_start` / `surge_end`.
 - **While surging** (`Run.surging`):
   - primaries fire their own surge numbers (`WeaponDef` Surge group: `surge_cooldown`, `surge_count`, `surge_arc`) or `Tune.surge_fire_rate` (×3) faster; Spread has the kit plan's example (every 0.03 s, 11 shots, a 1.6 rad fan);
@@ -414,6 +448,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T2.6: playground upgrades (2026-11-19)
 
 **What changed** (`tools/playground/playground.gd`)
+
 - **Loadout panel** (right): checkboxes for every primary and every special (any number; the first `Tune.primaries_max` / `specials_max` fire), and every relic with a copies box (0–9, hover for its caption). The left panel's Weapon dropdown is still the quick pick (that weapon alone in its slot).
 - **Click:** places the chosen enemy, or puts the chosen status on the enemy under the cursor ("Status: Burning" and so on, all 8).
 - **Surge now** button.
@@ -428,6 +463,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T2.7: tests for the kit's maths; T2 done (2026-11-19)
 
 **What changed**
+
 - The rules are static functions the game itself calls: `RelicRunner.can_trigger` (no proc chains, status damage never, Surge lifts it) and `trigger_chance` (chance + copies, × proc); `RelicDef.damage_multiplier`, `count_bonus`, `sum_stat` (`Run.stat` uses it); `StatusDef.tick_damage` (the Enemy uses it).
 - **`tests/test_kit_rules.gd`**, 9 tests: copies linear and diminishing (1, 1.75, 2.3125); per-copy growth (damage ×2 and +4 count at 3 copies; diminishing ×1.875); trigger chance × proc (Bees: 0.12, 0.024 for a Spread hit, 0.18 with a second copy, capped at 1); **the proc ratio** (same seed, 20,000 rolls: a proc-0.2 hit sets a relic off a fifth as often as a proc-1 hit, ±0.02); **no proc chains** (a relic's own hit can't, unless surging; status damage never); the five stat relics add up (fire rate 0.1, damage 0.16 with two Platings, shot speed 0.12, charge speed 0.15, speed 0.06); **bleed while moving** (0.15 a tick still, 0.45 moving, ×stacks; under 40 px/s counts as still); poison ignores moving.
 - With T1.6's charge tests: **17 tests, all passing** (`addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests`).
@@ -439,6 +475,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **T2 summary for Chris to play:** all 8 primaries, all 7 specials, the 10 bomb types as specials, the 8 statuses, the 22 relics (stat and trigger, stacking, proc, no chains), Surge, and the playground's loadout panel. The plan's "done when": every primary with every special, and a few relic stacks, play at least as well as PixiJS; **two runs feel different** (design doc phase 3 check). Both are play checks only Chris can make.
 
 **Open for Chris:**
+
 - The Surge key (R and △ for now), and its fill rates and length (Tune → Surge).
 - Which bomb types stay specials, become Supers or get cut (decision 3).
 - Whether scrap should survive death (it does now).
@@ -449,6 +486,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T3.1: brains as behaviour scripts; chaser, darter, orbiter, turret (2026-11-19)
 
 **What changed**
+
 - **`EnemyDef`** reshaped: `look` (how it's drawn), Body (`hp`, `radius`, `mass`, `respawn`, `layer`: behind / with / in front of the player), Contact (`touch_damage`, `bite` + `bite_reach`, `bounce`), Drops (`ink`, `scrap`, `relic_chance`), and **`brain: EnemyBrain`** in place of the old brain enum and its fields.
 - **`EnemyBrain`** (`defs/enemy_brain.gd`): `speed`, `sight`, `think()`, `moves_itself()`, `touched()`. **`Motions`** (`game/motions.gd`, port of `motions.js`): seek, go home, keep distance, circle, wander, jitter, separate, cap, brake.
 - **Brains** (`behaviours/enemies/`): `HoverBrain` (drifter), `SwarmBrain` (swarmer), **`ChaserBrain`** (chases and bites; wanders when confused), **`DarterBrain`** (stalk at 230 → aim 0.45 s with a flash and a dashed line → dash at 760 → rest; touching you sends it to rest), **`OrbiterBrain`** (circles at 180, fires every 2.2 s × 0.8–1.2 with a warning), **`TurretBrain`** (aims, fires every 1.7 s with a warning while you're within 720).
@@ -468,6 +506,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T3.2: hopper, crawler (and the heavy dummy) (2026-11-19)
 
 **What changed**
+
 - **`HopperBrain`** (`enemies.js hopper`): its own gravity (900), lands on terrain and settles on top, bonks off walls, bumps its head; on the ground, every 1.2 s × 0.8–1.2 while you're within 700 it hops toward you (430 × 0.8–1.1 up, up to 220 sideways) and fires at you at the top of the hop; falls out of the room → home. Squashes on take-off, stretches in the air.
 - **`CrawlerBrain`** (`enemies.js crawler`, `crawlerNeedles`, `crawlerBody`): clings to the nearest terrain outline (`Solids.nearest_edge` / `crawl`). Near you (440): skitters (a new direction and dash speed every 0.25–0.75 s) and stops to fire bursts of 5 needles 0.08 s apart every 1.8 s, flashing first. Otherwise it roams, turning back every 3–8 s. Its 6 body parts follow the path it took, each smaller; any part can be shot and hurts to touch (`Enemy.parts`).
 - **Deliberate difference:** where two shapes meet, the JS crawler hopped onto the next one. Here an edge buried in another shape (like a mound's bottom sitting on the floor) is a dead end and it turns back.
@@ -481,6 +520,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T3.3: midboss, elite drops, over and behind; T3 done (2026-11-19)
 
 **What changed**
+
 - **`MidbossBrain`** (`enemies.js midboss`): drifts round its spot. Within 950, the first wave comes 2.5 s after you arrive, then every 6 s: it swells and its eye glows for 0.9 s, then lets out 6 darters or 10 swarmers by turns (never more than 18 summons out). Below half health it's **enraged**: a pulsing red glow, drifts 2.6× faster and 1.8× wider, twice as many per wave and twice the cap. Summons (`Enemy.summon`) burst out of it, never respawn and drop nothing.
 - **Elite drops:** the midboss always drops a relic, the heavy dummy 20% of the time (`relic_chance`; the plan says "the odd relic from elites", so the numbers are a first guess).
 - **Over and behind:** the midboss draws behind the player (`EnemyDef.layer` -1), so you fly over it; summons draw over it.
@@ -502,6 +542,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T4.1: the art (2026-11-19)
 
 **What changed**
+
 - **Sprites:** `../theblackwarp/game/public/art/sprites/` → `img/sprites/` (same folders): the player, pon, lips, momma, drill bulb, the four decor pieces, the test-bossman parts, the test blot and leaf. Full size (the old `img/player.png` etc. are small copies; they stay for the scenes that use them until the rigs replace them). `_test-images/` (loose scraps nothing references) stayed behind.
 - **Backdrops:** only the 8 that scenes use: `art2/4/5/6/8/9/10.png` and `dusk.png` → `img/backdrops/` (14 MB), ready for T5. The other 8 `art*.png` stay behind until a room needs them.
 - **No sprite definitions** (decision 4): Godot imports the images as `Texture2D`. What the JS sprite files added (a pivot, `drawnAt`) only matters to rigs, and the rig importer (T4.2) reads it from them.
@@ -511,6 +552,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T4.2: the rigs (2026-11-19)
 
 **What changed**
+
 - **`Rig`** (`game/rig.gd`, port of `game/rig/rig.js`): each step, as in the JS: the pose (blended), aim constraints (at the player, the heading or up, within limits), procedural motion on top (sine / noise on x, y, rot, scale), then **looseness**: each part chases its target through a damped spring (`follow_pos`, `follow_rot`, `damping`, `leash`), so children trail their parents; then hanging chains (verlet: gravity, stiffness rounds, pinned ends, resting on the ground); then sockets. Swappable sets (`set_option`), poses (`set_pose`), the hit flash (`hit()`: a 0.15 s lighten toward red, the JS default), blinking on the host's `tell`. It runs in the editor too, showing the rest pose.
 - **`RigPart`** (a part: its art as child nodes), **`RigSocket`**, **`RigChain`** (a Line2D).
 - **The structure:** parts are flat children of the Rig, joined by id, so a part's `order` is just its `z_index`; the spring maths needs world space anyway. **Deliberate difference:** the plan said Skeleton2D → Bone2D; nested bones would stack z-indexes and fight the springs. Milestone 7's `rigs/pon_rig.tscn` stays as the Skeleton2D example (for skinned polygons).
@@ -530,6 +572,7 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 **Fix (a bug from T2.4):** since T2.4 (`4267f35`) a full-charge Bomb (and every bomb type) hadn't split into bomblets when it blew, and plain shots didn't spark on walls: an edit that let shots without a blast use `on_blow` moved the split under it. Found by a regression drive in this step; fixed in `Bullets._end`. **New test** `tests/test_bullets.gd` (it runs the real test room): a full-charge bomb leaves its 5 bomblets; a plain one leaves none. 19 tests now, all passing.
 
 **What changed**
+
 - **`EffectDef`** + **`EffectLayer`** (`defs/`; all 13 JS effects imported to `content/effects/` by `tools/effect_import.gd`, `tools/import.tscn -- effects`): emitters (bursts and rates, rates that follow the host's speed; from a point, circle, line or box; aimed along the effect's direction, fixed or outward; speed, life and size with random parts that `power` can scale; grow, drag, gravity, drift, jitter, a flow field; alpha and size **Curves**, a colour **Gradient**; circle, drip, splat or sprite particles; ghosts; outlines), shapes (rings and discs with radius, width and alpha curves), ribbons (a tapering trail behind a host), feel (shake, hitstop, a camera punch, a screen flash) and screen shaders. Only the chosen kind's settings show.
 - **`Fx`** (`game/fx.gd`) is now the effects engine (port of `game/vfx/vfx.js`): `play(def, { at, dir, color, count, power, radius, host, set })`; looping effects follow a host until it's gone or stopped; under / over the shots; capped particles (oldest go first). `ink()`, `sparks()` and `ring()` now play the `ink`, `sparks` and `blast-ring` presets, as in the JS.
 - **Screen shaders:** `fx/posterize.gdshader` (new) and the halftone, for `print-hit`.
@@ -547,15 +590,17 @@ Never built in the JS; built from `docs/design/attacks.md` (Surge) and `docs/kit
 ## T4.4: shaders (2026-11-19)
 
 **What changed**
+
 - **Shaders over an effect's own drawing:** an effect with shader layers draws inside **one CanvasGroup** running `fx/group_effect.gdshader`, which has a stage for each JS effect shader (displace, metaball, fog, bleed, dissolve, halftone, posterize, outline), switched on in the JS order. The effect's layers set each stage's settings, and its progress drives them over time. **Why one shader:** nested CanvasGroups (one per shader) and mipmap blurs both draw white boxes in the Compatibility renderer, so the stages share a group, and the blur is a hand-written disc. Shared helpers live in `fx/fx_common.gdshaderinc`.
   - goo-blob: a metaball (blurred, cut and outlined), as in PixiJS.
   - dissolve-burst: a noise dissolve with a glowing edge.
   - bleed-fog: fog and an ink bleed.
   - heat-haze: `fx/refract.gdshader`, a material on its particles that warps the screen behind them.
-- **Blast splat:** a new preset, `halftone-splat`: a gooey blob cut into halftone dots (big in the middle, small at the edge). Every blast (`Combat.explode`) plays it in the blast's colour. Turn it off with `Tune.blast_splat`.
+- **Blast splat:** a new preset, `halftone-splat`: a gooey blob cut into halftone dots (big in the middle, small at the edge).
 - **Depth fog:** `AtmosphereDef` (`defs/`, set as `Room.atmosphere`; empty uses the JS defaults). It tints each Parallax2D layer by its depth through `fx/depth.gdshader`: fog colour, amount, grey and darken (the JS depth curve), plus an optional pattern fill. A layer's depth comes from its `depth` meta, or else from its scroll speed (0.6 → 12, the JS "background far").
 
 **What to try**
+
 - Throw bombs in the test room: each blast leaves a yellow-to-colour halftone blob as well as its ring and ink.
 - In the playground, set Click to Effect: goo-blob, dissolve-burst, bleed-fog or heat-haze, then click.
 - The test room's hill (Decor) is now fogged back toward the sky colour.
@@ -573,6 +618,7 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 ## T5.1: the rooms come across (2026-11-19)
 
 **What changed**
+
 - **All 21 JS scenes are rooms now:** `rooms/world/<id>.tscn` (snake_case file names; the room's `id` keeps the JS id). `content/world.tres` is a new `WorldDef`: the picker order and map positions from `world.json`, the start room, and all 36 exit links. The importer is `tools/room_import.gd` (`tools/import.tscn -- rooms [ids]`). Its building blocks are in `tools/rooms.gd` (`RoomTools`: new room, layer, shape, decor, entrance, exit, zoom zone, enemy, save), so the world plugin can use them later.
 - **How a room is laid out:**
   - `Backdrop`: the room's colour, plus the big picture that pans across its spare as you cross the room (draw.js).
@@ -596,6 +642,7 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 ## T5.2: travel (2026-11-19)
 
 **What changed**
+
 - **`Rooms`** (a new autoload, `game/rooms.gd`; port of the JS loadScene, game.js `go`, interact.js):
   - Standing in an exit shows the **"E Enter" / "E Go" prompt**, a fixed size on screen: above a door, or above you for an edge exit. It fades in over 0.2 s and out over 0.1 s.
   - **Use** (the new `use` action: E, pad LB) goes: fade out (0.18 s), load the room, put you at the entrance the exit names (else the room's first, facing its way), fade in (0.25 s). The world holds still while it fades.
@@ -617,6 +664,7 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 ## T5.3: NPCs, talking, things, and what stays dead (2026-11-19)
 
 **What changed**
+
 - **NPCs** (`Npc`, a room piece; the JS scenes' `npcs`): drawn as the JS placeholder (a body and a head in their colour). Within 70 the prompt says "Talk". All 37 came across.
 - **The talk box** (`ui/talk_box.gd`, port of ui/dialog.js):
   - Placeholder portraits of you and them, each on the side of the screen they stood on, sliding in; you a little dimmer; `build: big` for the barkeep.
@@ -632,6 +680,7 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 - **Use is handled in one place** (Rooms reads it once per physics step), so one press does one thing: the press that closes the talk box doesn't open it again.
 
 **What to try:**
+
 - F8 → test-room: talk to the yellow NPC at the left, pull the blue switch (E) and shoot it, touch the red spiked ball.
 - F8 → canyon, go to the far right: Stray has three lines.
 - brute-bar's barkeep has the big portrait.
@@ -651,6 +700,7 @@ All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- room
 ## T6.1: the P screen (2026-11-19)
 
 **What changed:** **P pauses** and shows the debug screen (the new autoload `Pause`, `ui/pause_screen.gd`; it replaces the JS debug panel's loadout and relic sections). P again (or Resume) carries on. Changes apply at once:
+
 - **Loadout:** tick the primaries and specials you carry, up to `Tune.primaries_max` / `specials_max` (the rest grey out when a slot is full; each slot keeps at least one), and pick the heavy.
 - **Relics:** − / + per relic (0 to 9 copies), "None" clears them; hover a relic for its caption.
 - **You:** level − / + (sets max health and fills it), health with Fill, "Can't be hurt".
@@ -664,6 +714,7 @@ All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- room
 ## T6.2: the world editor (2026-11-19)
 
 **What changed:** a new editor plugin, `addons/world_editor`, adds a **World** tab next to 2D / Script / AssetLib. It's the JS world map as a node graph:
+
 - **Every room is a node** at its place on the map, its box sized like the room (× 0.1, as in the JS map). Its **entrances are ports on the left** (teal) and its **exits are ports on the right** (cream for doors, pink for edge exits). Each wire is where an exit leads.
 - **Drag** a room to move it on the map.
 - **Drag from an exit to an entrance** to lead it there. **Drag a wire off its entrance** to cut it: the exit then leads nowhere.
@@ -678,6 +729,7 @@ All 21 JS scenes are rooms in `rooms/world/`, made by `tools/import.tscn -- room
 **Not in it (on purpose):** deleting a room (delete the .tscn and its line in world.tres by hand for now), resizing a room from the map (set `size` on the room), several world maps.
 
 **What to try:** reload the project first (Project → Reload Current Project: `project.godot` enables the plugin). Then open the World tab:
+
 - Make `test-cave`, put it right of canyon, select both, press Passage, then Save.
 - Play canyon: an edge exit on the right leads to test-cave and back.
 - Then delete `rooms/world/test_cave.tscn` and canyon's new exit, or use git to undo.
@@ -697,6 +749,7 @@ New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bomb
 ## T6.2b: the world editor, closer to the JS map (2026-11-19)
 
 **What changed:** the World tab is no longer a node graph. It's the JS world map again:
+
 - **Every room is a rectangle** at its place, at its real size (× 0.1), in its colour (its backdrop's background colour), with just its name. A name too long for its box sits above it.
 - **Passages are curves** from box edge to box edge: teal with an arrow at each end for two-way, yellow for one-way, red for an exit to a room that doesn't exist.
 - **Map:** drag a room to move it; click to select it; double-click to open its scene. Scroll or pinch to zoom; two-finger scroll, middle-drag or Space-drag to pan; F or "Frame all" to see everything.
@@ -710,8 +763,21 @@ New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bomb
 - Save, Reload and the open-scene safety work as before.
 
 **Checked:** the map and the panel drawn outside the editor; a new test for the panel's edits (renaming an entrance moves the exits that use it, door and edge, retargeting, size and colour). 30 tests pass.
+
 - **Doors, exits and entrances on the map** (same day): inside each room's rectangle, doors are small cream frames (at least 7 × 12 on screen, centred on the real door), edge exits are pink bands, entrances are teal dots. A door or an arrival point away from the edge is joined to where its passage curve meets the box by a dotted line, as in the JS map.
 - **Doors and entrances are selectable and movable** (same day): click a door, edge exit or entrance on the map to select it (a cream outline; its row in the panel is marked); drag to move it. A door goes anywhere inside its room, an edge exit slides along its edge, an entrance goes anywhere inside. Moving a door of a two-way passage brings its arrival point along, so you still arrive in front of it. Delete (or Backspace) removes the selected one. A click right on a door picks the door even when its arrival dot sits inside it; zoom in to grab the dot.
+
+## Bomb only where it means the Bomb (2026-11-20)
+
+The special slot stays "special" (the input action, `SpecialSlot`, `behaviours/specials/`); the specials are summons torn out of the Warp, and the Bomb is one of them. Generic code no longer says "bomb":
+
+- `Tune.bomb_shake` is now **`Tune.blast_shake`**, moved from the Surge group to Combat (it covers every special and blast, not just bombs). Still off. If you'd ticked it in Tune's inspector, tick the new one.
+- `Bullets`: comments call blast shots blast shots; a blast shot with no `look` still draws as the Bomb's blinking ball.
+- `tests/test_charge_rules.gd`: `BOMB_MAX` → `CHARGES_MAX`.
+
+Kept on purpose: the Bomb's own files and importer code, the 10 bomb types (`bomb_<type>`), and the Bomb as the starting special (`Progress.START_WEAPONS`, the play kit's special slot).
+
+**Not checked:** tests not run here (no Godot in this shell); run the GdUnit suite once.
 
 ## W1: the spawner and the wave room (2026-11-20)
 

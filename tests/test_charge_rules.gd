@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 const STEP: float = 1.0 / 120.0  ## the game's physics tick
 const TAP: float = 0.15
 const CHARGE_TIME: float = 1.0
-const BOMB_MAX: int = 7
+const CHARGES_MAX: int = 7
 
 
 ## Hold for `seconds` (120 Hz steps) and return the charge at release.
@@ -22,21 +22,21 @@ func _hold(seconds: float, any_ready: bool = true, charge_time: float = CHARGE_T
 func test_tap_gives_one_charge() -> void:
 	var c: float = _hold(0.1)  # released inside the tap window
 	assert_float(c).is_equal(0.0)
-	assert_int(SpecialSlot.charges_for(c, BOMB_MAX)).is_equal(1)
+	assert_int(SpecialSlot.charges_for(c, CHARGES_MAX)).is_equal(1)
 	assert_bool(SpecialSlot.is_full(c)).is_false()
 
 
 func test_half_charge() -> void:
 	var c: float = _hold(TAP + 0.5)
 	assert_float(c).is_equal_approx(0.5, STEP * 1.5)
-	assert_int(SpecialSlot.charges_for(c, BOMB_MAX)).is_between(3, 4)  # round(3.5 ± a tick)
+	assert_int(SpecialSlot.charges_for(c, CHARGES_MAX)).is_between(3, 4)  # round(3.5 ± a tick)
 	assert_bool(SpecialSlot.is_full(c)).is_false()
 
 
 func test_full_charge() -> void:
 	var c: float = _hold(TAP + CHARGE_TIME + 0.05)
 	assert_float(c).is_equal(1.0)
-	assert_int(SpecialSlot.charges_for(c, BOMB_MAX)).is_equal(BOMB_MAX)
+	assert_int(SpecialSlot.charges_for(c, CHARGES_MAX)).is_equal(CHARGES_MAX)
 	assert_bool(SpecialSlot.is_full(c)).is_true()
 
 
@@ -47,7 +47,7 @@ func test_charge_never_passes_full() -> void:
 func test_just_short_of_full_is_not_full() -> void:
 	var c: float = _hold(TAP + CHARGE_TIME - 0.05)
 	assert_bool(SpecialSlot.is_full(c)).is_false()
-	assert_int(SpecialSlot.charges_for(c, BOMB_MAX)).is_equal(BOMB_MAX)  # round(6.65) = 7, but no split
+	assert_int(SpecialSlot.charges_for(c, CHARGES_MAX)).is_equal(CHARGES_MAX)  # round(6.65) = 7, but no split
 
 
 func test_no_charge_while_cooling() -> void:
@@ -60,4 +60,4 @@ func test_charge_time_from_tune() -> void:
 
 func test_charges_for_is_at_least_one() -> void:
 	assert_int(SpecialSlot.charges_for(0.0, 0)).is_equal(1)
-	assert_int(SpecialSlot.charges_for(0.01, BOMB_MAX)).is_equal(1)
+	assert_int(SpecialSlot.charges_for(0.01, CHARGES_MAX)).is_equal(1)

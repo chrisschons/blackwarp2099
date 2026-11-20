@@ -23,7 +23,7 @@ func release(slot: SpecialSlot, w: WeaponDef, st: Dictionary, c: float, _n: int,
 	if not st.has("queue"):
 		st.queue = []
 	st.queue.append({ "n": count + count_per_charge * raw, "i": 0, "t": 0.0, "source": source })
-	if Tune.bomb_shake:
+	if Tune.blast_shake:
 		Combat.current.add_shake(shake + shake_per_charge * raw)
 
 

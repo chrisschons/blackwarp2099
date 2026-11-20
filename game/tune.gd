@@ -37,6 +37,9 @@ extends Node
 ## Bomb's blasts and kills added up to ~150. 0: no shake at all.
 @export_range(0, 60, 0.5) var shake_max: float = 10.0
 @export_range(0, 4, 0.05) var hitstop: float = 1.0
+## Specials and blasts shake the screen: throwing a special, every blast (the Bomb and its types,
+## the Gjallarhorn, Drill spears, Quake, Seeker drills), fire columns, missiles. Off: none of them shake.
+@export var blast_shake: bool = false
 
 @export_group("Surge")
 ## How long a Surge lasts.
@@ -47,9 +50,6 @@ extends Node
 @export_range(0, 1, 0.001) var surge_fill_close_hit: float = 0.004
 ## Weapons without their own surge numbers fire this much faster while surging.
 @export_range(1, 10, 0.5) var surge_fire_rate: float = 3.0
-## Bombs shake the screen: throwing a special, every blast (bombs, and the Gjallarhorn, Drill spears,
-## Quake and Seeker drills too), fire columns, missiles. Off: none of them shake.
-@export var bomb_shake: bool = false
 ## Chance a kill drops a surge pickup (starts a Surge at once).
 @export_range(0, 1, 0.005) var surge_drop: float = 0.01
 

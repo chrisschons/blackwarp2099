@@ -149,7 +149,7 @@ func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: C
 					"w": g.column_width, "life": g.column_life, "damage": g.damage * Combat.damage_scale(),
 					"hit": [], "source": source })
 				fx.sparks(p + normal * 10.0, Color("#ffcf6a"), 4, 0.6)
-				if Tune.bomb_shake:
+				if Tune.blast_shake:
 					add_shake(0.6)
 			else:
 				explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source)
@@ -265,7 +265,7 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 		else:
 			e.wobble = minf(8.0, e.wobble + knock / 40.0)
 	if not quiet:
-		fx.ink(e.position - n * e.def.radius * 0.5, n, e.def.color, 3 + roundi(dmg))
+		fx.ink(e.position - n * e.def.radius * 0.5, n, e.def.color, 3 + mini(roundi(dmg), 20))  # (a 400-damage hit was 403 drops)
 	add_shake(hit_shake)
 	if hitstop > 0.0:
 		stop = maxf(stop, hitstop * Tune.hitstop)
@@ -304,7 +304,7 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
-	if Tune.bomb_shake:
+	if Tune.blast_shake:
 		add_shake(radius / 16.0)
 
 

@@ -16,8 +16,12 @@ const OUTLINE_PX: float = 3.0
 @export var id: StringName
 ## Its name in pickers (the JS scene's name).
 @export var title: String = ""
-## World size of the room.
-@export var size: Vector2 = Vector2(2400, 1400)
+## World size of the room (drawn as its bounds in the editor).
+@export var size: Vector2 = Vector2(2400, 1400):
+	set(v):
+		size = v
+		if _bounds != null:
+			_bounds.queue_redraw()
 ## View height in world units (540 = the old normal camera).
 @export var view: float = 540.0
 ## Show the HUD in this room (the playground turns it off).
@@ -34,11 +38,16 @@ const AIR_EASE: float = 0.6
 var _air_zone: ZoomZone
 var _air_k: float = 0.0
 var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
+## Editor only: draws the room's bounds over everything (not saved: it has no owner).
+var _bounds: Node2D
+
+const BOUNDS_COLOR: Color = Color(1.0, 0.35, 0.75, 0.9)
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_process(false)
+		_add_bounds()
 		return
 	process_priority = 1000  # after the camera has moved this frame
 	for body: Node in find_children("*", "StaticBody2D"):
@@ -64,6 +73,20 @@ func _ready() -> void:
 			_outlined[l] = lines
 	_place_player()
 	_process(0.0)
+
+
+## Editor only: an outline of (0, 0)–size on top of the room's layers, with the size at the corner.
+func _add_bounds() -> void:
+	_bounds = Node2D.new()
+	_bounds.name = "_Bounds"
+	_bounds.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	_bounds.draw.connect(func() -> void:
+		var r: Rect2 = Rect2(Vector2.ZERO, size)
+		_bounds.draw_rect(r, BOUNDS_COLOR, false, -1.0)  # (a hairline: 1 px at any zoom)
+		_bounds.draw_rect(r.grow(-6.0), Color(BOUNDS_COLOR, 0.35), false, 12.0)
+		_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, 44), "%d × %d" % [size.x, size.y],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 32, BOUNDS_COLOR))
+	add_child(_bounds, false, Node.INTERNAL_MODE_FRONT)
 
 
 ## Solid RoomShapes become one StaticBody2D, at their true place (their layers aren't scaled yet).

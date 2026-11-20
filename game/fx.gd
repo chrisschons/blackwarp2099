@@ -20,6 +20,10 @@ const SCREEN_SHADERS: Dictionary = { &"posterize": preload("res://fx/posterize.g
 	&"halftone": preload("res://fx/halftone.gdshader") }
 const CAP_OVER: int = 700
 const CAP_UNDER: int = 900
+## A white disc with a soft 1-texel edge: round particles draw as this, tinted. draw_circle
+## builds a polygon per call and cost ~50 ms a frame with a few hundred particles; textured
+## quads batch into one draw.
+static var DOT: Texture2D = _make_dot(64)
 
 ## A camera zoom kick (the camera reads it), dying away.
 var punch: float = 0.0
@@ -419,6 +423,22 @@ func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 
 # ---------------- drawing ----------------
 
+static func _make_dot(px: int) -> Texture2D:
+	var img: Image = Image.create(px, px, true, Image.FORMAT_RGBA8)
+	var mid: float = (px - 1) / 2.0
+	for y: int in px:
+		for x: int in px:
+			var d: float = Vector2(x - mid, y - mid).length()
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(px / 2.0 - d, 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## A filled circle, drawn as the DOT texture (cheap; see DOT).
+static func dot(n: CanvasItem, p: Vector2, radius: float, c: Color) -> void:
+	n.draw_texture_rect(DOT, Rect2(p.x - radius, p.y - radius, radius * 2.0, radius * 2.0), false, c)
+
+
 static func _curve(c: Curve, u: float) -> float:
 	return c.sample(u) if c != null else 1.0
 
@@ -452,7 +472,7 @@ func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 			var tr: PackedVector2Array = q.trail
 			for i: int in range(tr.size() - 1, -1, -1):
 				var k: float = 1.0 - float(i + 1) / (tr.size() + 1)
-				n.draw_circle(tr[i], size * (0.5 + 0.5 * k), Color(c, minf(1.0, alpha) * k * 0.6))
+				dot(n, tr[i], size * (0.5 + 0.5 * k), Color(c, minf(1.0, alpha) * k * 0.6))
 		c.a *= minf(1.0, alpha)
 		_draw_particle(n, q, L, size, c)
 	n.draw_set_transform(Vector2.ZERO)
@@ -473,7 +493,7 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 		EffectLayer.Particle.DRIP:  # stretched along its way, more the faster it goes
 			var k: float = 1.0 + L.drip_stretch * minf(1.0, v.length() / L.drip_full_at)
 			n.draw_set_transform(p, v.angle(), Vector2(k, 1.0 / sqrt(k)))
-			n.draw_circle(Vector2.ZERO, size, c)
+			dot(n, Vector2.ZERO, size, c)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.SPLAT:
 			var pts: PackedFloat32Array = q.pts
@@ -485,7 +505,7 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 				poly.append(poly[0])
 				n.draw_polyline(poly, Color(0, 0, 0, c.a), L.outline)
 		_:
-			n.draw_circle(p, size, c)
+			dot(n, p, size, c)
 			if L.outline > 0.0:
 				n.draw_circle(p, size, Color(0, 0, 0, c.a), false, L.outline)
 

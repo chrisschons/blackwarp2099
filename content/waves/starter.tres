@@ -1,19 +1,23 @@
-[gd_resource type="Resource" script_class="WaveDef" format=3]
+[gd_resource type="Resource" script_class="WaveDef" format=3 uid="uid://dd07m6eb3ykch"]
 
-[ext_resource type="Script" path="res://defs/wave_def.gd" id="1_wave"]
-[ext_resource type="Script" path="res://defs/wave_entry.gd" id="2_entry"]
-[ext_resource type="Script" path="res://defs/wave_elite.gd" id="3_elite"]
-[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="4_chaser"]
-[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="5_swarmer"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="6_drifter"]
-[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="7_darter"]
-[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="8_hopper"]
-[ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="9_crawler"]
+[ext_resource type="Script" uid="uid://da0fjd1npuyx5" path="res://defs/wave_def.gd" id="1_wave"]
+[ext_resource type="Script" uid="uid://c4dvgsde4wqrk" path="res://defs/wave_entry.gd" id="2_entry"]
+[ext_resource type="Script" uid="uid://1t4i5bf1usju" path="res://defs/wave_elite.gd" id="3_elite"]
+[ext_resource type="Resource" uid="uid://c32f48n6ixgtn" path="res://content/enemies/chaser.tres" id="4_chaser"]
+[ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="5_swarmer"]
+[ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="6_drifter"]
+[ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="7_darter"]
+[ext_resource type="Resource" uid="uid://d3ey81gri8r1n" path="res://content/enemies/hopper.tres" id="8_hopper"]
 [ext_resource type="Resource" path="res://content/enemies/bigdummy.tres" id="10_bigdummy"]
 
 [sub_resource type="Curve" id="Curve_alive"]
 _data = [Vector2(0, 0.1), 0.0, 0.4, 0, 0, Vector2(1, 1), 1.5, 0.0, 0, 0]
 point_count = 2
+
+[sub_resource type="Resource" id="Elite_bigdummy"]
+script = ExtResource("3_elite")
+enemy = ExtResource("10_bigdummy")
+at = 60.0
 
 [sub_resource type="Resource" id="Entry_chaser"]
 script = ExtResource("2_entry")
@@ -39,20 +43,12 @@ script = ExtResource("2_entry")
 enemy = ExtResource("8_hopper")
 from = 30.0
 
-[sub_resource type="Resource" id="Entry_crawler"]
-script = ExtResource("2_entry")
-enemy = ExtResource("9_crawler")
-from = 30.0
-
-[sub_resource type="Resource" id="Elite_bigdummy"]
-script = ExtResource("3_elite")
-enemy = ExtResource("10_bigdummy")
-at = 60.0
-
 [resource]
 script = ExtResource("1_wave")
 alive = SubResource("Curve_alive")
 ramp_time = 90.0
-alive_max = 18
-mix = Array[ExtResource("2_entry")]([SubResource("Entry_chaser"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper"), SubResource("Entry_crawler")])
+alive_max = 200
+group_min = 5
+group_max = 15
+mix = Array[ExtResource("2_entry")]([SubResource("Entry_chaser"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper")])
 elites = Array[ExtResource("3_elite")]([SubResource("Elite_bigdummy")])

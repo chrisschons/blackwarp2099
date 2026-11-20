@@ -2,7 +2,7 @@ class_name Bullets
 extends Node2D
 ## Every projectile in one node: parallel arrays and one physics step (port of combat.js
 ## moveBullets). Plain shots draw through one MultiMesh; shots with a custom `look` polygon, and
-## bombs, draw in _draw. Walls: the room's solid-cell grid. Enemies: a spatial hash rebuilt every
+## blast shots without one, draw in _draw. Walls: the room's solid-cell grid. Enemies: a spatial hash rebuilt every
 ## step. A shot with a blast blows when it ends, touches an enemy or runs out of bounces; one
 ## carrying a FullChargeDef splits as it blows. Enemy shots (`enemy`) hurt the player instead of
 ## enemies; a punch or block can reflect them (`reflect`), turning them into the player's.
@@ -461,7 +461,7 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 			continue  # a mine bomb doesn't blow on contact: it settles where it ends up
 		for id: StringName in def.inflicts:  # statuses the shot itself puts on
 			combat.apply_status(e, id)
-		if _damage[i] > 0.0:  # (a bomb has none: it just blows on contact)
+		if _damage[i] > 0.0:  # (a blast shot with no damage just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
 		if def.hop > 0.0:  # bounces up off it (the teeth)
 			var hv: Vector2 = _vel[i]
@@ -558,7 +558,7 @@ func _fill_multimesh() -> void:
 	_mm.visible_instance_count = k
 
 
-## Shots with a custom look polygon, and bombs.
+## Shots with a custom look polygon, and blast shots without one.
 func _draw() -> void:
 	var t0: int = Time.get_ticks_usec()
 	if _custom == 0 and _tails == 0:
@@ -582,7 +582,7 @@ func _draw() -> void:
 				rot = _stick[i].ang
 			draw_set_transform(_pos[i], rot, Vector2(_scale[i], _scale[i]))
 			draw_colored_polygon(def.look, _color[i])
-		elif def.blast_radius > 0.0:  # a bomb: its colour, with a blinking core
+		elif def.blast_radius > 0.0:  # a blast shot with no look of its own (the Bomb's): its colour, with a blinking core
 			draw_set_transform(Vector2.ZERO)
 			draw_circle(_pos[i], def.radius, _color[i])
 			var core: Color = Color("#ff3f7f") if int(_age[i] * 10.0) % 2 == 1 else Fx.INK
