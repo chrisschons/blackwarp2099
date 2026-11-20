@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"canyon", &"flight-room", &"upper-canyon", &"mortal-combat", &"test-room", &"long-ermpty-rail", &"brute-outpost", &"duncan-town", &"skyway", &"death-canyon-1", &"death-canyon-2", &"brute-bar", &"secret-stash", &"gold-coast", &"the-descent", &"hot-hot-heat", &"the-hollow-earth", &"undertown", &"bedroom", &"garage", &"depth-test"])
+order = Array[StringName]([&"canyon", &"flight-room", &"upper-canyon", &"mortal-combat", &"test-room", &"long-ermpty-rail", &"brute-outpost", &"duncan-town", &"skyway", &"death-canyon-1", &"death-canyon-2", &"brute-bar", &"secret-stash", &"gold-coast", &"the-descent", &"hot-hot-heat", &"the-hollow-earth", &"undertown", &"bedroom", &"garage", &"depth-test", &"wave-room"])
 positions = {
 &"bedroom": Vector2(-1425, 564),
 &"brute-bar": Vector2(-301, 668),
@@ -26,7 +26,8 @@ positions = {
 &"the-descent": Vector2(-1811, 658),
 &"the-hollow-earth": Vector2(-1140, 1296),
 &"undertown": Vector2(-196, 1084),
-&"upper-canyon": Vector2(1260, 463)
+&"upper-canyon": Vector2(1260, 463),
+&"wave-room": Vector2(1750, 1000)
 }
 start = &"canyon"
 links = Array[Dictionary]([{

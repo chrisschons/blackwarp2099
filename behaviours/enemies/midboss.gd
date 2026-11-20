@@ -38,7 +38,10 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		return
 	e.fire = every
 	e.tell = 0.0
-	var live: int = combat.enemies.filter(func(o: Enemy) -> bool: return o.summon and o.alive()).size()
+	var out: Array = (e.state.get("out", []) as Array).filter(func(o: Variant) -> bool:
+		return is_instance_valid(o) and (o as Enemy).alive())
+	e.state.out = out
+	var live: int = out.size()
 	var mult: int = 2 if rage else 1
 	var cap_: int = most * mult
 	if live >= cap_:
@@ -50,7 +53,9 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		var a: float = TAU * i / n
 		var o: Enemy = Enemy.new()
 		o.def = kind
-		o.summon = true
+		o.respawns = false
+		o.drops = false
+		out.append(o)
 		o.position = e.position + Vector2.from_angle(a) * (e.def.radius + 20.0)
 		e.get_parent().add_child(o)
 		o.vel = Vector2.from_angle(a) * 260.0  # burst out of it

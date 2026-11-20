@@ -2,9 +2,9 @@
 class_name Enemy
 extends Node2D
 ## One enemy, driven by its EnemyDef's brain (port of enemies/enemies.js + motions.js).
-## Home is where it's placed; it respawns there. A summoned one (the midboss's) is gone for good
-## when it dies and drops nothing. One placed with `once` stays dead: its room remembers it
-## (Progress.cleared, by node name) and it isn't there next time.
+## Home is where it's placed; it respawns there. One that doesn't respawn (the midboss's
+## summons, a wave's) is freed when it dies. One placed with `once` stays dead: its room remembers
+## it (Progress.cleared, by node name) and it isn't there next time.
 
 @export var def: EnemyDef:
 	set(v):
@@ -30,14 +30,23 @@ var tell: float = 0.0
 var aim: Vector2 = Vector2.RIGHT
 ## Its shot timer (brains that shoot).
 var fire: float = 0.0
-## Summoned (by the midboss): no respawn, no drops.
-var summon: bool = false
+## Comes back home after dying (off: freed when it dies). The midboss's summons and a wave's don't.
+var respawns: bool = true
+## Drops ink, scrap and relics when killed (the midboss's summons don't).
+var drops: bool = true
+## Hunts the player (a wave's): its home follows the player, staying within HUNT_LEASH, so brains
+## that "go home" when they can't see you come for you instead.
+var hunts: bool = false
 ## Extra body points that can be hit, and their radius (the crawler's parts).
 var parts: PackedVector2Array = []
 var part_radius: PackedFloat32Array = []
 ## Its rig, if its def has one (drawn instead of its look).
 var rig: Rig
 var _was_flash: float = 0.0
+
+## A hunter's home stays this close to the player (under every brain's sight), moving at HUNT_SPEED.
+const HUNT_LEASH: float = 360.0
+const HUNT_SPEED: float = 260.0
 
 
 func _ready() -> void:
@@ -179,7 +188,7 @@ func die() -> void:
 		if has_status(id) and s.leaves_reach > 0.0 and combat != null:
 			combat.zones.add({ "kind": &"ink", "at": position, "reach": s.leaves_reach + def.radius, "life": s.leaves_life })
 	statuses.clear()
-	if summon:
+	if not respawns:
 		queue_free()
 		return
 	if once:  # stays dead: remembered, and gone
@@ -248,6 +257,10 @@ func _physics_process(delta: float) -> void:
 			rig.hit()
 		_was_flash = flash
 	var brain: EnemyBrain = def.brain
+	if hunts:
+		home = home.move_toward(hunt_home(home, combat.player.position, HUNT_LEASH), HUNT_SPEED * delta)
+		if brain == null:  # nothing to steer it (the heavy dummy): it glides in itself
+			position = position.move_toward(home, HUNT_SPEED * delta)
 	if brain != null:
 		brain.think(self, combat, delta)
 	if def.touch_damage > 0.0 and alive() and not confused():
@@ -259,6 +272,12 @@ func _physics_process(delta: float) -> void:
 		if room != null:
 			position = room.solids.push_out(position, def.radius)
 	queue_redraw()
+
+
+## Where a hunter's home wants to be: unchanged within `leash` of the player, else pulled in to
+## `leash` from the player on the same side.
+static func hunt_home(at: Vector2, player: Vector2, leash: float) -> Vector2:
+	return player + (at - player).limit_length(leash)
 
 
 ## Hurts the player on contact and bounces off: a touch (its body against the player's), or a bite

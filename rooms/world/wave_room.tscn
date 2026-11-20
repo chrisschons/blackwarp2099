@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://rooms/room.gd" id="1_room"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_atmo"]
+[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_backdrop"]
+[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="4_layer"]
+[ext_resource type="Script" path="res://rooms/room_shape.gd" id="5_shape"]
+[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="6_entrance"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="7_play"]
+[ext_resource type="Script" path="res://game/wave_spawner.gd" id="8_spawner"]
+[ext_resource type="Resource" path="res://content/waves/starter.tres" id="9_wave"]
+
+[sub_resource type="Resource" id="Resource_atmo"]
+script = ExtResource("2_atmo")
+
+[node name="wave_room" type="Node2D"]
+script = ExtResource("1_room")
+id = &"wave-room"
+title = "Wave room"
+size = Vector2(3200, 1400)
+atmosphere = SubResource("Resource_atmo")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+script = ExtResource("3_backdrop")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="play" type="Node2D" parent="Layers"]
+z_index = -60
+script = ExtResource("4_layer")
+true_depth = true
+
+[node name="Ceiling" type="Polygon2D" parent="Layers/play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 0, 3200, 0, 3200, 40, 0, 40)
+script = ExtResource("5_shape")
+solid = true
+outlined = true
+
+[node name="Floor" type="Polygon2D" parent="Layers/play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 1340, 3200, 1340, 3200, 1400, 0, 1400)
+script = ExtResource("5_shape")
+solid = true
+outlined = true
+
+[node name="Mound" type="Polygon2D" parent="Layers/play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(1250, 1340, 1380, 1180, 1520, 1110, 1700, 1100, 1840, 1170, 1960, 1340)
+script = ExtResource("5_shape")
+solid = true
+outlined = true
+
+[node name="Slab" type="Polygon2D" parent="Layers/play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(2250, 640, 2700, 640, 2680, 720, 2270, 720)
+script = ExtResource("5_shape")
+solid = true
+outlined = true
+
+[node name="Stalactite" type="Polygon2D" parent="Layers/play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(560, 40, 820, 40, 760, 300, 690, 420, 620, 280)
+script = ExtResource("5_shape")
+solid = true
+outlined = true
+
+[node name="Pieces" type="Node2D" parent="."]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces"]
+position = Vector2(1600, 800)
+script = ExtResource("6_entrance")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="WaveSpawner" type="Node2D" parent="Enemies"]
+script = ExtResource("8_spawner")
+wave = ExtResource("9_wave")
+
+[node name="Play" parent="." instance=ExtResource("7_play")]

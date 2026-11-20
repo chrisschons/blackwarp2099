@@ -278,7 +278,7 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 
 func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	e.die()
-	if pickups != null and not e.summon:
+	if pickups != null and e.drops:
 		pickups.drop(e.position, e.def.ink, e.def.scrap)
 		if randf() < e.def.relic_chance:
 			pickups.drop_relic(e.position)

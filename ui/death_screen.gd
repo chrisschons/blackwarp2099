@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Autoload `DeathScreen`. When the player dies: the world fades out (a placeholder for Pon's pull-back), then Retry or
-## Return. Either ends the run. Retry reloads this room; Return goes to the main scene.
+## Return. Either ends the run. Retry reloads this room; Return goes to the main scene. In a wave
+## room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, heavy), so the wave
+## starts over with the same kit.
 ## Pauses the game meanwhile.
 
 const FADE: float = 0.6
@@ -49,8 +51,20 @@ func _on_died() -> void:
 
 
 func _retry() -> void:
+	var keep: bool = _wave_room()
+	var primaries: Array[WeaponDef] = Run.primaries.duplicate()
+	var specials: Array[WeaponDef] = Run.specials.duplicate()
+	var heavy: HeavyDef = Run.heavy
 	_leave()
+	if keep:
+		Run.begin(primaries, specials)
+		Run.heavy = heavy
 	get_tree().reload_current_scene()
+
+
+func _wave_room() -> bool:
+	var scene: Node = get_tree().current_scene
+	return scene != null and not scene.find_children("*", "WaveSpawner", true, false).is_empty()
 
 
 func _return() -> void:

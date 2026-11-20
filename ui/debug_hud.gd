@@ -25,6 +25,12 @@ func _process(_delta: float) -> void:
 	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
 		c.player.hp, c.player.max_hp, "   (god)" if Tune.god else "", Progress.level, Progress.ink,
 		Progress.ink_to_next(Progress.level), Progress.scrap]
+	var room: Room = Room.current(c)
+	var waves: Array[Node] = room.find_children("*", "WaveSpawner", true, false) if room != null else []
+	if not waves.is_empty():  # (a stand-in until the wave HUD, W2)
+		var w: WaveSpawner = waves[0]
+		text += "\nwave %s  %d s   alive %d / %d   kills %d" % [
+			"done" if w.done else ("on" if w.running else "quiet"), roundi(w.time), w.alive_count(), w.target, w.kills]
 	var slot: SpecialSlot = c.player.special
 	if slot != null:
 		var bars: int = roundi(slot.charge * 10.0)

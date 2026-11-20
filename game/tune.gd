@@ -63,6 +63,14 @@ extends Node
 ## Speed while charging (1 = full speed).
 @export_range(0, 1, 0.05) var charge_slow: float = 0.5
 
+@export_group("Waves")
+## Wave enemies come in this far outside the camera's view.
+@export_range(0, 400, 5, "suffix:px") var wave_margin: float = 80.0
+## ...and never closer than this to the player.
+@export_range(0, 1500, 10, "suffix:px") var wave_min_distance: float = 420.0
+## The tear shows on the screen edge for this long before the enemy comes out.
+@export_range(0, 3, 0.05, "suffix:s") var wave_tell: float = 0.6
+
 
 ## "Fraction per 60 fps frame" → fraction for this delta, so easing feels the same at any rate.
 func ease_step(per_frame: float, delta: float) -> float:
