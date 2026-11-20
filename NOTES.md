@@ -736,3 +736,9 @@ New switch `Tune.bomb_shake`, **off**: throwing a special, every blast (all bomb
 ## Charge shards is the starting special (2026-11-20)
 
 The play kit's special slot (`game/play.tscn`) and `Progress.START_WEAPONS` now start you with **Charge shards** instead of the Bomb, in every world room. The Bomb is still unlocked in existing saves and can be picked on the P screen. The hand-made `rooms/test_room.tscn` and `rooms/enemy_room.tscn` and the playground keep their own kits (still the Bomb).
+
+## W1b: wave stragglers are recycled (2026-11-20)
+
+A regular wave enemy that has been off screen for **`Tune.wave_recycle_after`** (5 s) and is further than **`Tune.wave_recycle_distance`** (900) from you is quietly removed: no kill, no drops, no kill count. That frees its place in the count, so the next tear brings a fresh one near the view, and `alive_max` means roughly "how many are on you". Elites (the heavy dummy, the midboss) are never recycled. `wave_recycle_after` 0 turns it off. The F1 wave line shows how many were recycled. The rule is static (`WaveSpawner.should_recycle`) for W4's tests.
+
+**Checked:** a headless run with it set to trigger fast (1 s, 300): removed enemies leave `Combat.enemies` with no kill events or pickups, and the spawner refills to the target (132 alive at 70 s on your edited starter wave, no errors). 31 tests pass.

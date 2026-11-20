@@ -70,6 +70,11 @@ extends Node
 @export_range(0, 1500, 10, "suffix:px") var wave_min_distance: float = 420.0
 ## The tear shows on the screen edge for this long before the enemy comes out.
 @export_range(0, 3, 0.05, "suffix:s") var wave_tell: float = 0.6
+## A wave enemy off screen this long, and further than wave_recycle_distance from you, is quietly
+## removed (no kill, no drops), so its place in the count goes to a fresh one near the view.
+## Elites are never recycled. 0: off.
+@export_range(0, 30, 0.5, "suffix:s") var wave_recycle_after: float = 5.0
+@export_range(0, 4000, 50, "suffix:px") var wave_recycle_distance: float = 900.0
 
 
 ## "Fraction per 60 fps frame" → fraction for this delta, so easing feels the same at any rate.

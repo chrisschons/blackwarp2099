@@ -4,7 +4,8 @@ extends Node2D
 ## outside the camera's view, keeping the alive count on the wave's curve; elites arrive at their
 ## times. A tear shows first as a mark on the screen edge facing it (and at the spot itself, for
 ## when the camera catches it), then the enemy comes in. Wave enemies don't respawn, do drop, and
-## hunt the player. Reused later by the wreck heart's swarm phase (listen for `finished`).
+## hunt the player. Stragglers (off screen a while, and far) are recycled: removed without a kill,
+## so the count refills near the view. Elites never are. Reused later by the wreck heart's swarm phase (listen for `finished`).
 ## Starts when the room starts; `restart()` starts it over.
 
 ## The wave began (after its quiet).
@@ -33,6 +34,8 @@ var done: bool = false
 var target: int = 0
 ## Wave enemies killed.
 var kills: int = 0
+## Stragglers removed (off screen too long, too far).
+var recycled: int = 0
 
 var _quiet: float = 0.0
 var _gap: float = 0.0
@@ -40,6 +43,8 @@ var _elites_due: Array[WaveElite] = []
 ## Tears opening: { defs: Array[EnemyDef], at: Vector2, t: float, seed: float }.
 var _tears: Array[Dictionary] = []
 var _mine: Array[Enemy] = []
+## Seconds each regular wave enemy has been off screen (elites aren't in it: never recycled).
+var _away: Dictionary = {}
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _edge: Node2D  ## draws the edge marks, in screen space
 
@@ -62,9 +67,11 @@ func restart() -> void:
 		if is_instance_valid(e):
 			e.queue_free()
 	_mine.clear()
+	_away.clear()
 	_tears.clear()
 	time = 0.0
 	kills = 0
+	recycled = 0
 	target = 0
 	running = false
 	done = false
@@ -103,9 +110,10 @@ func _physics_process(delta: float) -> void:
 		return
 	time += delta
 	_open_tears(delta)
+	_recycle(delta)
 	while not _elites_due.is_empty() and _elites_due[0].at <= time:
 		var one: Array[EnemyDef] = [_elites_due.pop_front().enemy]
-		_tear(one)
+		_tear(one, true)
 	target = wave.target(time)
 	_gap -= delta
 	var coming: int = alive_count() + _tears_holding()
@@ -133,14 +141,14 @@ func _tears_holding() -> int:
 
 
 ## Open a tear for these enemies (all one kind) at a spot that fits; skipped if none does.
-func _tear(defs: Array[EnemyDef]) -> void:
+func _tear(defs: Array[EnemyDef], elite: bool = false) -> void:
 	var room: Room = Room.current(self)
 	if room == null or defs.is_empty():
 		return
 	var at: Variant = _find_spot(room, defs[0])
 	if at == null:
 		return
-	_tears.append({ "defs": defs, "at": at, "t": Tune.wave_tell, "seed": _rng.randf() * 100.0 })
+	_tears.append({ "defs": defs, "at": at, "t": Tune.wave_tell, "seed": _rng.randf() * 100.0, "elite": elite })
 	var fx: Fx = Combat.current.fx
 	fx.ink(at, Vector2.ZERO, Fx.INK, 6, 0.8)
 	var ct: Transform2D = get_viewport().get_canvas_transform()
@@ -173,7 +181,11 @@ func _come_out(tear: Dictionary) -> void:
 		var p: Vector2 = _spread(room.solids, at, def, i)
 		e.position = p
 		_mine.append(e)
-		e.tree_exiting.connect(func() -> void: _mine.erase(e))
+		if not tear.get("elite", false):
+			_away[e] = 0.0
+		e.tree_exiting.connect(func() -> void:
+			_mine.erase(e)
+			_away.erase(e))
 		add_child(e)
 		e.vel = (combat.player.position - p).normalized() * 120.0  # out of the tear, toward you
 		spawned.emit(e)
@@ -200,6 +212,32 @@ func _spread(solids: Solids, at: Vector2, def: EnemyDef, i: int) -> Vector2:
 		return at if solids.has_point_fast(q) else q  # (onto an edge buried in another shape)
 	var p: Vector2 = at + Vector2.from_angle(_rng.randf() * TAU) * r * 2.5 * sqrt(float(i))
 	return solids.push_out(p, r)
+
+
+## Stragglers: a regular wave enemy off screen for Tune.wave_recycle_after and further than
+## Tune.wave_recycle_distance from the player is removed (no kill, no drops).
+func _recycle(delta: float) -> void:
+	if Tune.wave_recycle_after <= 0.0 or _away.is_empty():
+		return
+	var room: Room = Room.current(self)
+	if room == null:
+		return
+	var view: Rect2 = room.view_rect()
+	var player: Vector2 = Combat.current.player.position
+	for e: Enemy in _away.keys():
+		if not is_instance_valid(e) or not e.alive():
+			continue
+		var off: bool = not view.grow(e.def.radius).has_point(e.position)
+		_away[e] = (_away[e] as float) + delta if off else 0.0
+		if should_recycle(_away[e], e.position.distance_to(player), Tune.wave_recycle_after, Tune.wave_recycle_distance):
+			_away.erase(e)
+			recycled += 1
+			e.queue_free()
+
+
+## Recycle one that's been off screen `away` seconds at `dist` from the player?
+static func should_recycle(away: float, dist: float, after: float, far: float) -> bool:
+	return after > 0.0 and away >= after and dist > far
 
 
 func _on_kill(_source: HitSource, e: Enemy) -> void:
