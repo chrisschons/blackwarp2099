@@ -946,3 +946,26 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Heads-up:** turn the Workshop plugin off and on (or restart the editor) to pick up the new scripts.
 
 **Next:** WS4, enemies.
+
+## WS4: enemies (2026-11-20)
+
+**What changed:**
+
+- **Enemy workspace** (`addons/workshop/enemy_lab.gd`):
+  - **Body** view: the radius ring, plus the bite ring (radius + `bite_reach`) for biters, over the rig at rest if the enemy has one (the midboss) or a disc in its colour. **Sight** view: the brain's sight ring, with the body and a player to scale. **Drag a ring** to change it (radius and bite snap to 0.5, sight to 10). Each drag is one undo step and marks the tab unsaved.
+  - **In Live:** Spawn 1 / 5 / 20 ahead of lane A (launches Live first if it isn't running), Clear, and switches for Brains, Trace, Dummy rows and Auto-fire. **Every change to the enemy is sent to Live at once, saved or not** (ring drags and inspector edits): the spawned ones share the loaded def, so they change as you tune. Save when you like it.
+  - **Trace** (drawn in Live): each spawned enemy's path, its sight ring (brighter, with a line to you, while it sees you), its brain state (`e.state`) and its tell.
+  - **Use as the dummy row:** the bench's rows become this enemy, and the time to kill against the bench's weapon and loadout shows here.
+  - **Send to wave:** adds it to the chosen wave's mix (weight 1, one undo step) and opens the wave so you can save it.
+- **Live:** `spawn`, `clear` and `tune` messages; `rows`, `brains` and `trace` in setup; the lane players can't die.
+- The view emits `edited` when the inspected resource changes.
+
+**What to try:** open the chaser → Spawn 5 → untick Auto-fire. Drag its sight ring smaller or bigger, or change `speed` in the inspector, and watch the five change (the trace shows who sees you). Brains off freezes them. Use as the dummy row times kills against the bench's weapon.
+
+**Not in:** an **elite toggle**. The game has no elite variant: a wave's elites are ordinary enemies that arrive at a set time and aren't recycled.
+
+**Checked:** 59 tests pass (new: Live spawns 5 chasers, a tune reaches all of them, the trace fills, the player doesn't die, Clear frees them). In a windowed editor on a scratch copy: the chaser, crawler, turret, midboss (with its rig) and dummy open with the right rings, Spawn 5 launched Live and spawned them with a clean Live log, a sight drag to 900 marked the chaser unsaved, and Send to wave added the chaser to `starter` and opened it, unsaved. **Not checked:** dragging by hand, and watching the chasers by eye.
+
+**Heads-up:** turn the Workshop plugin off and on to pick up the new scripts.
+
+**Next:** WS5, typed rig data.

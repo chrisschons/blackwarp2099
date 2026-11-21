@@ -9,7 +9,7 @@ const COMING: Dictionary = {
 	&"weapons": "The bench: Bench in Live fires it at a dummy row; A/B puts a second version beside it.",
 	&"projectiles": "Drag the points. Double-click an edge to add one, right-click a point to remove it.",
 	&"heavies": "WS2: try it in Live with the loadout.",
-	&"enemies": "WS4: radius, bite reach and sight as rings you drag; spawn 1, 5 or 20 in Live.",
+	&"enemies": "Drag the rings: body radius, bite reach, sight. Spawn some in Live; changes reach them as you make them.",
 	&"rigs": "WS5–WS6: layers, poses, pivots and aim limits on the canvas. Rigs are edited in their scene.",
 	&"effects": "WS3: layers as timeline tracks and a looping preview.",
 	&"statuses": "Plain fields for now: the inspector beside this.",

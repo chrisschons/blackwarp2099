@@ -18,6 +18,7 @@ const WORKSPACES: Dictionary = {
 	&"weapons": preload("res://addons/workshop/weapon_bench.gd"),
 	&"projectiles": preload("res://addons/workshop/projectile_shape.gd"),
 	&"effects": preload("res://addons/workshop/effect_lab.gd"),
+	&"enemies": preload("res://addons/workshop/enemy_lab.gd"),
 }
 const LIVE: String = "res://tools/workshop/live.tscn"
 const META: String = "workshop"
@@ -31,6 +32,8 @@ const DIM: Color = Color("#8a829e")
 
 ## Live's numbers, four times a second (the bench shows them).
 signal stats(data: Dictionary)
+## The inspected resource changed (an inspector edit, or a workspace's).
+signal edited
 
 var bridge: EditorDebuggerPlugin
 ## The bench's settings (weapon_bench.gd), remembered per project.
@@ -393,6 +396,7 @@ func _edited() -> void:
 	_dirty[_file_of(_held)] = true
 	_save.disabled = false
 	_refresh_tabs()
+	edited.emit()
 
 
 func _save_active() -> void:

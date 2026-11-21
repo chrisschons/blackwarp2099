@@ -7,6 +7,9 @@ extends Room
 ##   setup { a, b, ab, extras[], heavy, relics{}, auto, charge, enemy, count, shape, distance, time_scale,
 ##           paused, trajectory, click{kind, path} }   (all at once; resets the numbers)
 ##   reset, surge, ping, effect { path, args }  (the saved file, at lane A's row)
+##   spawn { path, n }, clear, tune { path, def{}, brain{} }  (the enemy workspace: its enemies,
+##   tuned live from the tab's unsaved values; `rows`, `brains` and `trace` are in setup)
+## The lane players can't die here.
 ## and sends back hello, pong and stats { a{}, b{}, frame_ms, fps } four times a second.
 ## Saved weapon files (and the projectiles they use) reload within half a second.
 ## Run on its own (F6), it benches the Spread.
@@ -18,8 +21,9 @@ const RESPAWN_AFTER: float = 0.6
 const DEFAULT: Dictionary = {
 	"a": "", "b": "", "ab": false, "extras": [], "heavy": "", "relics": {}, "auto": true, "charge": 2,
 	"enemy": "res://content/enemies/dummy.tres", "count": 5, "shape": "wall", "distance": 450.0, "time_scale": 1.0,
-	"paused": false, "trajectory": true, "click": {},
+	"paused": false, "trajectory": true, "click": {}, "rows": true, "brains": true, "trace": true,
 }
+const TRACE_POINTS: int = 90
 
 var _config: Dictionary = DEFAULT.duplicate(true)
 var _lanes: Array[Dictionary] = []  ## { name, player, trajectory, row: Array[Enemy], stats, weapons, next_row }
@@ -28,6 +32,9 @@ var _stats_t: float = 0.0
 var _watch: Dictionary = {}  ## path → modified time
 var _watch_t: float = 0.0
 var _label: Label
+var _lab: Array = []  ## enemies the enemy workspace spawned (some may be freed)
+var _trails: Dictionary = {}  ## Enemy → PackedVector2Array (the trace)
+var _trace: Node2D
 
 @onready var enemies: Node2D = $Enemies
 
@@ -45,6 +52,10 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.position = Vector2(16, 12)
 	$Overlay.add_child(_label)
+	_trace = Node2D.new()
+	_trace.z_index = 50
+	_trace.draw.connect(_draw_trace)
+	add_child(_trace)
 	Events.hit.connect(_on_hit)
 	Events.kill.connect(_on_kill)
 	if EngineDebugger.is_active():
@@ -83,6 +94,14 @@ func _on_message(message: String, data: Array) -> bool:
 		"effect":
 			if not data.is_empty() and data[0] is Dictionary:
 				_play_effect(data[0])
+		"spawn":
+			if not data.is_empty() and data[0] is Dictionary:
+				_spawn_lab(str(data[0].get("path", "")), int(data[0].get("n", 1)))
+		"clear":
+			_clear_lab()
+		"tune":
+			if not data.is_empty() and data[0] is Dictionary:
+				_tune(data[0])
 		_:
 			return false
 	return true
@@ -212,8 +231,19 @@ func _say() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	for lane: Dictionary in _lanes:  # no dying on the bench
+		var p: Player = lane.player
+		p.hp = p.max_hp
+		p.dead = false
+	_step_lab()
 	for lane: Dictionary in _lanes:
 		if not _lane_on(lane):
+			continue
+		if not _config.rows:
+			for e: Variant in lane.row:
+				if is_instance_valid(e):
+					(e as Node).queue_free()
+			lane.row = []
 			continue
 		var stats: BenchStats = lane.stats
 		if stats.in_round():
@@ -303,6 +333,95 @@ func _play_effect(d: Dictionary) -> void:
 	var p: Player = _lanes[0].player
 	args["at"] = p.position + Vector2(clampf(float(_config.distance), 60.0, 1800.0), 0.0)
 	Combat.current.fx.play(def, args)
+
+
+# ---------------- the enemy workspace: its own enemies, tuned live ----------------
+
+## n enemies of the def at `path` (the loaded one: tune changes them all), scattered ahead of lane A.
+func _spawn_lab(path: String, n: int) -> void:
+	var def: EnemyDef = _load(path) as EnemyDef
+	if def == null:
+		return
+	var p: Player = _lanes[0].player
+	var at: Vector2 = p.position + Vector2(clampf(float(_config.distance), 60.0, 1800.0), 0.0)
+	for i: int in clampi(n, 1, 50):
+		var e: Enemy = Enemy.new()
+		e.def = def
+		e.position = at + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * 160.0
+		enemies.add_child(e)
+		_lab.append(e)
+
+
+func _clear_lab() -> void:
+	for e: Variant in _lab:
+		if is_instance_valid(e):
+			(e as Node).queue_free()
+	_lab.clear()
+	_trails.clear()
+
+
+## The tab's values (saved or not) onto the loaded def and its brain: every enemy using it changes.
+func _tune(d: Dictionary) -> void:
+	var def: EnemyDef = _load(str(d.get("path", ""))) as EnemyDef
+	if def == null:
+		return
+	var props: Dictionary = d.get("def", {})
+	for k: Variant in props:
+		def.set(StringName(k), props[k])
+	if def.brain != null:
+		var bp: Dictionary = d.get("brain", {})
+		for k: Variant in bp:
+			def.brain.set(StringName(k), bp[k])
+
+
+func _step_lab() -> void:
+	_lab = _lab.filter(func(e: Variant) -> bool: return is_instance_valid(e))
+	for v: Variant in _lab:
+		var e: Enemy = v
+		e.set_physics_process(_config.brains)
+		var tr: PackedVector2Array = _trails.get(e, PackedVector2Array())
+		if tr.is_empty() or tr[-1].distance_to(e.position) > 4.0:
+			tr.append(e.position)
+			if tr.size() > TRACE_POINTS:
+				tr = tr.slice(tr.size() - TRACE_POINTS)
+		_trails[e] = tr
+	for k: Variant in _trails.keys():
+		if not is_instance_valid(k):
+			_trails.erase(k)
+	_trace.visible = _config.trace
+	_trace.queue_redraw()
+
+
+## The trace: each workspace enemy's path, its sight, its state and its tell.
+func _draw_trace() -> void:
+	var font: Font = ThemeDB.fallback_font
+	var player: Vector2 = (_lanes[0].player as Player).position
+	for v: Variant in _lab:
+		if not is_instance_valid(v):
+			continue
+		var e: Enemy = v
+		if not e.alive():
+			continue
+		var tr: PackedVector2Array = _trails.get(e, PackedVector2Array())
+		if tr.size() >= 2:
+			_trace.draw_polyline(tr, Color(1, 0.83, 0.28, 0.35), 1.5)
+		var sight: float = e.def.brain.sight if e.def.brain != null else 0.0
+		if sight > 0.0:
+			var sees: bool = e.position.distance_to(player) < sight
+			_trace.draw_arc(e.position, sight, 0.0, TAU, 64, Color(0.21, 0.88, 0.75, 0.35 if sees else 0.12), 1.0)
+			if sees:
+				_trace.draw_line(e.position, player, Color(0.21, 0.88, 0.75, 0.3), 1.0)
+		if e.tell > 0.0:
+			_trace.draw_arc(e.position, e.def.radius + 8.0, 0.0, TAU, 24, Color(1, 0.25, 0.5, 0.9), 2.0)
+		var bits: PackedStringArray = []
+		for k: Variant in e.state:
+			var val: Variant = e.state[k]
+			bits.append("%s %s" % [k, ("%.1f" % val) if val is float else str(val)])
+		if e.tell > 0.0:
+			bits.append("tell %.2f" % e.tell)
+		if not bits.is_empty():
+			_trace.draw_string(font, e.position + Vector2(e.def.radius + 6.0, -6.0), "  ".join(bits).left(60),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.7))
 
 
 # ---------------- clicks: place an enemy, a status or an effect ----------------
