@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://content/enemies/turret.tres" id="13_4larb"]
 [ext_resource type="Resource" path="res://content/enemies/darter.tres" id="14_blnpo"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="15_21ijj"]
+[ext_resource type="Resource" path="res://content/music/doom.tres" id="16_music"]
 
 [sub_resource type="Resource" id="Resource_hfnwp"]
 script = ExtResource("2_wfsqm")
@@ -26,6 +27,7 @@ id = &"hot-hot-heat"
 title = "hot-hot-heat"
 size = Vector2(7675, 3563)
 atmosphere = SubResource("Resource_hfnwp")
+music = ExtResource("16_music")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=110409980]
 script = ExtResource("3_8nmub")

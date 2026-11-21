@@ -110,13 +110,13 @@ static func run(only: Array[String] = []) -> void:
 
 
 ## The music an existing room scene has set, or null (none, or no scene yet).
-static func music_of(path: String) -> AudioStream:
+static func music_of(path: String) -> MusicDef:
 	if not ResourceLoader.exists(path):
 		return null
 	var state: SceneState = (load(path) as PackedScene).get_state()
 	for i: int in state.get_node_property_count(0):
 		if state.get_node_property_name(0, i) == &"music":
-			return state.get_node_property_value(0, i) as AudioStream
+			return state.get_node_property_value(0, i) as MusicDef
 	return null
 
 

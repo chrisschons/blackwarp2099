@@ -179,25 +179,70 @@ func test_each_primary_and_heavy_has_its_own_sound() -> void:
 				.override_failure_message("no %s" % id).is_true()
 
 
+func _loop_def(swell: bool) -> MusicDef:
+	var d: MusicDef = MusicDef.new()
+	d.stream = _stream()
+	d.stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	d.stream.loop_end = 44100
+	if swell:
+		d.swell = d.stream.duplicate()
+	return d
+
+
 func test_music_plays_on_its_bus_and_keeps_going_across_rooms() -> void:
-	var s: AudioStreamWAV = _stream()
-	sfx.music(s)
-	assert_object(sfx.music_stream()).is_same(s)
+	var d: MusicDef = _loop_def(false)
+	sfx.music(d)
+	assert_object(sfx.music_def()).is_same(d)
 	assert_str(String(sfx.get_node("Music").bus)).is_equal("Music")
 	var at: float = sfx.get_node("Music").get_playback_position()
-	sfx.music(s)  # the next room has the same music: no restart
+	sfx.music(d)  # the next room has the same music: no restart
 	assert_bool(sfx.get_node("Music").playing).is_true()
 	assert_float(sfx.get_node("Music").get_playback_position()).is_greater_equal(at)
 	sfx.stop_all()  # leaving a room doesn't cut the music
-	assert_object(sfx.music_stream()).is_same(s)
+	assert_object(sfx.music_def()).is_same(d)
+
+
+func test_a_room_without_music_plays_the_game_music() -> void:
 	sfx.music(null)
-	assert_object(sfx.music_stream()).is_null()
+	assert_str(sfx.music_def().resource_path).is_equal(MusicDef.DEFAULT)
+	assert_object(sfx.get_node("Music").stream).is_instanceof(AudioStreamSynchronized)
 
 
-func test_the_hollow_earth_has_the_wreck_loop_and_import_keeps_it() -> void:
-	const PATH: String = "res://rooms/world/the_hollow_earth.tscn"
-	var m: AudioStream = preload("res://tools/room_import.gd").music_of(PATH)
-	assert_object(m).is_not_null()
-	assert_str(m.resource_path).is_equal("res://content/music/wreck_base.ogg")
-	assert_bool((m as AudioStreamOggVorbis).loop).is_true()
-	assert_object(preload("res://tools/room_import.gd").music_of("res://rooms/world/canyon.tscn")).is_null()
+func test_swell_rule() -> void:
+	assert_float(MusicDef.swell_k(-1.0, 10.0, 4.0)).is_equal(0.0)
+	assert_float(MusicDef.swell_k(2.0, 10.0, 4.0)).is_equal_approx(0.5, 0.001)
+	assert_float(MusicDef.swell_k(9.0, 10.0, 4.0)).is_equal(1.0)
+	assert_float(MusicDef.swell_k(16.0, 10.0, 4.0)).is_equal_approx(0.5, 0.001)
+	assert_float(MusicDef.swell_k(30.0, 10.0, 4.0)).is_equal(0.0)
+	assert_float(MusicDef.swell_length(10.0, 4.0)).is_equal(18.0)
+	# a linear crossfade: the loop's share and the swell's add up to one
+	var db: Vector2 = MusicDef.mix_db(0.25)
+	assert_float(db_to_linear(db.x) + db_to_linear(db.y)).is_equal_approx(1.0, 0.001)
+	assert_float(MusicDef.mix_db(0.0).y).is_less(-70.0)
+
+
+func test_a_swell_fades_in_then_waits_its_gap() -> void:
+	var d: MusicDef = _loop_def(true)
+	d.gap_min = 100.0
+	d.gap_max = 100.0
+	sfx.music(d)
+	assert_float(sfx.swell_k()).is_equal(0.0)  # the first swell waits its gap
+	sfx.swell_now()
+	await get_tree().create_timer(0.3).timeout
+	assert_float(sfx.swell_k()).is_greater(0.0)
+	var sync: AudioStreamSynchronized = sfx.get_node("Music").stream
+	assert_float(sync.get_sync_stream_volume(1)).is_greater(-60.0)  # the swell is coming up
+
+
+func test_rooms_music_and_import_keeps_it() -> void:
+	var keep: GDScript = preload("res://tools/room_import.gd")
+	var doom: MusicDef = keep.music_of("res://rooms/world/hot_hot_heat.tscn")
+	assert_str(doom.resource_path).is_equal("res://content/music/doom.tres")
+	assert_object(keep.music_of("res://rooms/world/the_descent.tscn")).is_same(doom)
+	assert_object(keep.music_of("res://rooms/world/the_hollow_earth.tscn")).is_null()  # the game music
+	for path: String in [MusicDef.DEFAULT, "res://content/music/doom.tres"]:
+		var d: MusicDef = load(path)
+		assert_bool((d.stream as AudioStreamOggVorbis).loop).is_true()
+		if d.swell != null:
+			assert_bool((d.swell as AudioStreamOggVorbis).loop).is_true()
+			assert_float(d.swell.get_length()).is_equal_approx(d.stream.get_length(), 0.01)

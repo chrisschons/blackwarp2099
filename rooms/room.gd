@@ -28,8 +28,8 @@ const OUTLINE_PX: float = 3.0
 @export var show_hud: bool = true
 ## The air: depth fog on its layers. Empty: the JS defaults.
 @export var atmosphere: AtmosphereDef
-## Music while in this room (an Ogg from `content/music/`, set to loop). Empty: silence.
-@export var music: AudioStream
+## Music while in this room (`content/music/*.tres`). Empty: the general game music.
+@export var music: MusicDef
 
 ## Every solid polygon (StaticBody2D collision and solid RoomShapes), in world space.
 var solids: Solids = Solids.new()

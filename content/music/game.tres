@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/music_def.gd" id="1_def"]
+[ext_resource type="AudioStream" uid="uid://d0ykwdjqxjfpq" path="res://content/music/wreck_base.ogg" id="2_base"]
+[ext_resource type="AudioStream" uid="uid://cvsqjcq38kcjw" path="res://content/music/wreck_full.ogg" id="3_full"]
+
+[resource]
+script = ExtResource("1_def")
+stream = ExtResource("2_base")
+swell = ExtResource("3_full")
+gap_min = 60.0
+gap_max = 150.0
+hold_min = 16.0
+hold_max = 48.0
+fade = 8.0

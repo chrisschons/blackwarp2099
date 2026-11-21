@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="13_yeief"]
 [ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="14_xiqv2"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="15_cqk6m"]
+[ext_resource type="Resource" path="res://content/music/doom.tres" id="16_music"]
 
 [sub_resource type="Resource" id="Resource_v08ed"]
 script = ExtResource("2_foiau")
@@ -26,6 +27,7 @@ id = &"the-descent"
 title = "the-descent"
 size = Vector2(2400, 4727)
 atmosphere = SubResource("Resource_v08ed")
+music = ExtResource("16_music")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=1489510803]
 script = ExtResource("3_dr036")
