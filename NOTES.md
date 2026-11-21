@@ -1091,4 +1091,10 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 - Play into the-hollow-earth: the loop should be near-silent and seamless at 32 s; move the music slider; leave the room (other rooms have no music, so it stops).
 - The base layer is quiet (-27.5 LUFS) by design; if it's too quiet in game, raise `music` volume in Godot, not the file.
 
-**Next:** Chris's keep / vary / drop for each starter. Not in M: layering and switching in game (feel pass).
+**Chris's verdicts (2026-11-20):**
+- **1 (empty wreck), 3 (surge), 4 (keyhole): kept.**
+- **General game music = 1, with 3 fading in every so often, then out again.** (Not built yet: that's the feel pass's layering.)
+- 3 is also the swarm room music; actual Surge doesn't switch music, the same track keeps playing.
+- **2 (swarm room): redone from scratch as doom metal**, "Gondola over the Pit" (`audio_src/projects/doom/`). D minor, 120 BPM written but played in half time and slower, 16 bars, loops. Two drop-D guitars (`fsbs_direct` through the `high_gain` amp, drive 0.85 / 0.8, panned hard), five-string bass on the same riff an octave down (`bass_darkblack` through the bass amp), the `rusty` kit. Riff on the low D with the half step D-Eb and the Ab tritone (china hit); b rings Bb for two bars over a kick-one-bar, snare-the-next beat, steps down Bb-A-G-Eb, buckles into palm-muted 3+3+2 chugs, turns on A into the seam. No review questions, every check passes, seam clean (+1.67 dB). Banks fetched for it: `fsbs_direct`, `bass_darkblack`, `rusty` (config `~/Dev/music-tools/local-config.studio.json`). LMMS: `audio_src/lmms/2_swarm_room.mmp` (replaced; ZynAddSubFX Dist Guitar stand-ins, muted `render: loop` for the real sound). Not in the game yet.
+
+**Next:** Chris listens to the doom starter 2; then the 1 + occasional 3 fade in game (Chris's call when). Not in M: layering and switching in game (feel pass).

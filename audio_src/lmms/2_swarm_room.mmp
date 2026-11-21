@@ -4,314 +4,1739 @@
   <head bpm="120" timesig_numerator="4" timesig_denominator="4" mastervol="100" masterpitch="0" />
   <song>
     <trackcontainer type="song" visible="1" width="900" height="420" x="5" y="5" maximized="0" minimized="0">
-      <track type="0" name="drone" muted="0" solo="0">
-        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
-          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
-          <eldata fres="0.89" ftype="0" fcut="5600" fwet="1">
-            <elvol userwavefile="" lpdel="0" ctlenvamt="0" amt="1" rel="0.404" latt="0" sus="0.329" lspd="0.1" att="0.247" pdel="0" lfosyncmode="0" lamt="0" dec="0.702" x100="0" lshp="0" hold="0.329" />
-            <elcut userwavefile="" lpdel="0" ctlenvamt="1" amt="0.595" rel="0.1" latt="0" sus="0.499" lspd="0.0496" att="0.346" pdel="0" lfosyncmode="0" lamt="1" dec="0.499" x100="0" lshp="0" hold="0.499" />
-            <elres userwavefile="" lpdel="0" ctlenvamt="0" amt="0" rel="0.1" latt="0" sus="0.499" lspd="0.1" att="0" pdel="0" lfosyncmode="0" lamt="0" dec="0.499" x100="0" lshp="0" hold="0.499" />
-          </eldata>
-          <arpeggiator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
-          <chordcreator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
-          <instrument name="organic">
-            <organic detune0="0" detune1="0" detune2="0" detune3="0" detune4="0" detune5="0" detune6="0" detune7="0" vol0="79" vol1="72" vol2="31" vol3="77" vol4="0" vol5="13" wavetype0="3" vol6="20" wavetype1="3" vol7="69" wavetype2="3" num_osc="8" wavetype3="3" harmonic0="0.5" wavetype4="0" wavetype5="0" harmonic1="0.75" wavetype6="4" harmonic2="1" wavetype7="0" pan0="0" harmonic3="2" harmonic4="3" pan1="0" harmonic5="4" pan2="0" foldback="0" harmonic6="5" pan3="0" harmonic7="6" pan4="0" pan5="0" pan6="0" pan7="0" vol="100" />
+      <track type="0" name="gtr_l" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="-90" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="zynaddsubfx">
+            <zynaddsubfx portamento="0" filterfreq="64" filterq="64" bandwidth="64" fmgain="127" rescenterfreq="64" resbandwidth="64" forwardmidicc="0" modifiedcontrollers="">
+              <ZynAddSubFX-data version-major="1" version-minor="1">
+                <BASE_PARAMETERS>
+                  <par name="max_midi_parts" value="16" />
+                  <par name="max_kit_items_per_instrument" value="16" />
+                  <par name="max_system_effects" value="4" />
+                  <par name="max_insertion_effects" value="8" />
+                  <par name="max_instrument_effects" value="3" />
+                  <par name="max_addsynth_voices" value="8" />
+                </BASE_PARAMETERS>
+                <MASTER>
+                  <PART id="0">
+                    <par_bool name="enabled" value="yes" />
+                    <INSTRUMENT>
+                      <INFO>
+                        <string name="name">ggggggggggggggg</string>
+                        <string name="author" />
+                        <string name="comments" />
+                        <par name="type" value="0" />
+                      </INFO>
+                      <INSTRUMENT_KIT>
+                        <par name="kit_mode" value="0" />
+                        <par_bool name="drum_mode" value="no" />
+                        <INSTRUMENT_KIT_ITEM id="0">
+                          <par_bool name="enabled" value="yes" />
+                          <string name="name" />
+                          <par_bool name="muted" value="no" />
+                          <par name="min_key" value="0" />
+                          <par name="max_key" value="127" />
+                          <par name="send_to_instrument_effect" value="0" />
+                          <par_bool name="add_enabled" value="yes" />
+                          <ADD_SYNTH_PARAMETERS>
+                            <par_bool name="stereo" value="yes" />
+                            <AMPLITUDE_PARAMETERS>
+                              <par name="volume" value="73" />
+                              <par name="panning" value="64" />
+                              <par name="velocity_sensing" value="115" />
+                              <par name="punch_strength" value="0" />
+                              <par name="punch_time" value="60" />
+                              <par name="punch_stretch" value="64" />
+                              <par name="punch_velocity_sensing" value="72" />
+                              <par name="harmonic_randomness_grouping" value="0" />
+                              <AMPLITUDE_ENVELOPE>
+                                <par_bool name="free_mode" value="no" />
+                                <par name="env_points" value="4" />
+                                <par name="env_sustain" value="2" />
+                                <par name="env_stretch" value="2" />
+                                <par_bool name="forced_release" value="yes" />
+                                <par_bool name="linear_envelope" value="no" />
+                                <par name="A_dt" value="14" />
+                                <par name="D_dt" value="40" />
+                                <par name="R_dt" value="47" />
+                                <par name="A_val" value="64" />
+                                <par name="D_val" value="64" />
+                                <par name="S_val" value="127" />
+                                <par name="R_val" value="64" />
+                              </AMPLITUDE_ENVELOPE>
+                              <AMPLITUDE_LFO>
+                                <par_real name="freq" value="0.629921" />
+                                <par name="intensity" value="0" />
+                                <par name="start_phase" value="64" />
+                                <par name="lfo_type" value="0" />
+                                <par name="randomness_amplitude" value="0" />
+                                <par name="randomness_frequency" value="0" />
+                                <par name="delay" value="0" />
+                                <par name="stretch" value="64" />
+                                <par_bool name="continous" value="no" />
+                              </AMPLITUDE_LFO>
+                            </AMPLITUDE_PARAMETERS>
+                            <FREQUENCY_PARAMETERS>
+                              <par name="detune" value="8192" />
+                              <par name="coarse_detune" value="15360" />
+                              <par name="detune_type" value="1" />
+                              <FREQUENCY_ENVELOPE>
+                                <par_bool name="free_mode" value="no" />
+                                <par name="env_points" value="3" />
+                                <par name="env_sustain" value="1" />
+                                <par name="env_stretch" value="0" />
+                                <par_bool name="forced_release" value="no" />
+                                <par_bool name="linear_envelope" value="no" />
+                                <par name="A_dt" value="50" />
+                                <par name="D_dt" value="10" />
+                                <par name="R_dt" value="60" />
+                                <par name="A_val" value="64" />
+                                <par name="D_val" value="64" />
+                                <par name="S_val" value="64" />
+                                <par name="R_val" value="64" />
+                              </FREQUENCY_ENVELOPE>
+                              <FREQUENCY_LFO>
+                                <par_real name="freq" value="0.582677" />
+                                <par name="intensity" value="38" />
+                                <par name="start_phase" value="64" />
+                                <par name="lfo_type" value="0" />
+                                <par name="randomness_amplitude" value="0" />
+                                <par name="randomness_frequency" value="0" />
+                                <par name="delay" value="0" />
+                                <par name="stretch" value="64" />
+                                <par_bool name="continous" value="no" />
+                              </FREQUENCY_LFO>
+                            </FREQUENCY_PARAMETERS>
+                            <FILTER_PARAMETERS>
+                              <par name="velocity_sensing_amplitude" value="1" />
+                              <par name="velocity_sensing" value="64" />
+                              <FILTER>
+                                <par name="category" value="0" />
+                                <par name="type" value="0" />
+                                <par name="freq" value="118" />
+                                <par name="q" value="40" />
+                                <par name="stages" value="0" />
+                                <par name="freq_track" value="64" />
+                                <par name="gain" value="64" />
+                              </FILTER>
+                              <FILTER_ENVELOPE>
+                                <par_bool name="free_mode" value="no" />
+                                <par name="env_points" value="4" />
+                                <par name="env_sustain" value="2" />
+                                <par name="env_stretch" value="0" />
+                                <par_bool name="forced_release" value="yes" />
+                                <par_bool name="linear_envelope" value="no" />
+                                <par name="A_dt" value="40" />
+                                <par name="D_dt" value="70" />
+                                <par name="R_dt" value="60" />
+                                <par name="A_val" value="64" />
+                                <par name="D_val" value="64" />
+                                <par name="S_val" value="64" />
+                                <par name="R_val" value="64" />
+                              </FILTER_ENVELOPE>
+                              <FILTER_LFO>
+                                <par_real name="freq" value="0.629921" />
+                                <par name="intensity" value="0" />
+                                <par name="start_phase" value="64" />
+                                <par name="lfo_type" value="0" />
+                                <par name="randomness_amplitude" value="0" />
+                                <par name="randomness_frequency" value="0" />
+                                <par name="delay" value="0" />
+                                <par name="stretch" value="64" />
+                                <par_bool name="continous" value="no" />
+                              </FILTER_LFO>
+                            </FILTER_PARAMETERS>
+                            <RESONANCE>
+                              <par_bool name="enabled" value="no" />
+                            </RESONANCE>
+                            <VOICE id="0">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="-1" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="9" />
+                                <par name="base_function_par" value="76" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="127" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="1">
+                                    <par name="mag" value="121" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                  <HARMONIC id="2">
+                                    <par name="mag" value="22" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="6" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="no" />
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="8556" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="yes" />
+                                <FREQUENCY_LFO>
+                                  <par_real name="freq" value="0.590551" />
+                                  <par name="intensity" value="34" />
+                                  <par name="start_phase" value="0" />
+                                  <par name="lfo_type" value="0" />
+                                  <par name="randomness_amplitude" value="0" />
+                                  <par name="randomness_frequency" value="0" />
+                                  <par name="delay" value="0" />
+                                  <par name="stretch" value="64" />
+                                  <par_bool name="continous" value="no" />
+                                </FREQUENCY_LFO>
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="1">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="0" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="0" />
+                                <par name="base_function_par" value="64" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="64" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="1">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="0" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="no" />
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="7281" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="yes" />
+                                <FREQUENCY_LFO>
+                                  <par_real name="freq" value="0.393701" />
+                                  <par name="intensity" value="26" />
+                                  <par name="start_phase" value="0" />
+                                  <par name="lfo_type" value="0" />
+                                  <par name="randomness_amplitude" value="0" />
+                                  <par name="randomness_frequency" value="0" />
+                                  <par name="delay" value="0" />
+                                  <par name="stretch" value="64" />
+                                  <par_bool name="continous" value="no" />
+                                </FREQUENCY_LFO>
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="2">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="0" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="0" />
+                                <par name="base_function_par" value="64" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="64" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="1">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="127" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="no" />
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="8192" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="yes" />
+                                <FREQUENCY_LFO>
+                                  <par_real name="freq" value="0.393701" />
+                                  <par name="intensity" value="36" />
+                                  <par name="start_phase" value="0" />
+                                  <par name="lfo_type" value="0" />
+                                  <par name="randomness_amplitude" value="0" />
+                                  <par name="randomness_frequency" value="0" />
+                                  <par name="delay" value="0" />
+                                  <par name="stretch" value="64" />
+                                  <par_bool name="continous" value="no" />
+                                </FREQUENCY_LFO>
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="3">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="-1" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="0" />
+                                <par name="base_function_par" value="64" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="64" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="4">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="64" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="yes" />
+                                <AMPLITUDE_ENVELOPE>
+                                  <par_bool name="free_mode" value="no" />
+                                  <par name="env_points" value="4" />
+                                  <par name="env_sustain" value="2" />
+                                  <par name="env_stretch" value="64" />
+                                  <par_bool name="forced_release" value="yes" />
+                                  <par_bool name="linear_envelope" value="no" />
+                                  <par name="A_dt" value="4" />
+                                  <par name="D_dt" value="20" />
+                                  <par name="R_dt" value="100" />
+                                  <par name="A_val" value="64" />
+                                  <par name="D_val" value="64" />
+                                  <par name="S_val" value="1" />
+                                  <par name="R_val" value="64" />
+                                </AMPLITUDE_ENVELOPE>
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="8192" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="no" />
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="4">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                            <VOICE id="5">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                            <VOICE id="6">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                            <VOICE id="7">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                          </ADD_SYNTH_PARAMETERS>
+                          <par_bool name="sub_enabled" value="no" />
+                          <par_bool name="pad_enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="1">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="2">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="3">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="4">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="5">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="6">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="7">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="8">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="9">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="10">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="11">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="12">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="13">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="14">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="15">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                      </INSTRUMENT_KIT>
+                      <INSTRUMENT_EFFECTS>
+                        <INSTRUMENT_EFFECT id="0">
+                          <EFFECT>
+                            <par name="type" value="6" />
+                            <par name="preset" value="4" />
+                            <EFFECT_PARAMETERS>
+                              <par_no id="0">
+                                <par name="par" value="127" />
+                              </par_no>
+                              <par_no id="1">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="2">
+                                <par name="par" value="35" />
+                              </par_no>
+                              <par_no id="3">
+                                <par name="par" value="89" />
+                              </par_no>
+                              <par_no id="4">
+                                <par name="par" value="44" />
+                              </par_no>
+                              <par_no id="7">
+                                <par name="par" value="87" />
+                              </par_no>
+                            </EFFECT_PARAMETERS>
+                          </EFFECT>
+                          <par name="route" value="0" />
+                          <par_bool name="bypass" value="no" />
+                        </INSTRUMENT_EFFECT>
+                        <INSTRUMENT_EFFECT id="1">
+                          <EFFECT>
+                            <par name="type" value="3" />
+                            <par name="preset" value="0" />
+                            <EFFECT_PARAMETERS>
+                              <par_no id="0">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="1">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="2">
+                                <par name="par" value="50" />
+                              </par_no>
+                              <par_no id="5">
+                                <par name="par" value="69" />
+                              </par_no>
+                              <par_no id="6">
+                                <par name="par" value="40" />
+                              </par_no>
+                              <par_no id="7">
+                                <par name="par" value="85" />
+                              </par_no>
+                              <par_no id="8">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="9">
+                                <par name="par" value="119" />
+                              </par_no>
+                            </EFFECT_PARAMETERS>
+                          </EFFECT>
+                          <par name="route" value="0" />
+                          <par_bool name="bypass" value="no" />
+                        </INSTRUMENT_EFFECT>
+                        <INSTRUMENT_EFFECT id="2">
+                          <EFFECT>
+                            <par name="type" value="0" />
+                          </EFFECT>
+                          <par name="route" value="0" />
+                          <par_bool name="bypass" value="no" />
+                        </INSTRUMENT_EFFECT>
+                      </INSTRUMENT_EFFECTS>
+                    </INSTRUMENT>
+                  </PART>
+                </MASTER>
+              </ZynAddSubFX-data>
+            </zynaddsubfx>
           </instrument>
-          <fxchain numofeffects="0" enabled="0" />
-        </instrumenttrack>
-        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
-          <note key="26" vol="88" pan="0" len="3072" pos="0" />
-          <note key="38" vol="73" pan="0" len="3072" pos="0" />
-        </pattern>
-      </track>
-      <track type="0" name="pad" muted="0" solo="0">
-        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="69" usemasterpitch="1">
-          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
-          <instrument name="tripleoscillator">
-            <tripleoscillator phoffset2="0" userwavefile0="" finer0="0" userwavefile1="" finer1="12" userwavefile2="" finer2="-5" coarse0="0" coarse1="0" coarse2="0" finel0="0" finel1="-5" modalgo1="2" modalgo2="2" finel2="4" pan0="0" modalgo3="2" pan1="0" stphdetun0="0" pan2="0" stphdetun1="0" wavetype0="4" stphdetun2="0" wavetype1="2" wavetype2="1" vol0="33" vol1="33" phoffset0="0" phoffset1="0" vol2="33" />
-          </instrument>
-          <eldata fres="0.5" ftype="4" fcut="1" fwet="1">
-            <elvol lspd_denominator="4" sustain="0.7" pdel="0" userwavefile="" dec="1" lamt="0" syncmode="0" latt="0" rel="0.1" amt="1" x100="0" att="0" lpdel="0" hold="0" lshp="0" lspd="0.1" ctlenvamt="0" lspd_numerator="4" />
-            <elcut lspd_denominator="4" sustain="0" pdel="0" userwavefile="" dec="0.88" lamt="0" syncmode="0" latt="0" rel="0.1" amt="0.88" x100="0" att="0.44" lpdel="0" hold="0" lshp="0" lspd="0.1" ctlenvamt="0" lspd_numerator="4" />
-            <elres lspd_denominator="4" sustain="0.5" pdel="0" userwavefile="" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" amt="0" x100="0" att="0" lpdel="0" hold="0.5" lshp="0" lspd="0.1" ctlenvamt="0" lspd_numerator="4" />
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
           </eldata>
           <chordcreator chord="0" chordrange="1" chord-enabled="0" />
-          <arpeggiator arptime="100" arprange="1" arptime_denominator="4" syncmode="0" arpmode="0" arp-enabled="0" arp="0" arptime_numerator="4" arpdir="0" arpgate="100" />
-          <fxchain numofeffects="2" enabled="1">
-            <effect autoquit_numerator="4" autoquit_denominator="4" syncmode="0" autoquit="8000" gate="0" name="ladspaeffect" wet="1" on="1">
-              <ladspacontrols ports="4">
-                <port02 data="0.91945" />
-                <port03 data="0.47936" />
-                <port04 data="0.469765" />
-                <port05 data="0.25" />
-              </ladspacontrols>
-              <key>
-                <attribute value="caps" name="file" />
-                <attribute value="Plate2x2" name="plugin" />
-              </key>
-            </effect>
-            <effect autoquit_numerator="4" autoquit_denominator="4" syncmode="0" autoquit="8000" gate="0" name="ladspaeffect" wet="1" on="1">
-              <ladspacontrols ports="10">
-                <port02 data="-45.18" />
-                <port03 data="-48" />
-                <port04 data="-45.18" />
-                <port05 data="-48" />
-                <port06 data="0" />
-                <port07 data="0" />
-                <port08 data="0" />
-                <port09 data="0" />
-                <port010 data="0" />
-                <port011 data="0" />
-              </ladspacontrols>
-              <key>
-                <attribute value="caps" name="file" />
-                <attribute value="Eq2x2" name="plugin" />
-              </key>
-            </effect>
-          </fxchain>
-        </instrumenttrack>
-        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
-          <note key="45" vol="67" pan="0" len="390" pos="0" />
-          <note key="50" vol="67" pan="0" len="779" pos="0" />
-          <note key="53" vol="67" pan="0" len="1168" pos="0" />
-          <note key="46" vol="69" pan="0" len="390" pos="384" />
-          <note key="48" vol="63" pan="0" len="780" pos="767" />
-          <note key="45" vol="63" pan="0" len="390" pos="768" />
-          <note key="52" vol="69" pan="0" len="390" pos="1150" />
-          <note key="43" vol="69" pan="0" len="780" pos="1151" />
-          <note key="50" vol="62" pan="0" len="780" pos="1535" />
-          <note key="46" vol="62" pan="0" len="780" pos="1536" />
-          <note key="41" vol="69" pan="0" len="390" pos="1919" />
-          <note key="52" vol="63" pan="0" len="769" pos="2303" />
-          <note key="43" vol="63" pan="0" len="390" pos="2304" />
-          <note key="48" vol="63" pan="0" len="390" pos="2305" />
-          <note key="49" vol="69" pan="0" len="384" pos="2688" />
-          <note key="45" vol="69" pan="0" len="383" pos="2689" />
-        </pattern>
-      </track>
-      <track type="0" name="pulse" muted="0" solo="0">
-        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="69" usemasterpitch="1">
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
           <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
-          <instrument name="tripleoscillator">
-            <tripleoscillator phoffset2="36" userwavefile0="samples/empty.wav" userwavefile1="samples/empty.wav" finer0="0" userwavefile2="samples/empty.wav" finer1="0" finer2="0" coarse0="12" coarse1="0" coarse2="12" finel0="0" finel1="0" modalgo1="2" finel2="0" modalgo2="2" pan0="0" modalgo3="0" pan1="0" stphdetun0="271" pan2="0" stphdetun1="299" wavetype0="5" stphdetun2="234" wavetype1="4" wavetype2="5" vol0="80" vol1="90" phoffset0="0" phoffset1="108" vol2="100" />
-          </instrument>
-          <eldata fres="0.95" ftype="1" fcut="1181" fwet="1">
-            <elvol lspd_denominator="1" userwavefile="" pdel="0" dec="0.191" lamt="0" syncmode="0" latt="0" rel="0.177" sus="0.394" amt="1" x100="0" att="0.021" lpdel="0" hold="0" lshp="0" lspd="0.0917" ctlenvamt="0" lspd_numerator="1" />
-            <elcut lspd_denominator="1" userwavefile="" pdel="0" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" sus="0.5" amt="0" x100="0" att="0.5" lpdel="0" hold="0.5" lshp="1" lspd="1" ctlenvamt="0" lspd_numerator="1" />
-            <elres lspd_denominator="1" userwavefile="" pdel="0" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" sus="0.5" amt="0" x100="0" att="0" lpdel="0" hold="0" lshp="1" lspd="0.01" ctlenvamt="0" lspd_numerator="1" />
-          </eldata>
-          <chordcreator chord="0" chordrange="1" chord-enabled="1" />
-          <arpeggiator arptime="100" arprange="3" arptime_denominator="1" syncmode="0" arpmode="0" arp-enabled="1" arp="0" arptime_numerator="1" arpdir="1" arpgate="100" />
           <fxchain numofeffects="0" enabled="0" />
         </instrumenttrack>
         <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
-          <note key="50" vol="106" pan="0" len="17" pos="0" />
-          <note key="57" vol="83" pan="0" len="17" pos="24" />
-          <note key="50" vol="106" pan="0" len="17" pos="48" />
-          <note key="62" vol="83" pan="0" len="17" pos="72" />
-          <note key="50" vol="106" pan="0" len="17" pos="96" />
-          <note key="57" vol="83" pan="0" len="17" pos="120" />
-          <note key="50" vol="106" pan="0" len="17" pos="144" />
-          <note key="53" vol="83" pan="0" len="17" pos="168" />
-          <note key="50" vol="106" pan="0" len="17" pos="192" />
-          <note key="57" vol="83" pan="0" len="17" pos="216" />
-          <note key="50" vol="106" pan="0" len="17" pos="240" />
-          <note key="62" vol="83" pan="0" len="17" pos="264" />
-          <note key="50" vol="106" pan="0" len="17" pos="288" />
-          <note key="57" vol="83" pan="0" len="17" pos="312" />
-          <note key="50" vol="106" pan="0" len="17" pos="336" />
-          <note key="53" vol="83" pan="0" len="17" pos="360" />
-          <note key="46" vol="106" pan="0" len="17" pos="384" />
-          <note key="53" vol="83" pan="0" len="17" pos="408" />
-          <note key="46" vol="106" pan="0" len="17" pos="432" />
-          <note key="58" vol="83" pan="0" len="17" pos="456" />
-          <note key="46" vol="106" pan="0" len="17" pos="480" />
-          <note key="53" vol="83" pan="0" len="17" pos="504" />
-          <note key="46" vol="106" pan="0" len="17" pos="528" />
-          <note key="50" vol="83" pan="0" len="17" pos="552" />
-          <note key="46" vol="106" pan="0" len="17" pos="576" />
-          <note key="53" vol="83" pan="0" len="17" pos="600" />
-          <note key="46" vol="106" pan="0" len="17" pos="624" />
-          <note key="58" vol="83" pan="0" len="17" pos="648" />
-          <note key="46" vol="106" pan="0" len="17" pos="672" />
-          <note key="53" vol="83" pan="0" len="17" pos="696" />
-          <note key="46" vol="106" pan="0" len="17" pos="720" />
-          <note key="50" vol="83" pan="0" len="17" pos="744" />
-          <note key="53" vol="106" pan="0" len="17" pos="768" />
-          <note key="60" vol="83" pan="0" len="17" pos="792" />
-          <note key="53" vol="106" pan="0" len="17" pos="816" />
-          <note key="65" vol="83" pan="0" len="17" pos="840" />
-          <note key="53" vol="106" pan="0" len="17" pos="864" />
-          <note key="60" vol="83" pan="0" len="17" pos="888" />
-          <note key="53" vol="106" pan="0" len="17" pos="912" />
-          <note key="57" vol="83" pan="0" len="17" pos="936" />
-          <note key="53" vol="106" pan="0" len="17" pos="960" />
-          <note key="60" vol="83" pan="0" len="17" pos="984" />
-          <note key="53" vol="106" pan="0" len="17" pos="1008" />
-          <note key="65" vol="83" pan="0" len="17" pos="1032" />
-          <note key="53" vol="106" pan="0" len="17" pos="1056" />
-          <note key="60" vol="83" pan="0" len="17" pos="1080" />
-          <note key="53" vol="106" pan="0" len="17" pos="1104" />
-          <note key="57" vol="83" pan="0" len="17" pos="1128" />
-          <note key="48" vol="106" pan="0" len="17" pos="1152" />
-          <note key="55" vol="83" pan="0" len="17" pos="1176" />
-          <note key="48" vol="106" pan="0" len="17" pos="1200" />
-          <note key="60" vol="83" pan="0" len="17" pos="1224" />
-          <note key="48" vol="106" pan="0" len="17" pos="1248" />
-          <note key="55" vol="83" pan="0" len="17" pos="1272" />
-          <note key="48" vol="106" pan="0" len="17" pos="1296" />
-          <note key="52" vol="83" pan="0" len="17" pos="1320" />
-          <note key="48" vol="106" pan="0" len="17" pos="1344" />
-          <note key="55" vol="83" pan="0" len="17" pos="1368" />
-          <note key="48" vol="106" pan="0" len="17" pos="1392" />
-          <note key="60" vol="83" pan="0" len="17" pos="1416" />
-          <note key="48" vol="106" pan="0" len="17" pos="1440" />
-          <note key="55" vol="83" pan="0" len="17" pos="1464" />
-          <note key="48" vol="106" pan="0" len="17" pos="1488" />
-          <note key="52" vol="83" pan="0" len="17" pos="1512" />
-          <note key="43" vol="106" pan="0" len="17" pos="1536" />
-          <note key="50" vol="83" pan="0" len="17" pos="1560" />
-          <note key="43" vol="106" pan="0" len="17" pos="1584" />
-          <note key="55" vol="83" pan="0" len="17" pos="1608" />
-          <note key="43" vol="106" pan="0" len="17" pos="1632" />
-          <note key="50" vol="83" pan="0" len="17" pos="1656" />
-          <note key="43" vol="106" pan="0" len="17" pos="1680" />
-          <note key="46" vol="83" pan="0" len="17" pos="1704" />
-          <note key="43" vol="106" pan="0" len="17" pos="1728" />
-          <note key="50" vol="83" pan="0" len="17" pos="1752" />
-          <note key="43" vol="106" pan="0" len="17" pos="1776" />
-          <note key="55" vol="83" pan="0" len="17" pos="1800" />
-          <note key="43" vol="106" pan="0" len="17" pos="1824" />
-          <note key="50" vol="83" pan="0" len="17" pos="1848" />
-          <note key="43" vol="106" pan="0" len="17" pos="1872" />
-          <note key="46" vol="83" pan="0" len="17" pos="1896" />
-          <note key="46" vol="106" pan="0" len="17" pos="1920" />
-          <note key="53" vol="83" pan="0" len="17" pos="1944" />
-          <note key="46" vol="106" pan="0" len="17" pos="1968" />
-          <note key="58" vol="83" pan="0" len="17" pos="1992" />
-          <note key="46" vol="106" pan="0" len="17" pos="2016" />
-          <note key="53" vol="83" pan="0" len="17" pos="2040" />
-          <note key="46" vol="106" pan="0" len="17" pos="2064" />
-          <note key="50" vol="83" pan="0" len="17" pos="2088" />
-          <note key="46" vol="106" pan="0" len="17" pos="2112" />
-          <note key="53" vol="83" pan="0" len="17" pos="2136" />
-          <note key="46" vol="106" pan="0" len="17" pos="2160" />
-          <note key="58" vol="83" pan="0" len="17" pos="2184" />
-          <note key="46" vol="106" pan="0" len="17" pos="2208" />
-          <note key="53" vol="83" pan="0" len="17" pos="2232" />
-          <note key="46" vol="106" pan="0" len="17" pos="2256" />
-          <note key="50" vol="83" pan="0" len="17" pos="2280" />
-          <note key="48" vol="106" pan="0" len="17" pos="2304" />
-          <note key="55" vol="83" pan="0" len="17" pos="2328" />
-          <note key="48" vol="106" pan="0" len="17" pos="2352" />
-          <note key="60" vol="83" pan="0" len="17" pos="2376" />
-          <note key="48" vol="106" pan="0" len="17" pos="2400" />
-          <note key="55" vol="83" pan="0" len="17" pos="2424" />
-          <note key="48" vol="106" pan="0" len="17" pos="2448" />
-          <note key="52" vol="83" pan="0" len="17" pos="2472" />
-          <note key="48" vol="106" pan="0" len="17" pos="2496" />
-          <note key="55" vol="83" pan="0" len="17" pos="2520" />
-          <note key="48" vol="106" pan="0" len="17" pos="2544" />
-          <note key="60" vol="83" pan="0" len="17" pos="2568" />
-          <note key="48" vol="106" pan="0" len="17" pos="2592" />
-          <note key="55" vol="83" pan="0" len="17" pos="2616" />
-          <note key="48" vol="106" pan="0" len="17" pos="2640" />
-          <note key="52" vol="83" pan="0" len="17" pos="2664" />
-          <note key="45" vol="106" pan="0" len="17" pos="2688" />
-          <note key="52" vol="83" pan="0" len="17" pos="2712" />
-          <note key="45" vol="106" pan="0" len="17" pos="2736" />
-          <note key="57" vol="83" pan="0" len="17" pos="2760" />
-          <note key="45" vol="106" pan="0" len="17" pos="2784" />
-          <note key="52" vol="83" pan="0" len="17" pos="2808" />
-          <note key="45" vol="106" pan="0" len="17" pos="2832" />
-          <note key="49" vol="83" pan="0" len="17" pos="2856" />
-          <note key="45" vol="106" pan="0" len="17" pos="2880" />
-          <note key="52" vol="83" pan="0" len="17" pos="2904" />
-          <note key="45" vol="106" pan="0" len="17" pos="2928" />
-          <note key="57" vol="83" pan="0" len="17" pos="2952" />
-          <note key="45" vol="106" pan="0" len="17" pos="2976" />
-          <note key="52" vol="83" pan="0" len="17" pos="3000" />
-          <note key="45" vol="106" pan="0" len="17" pos="3024" />
-          <note key="49" vol="83" pan="0" len="17" pos="3048" />
+          <note key="38" vol="146" pan="0" len="96" pos="0" />
+          <note key="45" vol="146" pan="0" len="96" pos="0" />
+          <note key="50" vol="146" pan="0" len="96" pos="0" />
+          <note key="38" vol="136" pan="0" len="47" pos="96" />
+          <note key="45" vol="136" pan="0" len="47" pos="96" />
+          <note key="50" vol="136" pan="0" len="47" pos="96" />
+          <note key="39" vol="137" pan="0" len="47" pos="144" />
+          <note key="46" vol="137" pan="0" len="47" pos="144" />
+          <note key="51" vol="137" pan="0" len="47" pos="144" />
+          <note key="38" vol="157" pan="0" len="144" pos="191" />
+          <note key="45" vol="157" pan="0" len="144" pos="191" />
+          <note key="50" vol="157" pan="0" len="144" pos="191" />
+          <note key="41" vol="134" pan="0" len="46" pos="336" />
+          <note key="48" vol="134" pan="0" len="46" pos="336" />
+          <note key="53" vol="134" pan="0" len="46" pos="336" />
+          <note key="38" vol="156" pan="0" len="96" pos="384" />
+          <note key="45" vol="156" pan="0" len="96" pos="384" />
+          <note key="50" vol="156" pan="0" len="96" pos="384" />
+          <note key="39" vol="140" pan="0" len="48" pos="480" />
+          <note key="46" vol="140" pan="0" len="48" pos="480" />
+          <note key="51" vol="140" pan="0" len="48" pos="480" />
+          <note key="38" vol="141" pan="0" len="47" pos="528" />
+          <note key="45" vol="141" pan="0" len="47" pos="528" />
+          <note key="50" vol="141" pan="0" len="47" pos="528" />
+          <note key="44" vol="149" pan="0" len="96" pos="576" />
+          <note key="51" vol="149" pan="0" len="96" pos="576" />
+          <note key="56" vol="149" pan="0" len="96" pos="576" />
+          <note key="43" vol="146" pan="0" len="95" pos="672" />
+          <note key="50" vol="146" pan="0" len="95" pos="672" />
+          <note key="55" vol="146" pan="0" len="95" pos="672" />
+          <note key="38" vol="160" pan="0" len="96" pos="768" />
+          <note key="45" vol="160" pan="0" len="96" pos="768" />
+          <note key="50" vol="160" pan="0" len="96" pos="768" />
+          <note key="38" vol="139" pan="0" len="47" pos="864" />
+          <note key="45" vol="139" pan="0" len="47" pos="864" />
+          <note key="50" vol="139" pan="0" len="47" pos="864" />
+          <note key="39" vol="137" pan="0" len="47" pos="912" />
+          <note key="46" vol="137" pan="0" len="47" pos="912" />
+          <note key="51" vol="137" pan="0" len="47" pos="912" />
+          <note key="38" vol="154" pan="0" len="141" pos="960" />
+          <note key="45" vol="154" pan="0" len="141" pos="960" />
+          <note key="50" vol="154" pan="0" len="141" pos="960" />
+          <note key="41" vol="142" pan="0" len="48" pos="1104" />
+          <note key="48" vol="142" pan="0" len="48" pos="1104" />
+          <note key="53" vol="142" pan="0" len="48" pos="1104" />
+          <note key="38" vol="156" pan="0" len="96" pos="1152" />
+          <note key="45" vol="156" pan="0" len="96" pos="1152" />
+          <note key="50" vol="156" pan="0" len="96" pos="1152" />
+          <note key="39" vol="139" pan="0" len="47" pos="1248" />
+          <note key="46" vol="139" pan="0" len="47" pos="1248" />
+          <note key="51" vol="139" pan="0" len="47" pos="1248" />
+          <note key="38" vol="147" pan="0" len="48" pos="1296" />
+          <note key="45" vol="147" pan="0" len="48" pos="1296" />
+          <note key="50" vol="147" pan="0" len="48" pos="1296" />
+          <note key="46" vol="159" pan="0" len="95" pos="1344" />
+          <note key="53" vol="159" pan="0" len="95" pos="1344" />
+          <note key="58" vol="159" pan="0" len="95" pos="1344" />
+          <note key="45" vol="145" pan="0" len="97" pos="1439" />
+          <note key="52" vol="145" pan="0" len="97" pos="1439" />
+          <note key="57" vol="145" pan="0" len="97" pos="1439" />
+          <note key="46" vol="160" pan="0" len="385" pos="1536" />
+          <note key="53" vol="160" pan="0" len="385" pos="1536" />
+          <note key="58" vol="160" pan="0" len="385" pos="1536" />
+          <note key="45" vol="154" pan="0" len="192" pos="1920" />
+          <note key="52" vol="154" pan="0" len="192" pos="1920" />
+          <note key="57" vol="154" pan="0" len="192" pos="1920" />
+          <note key="43" vol="156" pan="0" len="188" pos="2112" />
+          <note key="50" vol="156" pan="0" len="188" pos="2112" />
+          <note key="55" vol="156" pan="0" len="188" pos="2112" />
+          <note key="39" vol="154" pan="0" len="193" pos="2304" />
+          <note key="46" vol="154" pan="0" len="193" pos="2304" />
+          <note key="51" vol="154" pan="0" len="193" pos="2304" />
+          <note key="38" vol="145" pan="0" len="71" pos="2497" />
+          <note key="45" vol="145" pan="0" len="71" pos="2497" />
+          <note key="50" vol="145" pan="0" len="71" pos="2497" />
+          <note key="38" vol="125" pan="0" len="71" pos="2568" />
+          <note key="45" vol="125" pan="0" len="71" pos="2568" />
+          <note key="50" vol="125" pan="0" len="71" pos="2568" />
+          <note key="38" vol="130" pan="0" len="48" pos="2640" />
+          <note key="45" vol="130" pan="0" len="48" pos="2640" />
+          <note key="50" vol="130" pan="0" len="48" pos="2640" />
+          <note key="38" vol="141" pan="0" len="72" pos="2688" />
+          <note key="45" vol="141" pan="0" len="72" pos="2688" />
+          <note key="50" vol="141" pan="0" len="72" pos="2688" />
+          <note key="38" vol="125" pan="0" len="72" pos="2760" />
+          <note key="45" vol="125" pan="0" len="72" pos="2760" />
+          <note key="50" vol="125" pan="0" len="72" pos="2760" />
+          <note key="38" vol="125" pan="0" len="48" pos="2832" />
+          <note key="45" vol="125" pan="0" len="48" pos="2832" />
+          <note key="50" vol="125" pan="0" len="48" pos="2832" />
+          <note key="45" vol="149" pan="0" len="189" pos="2880" />
+          <note key="52" vol="149" pan="0" len="189" pos="2880" />
+          <note key="57" vol="149" pan="0" len="189" pos="2880" />
+        </pattern>
+      </track>
+      <track type="0" name="gtr_r" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="90" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="zynaddsubfx">
+            <zynaddsubfx portamento="0" filterfreq="64" filterq="64" bandwidth="64" fmgain="127" rescenterfreq="64" resbandwidth="64" forwardmidicc="0" modifiedcontrollers="">
+              <ZynAddSubFX-data version-major="1" version-minor="1">
+                <BASE_PARAMETERS>
+                  <par name="max_midi_parts" value="16" />
+                  <par name="max_kit_items_per_instrument" value="16" />
+                  <par name="max_system_effects" value="4" />
+                  <par name="max_insertion_effects" value="8" />
+                  <par name="max_instrument_effects" value="3" />
+                  <par name="max_addsynth_voices" value="8" />
+                </BASE_PARAMETERS>
+                <MASTER>
+                  <PART id="0">
+                    <par_bool name="enabled" value="yes" />
+                    <INSTRUMENT>
+                      <INFO>
+                        <string name="name">Dist Guitar 1</string>
+                        <string name="author" />
+                        <string name="comments" />
+                        <par name="type" value="0" />
+                      </INFO>
+                      <INSTRUMENT_KIT>
+                        <par name="kit_mode" value="0" />
+                        <par_bool name="drum_mode" value="no" />
+                        <INSTRUMENT_KIT_ITEM id="0">
+                          <par_bool name="enabled" value="yes" />
+                          <string name="name" />
+                          <par_bool name="muted" value="no" />
+                          <par name="min_key" value="0" />
+                          <par name="max_key" value="127" />
+                          <par name="send_to_instrument_effect" value="0" />
+                          <par_bool name="add_enabled" value="yes" />
+                          <ADD_SYNTH_PARAMETERS>
+                            <par_bool name="stereo" value="yes" />
+                            <AMPLITUDE_PARAMETERS>
+                              <par name="volume" value="73" />
+                              <par name="panning" value="74" />
+                              <par name="velocity_sensing" value="85" />
+                              <par name="punch_strength" value="25" />
+                              <par name="punch_time" value="40" />
+                              <par name="punch_stretch" value="64" />
+                              <par name="punch_velocity_sensing" value="72" />
+                              <par name="harmonic_randomness_grouping" value="0" />
+                              <AMPLITUDE_ENVELOPE>
+                                <par_bool name="free_mode" value="no" />
+                                <par name="env_points" value="4" />
+                                <par name="env_sustain" value="2" />
+                                <par name="env_stretch" value="69" />
+                                <par_bool name="forced_release" value="yes" />
+                                <par_bool name="linear_envelope" value="no" />
+                                <par name="A_dt" value="0" />
+                                <par name="D_dt" value="93" />
+                                <par name="R_dt" value="47" />
+                                <par name="A_val" value="64" />
+                                <par name="D_val" value="64" />
+                                <par name="S_val" value="0" />
+                                <par name="R_val" value="64" />
+                              </AMPLITUDE_ENVELOPE>
+                              <AMPLITUDE_LFO>
+                                <par_real name="freq" value="0.629921" />
+                                <par name="intensity" value="0" />
+                                <par name="start_phase" value="64" />
+                                <par name="lfo_type" value="0" />
+                                <par name="randomness_amplitude" value="0" />
+                                <par name="randomness_frequency" value="0" />
+                                <par name="delay" value="0" />
+                                <par name="stretch" value="64" />
+                                <par_bool name="continous" value="no" />
+                              </AMPLITUDE_LFO>
+                            </AMPLITUDE_PARAMETERS>
+                            <FREQUENCY_PARAMETERS>
+                              <par name="detune" value="8192" />
+                              <par name="coarse_detune" value="0" />
+                              <par name="detune_type" value="1" />
+                              <FREQUENCY_ENVELOPE>
+                                <par_bool name="free_mode" value="no" />
+                                <par name="env_points" value="3" />
+                                <par name="env_sustain" value="1" />
+                                <par name="env_stretch" value="0" />
+                                <par_bool name="forced_release" value="no" />
+                                <par_bool name="linear_envelope" value="no" />
+                                <par name="A_dt" value="7" />
+                                <par name="D_dt" value="10" />
+                                <par name="R_dt" value="48" />
+                                <par name="A_val" value="65" />
+                                <par name="D_val" value="64" />
+                                <par name="S_val" value="64" />
+                                <par name="R_val" value="58" />
+                              </FREQUENCY_ENVELOPE>
+                              <FREQUENCY_LFO>
+                                <par_real name="freq" value="0.543307" />
+                                <par name="intensity" value="29" />
+                                <par name="start_phase" value="64" />
+                                <par name="lfo_type" value="0" />
+                                <par name="randomness_amplitude" value="0" />
+                                <par name="randomness_frequency" value="0" />
+                                <par name="delay" value="19" />
+                                <par name="stretch" value="64" />
+                                <par_bool name="continous" value="no" />
+                              </FREQUENCY_LFO>
+                            </FREQUENCY_PARAMETERS>
+                            <FILTER_PARAMETERS>
+                              <par name="velocity_sensing_amplitude" value="34" />
+                              <par name="velocity_sensing" value="64" />
+                              <FILTER>
+                                <par name="category" value="0" />
+                                <par name="type" value="2" />
+                                <par name="freq" value="70" />
+                                <par name="q" value="40" />
+                                <par name="stages" value="0" />
+                                <par name="freq_track" value="64" />
+                                <par name="gain" value="64" />
+                              </FILTER>
+                              <FILTER_ENVELOPE>
+                                <par_bool name="free_mode" value="no" />
+                                <par name="env_points" value="4" />
+                                <par name="env_sustain" value="2" />
+                                <par name="env_stretch" value="0" />
+                                <par_bool name="forced_release" value="yes" />
+                                <par_bool name="linear_envelope" value="no" />
+                                <par name="A_dt" value="40" />
+                                <par name="D_dt" value="70" />
+                                <par name="R_dt" value="60" />
+                                <par name="A_val" value="64" />
+                                <par name="D_val" value="64" />
+                                <par name="S_val" value="64" />
+                                <par name="R_val" value="64" />
+                              </FILTER_ENVELOPE>
+                              <FILTER_LFO>
+                                <par_real name="freq" value="0.629921" />
+                                <par name="intensity" value="0" />
+                                <par name="start_phase" value="64" />
+                                <par name="lfo_type" value="0" />
+                                <par name="randomness_amplitude" value="0" />
+                                <par name="randomness_frequency" value="0" />
+                                <par name="delay" value="0" />
+                                <par name="stretch" value="64" />
+                                <par_bool name="continous" value="no" />
+                              </FILTER_LFO>
+                            </FILTER_PARAMETERS>
+                            <RESONANCE>
+                              <par_bool name="enabled" value="no" />
+                            </RESONANCE>
+                            <VOICE id="0">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="-1" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="9" />
+                                <par name="base_function_par" value="76" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="127" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="1">
+                                    <par name="mag" value="74" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                  <HARMONIC id="2">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="6" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="no" />
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="8556" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="yes" />
+                                <FREQUENCY_LFO>
+                                  <par_real name="freq" value="0.590551" />
+                                  <par name="intensity" value="18" />
+                                  <par name="start_phase" value="0" />
+                                  <par name="lfo_type" value="0" />
+                                  <par name="randomness_amplitude" value="0" />
+                                  <par name="randomness_frequency" value="0" />
+                                  <par name="delay" value="0" />
+                                  <par name="stretch" value="64" />
+                                  <par_bool name="continous" value="no" />
+                                </FREQUENCY_LFO>
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="1">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="0" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="0" />
+                                <par name="base_function_par" value="64" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="64" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="1">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="0" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="no" />
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="7902" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="yes" />
+                                <FREQUENCY_LFO>
+                                  <par_real name="freq" value="0.393701" />
+                                  <par name="intensity" value="20" />
+                                  <par name="start_phase" value="0" />
+                                  <par name="lfo_type" value="0" />
+                                  <par name="randomness_amplitude" value="0" />
+                                  <par name="randomness_frequency" value="0" />
+                                  <par name="delay" value="0" />
+                                  <par name="stretch" value="64" />
+                                  <par_bool name="continous" value="no" />
+                                </FREQUENCY_LFO>
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="2">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="0" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="0" />
+                                <par name="base_function_par" value="64" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="64" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="1">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="127" />
+                                <par name="volume" value="100" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="127" />
+                                <par_bool name="amp_envelope_enabled" value="no" />
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="8192" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="yes" />
+                                <FREQUENCY_LFO>
+                                  <par_real name="freq" value="0.393701" />
+                                  <par name="intensity" value="18" />
+                                  <par name="start_phase" value="0" />
+                                  <par name="lfo_type" value="0" />
+                                  <par name="randomness_amplitude" value="0" />
+                                  <par name="randomness_frequency" value="0" />
+                                  <par name="delay" value="0" />
+                                  <par name="stretch" value="64" />
+                                  <par_bool name="continous" value="no" />
+                                </FREQUENCY_LFO>
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="3">
+                              <par_bool name="enabled" value="yes" />
+                              <par name="type" value="0" />
+                              <par name="delay" value="0" />
+                              <par_bool name="resonance" value="yes" />
+                              <par name="ext_oscil" value="-1" />
+                              <par name="ext_fm_oscil" value="-1" />
+                              <par name="oscil_phase" value="64" />
+                              <par name="oscil_fm_phase" value="64" />
+                              <par_bool name="filter_enabled" value="no" />
+                              <par_bool name="filter_bypass" value="no" />
+                              <par name="fm_enabled" value="0" />
+                              <OSCIL>
+                                <par name="harmonic_mag_type" value="0" />
+                                <par name="base_function" value="0" />
+                                <par name="base_function_par" value="64" />
+                                <par name="base_function_modulation" value="0" />
+                                <par name="base_function_modulation_par1" value="64" />
+                                <par name="base_function_modulation_par2" value="64" />
+                                <par name="base_function_modulation_par3" value="32" />
+                                <par name="modulation" value="0" />
+                                <par name="modulation_par1" value="64" />
+                                <par name="modulation_par2" value="64" />
+                                <par name="modulation_par3" value="32" />
+                                <par name="wave_shaping" value="64" />
+                                <par name="wave_shaping_function" value="0" />
+                                <par name="filter_type" value="0" />
+                                <par name="filter_par1" value="64" />
+                                <par name="filter_par2" value="64" />
+                                <par name="filter_before_wave_shaping" value="0" />
+                                <par name="spectrum_adjust_type" value="0" />
+                                <par name="spectrum_adjust_par" value="64" />
+                                <par name="rand" value="64" />
+                                <par name="amp_rand_type" value="0" />
+                                <par name="amp_rand_power" value="64" />
+                                <par name="harmonic_shift" value="0" />
+                                <par_bool name="harmonic_shift_first" value="no" />
+                                <par name="adaptive_harmonics" value="0" />
+                                <par name="adaptive_harmonics_base_frequency" value="128" />
+                                <par name="adaptive_harmonics_power" value="100" />
+                                <HARMONICS>
+                                  <HARMONIC id="2">
+                                    <par name="mag" value="127" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                  <HARMONIC id="3">
+                                    <par name="mag" value="126" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                  <HARMONIC id="8">
+                                    <par name="mag" value="94" />
+                                    <par name="phase" value="64" />
+                                  </HARMONIC>
+                                </HARMONICS>
+                              </OSCIL>
+                              <AMPLITUDE_PARAMETERS>
+                                <par name="panning" value="64" />
+                                <par name="volume" value="127" />
+                                <par_bool name="volume_minus" value="no" />
+                                <par name="velocity_sensing" value="70" />
+                                <par_bool name="amp_envelope_enabled" value="yes" />
+                                <AMPLITUDE_ENVELOPE>
+                                  <par_bool name="free_mode" value="no" />
+                                  <par name="env_points" value="4" />
+                                  <par name="env_sustain" value="2" />
+                                  <par name="env_stretch" value="64" />
+                                  <par_bool name="forced_release" value="yes" />
+                                  <par_bool name="linear_envelope" value="no" />
+                                  <par name="A_dt" value="4" />
+                                  <par name="D_dt" value="20" />
+                                  <par name="R_dt" value="100" />
+                                  <par name="A_val" value="64" />
+                                  <par name="D_val" value="64" />
+                                  <par name="S_val" value="1" />
+                                  <par name="R_val" value="64" />
+                                </AMPLITUDE_ENVELOPE>
+                                <par_bool name="amp_lfo_enabled" value="no" />
+                              </AMPLITUDE_PARAMETERS>
+                              <FREQUENCY_PARAMETERS>
+                                <par_bool name="fixed_freq" value="no" />
+                                <par name="fixed_freq_et" value="0" />
+                                <par name="detune" value="8192" />
+                                <par name="coarse_detune" value="0" />
+                                <par name="detune_type" value="0" />
+                                <par_bool name="freq_envelope_enabled" value="no" />
+                                <par_bool name="freq_lfo_enabled" value="no" />
+                              </FREQUENCY_PARAMETERS>
+                            </VOICE>
+                            <VOICE id="4">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                            <VOICE id="5">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                            <VOICE id="6">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                            <VOICE id="7">
+                              <par_bool name="enabled" value="no" />
+                            </VOICE>
+                          </ADD_SYNTH_PARAMETERS>
+                          <par_bool name="sub_enabled" value="no" />
+                          <par_bool name="pad_enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="1">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="2">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="3">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="4">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="5">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="6">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="7">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="8">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="9">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="10">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="11">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="12">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="13">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="14">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                        <INSTRUMENT_KIT_ITEM id="15">
+                          <par_bool name="enabled" value="no" />
+                        </INSTRUMENT_KIT_ITEM>
+                      </INSTRUMENT_KIT>
+                      <INSTRUMENT_EFFECTS>
+                        <INSTRUMENT_EFFECT id="0">
+                          <EFFECT>
+                            <par name="type" value="6" />
+                            <par name="preset" value="4" />
+                            <EFFECT_PARAMETERS>
+                              <par_no id="0">
+                                <par name="par" value="112" />
+                              </par_no>
+                              <par_no id="1">
+                                <par name="par" value="65" />
+                              </par_no>
+                              <par_no id="2">
+                                <par name="par" value="35" />
+                              </par_no>
+                              <par_no id="3">
+                                <par name="par" value="97" />
+                              </par_no>
+                              <par_no id="4">
+                                <par name="par" value="29" />
+                              </par_no>
+                              <par_no id="7">
+                                <par name="par" value="83" />
+                              </par_no>
+                            </EFFECT_PARAMETERS>
+                          </EFFECT>
+                          <par name="route" value="0" />
+                          <par_bool name="bypass" value="no" />
+                        </INSTRUMENT_EFFECT>
+                        <INSTRUMENT_EFFECT id="1">
+                          <EFFECT>
+                            <par name="type" value="7" />
+                            <par name="preset" value="0" />
+                            <EFFECT_PARAMETERS>
+                              <par_no id="0">
+                                <par name="par" value="56" />
+                              </par_no>
+                              <par_no id="10">
+                                <par name="par" value="7" />
+                              </par_no>
+                              <par_no id="11">
+                                <par name="par" value="69" />
+                              </par_no>
+                              <par_no id="12">
+                                <par name="par" value="89" />
+                              </par_no>
+                              <par_no id="13">
+                                <par name="par" value="36" />
+                              </par_no>
+                              <par_no id="15">
+                                <par name="par" value="6" />
+                              </par_no>
+                              <par_no id="16">
+                                <par name="par" value="76" />
+                              </par_no>
+                              <par_no id="17">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="18">
+                                <par name="par" value="32" />
+                              </par_no>
+                              <par_no id="20">
+                                <par name="par" value="9" />
+                              </par_no>
+                              <par_no id="21">
+                                <par name="par" value="86" />
+                              </par_no>
+                              <par_no id="22">
+                                <par name="par" value="75" />
+                              </par_no>
+                              <par_no id="23">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="26">
+                                <par name="par" value="36" />
+                              </par_no>
+                              <par_no id="27">
+                                <par name="par" value="90" />
+                              </par_no>
+                              <par_no id="28">
+                                <par name="par" value="57" />
+                              </par_no>
+                              <par_no id="31">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="32">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="33">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="36">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="37">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="38">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="41">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="42">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="43">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="46">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="47">
+                                <par name="par" value="64" />
+                              </par_no>
+                              <par_no id="48">
+                                <par name="par" value="64" />
+                              </par_no>
+                            </EFFECT_PARAMETERS>
+                          </EFFECT>
+                          <par name="route" value="0" />
+                          <par_bool name="bypass" value="no" />
+                        </INSTRUMENT_EFFECT>
+                        <INSTRUMENT_EFFECT id="2">
+                          <EFFECT>
+                            <par name="type" value="0" />
+                          </EFFECT>
+                          <par name="route" value="0" />
+                          <par_bool name="bypass" value="no" />
+                        </INSTRUMENT_EFFECT>
+                      </INSTRUMENT_EFFECTS>
+                    </INSTRUMENT>
+                  </PART>
+                </MASTER>
+              </ZynAddSubFX-data>
+            </zynaddsubfx>
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="38" vol="159" pan="0" len="94" pos="0" />
+          <note key="45" vol="159" pan="0" len="94" pos="0" />
+          <note key="50" vol="159" pan="0" len="94" pos="0" />
+          <note key="38" vol="139" pan="0" len="48" pos="96" />
+          <note key="45" vol="139" pan="0" len="48" pos="96" />
+          <note key="50" vol="139" pan="0" len="48" pos="96" />
+          <note key="39" vol="139" pan="0" len="48" pos="145" />
+          <note key="46" vol="139" pan="0" len="48" pos="145" />
+          <note key="51" vol="139" pan="0" len="48" pos="145" />
+          <note key="38" vol="155" pan="0" len="144" pos="193" />
+          <note key="45" vol="155" pan="0" len="144" pos="193" />
+          <note key="50" vol="155" pan="0" len="144" pos="193" />
+          <note key="41" vol="141" pan="0" len="48" pos="336" />
+          <note key="48" vol="141" pan="0" len="48" pos="336" />
+          <note key="53" vol="141" pan="0" len="48" pos="336" />
+          <note key="38" vol="156" pan="0" len="96" pos="384" />
+          <note key="45" vol="156" pan="0" len="96" pos="384" />
+          <note key="50" vol="156" pan="0" len="96" pos="384" />
+          <note key="39" vol="149" pan="0" len="48" pos="480" />
+          <note key="46" vol="149" pan="0" len="48" pos="480" />
+          <note key="51" vol="149" pan="0" len="48" pos="480" />
+          <note key="38" vol="140" pan="0" len="48" pos="528" />
+          <note key="45" vol="140" pan="0" len="48" pos="528" />
+          <note key="50" vol="140" pan="0" len="48" pos="528" />
+          <note key="44" vol="160" pan="0" len="95" pos="576" />
+          <note key="51" vol="160" pan="0" len="95" pos="576" />
+          <note key="56" vol="160" pan="0" len="95" pos="576" />
+          <note key="43" vol="142" pan="0" len="96" pos="672" />
+          <note key="50" vol="142" pan="0" len="96" pos="672" />
+          <note key="55" vol="142" pan="0" len="96" pos="672" />
+          <note key="38" vol="160" pan="0" len="96" pos="768" />
+          <note key="45" vol="160" pan="0" len="96" pos="768" />
+          <note key="50" vol="160" pan="0" len="96" pos="768" />
+          <note key="38" vol="136" pan="0" len="48" pos="863" />
+          <note key="45" vol="136" pan="0" len="48" pos="863" />
+          <note key="50" vol="136" pan="0" len="48" pos="863" />
+          <note key="39" vol="142" pan="0" len="47" pos="912" />
+          <note key="46" vol="142" pan="0" len="47" pos="912" />
+          <note key="51" vol="142" pan="0" len="47" pos="912" />
+          <note key="38" vol="160" pan="0" len="137" pos="960" />
+          <note key="45" vol="160" pan="0" len="137" pos="960" />
+          <note key="50" vol="160" pan="0" len="137" pos="960" />
+          <note key="41" vol="140" pan="0" len="48" pos="1103" />
+          <note key="48" vol="140" pan="0" len="48" pos="1103" />
+          <note key="53" vol="140" pan="0" len="48" pos="1103" />
+          <note key="38" vol="151" pan="0" len="96" pos="1152" />
+          <note key="45" vol="151" pan="0" len="96" pos="1152" />
+          <note key="50" vol="151" pan="0" len="96" pos="1152" />
+          <note key="39" vol="137" pan="0" len="47" pos="1248" />
+          <note key="46" vol="137" pan="0" len="47" pos="1248" />
+          <note key="51" vol="137" pan="0" len="47" pos="1248" />
+          <note key="38" vol="145" pan="0" len="48" pos="1295" />
+          <note key="45" vol="145" pan="0" len="48" pos="1295" />
+          <note key="50" vol="145" pan="0" len="48" pos="1295" />
+          <note key="46" vol="160" pan="0" len="97" pos="1343" />
+          <note key="53" vol="160" pan="0" len="97" pos="1343" />
+          <note key="58" vol="160" pan="0" len="97" pos="1343" />
+          <note key="45" vol="137" pan="0" len="95" pos="1440" />
+          <note key="52" vol="137" pan="0" len="95" pos="1440" />
+          <note key="57" vol="137" pan="0" len="95" pos="1440" />
+          <note key="46" vol="151" pan="0" len="385" pos="1536" />
+          <note key="53" vol="151" pan="0" len="385" pos="1536" />
+          <note key="58" vol="151" pan="0" len="385" pos="1536" />
+          <note key="45" vol="152" pan="0" len="193" pos="1920" />
+          <note key="52" vol="152" pan="0" len="193" pos="1920" />
+          <note key="57" vol="152" pan="0" len="193" pos="1920" />
+          <note key="43" vol="157" pan="0" len="187" pos="2113" />
+          <note key="50" vol="157" pan="0" len="187" pos="2113" />
+          <note key="55" vol="157" pan="0" len="187" pos="2113" />
+          <note key="39" vol="152" pan="0" len="192" pos="2304" />
+          <note key="46" vol="152" pan="0" len="192" pos="2304" />
+          <note key="51" vol="152" pan="0" len="192" pos="2304" />
+          <note key="38" vol="136" pan="0" len="72" pos="2496" />
+          <note key="45" vol="136" pan="0" len="72" pos="2496" />
+          <note key="50" vol="136" pan="0" len="72" pos="2496" />
+          <note key="38" vol="123" pan="0" len="72" pos="2568" />
+          <note key="45" vol="123" pan="0" len="72" pos="2568" />
+          <note key="50" vol="123" pan="0" len="72" pos="2568" />
+          <note key="38" vol="123" pan="0" len="47" pos="2640" />
+          <note key="45" vol="123" pan="0" len="47" pos="2640" />
+          <note key="50" vol="123" pan="0" len="47" pos="2640" />
+          <note key="38" vol="139" pan="0" len="72" pos="2688" />
+          <note key="45" vol="139" pan="0" len="72" pos="2688" />
+          <note key="50" vol="139" pan="0" len="72" pos="2688" />
+          <note key="38" vol="121" pan="0" len="71" pos="2760" />
+          <note key="45" vol="121" pan="0" len="71" pos="2760" />
+          <note key="50" vol="121" pan="0" len="71" pos="2760" />
+          <note key="38" vol="129" pan="0" len="46" pos="2831" />
+          <note key="45" vol="129" pan="0" len="46" pos="2831" />
+          <note key="50" vol="129" pan="0" len="46" pos="2831" />
+          <note key="45" vol="155" pan="0" len="192" pos="2880" />
+          <note key="52" vol="155" pan="0" len="192" pos="2880" />
+          <note key="57" vol="155" pan="0" len="192" pos="2880" />
         </pattern>
       </track>
       <track type="0" name="bass" muted="0" solo="0">
         <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="69" usemasterpitch="1">
           <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
           <instrument name="tripleoscillator">
-            <tripleoscillator phoffset2="0" userwavefile0="samples/empty.wav" finer0="0" userwavefile1="samples/empty.wav" finer1="0" userwavefile2="samples/empty.wav" finer2="0" coarse0="-12" coarse1="0" coarse2="0" finel0="0" finel1="0" modalgo1="2" modalgo2="2" finel2="0" pan0="0" modalgo3="0" pan1="0" stphdetun0="247" pan2="0" stphdetun1="0" wavetype0="5" stphdetun2="120" wavetype1="2" wavetype2="4" vol0="100" vol1="100" phoffset0="101" phoffset1="0" vol2="100" />
+            <tripleoscillator phoffset2="0" userwavefile0="" finer0="8" userwavefile1="" finer1="-4" userwavefile2="" finer2="0" coarse0="0" coarse1="-12" coarse2="-24" finel0="-8" finel1="4" modalgo1="2" modalgo2="2" finel2="0" pan0="0" modalgo3="2" pan1="0" stphdetun0="0" pan2="0" stphdetun1="0" wavetype0="2" stphdetun2="0" wavetype1="2" wavetype2="0" vol0="33" vol1="33" phoffset0="0" phoffset1="0" vol2="33" />
           </instrument>
-          <eldata fres="0.5" ftype="0" fcut="2839" fwet="1">
-            <elvol lspd_denominator="1" sustain="0.296" pdel="0" userwavefile="" dec="0.281" lamt="0" syncmode="0" latt="0" rel="0.239" amt="1" x100="0" att="0" lpdel="0" hold="0" lshp="0" lspd="0.0917" ctlenvamt="0" lspd_numerator="1" />
-            <elcut lspd_denominator="1" sustain="0" pdel="0" userwavefile="" dec="0.165" lamt="0.83" syncmode="0" latt="0" rel="0.1" amt="1" x100="0" att="0" lpdel="0" hold="0" lshp="0" lspd="0.7263" ctlenvamt="0" lspd_numerator="1" />
-            <elres lspd_denominator="1" sustain="0.5" pdel="0" userwavefile="" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" amt="0" x100="0" att="0" lpdel="0" hold="0" lshp="1" lspd="1" ctlenvamt="0" lspd_numerator="1" />
+          <eldata fres="0.5" ftype="4" fcut="561" fwet="1">
+            <elvol lspd_denominator="4" sustain="0.5" pdel="0" userwavefile="" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" amt="0" x100="0" att="0" lpdel="0" hold="0.5" lshp="0" lspd="0.1" ctlenvamt="0" lspd_numerator="4" />
+            <elcut lspd_denominator="4" sustain="1" pdel="0" userwavefile="" dec="0" lamt="0" syncmode="0" latt="0" rel="0" amt="0" x100="0" att="0" lpdel="0" hold="0.5" lshp="0" lspd="0.1" ctlenvamt="0" lspd_numerator="4" />
+            <elres lspd_denominator="4" sustain="0.5" pdel="0" userwavefile="" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" amt="0" x100="0" att="0" lpdel="0" hold="0.5" lshp="0" lspd="0.1" ctlenvamt="0" lspd_numerator="4" />
           </eldata>
-          <chordcreator chord="0" chordrange="1" chord-enabled="1" />
-          <arpeggiator arptime="100" arprange="3" arptime_denominator="1" syncmode="0" arpmode="0" arp-enabled="0" arp="0" arptime_numerator="1" arpdir="0" arpgate="100" />
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arptime="100" arprange="1" arptime_denominator="4" syncmode="0" arpmode="0" arp-enabled="0" arp="0" arptime_numerator="4" arpdir="0" arpgate="100" />
           <fxchain numofeffects="0" enabled="0" />
         </instrumenttrack>
         <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
-          <note key="26" vol="116" pan="0" len="72" pos="0" />
-          <note key="26" vol="102" pan="0" len="72" pos="72" />
-          <note key="26" vol="91" pan="0" len="48" pos="144" />
-          <note key="26" vol="111" pan="0" len="72" pos="192" />
-          <note key="26" vol="105" pan="0" len="71" pos="265" />
-          <note key="33" vol="94" pan="0" len="47" pos="337" />
-          <note key="22" vol="113" pan="0" len="69" pos="384" />
-          <note key="22" vol="102" pan="0" len="71" pos="457" />
-          <note key="22" vol="93" pan="0" len="48" pos="528" />
-          <note key="22" vol="106" pan="0" len="72" pos="576" />
-          <note key="22" vol="96" pan="0" len="70" pos="648" />
-          <note key="29" vol="93" pan="0" len="48" pos="721" />
-          <note key="29" vol="110" pan="0" len="72" pos="769" />
-          <note key="29" vol="100" pan="0" len="72" pos="841" />
-          <note key="29" vol="91" pan="0" len="48" pos="912" />
-          <note key="29" vol="118" pan="0" len="72" pos="961" />
-          <note key="29" vol="100" pan="0" len="71" pos="1032" />
-          <note key="36" vol="93" pan="0" len="48" pos="1104" />
-          <note key="24" vol="116" pan="0" len="71" pos="1153" />
-          <note key="24" vol="106" pan="0" len="71" pos="1224" />
-          <note key="24" vol="94" pan="0" len="47" pos="1296" />
-          <note key="24" vol="120" pan="0" len="72" pos="1344" />
-          <note key="24" vol="102" pan="0" len="71" pos="1417" />
-          <note key="31" vol="97" pan="0" len="48" pos="1488" />
-          <note key="31" vol="115" pan="0" len="71" pos="1536" />
-          <note key="31" vol="98" pan="0" len="71" pos="1608" />
-          <note key="31" vol="94" pan="0" len="48" pos="1680" />
-          <note key="31" vol="112" pan="0" len="71" pos="1727" />
-          <note key="31" vol="102" pan="0" len="71" pos="1800" />
-          <note key="38" vol="96" pan="0" len="46" pos="1873" />
-          <note key="22" vol="110" pan="0" len="70" pos="1920" />
-          <note key="22" vol="101" pan="0" len="71" pos="1993" />
-          <note key="22" vol="96" pan="0" len="46" pos="2065" />
-          <note key="22" vol="117" pan="0" len="69" pos="2113" />
-          <note key="22" vol="96" pan="0" len="71" pos="2185" />
-          <note key="29" vol="91" pan="0" len="48" pos="2257" />
-          <note key="24" vol="112" pan="0" len="71" pos="2305" />
-          <note key="24" vol="98" pan="0" len="73" pos="2376" />
-          <note key="24" vol="94" pan="0" len="47" pos="2449" />
-          <note key="24" vol="117" pan="0" len="72" pos="2496" />
-          <note key="24" vol="102" pan="0" len="73" pos="2568" />
-          <note key="31" vol="101" pan="0" len="48" pos="2640" />
-          <note key="21" vol="122" pan="0" len="72" pos="2688" />
-          <note key="21" vol="110" pan="0" len="72" pos="2761" />
-          <note key="21" vol="94" pan="0" len="48" pos="2833" />
-          <note key="21" vol="116" pan="0" len="71" pos="2881" />
-          <note key="21" vol="100" pan="0" len="73" pos="2952" />
-          <note key="25" vol="93" pan="0" len="48" pos="3024" />
+          <note key="14" vol="139" pan="0" len="96" pos="0" />
+          <note key="14" vol="123" pan="0" len="47" pos="96" />
+          <note key="15" vol="127" pan="0" len="47" pos="144" />
+          <note key="14" vol="137" pan="0" len="146" pos="192" />
+          <note key="17" vol="130" pan="0" len="47" pos="336" />
+          <note key="14" vol="139" pan="0" len="94" pos="384" />
+          <note key="15" vol="123" pan="0" len="47" pos="481" />
+          <note key="14" vol="131" pan="0" len="46" pos="529" />
+          <note key="20" vol="144" pan="0" len="93" pos="577" />
+          <note key="19" vol="126" pan="0" len="96" pos="673" />
+          <note key="14" vol="140" pan="0" len="95" pos="768" />
+          <note key="14" vol="131" pan="0" len="46" pos="864" />
+          <note key="15" vol="130" pan="0" len="47" pos="912" />
+          <note key="14" vol="141" pan="0" len="142" pos="961" />
+          <note key="17" vol="129" pan="0" len="48" pos="1104" />
+          <note key="14" vol="140" pan="0" len="97" pos="1152" />
+          <note key="15" vol="126" pan="0" len="49" pos="1248" />
+          <note key="14" vol="132" pan="0" len="48" pos="1296" />
+          <note key="22" vol="137" pan="0" len="97" pos="1345" />
+          <note key="21" vol="127" pan="0" len="96" pos="1441" />
+          <note key="22" vol="139" pan="0" len="371" pos="1536" />
+          <note key="21" vol="140" pan="0" len="193" pos="1920" />
+          <note key="19" vol="142" pan="0" len="195" pos="2113" />
+          <note key="15" vol="137" pan="0" len="194" pos="2305" />
+          <note key="14" vol="139" pan="0" len="36" pos="2496" />
+          <note key="14" vol="130" pan="0" len="36" pos="2568" />
+          <note key="14" vol="125" pan="0" len="25" pos="2640" />
+          <note key="14" vol="142" pan="0" len="37" pos="2689" />
+          <note key="14" vol="130" pan="0" len="37" pos="2760" />
+          <note key="14" vol="126" pan="0" len="25" pos="2833" />
+          <note key="21" vol="139" pan="0" len="191" pos="2881" />
         </pattern>
       </track>
-      <track type="2" name="render: layer_base" muted="1" solo="0">
-        <sampletrack vol="100" pan="0" fxch="0">
+      <track type="0" name="drums drums kick" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/kick01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
           <fxchain numofeffects="0" enabled="0" />
-        </sampletrack>
-        <sampletco pos="0" len="3072" muted="0" src="/Users/christopherschons/Dev/godot-game-project/audio_src/stems/wreck/layer_base.ogg" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="57" vol="139" pan="0" len="12" pos="0" />
+          <note key="57" vol="129" pan="0" len="12" pos="24" />
+          <note key="57" vol="144" pan="0" len="12" pos="192" />
+          <note key="57" vol="135" pan="0" len="12" pos="216" />
+          <note key="57" vol="151" pan="0" len="12" pos="384" />
+          <note key="57" vol="132" pan="0" len="12" pos="408" />
+          <note key="57" vol="150" pan="0" len="12" pos="576" />
+          <note key="57" vol="134" pan="0" len="12" pos="600" />
+          <note key="57" vol="147" pan="0" len="12" pos="768" />
+          <note key="57" vol="129" pan="0" len="12" pos="792" />
+          <note key="57" vol="141" pan="0" len="12" pos="960" />
+          <note key="57" vol="130" pan="0" len="12" pos="984" />
+          <note key="57" vol="139" pan="0" len="12" pos="1152" />
+          <note key="57" vol="125" pan="0" len="12" pos="1175" />
+          <note key="57" vol="145" pan="0" len="12" pos="1345" />
+          <note key="57" vol="132" pan="0" len="12" pos="1368" />
+          <note key="57" vol="155" pan="0" len="12" pos="1536" />
+          <note key="57" vol="147" pan="0" len="12" pos="1920" />
+          <note key="57" vol="150" pan="0" len="12" pos="2304" />
+          <note key="57" vol="142" pan="0" len="12" pos="2496" />
+          <note key="57" vol="135" pan="0" len="12" pos="2568" />
+          <note key="57" vol="132" pan="0" len="12" pos="2640" />
+          <note key="57" vol="149" pan="0" len="12" pos="2688" />
+          <note key="57" vol="132" pan="0" len="12" pos="2760" />
+          <note key="57" vol="135" pan="0" len="12" pos="2832" />
+          <note key="57" vol="157" pan="0" len="12" pos="2880" />
+        </pattern>
       </track>
-      <track type="2" name="render: layer_swarm" muted="1" solo="0">
+      <track type="0" name="drums drums crash" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/crash01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="57" vol="131" pan="0" len="12" pos="0" />
+          <note key="57" vol="140" pan="0" len="12" pos="768" />
+          <note key="57" vol="147" pan="0" len="12" pos="1536" />
+          <note key="57" vol="134" pan="0" len="12" pos="1728" />
+          <note key="57" vol="140" pan="0" len="12" pos="1920" />
+          <note key="57" vol="132" pan="0" len="12" pos="2112" />
+          <note key="57" vol="142" pan="0" len="12" pos="2304" />
+          <note key="57" vol="147" pan="0" len="12" pos="2880" />
+        </pattern>
+      </track>
+      <track type="0" name="drums drums snare" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/snare01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="2880">
+          <note key="57" vol="149" pan="0" len="12" pos="96" />
+          <note key="57" vol="146" pan="0" len="12" pos="288" />
+          <note key="57" vol="152" pan="0" len="12" pos="480" />
+          <note key="57" vol="160" pan="0" len="12" pos="672" />
+          <note key="57" vol="147" pan="0" len="12" pos="864" />
+          <note key="57" vol="145" pan="0" len="12" pos="1056" />
+          <note key="57" vol="146" pan="0" len="12" pos="1248" />
+          <note key="57" vol="151" pan="0" len="12" pos="1440" />
+          <note key="57" vol="155" pan="0" len="12" pos="1728" />
+          <note key="57" vol="154" pan="0" len="12" pos="2112" />
+          <note key="57" vol="154" pan="0" len="12" pos="2400" />
+          <note key="57" vol="147" pan="0" len="12" pos="2592" />
+          <note key="57" vol="146" pan="0" len="12" pos="2784" />
+        </pattern>
+      </track>
+      <track type="0" name="drums drums ride" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/ride01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="1344">
+          <note key="57" vol="100" pan="0" len="12" pos="192" />
+          <note key="57" vol="89" pan="0" len="12" pos="240" />
+          <note key="57" vol="100" pan="0" len="12" pos="288" />
+          <note key="57" vol="102" pan="0" len="12" pos="336" />
+          <note key="57" vol="105" pan="0" len="12" pos="384" />
+          <note key="57" vol="102" pan="0" len="12" pos="432" />
+          <note key="57" vol="112" pan="0" len="12" pos="480" />
+          <note key="57" vol="94" pan="0" len="12" pos="529" />
+          <note key="57" vol="97" pan="0" len="12" pos="960" />
+          <note key="57" vol="93" pan="0" len="12" pos="1008" />
+          <note key="57" vol="98" pan="0" len="12" pos="1056" />
+          <note key="57" vol="94" pan="0" len="12" pos="1103" />
+          <note key="57" vol="96" pan="0" len="12" pos="1152" />
+          <note key="57" vol="96" pan="0" len="12" pos="1200" />
+          <note key="57" vol="107" pan="0" len="12" pos="1248" />
+          <note key="57" vol="91" pan="0" len="12" pos="1296" />
+        </pattern>
+      </track>
+      <track type="0" name="drums drums tom" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/tom01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="57" vol="106" pan="0" len="12" pos="1584" />
+          <note key="57" vol="100" pan="0" len="12" pos="1632" />
+          <note key="57" vol="101" pan="0" len="12" pos="1680" />
+          <note key="57" vol="101" pan="0" len="12" pos="1776" />
+          <note key="57" vol="102" pan="0" len="12" pos="1824" />
+          <note key="57" vol="98" pan="0" len="12" pos="1872" />
+          <note key="57" vol="105" pan="0" len="12" pos="1968" />
+          <note key="57" vol="106" pan="0" len="12" pos="2016" />
+          <note key="57" vol="103" pan="0" len="12" pos="2064" />
+          <note key="57" vol="98" pan="0" len="12" pos="2160" />
+          <note key="57" vol="98" pan="0" len="12" pos="2208" />
+          <note key="57" vol="102" pan="0" len="12" pos="2256" />
+          <note key="57" vol="121" pan="0" len="12" pos="2976" />
+          <note key="57" vol="125" pan="0" len="12" pos="2988" />
+          <note key="57" vol="125" pan="0" len="12" pos="3000" />
+          <note key="57" vol="130" pan="0" len="12" pos="3012" />
+          <note key="57" vol="131" pan="0" len="12" pos="3024" />
+          <note key="57" vol="130" pan="0" len="12" pos="3036" />
+          <note key="57" vol="141" pan="0" len="12" pos="3048" />
+          <note key="57" vol="139" pan="0" len="12" pos="3060" />
+        </pattern>
+      </track>
+      <track type="0" name="drums drums hihat" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/hihat_closed01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="2880">
+          <note key="57" vol="103" pan="0" len="12" pos="2496" />
+          <note key="57" vol="93" pan="0" len="12" pos="2520" />
+          <note key="57" vol="106" pan="0" len="12" pos="2544" />
+          <note key="57" vol="98" pan="0" len="12" pos="2568" />
+          <note key="57" vol="102" pan="0" len="12" pos="2592" />
+          <note key="57" vol="91" pan="0" len="12" pos="2616" />
+          <note key="57" vol="106" pan="0" len="12" pos="2640" />
+          <note key="57" vol="96" pan="0" len="12" pos="2664" />
+          <note key="57" vol="108" pan="0" len="12" pos="2688" />
+          <note key="57" vol="94" pan="0" len="12" pos="2712" />
+          <note key="57" vol="113" pan="0" len="12" pos="2736" />
+          <note key="57" vol="87" pan="0" len="12" pos="2760" />
+          <note key="57" vol="110" pan="0" len="12" pos="2784" />
+          <note key="57" vol="89" pan="0" len="12" pos="2809" />
+          <note key="57" vol="105" pan="0" len="12" pos="2832" />
+          <note key="57" vol="100" pan="0" len="12" pos="2856" />
+        </pattern>
+      </track>
+      <track type="2" name="render: loop" muted="1" solo="0">
         <sampletrack vol="100" pan="0" fxch="0">
           <fxchain numofeffects="0" enabled="0" />
         </sampletrack>
-        <sampletco pos="0" len="3072" muted="0" src="/Users/christopherschons/Dev/godot-game-project/audio_src/stems/wreck/layer_swarm.ogg" />
+        <sampletco pos="0" len="3072" muted="0" src="/Users/christopherschons/Dev/godot-game-project/audio_src/stems/doom/loop.ogg" />
       </track>
     </trackcontainer>
     <fxmixer visible="1" width="600" height="335" x="5" y="430" maximized="0" minimized="0">
