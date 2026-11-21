@@ -20,7 +20,7 @@ from _package import FFMPEG, lmms, stand_in  # noqa: E402
 STUDIO = Path.home() / '.claude/plugins/cache/music-skill/music-skill/0.9.0/skills/music-production/scripts/studio.py'
 PYTHON = Path.home() / 'Dev/music-tools/.venv/bin/python'
 CONFIG = Path.home() / 'Dev/music-tools/local-config.studio.json'
-ORDER = ['primary_1', 'primary_2', 'primary_2_alt', 'primary_3', 'primary_4', 'primary_surge', 'tap',
+ORDER = ['primary_1', 'primary_2', 'primary_3', 'primary_surge', 'tap',
          'charge', 'charge_hold', 'charge_full', 'release', 'release_full', 'heavy_d', 'heavy_bb', 'heavy_a']
 # One-shots: (seconds kept, fade-out seconds at the end). charge is exactly Tune.charge_time (1.0 s).
 LENGTH = {'tap': (0.4, 0.15), 'charge': (1.0, 0.02), 'release': (0.8, 0.3), 'release_full': (1.5, 0.6),
@@ -92,7 +92,7 @@ def audition(stems, sr=48000):
         return np.vstack([x, gap(max(0.0, s - len(x) / sr))])[:int(s * sr)]
 
     out = []
-    for n in ['primary_1', 'primary_2', 'primary_2_alt', 'primary_3', 'primary_4', 'primary_surge']:
+    for n in ['primary_1', 'primary_2', 'primary_3', 'primary_surge']:
         out += [np.tile(load(n), (2, 1)), gap(0.7)]
     out += [pad(load('tap'), 0.5)] * 4 + [gap(0.5)]
     charge, hold, full = load('charge'), load('charge_hold'), load('charge_full')

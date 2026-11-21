@@ -51,12 +51,10 @@ def power(root, strings=3):
 # ---- primary: four steps, the Surge loop's sound at a slower rhythm (Chris: "same as surge track, just slower") ----
 # Both guitars on the palm-muted D5, the bass doubling them, the sub pulse, double kick, snare on 2 and 4. The tempo
 # stays 120 so the loops keep the music's bar; only the subdivision changes. Steps sit 3 dB under Surge.
-STEPS = {  # notes per beat
-    'primary_1': (2, '8th notes'),
-    'primary_2': (3, '8th-note triplets'),
-    'primary_2_alt': (6, '16th-note triplets (as PLAN.md words it; faster than step 3)'),
-    'primary_3': (4, '16th notes'),
-    'primary_4': (8, '32nd notes'),
+STEPS = {  # notes per beat (Chris: closer to Surge's speed; three steps, the top one Surge's rhythm)
+    'primary_1': (4, '16th notes'),
+    'primary_2': (6, '16th-note triplets'),
+    'primary_3': (8, '32nd notes'),
 }
 
 

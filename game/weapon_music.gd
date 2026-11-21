@@ -24,7 +24,7 @@ const FADE_IN: float = 0.04
 const FADE_OUT: float = 0.07
 ## An owner not heard from for this long counts as stopped (freed, paused, frozen past hitstop).
 const TIMEOUT: float = 0.25
-const PRIMARY: Array[StringName] = [&"mw_primary_1", &"mw_primary_2", &"mw_primary_3", &"mw_primary_4"]
+const PRIMARY: Array[StringName] = [&"mw_primary_1", &"mw_primary_2", &"mw_primary_3"]
 const PRIMARY_SURGE: StringName = &"mw_primary_surge"
 
 var _primary: AudioStreamPlayer

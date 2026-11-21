@@ -68,8 +68,8 @@ extends Node
 ## release, one heavy hit. Off: each weapon's own fire_*, charge, release and heavy_* sounds.
 @export var music_weapons: bool = true
 ## The fire-rate multiplier (Combat.fire_rate()) at which the primary loop steps up: step 1 from
-## the first, step 2 from the second, and so on (8ths, triplets, 16ths, 32nds).
-@export var music_primary_steps: Array[float] = [1.0, 1.4, 1.9, 2.6]
+## the first, step 2 from the second, step 3 from the third (16ths, 16th triplets, 32nds).
+@export var music_primary_steps: Array[float] = [1.0, 1.5, 2.2]
 ## How far the music dips while the primary loop plays.
 @export_range(-24, 0, 0.5, "suffix:dB") var music_primary_duck: float = -3.0
 ## A special's release sound by the charges it lets go: this quiet at 1 charge, full volume at

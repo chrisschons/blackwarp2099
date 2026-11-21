@@ -1,6 +1,6 @@
 {
   "schema": "music-production/v1",
-  "title": "MW primary_1: primary loop, 8th notes",
+  "title": "MW primary_1: primary loop, 16th notes",
   "version": "1.0",
   "clock": {
     "bars": 1,
@@ -21,7 +21,7 @@
       "id": "a",
       "start_bar": 0,
       "bars": 1,
-      "intent": "primary loop, 8th notes"
+      "intent": "primary loop, 16th notes"
     }
   ],
   "tracks": [
@@ -33,7 +33,7 @@
         {
           "id": "chug_b001_t000_p38",
           "on": 0.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -41,7 +41,23 @@
         {
           "id": "chug_b001_t000_p45",
           "on": 0.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t012_p38",
+          "on": 0.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t012_p45",
+          "on": 0.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -49,7 +65,7 @@
         {
           "id": "chug_b001_t024_p38",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -57,7 +73,23 @@
         {
           "id": "chug_b001_t024_p45",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t036_p38",
+          "on": 0.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t036_p45",
+          "on": 0.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -65,7 +97,7 @@
         {
           "id": "chug_b001_t048_p38",
           "on": 1.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -73,7 +105,23 @@
         {
           "id": "chug_b001_t048_p45",
           "on": 1.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t060_p38",
+          "on": 1.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t060_p45",
+          "on": 1.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -81,7 +129,7 @@
         {
           "id": "chug_b001_t072_p38",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -89,7 +137,23 @@
         {
           "id": "chug_b001_t072_p45",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t084_p38",
+          "on": 1.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t084_p45",
+          "on": 1.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -97,7 +161,7 @@
         {
           "id": "chug_b001_t096_p38",
           "on": 2.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -105,7 +169,23 @@
         {
           "id": "chug_b001_t096_p45",
           "on": 2.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t108_p38",
+          "on": 2.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t108_p45",
+          "on": 2.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -113,7 +193,7 @@
         {
           "id": "chug_b001_t120_p38",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -121,7 +201,23 @@
         {
           "id": "chug_b001_t120_p45",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t132_p38",
+          "on": 2.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t132_p45",
+          "on": 2.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -129,7 +225,7 @@
         {
           "id": "chug_b001_t144_p38",
           "on": 3.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -137,7 +233,23 @@
         {
           "id": "chug_b001_t144_p45",
           "on": 3.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t156_p38",
+          "on": 3.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t156_p45",
+          "on": 3.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -145,7 +257,7 @@
         {
           "id": "chug_b001_t168_p38",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -153,7 +265,23 @@
         {
           "id": "chug_b001_t168_p45",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t180_p38",
+          "on": 3.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t180_p45",
+          "on": 3.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -167,10 +295,22 @@
           "chug_b001_t000_p45": {
             "velocity": 104
           },
-          "chug_b001_t024_p38": {
+          "chug_b001_t012_p38": {
             "velocity": 80
           },
+          "chug_b001_t012_p45": {
+            "velocity": 80
+          },
+          "chug_b001_t024_p38": {
+            "velocity": 88
+          },
           "chug_b001_t024_p45": {
+            "velocity": 88
+          },
+          "chug_b001_t036_p38": {
+            "velocity": 80
+          },
+          "chug_b001_t036_p45": {
             "velocity": 80
           },
           "chug_b001_t048_p38": {
@@ -179,10 +319,22 @@
           "chug_b001_t048_p45": {
             "velocity": 104
           },
-          "chug_b001_t072_p38": {
+          "chug_b001_t060_p38": {
             "velocity": 80
           },
+          "chug_b001_t060_p45": {
+            "velocity": 80
+          },
+          "chug_b001_t072_p38": {
+            "velocity": 88
+          },
           "chug_b001_t072_p45": {
+            "velocity": 88
+          },
+          "chug_b001_t084_p38": {
+            "velocity": 80
+          },
+          "chug_b001_t084_p45": {
             "velocity": 80
           },
           "chug_b001_t096_p38": {
@@ -191,10 +343,22 @@
           "chug_b001_t096_p45": {
             "velocity": 104
           },
-          "chug_b001_t120_p38": {
+          "chug_b001_t108_p38": {
             "velocity": 80
           },
+          "chug_b001_t108_p45": {
+            "velocity": 80
+          },
+          "chug_b001_t120_p38": {
+            "velocity": 88
+          },
           "chug_b001_t120_p45": {
+            "velocity": 88
+          },
+          "chug_b001_t132_p38": {
+            "velocity": 80
+          },
+          "chug_b001_t132_p45": {
             "velocity": 80
           },
           "chug_b001_t144_p38": {
@@ -203,10 +367,22 @@
           "chug_b001_t144_p45": {
             "velocity": 104
           },
-          "chug_b001_t168_p38": {
+          "chug_b001_t156_p38": {
             "velocity": 80
           },
+          "chug_b001_t156_p45": {
+            "velocity": 80
+          },
+          "chug_b001_t168_p38": {
+            "velocity": 88
+          },
           "chug_b001_t168_p45": {
+            "velocity": 88
+          },
+          "chug_b001_t180_p38": {
+            "velocity": 80
+          },
+          "chug_b001_t180_p45": {
             "velocity": 80
           }
         },
@@ -249,7 +425,7 @@
         {
           "id": "chug_r_b001_t000_p38",
           "on": 0.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -257,7 +433,23 @@
         {
           "id": "chug_r_b001_t000_p45",
           "on": 0.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t012_p38",
+          "on": 0.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t012_p45",
+          "on": 0.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -265,7 +457,7 @@
         {
           "id": "chug_r_b001_t024_p38",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -273,7 +465,23 @@
         {
           "id": "chug_r_b001_t024_p45",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t036_p38",
+          "on": 0.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t036_p45",
+          "on": 0.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -281,7 +489,7 @@
         {
           "id": "chug_r_b001_t048_p38",
           "on": 1.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -289,7 +497,23 @@
         {
           "id": "chug_r_b001_t048_p45",
           "on": 1.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t060_p38",
+          "on": 1.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t060_p45",
+          "on": 1.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -297,7 +521,7 @@
         {
           "id": "chug_r_b001_t072_p38",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -305,7 +529,23 @@
         {
           "id": "chug_r_b001_t072_p45",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t084_p38",
+          "on": 1.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t084_p45",
+          "on": 1.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -313,7 +553,7 @@
         {
           "id": "chug_r_b001_t096_p38",
           "on": 2.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -321,7 +561,23 @@
         {
           "id": "chug_r_b001_t096_p45",
           "on": 2.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t108_p38",
+          "on": 2.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t108_p45",
+          "on": 2.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -329,7 +585,7 @@
         {
           "id": "chug_r_b001_t120_p38",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -337,7 +593,23 @@
         {
           "id": "chug_r_b001_t120_p45",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t132_p38",
+          "on": 2.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t132_p45",
+          "on": 2.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -345,7 +617,7 @@
         {
           "id": "chug_r_b001_t144_p38",
           "on": 3.0,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -353,7 +625,23 @@
         {
           "id": "chug_r_b001_t144_p45",
           "on": 3.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t156_p38",
+          "on": 3.25,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t156_p45",
+          "on": 3.25,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -361,7 +649,7 @@
         {
           "id": "chug_r_b001_t168_p38",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
           "pitch": 38,
           "string": 6,
           "mute": "palm"
@@ -369,7 +657,23 @@
         {
           "id": "chug_r_b001_t168_p45",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t180_p38",
+          "on": 3.75,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t180_p45",
+          "on": 3.75,
+          "duration": 0.25,
           "pitch": 45,
           "string": 5,
           "mute": "palm"
@@ -383,10 +687,22 @@
           "chug_r_b001_t000_p45": {
             "velocity": 104
           },
-          "chug_r_b001_t024_p38": {
+          "chug_r_b001_t012_p38": {
             "velocity": 80
           },
+          "chug_r_b001_t012_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t024_p38": {
+            "velocity": 88
+          },
           "chug_r_b001_t024_p45": {
+            "velocity": 88
+          },
+          "chug_r_b001_t036_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t036_p45": {
             "velocity": 80
           },
           "chug_r_b001_t048_p38": {
@@ -395,10 +711,22 @@
           "chug_r_b001_t048_p45": {
             "velocity": 104
           },
-          "chug_r_b001_t072_p38": {
+          "chug_r_b001_t060_p38": {
             "velocity": 80
           },
+          "chug_r_b001_t060_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t072_p38": {
+            "velocity": 88
+          },
           "chug_r_b001_t072_p45": {
+            "velocity": 88
+          },
+          "chug_r_b001_t084_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t084_p45": {
             "velocity": 80
           },
           "chug_r_b001_t096_p38": {
@@ -407,10 +735,22 @@
           "chug_r_b001_t096_p45": {
             "velocity": 104
           },
-          "chug_r_b001_t120_p38": {
+          "chug_r_b001_t108_p38": {
             "velocity": 80
           },
+          "chug_r_b001_t108_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t120_p38": {
+            "velocity": 88
+          },
           "chug_r_b001_t120_p45": {
+            "velocity": 88
+          },
+          "chug_r_b001_t132_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t132_p45": {
             "velocity": 80
           },
           "chug_r_b001_t144_p38": {
@@ -419,10 +759,22 @@
           "chug_r_b001_t144_p45": {
             "velocity": 104
           },
-          "chug_r_b001_t168_p38": {
+          "chug_r_b001_t156_p38": {
             "velocity": 80
           },
+          "chug_r_b001_t156_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t168_p38": {
+            "velocity": 88
+          },
           "chug_r_b001_t168_p45": {
+            "velocity": 88
+          },
+          "chug_r_b001_t180_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t180_p45": {
             "velocity": 80
           }
         },
@@ -524,49 +876,97 @@
         {
           "id": "drums_b001_t000_p42",
           "on": 0.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t012_p42",
+          "on": 0.25,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t024_p42",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t036_p42",
+          "on": 0.75,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t048_p42",
           "on": 1.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t060_p42",
+          "on": 1.25,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t072_p42",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t084_p42",
+          "on": 1.75,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t096_p42",
           "on": 2.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t108_p42",
+          "on": 2.25,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t120_p42",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t132_p42",
+          "on": 2.75,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t144_p42",
           "on": 3.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t156_p42",
+          "on": 3.25,
+          "duration": 0.25,
           "pitch": 42
         },
         {
           "id": "drums_b001_t168_p42",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 42
+        },
+        {
+          "id": "drums_b001_t180_p42",
+          "on": 3.75,
+          "duration": 0.25,
           "pitch": 42
         },
         {
@@ -594,27 +994,75 @@
           "pitch": 36
         },
         {
+          "id": "drums_b001_t012_p36",
+          "on": 0.25,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
           "id": "drums_b001_t024_p36",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t036_p36",
+          "on": 0.75,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t060_p36",
+          "on": 1.25,
+          "duration": 0.25,
           "pitch": 36
         },
         {
           "id": "drums_b001_t072_p36",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t084_p36",
+          "on": 1.75,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t108_p36",
+          "on": 2.25,
+          "duration": 0.25,
           "pitch": 36
         },
         {
           "id": "drums_b001_t120_p36",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t132_p36",
+          "on": 2.75,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t156_p36",
+          "on": 3.25,
+          "duration": 0.25,
           "pitch": 36
         },
         {
           "id": "drums_b001_t168_p36",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t180_p36",
+          "on": 3.75,
+          "duration": 0.25,
           "pitch": 36
         },
         {
@@ -635,25 +1083,49 @@
           "drums_b001_t000_p42": {
             "velocity": 80
           },
+          "drums_b001_t012_p42": {
+            "velocity": 62
+          },
           "drums_b001_t024_p42": {
+            "velocity": 62
+          },
+          "drums_b001_t036_p42": {
             "velocity": 62
           },
           "drums_b001_t048_p42": {
             "velocity": 80
           },
+          "drums_b001_t060_p42": {
+            "velocity": 62
+          },
           "drums_b001_t072_p42": {
+            "velocity": 62
+          },
+          "drums_b001_t084_p42": {
             "velocity": 62
           },
           "drums_b001_t096_p42": {
             "velocity": 80
           },
+          "drums_b001_t108_p42": {
+            "velocity": 62
+          },
           "drums_b001_t120_p42": {
+            "velocity": 62
+          },
+          "drums_b001_t132_p42": {
             "velocity": 62
           },
           "drums_b001_t144_p42": {
             "velocity": 80
           },
+          "drums_b001_t156_p42": {
+            "velocity": 62
+          },
           "drums_b001_t168_p42": {
+            "velocity": 62
+          },
+          "drums_b001_t180_p42": {
             "velocity": 62
           },
           "drums_b001_t000_p36": {
@@ -668,16 +1140,40 @@
           "drums_b001_t144_p36": {
             "velocity": 100
           },
+          "drums_b001_t012_p36": {
+            "velocity": 84
+          },
           "drums_b001_t024_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t036_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t060_p36": {
             "velocity": 84
           },
           "drums_b001_t072_p36": {
             "velocity": 84
           },
+          "drums_b001_t084_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t108_p36": {
+            "velocity": 84
+          },
           "drums_b001_t120_p36": {
             "velocity": 84
           },
+          "drums_b001_t132_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t156_p36": {
+            "velocity": 84
+          },
           "drums_b001_t168_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t180_p36": {
             "velocity": 84
           },
           "drums_b001_t048_p38": {
@@ -713,49 +1209,97 @@
         {
           "id": "bass_b001_t000_p26",
           "on": 0.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t012_p26",
+          "on": 0.25,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t024_p26",
           "on": 0.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t036_p26",
+          "on": 0.75,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t048_p26",
           "on": 1.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t060_p26",
+          "on": 1.25,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t072_p26",
           "on": 1.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t084_p26",
+          "on": 1.75,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t096_p26",
           "on": 2.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t108_p26",
+          "on": 2.25,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t120_p26",
           "on": 2.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t132_p26",
+          "on": 2.75,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t144_p26",
           "on": 3.0,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t156_p26",
+          "on": 3.25,
+          "duration": 0.25,
           "pitch": 26
         },
         {
           "id": "bass_b001_t168_p26",
           "on": 3.5,
-          "duration": 0.5,
+          "duration": 0.25,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t180_p26",
+          "on": 3.75,
+          "duration": 0.25,
           "pitch": 26
         }
       ],
@@ -765,7 +1309,15 @@
             "velocity": 104,
             "gate": 0.5
           },
+          "bass_b001_t012_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
           "bass_b001_t024_p26": {
+            "velocity": 88,
+            "gate": 0.5
+          },
+          "bass_b001_t036_p26": {
             "velocity": 80,
             "gate": 0.5
           },
@@ -773,7 +1325,15 @@
             "velocity": 104,
             "gate": 0.5
           },
+          "bass_b001_t060_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
           "bass_b001_t072_p26": {
+            "velocity": 88,
+            "gate": 0.5
+          },
+          "bass_b001_t084_p26": {
             "velocity": 80,
             "gate": 0.5
           },
@@ -781,7 +1341,15 @@
             "velocity": 104,
             "gate": 0.5
           },
+          "bass_b001_t108_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
           "bass_b001_t120_p26": {
+            "velocity": 88,
+            "gate": 0.5
+          },
+          "bass_b001_t132_p26": {
             "velocity": 80,
             "gate": 0.5
           },
@@ -789,7 +1357,15 @@
             "velocity": 104,
             "gate": 0.5
           },
+          "bass_b001_t156_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
           "bass_b001_t168_p26": {
+            "velocity": 88,
+            "gate": 0.5
+          },
+          "bass_b001_t180_p26": {
             "velocity": 80,
             "gate": 0.5
           }
