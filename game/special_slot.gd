@@ -80,7 +80,7 @@ func _physics_process(delta: float) -> void:
 			_release(ws[i], auto_charge)
 			_cool[i] = Combat.cooldown_of(ws[i])
 		if not ready.is_empty():
-			Sfx.play(&"release_full" if is_full(auto_charge) else &"release")
+			Sfx.play(WeaponMusic.release_sound(is_full(auto_charge), Tune.music_weapons))
 		_run_volleys(delta)
 		return
 	var held: bool = Input.is_action_pressed("special")
@@ -88,7 +88,10 @@ func _physics_process(delta: float) -> void:
 	_held_for = _held_for + delta if held else 0.0
 	_was_held = held
 	charge = charge_step(charge, held, _held_for, delta, not ready.is_empty(), Tune.charge_tap, Combat.charge_time())
-	Sfx.hold("%d:charge" % get_instance_id(), &"charge", held and charge > 0.0, Vector2.INF, 0.7 + 0.6 * charge)
+	if Tune.music_weapons:  # one charge sound however many specials
+		Sfx.weapons.special(get_instance_id(), held and charge > 0.0, held and is_full(charge))
+	else:
+		Sfx.hold("%d:charge" % get_instance_id(), &"charge", held and charge > 0.0, Vector2.INF, 0.7 + 0.6 * charge)
 	if released:
 		var c: float = 1.0 if Run.surging else charge  # Surge: every release is a full charge
 		charge = 0.0
@@ -98,7 +101,7 @@ func _physics_process(delta: float) -> void:
 		if is_full(c) and not ready.is_empty():
 			Events.full_charge.emit(&"special")  # its sound comes from Sfx
 		elif not ready.is_empty():
-			Sfx.play(&"release")
+			Sfx.play(WeaponMusic.release_sound(false, Tune.music_weapons))
 	_run_volleys(delta)
 
 

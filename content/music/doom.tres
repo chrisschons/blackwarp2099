@@ -6,3 +6,4 @@
 [resource]
 script = ExtResource("1_def")
 stream = ExtResource("2_doom")
+in_game_key = true

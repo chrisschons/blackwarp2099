@@ -11,6 +11,9 @@ const DEFAULT: String = "res://content/music/game.tres"
 ## The loop (an Ogg imported with loop on).
 @export var stream: AudioStream
 @export_range(-40, 12, 0.5, "suffix:dB") var volume_db: float = 0.0
+## In the game key and tempo (D minor, 120 BPM, 4/4, starting on a bar): the primary weapon's loop
+## starts and steps in phase with it. Off: the loop plays on its own clock.
+@export var in_game_key: bool = false
 ## Fades in every so often, same length and tempo as `stream`. Empty: the loop alone.
 @export var swell: AudioStream
 ## Seconds between one swell ending and the next starting, picked between these.

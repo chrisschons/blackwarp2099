@@ -6,7 +6,7 @@ extends Room
 ## ("workshop:<name>" messages; the tab's end is addons/workshop/bridge.gd):
 ##   setup { a, b, ab, extras[], heavy, relics{}, auto, charge, enemy, count, shape, distance, time_scale,
 ##           paused, trajectory, click{kind, path} }   (all at once; resets the numbers)
-##   reset, surge, ping, effect { path, args }  (the saved file, at lane A's row)
+##   reset, surge, ping, mute [on], music_weapons [on], effect { path, args }  (the saved file, at lane A's row)
 ##   spawn { path, n }, clear, tune { path, def{}, brain{} }  (the enemy workspace: its enemies,
 ##   tuned live from the tab's unsaved values; `rows`, `brains` and `trace` are in setup)
 ## The lane players can't die here.
@@ -103,6 +103,10 @@ func _on_message(message: String, data: Array) -> bool:
 			if not data.is_empty():  # the tab's toggle; not saved, so the game's setting stays
 				Sfx.muted = bool(data[0])
 				AudioServer.set_bus_mute(0, Sfx.muted)
+		"music_weapons":
+			if not data.is_empty():  # the tab's toggle (old/new weapon sounds); not saved
+				Tune.music_weapons = bool(data[0])
+				Sfx.stop_all()
 		"tune":
 			if not data.is_empty() and data[0] is Dictionary:
 				_tune(data[0])

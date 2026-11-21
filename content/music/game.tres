@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_def")
 stream = ExtResource("2_base")
+in_game_key = true
 swell = ExtResource("3_full")
 gap_min = 60.0
 gap_max = 150.0

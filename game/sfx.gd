@@ -41,6 +41,9 @@ var _music_def: MusicDef
 var _sync: AudioStreamSynchronized  ## the loop and its swell, or null for a plain loop
 var _swell_at: float = INF  ## when the next (or current) swell starts, on `_clock()`
 var _swell_hold: float = 0.0
+var _music_duck: float = 0.0
+## The music-based weapon sounds (MW): the primary loop, the special's charge (see WeaponMusic).
+var weapons: WeaponMusic
 
 
 func _ready() -> void:
@@ -53,6 +56,9 @@ func _ready() -> void:
 	_music.name = "Music"
 	_music.bus = &"Music" if AudioServer.get_bus_index(&"Music") >= 0 else &"Master"
 	add_child(_music)
+	weapons = WeaponMusic.new()
+	weapons.name = "WeaponMusic"
+	add_child(weapons)
 	load_settings()
 	_hook_events()
 
@@ -273,8 +279,27 @@ func music(def: MusicDef) -> void:
 		_set_swell(0.0)
 		_music.stream = _sync
 		_next_swell(_clock())
-	_music.volume_db = def.volume_db
+	_music.volume_db = def.volume_db + _music_duck
 	_music.play()
+
+
+## Seconds into the music, when it's in the game key (MusicDef.in_game_key) and playing; else -1.
+## The primary weapon loop keeps in phase with it. The raw position (where the next mix starts),
+## not smoothed with the time since the last mix: a stream started now also starts on the next mix,
+## so this is the position it has to start at (adding the time since the mix put it ahead by that).
+func music_clock() -> float:
+	if _music_def == null or not _music_def.in_game_key or not _music.playing:
+		return -1.0
+	return _music.get_playback_position()
+
+
+## Dip the music by `db` (the primary weapon loop does, while it plays).
+func set_music_duck(db: float) -> void:
+	if is_equal_approx(db, _music_duck):
+		return
+	_music_duck = db
+	if _music_def != null:
+		_music.volume_db = _music_def.volume_db + db
 
 
 ## Start a swell now (tests, and to hear one without waiting).
@@ -309,6 +334,7 @@ func music_def() -> MusicDef:
 
 ## Stop everything (leaving a room, tests).
 func stop_all() -> void:
+	weapons.stop()
 	for key: String in _loops.keys():
 		_end_loop(key)
 	for v: Dictionary in _pool_2d + _pool_flat:
@@ -390,12 +416,16 @@ func _hook_events() -> void:
 			play(&"hit", e.position))
 	Events.kill.connect(func(s: HitSource, e: Enemy) -> void:
 		play(kill_id(s, e.elite), e.position))
-	Events.full_charge.connect(func(_slot: StringName) -> void: play(&"release_full"))
+	Events.full_charge.connect(func(_slot: StringName) -> void:
+		play(WeaponMusic.release_sound(true, Tune.music_weapons)))
 	Events.boost_start.connect(func() -> void: play(&"boost"))
 	Events.relic_found.connect(func(_id: StringName) -> void: play(&"relic"))
 	Events.player_hurt.connect(func() -> void: play(&"hurt"))
 	Events.player_died.connect(func() -> void: play(&"death"))
 	Events.heavy.connect(func(strike: StringName) -> void:
+		if Tune.music_weapons:
+			play(&"mw_heavy")
+			return
 		var own: StringName = StringName("heavy_" + String(strike))
 		play(own if def_of(own) != null else &"heavy"))
 	Events.surge_ready.connect(func() -> void: play(&"surge_ready"))

@@ -213,6 +213,15 @@ func _build_overlay() -> void:
 		_apply_auto())
 	box.add_child(auto)
 
+	var mw: CheckBox = CheckBox.new()
+	mw.text = "Music weapons"
+	mw.tooltip_text = "On: the music-based weapon sounds (MW). Off: each weapon's own."
+	mw.button_pressed = Tune.music_weapons
+	mw.toggled.connect(func(on: bool) -> void:
+		Tune.music_weapons = on
+		Sfx.stop_all())
+	box.add_child(mw)
+
 	var charge: OptionButton = OptionButton.new()
 	for label: String in ["Tap", "Half charge", "Full charge"]:
 		charge.add_item(label)

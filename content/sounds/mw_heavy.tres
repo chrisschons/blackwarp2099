@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SoundDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://defs/sound_def.gd" id="1_def"]
+[ext_resource type="AudioStream" uid="uid://ckyux2wy0ut3y" path="res://content/sounds/mw/mw_heavy_d.ogg" id="2_s"]
+[ext_resource type="AudioStream" uid="uid://cqdxds3skdd1v" path="res://content/sounds/mw/mw_heavy_bb.ogg" id="3_s"]
+[ext_resource type="AudioStream" uid="uid://cir2861nvwooh" path="res://content/sounds/mw/mw_heavy_a.ogg" id="4_s"]
+
+[resource]
+script = ExtResource("1_def")
+streams = Array[AudioStream]([ExtResource("2_s"), ExtResource("3_s"), ExtResource("4_s")])
+voices_max = 3
+gap = 0.04
+positional = false
+loop = false

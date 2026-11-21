@@ -46,6 +46,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var held: bool = auto_fire or Input.is_action_pressed("primary")
 	var ws: Array[WeaponDef] = list()
+	if Tune.music_weapons:  # one loop however many primaries (legendaries keep their own sounds)
+		Sfx.weapons.primary(get_instance_id(), held and uses_loop(ws, Tune.primaries_max), Combat.fire_rate(),
+			Run.surging)
 	for i: int in mini(ws.size(), Tune.primaries_max):
 		var w: WeaponDef = ws[i]
 		if w == null:
@@ -57,6 +60,14 @@ func _physics_process(delta: float) -> void:
 			w.behaviour.tick(self, w, st, held, delta)
 			continue
 		plain_tick(w, st, held, delta)
+
+
+## Does this loadout play the primary loop? Any weapon in it that isn't a legendary.
+static func uses_loop(ws: Array[WeaponDef], n: int) -> bool:
+	for i: int in mini(ws.size(), n):
+		if ws[i] != null and not ws[i].legendary:
+			return true
+	return false
 
 
 ## The plain loop: fire on_fire every cooldown while held. True if it fired this step. (Behaviours
@@ -79,7 +90,8 @@ func fire(w: WeaponDef, extra_jitter: float = 0.0, pitch: float = 1.0) -> void:
 	if w.limit > 0 and combat.bullets.count_from(source) >= w.limit:
 		return
 	shots += 1
-	Sfx.play(Sfx.id_for("fire", w, &"fire"), player.position, pitch)
+	if not Tune.music_weapons or w.legendary:  # with music weapons, the loop is the sound
+		Sfx.play(Sfx.id_for("fire", w, &"fire"), player.position, pitch)
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
 	var n: int = maxi(1, w.surge_count if Run.surging and w.surge_count > 0 else w.count)

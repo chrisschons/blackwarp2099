@@ -63,6 +63,16 @@ extends Node
 ## Speed while charging (1 = full speed).
 @export_range(0, 1, 0.05) var charge_slow: float = 0.5
 
+@export_group("Sound")
+## The player's weapons play the music-based sounds (MW): one primary loop, one special charge and
+## release, one heavy hit. Off: each weapon's own fire_*, charge, release and heavy_* sounds.
+@export var music_weapons: bool = true
+## The fire-rate multiplier (Combat.fire_rate()) at which the primary loop steps up: step 1 from
+## the first, step 2 from the second, and so on (8ths, triplets, 16ths, 32nds).
+@export var music_primary_steps: Array[float] = [1.0, 1.4, 1.9, 2.6]
+## How far the music dips while the primary loop plays.
+@export_range(-24, 0, 0.5, "suffix:dB") var music_primary_duck: float = -3.0
+
 @export_group("Waves")
 ## Wave enemies come in this far outside the camera's view.
 @export_range(0, 400, 5, "suffix:px") var wave_margin: float = 80.0

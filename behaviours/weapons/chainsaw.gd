@@ -30,7 +30,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 	st.chain = fmod(st.get("chain", 0.0) + delta * 600.0, 1000.0)
 	var bit: bool = st.get("biting", false)  # chewing last step: the saw labours, a little higher
 	st.biting = false
-	Sfx.hold("%d:chainsaw" % slot.get_instance_id(), &"fire_chainsaw", held, p.position, 1.15 if bit else 1.0)
+	Sfx.hold("%d:chainsaw" % slot.get_instance_id(), &"fire_chainsaw", held and not Tune.music_weapons, p.position, 1.15 if bit else 1.0)
 	if not held:
 		return
 	var face: float = p.face

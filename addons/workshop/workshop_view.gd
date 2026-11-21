@@ -40,6 +40,7 @@ var bridge: EditorDebuggerPlugin
 ## The bench's settings (weapon_bench.gd), remembered per project.
 var bench: Dictionary = {}
 var _sound: Button
+var _mw: Button
 
 var _files: Dictionary = {}  ## kind → paths
 var _tabs: Array[Dictionary] = []  ## [{ path, pinned }] (WorkshopLibrary's preview-tab rule)
@@ -128,6 +129,8 @@ func _build_bar() -> Control:
 	_button(row, "Ping", "ping", _ping, "Ask Live for its frame time")
 	_sound = _button(row, "", "sound", _toggle_sound, "Live's sound on or off (remembered)")
 	_say_sound()
+	_mw = _button(row, "MW", "sounds", _toggle_mw, "")
+	_say_mw()
 	_status = Label.new()
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.clip_text = true
@@ -512,6 +515,19 @@ func _say_sound() -> void:
 	_sound.tooltip_text = "Live is muted (click for sound)" if off else "Live plays sound (click to mute)"
 
 
+func _toggle_mw() -> void:
+	_remember("music_weapons", not bool(_recall("music_weapons", true)))
+	_say_mw()
+	send("music_weapons", [bool(_recall("music_weapons", true))])
+
+
+func _say_mw() -> void:
+	var on: bool = bool(_recall("music_weapons", true))
+	_mw.text = "MW on" if on else "MW off"
+	_mw.tooltip_text = ("Live plays the music-based weapon sounds (click for the old ones)" if on
+		else "Live plays each weapon's own sounds (click for the music-based ones)")
+
+
 ## Send Live a message (false when it isn't running).
 func send(message: String, data: Array = []) -> bool:
 	return bridge != null and bool(bridge.call(&"send", message, data))
@@ -552,6 +568,7 @@ func _on_got(message: String, data: Array) -> void:
 			send("open", [_active_path()])
 			send_setup()
 			send("mute", [bool(_recall("muted", false))])
+			send("music_weapons", [bool(_recall("music_weapons", true))])
 		"pong":
 			var rtt: float = (Time.get_ticks_usec() - int(data[0])) / 1000.0
 			_status.text = "Live: on   ping %.1f ms   %.2f ms a frame   %d fps" % [rtt, float(data[1]), int(data[2])]
