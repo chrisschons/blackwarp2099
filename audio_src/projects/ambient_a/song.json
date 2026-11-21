@@ -1,0 +1,797 @@
+{
+  "schema": "music-production/v1",
+  "title": "Balloon over the Coral (ambient)",
+  "version": "1.0",
+  "clock": {
+    "bars": 16,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 14,
+    "tempo": [
+      [
+        0,
+        60.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 8,
+      "intent": "the reef: the C# pedal, the knitted pad, the balloon rising out of the cider-dark water"
+    },
+    {
+      "id": "b",
+      "start_bar": 8,
+      "bars": 8,
+      "intent": "the hoist: the balloon climbs past the reef, the harmony slides off the pedal toward G#"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "drone",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "drone_b001_t000_p37",
+          "on": 0.0,
+          "duration": 64,
+          "pitch": 37
+        },
+        {
+          "id": "drone_b001_t000_p49",
+          "on": 0.0,
+          "duration": 64,
+          "pitch": 49
+        }
+      ],
+      "performance": {
+        "notes": {
+          "drone_b001_t000_p37": {
+            "velocity": 72
+          },
+          "drone_b001_t000_p49": {
+            "velocity": 52
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -27,
+        "reverb_db": -14,
+        "lowpass": 1800
+      },
+      "surge": {
+        "preset": "inigo_kennedy/pads/hangars_5"
+      },
+      "range": [
+        24,
+        60
+      ]
+    },
+    {
+      "id": "pad",
+      "role": "harmony",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "pad_b001_t000_p56",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 56
+        },
+        {
+          "id": "pad_b003_t000_p57",
+          "on": 8.0,
+          "duration": 8,
+          "pitch": 57
+        },
+        {
+          "id": "pad_b005_t000_p56",
+          "on": 16.0,
+          "duration": 8,
+          "pitch": 56
+        },
+        {
+          "id": "pad_b007_t000_p57",
+          "on": 24.0,
+          "duration": 24,
+          "pitch": 57
+        },
+        {
+          "id": "pad_b013_t000_p59",
+          "on": 48.0,
+          "duration": 8,
+          "pitch": 59
+        },
+        {
+          "id": "pad_b015_t000_p60",
+          "on": 56.0,
+          "duration": 8,
+          "pitch": 60
+        },
+        {
+          "id": "pad_b001_t000_p61",
+          "on": 0.0,
+          "duration": 9,
+          "pitch": 61
+        },
+        {
+          "id": "pad_b003_t048_p62",
+          "on": 9.0,
+          "duration": 8,
+          "pitch": 62
+        },
+        {
+          "id": "pad_b005_t048_p61",
+          "on": 17.0,
+          "duration": 24,
+          "pitch": 61
+        },
+        {
+          "id": "pad_b011_t048_p62",
+          "on": 41.0,
+          "duration": 16,
+          "pitch": 62
+        },
+        {
+          "id": "pad_b015_t048_p63",
+          "on": 57.0,
+          "duration": 7,
+          "pitch": 63
+        },
+        {
+          "id": "pad_b001_t000_p64",
+          "on": 0.0,
+          "duration": 10,
+          "pitch": 64
+        },
+        {
+          "id": "pad_b003_t096_p66",
+          "on": 10.0,
+          "duration": 8,
+          "pitch": 66
+        },
+        {
+          "id": "pad_b005_t096_p64",
+          "on": 18.0,
+          "duration": 16,
+          "pitch": 64
+        },
+        {
+          "id": "pad_b009_t096_p66",
+          "on": 34.0,
+          "duration": 24,
+          "pitch": 66
+        },
+        {
+          "id": "pad_b015_t096_p68",
+          "on": 58.0,
+          "duration": 6,
+          "pitch": 68
+        }
+      ],
+      "performance": {
+        "notes": {
+          "pad_b001_t000_p56": {
+            "velocity": 55,
+            "timing_ms": -2.18,
+            "gate": 1.015
+          },
+          "pad_b003_t000_p57": {
+            "velocity": 59,
+            "timing_ms": -7.63,
+            "gate": 1.015
+          },
+          "pad_b005_t000_p56": {
+            "velocity": 56,
+            "timing_ms": 6.84,
+            "gate": 1.015
+          },
+          "pad_b007_t000_p57": {
+            "velocity": 56,
+            "timing_ms": -8.29,
+            "gate": 1.015
+          },
+          "pad_b013_t000_p59": {
+            "velocity": 53,
+            "timing_ms": -10.06,
+            "gate": 1.015
+          },
+          "pad_b015_t000_p60": {
+            "velocity": 60,
+            "timing_ms": -2.12,
+            "gate": 1.015
+          },
+          "pad_b001_t000_p61": {
+            "velocity": 55,
+            "timing_ms": 3.23,
+            "gate": 1.015
+          },
+          "pad_b003_t048_p62": {
+            "velocity": 59,
+            "timing_ms": -5.45,
+            "gate": 1.015
+          },
+          "pad_b005_t048_p61": {
+            "velocity": 57,
+            "timing_ms": -0.65,
+            "gate": 1.015
+          },
+          "pad_b011_t048_p62": {
+            "velocity": 58,
+            "timing_ms": 5.92,
+            "gate": 1.015
+          },
+          "pad_b015_t048_p63": {
+            "velocity": 57,
+            "timing_ms": -7.94,
+            "gate": 1.015
+          },
+          "pad_b001_t000_p64": {
+            "velocity": 55,
+            "timing_ms": -11.2,
+            "gate": 1.015
+          },
+          "pad_b003_t096_p66": {
+            "velocity": 60,
+            "timing_ms": -3.64,
+            "gate": 1.015
+          },
+          "pad_b005_t096_p64": {
+            "velocity": 55,
+            "timing_ms": 1.63,
+            "gate": 1.015
+          },
+          "pad_b009_t096_p66": {
+            "velocity": 54,
+            "timing_ms": -8.34,
+            "gate": 1.015
+          },
+          "pad_b015_t096_p68": {
+            "velocity": 57,
+            "timing_ms": 1.07,
+            "gate": 1.015
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -26,
+        "reverb_db": -10,
+        "lowpass": 4000,
+        "space": "hall"
+      },
+      "surge": {
+        "preset": "landosonic/pads/hydrasynth_what_2"
+      },
+      "range": [
+        48,
+        84
+      ]
+    },
+    {
+      "id": "balloon",
+      "role": "melody",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "balloon_b001_t000_p56",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 56
+        },
+        {
+          "id": "balloon_b002_t000_p61",
+          "on": 4.0,
+          "duration": 4,
+          "pitch": 61
+        },
+        {
+          "id": "balloon_b003_t000_p62",
+          "on": 8.0,
+          "duration": 4,
+          "pitch": 62
+        },
+        {
+          "id": "balloon_b004_t000_p66",
+          "on": 12.0,
+          "duration": 4,
+          "pitch": 66
+        },
+        {
+          "id": "balloon_b005_t000_p68",
+          "on": 16.0,
+          "duration": 8,
+          "pitch": 68
+        },
+        {
+          "id": "balloon_b007_t000_p69",
+          "on": 24.0,
+          "duration": 4,
+          "pitch": 69
+        },
+        {
+          "id": "balloon_b008_t000_p71",
+          "on": 28.0,
+          "duration": 4,
+          "pitch": 71
+        },
+        {
+          "id": "balloon_b009_t000_p73",
+          "on": 32.0,
+          "duration": 8,
+          "pitch": 73
+        },
+        {
+          "id": "balloon_b011_t000_p74",
+          "on": 40.0,
+          "duration": 4,
+          "pitch": 74
+        },
+        {
+          "id": "balloon_b012_t000_p78",
+          "on": 44.0,
+          "duration": 8,
+          "pitch": 78
+        },
+        {
+          "id": "balloon_b014_t000_p83",
+          "on": 52.0,
+          "duration": 4,
+          "pitch": 83
+        },
+        {
+          "id": "balloon_b015_t000_p84",
+          "on": 56.0,
+          "duration": 4,
+          "pitch": 84
+        },
+        {
+          "id": "balloon_b016_t000_p87",
+          "on": 60.0,
+          "duration": 4,
+          "pitch": 87
+        }
+      ],
+      "performance": {
+        "notes": {
+          "balloon_b001_t000_p56": {
+            "velocity": 67,
+            "timing_ms": 2.3,
+            "gate": 1.0016
+          },
+          "balloon_b002_t000_p61": {
+            "velocity": 74,
+            "timing_ms": 2.53,
+            "gate": 1.0262
+          },
+          "balloon_b003_t000_p62": {
+            "velocity": 72,
+            "timing_ms": -6.69,
+            "gate": 1.0406
+          },
+          "balloon_b004_t000_p66": {
+            "velocity": 74,
+            "timing_ms": -7.79,
+            "gate": 1.0217
+          },
+          "balloon_b005_t000_p68": {
+            "velocity": 78,
+            "timing_ms": -0.41,
+            "gate": 1.0407
+          },
+          "balloon_b007_t000_p69": {
+            "velocity": 83,
+            "timing_ms": -1.31,
+            "gate": 1.0094
+          },
+          "balloon_b008_t000_p71": {
+            "velocity": 85,
+            "timing_ms": 5.97,
+            "gate": 1.0504
+          },
+          "balloon_b009_t000_p73": {
+            "velocity": 92,
+            "timing_ms": -4.19,
+            "gate": 1.034
+          },
+          "balloon_b011_t000_p74": {
+            "velocity": 97,
+            "timing_ms": 1.54,
+            "gate": 0.9961
+          },
+          "balloon_b012_t000_p78": {
+            "velocity": 98,
+            "timing_ms": 0.73,
+            "gate": 1.0154
+          },
+          "balloon_b014_t000_p83": {
+            "velocity": 103,
+            "timing_ms": -0.87,
+            "gate": 1.0272
+          },
+          "balloon_b015_t000_p84": {
+            "velocity": 107,
+            "timing_ms": 6.44,
+            "gate": 0.9821
+          },
+          "balloon_b016_t000_p87": {
+            "velocity": 106,
+            "timing_ms": -0.13,
+            "gate": 0.9729
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -23,
+        "reverb_db": -10,
+        "space": "hall"
+      },
+      "surge": {
+        "preset": "luna/atmospheres/alias_glass_voice_2"
+      },
+      "range": [
+        52,
+        89
+      ]
+    },
+    {
+      "id": "magpie",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "magpie_b002_t120_p85",
+          "on": 6.5,
+          "duration": 0.5,
+          "pitch": 85
+        },
+        {
+          "id": "magpie_b002_t144_p80",
+          "on": 7.0,
+          "duration": 0.5,
+          "pitch": 80
+        },
+        {
+          "id": "magpie_b004_t072_p90",
+          "on": 13.5,
+          "duration": 0.5,
+          "pitch": 90
+        },
+        {
+          "id": "magpie_b004_t096_p86",
+          "on": 14.0,
+          "duration": 0.5,
+          "pitch": 86
+        },
+        {
+          "id": "magpie_b004_t120_p81",
+          "on": 14.5,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "magpie_b006_t144_p92",
+          "on": 23.0,
+          "duration": 0.5,
+          "pitch": 92
+        },
+        {
+          "id": "magpie_b006_t168_p88",
+          "on": 23.5,
+          "duration": 0.5,
+          "pitch": 88
+        },
+        {
+          "id": "magpie_b007_t024_p93",
+          "on": 24.5,
+          "duration": 0.5,
+          "pitch": 93
+        },
+        {
+          "id": "magpie_b010_t096_p85",
+          "on": 38.0,
+          "duration": 0.5,
+          "pitch": 85
+        },
+        {
+          "id": "magpie_b010_t120_p81",
+          "on": 38.5,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "magpie_b010_t144_p78",
+          "on": 39.0,
+          "duration": 0.5,
+          "pitch": 78
+        },
+        {
+          "id": "magpie_b012_t072_p90",
+          "on": 45.5,
+          "duration": 0.5,
+          "pitch": 90
+        },
+        {
+          "id": "magpie_b012_t096_p86",
+          "on": 46.0,
+          "duration": 0.5,
+          "pitch": 86
+        },
+        {
+          "id": "magpie_b013_t168_p90",
+          "on": 51.5,
+          "duration": 0.5,
+          "pitch": 90
+        },
+        {
+          "id": "magpie_b015_t048_p96",
+          "on": 57.0,
+          "duration": 0.5,
+          "pitch": 96
+        },
+        {
+          "id": "magpie_b015_t072_p92",
+          "on": 57.5,
+          "duration": 0.5,
+          "pitch": 92
+        },
+        {
+          "id": "magpie_b015_t096_p87",
+          "on": 58.0,
+          "duration": 0.5,
+          "pitch": 87
+        }
+      ],
+      "performance": {
+        "notes": {
+          "magpie_b002_t120_p85": {
+            "velocity": 61,
+            "timing_ms": -8.41,
+            "gate": 1.0526
+          },
+          "magpie_b002_t144_p80": {
+            "velocity": 54,
+            "timing_ms": -3.54,
+            "gate": 1.0039
+          },
+          "magpie_b004_t072_p90": {
+            "velocity": 59,
+            "timing_ms": -3.15,
+            "gate": 0.9989
+          },
+          "magpie_b004_t096_p86": {
+            "velocity": 54,
+            "timing_ms": 5.46,
+            "gate": 1.0344
+          },
+          "magpie_b004_t120_p81": {
+            "velocity": 46,
+            "timing_ms": -0.06,
+            "gate": 1.0301
+          },
+          "magpie_b006_t144_p92": {
+            "velocity": 64,
+            "timing_ms": 2.76,
+            "gate": 1.0175
+          },
+          "magpie_b006_t168_p88": {
+            "velocity": 57,
+            "timing_ms": 5.97,
+            "gate": 1.0395
+          },
+          "magpie_b007_t024_p93": {
+            "velocity": 63,
+            "timing_ms": -0.41,
+            "gate": 1.034
+          },
+          "magpie_b010_t096_p85": {
+            "velocity": 59,
+            "timing_ms": -4.81,
+            "gate": 0.9763
+          },
+          "magpie_b010_t120_p81": {
+            "velocity": 56,
+            "timing_ms": -4.98,
+            "gate": 0.9771
+          },
+          "magpie_b010_t144_p78": {
+            "velocity": 48,
+            "timing_ms": -0.67,
+            "gate": 1.0013
+          },
+          "magpie_b012_t072_p90": {
+            "velocity": 67,
+            "timing_ms": 1.08,
+            "gate": 0.9526
+          },
+          "magpie_b012_t096_p86": {
+            "velocity": 56,
+            "timing_ms": -3.1,
+            "gate": 0.9711
+          },
+          "magpie_b013_t168_p90": {
+            "velocity": 61,
+            "timing_ms": -4.08,
+            "gate": 1.0246
+          },
+          "magpie_b015_t048_p96": {
+            "velocity": 65,
+            "timing_ms": 0.73,
+            "gate": 0.9743
+          },
+          "magpie_b015_t072_p92": {
+            "velocity": 62,
+            "timing_ms": -1.09,
+            "gate": 0.9501
+          },
+          "magpie_b015_t096_p87": {
+            "velocity": 53,
+            "timing_ms": 3.9,
+            "gate": 1.0057
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -28,
+        "reverb_db": -8,
+        "space": "hall",
+        "pan": 0.45,
+        "delay": {
+          "beats": 1.5,
+          "feedback": 0.35,
+          "send_db": -14,
+          "ping_pong": true,
+          "highpass": 600
+        }
+      },
+      "surge": {
+        "preset": "kinsey_dulcet/bells/bell_labs"
+      },
+      "range": [
+        72,
+        108
+      ]
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -18
+  },
+  "harmony": [
+    {
+      "bar": 1,
+      "symbol": "C#m"
+    },
+    {
+      "bar": 3,
+      "symbol": "D"
+    },
+    {
+      "bar": 5,
+      "symbol": "C#m"
+    },
+    {
+      "bar": 7,
+      "symbol": "Amaj7"
+    },
+    {
+      "bar": 9,
+      "symbol": "F#m"
+    },
+    {
+      "bar": 11,
+      "symbol": "D"
+    },
+    {
+      "bar": 13,
+      "symbol": "Bm"
+    },
+    {
+      "bar": 15,
+      "symbol": "G#"
+    }
+  ],
+  "association": {
+    "source": "draw",
+    "seed": 725622366,
+    "words": [
+      "knit",
+      "hoist",
+      "lunchbox",
+      "magpie",
+      "coral",
+      "reflector",
+      "fringe",
+      "palette",
+      "pitcher",
+      "cider",
+      "flask",
+      "balloon"
+    ],
+    "whole": "A balloon tied to a child's lunchbox is hoisted up through cider-dark water over a drowned reef station. Coral has grown over a bicycle reflector and knitted itself through the fringe of a sunken palette; a magpie that should not be down here picks shiny things off the coral: a pitcher handle, the cap of a flask, a glint of the balloon. The balloon never reaches the surface.",
+    "gives": [
+      {
+        "level": "form",
+        "what": "the hoist: one balloon note a bar, always rising, G#3 to D#6, dropped back at the seam, so the line never arrives",
+        "where": "balloon, all bars"
+      },
+      {
+        "level": "harmony",
+        "what": "the coral: a C# pedal under the whole loop, with the flat-II D chord and a G# chord whose B# rubs on it",
+        "where": "drone, pad"
+      },
+      {
+        "level": "rhythm",
+        "what": "knit: each pad voice changes a beat after the one below, stitch by stitch",
+        "where": "pad"
+      },
+      {
+        "level": "melody",
+        "what": "the magpie: bell glints that steal the balloon's current note two octaves up",
+        "where": "magpie"
+      },
+      {
+        "level": "sounds",
+        "what": "cider-dark water: low-passed pad and drone, a glass voice for the balloon, a bell for the reflector glint",
+        "where": "all parts"
+      }
+    ]
+  },
+  "style": {
+    "primary": "electronic/ambient",
+    "borrow": {
+      "harmony": "horror/drone-dread"
+    }
+  },
+  "plan": {
+    "identity": "a C# pedal and a glass line that rises one note a bar and never arrives",
+    "high_point": {
+      "section": "b",
+      "means": "the balloon reaches D#6 over the G# chord in bar 16, then drops at the seam"
+    },
+    "sections": [
+      {
+        "section": "a",
+        "sounds": [
+          "drone",
+          "pad",
+          "balloon",
+          "magpie"
+        ],
+        "leads": "balloon"
+      },
+      {
+        "section": "b",
+        "sounds": [
+          "drone",
+          "pad",
+          "balloon",
+          "magpie"
+        ],
+        "leads": "balloon",
+        "register": {
+          "balloon": "higher"
+        },
+        "differs": "the harmony leaves the C# minor colour for F#m, Bm and G#"
+      }
+    ]
+  },
+  "loop": {
+    "start_bar": 0
+  },
+  "decisions": [
+    "melody_durations:balloon: the balloon is one held note a bar, always rising: the hoist is the line, and the magpie carries the short notes",
+    "loop_seam.pitch: the seam is the balloon dropping: G# to C#m, the E arrives with the tonic as it should",
+    "vertical: the D against the C# pedal is the flat II on the coral, meant (bars 3-4, 11-12)",
+    "outside_chord.accompaniment: the C# pedal holds under every chord, the G# at the end included (horror/drone-dread)"
+  ]
+}

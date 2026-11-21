@@ -1,0 +1,2189 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project version="1.0" creator="LMMS" creatorversion="1.2.2" type="song">
+  <head bpm="128" timesig_numerator="4" timesig_denominator="4" mastervol="100" masterpitch="0" />
+  <song>
+    <trackcontainer type="song" visible="1" width="900" height="420" x="5" y="5" maximized="0" minimized="0">
+      <track type="0" name="arp" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator vol0="33" pan0="0" coarse0="0" finel0="0" finer0="0" phoffset0="0" stphdetun0="0" wavetype0="0" userwavefile0="" vol1="33" pan1="0" coarse1="-12" finel1="0" finer1="0" phoffset1="0" stphdetun1="0" wavetype1="0" userwavefile1="" vol2="33" pan2="0" coarse2="-24" finel2="0" finer2="0" phoffset2="0" stphdetun2="0" wavetype2="0" userwavefile2="" modalgo1="2" modalgo2="2" modalgo3="2" useWaveTable1="1" useWaveTable2="1" useWaveTable3="1" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="53" vol="111" pan="0" len="7" pos="0" />
+          <note key="60" vol="81" pan="0" len="7" pos="12" />
+          <note key="65" vol="81" pan="0" len="7" pos="24" />
+          <note key="60" vol="111" pan="0" len="7" pos="36" />
+          <note key="65" vol="81" pan="0" len="7" pos="48" />
+          <note key="68" vol="81" pan="0" len="7" pos="60" />
+          <note key="65" vol="111" pan="0" len="7" pos="72" />
+          <note key="68" vol="81" pan="0" len="7" pos="84" />
+          <note key="53" vol="111" pan="0" len="7" pos="96" />
+          <note key="60" vol="81" pan="0" len="7" pos="108" />
+          <note key="65" vol="81" pan="0" len="7" pos="120" />
+          <note key="60" vol="111" pan="0" len="7" pos="132" />
+          <note key="65" vol="81" pan="0" len="7" pos="144" />
+          <note key="68" vol="81" pan="0" len="7" pos="156" />
+          <note key="65" vol="111" pan="0" len="7" pos="168" />
+          <note key="68" vol="81" pan="0" len="7" pos="180" />
+          <note key="49" vol="111" pan="0" len="7" pos="192" />
+          <note key="61" vol="81" pan="0" len="7" pos="204" />
+          <note key="65" vol="81" pan="0" len="7" pos="216" />
+          <note key="61" vol="111" pan="0" len="7" pos="228" />
+          <note key="65" vol="81" pan="0" len="7" pos="240" />
+          <note key="68" vol="81" pan="0" len="7" pos="252" />
+          <note key="65" vol="111" pan="0" len="7" pos="264" />
+          <note key="68" vol="81" pan="0" len="7" pos="276" />
+          <note key="49" vol="111" pan="0" len="7" pos="288" />
+          <note key="61" vol="81" pan="0" len="7" pos="300" />
+          <note key="65" vol="81" pan="0" len="7" pos="312" />
+          <note key="61" vol="111" pan="0" len="7" pos="324" />
+          <note key="65" vol="81" pan="0" len="7" pos="336" />
+          <note key="68" vol="81" pan="0" len="7" pos="348" />
+          <note key="65" vol="111" pan="0" len="7" pos="360" />
+          <note key="68" vol="81" pan="0" len="7" pos="372" />
+          <note key="49" vol="111" pan="0" len="7" pos="384" />
+          <note key="58" vol="81" pan="0" len="7" pos="396" />
+          <note key="65" vol="81" pan="0" len="7" pos="408" />
+          <note key="58" vol="111" pan="0" len="7" pos="420" />
+          <note key="65" vol="81" pan="0" len="7" pos="432" />
+          <note key="70" vol="81" pan="0" len="7" pos="444" />
+          <note key="65" vol="111" pan="0" len="7" pos="456" />
+          <note key="70" vol="81" pan="0" len="7" pos="468" />
+          <note key="49" vol="111" pan="0" len="7" pos="480" />
+          <note key="58" vol="81" pan="0" len="7" pos="492" />
+          <note key="65" vol="81" pan="0" len="7" pos="504" />
+          <note key="58" vol="111" pan="0" len="7" pos="516" />
+          <note key="65" vol="81" pan="0" len="7" pos="528" />
+          <note key="70" vol="81" pan="0" len="7" pos="540" />
+          <note key="65" vol="111" pan="0" len="7" pos="552" />
+          <note key="70" vol="81" pan="0" len="7" pos="564" />
+          <note key="48" vol="111" pan="0" len="7" pos="576" />
+          <note key="60" vol="81" pan="0" len="7" pos="588" />
+          <note key="64" vol="81" pan="0" len="7" pos="600" />
+          <note key="60" vol="111" pan="0" len="7" pos="612" />
+          <note key="64" vol="81" pan="0" len="7" pos="624" />
+          <note key="67" vol="81" pan="0" len="7" pos="636" />
+          <note key="64" vol="111" pan="0" len="7" pos="648" />
+          <note key="67" vol="81" pan="0" len="7" pos="660" />
+          <note key="48" vol="111" pan="0" len="7" pos="672" />
+          <note key="60" vol="81" pan="0" len="7" pos="684" />
+          <note key="64" vol="81" pan="0" len="7" pos="696" />
+          <note key="60" vol="111" pan="0" len="7" pos="708" />
+          <note key="64" vol="81" pan="0" len="7" pos="720" />
+          <note key="67" vol="81" pan="0" len="7" pos="732" />
+          <note key="64" vol="111" pan="0" len="7" pos="744" />
+          <note key="67" vol="81" pan="0" len="7" pos="756" />
+          <note key="53" vol="111" pan="0" len="7" pos="768" />
+          <note key="60" vol="81" pan="0" len="7" pos="780" />
+          <note key="65" vol="81" pan="0" len="7" pos="792" />
+          <note key="60" vol="111" pan="0" len="7" pos="804" />
+          <note key="65" vol="81" pan="0" len="7" pos="816" />
+          <note key="68" vol="81" pan="0" len="7" pos="828" />
+          <note key="65" vol="111" pan="0" len="7" pos="840" />
+          <note key="68" vol="81" pan="0" len="7" pos="852" />
+          <note key="53" vol="111" pan="0" len="7" pos="864" />
+          <note key="60" vol="81" pan="0" len="7" pos="876" />
+          <note key="65" vol="81" pan="0" len="7" pos="888" />
+          <note key="60" vol="111" pan="0" len="7" pos="900" />
+          <note key="65" vol="81" pan="0" len="7" pos="912" />
+          <note key="68" vol="81" pan="0" len="7" pos="924" />
+          <note key="65" vol="111" pan="0" len="7" pos="936" />
+          <note key="68" vol="81" pan="0" len="7" pos="948" />
+          <note key="49" vol="111" pan="0" len="7" pos="960" />
+          <note key="61" vol="81" pan="0" len="7" pos="972" />
+          <note key="65" vol="81" pan="0" len="7" pos="984" />
+          <note key="61" vol="111" pan="0" len="7" pos="996" />
+          <note key="65" vol="81" pan="0" len="7" pos="1008" />
+          <note key="68" vol="81" pan="0" len="7" pos="1020" />
+          <note key="65" vol="111" pan="0" len="7" pos="1032" />
+          <note key="68" vol="81" pan="0" len="7" pos="1044" />
+          <note key="49" vol="111" pan="0" len="7" pos="1056" />
+          <note key="61" vol="81" pan="0" len="7" pos="1068" />
+          <note key="65" vol="81" pan="0" len="7" pos="1080" />
+          <note key="61" vol="111" pan="0" len="7" pos="1092" />
+          <note key="65" vol="81" pan="0" len="7" pos="1104" />
+          <note key="68" vol="81" pan="0" len="7" pos="1116" />
+          <note key="65" vol="111" pan="0" len="7" pos="1128" />
+          <note key="68" vol="81" pan="0" len="7" pos="1140" />
+          <note key="49" vol="111" pan="0" len="7" pos="1152" />
+          <note key="58" vol="81" pan="0" len="7" pos="1164" />
+          <note key="65" vol="81" pan="0" len="7" pos="1176" />
+          <note key="58" vol="111" pan="0" len="7" pos="1188" />
+          <note key="65" vol="81" pan="0" len="7" pos="1200" />
+          <note key="70" vol="81" pan="0" len="7" pos="1212" />
+          <note key="65" vol="111" pan="0" len="7" pos="1224" />
+          <note key="70" vol="81" pan="0" len="7" pos="1236" />
+          <note key="49" vol="111" pan="0" len="7" pos="1248" />
+          <note key="58" vol="81" pan="0" len="7" pos="1260" />
+          <note key="65" vol="81" pan="0" len="7" pos="1272" />
+          <note key="58" vol="111" pan="0" len="7" pos="1284" />
+          <note key="65" vol="81" pan="0" len="7" pos="1296" />
+          <note key="70" vol="81" pan="0" len="7" pos="1308" />
+          <note key="65" vol="111" pan="0" len="7" pos="1320" />
+          <note key="70" vol="81" pan="0" len="7" pos="1332" />
+          <note key="48" vol="111" pan="0" len="7" pos="1344" />
+          <note key="60" vol="81" pan="0" len="7" pos="1356" />
+          <note key="64" vol="81" pan="0" len="7" pos="1368" />
+          <note key="60" vol="111" pan="0" len="7" pos="1380" />
+          <note key="64" vol="81" pan="0" len="7" pos="1392" />
+          <note key="67" vol="81" pan="0" len="7" pos="1404" />
+          <note key="64" vol="111" pan="0" len="7" pos="1416" />
+          <note key="67" vol="81" pan="0" len="7" pos="1428" />
+          <note key="48" vol="111" pan="0" len="7" pos="1440" />
+          <note key="60" vol="81" pan="0" len="7" pos="1452" />
+          <note key="64" vol="81" pan="0" len="7" pos="1464" />
+          <note key="60" vol="111" pan="0" len="7" pos="1476" />
+          <note key="64" vol="81" pan="0" len="7" pos="1488" />
+          <note key="67" vol="81" pan="0" len="7" pos="1500" />
+          <note key="64" vol="111" pan="0" len="7" pos="1512" />
+          <note key="67" vol="81" pan="0" len="7" pos="1524" />
+          <note key="53" vol="111" pan="0" len="7" pos="1536" />
+          <note key="60" vol="81" pan="0" len="7" pos="1548" />
+          <note key="65" vol="81" pan="0" len="7" pos="1560" />
+          <note key="60" vol="111" pan="0" len="7" pos="1572" />
+          <note key="65" vol="81" pan="0" len="7" pos="1584" />
+          <note key="68" vol="81" pan="0" len="7" pos="1596" />
+          <note key="65" vol="111" pan="0" len="7" pos="1608" />
+          <note key="68" vol="81" pan="0" len="7" pos="1620" />
+          <note key="53" vol="111" pan="0" len="7" pos="1632" />
+          <note key="60" vol="81" pan="0" len="7" pos="1644" />
+          <note key="65" vol="81" pan="0" len="7" pos="1656" />
+          <note key="60" vol="111" pan="0" len="7" pos="1668" />
+          <note key="65" vol="81" pan="0" len="7" pos="1680" />
+          <note key="68" vol="81" pan="0" len="7" pos="1692" />
+          <note key="65" vol="111" pan="0" len="7" pos="1704" />
+          <note key="68" vol="81" pan="0" len="7" pos="1716" />
+          <note key="49" vol="111" pan="0" len="7" pos="1728" />
+          <note key="61" vol="81" pan="0" len="7" pos="1740" />
+          <note key="65" vol="81" pan="0" len="7" pos="1752" />
+          <note key="61" vol="111" pan="0" len="7" pos="1764" />
+          <note key="65" vol="81" pan="0" len="7" pos="1776" />
+          <note key="68" vol="81" pan="0" len="7" pos="1788" />
+          <note key="65" vol="111" pan="0" len="7" pos="1800" />
+          <note key="68" vol="81" pan="0" len="7" pos="1812" />
+          <note key="49" vol="111" pan="0" len="7" pos="1824" />
+          <note key="61" vol="81" pan="0" len="7" pos="1836" />
+          <note key="65" vol="81" pan="0" len="7" pos="1848" />
+          <note key="61" vol="111" pan="0" len="7" pos="1860" />
+          <note key="65" vol="81" pan="0" len="7" pos="1872" />
+          <note key="68" vol="81" pan="0" len="7" pos="1884" />
+          <note key="65" vol="111" pan="0" len="7" pos="1896" />
+          <note key="68" vol="81" pan="0" len="7" pos="1908" />
+          <note key="49" vol="111" pan="0" len="7" pos="1920" />
+          <note key="58" vol="81" pan="0" len="7" pos="1932" />
+          <note key="65" vol="81" pan="0" len="7" pos="1944" />
+          <note key="58" vol="111" pan="0" len="7" pos="1956" />
+          <note key="65" vol="81" pan="0" len="7" pos="1968" />
+          <note key="70" vol="81" pan="0" len="7" pos="1980" />
+          <note key="65" vol="111" pan="0" len="7" pos="1992" />
+          <note key="70" vol="81" pan="0" len="7" pos="2004" />
+          <note key="49" vol="111" pan="0" len="7" pos="2016" />
+          <note key="58" vol="81" pan="0" len="7" pos="2028" />
+          <note key="65" vol="81" pan="0" len="7" pos="2040" />
+          <note key="58" vol="111" pan="0" len="7" pos="2052" />
+          <note key="65" vol="81" pan="0" len="7" pos="2064" />
+          <note key="70" vol="81" pan="0" len="7" pos="2076" />
+          <note key="65" vol="111" pan="0" len="7" pos="2088" />
+          <note key="70" vol="81" pan="0" len="7" pos="2100" />
+          <note key="48" vol="111" pan="0" len="7" pos="2112" />
+          <note key="60" vol="81" pan="0" len="7" pos="2124" />
+          <note key="64" vol="81" pan="0" len="7" pos="2136" />
+          <note key="60" vol="111" pan="0" len="7" pos="2148" />
+          <note key="64" vol="81" pan="0" len="7" pos="2160" />
+          <note key="67" vol="81" pan="0" len="7" pos="2172" />
+          <note key="64" vol="111" pan="0" len="7" pos="2184" />
+          <note key="67" vol="81" pan="0" len="7" pos="2196" />
+          <note key="48" vol="111" pan="0" len="7" pos="2208" />
+          <note key="60" vol="81" pan="0" len="7" pos="2220" />
+          <note key="64" vol="81" pan="0" len="7" pos="2232" />
+          <note key="60" vol="111" pan="0" len="7" pos="2244" />
+          <note key="64" vol="81" pan="0" len="7" pos="2256" />
+          <note key="67" vol="81" pan="0" len="7" pos="2268" />
+          <note key="64" vol="111" pan="0" len="7" pos="2280" />
+          <note key="67" vol="81" pan="0" len="7" pos="2292" />
+          <note key="53" vol="111" pan="0" len="7" pos="2304" />
+          <note key="60" vol="81" pan="0" len="7" pos="2316" />
+          <note key="65" vol="81" pan="0" len="7" pos="2328" />
+          <note key="60" vol="111" pan="0" len="7" pos="2340" />
+          <note key="65" vol="81" pan="0" len="7" pos="2352" />
+          <note key="68" vol="81" pan="0" len="7" pos="2364" />
+          <note key="65" vol="111" pan="0" len="7" pos="2376" />
+          <note key="68" vol="81" pan="0" len="7" pos="2388" />
+          <note key="53" vol="111" pan="0" len="7" pos="2400" />
+          <note key="60" vol="81" pan="0" len="7" pos="2412" />
+          <note key="65" vol="81" pan="0" len="7" pos="2424" />
+          <note key="60" vol="111" pan="0" len="7" pos="2436" />
+          <note key="65" vol="81" pan="0" len="7" pos="2448" />
+          <note key="68" vol="81" pan="0" len="7" pos="2460" />
+          <note key="65" vol="111" pan="0" len="7" pos="2472" />
+          <note key="68" vol="81" pan="0" len="7" pos="2484" />
+          <note key="49" vol="111" pan="0" len="7" pos="2496" />
+          <note key="61" vol="81" pan="0" len="7" pos="2508" />
+          <note key="65" vol="81" pan="0" len="7" pos="2520" />
+          <note key="61" vol="111" pan="0" len="7" pos="2532" />
+          <note key="65" vol="81" pan="0" len="7" pos="2544" />
+          <note key="68" vol="81" pan="0" len="7" pos="2556" />
+          <note key="65" vol="111" pan="0" len="7" pos="2568" />
+          <note key="68" vol="81" pan="0" len="7" pos="2580" />
+          <note key="49" vol="111" pan="0" len="7" pos="2592" />
+          <note key="61" vol="81" pan="0" len="7" pos="2604" />
+          <note key="65" vol="81" pan="0" len="7" pos="2616" />
+          <note key="61" vol="111" pan="0" len="7" pos="2628" />
+          <note key="65" vol="81" pan="0" len="7" pos="2640" />
+          <note key="68" vol="81" pan="0" len="7" pos="2652" />
+          <note key="65" vol="111" pan="0" len="7" pos="2664" />
+          <note key="68" vol="81" pan="0" len="7" pos="2676" />
+          <note key="49" vol="111" pan="0" len="7" pos="2688" />
+          <note key="58" vol="81" pan="0" len="7" pos="2700" />
+          <note key="65" vol="81" pan="0" len="7" pos="2712" />
+          <note key="58" vol="111" pan="0" len="7" pos="2724" />
+          <note key="65" vol="81" pan="0" len="7" pos="2736" />
+          <note key="70" vol="81" pan="0" len="7" pos="2748" />
+          <note key="65" vol="111" pan="0" len="7" pos="2760" />
+          <note key="70" vol="81" pan="0" len="7" pos="2772" />
+          <note key="49" vol="111" pan="0" len="7" pos="2784" />
+          <note key="58" vol="81" pan="0" len="7" pos="2796" />
+          <note key="65" vol="81" pan="0" len="7" pos="2808" />
+          <note key="58" vol="111" pan="0" len="7" pos="2820" />
+          <note key="65" vol="81" pan="0" len="7" pos="2832" />
+          <note key="70" vol="81" pan="0" len="7" pos="2844" />
+          <note key="65" vol="111" pan="0" len="7" pos="2856" />
+          <note key="70" vol="81" pan="0" len="7" pos="2868" />
+          <note key="48" vol="111" pan="0" len="7" pos="2880" />
+          <note key="60" vol="81" pan="0" len="7" pos="2892" />
+          <note key="64" vol="81" pan="0" len="7" pos="2904" />
+          <note key="60" vol="111" pan="0" len="7" pos="2916" />
+          <note key="64" vol="81" pan="0" len="7" pos="2928" />
+          <note key="67" vol="81" pan="0" len="7" pos="2940" />
+          <note key="64" vol="111" pan="0" len="7" pos="2952" />
+          <note key="67" vol="81" pan="0" len="7" pos="2964" />
+          <note key="48" vol="111" pan="0" len="7" pos="2976" />
+          <note key="60" vol="81" pan="0" len="7" pos="2988" />
+          <note key="64" vol="81" pan="0" len="7" pos="3000" />
+          <note key="60" vol="111" pan="0" len="7" pos="3012" />
+          <note key="64" vol="81" pan="0" len="7" pos="3024" />
+          <note key="67" vol="81" pan="0" len="7" pos="3036" />
+          <note key="64" vol="111" pan="0" len="7" pos="3048" />
+          <note key="67" vol="81" pan="0" len="7" pos="3060" />
+          <note key="53" vol="111" pan="0" len="7" pos="3840" />
+          <note key="60" vol="81" pan="0" len="7" pos="3852" />
+          <note key="65" vol="81" pan="0" len="7" pos="3864" />
+          <note key="60" vol="111" pan="0" len="7" pos="3876" />
+          <note key="65" vol="81" pan="0" len="7" pos="3888" />
+          <note key="68" vol="81" pan="0" len="7" pos="3900" />
+          <note key="65" vol="111" pan="0" len="7" pos="3912" />
+          <note key="68" vol="81" pan="0" len="7" pos="3924" />
+          <note key="53" vol="111" pan="0" len="7" pos="3936" />
+          <note key="60" vol="81" pan="0" len="7" pos="3948" />
+          <note key="65" vol="81" pan="0" len="7" pos="3960" />
+          <note key="60" vol="111" pan="0" len="7" pos="3972" />
+          <note key="65" vol="81" pan="0" len="7" pos="3984" />
+          <note key="68" vol="81" pan="0" len="7" pos="3996" />
+          <note key="65" vol="111" pan="0" len="7" pos="4008" />
+          <note key="68" vol="81" pan="0" len="7" pos="4020" />
+          <note key="49" vol="111" pan="0" len="7" pos="4032" />
+          <note key="61" vol="81" pan="0" len="7" pos="4044" />
+          <note key="65" vol="81" pan="0" len="7" pos="4056" />
+          <note key="61" vol="111" pan="0" len="7" pos="4068" />
+          <note key="65" vol="81" pan="0" len="7" pos="4080" />
+          <note key="68" vol="81" pan="0" len="7" pos="4092" />
+          <note key="65" vol="111" pan="0" len="7" pos="4104" />
+          <note key="68" vol="81" pan="0" len="7" pos="4116" />
+          <note key="49" vol="111" pan="0" len="7" pos="4128" />
+          <note key="61" vol="81" pan="0" len="7" pos="4140" />
+          <note key="65" vol="81" pan="0" len="7" pos="4152" />
+          <note key="61" vol="111" pan="0" len="7" pos="4164" />
+          <note key="65" vol="81" pan="0" len="7" pos="4176" />
+          <note key="68" vol="81" pan="0" len="7" pos="4188" />
+          <note key="65" vol="111" pan="0" len="7" pos="4200" />
+          <note key="68" vol="81" pan="0" len="7" pos="4212" />
+          <note key="49" vol="111" pan="0" len="7" pos="4224" />
+          <note key="58" vol="81" pan="0" len="7" pos="4236" />
+          <note key="65" vol="81" pan="0" len="7" pos="4248" />
+          <note key="58" vol="111" pan="0" len="7" pos="4260" />
+          <note key="65" vol="81" pan="0" len="7" pos="4272" />
+          <note key="70" vol="81" pan="0" len="7" pos="4284" />
+          <note key="65" vol="111" pan="0" len="7" pos="4296" />
+          <note key="70" vol="81" pan="0" len="7" pos="4308" />
+          <note key="49" vol="111" pan="0" len="7" pos="4320" />
+          <note key="58" vol="81" pan="0" len="7" pos="4332" />
+          <note key="65" vol="81" pan="0" len="7" pos="4344" />
+          <note key="58" vol="111" pan="0" len="7" pos="4356" />
+          <note key="65" vol="81" pan="0" len="7" pos="4368" />
+          <note key="70" vol="81" pan="0" len="7" pos="4380" />
+          <note key="65" vol="111" pan="0" len="7" pos="4392" />
+          <note key="70" vol="81" pan="0" len="7" pos="4404" />
+          <note key="48" vol="111" pan="0" len="7" pos="4416" />
+          <note key="60" vol="81" pan="0" len="7" pos="4428" />
+          <note key="64" vol="81" pan="0" len="7" pos="4440" />
+          <note key="60" vol="111" pan="0" len="7" pos="4452" />
+          <note key="64" vol="81" pan="0" len="7" pos="4464" />
+          <note key="67" vol="81" pan="0" len="7" pos="4476" />
+          <note key="64" vol="111" pan="0" len="7" pos="4488" />
+          <note key="67" vol="81" pan="0" len="7" pos="4500" />
+          <note key="48" vol="111" pan="0" len="7" pos="4512" />
+          <note key="60" vol="81" pan="0" len="7" pos="4524" />
+          <note key="64" vol="81" pan="0" len="7" pos="4536" />
+          <note key="60" vol="111" pan="0" len="7" pos="4548" />
+          <note key="64" vol="81" pan="0" len="7" pos="4560" />
+          <note key="67" vol="81" pan="0" len="7" pos="4572" />
+          <note key="64" vol="111" pan="0" len="7" pos="4584" />
+          <note key="67" vol="81" pan="0" len="7" pos="4596" />
+          <note key="53" vol="111" pan="0" len="7" pos="4608" />
+          <note key="60" vol="81" pan="0" len="7" pos="4620" />
+          <note key="65" vol="81" pan="0" len="7" pos="4632" />
+          <note key="60" vol="111" pan="0" len="7" pos="4644" />
+          <note key="65" vol="81" pan="0" len="7" pos="4656" />
+          <note key="68" vol="81" pan="0" len="7" pos="4668" />
+          <note key="65" vol="111" pan="0" len="7" pos="4680" />
+          <note key="68" vol="81" pan="0" len="7" pos="4692" />
+          <note key="53" vol="111" pan="0" len="7" pos="4704" />
+          <note key="60" vol="81" pan="0" len="7" pos="4716" />
+          <note key="65" vol="81" pan="0" len="7" pos="4728" />
+          <note key="60" vol="111" pan="0" len="7" pos="4740" />
+          <note key="65" vol="81" pan="0" len="7" pos="4752" />
+          <note key="68" vol="81" pan="0" len="7" pos="4764" />
+          <note key="65" vol="111" pan="0" len="7" pos="4776" />
+          <note key="68" vol="81" pan="0" len="7" pos="4788" />
+          <note key="49" vol="111" pan="0" len="7" pos="4800" />
+          <note key="61" vol="81" pan="0" len="7" pos="4812" />
+          <note key="65" vol="81" pan="0" len="7" pos="4824" />
+          <note key="61" vol="111" pan="0" len="7" pos="4836" />
+          <note key="65" vol="81" pan="0" len="7" pos="4848" />
+          <note key="68" vol="81" pan="0" len="7" pos="4860" />
+          <note key="65" vol="111" pan="0" len="7" pos="4872" />
+          <note key="68" vol="81" pan="0" len="7" pos="4884" />
+          <note key="49" vol="111" pan="0" len="7" pos="4896" />
+          <note key="61" vol="81" pan="0" len="7" pos="4908" />
+          <note key="65" vol="81" pan="0" len="7" pos="4920" />
+          <note key="61" vol="111" pan="0" len="7" pos="4932" />
+          <note key="65" vol="81" pan="0" len="7" pos="4944" />
+          <note key="68" vol="81" pan="0" len="7" pos="4956" />
+          <note key="65" vol="111" pan="0" len="7" pos="4968" />
+          <note key="68" vol="81" pan="0" len="7" pos="4980" />
+          <note key="49" vol="111" pan="0" len="7" pos="4992" />
+          <note key="58" vol="81" pan="0" len="7" pos="5004" />
+          <note key="65" vol="81" pan="0" len="7" pos="5016" />
+          <note key="58" vol="111" pan="0" len="7" pos="5028" />
+          <note key="65" vol="81" pan="0" len="7" pos="5040" />
+          <note key="70" vol="81" pan="0" len="7" pos="5052" />
+          <note key="65" vol="111" pan="0" len="7" pos="5064" />
+          <note key="70" vol="81" pan="0" len="7" pos="5076" />
+          <note key="49" vol="111" pan="0" len="7" pos="5088" />
+          <note key="58" vol="81" pan="0" len="7" pos="5100" />
+          <note key="65" vol="81" pan="0" len="7" pos="5112" />
+          <note key="58" vol="111" pan="0" len="7" pos="5124" />
+          <note key="65" vol="81" pan="0" len="7" pos="5136" />
+          <note key="70" vol="81" pan="0" len="7" pos="5148" />
+          <note key="65" vol="111" pan="0" len="7" pos="5160" />
+          <note key="70" vol="81" pan="0" len="7" pos="5172" />
+          <note key="48" vol="111" pan="0" len="7" pos="5184" />
+          <note key="60" vol="81" pan="0" len="7" pos="5196" />
+          <note key="64" vol="81" pan="0" len="7" pos="5208" />
+          <note key="60" vol="111" pan="0" len="7" pos="5220" />
+          <note key="64" vol="81" pan="0" len="7" pos="5232" />
+          <note key="67" vol="81" pan="0" len="7" pos="5244" />
+          <note key="64" vol="111" pan="0" len="7" pos="5256" />
+          <note key="67" vol="81" pan="0" len="7" pos="5268" />
+          <note key="48" vol="111" pan="0" len="7" pos="5280" />
+          <note key="60" vol="81" pan="0" len="7" pos="5292" />
+          <note key="64" vol="81" pan="0" len="7" pos="5304" />
+          <note key="60" vol="111" pan="0" len="7" pos="5316" />
+          <note key="64" vol="81" pan="0" len="7" pos="5328" />
+          <note key="67" vol="81" pan="0" len="7" pos="5340" />
+          <note key="64" vol="111" pan="0" len="7" pos="5352" />
+          <note key="67" vol="81" pan="0" len="7" pos="5364" />
+          <note key="53" vol="111" pan="0" len="7" pos="5376" />
+          <note key="60" vol="81" pan="0" len="7" pos="5388" />
+          <note key="65" vol="81" pan="0" len="7" pos="5400" />
+          <note key="60" vol="111" pan="0" len="7" pos="5412" />
+          <note key="65" vol="81" pan="0" len="7" pos="5424" />
+          <note key="68" vol="81" pan="0" len="7" pos="5436" />
+          <note key="65" vol="111" pan="0" len="7" pos="5448" />
+          <note key="68" vol="81" pan="0" len="7" pos="5460" />
+          <note key="53" vol="111" pan="0" len="7" pos="5472" />
+          <note key="60" vol="81" pan="0" len="7" pos="5484" />
+          <note key="65" vol="81" pan="0" len="7" pos="5496" />
+          <note key="60" vol="111" pan="0" len="7" pos="5508" />
+          <note key="65" vol="81" pan="0" len="7" pos="5520" />
+          <note key="68" vol="81" pan="0" len="7" pos="5532" />
+          <note key="65" vol="111" pan="0" len="7" pos="5544" />
+          <note key="68" vol="81" pan="0" len="7" pos="5556" />
+          <note key="49" vol="111" pan="0" len="7" pos="5568" />
+          <note key="61" vol="81" pan="0" len="7" pos="5580" />
+          <note key="65" vol="81" pan="0" len="7" pos="5592" />
+          <note key="61" vol="111" pan="0" len="7" pos="5604" />
+          <note key="65" vol="81" pan="0" len="7" pos="5616" />
+          <note key="68" vol="81" pan="0" len="7" pos="5628" />
+          <note key="65" vol="111" pan="0" len="7" pos="5640" />
+          <note key="68" vol="81" pan="0" len="7" pos="5652" />
+          <note key="49" vol="111" pan="0" len="7" pos="5664" />
+          <note key="61" vol="81" pan="0" len="7" pos="5676" />
+          <note key="65" vol="81" pan="0" len="7" pos="5688" />
+          <note key="61" vol="111" pan="0" len="7" pos="5700" />
+          <note key="65" vol="81" pan="0" len="7" pos="5712" />
+          <note key="68" vol="81" pan="0" len="7" pos="5724" />
+          <note key="65" vol="111" pan="0" len="7" pos="5736" />
+          <note key="68" vol="81" pan="0" len="7" pos="5748" />
+          <note key="49" vol="111" pan="0" len="7" pos="5760" />
+          <note key="58" vol="81" pan="0" len="7" pos="5772" />
+          <note key="65" vol="81" pan="0" len="7" pos="5784" />
+          <note key="58" vol="111" pan="0" len="7" pos="5796" />
+          <note key="65" vol="81" pan="0" len="7" pos="5808" />
+          <note key="70" vol="81" pan="0" len="7" pos="5820" />
+          <note key="65" vol="111" pan="0" len="7" pos="5832" />
+          <note key="70" vol="81" pan="0" len="7" pos="5844" />
+          <note key="49" vol="111" pan="0" len="7" pos="5856" />
+          <note key="58" vol="81" pan="0" len="7" pos="5868" />
+          <note key="65" vol="81" pan="0" len="7" pos="5880" />
+          <note key="58" vol="111" pan="0" len="7" pos="5892" />
+          <note key="65" vol="81" pan="0" len="7" pos="5904" />
+          <note key="70" vol="81" pan="0" len="7" pos="5916" />
+          <note key="65" vol="111" pan="0" len="7" pos="5928" />
+          <note key="70" vol="81" pan="0" len="7" pos="5940" />
+          <note key="48" vol="111" pan="0" len="7" pos="5952" />
+          <note key="55" vol="81" pan="0" len="7" pos="5964" />
+          <note key="64" vol="81" pan="0" len="7" pos="5976" />
+          <note key="55" vol="111" pan="0" len="7" pos="5988" />
+          <note key="64" vol="81" pan="0" len="7" pos="6000" />
+          <note key="72" vol="81" pan="0" len="7" pos="6012" />
+          <note key="64" vol="111" pan="0" len="7" pos="6024" />
+          <note key="72" vol="81" pan="0" len="7" pos="6036" />
+          <note key="48" vol="111" pan="0" len="7" pos="6048" />
+          <note key="55" vol="81" pan="0" len="7" pos="6060" />
+          <note key="64" vol="81" pan="0" len="7" pos="6072" />
+          <note key="55" vol="111" pan="0" len="7" pos="6084" />
+          <note key="64" vol="81" pan="0" len="7" pos="6096" />
+          <note key="72" vol="81" pan="0" len="7" pos="6108" />
+          <note key="64" vol="111" pan="0" len="7" pos="6120" />
+          <note key="72" vol="81" pan="0" len="7" pos="6132" />
+        </pattern>
+      </track>
+      <track type="0" name="bass" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="69" usemasterpitch="1">
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <instrument name="tripleoscillator">
+            <tripleoscillator phoffset2="0" userwavefile0="samples/empty.wav" finer0="0" userwavefile1="samples/empty.wav" finer1="0" userwavefile2="samples/empty.wav" finer2="0" coarse0="-12" coarse1="0" coarse2="0" finel0="0" finel1="0" modalgo1="2" modalgo2="2" finel2="0" pan0="0" modalgo3="0" pan1="0" stphdetun0="247" pan2="0" stphdetun1="0" wavetype0="5" stphdetun2="120" wavetype1="2" wavetype2="4" vol0="100" vol1="100" phoffset0="101" phoffset1="0" vol2="100" />
+          </instrument>
+          <eldata fres="0.5" ftype="0" fcut="2839" fwet="1">
+            <elvol lspd_denominator="1" sustain="0.296" pdel="0" userwavefile="" dec="0.281" lamt="0" syncmode="0" latt="0" rel="0.239" amt="1" x100="0" att="0" lpdel="0" hold="0" lshp="0" lspd="0.0917" ctlenvamt="0" lspd_numerator="1" />
+            <elcut lspd_denominator="1" sustain="0" pdel="0" userwavefile="" dec="0.165" lamt="0.83" syncmode="0" latt="0" rel="0.1" amt="1" x100="0" att="0" lpdel="0" hold="0" lshp="0" lspd="0.7263" ctlenvamt="0" lspd_numerator="1" />
+            <elres lspd_denominator="1" sustain="0.5" pdel="0" userwavefile="" dec="0.5" lamt="0" syncmode="0" latt="0" rel="0.1" amt="0" x100="0" att="0" lpdel="0" hold="0" lshp="1" lspd="1" ctlenvamt="0" lspd_numerator="1" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="1" />
+          <arpeggiator arptime="100" arprange="3" arptime_denominator="1" syncmode="0" arpmode="0" arp-enabled="0" arp="0" arptime_numerator="1" arpdir="0" arpgate="100" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="17" vol="126" pan="0" len="18" pos="0" />
+          <note key="29" vol="110" pan="0" len="9" pos="36" />
+          <note key="17" vol="135" pan="0" len="18" pos="72" />
+          <note key="29" vol="111" pan="0" len="9" pos="96" />
+          <note key="17" vol="127" pan="0" len="18" pos="132" />
+          <note key="29" vol="110" pan="0" len="9" pos="168" />
+          <note key="25" vol="130" pan="0" len="18" pos="193" />
+          <note key="37" vol="107" pan="0" len="9" pos="228" />
+          <note key="25" vol="132" pan="0" len="18" pos="264" />
+          <note key="37" vol="111" pan="0" len="9" pos="288" />
+          <note key="25" vol="131" pan="0" len="18" pos="324" />
+          <note key="37" vol="112" pan="0" len="9" pos="360" />
+          <note key="22" vol="139" pan="0" len="18" pos="384" />
+          <note key="34" vol="110" pan="0" len="9" pos="420" />
+          <note key="22" vol="134" pan="0" len="18" pos="456" />
+          <note key="34" vol="110" pan="0" len="9" pos="480" />
+          <note key="22" vol="131" pan="0" len="18" pos="516" />
+          <note key="34" vol="112" pan="0" len="9" pos="552" />
+          <note key="24" vol="132" pan="0" len="18" pos="576" />
+          <note key="36" vol="110" pan="0" len="9" pos="612" />
+          <note key="24" vol="125" pan="0" len="18" pos="648" />
+          <note key="36" vol="108" pan="0" len="9" pos="673" />
+          <note key="24" vol="132" pan="0" len="18" pos="709" />
+          <note key="36" vol="112" pan="0" len="9" pos="745" />
+          <note key="17" vol="129" pan="0" len="18" pos="769" />
+          <note key="29" vol="103" pan="0" len="9" pos="805" />
+          <note key="17" vol="129" pan="0" len="17" pos="841" />
+          <note key="29" vol="111" pan="0" len="9" pos="865" />
+          <note key="17" vol="130" pan="0" len="17" pos="901" />
+          <note key="29" vol="106" pan="0" len="9" pos="937" />
+          <note key="25" vol="131" pan="0" len="18" pos="961" />
+          <note key="37" vol="113" pan="0" len="9" pos="997" />
+          <note key="25" vol="131" pan="0" len="18" pos="1033" />
+          <note key="37" vol="110" pan="0" len="9" pos="1057" />
+          <note key="25" vol="129" pan="0" len="18" pos="1092" />
+          <note key="37" vol="108" pan="0" len="9" pos="1128" />
+          <note key="22" vol="131" pan="0" len="19" pos="1152" />
+          <note key="34" vol="118" pan="0" len="9" pos="1189" />
+          <note key="22" vol="139" pan="0" len="18" pos="1224" />
+          <note key="34" vol="113" pan="0" len="9" pos="1248" />
+          <note key="22" vol="135" pan="0" len="18" pos="1284" />
+          <note key="34" vol="113" pan="0" len="9" pos="1320" />
+          <note key="24" vol="135" pan="0" len="18" pos="1344" />
+          <note key="36" vol="116" pan="0" len="9" pos="1380" />
+          <note key="24" vol="136" pan="0" len="18" pos="1417" />
+          <note key="36" vol="112" pan="0" len="9" pos="1441" />
+          <note key="24" vol="127" pan="0" len="18" pos="1477" />
+          <note key="36" vol="107" pan="0" len="9" pos="1513" />
+          <note key="17" vol="122" pan="0" len="18" pos="1537" />
+          <note key="29" vol="108" pan="0" len="9" pos="1573" />
+          <note key="17" vol="136" pan="0" len="18" pos="1608" />
+          <note key="29" vol="110" pan="0" len="9" pos="1633" />
+          <note key="17" vol="126" pan="0" len="18" pos="1668" />
+          <note key="29" vol="103" pan="0" len="9" pos="1704" />
+          <note key="25" vol="127" pan="0" len="18" pos="1728" />
+          <note key="37" vol="113" pan="0" len="9" pos="1764" />
+          <note key="25" vol="134" pan="0" len="18" pos="1800" />
+          <note key="37" vol="115" pan="0" len="9" pos="1824" />
+          <note key="25" vol="131" pan="0" len="18" pos="1860" />
+          <note key="37" vol="117" pan="0" len="9" pos="1896" />
+          <note key="22" vol="130" pan="0" len="19" pos="1921" />
+          <note key="34" vol="117" pan="0" len="9" pos="1956" />
+          <note key="22" vol="140" pan="0" len="18" pos="1992" />
+          <note key="34" vol="116" pan="0" len="9" pos="2016" />
+          <note key="22" vol="137" pan="0" len="18" pos="2052" />
+          <note key="34" vol="115" pan="0" len="9" pos="2088" />
+          <note key="24" vol="134" pan="0" len="18" pos="2111" />
+          <note key="36" vol="111" pan="0" len="9" pos="2148" />
+          <note key="24" vol="127" pan="0" len="18" pos="2184" />
+          <note key="36" vol="112" pan="0" len="9" pos="2208" />
+          <note key="24" vol="131" pan="0" len="17" pos="2244" />
+          <note key="36" vol="117" pan="0" len="9" pos="2280" />
+          <note key="17" vol="132" pan="0" len="17" pos="2304" />
+          <note key="29" vol="116" pan="0" len="9" pos="2341" />
+          <note key="17" vol="141" pan="0" len="18" pos="2377" />
+          <note key="29" vol="112" pan="0" len="9" pos="2401" />
+          <note key="17" vol="131" pan="0" len="18" pos="2437" />
+          <note key="29" vol="117" pan="0" len="9" pos="2473" />
+          <note key="25" vol="135" pan="0" len="18" pos="2497" />
+          <note key="37" vol="113" pan="0" len="9" pos="2533" />
+          <note key="25" vol="135" pan="0" len="18" pos="2569" />
+          <note key="37" vol="113" pan="0" len="9" pos="2593" />
+          <note key="25" vol="136" pan="0" len="18" pos="2629" />
+          <note key="37" vol="115" pan="0" len="9" pos="2664" />
+          <note key="22" vol="135" pan="0" len="18" pos="2688" />
+          <note key="34" vol="110" pan="0" len="9" pos="2724" />
+          <note key="22" vol="134" pan="0" len="18" pos="2760" />
+          <note key="34" vol="113" pan="0" len="9" pos="2784" />
+          <note key="22" vol="126" pan="0" len="18" pos="2820" />
+          <note key="34" vol="112" pan="0" len="9" pos="2857" />
+          <note key="24" vol="131" pan="0" len="18" pos="2881" />
+          <note key="36" vol="110" pan="0" len="9" pos="2916" />
+          <note key="24" vol="130" pan="0" len="18" pos="2953" />
+          <note key="36" vol="111" pan="0" len="9" pos="2977" />
+          <note key="24" vol="130" pan="0" len="18" pos="3012" />
+          <note key="36" vol="112" pan="0" len="9" pos="3048" />
+          <note key="17" vol="107" pan="0" len="186" pos="3073" />
+          <note key="25" vol="106" pan="0" len="193" pos="3264" />
+          <note key="22" vol="108" pan="0" len="192" pos="3456" />
+          <note key="24" vol="110" pan="0" len="190" pos="3649" />
+          <note key="17" vol="131" pan="0" len="18" pos="3840" />
+          <note key="29" vol="112" pan="0" len="9" pos="3877" />
+          <note key="17" vol="132" pan="0" len="18" pos="3913" />
+          <note key="29" vol="116" pan="0" len="8" pos="3937" />
+          <note key="17" vol="136" pan="0" len="18" pos="3973" />
+          <note key="29" vol="111" pan="0" len="9" pos="4008" />
+          <note key="25" vol="130" pan="0" len="18" pos="4032" />
+          <note key="37" vol="116" pan="0" len="9" pos="4068" />
+          <note key="25" vol="134" pan="0" len="18" pos="4104" />
+          <note key="37" vol="115" pan="0" len="9" pos="4128" />
+          <note key="25" vol="135" pan="0" len="18" pos="4164" />
+          <note key="37" vol="112" pan="0" len="9" pos="4200" />
+          <note key="22" vol="129" pan="0" len="18" pos="4225" />
+          <note key="34" vol="108" pan="0" len="9" pos="4260" />
+          <note key="22" vol="134" pan="0" len="17" pos="4297" />
+          <note key="34" vol="112" pan="0" len="9" pos="4320" />
+          <note key="22" vol="131" pan="0" len="17" pos="4356" />
+          <note key="34" vol="115" pan="0" len="9" pos="4392" />
+          <note key="24" vol="135" pan="0" len="18" pos="4416" />
+          <note key="36" vol="112" pan="0" len="9" pos="4452" />
+          <note key="24" vol="134" pan="0" len="18" pos="4488" />
+          <note key="36" vol="107" pan="0" len="9" pos="4512" />
+          <note key="24" vol="127" pan="0" len="18" pos="4548" />
+          <note key="36" vol="108" pan="0" len="9" pos="4585" />
+          <note key="17" vol="129" pan="0" len="19" pos="4609" />
+          <note key="29" vol="106" pan="0" len="9" pos="4645" />
+          <note key="17" vol="130" pan="0" len="18" pos="4681" />
+          <note key="29" vol="110" pan="0" len="9" pos="4704" />
+          <note key="17" vol="132" pan="0" len="18" pos="4740" />
+          <note key="29" vol="111" pan="0" len="9" pos="4777" />
+          <note key="25" vol="136" pan="0" len="18" pos="4801" />
+          <note key="37" vol="106" pan="0" len="9" pos="4837" />
+          <note key="25" vol="129" pan="0" len="17" pos="4872" />
+          <note key="37" vol="112" pan="0" len="9" pos="4896" />
+          <note key="25" vol="125" pan="0" len="18" pos="4932" />
+          <note key="37" vol="108" pan="0" len="9" pos="4969" />
+          <note key="22" vol="129" pan="0" len="18" pos="4993" />
+          <note key="34" vol="108" pan="0" len="9" pos="5029" />
+          <note key="22" vol="132" pan="0" len="18" pos="5064" />
+          <note key="34" vol="115" pan="0" len="9" pos="5088" />
+          <note key="22" vol="134" pan="0" len="18" pos="5124" />
+          <note key="34" vol="113" pan="0" len="9" pos="5160" />
+          <note key="24" vol="130" pan="0" len="17" pos="5184" />
+          <note key="36" vol="110" pan="0" len="9" pos="5220" />
+          <note key="24" vol="130" pan="0" len="18" pos="5257" />
+          <note key="36" vol="108" pan="0" len="9" pos="5280" />
+          <note key="24" vol="127" pan="0" len="18" pos="5317" />
+          <note key="36" vol="111" pan="0" len="9" pos="5353" />
+          <note key="17" vol="125" pan="0" len="19" pos="5376" />
+          <note key="29" vol="111" pan="0" len="9" pos="5412" />
+          <note key="17" vol="125" pan="0" len="18" pos="5448" />
+          <note key="29" vol="108" pan="0" len="9" pos="5473" />
+          <note key="17" vol="127" pan="0" len="18" pos="5509" />
+          <note key="29" vol="108" pan="0" len="9" pos="5545" />
+          <note key="25" vol="121" pan="0" len="18" pos="5568" />
+          <note key="37" vol="107" pan="0" len="9" pos="5605" />
+          <note key="25" vol="125" pan="0" len="18" pos="5641" />
+          <note key="37" vol="112" pan="0" len="9" pos="5665" />
+          <note key="25" vol="130" pan="0" len="18" pos="5701" />
+          <note key="37" vol="110" pan="0" len="9" pos="5737" />
+          <note key="22" vol="130" pan="0" len="18" pos="5761" />
+          <note key="34" vol="108" pan="0" len="9" pos="5796" />
+          <note key="22" vol="134" pan="0" len="18" pos="5832" />
+          <note key="34" vol="110" pan="0" len="9" pos="5856" />
+          <note key="22" vol="131" pan="0" len="18" pos="5892" />
+          <note key="34" vol="112" pan="0" len="9" pos="5929" />
+          <note key="24" vol="135" pan="0" len="18" pos="5952" />
+          <note key="36" vol="113" pan="0" len="9" pos="5988" />
+          <note key="24" vol="131" pan="0" len="18" pos="6024" />
+          <note key="36" vol="107" pan="0" len="9" pos="6049" />
+          <note key="24" vol="127" pan="0" len="18" pos="6084" />
+          <note key="36" vol="101" pan="0" len="9" pos="6120" />
+        </pattern>
+      </track>
+      <track type="0" name="chords" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <eldata fres="0.89" ftype="0" fcut="5600" fwet="1">
+            <elvol userwavefile="" lpdel="0" ctlenvamt="0" amt="1" rel="0.404" latt="0" sus="0.329" lspd="0.1" att="0.247" pdel="0" lfosyncmode="0" lamt="0" dec="0.702" x100="0" lshp="0" hold="0.329" />
+            <elcut userwavefile="" lpdel="0" ctlenvamt="1" amt="0.595" rel="0.1" latt="0" sus="0.499" lspd="0.0496" att="0.346" pdel="0" lfosyncmode="0" lamt="1" dec="0.499" x100="0" lshp="0" hold="0.499" />
+            <elres userwavefile="" lpdel="0" ctlenvamt="0" amt="0" rel="0.1" latt="0" sus="0.499" lspd="0.1" att="0" pdel="0" lfosyncmode="0" lamt="0" dec="0.499" x100="0" lshp="0" hold="0.499" />
+          </eldata>
+          <arpeggiator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <chordcreator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <instrument name="organic">
+            <organic detune0="0" detune1="0" detune2="0" detune3="0" detune4="0" detune5="0" detune6="0" detune7="0" vol0="79" vol1="72" vol2="31" vol3="77" vol4="0" vol5="13" wavetype0="3" vol6="20" wavetype1="3" vol7="69" wavetype2="3" num_osc="8" wavetype3="3" harmonic0="0.5" wavetype4="0" wavetype5="0" harmonic1="0.75" wavetype6="4" harmonic2="1" wavetype7="0" pan0="0" harmonic3="2" harmonic4="3" pan1="0" harmonic5="4" pan2="0" foldback="0" harmonic6="5" pan3="0" harmonic7="6" pan4="0" pan5="0" pan6="0" pan7="0" vol="100" />
+          </instrument>
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="53" vol="96" pan="0" len="19" pos="23" />
+          <note key="44" vol="96" pan="0" len="19" pos="25" />
+          <note key="48" vol="96" pan="0" len="19" pos="25" />
+          <note key="53" vol="86" pan="0" len="19" pos="71" />
+          <note key="44" vol="86" pan="0" len="19" pos="72" />
+          <note key="48" vol="86" pan="0" len="19" pos="72" />
+          <note key="53" vol="86" pan="0" len="19" pos="119" />
+          <note key="44" vol="86" pan="0" len="19" pos="120" />
+          <note key="48" vol="86" pan="0" len="19" pos="121" />
+          <note key="53" vol="88" pan="0" len="19" pos="168" />
+          <note key="44" vol="88" pan="0" len="19" pos="169" />
+          <note key="48" vol="88" pan="0" len="19" pos="169" />
+          <note key="53" vol="98" pan="0" len="19" pos="215" />
+          <note key="49" vol="98" pan="0" len="19" pos="216" />
+          <note key="44" vol="98" pan="0" len="19" pos="217" />
+          <note key="53" vol="82" pan="0" len="19" pos="263" />
+          <note key="44" vol="82" pan="0" len="19" pos="265" />
+          <note key="49" vol="82" pan="0" len="19" pos="265" />
+          <note key="44" vol="86" pan="0" len="19" pos="311" />
+          <note key="53" vol="86" pan="0" len="19" pos="311" />
+          <note key="49" vol="86" pan="0" len="19" pos="313" />
+          <note key="44" vol="93" pan="0" len="19" pos="360" />
+          <note key="53" vol="93" pan="0" len="19" pos="360" />
+          <note key="49" vol="93" pan="0" len="19" pos="361" />
+          <note key="53" vol="103" pan="0" len="19" pos="408" />
+          <note key="46" vol="103" pan="0" len="19" pos="409" />
+          <note key="49" vol="103" pan="0" len="19" pos="409" />
+          <note key="53" vol="92" pan="0" len="19" pos="455" />
+          <note key="49" vol="92" pan="0" len="19" pos="456" />
+          <note key="46" vol="92" pan="0" len="19" pos="457" />
+          <note key="53" vol="92" pan="0" len="19" pos="504" />
+          <note key="46" vol="92" pan="0" len="19" pos="505" />
+          <note key="49" vol="92" pan="0" len="19" pos="506" />
+          <note key="53" vol="92" pan="0" len="19" pos="551" />
+          <note key="46" vol="92" pan="0" len="19" pos="552" />
+          <note key="49" vol="92" pan="0" len="19" pos="553" />
+          <note key="48" vol="111" pan="0" len="19" pos="599" />
+          <note key="52" vol="111" pan="0" len="19" pos="599" />
+          <note key="43" vol="111" pan="0" len="19" pos="601" />
+          <note key="43" vol="93" pan="0" len="19" pos="648" />
+          <note key="48" vol="93" pan="0" len="19" pos="648" />
+          <note key="52" vol="93" pan="0" len="19" pos="648" />
+          <note key="43" vol="88" pan="0" len="19" pos="695" />
+          <note key="52" vol="88" pan="0" len="19" pos="695" />
+          <note key="48" vol="88" pan="0" len="19" pos="697" />
+          <note key="52" vol="91" pan="0" len="19" pos="743" />
+          <note key="48" vol="91" pan="0" len="19" pos="744" />
+          <note key="43" vol="91" pan="0" len="19" pos="745" />
+          <note key="44" vol="97" pan="0" len="19" pos="790" />
+          <note key="53" vol="97" pan="0" len="19" pos="790" />
+          <note key="48" vol="97" pan="0" len="19" pos="791" />
+          <note key="53" vol="89" pan="0" len="19" pos="838" />
+          <note key="48" vol="89" pan="0" len="19" pos="839" />
+          <note key="44" vol="89" pan="0" len="19" pos="840" />
+          <note key="53" vol="93" pan="0" len="19" pos="887" />
+          <note key="44" vol="93" pan="0" len="19" pos="888" />
+          <note key="48" vol="93" pan="0" len="19" pos="888" />
+          <note key="44" vol="88" pan="0" len="19" pos="935" />
+          <note key="53" vol="88" pan="0" len="19" pos="935" />
+          <note key="48" vol="88" pan="0" len="19" pos="936" />
+          <note key="53" vol="102" pan="0" len="19" pos="984" />
+          <note key="44" vol="102" pan="0" len="19" pos="985" />
+          <note key="49" vol="102" pan="0" len="19" pos="985" />
+          <note key="53" vol="88" pan="0" len="19" pos="1031" />
+          <note key="44" vol="88" pan="0" len="19" pos="1032" />
+          <note key="49" vol="88" pan="0" len="19" pos="1033" />
+          <note key="53" vol="89" pan="0" len="19" pos="1079" />
+          <note key="44" vol="89" pan="0" len="19" pos="1080" />
+          <note key="49" vol="89" pan="0" len="19" pos="1081" />
+          <note key="53" vol="92" pan="0" len="19" pos="1127" />
+          <note key="44" vol="92" pan="0" len="19" pos="1128" />
+          <note key="49" vol="92" pan="0" len="19" pos="1128" />
+          <note key="53" vol="101" pan="0" len="19" pos="1175" />
+          <note key="46" vol="101" pan="0" len="19" pos="1176" />
+          <note key="49" vol="101" pan="0" len="19" pos="1176" />
+          <note key="46" vol="93" pan="0" len="19" pos="1224" />
+          <note key="49" vol="93" pan="0" len="19" pos="1224" />
+          <note key="53" vol="93" pan="0" len="19" pos="1224" />
+          <note key="46" vol="89" pan="0" len="19" pos="1271" />
+          <note key="53" vol="89" pan="0" len="19" pos="1271" />
+          <note key="49" vol="89" pan="0" len="19" pos="1273" />
+          <note key="46" vol="93" pan="0" len="19" pos="1319" />
+          <note key="53" vol="93" pan="0" len="19" pos="1319" />
+          <note key="49" vol="93" pan="0" len="19" pos="1321" />
+          <note key="52" vol="98" pan="0" len="19" pos="1366" />
+          <note key="43" vol="98" pan="0" len="19" pos="1367" />
+          <note key="48" vol="98" pan="0" len="19" pos="1367" />
+          <note key="43" vol="91" pan="0" len="19" pos="1416" />
+          <note key="52" vol="91" pan="0" len="19" pos="1416" />
+          <note key="48" vol="91" pan="0" len="19" pos="1417" />
+          <note key="52" vol="89" pan="0" len="19" pos="1462" />
+          <note key="43" vol="89" pan="0" len="19" pos="1463" />
+          <note key="48" vol="89" pan="0" len="19" pos="1463" />
+          <note key="52" vol="86" pan="0" len="19" pos="1510" />
+          <note key="43" vol="86" pan="0" len="19" pos="1511" />
+          <note key="48" vol="86" pan="0" len="19" pos="1512" />
+          <note key="41" vol="98" pan="0" len="19" pos="1559" />
+          <note key="48" vol="98" pan="0" len="19" pos="1559" />
+          <note key="44" vol="98" pan="0" len="19" pos="1560" />
+          <note key="48" vol="89" pan="0" len="19" pos="1607" />
+          <note key="41" vol="89" pan="0" len="19" pos="1609" />
+          <note key="44" vol="89" pan="0" len="19" pos="1609" />
+          <note key="44" vol="88" pan="0" len="19" pos="1655" />
+          <note key="48" vol="88" pan="0" len="19" pos="1655" />
+          <note key="41" vol="88" pan="0" len="19" pos="1656" />
+          <note key="44" vol="88" pan="0" len="19" pos="1704" />
+          <note key="48" vol="88" pan="0" len="19" pos="1704" />
+          <note key="41" vol="88" pan="0" len="19" pos="1705" />
+          <note key="49" vol="107" pan="0" len="19" pos="1752" />
+          <note key="41" vol="107" pan="0" len="19" pos="1753" />
+          <note key="44" vol="107" pan="0" len="19" pos="1753" />
+          <note key="49" vol="91" pan="0" len="19" pos="1800" />
+          <note key="44" vol="91" pan="0" len="19" pos="1801" />
+          <note key="41" vol="91" pan="0" len="19" pos="1802" />
+          <note key="49" vol="92" pan="0" len="19" pos="1847" />
+          <note key="41" vol="92" pan="0" len="19" pos="1848" />
+          <note key="44" vol="92" pan="0" len="19" pos="1849" />
+          <note key="49" vol="94" pan="0" len="19" pos="1895" />
+          <note key="41" vol="94" pan="0" len="19" pos="1896" />
+          <note key="44" vol="94" pan="0" len="19" pos="1897" />
+          <note key="49" vol="105" pan="0" len="19" pos="1943" />
+          <note key="41" vol="105" pan="0" len="19" pos="1944" />
+          <note key="46" vol="105" pan="0" len="19" pos="1944" />
+          <note key="49" vol="93" pan="0" len="19" pos="1991" />
+          <note key="41" vol="93" pan="0" len="19" pos="1992" />
+          <note key="46" vol="93" pan="0" len="19" pos="1993" />
+          <note key="41" vol="97" pan="0" len="19" pos="2039" />
+          <note key="49" vol="97" pan="0" len="19" pos="2039" />
+          <note key="46" vol="97" pan="0" len="19" pos="2040" />
+          <note key="49" vol="92" pan="0" len="19" pos="2087" />
+          <note key="41" vol="92" pan="0" len="19" pos="2088" />
+          <note key="46" vol="92" pan="0" len="19" pos="2088" />
+          <note key="52" vol="110" pan="0" len="19" pos="2135" />
+          <note key="43" vol="110" pan="0" len="19" pos="2136" />
+          <note key="48" vol="110" pan="0" len="19" pos="2136" />
+          <note key="48" vol="89" pan="0" len="19" pos="2183" />
+          <note key="52" vol="89" pan="0" len="19" pos="2183" />
+          <note key="43" vol="89" pan="0" len="19" pos="2184" />
+          <note key="43" vol="92" pan="0" len="19" pos="2231" />
+          <note key="52" vol="92" pan="0" len="19" pos="2231" />
+          <note key="48" vol="92" pan="0" len="19" pos="2233" />
+          <note key="48" vol="91" pan="0" len="19" pos="2280" />
+          <note key="52" vol="91" pan="0" len="19" pos="2280" />
+          <note key="43" vol="91" pan="0" len="19" pos="2281" />
+          <note key="44" vol="105" pan="0" len="19" pos="2328" />
+          <note key="48" vol="105" pan="0" len="19" pos="2328" />
+          <note key="41" vol="105" pan="0" len="19" pos="2330" />
+          <note key="48" vol="86" pan="0" len="19" pos="2375" />
+          <note key="41" vol="86" pan="0" len="19" pos="2376" />
+          <note key="44" vol="86" pan="0" len="19" pos="2376" />
+          <note key="44" vol="87" pan="0" len="19" pos="2424" />
+          <note key="48" vol="87" pan="0" len="19" pos="2424" />
+          <note key="41" vol="87" pan="0" len="19" pos="2425" />
+          <note key="48" vol="86" pan="0" len="19" pos="2471" />
+          <note key="41" vol="86" pan="0" len="19" pos="2472" />
+          <note key="44" vol="86" pan="0" len="19" pos="2472" />
+          <note key="41" vol="102" pan="0" len="19" pos="2519" />
+          <note key="44" vol="102" pan="0" len="19" pos="2519" />
+          <note key="49" vol="102" pan="0" len="19" pos="2519" />
+          <note key="49" vol="96" pan="0" len="19" pos="2567" />
+          <note key="41" vol="96" pan="0" len="19" pos="2568" />
+          <note key="44" vol="96" pan="0" len="19" pos="2569" />
+          <note key="49" vol="94" pan="0" len="19" pos="2615" />
+          <note key="44" vol="94" pan="0" len="19" pos="2616" />
+          <note key="41" vol="94" pan="0" len="19" pos="2617" />
+          <note key="49" vol="92" pan="0" len="19" pos="2662" />
+          <note key="41" vol="92" pan="0" len="19" pos="2664" />
+          <note key="44" vol="92" pan="0" len="19" pos="2664" />
+          <note key="49" vol="103" pan="0" len="19" pos="2710" />
+          <note key="46" vol="103" pan="0" len="19" pos="2711" />
+          <note key="41" vol="103" pan="0" len="19" pos="2712" />
+          <note key="49" vol="91" pan="0" len="19" pos="2758" />
+          <note key="46" vol="91" pan="0" len="19" pos="2759" />
+          <note key="41" vol="91" pan="0" len="19" pos="2760" />
+          <note key="49" vol="93" pan="0" len="19" pos="2806" />
+          <note key="41" vol="93" pan="0" len="19" pos="2807" />
+          <note key="46" vol="93" pan="0" len="19" pos="2807" />
+          <note key="41" vol="94" pan="0" len="19" pos="2854" />
+          <note key="49" vol="94" pan="0" len="19" pos="2854" />
+          <note key="46" vol="94" pan="0" len="19" pos="2856" />
+          <note key="48" vol="101" pan="0" len="19" pos="2903" />
+          <note key="52" vol="101" pan="0" len="19" pos="2903" />
+          <note key="43" vol="101" pan="0" len="19" pos="2904" />
+          <note key="52" vol="92" pan="0" len="19" pos="2952" />
+          <note key="48" vol="92" pan="0" len="19" pos="2953" />
+          <note key="43" vol="92" pan="0" len="19" pos="2954" />
+          <note key="52" vol="91" pan="0" len="19" pos="2999" />
+          <note key="48" vol="91" pan="0" len="19" pos="3000" />
+          <note key="43" vol="91" pan="0" len="19" pos="3001" />
+          <note key="52" vol="88" pan="0" len="19" pos="3047" />
+          <note key="48" vol="88" pan="0" len="19" pos="3048" />
+          <note key="43" vol="88" pan="0" len="19" pos="3049" />
+          <note key="53" vol="74" pan="0" len="192" pos="3072" />
+          <note key="44" vol="74" pan="0" len="191" pos="3073" />
+          <note key="48" vol="74" pan="0" len="195" pos="3074" />
+          <note key="44" vol="83" pan="0" len="195" pos="3264" />
+          <note key="53" vol="83" pan="0" len="191" pos="3264" />
+          <note key="49" vol="83" pan="0" len="191" pos="3265" />
+          <note key="46" vol="84" pan="0" len="195" pos="3455" />
+          <note key="53" vol="84" pan="0" len="195" pos="3455" />
+          <note key="49" vol="84" pan="0" len="195" pos="3456" />
+          <note key="48" vol="84" pan="0" len="194" pos="3647" />
+          <note key="52" vol="84" pan="0" len="195" pos="3647" />
+          <note key="43" vol="84" pan="0" len="195" pos="3648" />
+          <note key="53" vol="87" pan="0" len="19" pos="3839" />
+          <note key="44" vol="87" pan="0" len="19" pos="3840" />
+          <note key="48" vol="87" pan="0" len="19" pos="3841" />
+          <note key="48" vol="86" pan="0" len="19" pos="3864" />
+          <note key="53" vol="86" pan="0" len="19" pos="3864" />
+          <note key="44" vol="86" pan="0" len="19" pos="3865" />
+          <note key="44" vol="87" pan="0" len="19" pos="3888" />
+          <note key="53" vol="87" pan="0" len="19" pos="3888" />
+          <note key="48" vol="87" pan="0" len="19" pos="3890" />
+          <note key="53" vol="86" pan="0" len="19" pos="3911" />
+          <note key="44" vol="86" pan="0" len="19" pos="3913" />
+          <note key="48" vol="86" pan="0" len="19" pos="3913" />
+          <note key="53" vol="89" pan="0" len="19" pos="3935" />
+          <note key="48" vol="89" pan="0" len="19" pos="3936" />
+          <note key="44" vol="89" pan="0" len="19" pos="3937" />
+          <note key="48" vol="94" pan="0" len="19" pos="3960" />
+          <note key="53" vol="94" pan="0" len="19" pos="3960" />
+          <note key="44" vol="94" pan="0" len="19" pos="3962" />
+          <note key="53" vol="93" pan="0" len="19" pos="3983" />
+          <note key="44" vol="93" pan="0" len="19" pos="3984" />
+          <note key="48" vol="93" pan="0" len="19" pos="3984" />
+          <note key="44" vol="98" pan="0" len="19" pos="4008" />
+          <note key="48" vol="98" pan="0" len="19" pos="4008" />
+          <note key="53" vol="98" pan="0" len="19" pos="4008" />
+          <note key="53" vol="93" pan="0" len="19" pos="4032" />
+          <note key="44" vol="93" pan="0" len="19" pos="4033" />
+          <note key="49" vol="93" pan="0" len="19" pos="4033" />
+          <note key="53" vol="96" pan="0" len="19" pos="4055" />
+          <note key="49" vol="96" pan="0" len="19" pos="4056" />
+          <note key="44" vol="96" pan="0" len="19" pos="4057" />
+          <note key="53" vol="92" pan="0" len="19" pos="4080" />
+          <note key="49" vol="92" pan="0" len="19" pos="4081" />
+          <note key="44" vol="92" pan="0" len="19" pos="4082" />
+          <note key="53" vol="97" pan="0" len="19" pos="4104" />
+          <note key="44" vol="97" pan="0" len="19" pos="4105" />
+          <note key="49" vol="97" pan="0" len="19" pos="4106" />
+          <note key="53" vol="97" pan="0" len="19" pos="4127" />
+          <note key="49" vol="97" pan="0" len="19" pos="4128" />
+          <note key="44" vol="97" pan="0" len="19" pos="4129" />
+          <note key="53" vol="98" pan="0" len="19" pos="4151" />
+          <note key="44" vol="98" pan="0" len="19" pos="4152" />
+          <note key="49" vol="98" pan="0" len="19" pos="4152" />
+          <note key="44" vol="101" pan="0" len="19" pos="4175" />
+          <note key="53" vol="101" pan="0" len="19" pos="4175" />
+          <note key="49" vol="101" pan="0" len="19" pos="4176" />
+          <note key="49" vol="106" pan="0" len="19" pos="4199" />
+          <note key="53" vol="106" pan="0" len="19" pos="4199" />
+          <note key="44" vol="106" pan="0" len="19" pos="4200" />
+          <note key="53" vol="97" pan="0" len="19" pos="4222" />
+          <note key="46" vol="97" pan="0" len="19" pos="4224" />
+          <note key="49" vol="97" pan="0" len="19" pos="4224" />
+          <note key="53" vol="97" pan="0" len="19" pos="4247" />
+          <note key="46" vol="97" pan="0" len="19" pos="4248" />
+          <note key="49" vol="97" pan="0" len="19" pos="4248" />
+          <note key="53" vol="97" pan="0" len="19" pos="4271" />
+          <note key="49" vol="97" pan="0" len="19" pos="4272" />
+          <note key="46" vol="97" pan="0" len="19" pos="4273" />
+          <note key="53" vol="103" pan="0" len="19" pos="4295" />
+          <note key="46" vol="103" pan="0" len="19" pos="4296" />
+          <note key="49" vol="103" pan="0" len="19" pos="4297" />
+          <note key="53" vol="101" pan="0" len="19" pos="4318" />
+          <note key="46" vol="101" pan="0" len="19" pos="4319" />
+          <note key="49" vol="101" pan="0" len="19" pos="4319" />
+          <note key="53" vol="105" pan="0" len="19" pos="4343" />
+          <note key="46" vol="105" pan="0" len="19" pos="4344" />
+          <note key="49" vol="105" pan="0" len="19" pos="4344" />
+          <note key="53" vol="108" pan="0" len="19" pos="4367" />
+          <note key="49" vol="108" pan="0" len="19" pos="4368" />
+          <note key="46" vol="108" pan="0" len="19" pos="4369" />
+          <note key="53" vol="108" pan="0" len="19" pos="4391" />
+          <note key="49" vol="108" pan="0" len="19" pos="4392" />
+          <note key="46" vol="108" pan="0" len="19" pos="4393" />
+          <note key="52" vol="97" pan="0" len="19" pos="4414" />
+          <note key="43" vol="97" pan="0" len="19" pos="4415" />
+          <note key="48" vol="97" pan="0" len="19" pos="4416" />
+          <note key="43" vol="100" pan="0" len="19" pos="4438" />
+          <note key="48" vol="100" pan="0" len="19" pos="4438" />
+          <note key="52" vol="100" pan="0" len="19" pos="4438" />
+          <note key="43" vol="98" pan="0" len="19" pos="4462" />
+          <note key="52" vol="98" pan="0" len="19" pos="4462" />
+          <note key="48" vol="98" pan="0" len="19" pos="4464" />
+          <note key="43" vol="97" pan="0" len="19" pos="4487" />
+          <note key="48" vol="97" pan="0" len="19" pos="4487" />
+          <note key="52" vol="97" pan="0" len="19" pos="4487" />
+          <note key="48" vol="98" pan="0" len="19" pos="4510" />
+          <note key="52" vol="98" pan="0" len="19" pos="4510" />
+          <note key="43" vol="98" pan="0" len="19" pos="4511" />
+          <note key="48" vol="105" pan="0" len="19" pos="4535" />
+          <note key="52" vol="105" pan="0" len="19" pos="4535" />
+          <note key="43" vol="105" pan="0" len="19" pos="4536" />
+          <note key="43" vol="102" pan="0" len="19" pos="4559" />
+          <note key="52" vol="102" pan="0" len="19" pos="4559" />
+          <note key="48" vol="102" pan="0" len="19" pos="4560" />
+          <note key="52" vol="107" pan="0" len="19" pos="4584" />
+          <note key="43" vol="107" pan="0" len="19" pos="4585" />
+          <note key="48" vol="107" pan="0" len="19" pos="4585" />
+          <note key="48" vol="102" pan="0" len="19" pos="4632" />
+          <note key="41" vol="102" pan="0" len="19" pos="4633" />
+          <note key="44" vol="102" pan="0" len="19" pos="4633" />
+          <note key="41" vol="89" pan="0" len="19" pos="4680" />
+          <note key="48" vol="89" pan="0" len="19" pos="4680" />
+          <note key="44" vol="89" pan="0" len="19" pos="4682" />
+          <note key="48" vol="92" pan="0" len="19" pos="4726" />
+          <note key="41" vol="92" pan="0" len="19" pos="4728" />
+          <note key="44" vol="92" pan="0" len="19" pos="4728" />
+          <note key="48" vol="91" pan="0" len="19" pos="4775" />
+          <note key="41" vol="91" pan="0" len="19" pos="4776" />
+          <note key="44" vol="91" pan="0" len="19" pos="4776" />
+          <note key="44" vol="106" pan="0" len="19" pos="4823" />
+          <note key="49" vol="106" pan="0" len="19" pos="4823" />
+          <note key="41" vol="106" pan="0" len="19" pos="4825" />
+          <note key="49" vol="92" pan="0" len="19" pos="4871" />
+          <note key="41" vol="92" pan="0" len="19" pos="4872" />
+          <note key="44" vol="92" pan="0" len="19" pos="4872" />
+          <note key="44" vol="94" pan="0" len="19" pos="4919" />
+          <note key="49" vol="94" pan="0" len="19" pos="4919" />
+          <note key="41" vol="94" pan="0" len="19" pos="4920" />
+          <note key="41" vol="93" pan="0" len="19" pos="4967" />
+          <note key="49" vol="93" pan="0" len="19" pos="4967" />
+          <note key="44" vol="93" pan="0" len="19" pos="4969" />
+          <note key="49" vol="107" pan="0" len="19" pos="5015" />
+          <note key="46" vol="107" pan="0" len="19" pos="5016" />
+          <note key="41" vol="107" pan="0" len="19" pos="5017" />
+          <note key="41" vol="97" pan="0" len="19" pos="5062" />
+          <note key="49" vol="97" pan="0" len="19" pos="5062" />
+          <note key="46" vol="97" pan="0" len="19" pos="5063" />
+          <note key="41" vol="94" pan="0" len="19" pos="5110" />
+          <note key="46" vol="94" pan="0" len="19" pos="5110" />
+          <note key="49" vol="94" pan="0" len="19" pos="5110" />
+          <note key="49" vol="94" pan="0" len="19" pos="5158" />
+          <note key="41" vol="94" pan="0" len="19" pos="5159" />
+          <note key="46" vol="94" pan="0" len="19" pos="5159" />
+          <note key="43" vol="105" pan="0" len="19" pos="5207" />
+          <note key="52" vol="105" pan="0" len="19" pos="5207" />
+          <note key="48" vol="105" pan="0" len="19" pos="5208" />
+          <note key="48" vol="93" pan="0" len="19" pos="5256" />
+          <note key="52" vol="93" pan="0" len="19" pos="5256" />
+          <note key="43" vol="93" pan="0" len="19" pos="5257" />
+          <note key="52" vol="91" pan="0" len="19" pos="5303" />
+          <note key="43" vol="91" pan="0" len="19" pos="5304" />
+          <note key="48" vol="91" pan="0" len="19" pos="5304" />
+          <note key="52" vol="89" pan="0" len="19" pos="5350" />
+          <note key="43" vol="89" pan="0" len="19" pos="5352" />
+          <note key="48" vol="89" pan="0" len="19" pos="5352" />
+          <note key="53" vol="111" pan="0" len="19" pos="5399" />
+          <note key="44" vol="111" pan="0" len="19" pos="5400" />
+          <note key="48" vol="111" pan="0" len="19" pos="5400" />
+          <note key="53" vol="93" pan="0" len="19" pos="5446" />
+          <note key="44" vol="93" pan="0" len="19" pos="5448" />
+          <note key="48" vol="93" pan="0" len="19" pos="5448" />
+          <note key="44" vol="91" pan="0" len="19" pos="5495" />
+          <note key="53" vol="91" pan="0" len="19" pos="5495" />
+          <note key="48" vol="91" pan="0" len="19" pos="5496" />
+          <note key="53" vol="88" pan="0" len="19" pos="5543" />
+          <note key="44" vol="88" pan="0" len="19" pos="5544" />
+          <note key="48" vol="88" pan="0" len="19" pos="5545" />
+          <note key="53" vol="101" pan="0" len="19" pos="5591" />
+          <note key="44" vol="101" pan="0" len="19" pos="5592" />
+          <note key="49" vol="101" pan="0" len="19" pos="5593" />
+          <note key="53" vol="94" pan="0" len="19" pos="5639" />
+          <note key="44" vol="94" pan="0" len="19" pos="5640" />
+          <note key="49" vol="94" pan="0" len="19" pos="5641" />
+          <note key="44" vol="91" pan="0" len="19" pos="5686" />
+          <note key="53" vol="91" pan="0" len="19" pos="5686" />
+          <note key="49" vol="91" pan="0" len="19" pos="5687" />
+          <note key="53" vol="88" pan="0" len="19" pos="5735" />
+          <note key="44" vol="88" pan="0" len="19" pos="5736" />
+          <note key="49" vol="88" pan="0" len="19" pos="5737" />
+          <note key="41" vol="103" pan="0" len="19" pos="5783" />
+          <note key="46" vol="103" pan="0" len="19" pos="5783" />
+          <note key="49" vol="103" pan="0" len="19" pos="5783" />
+          <note key="49" vol="92" pan="0" len="19" pos="5831" />
+          <note key="41" vol="92" pan="0" len="19" pos="5832" />
+          <note key="46" vol="92" pan="0" len="19" pos="5832" />
+          <note key="41" vol="91" pan="0" len="19" pos="5879" />
+          <note key="49" vol="91" pan="0" len="19" pos="5879" />
+          <note key="46" vol="91" pan="0" len="19" pos="5881" />
+          <note key="49" vol="93" pan="0" len="19" pos="5927" />
+          <note key="41" vol="93" pan="0" len="19" pos="5928" />
+          <note key="46" vol="93" pan="0" len="19" pos="5928" />
+          <note key="52" vol="103" pan="0" len="19" pos="5975" />
+          <note key="43" vol="103" pan="0" len="19" pos="5977" />
+          <note key="48" vol="103" pan="0" len="19" pos="5977" />
+          <note key="52" vol="88" pan="0" len="19" pos="6023" />
+          <note key="43" vol="88" pan="0" len="19" pos="6025" />
+          <note key="48" vol="88" pan="0" len="19" pos="6025" />
+          <note key="52" vol="88" pan="0" len="19" pos="6071" />
+          <note key="43" vol="88" pan="0" len="19" pos="6072" />
+          <note key="48" vol="88" pan="0" len="19" pos="6072" />
+          <note key="43" vol="86" pan="0" len="19" pos="6120" />
+          <note key="52" vol="86" pan="0" len="19" pos="6120" />
+          <note key="48" vol="86" pan="0" len="19" pos="6121" />
+        </pattern>
+      </track>
+      <track type="0" name="drums kick" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/kick01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="57" vol="144" pan="0" len="12" pos="0" />
+          <note key="57" vol="134" pan="0" len="12" pos="48" />
+          <note key="57" vol="134" pan="0" len="12" pos="96" />
+          <note key="57" vol="134" pan="0" len="12" pos="144" />
+          <note key="57" vol="144" pan="0" len="12" pos="192" />
+          <note key="57" vol="134" pan="0" len="12" pos="240" />
+          <note key="57" vol="134" pan="0" len="12" pos="288" />
+          <note key="57" vol="134" pan="0" len="12" pos="336" />
+          <note key="57" vol="144" pan="0" len="12" pos="384" />
+          <note key="57" vol="134" pan="0" len="12" pos="432" />
+          <note key="57" vol="134" pan="0" len="12" pos="480" />
+          <note key="57" vol="134" pan="0" len="12" pos="528" />
+          <note key="57" vol="144" pan="0" len="12" pos="576" />
+          <note key="57" vol="134" pan="0" len="12" pos="624" />
+          <note key="57" vol="134" pan="0" len="12" pos="672" />
+          <note key="57" vol="134" pan="0" len="12" pos="720" />
+          <note key="57" vol="144" pan="0" len="12" pos="768" />
+          <note key="57" vol="134" pan="0" len="12" pos="816" />
+          <note key="57" vol="134" pan="0" len="12" pos="864" />
+          <note key="57" vol="134" pan="0" len="12" pos="912" />
+          <note key="57" vol="144" pan="0" len="12" pos="960" />
+          <note key="57" vol="134" pan="0" len="12" pos="1008" />
+          <note key="57" vol="134" pan="0" len="12" pos="1056" />
+          <note key="57" vol="134" pan="0" len="12" pos="1104" />
+          <note key="57" vol="144" pan="0" len="12" pos="1152" />
+          <note key="57" vol="134" pan="0" len="12" pos="1200" />
+          <note key="57" vol="134" pan="0" len="12" pos="1248" />
+          <note key="57" vol="134" pan="0" len="12" pos="1296" />
+          <note key="57" vol="144" pan="0" len="12" pos="1344" />
+          <note key="57" vol="134" pan="0" len="12" pos="1392" />
+          <note key="57" vol="134" pan="0" len="12" pos="1440" />
+          <note key="57" vol="134" pan="0" len="12" pos="1488" />
+          <note key="57" vol="144" pan="0" len="12" pos="1536" />
+          <note key="57" vol="134" pan="0" len="12" pos="1584" />
+          <note key="57" vol="134" pan="0" len="12" pos="1632" />
+          <note key="57" vol="134" pan="0" len="12" pos="1680" />
+          <note key="57" vol="144" pan="0" len="12" pos="1728" />
+          <note key="57" vol="134" pan="0" len="12" pos="1776" />
+          <note key="57" vol="134" pan="0" len="12" pos="1824" />
+          <note key="57" vol="134" pan="0" len="12" pos="1872" />
+          <note key="57" vol="144" pan="0" len="12" pos="1920" />
+          <note key="57" vol="134" pan="0" len="12" pos="1968" />
+          <note key="57" vol="134" pan="0" len="12" pos="2016" />
+          <note key="57" vol="134" pan="0" len="12" pos="2064" />
+          <note key="57" vol="144" pan="0" len="12" pos="2112" />
+          <note key="57" vol="134" pan="0" len="12" pos="2160" />
+          <note key="57" vol="134" pan="0" len="12" pos="2208" />
+          <note key="57" vol="134" pan="0" len="12" pos="2256" />
+          <note key="57" vol="144" pan="0" len="12" pos="2304" />
+          <note key="57" vol="134" pan="0" len="12" pos="2352" />
+          <note key="57" vol="134" pan="0" len="12" pos="2400" />
+          <note key="57" vol="134" pan="0" len="12" pos="2448" />
+          <note key="57" vol="144" pan="0" len="12" pos="2496" />
+          <note key="57" vol="134" pan="0" len="12" pos="2544" />
+          <note key="57" vol="134" pan="0" len="12" pos="2592" />
+          <note key="57" vol="134" pan="0" len="12" pos="2640" />
+          <note key="57" vol="144" pan="0" len="12" pos="2688" />
+          <note key="57" vol="134" pan="0" len="12" pos="2736" />
+          <note key="57" vol="134" pan="0" len="12" pos="2784" />
+          <note key="57" vol="134" pan="0" len="12" pos="2832" />
+          <note key="57" vol="144" pan="0" len="12" pos="2880" />
+          <note key="57" vol="134" pan="0" len="12" pos="2928" />
+          <note key="57" vol="134" pan="0" len="12" pos="2976" />
+          <note key="57" vol="134" pan="0" len="12" pos="3024" />
+          <note key="57" vol="144" pan="0" len="12" pos="3840" />
+          <note key="57" vol="134" pan="0" len="12" pos="3888" />
+          <note key="57" vol="134" pan="0" len="12" pos="3936" />
+          <note key="57" vol="134" pan="0" len="12" pos="3984" />
+          <note key="57" vol="144" pan="0" len="12" pos="4032" />
+          <note key="57" vol="134" pan="0" len="12" pos="4080" />
+          <note key="57" vol="134" pan="0" len="12" pos="4128" />
+          <note key="57" vol="134" pan="0" len="12" pos="4176" />
+          <note key="57" vol="144" pan="0" len="12" pos="4224" />
+          <note key="57" vol="134" pan="0" len="12" pos="4272" />
+          <note key="57" vol="134" pan="0" len="12" pos="4320" />
+          <note key="57" vol="134" pan="0" len="12" pos="4368" />
+          <note key="57" vol="144" pan="0" len="12" pos="4416" />
+          <note key="57" vol="134" pan="0" len="12" pos="4464" />
+          <note key="57" vol="134" pan="0" len="12" pos="4512" />
+          <note key="57" vol="134" pan="0" len="12" pos="4560" />
+          <note key="57" vol="144" pan="0" len="12" pos="4608" />
+          <note key="57" vol="134" pan="0" len="12" pos="4656" />
+          <note key="57" vol="134" pan="0" len="12" pos="4704" />
+          <note key="57" vol="134" pan="0" len="12" pos="4752" />
+          <note key="57" vol="144" pan="0" len="12" pos="4800" />
+          <note key="57" vol="134" pan="0" len="12" pos="4848" />
+          <note key="57" vol="134" pan="0" len="12" pos="4896" />
+          <note key="57" vol="134" pan="0" len="12" pos="4944" />
+          <note key="57" vol="144" pan="0" len="12" pos="4992" />
+          <note key="57" vol="134" pan="0" len="12" pos="5040" />
+          <note key="57" vol="134" pan="0" len="12" pos="5088" />
+          <note key="57" vol="134" pan="0" len="12" pos="5136" />
+          <note key="57" vol="144" pan="0" len="12" pos="5184" />
+          <note key="57" vol="134" pan="0" len="12" pos="5232" />
+          <note key="57" vol="134" pan="0" len="12" pos="5280" />
+          <note key="57" vol="134" pan="0" len="12" pos="5328" />
+          <note key="57" vol="144" pan="0" len="12" pos="5376" />
+          <note key="57" vol="134" pan="0" len="12" pos="5424" />
+          <note key="57" vol="134" pan="0" len="12" pos="5472" />
+          <note key="57" vol="134" pan="0" len="12" pos="5520" />
+          <note key="57" vol="144" pan="0" len="12" pos="5568" />
+          <note key="57" vol="134" pan="0" len="12" pos="5616" />
+          <note key="57" vol="134" pan="0" len="12" pos="5664" />
+          <note key="57" vol="134" pan="0" len="12" pos="5712" />
+          <note key="57" vol="144" pan="0" len="12" pos="5760" />
+          <note key="57" vol="134" pan="0" len="12" pos="5808" />
+          <note key="57" vol="134" pan="0" len="12" pos="5856" />
+          <note key="57" vol="134" pan="0" len="12" pos="5904" />
+          <note key="57" vol="144" pan="0" len="12" pos="5952" />
+          <note key="57" vol="134" pan="0" len="12" pos="6000" />
+          <note key="57" vol="134" pan="0" len="12" pos="6048" />
+          <note key="57" vol="134" pan="0" len="12" pos="6096" />
+        </pattern>
+      </track>
+      <track type="0" name="drums crash" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/crash01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="4800">
+          <note key="57" vol="131" pan="0" len="12" pos="0" />
+          <note key="57" vol="131" pan="0" len="12" pos="1536" />
+          <note key="57" vol="111" pan="0" len="12" pos="3072" />
+          <note key="57" vol="131" pan="0" len="12" pos="4608" />
+        </pattern>
+      </track>
+      <track type="0" name="drums openhat" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/hihat_opened01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="57" vol="98" pan="0" len="12" pos="24" />
+          <note key="57" vol="98" pan="0" len="12" pos="72" />
+          <note key="57" vol="98" pan="0" len="12" pos="120" />
+          <note key="57" vol="98" pan="0" len="12" pos="168" />
+          <note key="57" vol="98" pan="0" len="12" pos="216" />
+          <note key="57" vol="98" pan="0" len="12" pos="264" />
+          <note key="57" vol="98" pan="0" len="12" pos="312" />
+          <note key="57" vol="98" pan="0" len="12" pos="360" />
+          <note key="57" vol="98" pan="0" len="12" pos="408" />
+          <note key="57" vol="98" pan="0" len="12" pos="456" />
+          <note key="57" vol="98" pan="0" len="12" pos="504" />
+          <note key="57" vol="98" pan="0" len="12" pos="552" />
+          <note key="57" vol="98" pan="0" len="12" pos="600" />
+          <note key="57" vol="98" pan="0" len="12" pos="648" />
+          <note key="57" vol="98" pan="0" len="12" pos="696" />
+          <note key="57" vol="98" pan="0" len="12" pos="744" />
+          <note key="57" vol="98" pan="0" len="12" pos="792" />
+          <note key="57" vol="98" pan="0" len="12" pos="840" />
+          <note key="57" vol="98" pan="0" len="12" pos="888" />
+          <note key="57" vol="98" pan="0" len="12" pos="936" />
+          <note key="57" vol="98" pan="0" len="12" pos="984" />
+          <note key="57" vol="98" pan="0" len="12" pos="1032" />
+          <note key="57" vol="98" pan="0" len="12" pos="1080" />
+          <note key="57" vol="98" pan="0" len="12" pos="1128" />
+          <note key="57" vol="98" pan="0" len="12" pos="1176" />
+          <note key="57" vol="98" pan="0" len="12" pos="1224" />
+          <note key="57" vol="98" pan="0" len="12" pos="1272" />
+          <note key="57" vol="98" pan="0" len="12" pos="1320" />
+          <note key="57" vol="98" pan="0" len="12" pos="1368" />
+          <note key="57" vol="98" pan="0" len="12" pos="1416" />
+          <note key="57" vol="98" pan="0" len="12" pos="1464" />
+          <note key="57" vol="98" pan="0" len="12" pos="1512" />
+          <note key="57" vol="98" pan="0" len="12" pos="1560" />
+          <note key="57" vol="98" pan="0" len="12" pos="1608" />
+          <note key="57" vol="98" pan="0" len="12" pos="1656" />
+          <note key="57" vol="98" pan="0" len="12" pos="1704" />
+          <note key="57" vol="98" pan="0" len="12" pos="1752" />
+          <note key="57" vol="98" pan="0" len="12" pos="1800" />
+          <note key="57" vol="98" pan="0" len="12" pos="1848" />
+          <note key="57" vol="98" pan="0" len="12" pos="1896" />
+          <note key="57" vol="98" pan="0" len="12" pos="1944" />
+          <note key="57" vol="98" pan="0" len="12" pos="1992" />
+          <note key="57" vol="98" pan="0" len="12" pos="2040" />
+          <note key="57" vol="98" pan="0" len="12" pos="2088" />
+          <note key="57" vol="98" pan="0" len="12" pos="2136" />
+          <note key="57" vol="98" pan="0" len="12" pos="2184" />
+          <note key="57" vol="98" pan="0" len="12" pos="2232" />
+          <note key="57" vol="98" pan="0" len="12" pos="2280" />
+          <note key="57" vol="98" pan="0" len="12" pos="2328" />
+          <note key="57" vol="98" pan="0" len="12" pos="2376" />
+          <note key="57" vol="98" pan="0" len="12" pos="2424" />
+          <note key="57" vol="98" pan="0" len="12" pos="2472" />
+          <note key="57" vol="98" pan="0" len="12" pos="2520" />
+          <note key="57" vol="98" pan="0" len="12" pos="2568" />
+          <note key="57" vol="98" pan="0" len="12" pos="2616" />
+          <note key="57" vol="98" pan="0" len="12" pos="2664" />
+          <note key="57" vol="98" pan="0" len="12" pos="2712" />
+          <note key="57" vol="98" pan="0" len="12" pos="2760" />
+          <note key="57" vol="98" pan="0" len="12" pos="2808" />
+          <note key="57" vol="98" pan="0" len="12" pos="2856" />
+          <note key="57" vol="98" pan="0" len="12" pos="2904" />
+          <note key="57" vol="98" pan="0" len="12" pos="2952" />
+          <note key="57" vol="98" pan="0" len="12" pos="3000" />
+          <note key="57" vol="98" pan="0" len="12" pos="3048" />
+          <note key="57" vol="98" pan="0" len="12" pos="4632" />
+          <note key="57" vol="98" pan="0" len="12" pos="4680" />
+          <note key="57" vol="98" pan="0" len="12" pos="4728" />
+          <note key="57" vol="98" pan="0" len="12" pos="4776" />
+          <note key="57" vol="98" pan="0" len="12" pos="4824" />
+          <note key="57" vol="98" pan="0" len="12" pos="4872" />
+          <note key="57" vol="98" pan="0" len="12" pos="4920" />
+          <note key="57" vol="98" pan="0" len="12" pos="4968" />
+          <note key="57" vol="98" pan="0" len="12" pos="5016" />
+          <note key="57" vol="98" pan="0" len="12" pos="5064" />
+          <note key="57" vol="98" pan="0" len="12" pos="5112" />
+          <note key="57" vol="98" pan="0" len="12" pos="5160" />
+          <note key="57" vol="98" pan="0" len="12" pos="5208" />
+          <note key="57" vol="98" pan="0" len="12" pos="5256" />
+          <note key="57" vol="98" pan="0" len="12" pos="5304" />
+          <note key="57" vol="98" pan="0" len="12" pos="5352" />
+          <note key="57" vol="98" pan="0" len="12" pos="5400" />
+          <note key="57" vol="98" pan="0" len="12" pos="5448" />
+          <note key="57" vol="98" pan="0" len="12" pos="5496" />
+          <note key="57" vol="98" pan="0" len="12" pos="5544" />
+          <note key="57" vol="98" pan="0" len="12" pos="5592" />
+          <note key="57" vol="98" pan="0" len="12" pos="5640" />
+          <note key="57" vol="98" pan="0" len="12" pos="5688" />
+          <note key="57" vol="98" pan="0" len="12" pos="5736" />
+          <note key="57" vol="98" pan="0" len="12" pos="5784" />
+          <note key="57" vol="98" pan="0" len="12" pos="5832" />
+          <note key="57" vol="98" pan="0" len="12" pos="5880" />
+          <note key="57" vol="98" pan="0" len="12" pos="5928" />
+          <note key="57" vol="98" pan="0" len="12" pos="5976" />
+          <note key="57" vol="98" pan="0" len="12" pos="6024" />
+          <note key="57" vol="98" pan="0" len="12" pos="6072" />
+          <note key="57" vol="98" pan="0" len="12" pos="6120" />
+        </pattern>
+      </track>
+      <track type="0" name="drums snare" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/snare01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="57" vol="93" pan="0" len="12" pos="48" />
+          <note key="57" vol="93" pan="0" len="12" pos="144" />
+          <note key="57" vol="93" pan="0" len="12" pos="240" />
+          <note key="57" vol="93" pan="0" len="12" pos="336" />
+          <note key="57" vol="93" pan="0" len="12" pos="432" />
+          <note key="57" vol="93" pan="0" len="12" pos="528" />
+          <note key="57" vol="93" pan="0" len="12" pos="624" />
+          <note key="57" vol="93" pan="0" len="12" pos="720" />
+          <note key="57" vol="93" pan="0" len="12" pos="816" />
+          <note key="57" vol="93" pan="0" len="12" pos="912" />
+          <note key="57" vol="93" pan="0" len="12" pos="1008" />
+          <note key="57" vol="93" pan="0" len="12" pos="1104" />
+          <note key="57" vol="93" pan="0" len="12" pos="1200" />
+          <note key="57" vol="93" pan="0" len="12" pos="1296" />
+          <note key="57" vol="93" pan="0" len="12" pos="1392" />
+          <note key="57" vol="93" pan="0" len="12" pos="1488" />
+          <note key="57" vol="93" pan="0" len="12" pos="1584" />
+          <note key="57" vol="93" pan="0" len="12" pos="1680" />
+          <note key="57" vol="93" pan="0" len="12" pos="1776" />
+          <note key="57" vol="93" pan="0" len="12" pos="1872" />
+          <note key="57" vol="93" pan="0" len="12" pos="1968" />
+          <note key="57" vol="93" pan="0" len="12" pos="2064" />
+          <note key="57" vol="93" pan="0" len="12" pos="2160" />
+          <note key="57" vol="93" pan="0" len="12" pos="2256" />
+          <note key="57" vol="93" pan="0" len="12" pos="2352" />
+          <note key="57" vol="93" pan="0" len="12" pos="2448" />
+          <note key="57" vol="93" pan="0" len="12" pos="2544" />
+          <note key="57" vol="93" pan="0" len="12" pos="2640" />
+          <note key="57" vol="93" pan="0" len="12" pos="2736" />
+          <note key="57" vol="93" pan="0" len="12" pos="2832" />
+          <note key="57" vol="93" pan="0" len="12" pos="2928" />
+          <note key="57" vol="93" pan="0" len="12" pos="3024" />
+          <note key="57" vol="76" pan="0" len="12" pos="3840" />
+          <note key="57" vol="78" pan="0" len="12" pos="3888" />
+          <note key="57" vol="81" pan="0" len="12" pos="3936" />
+          <note key="57" vol="83" pan="0" len="12" pos="3984" />
+          <note key="57" vol="88" pan="0" len="12" pos="4032" />
+          <note key="57" vol="91" pan="0" len="12" pos="4056" />
+          <note key="57" vol="93" pan="0" len="12" pos="4080" />
+          <note key="57" vol="96" pan="0" len="12" pos="4104" />
+          <note key="57" vol="98" pan="0" len="12" pos="4128" />
+          <note key="57" vol="101" pan="0" len="12" pos="4152" />
+          <note key="57" vol="103" pan="0" len="12" pos="4176" />
+          <note key="57" vol="106" pan="0" len="12" pos="4200" />
+          <note key="57" vol="101" pan="0" len="12" pos="4224" />
+          <note key="57" vol="103" pan="0" len="12" pos="4236" />
+          <note key="57" vol="106" pan="0" len="12" pos="4248" />
+          <note key="57" vol="108" pan="0" len="12" pos="4260" />
+          <note key="57" vol="111" pan="0" len="12" pos="4272" />
+          <note key="57" vol="113" pan="0" len="12" pos="4284" />
+          <note key="57" vol="116" pan="0" len="12" pos="4296" />
+          <note key="57" vol="118" pan="0" len="12" pos="4308" />
+          <note key="57" vol="121" pan="0" len="12" pos="4320" />
+          <note key="57" vol="123" pan="0" len="12" pos="4332" />
+          <note key="57" vol="126" pan="0" len="12" pos="4344" />
+          <note key="57" vol="129" pan="0" len="12" pos="4356" />
+          <note key="57" vol="131" pan="0" len="12" pos="4368" />
+          <note key="57" vol="134" pan="0" len="12" pos="4380" />
+          <note key="57" vol="136" pan="0" len="12" pos="4392" />
+          <note key="57" vol="139" pan="0" len="12" pos="4404" />
+          <note key="57" vol="113" pan="0" len="12" pos="4416" />
+          <note key="57" vol="116" pan="0" len="12" pos="4428" />
+          <note key="57" vol="118" pan="0" len="12" pos="4440" />
+          <note key="57" vol="121" pan="0" len="12" pos="4452" />
+          <note key="57" vol="123" pan="0" len="12" pos="4464" />
+          <note key="57" vol="126" pan="0" len="12" pos="4476" />
+          <note key="57" vol="129" pan="0" len="12" pos="4488" />
+          <note key="57" vol="131" pan="0" len="12" pos="4500" />
+          <note key="57" vol="134" pan="0" len="12" pos="4512" />
+          <note key="57" vol="136" pan="0" len="12" pos="4524" />
+          <note key="57" vol="139" pan="0" len="12" pos="4536" />
+          <note key="57" vol="141" pan="0" len="12" pos="4548" />
+          <note key="57" vol="144" pan="0" len="12" pos="4560" />
+          <note key="57" vol="146" pan="0" len="12" pos="4572" />
+          <note key="57" vol="149" pan="0" len="12" pos="4584" />
+          <note key="57" vol="151" pan="0" len="12" pos="4596" />
+          <note key="57" vol="93" pan="0" len="12" pos="4656" />
+          <note key="57" vol="93" pan="0" len="12" pos="4752" />
+          <note key="57" vol="93" pan="0" len="12" pos="4848" />
+          <note key="57" vol="93" pan="0" len="12" pos="4944" />
+          <note key="57" vol="93" pan="0" len="12" pos="5040" />
+          <note key="57" vol="93" pan="0" len="12" pos="5136" />
+          <note key="57" vol="93" pan="0" len="12" pos="5232" />
+          <note key="57" vol="93" pan="0" len="12" pos="5328" />
+          <note key="57" vol="93" pan="0" len="12" pos="5424" />
+          <note key="57" vol="93" pan="0" len="12" pos="5520" />
+          <note key="57" vol="93" pan="0" len="12" pos="5616" />
+          <note key="57" vol="93" pan="0" len="12" pos="5712" />
+          <note key="57" vol="93" pan="0" len="12" pos="5808" />
+          <note key="57" vol="93" pan="0" len="12" pos="5904" />
+          <note key="57" vol="93" pan="0" len="12" pos="6000" />
+          <note key="57" vol="93" pan="0" len="12" pos="6096" />
+        </pattern>
+      </track>
+      <track type="0" name="drums clap" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/clap01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="57" vol="126" pan="0" len="12" pos="48" />
+          <note key="57" vol="126" pan="0" len="12" pos="144" />
+          <note key="57" vol="126" pan="0" len="12" pos="240" />
+          <note key="57" vol="126" pan="0" len="12" pos="336" />
+          <note key="57" vol="126" pan="0" len="12" pos="432" />
+          <note key="57" vol="126" pan="0" len="12" pos="528" />
+          <note key="57" vol="126" pan="0" len="12" pos="624" />
+          <note key="57" vol="126" pan="0" len="12" pos="720" />
+          <note key="57" vol="126" pan="0" len="12" pos="816" />
+          <note key="57" vol="126" pan="0" len="12" pos="912" />
+          <note key="57" vol="126" pan="0" len="12" pos="1008" />
+          <note key="57" vol="126" pan="0" len="12" pos="1104" />
+          <note key="57" vol="126" pan="0" len="12" pos="1200" />
+          <note key="57" vol="126" pan="0" len="12" pos="1296" />
+          <note key="57" vol="126" pan="0" len="12" pos="1392" />
+          <note key="57" vol="126" pan="0" len="12" pos="1488" />
+          <note key="57" vol="126" pan="0" len="12" pos="1584" />
+          <note key="57" vol="126" pan="0" len="12" pos="1680" />
+          <note key="57" vol="126" pan="0" len="12" pos="1776" />
+          <note key="57" vol="126" pan="0" len="12" pos="1872" />
+          <note key="57" vol="126" pan="0" len="12" pos="1968" />
+          <note key="57" vol="126" pan="0" len="12" pos="2064" />
+          <note key="57" vol="126" pan="0" len="12" pos="2160" />
+          <note key="57" vol="126" pan="0" len="12" pos="2256" />
+          <note key="57" vol="126" pan="0" len="12" pos="2352" />
+          <note key="57" vol="126" pan="0" len="12" pos="2448" />
+          <note key="57" vol="126" pan="0" len="12" pos="2544" />
+          <note key="57" vol="126" pan="0" len="12" pos="2640" />
+          <note key="57" vol="126" pan="0" len="12" pos="2736" />
+          <note key="57" vol="126" pan="0" len="12" pos="2832" />
+          <note key="57" vol="126" pan="0" len="12" pos="2928" />
+          <note key="57" vol="126" pan="0" len="12" pos="3024" />
+          <note key="57" vol="121" pan="0" len="12" pos="3048" />
+          <note key="57" vol="106" pan="0" len="12" pos="3168" />
+          <note key="57" vol="106" pan="0" len="12" pos="3360" />
+          <note key="57" vol="106" pan="0" len="12" pos="3552" />
+          <note key="57" vol="106" pan="0" len="12" pos="3744" />
+          <note key="57" vol="126" pan="0" len="12" pos="4656" />
+          <note key="57" vol="126" pan="0" len="12" pos="4752" />
+          <note key="57" vol="126" pan="0" len="12" pos="4848" />
+          <note key="57" vol="126" pan="0" len="12" pos="4944" />
+          <note key="57" vol="126" pan="0" len="12" pos="5040" />
+          <note key="57" vol="126" pan="0" len="12" pos="5136" />
+          <note key="57" vol="126" pan="0" len="12" pos="5232" />
+          <note key="57" vol="126" pan="0" len="12" pos="5328" />
+          <note key="57" vol="126" pan="0" len="12" pos="5424" />
+          <note key="57" vol="126" pan="0" len="12" pos="5520" />
+          <note key="57" vol="126" pan="0" len="12" pos="5616" />
+          <note key="57" vol="126" pan="0" len="12" pos="5712" />
+          <note key="57" vol="126" pan="0" len="12" pos="5808" />
+          <note key="57" vol="126" pan="0" len="12" pos="5904" />
+          <note key="57" vol="126" pan="0" len="12" pos="6000" />
+          <note key="57" vol="126" pan="0" len="12" pos="6096" />
+        </pattern>
+      </track>
+      <track type="0" name="drums tom" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/tom01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="57" vol="121" pan="0" len="12" pos="6048" />
+          <note key="57" vol="126" pan="0" len="12" pos="6072" />
+          <note key="57" vol="131" pan="0" len="12" pos="6096" />
+          <note key="57" vol="136" pan="0" len="12" pos="6120" />
+        </pattern>
+      </track>
+      <track type="0" name="gravel" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="audiofileprocessor">
+            <audiofileprocessor src="drums/hihat_closed01.ogg" amp="100" sframe="0" eframe="1" lframe="0" looped="0" reversed="0" interp="1" stutter="0" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="57" vol="98" pan="0" len="12" pos="0" />
+          <note key="57" vol="73" pan="0" len="12" pos="12" />
+          <note key="57" vol="83" pan="0" len="12" pos="24" />
+          <note key="57" vol="73" pan="0" len="12" pos="36" />
+          <note key="57" vol="98" pan="0" len="12" pos="48" />
+          <note key="57" vol="73" pan="0" len="12" pos="60" />
+          <note key="57" vol="83" pan="0" len="12" pos="72" />
+          <note key="57" vol="73" pan="0" len="12" pos="84" />
+          <note key="57" vol="98" pan="0" len="12" pos="96" />
+          <note key="57" vol="73" pan="0" len="12" pos="108" />
+          <note key="57" vol="83" pan="0" len="12" pos="120" />
+          <note key="57" vol="73" pan="0" len="12" pos="132" />
+          <note key="57" vol="98" pan="0" len="12" pos="144" />
+          <note key="57" vol="73" pan="0" len="12" pos="156" />
+          <note key="57" vol="83" pan="0" len="12" pos="168" />
+          <note key="57" vol="73" pan="0" len="12" pos="180" />
+          <note key="57" vol="98" pan="0" len="12" pos="192" />
+          <note key="57" vol="73" pan="0" len="12" pos="204" />
+          <note key="57" vol="83" pan="0" len="12" pos="216" />
+          <note key="57" vol="73" pan="0" len="12" pos="228" />
+          <note key="57" vol="98" pan="0" len="12" pos="240" />
+          <note key="57" vol="73" pan="0" len="12" pos="252" />
+          <note key="57" vol="83" pan="0" len="12" pos="264" />
+          <note key="57" vol="73" pan="0" len="12" pos="276" />
+          <note key="57" vol="98" pan="0" len="12" pos="288" />
+          <note key="57" vol="73" pan="0" len="12" pos="300" />
+          <note key="57" vol="83" pan="0" len="12" pos="312" />
+          <note key="57" vol="73" pan="0" len="12" pos="324" />
+          <note key="57" vol="98" pan="0" len="12" pos="336" />
+          <note key="57" vol="73" pan="0" len="12" pos="348" />
+          <note key="57" vol="83" pan="0" len="12" pos="360" />
+          <note key="57" vol="73" pan="0" len="12" pos="372" />
+          <note key="57" vol="98" pan="0" len="12" pos="384" />
+          <note key="57" vol="73" pan="0" len="12" pos="396" />
+          <note key="57" vol="83" pan="0" len="12" pos="408" />
+          <note key="57" vol="73" pan="0" len="12" pos="420" />
+          <note key="57" vol="98" pan="0" len="12" pos="432" />
+          <note key="57" vol="73" pan="0" len="12" pos="444" />
+          <note key="57" vol="83" pan="0" len="12" pos="456" />
+          <note key="57" vol="73" pan="0" len="12" pos="468" />
+          <note key="57" vol="98" pan="0" len="12" pos="480" />
+          <note key="57" vol="73" pan="0" len="12" pos="492" />
+          <note key="57" vol="83" pan="0" len="12" pos="504" />
+          <note key="57" vol="73" pan="0" len="12" pos="516" />
+          <note key="57" vol="98" pan="0" len="12" pos="528" />
+          <note key="57" vol="73" pan="0" len="12" pos="540" />
+          <note key="57" vol="83" pan="0" len="12" pos="552" />
+          <note key="57" vol="73" pan="0" len="12" pos="564" />
+          <note key="57" vol="98" pan="0" len="12" pos="576" />
+          <note key="57" vol="73" pan="0" len="12" pos="588" />
+          <note key="57" vol="83" pan="0" len="12" pos="600" />
+          <note key="57" vol="73" pan="0" len="12" pos="612" />
+          <note key="57" vol="98" pan="0" len="12" pos="624" />
+          <note key="57" vol="73" pan="0" len="12" pos="636" />
+          <note key="57" vol="83" pan="0" len="12" pos="648" />
+          <note key="57" vol="73" pan="0" len="12" pos="660" />
+          <note key="57" vol="98" pan="0" len="12" pos="672" />
+          <note key="57" vol="73" pan="0" len="12" pos="684" />
+          <note key="57" vol="83" pan="0" len="12" pos="696" />
+          <note key="57" vol="73" pan="0" len="12" pos="708" />
+          <note key="57" vol="98" pan="0" len="12" pos="720" />
+          <note key="57" vol="73" pan="0" len="12" pos="732" />
+          <note key="57" vol="83" pan="0" len="12" pos="744" />
+          <note key="57" vol="73" pan="0" len="12" pos="756" />
+          <note key="57" vol="98" pan="0" len="12" pos="768" />
+          <note key="57" vol="73" pan="0" len="12" pos="780" />
+          <note key="57" vol="83" pan="0" len="12" pos="792" />
+          <note key="57" vol="73" pan="0" len="12" pos="804" />
+          <note key="57" vol="98" pan="0" len="12" pos="816" />
+          <note key="57" vol="73" pan="0" len="12" pos="828" />
+          <note key="57" vol="83" pan="0" len="12" pos="840" />
+          <note key="57" vol="73" pan="0" len="12" pos="852" />
+          <note key="57" vol="98" pan="0" len="12" pos="864" />
+          <note key="57" vol="73" pan="0" len="12" pos="876" />
+          <note key="57" vol="83" pan="0" len="12" pos="888" />
+          <note key="57" vol="73" pan="0" len="12" pos="900" />
+          <note key="57" vol="98" pan="0" len="12" pos="912" />
+          <note key="57" vol="73" pan="0" len="12" pos="924" />
+          <note key="57" vol="83" pan="0" len="12" pos="936" />
+          <note key="57" vol="73" pan="0" len="12" pos="948" />
+          <note key="57" vol="98" pan="0" len="12" pos="960" />
+          <note key="57" vol="73" pan="0" len="12" pos="972" />
+          <note key="57" vol="83" pan="0" len="12" pos="984" />
+          <note key="57" vol="73" pan="0" len="12" pos="996" />
+          <note key="57" vol="98" pan="0" len="12" pos="1008" />
+          <note key="57" vol="73" pan="0" len="12" pos="1020" />
+          <note key="57" vol="83" pan="0" len="12" pos="1032" />
+          <note key="57" vol="73" pan="0" len="12" pos="1044" />
+          <note key="57" vol="98" pan="0" len="12" pos="1056" />
+          <note key="57" vol="73" pan="0" len="12" pos="1068" />
+          <note key="57" vol="83" pan="0" len="12" pos="1080" />
+          <note key="57" vol="73" pan="0" len="12" pos="1092" />
+          <note key="57" vol="98" pan="0" len="12" pos="1104" />
+          <note key="57" vol="73" pan="0" len="12" pos="1116" />
+          <note key="57" vol="83" pan="0" len="12" pos="1128" />
+          <note key="57" vol="73" pan="0" len="12" pos="1140" />
+          <note key="57" vol="98" pan="0" len="12" pos="1152" />
+          <note key="57" vol="73" pan="0" len="12" pos="1164" />
+          <note key="57" vol="83" pan="0" len="12" pos="1176" />
+          <note key="57" vol="73" pan="0" len="12" pos="1188" />
+          <note key="57" vol="98" pan="0" len="12" pos="1200" />
+          <note key="57" vol="73" pan="0" len="12" pos="1212" />
+          <note key="57" vol="83" pan="0" len="12" pos="1224" />
+          <note key="57" vol="73" pan="0" len="12" pos="1236" />
+          <note key="57" vol="98" pan="0" len="12" pos="1248" />
+          <note key="57" vol="73" pan="0" len="12" pos="1260" />
+          <note key="57" vol="83" pan="0" len="12" pos="1272" />
+          <note key="57" vol="73" pan="0" len="12" pos="1284" />
+          <note key="57" vol="98" pan="0" len="12" pos="1296" />
+          <note key="57" vol="73" pan="0" len="12" pos="1308" />
+          <note key="57" vol="83" pan="0" len="12" pos="1320" />
+          <note key="57" vol="73" pan="0" len="12" pos="1332" />
+          <note key="57" vol="98" pan="0" len="12" pos="1344" />
+          <note key="57" vol="73" pan="0" len="12" pos="1356" />
+          <note key="57" vol="83" pan="0" len="12" pos="1368" />
+          <note key="57" vol="73" pan="0" len="12" pos="1380" />
+          <note key="57" vol="98" pan="0" len="12" pos="1392" />
+          <note key="57" vol="73" pan="0" len="12" pos="1404" />
+          <note key="57" vol="83" pan="0" len="12" pos="1416" />
+          <note key="57" vol="73" pan="0" len="12" pos="1428" />
+          <note key="57" vol="98" pan="0" len="12" pos="1440" />
+          <note key="57" vol="73" pan="0" len="12" pos="1452" />
+          <note key="57" vol="83" pan="0" len="12" pos="1464" />
+          <note key="57" vol="73" pan="0" len="12" pos="1476" />
+          <note key="57" vol="98" pan="0" len="12" pos="1488" />
+          <note key="57" vol="73" pan="0" len="12" pos="1500" />
+          <note key="57" vol="83" pan="0" len="12" pos="1512" />
+          <note key="57" vol="73" pan="0" len="12" pos="1524" />
+          <note key="57" vol="98" pan="0" len="12" pos="1536" />
+          <note key="57" vol="73" pan="0" len="12" pos="1548" />
+          <note key="57" vol="83" pan="0" len="12" pos="1560" />
+          <note key="57" vol="73" pan="0" len="12" pos="1572" />
+          <note key="57" vol="98" pan="0" len="12" pos="1584" />
+          <note key="57" vol="73" pan="0" len="12" pos="1596" />
+          <note key="57" vol="83" pan="0" len="12" pos="1608" />
+          <note key="57" vol="73" pan="0" len="12" pos="1620" />
+          <note key="57" vol="98" pan="0" len="12" pos="1632" />
+          <note key="57" vol="73" pan="0" len="12" pos="1644" />
+          <note key="57" vol="83" pan="0" len="12" pos="1656" />
+          <note key="57" vol="73" pan="0" len="12" pos="1668" />
+          <note key="57" vol="98" pan="0" len="12" pos="1680" />
+          <note key="57" vol="73" pan="0" len="12" pos="1692" />
+          <note key="57" vol="83" pan="0" len="12" pos="1704" />
+          <note key="57" vol="73" pan="0" len="12" pos="1716" />
+          <note key="57" vol="98" pan="0" len="12" pos="1728" />
+          <note key="57" vol="73" pan="0" len="12" pos="1740" />
+          <note key="57" vol="83" pan="0" len="12" pos="1752" />
+          <note key="57" vol="73" pan="0" len="12" pos="1764" />
+          <note key="57" vol="98" pan="0" len="12" pos="1776" />
+          <note key="57" vol="73" pan="0" len="12" pos="1788" />
+          <note key="57" vol="83" pan="0" len="12" pos="1800" />
+          <note key="57" vol="73" pan="0" len="12" pos="1812" />
+          <note key="57" vol="98" pan="0" len="12" pos="1824" />
+          <note key="57" vol="73" pan="0" len="12" pos="1836" />
+          <note key="57" vol="83" pan="0" len="12" pos="1848" />
+          <note key="57" vol="73" pan="0" len="12" pos="1860" />
+          <note key="57" vol="98" pan="0" len="12" pos="1872" />
+          <note key="57" vol="73" pan="0" len="12" pos="1884" />
+          <note key="57" vol="83" pan="0" len="12" pos="1896" />
+          <note key="57" vol="73" pan="0" len="12" pos="1908" />
+          <note key="57" vol="98" pan="0" len="12" pos="1920" />
+          <note key="57" vol="73" pan="0" len="12" pos="1932" />
+          <note key="57" vol="83" pan="0" len="12" pos="1944" />
+          <note key="57" vol="73" pan="0" len="12" pos="1956" />
+          <note key="57" vol="98" pan="0" len="12" pos="1968" />
+          <note key="57" vol="73" pan="0" len="12" pos="1980" />
+          <note key="57" vol="83" pan="0" len="12" pos="1992" />
+          <note key="57" vol="73" pan="0" len="12" pos="2004" />
+          <note key="57" vol="98" pan="0" len="12" pos="2016" />
+          <note key="57" vol="73" pan="0" len="12" pos="2028" />
+          <note key="57" vol="83" pan="0" len="12" pos="2040" />
+          <note key="57" vol="73" pan="0" len="12" pos="2052" />
+          <note key="57" vol="98" pan="0" len="12" pos="2064" />
+          <note key="57" vol="73" pan="0" len="12" pos="2076" />
+          <note key="57" vol="83" pan="0" len="12" pos="2088" />
+          <note key="57" vol="73" pan="0" len="12" pos="2100" />
+          <note key="57" vol="98" pan="0" len="12" pos="2112" />
+          <note key="57" vol="73" pan="0" len="12" pos="2124" />
+          <note key="57" vol="83" pan="0" len="12" pos="2136" />
+          <note key="57" vol="73" pan="0" len="12" pos="2148" />
+          <note key="57" vol="98" pan="0" len="12" pos="2160" />
+          <note key="57" vol="73" pan="0" len="12" pos="2172" />
+          <note key="57" vol="83" pan="0" len="12" pos="2184" />
+          <note key="57" vol="73" pan="0" len="12" pos="2196" />
+          <note key="57" vol="98" pan="0" len="12" pos="2208" />
+          <note key="57" vol="73" pan="0" len="12" pos="2220" />
+          <note key="57" vol="83" pan="0" len="12" pos="2232" />
+          <note key="57" vol="73" pan="0" len="12" pos="2244" />
+          <note key="57" vol="98" pan="0" len="12" pos="2256" />
+          <note key="57" vol="73" pan="0" len="12" pos="2268" />
+          <note key="57" vol="83" pan="0" len="12" pos="2280" />
+          <note key="57" vol="73" pan="0" len="12" pos="2292" />
+          <note key="57" vol="98" pan="0" len="12" pos="2304" />
+          <note key="57" vol="73" pan="0" len="12" pos="2316" />
+          <note key="57" vol="83" pan="0" len="12" pos="2328" />
+          <note key="57" vol="73" pan="0" len="12" pos="2340" />
+          <note key="57" vol="98" pan="0" len="12" pos="2352" />
+          <note key="57" vol="73" pan="0" len="12" pos="2364" />
+          <note key="57" vol="83" pan="0" len="12" pos="2376" />
+          <note key="57" vol="73" pan="0" len="12" pos="2388" />
+          <note key="57" vol="98" pan="0" len="12" pos="2400" />
+          <note key="57" vol="73" pan="0" len="12" pos="2412" />
+          <note key="57" vol="83" pan="0" len="12" pos="2424" />
+          <note key="57" vol="73" pan="0" len="12" pos="2436" />
+          <note key="57" vol="98" pan="0" len="12" pos="2448" />
+          <note key="57" vol="73" pan="0" len="12" pos="2460" />
+          <note key="57" vol="83" pan="0" len="12" pos="2472" />
+          <note key="57" vol="73" pan="0" len="12" pos="2484" />
+          <note key="57" vol="98" pan="0" len="12" pos="2496" />
+          <note key="57" vol="73" pan="0" len="12" pos="2508" />
+          <note key="57" vol="83" pan="0" len="12" pos="2520" />
+          <note key="57" vol="73" pan="0" len="12" pos="2532" />
+          <note key="57" vol="98" pan="0" len="12" pos="2544" />
+          <note key="57" vol="73" pan="0" len="12" pos="2556" />
+          <note key="57" vol="83" pan="0" len="12" pos="2568" />
+          <note key="57" vol="73" pan="0" len="12" pos="2580" />
+          <note key="57" vol="98" pan="0" len="12" pos="2592" />
+          <note key="57" vol="73" pan="0" len="12" pos="2604" />
+          <note key="57" vol="83" pan="0" len="12" pos="2616" />
+          <note key="57" vol="73" pan="0" len="12" pos="2628" />
+          <note key="57" vol="98" pan="0" len="12" pos="2640" />
+          <note key="57" vol="73" pan="0" len="12" pos="2652" />
+          <note key="57" vol="83" pan="0" len="12" pos="2664" />
+          <note key="57" vol="73" pan="0" len="12" pos="2676" />
+          <note key="57" vol="98" pan="0" len="12" pos="2688" />
+          <note key="57" vol="73" pan="0" len="12" pos="2700" />
+          <note key="57" vol="83" pan="0" len="12" pos="2712" />
+          <note key="57" vol="73" pan="0" len="12" pos="2724" />
+          <note key="57" vol="98" pan="0" len="12" pos="2736" />
+          <note key="57" vol="73" pan="0" len="12" pos="2748" />
+          <note key="57" vol="83" pan="0" len="12" pos="2760" />
+          <note key="57" vol="73" pan="0" len="12" pos="2772" />
+          <note key="57" vol="98" pan="0" len="12" pos="2784" />
+          <note key="57" vol="73" pan="0" len="12" pos="2796" />
+          <note key="57" vol="83" pan="0" len="12" pos="2808" />
+          <note key="57" vol="73" pan="0" len="12" pos="2820" />
+          <note key="57" vol="98" pan="0" len="12" pos="2832" />
+          <note key="57" vol="73" pan="0" len="12" pos="2844" />
+          <note key="57" vol="83" pan="0" len="12" pos="2856" />
+          <note key="57" vol="73" pan="0" len="12" pos="2868" />
+          <note key="57" vol="98" pan="0" len="12" pos="2880" />
+          <note key="57" vol="73" pan="0" len="12" pos="2892" />
+          <note key="57" vol="83" pan="0" len="12" pos="2904" />
+          <note key="57" vol="73" pan="0" len="12" pos="2916" />
+          <note key="57" vol="98" pan="0" len="12" pos="2928" />
+          <note key="57" vol="73" pan="0" len="12" pos="2940" />
+          <note key="57" vol="83" pan="0" len="12" pos="2952" />
+          <note key="57" vol="73" pan="0" len="12" pos="2964" />
+          <note key="57" vol="98" pan="0" len="12" pos="2976" />
+          <note key="57" vol="73" pan="0" len="12" pos="2988" />
+          <note key="57" vol="83" pan="0" len="12" pos="3000" />
+          <note key="57" vol="73" pan="0" len="12" pos="3012" />
+          <note key="57" vol="98" pan="0" len="12" pos="3024" />
+          <note key="57" vol="73" pan="0" len="12" pos="3036" />
+          <note key="57" vol="83" pan="0" len="12" pos="3048" />
+          <note key="57" vol="73" pan="0" len="12" pos="3060" />
+          <note key="57" vol="98" pan="0" len="12" pos="3840" />
+          <note key="57" vol="73" pan="0" len="12" pos="3852" />
+          <note key="57" vol="83" pan="0" len="12" pos="3864" />
+          <note key="57" vol="73" pan="0" len="12" pos="3876" />
+          <note key="57" vol="98" pan="0" len="12" pos="3888" />
+          <note key="57" vol="73" pan="0" len="12" pos="3900" />
+          <note key="57" vol="83" pan="0" len="12" pos="3912" />
+          <note key="57" vol="73" pan="0" len="12" pos="3924" />
+          <note key="57" vol="98" pan="0" len="12" pos="3936" />
+          <note key="57" vol="73" pan="0" len="12" pos="3948" />
+          <note key="57" vol="83" pan="0" len="12" pos="3960" />
+          <note key="57" vol="73" pan="0" len="12" pos="3972" />
+          <note key="57" vol="98" pan="0" len="12" pos="3984" />
+          <note key="57" vol="73" pan="0" len="12" pos="3996" />
+          <note key="57" vol="83" pan="0" len="12" pos="4008" />
+          <note key="57" vol="73" pan="0" len="12" pos="4020" />
+          <note key="57" vol="98" pan="0" len="12" pos="4032" />
+          <note key="57" vol="73" pan="0" len="12" pos="4044" />
+          <note key="57" vol="83" pan="0" len="12" pos="4056" />
+          <note key="57" vol="73" pan="0" len="12" pos="4068" />
+          <note key="57" vol="98" pan="0" len="12" pos="4080" />
+          <note key="57" vol="73" pan="0" len="12" pos="4092" />
+          <note key="57" vol="83" pan="0" len="12" pos="4104" />
+          <note key="57" vol="73" pan="0" len="12" pos="4116" />
+          <note key="57" vol="98" pan="0" len="12" pos="4128" />
+          <note key="57" vol="73" pan="0" len="12" pos="4140" />
+          <note key="57" vol="83" pan="0" len="12" pos="4152" />
+          <note key="57" vol="73" pan="0" len="12" pos="4164" />
+          <note key="57" vol="98" pan="0" len="12" pos="4176" />
+          <note key="57" vol="73" pan="0" len="12" pos="4188" />
+          <note key="57" vol="83" pan="0" len="12" pos="4200" />
+          <note key="57" vol="73" pan="0" len="12" pos="4212" />
+          <note key="57" vol="98" pan="0" len="12" pos="4224" />
+          <note key="57" vol="73" pan="0" len="12" pos="4236" />
+          <note key="57" vol="83" pan="0" len="12" pos="4248" />
+          <note key="57" vol="73" pan="0" len="12" pos="4260" />
+          <note key="57" vol="98" pan="0" len="12" pos="4272" />
+          <note key="57" vol="73" pan="0" len="12" pos="4284" />
+          <note key="57" vol="83" pan="0" len="12" pos="4296" />
+          <note key="57" vol="73" pan="0" len="12" pos="4308" />
+          <note key="57" vol="98" pan="0" len="12" pos="4320" />
+          <note key="57" vol="73" pan="0" len="12" pos="4332" />
+          <note key="57" vol="83" pan="0" len="12" pos="4344" />
+          <note key="57" vol="73" pan="0" len="12" pos="4356" />
+          <note key="57" vol="98" pan="0" len="12" pos="4368" />
+          <note key="57" vol="73" pan="0" len="12" pos="4380" />
+          <note key="57" vol="83" pan="0" len="12" pos="4392" />
+          <note key="57" vol="73" pan="0" len="12" pos="4404" />
+          <note key="57" vol="98" pan="0" len="12" pos="4416" />
+          <note key="57" vol="73" pan="0" len="12" pos="4428" />
+          <note key="57" vol="83" pan="0" len="12" pos="4440" />
+          <note key="57" vol="73" pan="0" len="12" pos="4452" />
+          <note key="57" vol="98" pan="0" len="12" pos="4464" />
+          <note key="57" vol="73" pan="0" len="12" pos="4476" />
+          <note key="57" vol="83" pan="0" len="12" pos="4488" />
+          <note key="57" vol="73" pan="0" len="12" pos="4500" />
+          <note key="57" vol="98" pan="0" len="12" pos="4512" />
+          <note key="57" vol="73" pan="0" len="12" pos="4524" />
+          <note key="57" vol="83" pan="0" len="12" pos="4536" />
+          <note key="57" vol="73" pan="0" len="12" pos="4548" />
+          <note key="57" vol="98" pan="0" len="12" pos="4560" />
+          <note key="57" vol="73" pan="0" len="12" pos="4572" />
+          <note key="57" vol="83" pan="0" len="12" pos="4584" />
+          <note key="57" vol="73" pan="0" len="12" pos="4596" />
+          <note key="57" vol="98" pan="0" len="12" pos="4608" />
+          <note key="57" vol="73" pan="0" len="12" pos="4620" />
+          <note key="57" vol="83" pan="0" len="12" pos="4632" />
+          <note key="57" vol="73" pan="0" len="12" pos="4644" />
+          <note key="57" vol="98" pan="0" len="12" pos="4656" />
+          <note key="57" vol="73" pan="0" len="12" pos="4668" />
+          <note key="57" vol="83" pan="0" len="12" pos="4680" />
+          <note key="57" vol="73" pan="0" len="12" pos="4692" />
+          <note key="57" vol="98" pan="0" len="12" pos="4704" />
+          <note key="57" vol="73" pan="0" len="12" pos="4716" />
+          <note key="57" vol="83" pan="0" len="12" pos="4728" />
+          <note key="57" vol="73" pan="0" len="12" pos="4740" />
+          <note key="57" vol="98" pan="0" len="12" pos="4752" />
+          <note key="57" vol="73" pan="0" len="12" pos="4764" />
+          <note key="57" vol="83" pan="0" len="12" pos="4776" />
+          <note key="57" vol="73" pan="0" len="12" pos="4788" />
+          <note key="57" vol="98" pan="0" len="12" pos="4800" />
+          <note key="57" vol="73" pan="0" len="12" pos="4812" />
+          <note key="57" vol="83" pan="0" len="12" pos="4824" />
+          <note key="57" vol="73" pan="0" len="12" pos="4836" />
+          <note key="57" vol="98" pan="0" len="12" pos="4848" />
+          <note key="57" vol="73" pan="0" len="12" pos="4860" />
+          <note key="57" vol="83" pan="0" len="12" pos="4872" />
+          <note key="57" vol="73" pan="0" len="12" pos="4884" />
+          <note key="57" vol="98" pan="0" len="12" pos="4896" />
+          <note key="57" vol="73" pan="0" len="12" pos="4908" />
+          <note key="57" vol="83" pan="0" len="12" pos="4920" />
+          <note key="57" vol="73" pan="0" len="12" pos="4932" />
+          <note key="57" vol="98" pan="0" len="12" pos="4944" />
+          <note key="57" vol="73" pan="0" len="12" pos="4956" />
+          <note key="57" vol="83" pan="0" len="12" pos="4968" />
+          <note key="57" vol="73" pan="0" len="12" pos="4980" />
+          <note key="57" vol="98" pan="0" len="12" pos="4992" />
+          <note key="57" vol="73" pan="0" len="12" pos="5004" />
+          <note key="57" vol="83" pan="0" len="12" pos="5016" />
+          <note key="57" vol="73" pan="0" len="12" pos="5028" />
+          <note key="57" vol="98" pan="0" len="12" pos="5040" />
+          <note key="57" vol="73" pan="0" len="12" pos="5052" />
+          <note key="57" vol="83" pan="0" len="12" pos="5064" />
+          <note key="57" vol="73" pan="0" len="12" pos="5076" />
+          <note key="57" vol="98" pan="0" len="12" pos="5088" />
+          <note key="57" vol="73" pan="0" len="12" pos="5100" />
+          <note key="57" vol="83" pan="0" len="12" pos="5112" />
+          <note key="57" vol="73" pan="0" len="12" pos="5124" />
+          <note key="57" vol="98" pan="0" len="12" pos="5136" />
+          <note key="57" vol="73" pan="0" len="12" pos="5148" />
+          <note key="57" vol="83" pan="0" len="12" pos="5160" />
+          <note key="57" vol="73" pan="0" len="12" pos="5172" />
+          <note key="57" vol="98" pan="0" len="12" pos="5184" />
+          <note key="57" vol="73" pan="0" len="12" pos="5196" />
+          <note key="57" vol="83" pan="0" len="12" pos="5208" />
+          <note key="57" vol="73" pan="0" len="12" pos="5220" />
+          <note key="57" vol="98" pan="0" len="12" pos="5232" />
+          <note key="57" vol="73" pan="0" len="12" pos="5244" />
+          <note key="57" vol="83" pan="0" len="12" pos="5256" />
+          <note key="57" vol="73" pan="0" len="12" pos="5268" />
+          <note key="57" vol="98" pan="0" len="12" pos="5280" />
+          <note key="57" vol="73" pan="0" len="12" pos="5292" />
+          <note key="57" vol="83" pan="0" len="12" pos="5304" />
+          <note key="57" vol="73" pan="0" len="12" pos="5316" />
+          <note key="57" vol="98" pan="0" len="12" pos="5328" />
+          <note key="57" vol="73" pan="0" len="12" pos="5340" />
+          <note key="57" vol="83" pan="0" len="12" pos="5352" />
+          <note key="57" vol="73" pan="0" len="12" pos="5364" />
+          <note key="57" vol="98" pan="0" len="12" pos="5376" />
+          <note key="57" vol="73" pan="0" len="12" pos="5388" />
+          <note key="57" vol="83" pan="0" len="12" pos="5400" />
+          <note key="57" vol="73" pan="0" len="12" pos="5412" />
+          <note key="57" vol="98" pan="0" len="12" pos="5424" />
+          <note key="57" vol="73" pan="0" len="12" pos="5436" />
+          <note key="57" vol="83" pan="0" len="12" pos="5448" />
+          <note key="57" vol="73" pan="0" len="12" pos="5460" />
+          <note key="57" vol="98" pan="0" len="12" pos="5472" />
+          <note key="57" vol="73" pan="0" len="12" pos="5484" />
+          <note key="57" vol="83" pan="0" len="12" pos="5496" />
+          <note key="57" vol="73" pan="0" len="12" pos="5508" />
+          <note key="57" vol="98" pan="0" len="12" pos="5520" />
+          <note key="57" vol="73" pan="0" len="12" pos="5532" />
+          <note key="57" vol="83" pan="0" len="12" pos="5544" />
+          <note key="57" vol="73" pan="0" len="12" pos="5556" />
+          <note key="57" vol="98" pan="0" len="12" pos="5568" />
+          <note key="57" vol="73" pan="0" len="12" pos="5580" />
+          <note key="57" vol="83" pan="0" len="12" pos="5592" />
+          <note key="57" vol="73" pan="0" len="12" pos="5604" />
+          <note key="57" vol="98" pan="0" len="12" pos="5616" />
+          <note key="57" vol="73" pan="0" len="12" pos="5628" />
+          <note key="57" vol="83" pan="0" len="12" pos="5640" />
+          <note key="57" vol="73" pan="0" len="12" pos="5652" />
+          <note key="57" vol="98" pan="0" len="12" pos="5664" />
+          <note key="57" vol="73" pan="0" len="12" pos="5676" />
+          <note key="57" vol="83" pan="0" len="12" pos="5688" />
+          <note key="57" vol="73" pan="0" len="12" pos="5700" />
+          <note key="57" vol="98" pan="0" len="12" pos="5712" />
+          <note key="57" vol="73" pan="0" len="12" pos="5724" />
+          <note key="57" vol="83" pan="0" len="12" pos="5736" />
+          <note key="57" vol="73" pan="0" len="12" pos="5748" />
+          <note key="57" vol="98" pan="0" len="12" pos="5760" />
+          <note key="57" vol="73" pan="0" len="12" pos="5772" />
+          <note key="57" vol="83" pan="0" len="12" pos="5784" />
+          <note key="57" vol="73" pan="0" len="12" pos="5796" />
+          <note key="57" vol="98" pan="0" len="12" pos="5808" />
+          <note key="57" vol="73" pan="0" len="12" pos="5820" />
+          <note key="57" vol="83" pan="0" len="12" pos="5832" />
+          <note key="57" vol="73" pan="0" len="12" pos="5844" />
+          <note key="57" vol="98" pan="0" len="12" pos="5856" />
+          <note key="57" vol="73" pan="0" len="12" pos="5868" />
+          <note key="57" vol="83" pan="0" len="12" pos="5880" />
+          <note key="57" vol="73" pan="0" len="12" pos="5892" />
+          <note key="57" vol="98" pan="0" len="12" pos="5904" />
+          <note key="57" vol="73" pan="0" len="12" pos="5916" />
+          <note key="57" vol="83" pan="0" len="12" pos="5928" />
+          <note key="57" vol="73" pan="0" len="12" pos="5940" />
+          <note key="57" vol="98" pan="0" len="12" pos="5952" />
+          <note key="57" vol="73" pan="0" len="12" pos="5964" />
+          <note key="57" vol="83" pan="0" len="12" pos="5976" />
+          <note key="57" vol="73" pan="0" len="12" pos="5988" />
+          <note key="57" vol="98" pan="0" len="12" pos="6000" />
+          <note key="57" vol="73" pan="0" len="12" pos="6012" />
+          <note key="57" vol="83" pan="0" len="12" pos="6024" />
+          <note key="57" vol="73" pan="0" len="12" pos="6036" />
+          <note key="57" vol="98" pan="0" len="12" pos="6048" />
+          <note key="57" vol="73" pan="0" len="12" pos="6060" />
+          <note key="57" vol="83" pan="0" len="12" pos="6072" />
+          <note key="57" vol="73" pan="0" len="12" pos="6084" />
+          <note key="57" vol="98" pan="0" len="12" pos="6096" />
+          <note key="57" vol="73" pan="0" len="12" pos="6108" />
+          <note key="57" vol="83" pan="0" len="12" pos="6120" />
+          <note key="57" vol="73" pan="0" len="12" pos="6132" />
+        </pattern>
+      </track>
+      <track type="0" name="lead" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator vol0="33" pan0="0" coarse0="0" finel0="0" finer0="0" phoffset0="0" stphdetun0="0" wavetype0="0" userwavefile0="" vol1="33" pan1="0" coarse1="-12" finel1="0" finer1="0" phoffset1="0" stphdetun1="0" wavetype1="0" userwavefile1="" vol2="33" pan2="0" coarse2="-24" finel2="0" finer2="0" phoffset2="0" stphdetun2="0" wavetype2="0" userwavefile2="" modalgo1="2" modalgo2="2" modalgo3="2" useWaveTable1="1" useWaveTable2="1" useWaveTable3="1" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="6144">
+          <note key="60" vol="115" pan="0" len="23" pos="1536" />
+          <note key="60" vol="105" pan="0" len="11" pos="1572" />
+          <note key="56" vol="106" pan="0" len="23" pos="1584" />
+          <note key="60" vol="106" pan="0" len="22" pos="1608" />
+          <note key="65" vol="111" pan="0" len="35" pos="1632" />
+          <note key="63" vol="110" pan="0" len="35" pos="1668" />
+          <note key="60" vol="110" pan="0" len="23" pos="1703" />
+          <note key="61" vol="117" pan="0" len="47" pos="1727" />
+          <note key="56" vol="103" pan="0" len="23" pos="1775" />
+          <note key="53" vol="107" pan="0" len="23" pos="1799" />
+          <note key="56" vol="105" pan="0" len="23" pos="1824" />
+          <note key="61" vol="105" pan="0" len="24" pos="1848" />
+          <note key="65" vol="108" pan="0" len="50" pos="1872" />
+          <note key="58" vol="123" pan="0" len="23" pos="1920" />
+          <note key="58" vol="112" pan="0" len="12" pos="1955" />
+          <note key="61" vol="110" pan="0" len="24" pos="1967" />
+          <note key="65" vol="111" pan="0" len="24" pos="1990" />
+          <note key="70" vol="110" pan="0" len="37" pos="2016" />
+          <note key="68" vol="113" pan="0" len="36" pos="2052" />
+          <note key="65" vol="113" pan="0" len="23" pos="2089" />
+          <note key="64" vol="127" pan="0" len="73" pos="2113" />
+          <note key="67" vol="115" pan="0" len="23" pos="2183" />
+          <note key="60" vol="107" pan="0" len="47" pos="2208" />
+          <note key="64" vol="111" pan="0" len="23" pos="2256" />
+          <note key="67" vol="116" pan="0" len="22" pos="2281" />
+          <note key="60" vol="125" pan="0" len="22" pos="2304" />
+          <note key="60" vol="111" pan="0" len="11" pos="2340" />
+          <note key="56" vol="113" pan="0" len="23" pos="2353" />
+          <note key="60" vol="111" pan="0" len="23" pos="2376" />
+          <note key="65" vol="116" pan="0" len="36" pos="2400" />
+          <note key="63" vol="120" pan="0" len="35" pos="2437" />
+          <note key="60" vol="117" pan="0" len="23" pos="2472" />
+          <note key="61" vol="130" pan="0" len="48" pos="2496" />
+          <note key="56" vol="117" pan="0" len="23" pos="2544" />
+          <note key="53" vol="115" pan="0" len="24" pos="2569" />
+          <note key="56" vol="113" pan="0" len="24" pos="2593" />
+          <note key="61" vol="113" pan="0" len="24" pos="2617" />
+          <note key="65" vol="117" pan="0" len="50" pos="2640" />
+          <note key="58" vol="122" pan="0" len="24" pos="2687" />
+          <note key="58" vol="113" pan="0" len="12" pos="2723" />
+          <note key="61" vol="115" pan="0" len="24" pos="2735" />
+          <note key="65" vol="120" pan="0" len="24" pos="2759" />
+          <note key="70" vol="122" pan="0" len="36" pos="2784" />
+          <note key="68" vol="118" pan="0" len="36" pos="2820" />
+          <note key="65" vol="108" pan="0" len="23" pos="2857" />
+          <note key="64" vol="123" pan="0" len="75" pos="2880" />
+          <note key="67" vol="110" pan="0" len="23" pos="2953" />
+          <note key="60" vol="115" pan="0" len="47" pos="2977" />
+          <note key="64" vol="105" pan="0" len="22" pos="3025" />
+          <note key="67" vol="113" pan="0" len="22" pos="3048" />
+          <note key="60" vol="126" pan="0" len="23" pos="4608" />
+          <note key="60" vol="122" pan="0" len="12" pos="4644" />
+          <note key="56" vol="116" pan="0" len="23" pos="4656" />
+          <note key="60" vol="118" pan="0" len="23" pos="4681" />
+          <note key="65" vol="120" pan="0" len="36" pos="4704" />
+          <note key="63" vol="116" pan="0" len="35" pos="4740" />
+          <note key="60" vol="117" pan="0" len="22" pos="4775" />
+          <note key="61" vol="136" pan="0" len="47" pos="4800" />
+          <note key="56" vol="117" pan="0" len="23" pos="4849" />
+          <note key="53" vol="112" pan="0" len="23" pos="4874" />
+          <note key="56" vol="117" pan="0" len="23" pos="4897" />
+          <note key="61" vol="125" pan="0" len="23" pos="4921" />
+          <note key="65" vol="121" pan="0" len="48" pos="4946" />
+          <note key="58" vol="130" pan="0" len="23" pos="4992" />
+          <note key="58" vol="120" pan="0" len="12" pos="5028" />
+          <note key="61" vol="118" pan="0" len="24" pos="5039" />
+          <note key="65" vol="118" pan="0" len="23" pos="5063" />
+          <note key="70" vol="123" pan="0" len="37" pos="5088" />
+          <note key="68" vol="115" pan="0" len="36" pos="5123" />
+          <note key="65" vol="118" pan="0" len="23" pos="5161" />
+          <note key="64" vol="130" pan="0" len="74" pos="5184" />
+          <note key="67" vol="118" pan="0" len="23" pos="5257" />
+          <note key="60" vol="117" pan="0" len="48" pos="5280" />
+          <note key="64" vol="113" pan="0" len="23" pos="5329" />
+          <note key="67" vol="125" pan="0" len="23" pos="5353" />
+          <note key="72" vol="139" pan="0" len="23" pos="5376" />
+          <note key="72" vol="126" pan="0" len="12" pos="5412" />
+          <note key="77" vol="129" pan="0" len="23" pos="5424" />
+          <note key="72" vol="129" pan="0" len="23" pos="5448" />
+          <note key="68" vol="129" pan="0" len="36" pos="5470" />
+          <note key="72" vol="129" pan="0" len="37" pos="5507" />
+          <note key="65" vol="125" pan="0" len="24" pos="5543" />
+          <note key="65" vol="141" pan="0" len="49" pos="5566" />
+          <note key="68" vol="122" pan="0" len="23" pos="5615" />
+          <note key="73" vol="130" pan="0" len="24" pos="5640" />
+          <note key="68" vol="125" pan="0" len="23" pos="5663" />
+          <note key="65" vol="134" pan="0" len="22" pos="5687" />
+          <note key="61" vol="131" pan="0" len="47" pos="5712" />
+          <note key="65" vol="136" pan="0" len="23" pos="5760" />
+          <note key="65" vol="129" pan="0" len="11" pos="5795" />
+          <note key="61" vol="130" pan="0" len="23" pos="5807" />
+          <note key="58" vol="123" pan="0" len="23" pos="5832" />
+          <note key="53" vol="120" pan="0" len="35" pos="5856" />
+          <note key="56" vol="120" pan="0" len="36" pos="5892" />
+          <note key="58" vol="113" pan="0" len="23" pos="5928" />
+          <note key="67" vol="139" pan="0" len="72" pos="5952" />
+          <note key="64" vol="122" pan="0" len="23" pos="6024" />
+          <note key="67" vol="118" pan="0" len="48" pos="6048" />
+          <note key="64" vol="112" pan="0" len="23" pos="6096" />
+          <note key="60" vol="113" pan="0" len="23" pos="6120" />
+        </pattern>
+      </track>
+      <track type="0" name="nozzle" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator vol0="33" pan0="0" coarse0="0" finel0="0" finer0="0" phoffset0="0" stphdetun0="0" wavetype0="0" userwavefile0="" vol1="33" pan1="0" coarse1="-12" finel1="0" finer1="0" phoffset1="0" stphdetun1="0" wavetype1="0" userwavefile1="" vol2="33" pan2="0" coarse2="-24" finel2="0" finer2="0" phoffset2="0" stphdetun2="0" wavetype2="0" userwavefile2="" modalgo1="2" modalgo2="2" modalgo3="2" useWaveTable1="1" useWaveTable2="1" useWaveTable3="1" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="4608">
+          <note key="48" vol="126" pan="0" len="768" pos="3840" />
+        </pattern>
+      </track>
+      <track type="0" name="snore" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <eldata fres="0.89" ftype="0" fcut="5600" fwet="1">
+            <elvol userwavefile="" lpdel="0" ctlenvamt="0" amt="1" rel="0.404" latt="0" sus="0.329" lspd="0.1" att="0.247" pdel="0" lfosyncmode="0" lamt="0" dec="0.702" x100="0" lshp="0" hold="0.329" />
+            <elcut userwavefile="" lpdel="0" ctlenvamt="1" amt="0.595" rel="0.1" latt="0" sus="0.499" lspd="0.0496" att="0.346" pdel="0" lfosyncmode="0" lamt="1" dec="0.499" x100="0" lshp="0" hold="0.499" />
+            <elres userwavefile="" lpdel="0" ctlenvamt="0" amt="0" rel="0.1" latt="0" sus="0.499" lspd="0.1" att="0" pdel="0" lfosyncmode="0" lamt="0" dec="0.499" x100="0" lshp="0" hold="0.499" />
+          </eldata>
+          <arpeggiator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <chordcreator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <instrument name="organic">
+            <organic detune0="0" detune1="0" detune2="0" detune3="0" detune4="0" detune5="0" detune6="0" detune7="0" vol0="79" vol1="72" vol2="31" vol3="77" vol4="0" vol5="13" wavetype0="3" vol6="20" wavetype1="3" vol7="69" wavetype2="3" num_osc="8" wavetype3="3" harmonic0="0.5" wavetype4="0" wavetype5="0" harmonic1="0.75" wavetype6="4" harmonic2="1" wavetype7="0" pan0="0" harmonic3="2" harmonic4="3" pan1="0" harmonic5="4" pan2="0" foldback="0" harmonic6="5" pan3="0" harmonic7="6" pan4="0" pan5="0" pan6="0" pan7="0" vol="100" />
+          </instrument>
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="4032">
+          <note key="41" vol="118" pan="0" len="373" pos="3072" />
+          <note key="41" vol="115" pan="0" len="197" pos="3456" />
+          <note key="40" vol="111" pan="0" len="196" pos="3648" />
+        </pattern>
+      </track>
+      <track type="2" name="render: loop" muted="1" solo="0">
+        <sampletrack vol="100" pan="0" fxch="0">
+          <fxchain numofeffects="0" enabled="0" />
+        </sampletrack>
+        <sampletco pos="0" len="6144" muted="0" src="/Users/christopherschons/Dev/godot-game-project/audio_src/stems/technopop_b/loop.ogg" />
+      </track>
+    </trackcontainer>
+    <fxmixer visible="1" width="600" height="335" x="5" y="430" maximized="0" minimized="0">
+      <fxchannel num="0" name="Master" volume="1" muted="0" soloed="0">
+        <fxchain numofeffects="0" enabled="0" />
+      </fxchannel>
+    </fxmixer>
+    <ControllerRackView visible="0" maximized="0" minimized="0" width="350" height="200" x="680" y="310" />
+    <pianoroll visible="0" maximized="0" minimized="0" width="640" height="480" x="5" y="5" />
+    <automationeditor visible="0" maximized="0" minimized="0" width="640" height="400" x="5" y="5" />
+    <projectnotes visible="0" maximized="0" minimized="0" width="640" height="400" x="700" y="10" />
+    <timeline lp0pos="0" lp1pos="192" lpstate="0" />
+    <controllers />
+  </song>
+</lmms-project>

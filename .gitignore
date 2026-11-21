@@ -14,3 +14,8 @@
 /audio_src/projects/*/final/
 /audio_src/projects/*/r[0-9]*/
 /audio_src/**/*.wav
+/audio_src/projects/*/final_v*/
+/audio_src/projects/*/review*/
+/audio_src/projects/*/*.log
+/audio_src/projects/__pycache__/
+/audio_src/lmms/*.bak

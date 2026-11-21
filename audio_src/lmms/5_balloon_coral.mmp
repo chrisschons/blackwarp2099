@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<!DOCTYPE lmms-project>
+<lmms-project version="1.0" creator="LMMS" creatorversion="1.2.2" type="song">
+  <head bpm="60" timesig_numerator="4" timesig_denominator="4" mastervol="100" masterpitch="0" />
+  <song>
+    <trackcontainer type="song" visible="1" width="900" height="420" x="5" y="5" maximized="0" minimized="0">
+      <track type="0" name="balloon" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <instrument name="tripleoscillator">
+            <tripleoscillator vol0="33" pan0="0" coarse0="0" finel0="0" finer0="0" phoffset0="0" stphdetun0="0" wavetype0="0" userwavefile0="" vol1="33" pan1="0" coarse1="-12" finel1="0" finer1="0" phoffset1="0" stphdetun1="0" wavetype1="0" userwavefile1="" vol2="33" pan2="0" coarse2="-24" finel2="0" finer2="0" phoffset2="0" stphdetun2="0" wavetype2="0" userwavefile2="" modalgo1="2" modalgo2="2" modalgo3="2" useWaveTable1="1" useWaveTable2="1" useWaveTable3="1" />
+          </instrument>
+          <eldata fcut="14000" fres="0.5" ftype="0" fwet="0">
+            <elvol pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elcut pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+            <elres pdel="0" att="0" hold="0.5" dec="0.5" sustain="0.5" rel="0.1" amt="0" lpdel="0" latt="0" lspd="0.1" lamt="0" lshp="0" x100="0" ctlenvamt="0" userwavefile="" lspd_numerator="4" lspd_denominator="4" lspd_syncmode="0" />
+          </eldata>
+          <chordcreator chord="0" chordrange="1" chord-enabled="0" />
+          <arpeggiator arp-enabled="0" arp="0" arprange="1" arpdir="0" arpmode="0" arptime="200" arpgate="100" arpcycle="0" arpskip="0" arpmiss="0" arptime_numerator="4" arptime_denominator="4" arptime_syncmode="0" />
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="44" vol="84" pan="0" len="192" pos="0" />
+          <note key="49" vol="93" pan="0" len="197" pos="192" />
+          <note key="50" vol="91" pan="0" len="200" pos="384" />
+          <note key="54" vol="93" pan="0" len="196" pos="576" />
+          <note key="56" vol="98" pan="0" len="400" pos="768" />
+          <note key="57" vol="105" pan="0" len="194" pos="1152" />
+          <note key="59" vol="107" pan="0" len="202" pos="1344" />
+          <note key="61" vol="116" pan="0" len="397" pos="1536" />
+          <note key="62" vol="122" pan="0" len="191" pos="1920" />
+          <note key="66" vol="123" pan="0" len="390" pos="2112" />
+          <note key="71" vol="130" pan="0" len="197" pos="2496" />
+          <note key="72" vol="135" pan="0" len="189" pos="2688" />
+          <note key="75" vol="134" pan="0" len="187" pos="2880" />
+        </pattern>
+      </track>
+      <track type="0" name="drone" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <eldata fres="0.89" ftype="0" fcut="5600" fwet="1">
+            <elvol userwavefile="" lpdel="0" ctlenvamt="0" amt="1" rel="0.404" latt="0" sus="0.329" lspd="0.1" att="0.247" pdel="0" lfosyncmode="0" lamt="0" dec="0.702" x100="0" lshp="0" hold="0.329" />
+            <elcut userwavefile="" lpdel="0" ctlenvamt="1" amt="0.595" rel="0.1" latt="0" sus="0.499" lspd="0.0496" att="0.346" pdel="0" lfosyncmode="0" lamt="1" dec="0.499" x100="0" lshp="0" hold="0.499" />
+            <elres userwavefile="" lpdel="0" ctlenvamt="0" amt="0" rel="0.1" latt="0" sus="0.499" lspd="0.1" att="0" pdel="0" lfosyncmode="0" lamt="0" dec="0.499" x100="0" lshp="0" hold="0.499" />
+          </eldata>
+          <arpeggiator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <chordcreator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <instrument name="organic">
+            <organic detune0="0" detune1="0" detune2="0" detune3="0" detune4="0" detune5="0" detune6="0" detune7="0" vol0="79" vol1="72" vol2="31" vol3="77" vol4="0" vol5="13" wavetype0="3" vol6="20" wavetype1="3" vol7="69" wavetype2="3" num_osc="8" wavetype3="3" harmonic0="0.5" wavetype4="0" wavetype5="0" harmonic1="0.75" wavetype6="4" harmonic2="1" wavetype7="0" pan0="0" harmonic3="2" harmonic4="3" pan1="0" harmonic5="4" pan2="0" foldback="0" harmonic6="5" pan3="0" harmonic7="6" pan4="0" pan5="0" pan6="0" pan7="0" vol="100" />
+          </instrument>
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="25" vol="91" pan="0" len="3072" pos="0" />
+          <note key="37" vol="66" pan="0" len="3072" pos="0" />
+        </pattern>
+      </track>
+      <track type="0" name="magpie" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <eldata fres="0.89" ftype="0" fcut="5600" fwet="1">
+            <elvol userwavefile="" lpdel="0" ctlenvamt="0" amt="1" rel="0.404" latt="0" sus="0.329" lspd="0.1" att="0.247" pdel="0" lfosyncmode="0" lamt="0" dec="0.702" x100="0" lshp="0" hold="0.329" />
+            <elcut userwavefile="" lpdel="0" ctlenvamt="1" amt="0.595" rel="0.1" latt="0" sus="0.499" lspd="0.0496" att="0.346" pdel="0" lfosyncmode="0" lamt="1" dec="0.499" x100="0" lshp="0" hold="0.499" />
+            <elres userwavefile="" lpdel="0" ctlenvamt="0" amt="0" rel="0.1" latt="0" sus="0.499" lspd="0.1" att="0" pdel="0" lfosyncmode="0" lamt="0" dec="0.499" x100="0" lshp="0" hold="0.499" />
+          </eldata>
+          <arpeggiator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <chordcreator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <instrument name="organic">
+            <organic detune0="0" detune1="0" detune2="0" detune3="0" detune4="0" detune5="0" detune6="0" detune7="0" vol0="79" vol1="72" vol2="31" vol3="77" vol4="0" vol5="13" wavetype0="3" vol6="20" wavetype1="3" vol7="69" wavetype2="3" num_osc="8" wavetype3="3" harmonic0="0.5" wavetype4="0" wavetype5="0" harmonic1="0.75" wavetype6="4" harmonic2="1" wavetype7="0" pan0="0" harmonic3="2" harmonic4="3" pan1="0" harmonic5="4" pan2="0" foldback="0" harmonic6="5" pan3="0" harmonic7="6" pan4="0" pan5="0" pan6="0" pan7="0" vol="100" />
+          </instrument>
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="2880">
+          <note key="73" vol="77" pan="0" len="25" pos="312" />
+          <note key="68" vol="68" pan="0" len="24" pos="336" />
+          <note key="78" vol="74" pan="0" len="24" pos="648" />
+          <note key="74" vol="68" pan="0" len="25" pos="672" />
+          <note key="69" vol="58" pan="0" len="25" pos="696" />
+          <note key="80" vol="81" pan="0" len="24" pos="1104" />
+          <note key="76" vol="72" pan="0" len="25" pos="1128" />
+          <note key="81" vol="79" pan="0" len="25" pos="1176" />
+          <note key="73" vol="74" pan="0" len="23" pos="1824" />
+          <note key="69" vol="71" pan="0" len="23" pos="1848" />
+          <note key="66" vol="60" pan="0" len="24" pos="1872" />
+          <note key="78" vol="84" pan="0" len="23" pos="2184" />
+          <note key="74" vol="71" pan="0" len="23" pos="2208" />
+          <note key="78" vol="77" pan="0" len="25" pos="2472" />
+          <note key="84" vol="82" pan="0" len="23" pos="2736" />
+          <note key="80" vol="78" pan="0" len="23" pos="2760" />
+          <note key="75" vol="67" pan="0" len="24" pos="2784" />
+        </pattern>
+      </track>
+      <track type="0" name="pad" muted="0" solo="0">
+        <instrumenttrack vol="100" pan="0" pitch="0" pitchrange="1" fxch="0" basenote="57" usemasterpitch="1">
+          <midiport inputcontroller="0" fixedoutputvelocity="-1" inputchannel="0" outputcontroller="0" writable="0" outputchannel="1" fixedinputvelocity="-1" fixedoutputnote="-1" outputprogram="1" basevelocity="63" readable="0" />
+          <eldata fres="0.89" ftype="0" fcut="5600" fwet="1">
+            <elvol userwavefile="" lpdel="0" ctlenvamt="0" amt="1" rel="0.404" latt="0" sus="0.329" lspd="0.1" att="0.247" pdel="0" lfosyncmode="0" lamt="0" dec="0.702" x100="0" lshp="0" hold="0.329" />
+            <elcut userwavefile="" lpdel="0" ctlenvamt="1" amt="0.595" rel="0.1" latt="0" sus="0.499" lspd="0.0496" att="0.346" pdel="0" lfosyncmode="0" lamt="1" dec="0.499" x100="0" lshp="0" hold="0.499" />
+            <elres userwavefile="" lpdel="0" ctlenvamt="0" amt="0" rel="0.1" latt="0" sus="0.499" lspd="0.1" att="0" pdel="0" lfosyncmode="0" lamt="0" dec="0.499" x100="0" lshp="0" hold="0.499" />
+          </eldata>
+          <arpeggiator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <chordcreator chorddisabled="1" arptime="100" arprange="1" arpsyncmode="0" arpmode="0" chord="0" chordrange="1" arp="0" arp-enabled="0" chord-enabled="0" arpdisabled="1" arpdir="0" arpgate="100" />
+          <instrument name="organic">
+            <organic detune0="0" detune1="0" detune2="0" detune3="0" detune4="0" detune5="0" detune6="0" detune7="0" vol0="79" vol1="72" vol2="31" vol3="77" vol4="0" vol5="13" wavetype0="3" vol6="20" wavetype1="3" vol7="69" wavetype2="3" num_osc="8" wavetype3="3" harmonic0="0.5" wavetype4="0" wavetype5="0" harmonic1="0.75" wavetype6="4" harmonic2="1" wavetype7="0" pan0="0" harmonic3="2" harmonic4="3" pan1="0" harmonic5="4" pan2="0" foldback="0" harmonic6="5" pan3="0" harmonic7="6" pan4="0" pan5="0" pan6="0" pan7="0" vol="100" />
+          </instrument>
+          <fxchain numofeffects="0" enabled="0" />
+        </instrumenttrack>
+        <pattern type="1" name="" muted="0" pos="0" steps="16" len="3072">
+          <note key="44" vol="69" pan="0" len="390" pos="0" />
+          <note key="49" vol="69" pan="0" len="438" pos="0" />
+          <note key="52" vol="69" pan="0" len="487" pos="0" />
+          <note key="45" vol="74" pan="0" len="390" pos="384" />
+          <note key="50" vol="74" pan="0" len="390" pos="432" />
+          <note key="54" vol="76" pan="0" len="390" pos="480" />
+          <note key="44" vol="71" pan="0" len="390" pos="768" />
+          <note key="49" vol="72" pan="0" len="1169" pos="816" />
+          <note key="52" vol="69" pan="0" len="780" pos="864" />
+          <note key="45" vol="71" pan="0" len="1169" pos="1152" />
+          <note key="54" vol="68" pan="0" len="1169" pos="1632" />
+          <note key="50" vol="73" pan="0" len="780" pos="1968" />
+          <note key="47" vol="67" pan="0" len="390" pos="2304" />
+          <note key="48" vol="76" pan="0" len="384" pos="2688" />
+          <note key="51" vol="72" pan="0" len="336" pos="2736" />
+          <note key="56" vol="72" pan="0" len="288" pos="2784" />
+        </pattern>
+      </track>
+      <track type="2" name="render: loop" muted="1" solo="0">
+        <sampletrack vol="100" pan="0" fxch="0">
+          <fxchain numofeffects="0" enabled="0" />
+        </sampletrack>
+        <sampletco pos="0" len="3072" muted="0" src="/Users/christopherschons/Dev/godot-game-project/audio_src/stems/ambient_a/loop.ogg" />
+      </track>
+    </trackcontainer>
+    <fxmixer visible="1" width="600" height="335" x="5" y="430" maximized="0" minimized="0">
+      <fxchannel num="0" name="Master" volume="1" muted="0" soloed="0">
+        <fxchain numofeffects="0" enabled="0" />
+      </fxchannel>
+    </fxmixer>
+    <ControllerRackView visible="0" maximized="0" minimized="0" width="350" height="200" x="680" y="310" />
+    <pianoroll visible="0" maximized="0" minimized="0" width="640" height="480" x="5" y="5" />
+    <automationeditor visible="0" maximized="0" minimized="0" width="640" height="400" x="5" y="5" />
+    <projectnotes visible="0" maximized="0" minimized="0" width="640" height="400" x="700" y="10" />
+    <timeline lp0pos="0" lp1pos="192" lpstate="0" />
+    <controllers />
+  </song>
+</lmms-project>

@@ -1,0 +1,21 @@
+{
+ "source": "draw",
+ "seed": 159327156,
+ "count": 12,
+ "list_words": 1000,
+ "list_sha256": "775bc710dc88fe8e1626a75c6ea4fdc48420e6cfc9f3dd1bfa740e9af2caa727",
+ "words": [
+  "eraser",
+  "silt",
+  "igloo",
+  "scallop",
+  "inlet",
+  "ostrich",
+  "shutter",
+  "saffron",
+  "lilac",
+  "tulip",
+  "etch",
+  "sapling"
+ ]
+}

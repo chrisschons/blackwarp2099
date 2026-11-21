@@ -1,0 +1,1737 @@
+{
+  "schema": "music-production/v1",
+  "title": "The Ravine (eerie)",
+  "version": "1.0",
+  "clock": {
+    "bars": 24,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 12,
+    "tempo": [
+      [
+        0,
+        116.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 8,
+      "intent": "the edge: the worn hook snipped by the shears, the beat thinning out, the kingfisher falls"
+    },
+    {
+      "id": "b",
+      "start_bar": 8,
+      "bars": 8,
+      "intent": "down in the ravine: a G drone, a cold pad, an Ab rubbing; three far notes of the hook"
+    },
+    {
+      "id": "c",
+      "start_bar": 16,
+      "bars": 8,
+      "intent": "deeper: the drone and the pad alone, the fall slower and fainter, two far notes"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "pluck",
+      "role": "harmony",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "pluck_b001_t024_p62",
+          "on": 0.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b001_t024_p67",
+          "on": 0.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b001_t024_p70",
+          "on": 0.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b001_t072_p62",
+          "on": 1.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b001_t072_p67",
+          "on": 1.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b001_t072_p70",
+          "on": 1.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b001_t120_p62",
+          "on": 2.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b001_t120_p67",
+          "on": 2.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b001_t120_p70",
+          "on": 2.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b001_t168_p62",
+          "on": 3.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b001_t168_p67",
+          "on": 3.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b001_t168_p70",
+          "on": 3.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b002_t024_p62",
+          "on": 4.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b002_t024_p65",
+          "on": 4.5,
+          "duration": 0.4,
+          "pitch": 65
+        },
+        {
+          "id": "pluck_b002_t024_p69",
+          "on": 4.5,
+          "duration": 0.4,
+          "pitch": 69
+        },
+        {
+          "id": "pluck_b002_t072_p62",
+          "on": 5.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b002_t072_p65",
+          "on": 5.5,
+          "duration": 0.4,
+          "pitch": 65
+        },
+        {
+          "id": "pluck_b002_t072_p69",
+          "on": 5.5,
+          "duration": 0.4,
+          "pitch": 69
+        },
+        {
+          "id": "pluck_b002_t120_p62",
+          "on": 6.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b002_t120_p65",
+          "on": 6.5,
+          "duration": 0.4,
+          "pitch": 65
+        },
+        {
+          "id": "pluck_b002_t120_p69",
+          "on": 6.5,
+          "duration": 0.4,
+          "pitch": 69
+        },
+        {
+          "id": "pluck_b002_t168_p62",
+          "on": 7.5,
+          "duration": 0.4,
+          "pitch": 62
+        },
+        {
+          "id": "pluck_b002_t168_p65",
+          "on": 7.5,
+          "duration": 0.4,
+          "pitch": 65
+        },
+        {
+          "id": "pluck_b002_t168_p69",
+          "on": 7.5,
+          "duration": 0.4,
+          "pitch": 69
+        },
+        {
+          "id": "pluck_b003_t024_p63",
+          "on": 8.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b003_t024_p67",
+          "on": 8.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b003_t024_p70",
+          "on": 8.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b003_t072_p63",
+          "on": 9.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b003_t072_p67",
+          "on": 9.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b003_t072_p70",
+          "on": 9.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b003_t120_p63",
+          "on": 10.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b003_t120_p67",
+          "on": 10.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b003_t120_p70",
+          "on": 10.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b003_t168_p63",
+          "on": 11.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b003_t168_p67",
+          "on": 11.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b003_t168_p70",
+          "on": 11.5,
+          "duration": 0.4,
+          "pitch": 70
+        },
+        {
+          "id": "pluck_b004_t024_p63",
+          "on": 12.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b004_t024_p67",
+          "on": 12.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b004_t024_p72",
+          "on": 12.5,
+          "duration": 0.4,
+          "pitch": 72
+        },
+        {
+          "id": "pluck_b004_t072_p63",
+          "on": 13.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b004_t072_p67",
+          "on": 13.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b004_t072_p72",
+          "on": 13.5,
+          "duration": 0.4,
+          "pitch": 72
+        },
+        {
+          "id": "pluck_b004_t120_p63",
+          "on": 14.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b004_t120_p67",
+          "on": 14.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b004_t120_p72",
+          "on": 14.5,
+          "duration": 0.4,
+          "pitch": 72
+        },
+        {
+          "id": "pluck_b004_t168_p63",
+          "on": 15.5,
+          "duration": 0.4,
+          "pitch": 63
+        },
+        {
+          "id": "pluck_b004_t168_p67",
+          "on": 15.5,
+          "duration": 0.4,
+          "pitch": 67
+        },
+        {
+          "id": "pluck_b004_t168_p72",
+          "on": 15.5,
+          "duration": 0.4,
+          "pitch": 72
+        }
+      ],
+      "performance": {
+        "notes": {
+          "pluck_b001_t024_p62": {
+            "velocity": 62
+          },
+          "pluck_b001_t024_p67": {
+            "velocity": 62
+          },
+          "pluck_b001_t024_p70": {
+            "velocity": 62
+          },
+          "pluck_b001_t072_p62": {
+            "velocity": 62
+          },
+          "pluck_b001_t072_p67": {
+            "velocity": 62
+          },
+          "pluck_b001_t072_p70": {
+            "velocity": 62
+          },
+          "pluck_b001_t120_p62": {
+            "velocity": 62
+          },
+          "pluck_b001_t120_p67": {
+            "velocity": 62
+          },
+          "pluck_b001_t120_p70": {
+            "velocity": 62
+          },
+          "pluck_b001_t168_p62": {
+            "velocity": 62
+          },
+          "pluck_b001_t168_p67": {
+            "velocity": 62
+          },
+          "pluck_b001_t168_p70": {
+            "velocity": 62
+          },
+          "pluck_b002_t024_p62": {
+            "velocity": 60
+          },
+          "pluck_b002_t024_p65": {
+            "velocity": 60
+          },
+          "pluck_b002_t024_p69": {
+            "velocity": 60
+          },
+          "pluck_b002_t072_p62": {
+            "velocity": 60
+          },
+          "pluck_b002_t072_p65": {
+            "velocity": 60
+          },
+          "pluck_b002_t072_p69": {
+            "velocity": 60
+          },
+          "pluck_b002_t120_p62": {
+            "velocity": 60
+          },
+          "pluck_b002_t120_p65": {
+            "velocity": 60
+          },
+          "pluck_b002_t120_p69": {
+            "velocity": 60
+          },
+          "pluck_b002_t168_p62": {
+            "velocity": 60
+          },
+          "pluck_b002_t168_p65": {
+            "velocity": 60
+          },
+          "pluck_b002_t168_p69": {
+            "velocity": 60
+          },
+          "pluck_b003_t024_p63": {
+            "velocity": 58
+          },
+          "pluck_b003_t024_p67": {
+            "velocity": 58
+          },
+          "pluck_b003_t024_p70": {
+            "velocity": 58
+          },
+          "pluck_b003_t072_p63": {
+            "velocity": 58
+          },
+          "pluck_b003_t072_p67": {
+            "velocity": 58
+          },
+          "pluck_b003_t072_p70": {
+            "velocity": 58
+          },
+          "pluck_b003_t120_p63": {
+            "velocity": 58
+          },
+          "pluck_b003_t120_p67": {
+            "velocity": 58
+          },
+          "pluck_b003_t120_p70": {
+            "velocity": 58
+          },
+          "pluck_b003_t168_p63": {
+            "velocity": 58
+          },
+          "pluck_b003_t168_p67": {
+            "velocity": 58
+          },
+          "pluck_b003_t168_p70": {
+            "velocity": 58
+          },
+          "pluck_b004_t024_p63": {
+            "velocity": 56
+          },
+          "pluck_b004_t024_p67": {
+            "velocity": 56
+          },
+          "pluck_b004_t024_p72": {
+            "velocity": 56
+          },
+          "pluck_b004_t072_p63": {
+            "velocity": 56
+          },
+          "pluck_b004_t072_p67": {
+            "velocity": 56
+          },
+          "pluck_b004_t072_p72": {
+            "velocity": 56
+          },
+          "pluck_b004_t120_p63": {
+            "velocity": 56
+          },
+          "pluck_b004_t120_p67": {
+            "velocity": 56
+          },
+          "pluck_b004_t120_p72": {
+            "velocity": 56
+          },
+          "pluck_b004_t168_p63": {
+            "velocity": 56
+          },
+          "pluck_b004_t168_p67": {
+            "velocity": 56
+          },
+          "pluck_b004_t168_p72": {
+            "velocity": 56
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -27,
+        "reverb_db": -12,
+        "pan": -0.25
+      },
+      "surge": {
+        "preset": "factory/plucks/fluortant"
+      },
+      "range": [
+        55,
+        84
+      ]
+    },
+    {
+      "id": "kingfisher",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "kingfisher_b004_t000_p98",
+          "on": 12.0,
+          "duration": 0.5,
+          "pitch": 98
+        },
+        {
+          "id": "kingfisher_b004_t024_p94",
+          "on": 12.5,
+          "duration": 0.5,
+          "pitch": 94
+        },
+        {
+          "id": "kingfisher_b004_t048_p93",
+          "on": 13.0,
+          "duration": 0.5,
+          "pitch": 93
+        },
+        {
+          "id": "kingfisher_b004_t072_p91",
+          "on": 13.5,
+          "duration": 0.5,
+          "pitch": 91
+        },
+        {
+          "id": "kingfisher_b004_t096_p89",
+          "on": 14.0,
+          "duration": 0.5,
+          "pitch": 89
+        },
+        {
+          "id": "kingfisher_b004_t120_p86",
+          "on": 14.5,
+          "duration": 0.5,
+          "pitch": 86
+        },
+        {
+          "id": "kingfisher_b004_t144_p84",
+          "on": 15.0,
+          "duration": 0.5,
+          "pitch": 84
+        },
+        {
+          "id": "kingfisher_b004_t168_p82",
+          "on": 15.5,
+          "duration": 0.5,
+          "pitch": 82
+        },
+        {
+          "id": "kingfisher_b018_t000_p98",
+          "on": 68.0,
+          "duration": 1,
+          "pitch": 98
+        },
+        {
+          "id": "kingfisher_b018_t048_p94",
+          "on": 69.0,
+          "duration": 1,
+          "pitch": 94
+        },
+        {
+          "id": "kingfisher_b018_t096_p93",
+          "on": 70.0,
+          "duration": 1,
+          "pitch": 93
+        },
+        {
+          "id": "kingfisher_b018_t144_p91",
+          "on": 71.0,
+          "duration": 1,
+          "pitch": 91
+        },
+        {
+          "id": "kingfisher_b019_t000_p89",
+          "on": 72.0,
+          "duration": 1,
+          "pitch": 89
+        },
+        {
+          "id": "kingfisher_b019_t048_p86",
+          "on": 73.0,
+          "duration": 1,
+          "pitch": 86
+        },
+        {
+          "id": "kingfisher_b019_t096_p84",
+          "on": 74.0,
+          "duration": 1,
+          "pitch": 84
+        },
+        {
+          "id": "kingfisher_b019_t144_p82",
+          "on": 75.0,
+          "duration": 1,
+          "pitch": 82
+        }
+      ],
+      "performance": {
+        "notes": {
+          "kingfisher_b004_t000_p98": {
+            "velocity": 64
+          },
+          "kingfisher_b004_t024_p94": {
+            "velocity": 61
+          },
+          "kingfisher_b004_t048_p93": {
+            "velocity": 58
+          },
+          "kingfisher_b004_t072_p91": {
+            "velocity": 55
+          },
+          "kingfisher_b004_t096_p89": {
+            "velocity": 52
+          },
+          "kingfisher_b004_t120_p86": {
+            "velocity": 49
+          },
+          "kingfisher_b004_t144_p84": {
+            "velocity": 46
+          },
+          "kingfisher_b004_t168_p82": {
+            "velocity": 43
+          },
+          "kingfisher_b018_t000_p98": {
+            "velocity": 52
+          },
+          "kingfisher_b018_t048_p94": {
+            "velocity": 49
+          },
+          "kingfisher_b018_t096_p93": {
+            "velocity": 46
+          },
+          "kingfisher_b018_t144_p91": {
+            "velocity": 43
+          },
+          "kingfisher_b019_t000_p89": {
+            "velocity": 40
+          },
+          "kingfisher_b019_t048_p86": {
+            "velocity": 37
+          },
+          "kingfisher_b019_t096_p84": {
+            "velocity": 34
+          },
+          "kingfisher_b019_t144_p82": {
+            "velocity": 31
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -26,
+        "reverb_db": -8,
+        "pan": 0.45,
+        "space": "hall"
+      },
+      "surge": {
+        "preset": "luna/bells/taco_bell"
+      },
+      "range": [
+        72,
+        108
+      ]
+    },
+    {
+      "id": "worn",
+      "role": "melody",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "worn_b001_t000_p74",
+          "on": 0.0,
+          "duration": 0.75,
+          "pitch": 74
+        },
+        {
+          "id": "worn_b001_t048_p82",
+          "on": 1.0,
+          "duration": 1.5,
+          "pitch": 82
+        },
+        {
+          "id": "worn_b001_t120_p79",
+          "on": 2.5,
+          "duration": 0.75,
+          "pitch": 79
+        },
+        {
+          "id": "worn_b002_t000_p77",
+          "on": 4.0,
+          "duration": 2.25,
+          "pitch": 77
+        },
+        {
+          "id": "worn_b002_t096_p86",
+          "on": 6.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "worn_b003_t000_p79",
+          "on": 8.0,
+          "duration": 0.75,
+          "pitch": 79
+        },
+        {
+          "id": "worn_b003_t048_p87",
+          "on": 9.0,
+          "duration": 1.5,
+          "pitch": 87
+        },
+        {
+          "id": "worn_b003_t120_p82",
+          "on": 10.5,
+          "duration": 0.75,
+          "pitch": 82
+        },
+        {
+          "id": "worn_b004_t000_p75",
+          "on": 12.0,
+          "duration": 2.25,
+          "pitch": 75
+        },
+        {
+          "id": "worn_b004_t096_p84",
+          "on": 14.0,
+          "duration": 1.5,
+          "pitch": 84
+        },
+        {
+          "id": "worn_b005_t000_p74",
+          "on": 16.0,
+          "duration": 0.75,
+          "pitch": 74
+        },
+        {
+          "id": "worn_b005_t048_p82",
+          "on": 17.0,
+          "duration": 1.5,
+          "pitch": 82
+        },
+        {
+          "id": "worn_b005_t120_p79",
+          "on": 18.5,
+          "duration": 0.75,
+          "pitch": 79
+        },
+        {
+          "id": "worn_b006_t000_p77",
+          "on": 20.0,
+          "duration": 2.25,
+          "pitch": 77
+        },
+        {
+          "id": "worn_b006_t096_p86",
+          "on": 22.0,
+          "duration": 1.5,
+          "pitch": 86
+        },
+        {
+          "id": "worn_b007_t000_p79",
+          "on": 24.0,
+          "duration": 0.75,
+          "pitch": 79
+        },
+        {
+          "id": "worn_b007_t048_p87",
+          "on": 25.0,
+          "duration": 1.5,
+          "pitch": 87
+        },
+        {
+          "id": "worn_b007_t120_p82",
+          "on": 26.5,
+          "duration": 0.75,
+          "pitch": 82
+        },
+        {
+          "id": "worn_b008_t000_p75",
+          "on": 28.0,
+          "duration": 2.25,
+          "pitch": 75
+        },
+        {
+          "id": "worn_b008_t096_p84",
+          "on": 30.0,
+          "duration": 1.5,
+          "pitch": 84
+        },
+        {
+          "id": "worn_b010_t000_p74",
+          "on": 36.0,
+          "duration": 2,
+          "pitch": 74
+        },
+        {
+          "id": "worn_b010_t096_p79",
+          "on": 38.0,
+          "duration": 2,
+          "pitch": 79
+        },
+        {
+          "id": "worn_b011_t000_p82",
+          "on": 40.0,
+          "duration": 4,
+          "pitch": 82
+        },
+        {
+          "id": "worn_b014_t000_p74",
+          "on": 52.0,
+          "duration": 2,
+          "pitch": 74
+        },
+        {
+          "id": "worn_b014_t096_p79",
+          "on": 54.0,
+          "duration": 2,
+          "pitch": 79
+        },
+        {
+          "id": "worn_b015_t000_p80",
+          "on": 56.0,
+          "duration": 4,
+          "pitch": 80
+        },
+        {
+          "id": "worn_b019_t000_p74",
+          "on": 72.0,
+          "duration": 3,
+          "pitch": 74
+        },
+        {
+          "id": "worn_b022_t000_p79",
+          "on": 84.0,
+          "duration": 4,
+          "pitch": 79
+        }
+      ],
+      "performance": {
+        "notes": {
+          "worn_b001_t000_p74": {
+            "velocity": 78,
+            "timing_ms": 9.9,
+            "gate": 1.013
+          },
+          "worn_b001_t048_p82": {
+            "velocity": 78,
+            "timing_ms": 9.25,
+            "gate": 1.0292
+          },
+          "worn_b001_t120_p79": {
+            "velocity": 79,
+            "timing_ms": -1.4,
+            "gate": 0.9783
+          },
+          "worn_b002_t000_p77": {
+            "velocity": 77,
+            "timing_ms": -7.35,
+            "gate": 1.0022
+          },
+          "worn_b002_t096_p86": {
+            "velocity": 74,
+            "timing_ms": -9.12,
+            "gate": 1.0253
+          },
+          "worn_b003_t000_p79": {
+            "velocity": 74,
+            "timing_ms": -4.18,
+            "gate": 1.0317
+          },
+          "worn_b003_t048_p87": {
+            "velocity": 75,
+            "timing_ms": -2.3,
+            "gate": 1.0675
+          },
+          "worn_b003_t120_p82": {
+            "velocity": 69,
+            "timing_ms": -1.3,
+            "gate": 1.0025
+          },
+          "worn_b004_t000_p75": {
+            "velocity": 67,
+            "timing_ms": 10.39,
+            "gate": 1.0282
+          },
+          "worn_b004_t096_p84": {
+            "velocity": 67,
+            "timing_ms": -3.79,
+            "gate": 0.9998
+          },
+          "worn_b005_t000_p74": {
+            "velocity": 72,
+            "timing_ms": -4.68,
+            "gate": 0.9859
+          },
+          "worn_b005_t048_p82": {
+            "velocity": 70,
+            "timing_ms": -0.21,
+            "gate": 1.0055
+          },
+          "worn_b005_t120_p79": {
+            "velocity": 71,
+            "timing_ms": -3.15,
+            "gate": 0.9791
+          },
+          "worn_b006_t000_p77": {
+            "velocity": 67,
+            "timing_ms": 6.59,
+            "gate": 0.9827
+          },
+          "worn_b006_t096_p86": {
+            "velocity": 67,
+            "timing_ms": 1.2,
+            "gate": 0.9857
+          },
+          "worn_b007_t000_p79": {
+            "velocity": 63,
+            "timing_ms": 5.33,
+            "gate": 0.994
+          },
+          "worn_b007_t048_p87": {
+            "velocity": 63,
+            "timing_ms": 11.68,
+            "gate": 1.0164
+          },
+          "worn_b007_t120_p82": {
+            "velocity": 60,
+            "timing_ms": 10.87,
+            "gate": 1.0039
+          },
+          "worn_b008_t000_p75": {
+            "velocity": 57,
+            "timing_ms": 1.61,
+            "gate": 1.0288
+          },
+          "worn_b008_t096_p84": {
+            "velocity": 55,
+            "timing_ms": -5.71,
+            "gate": 1.035
+          },
+          "worn_b010_t000_p74": {
+            "velocity": 54,
+            "timing_ms": -8.55,
+            "gate": 1.0388
+          },
+          "worn_b010_t096_p79": {
+            "velocity": 62,
+            "timing_ms": -10.8,
+            "gate": 1.0137
+          },
+          "worn_b011_t000_p82": {
+            "velocity": 66,
+            "timing_ms": -7.22,
+            "gate": 1.029
+          },
+          "worn_b014_t000_p74": {
+            "velocity": 58,
+            "timing_ms": 0.57,
+            "gate": 1.0138
+          },
+          "worn_b014_t096_p79": {
+            "velocity": 63,
+            "timing_ms": 2.1,
+            "gate": 1.0188
+          },
+          "worn_b015_t000_p80": {
+            "velocity": 65,
+            "timing_ms": 1.56,
+            "gate": 1.037
+          },
+          "worn_b019_t000_p74": {
+            "velocity": 47,
+            "timing_ms": -1.69,
+            "gate": 1.0557
+          },
+          "worn_b022_t000_p79": {
+            "velocity": 49,
+            "timing_ms": 0.44,
+            "gate": 1.0097
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -15,
+        "reverb_db": -8,
+        "space": "hall",
+        "lowpass": 3000,
+        "wow_flutter": {
+          "wow_cents": 40,
+          "wow_hz": 0.35,
+          "flutter_cents": 6,
+          "flutter_hz": 6
+        }
+      },
+      "surge": {
+        "preset": "kyurumi/leads/road_to_ascend"
+      },
+      "range": [
+        62,
+        89
+      ]
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "bass_b001_t000_p31",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 31
+        },
+        {
+          "id": "bass_b002_t000_p29",
+          "on": 4.0,
+          "duration": 4,
+          "pitch": 29
+        },
+        {
+          "id": "bass_b003_t000_p39",
+          "on": 8.0,
+          "duration": 4,
+          "pitch": 39
+        },
+        {
+          "id": "bass_b004_t000_p36",
+          "on": 12.0,
+          "duration": 4,
+          "pitch": 36
+        },
+        {
+          "id": "bass_b005_t000_p31",
+          "on": 16.0,
+          "duration": 4,
+          "pitch": 31
+        },
+        {
+          "id": "bass_b006_t000_p29",
+          "on": 20.0,
+          "duration": 4,
+          "pitch": 29
+        },
+        {
+          "id": "bass_b007_t000_p39",
+          "on": 24.0,
+          "duration": 4,
+          "pitch": 39
+        },
+        {
+          "id": "bass_b008_t000_p36",
+          "on": 28.0,
+          "duration": 4,
+          "pitch": 36
+        }
+      ],
+      "performance": {
+        "notes": {
+          "bass_b001_t000_p31": {
+            "velocity": 70,
+            "timing_ms": -1.01,
+            "gate": 0.9538
+          },
+          "bass_b002_t000_p29": {
+            "velocity": 71,
+            "timing_ms": 10.03,
+            "gate": 1.0079
+          },
+          "bass_b003_t000_p39": {
+            "velocity": 69,
+            "timing_ms": 7.69,
+            "gate": 0.9849
+          },
+          "bass_b004_t000_p36": {
+            "velocity": 60,
+            "timing_ms": 3.81,
+            "gate": 0.9816
+          },
+          "bass_b005_t000_p31": {
+            "velocity": 59,
+            "timing_ms": 0.69,
+            "gate": 1.0037
+          },
+          "bass_b006_t000_p29": {
+            "velocity": 58,
+            "timing_ms": 5.59,
+            "gate": 1.0238
+          },
+          "bass_b007_t000_p39": {
+            "velocity": 56,
+            "timing_ms": 3.11,
+            "gate": 0.9577
+          },
+          "bass_b008_t000_p36": {
+            "velocity": 55,
+            "timing_ms": -0.63,
+            "gate": 0.9862
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -23,
+        "reverb_db": null
+      },
+      "surge": {
+        "preset": "cybersoda/basses/emulation"
+      },
+      "range": [
+        28,
+        52
+      ]
+    },
+    {
+      "id": "crisp",
+      "role": "harmony",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "crisp_b001_t000_p58",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "crisp_b002_t000_p57",
+          "on": 4.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "crisp_b003_t000_p58",
+          "on": 8.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "crisp_b004_t000_p60",
+          "on": 12.0,
+          "duration": 4,
+          "pitch": 60
+        },
+        {
+          "id": "crisp_b005_t000_p58",
+          "on": 16.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "crisp_b006_t000_p57",
+          "on": 20.0,
+          "duration": 4,
+          "pitch": 57
+        },
+        {
+          "id": "crisp_b007_t000_p58",
+          "on": 24.0,
+          "duration": 4,
+          "pitch": 58
+        },
+        {
+          "id": "crisp_b008_t000_p60",
+          "on": 28.0,
+          "duration": 4,
+          "pitch": 60
+        },
+        {
+          "id": "crisp_b001_t000_p62",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 62
+        },
+        {
+          "id": "crisp_b003_t000_p63",
+          "on": 8.0,
+          "duration": 8,
+          "pitch": 63
+        },
+        {
+          "id": "crisp_b005_t000_p62",
+          "on": 16.0,
+          "duration": 8,
+          "pitch": 62
+        },
+        {
+          "id": "crisp_b007_t000_p63",
+          "on": 24.0,
+          "duration": 8,
+          "pitch": 63
+        },
+        {
+          "id": "crisp_b001_t000_p67",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b002_t000_p65",
+          "on": 4.0,
+          "duration": 4,
+          "pitch": 65
+        },
+        {
+          "id": "crisp_b003_t000_p67",
+          "on": 8.0,
+          "duration": 12,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b006_t000_p65",
+          "on": 20.0,
+          "duration": 4,
+          "pitch": 65
+        },
+        {
+          "id": "crisp_b007_t000_p67",
+          "on": 24.0,
+          "duration": 8,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b009_t000_p62",
+          "on": 32.0,
+          "duration": 16,
+          "pitch": 62
+        },
+        {
+          "id": "crisp_b009_t000_p67",
+          "on": 32.0,
+          "duration": 16,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b009_t000_p70",
+          "on": 32.0,
+          "duration": 16,
+          "pitch": 70
+        },
+        {
+          "id": "crisp_b013_t000_p62",
+          "on": 48.0,
+          "duration": 16,
+          "pitch": 62
+        },
+        {
+          "id": "crisp_b013_t000_p67",
+          "on": 48.0,
+          "duration": 16,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b013_t000_p68",
+          "on": 48.0,
+          "duration": 16,
+          "pitch": 68
+        },
+        {
+          "id": "crisp_b017_t000_p62",
+          "on": 64.0,
+          "duration": 12,
+          "pitch": 62
+        },
+        {
+          "id": "crisp_b017_t000_p67",
+          "on": 64.0,
+          "duration": 12,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b017_t000_p70",
+          "on": 64.0,
+          "duration": 12,
+          "pitch": 70
+        },
+        {
+          "id": "crisp_b020_t000_p62",
+          "on": 76.0,
+          "duration": 12,
+          "pitch": 62
+        },
+        {
+          "id": "crisp_b020_t000_p67",
+          "on": 76.0,
+          "duration": 12,
+          "pitch": 67
+        },
+        {
+          "id": "crisp_b020_t000_p68",
+          "on": 76.0,
+          "duration": 12,
+          "pitch": 68
+        }
+      ],
+      "performance": {
+        "notes": {
+          "crisp_b001_t000_p58": {
+            "velocity": 60,
+            "timing_ms": 0.95,
+            "gate": 1.015
+          },
+          "crisp_b002_t000_p57": {
+            "velocity": 58,
+            "timing_ms": 8.22,
+            "gate": 1.015
+          },
+          "crisp_b003_t000_p58": {
+            "velocity": 61,
+            "timing_ms": 6.15,
+            "gate": 1.015
+          },
+          "crisp_b004_t000_p60": {
+            "velocity": 56,
+            "timing_ms": 8.25,
+            "gate": 1.015
+          },
+          "crisp_b005_t000_p58": {
+            "velocity": 58,
+            "timing_ms": 3.02,
+            "gate": 1.015
+          },
+          "crisp_b006_t000_p57": {
+            "velocity": 58,
+            "timing_ms": 6.8,
+            "gate": 1.015
+          },
+          "crisp_b007_t000_p58": {
+            "velocity": 62,
+            "timing_ms": 3.21,
+            "gate": 1.015
+          },
+          "crisp_b008_t000_p60": {
+            "velocity": 60,
+            "timing_ms": 7.45,
+            "gate": 1.015
+          },
+          "crisp_b001_t000_p62": {
+            "velocity": 60,
+            "timing_ms": -14.4,
+            "gate": 1.015
+          },
+          "crisp_b003_t000_p63": {
+            "velocity": 61,
+            "timing_ms": 16.96,
+            "gate": 1.015
+          },
+          "crisp_b005_t000_p62": {
+            "velocity": 58,
+            "timing_ms": -8.4,
+            "gate": 1.015
+          },
+          "crisp_b007_t000_p63": {
+            "velocity": 62,
+            "timing_ms": 3.17,
+            "gate": 1.015
+          },
+          "crisp_b001_t000_p67": {
+            "velocity": 60,
+            "timing_ms": -18.77,
+            "gate": 1.015
+          },
+          "crisp_b002_t000_p65": {
+            "velocity": 58,
+            "timing_ms": -11.3,
+            "gate": 1.015
+          },
+          "crisp_b003_t000_p67": {
+            "velocity": 61,
+            "timing_ms": -1.44,
+            "gate": 1.015
+          },
+          "crisp_b006_t000_p65": {
+            "velocity": 58,
+            "timing_ms": 1.7,
+            "gate": 1.015
+          },
+          "crisp_b007_t000_p67": {
+            "velocity": 62,
+            "timing_ms": -5.01,
+            "gate": 1.015
+          },
+          "crisp_b009_t000_p62": {
+            "velocity": 56,
+            "timing_ms": -1.2,
+            "gate": 1.015
+          },
+          "crisp_b009_t000_p67": {
+            "velocity": 56,
+            "timing_ms": 8.36,
+            "gate": 1.015
+          },
+          "crisp_b009_t000_p70": {
+            "velocity": 56,
+            "timing_ms": -11.41,
+            "gate": 1.015
+          },
+          "crisp_b013_t000_p62": {
+            "velocity": 52,
+            "timing_ms": -1.55,
+            "gate": 1.015
+          },
+          "crisp_b013_t000_p67": {
+            "velocity": 52,
+            "timing_ms": 12.4,
+            "gate": 1.015
+          },
+          "crisp_b013_t000_p68": {
+            "velocity": 52,
+            "timing_ms": -7.27,
+            "gate": 1.015
+          },
+          "crisp_b017_t000_p62": {
+            "velocity": 49,
+            "timing_ms": -5.19,
+            "gate": 1.015
+          },
+          "crisp_b017_t000_p67": {
+            "velocity": 49,
+            "timing_ms": -1.43,
+            "gate": 1.015
+          },
+          "crisp_b017_t000_p70": {
+            "velocity": 49,
+            "timing_ms": -10.14,
+            "gate": 1.015
+          },
+          "crisp_b020_t000_p62": {
+            "velocity": 54,
+            "timing_ms": 5.54,
+            "gate": 1.015
+          },
+          "crisp_b020_t000_p67": {
+            "velocity": 54,
+            "timing_ms": -2.95,
+            "gate": 1.015
+          },
+          "crisp_b020_t000_p68": {
+            "velocity": 54,
+            "timing_ms": -7.41,
+            "gate": 1.015
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -27,
+        "reverb_db": -8,
+        "space": "hall"
+      },
+      "surge": {
+        "preset": "tnmg/pads/cryo_chamber"
+      },
+      "range": [
+        48,
+        84
+      ]
+    },
+    {
+      "id": "drone",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "drone_b005_t000_p31",
+          "on": 16.0,
+          "duration": 80,
+          "pitch": 31
+        },
+        {
+          "id": "drone_b009_t000_p43",
+          "on": 32.0,
+          "duration": 64,
+          "pitch": 43
+        }
+      ],
+      "performance": {
+        "notes": {
+          "drone_b005_t000_p31": {
+            "velocity": 66
+          },
+          "drone_b009_t000_p43": {
+            "velocity": 58
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -24,
+        "reverb_db": -12,
+        "lowpass": 1800
+      },
+      "surge": {
+        "preset": "bluelight/pads/bad_news"
+      },
+      "range": [
+        24,
+        60
+      ]
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "engine": "drum_synth",
+      "notes": [
+        {
+          "id": "drums_b001_t000_p36",
+          "on": 0.0,
+          "duration": 1,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t096_p39",
+          "on": 2.0,
+          "duration": 1,
+          "pitch": 39
+        },
+        {
+          "id": "drums_b002_t000_p36",
+          "on": 4.0,
+          "duration": 1,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b002_t096_p39",
+          "on": 6.0,
+          "duration": 1,
+          "pitch": 39
+        },
+        {
+          "id": "drums_b003_t000_p36",
+          "on": 8.0,
+          "duration": 1,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b003_t096_p39",
+          "on": 10.0,
+          "duration": 1,
+          "pitch": 39
+        },
+        {
+          "id": "drums_b004_t000_p36",
+          "on": 12.0,
+          "duration": 1,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b004_t096_p39",
+          "on": 14.0,
+          "duration": 1,
+          "pitch": 39
+        }
+      ],
+      "performance": {
+        "notes": {
+          "drums_b001_t000_p36": {
+            "velocity": 100
+          },
+          "drums_b001_t096_p39": {
+            "velocity": 90
+          },
+          "drums_b002_t000_p36": {
+            "velocity": 96
+          },
+          "drums_b002_t096_p39": {
+            "velocity": 85
+          },
+          "drums_b003_t000_p36": {
+            "velocity": 92
+          },
+          "drums_b003_t096_p39": {
+            "velocity": 80
+          },
+          "drums_b004_t000_p36": {
+            "velocity": 88
+          },
+          "drums_b004_t096_p39": {
+            "velocity": 75
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -19,
+        "reverb_db": -16
+      },
+      "drums": true,
+      "kit": {
+        "style": "808"
+      }
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -18
+  },
+  "harmony": [
+    {
+      "bar": 1,
+      "symbol": "Gm"
+    },
+    {
+      "bar": 2,
+      "symbol": "Dm/F"
+    },
+    {
+      "bar": 3,
+      "symbol": "Eb"
+    },
+    {
+      "bar": 4,
+      "symbol": "Cm"
+    },
+    {
+      "bar": 5,
+      "symbol": "Gm"
+    },
+    {
+      "bar": 6,
+      "symbol": "Dm/F"
+    },
+    {
+      "bar": 7,
+      "symbol": "Eb"
+    },
+    {
+      "bar": 8,
+      "symbol": "Cm"
+    },
+    {
+      "bar": 9,
+      "symbol": "Gm"
+    }
+  ],
+  "association": {
+    "source": "draw",
+    "seed": 2380964096,
+    "words": [
+      "cabbage",
+      "eyelash",
+      "grater",
+      "ravine",
+      "sandal",
+      "blueprint",
+      "crisp",
+      "pollen",
+      "kingfisher",
+      "shears",
+      "braid",
+      "nod"
+    ],
+    "whole": "At the bottom of a crisp morning walk, the path ends at a ravine. At its edge the kingfisher stops singing and falls once, slowly, past the girl with the braid. Someone down there is snipping with shears; a grater scrapes; the song she was humming comes back worn, with notes cut out, and the last one wrong. A figure in the dark nods.",
+    "gives": [
+      {
+        "level": "form",
+        "what": "the edge, the ravine, deeper: the beat thins to nothing in four bars, then only the drone, the pad and far notes of the hook",
+        "where": "all"
+      },
+      {
+        "level": "harmony",
+        "what": "G minor (Gm, Dm/F, Eb, Cm), then a G drone with the pad's Ab rubbing on it; the last far note of the hook is the wrong one (Ab for Bb)",
+        "where": "all"
+      },
+      {
+        "level": "melody",
+        "what": "the shears: every other note of the hook cut out; the hook worn, wobbling like old tape",
+        "where": "worn"
+      },
+      {
+        "level": "sounds",
+        "what": "the kingfisher: one slow bell fall at the edge, slower and fainter deeper down; crisp: a cold pad",
+        "where": "kingfisher, crisp"
+      }
+    ]
+  },
+  "style": {
+    "primary": "horror/drone-dread",
+    "borrow": {
+      "timbre": "electronic/ambient"
+    }
+  },
+  "plan": {
+    "identity": "a worn, snipped G minor hook over a cold pad, sinking into a G drone with an Ab rubbing on it",
+    "high_point": {
+      "section": "b",
+      "means": "the wrong far note (Ab5) over the Ab in the pad, bar 15"
+    },
+    "sections": [
+      {
+        "section": "a",
+        "sounds": [
+          "pluck",
+          "kingfisher",
+          "worn",
+          "bass",
+          "crisp",
+          "drone",
+          "drums"
+        ],
+        "leads": "worn"
+      },
+      {
+        "section": "b",
+        "sounds": [
+          "worn",
+          "crisp",
+          "drone"
+        ],
+        "leads": "worn",
+        "differs": "the drone and three far notes"
+      },
+      {
+        "section": "c",
+        "sounds": [
+          "worn",
+          "crisp",
+          "drone",
+          "kingfisher"
+        ],
+        "leads": "worn",
+        "differs": "deeper: the slow fall, two far notes"
+      }
+    ]
+  },
+  "loop": {
+    "start_bar": 0
+  },
+  "decisions": [
+    "loop_seam.pitch: the pad's Ab at the end rises a half step to the Bb of the edge's Gm at the seam",
+    "outside_chord.melody: the Ab is the wrong note on purpose, the hook remembered wrong in the dark",
+    "outside_chord.accompaniment: the cold pad's Ab rubs on the G drone, meant (horror/drone-dread)",
+    "stiffness:pluck: four bars of off-beat stabs at the edge, thinning; the block is the sound",
+    "low_intervals: the drone is a low-passed rumble under the bass, meant",
+    "loop_seam.timbre: the beat and the plucks come back at the edge on each repeat; the walk reaches the ravine again"
+  ]
+}
