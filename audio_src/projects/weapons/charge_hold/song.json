@@ -1,0 +1,259 @@
+{
+  "schema": "music-production/v1",
+  "title": "MW charge_hold: special charge held: the doom chord rings on, the Dm pad held",
+  "version": "1.0",
+  "clock": {
+    "bars": 2,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 6,
+    "tempo": [
+      [
+        0,
+        120.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 2,
+      "intent": "special charge held: the doom chord rings on, the Dm pad held"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "gtr_l",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "gtr_l_b001_t000_p38",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 38,
+          "string": 6
+        },
+        {
+          "id": "gtr_l_b001_t000_p45",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 45,
+          "string": 5
+        },
+        {
+          "id": "gtr_l_b001_t000_p50",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 50,
+          "string": 4
+        },
+        {
+          "id": "gtr_l_b001_t000_p57",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 57,
+          "string": 3
+        }
+      ],
+      "performance": {
+        "notes": {
+          "gtr_l_b001_t000_p38": {
+            "velocity": 108
+          },
+          "gtr_l_b001_t000_p45": {
+            "velocity": 108
+          },
+          "gtr_l_b001_t000_p50": {
+            "velocity": 108
+          },
+          "gtr_l_b001_t000_p57": {
+            "velocity": 108
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -22,
+        "pan": -0.8,
+        "highpass": 95,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.85
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "gtr_r",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "gtr_r_b001_t000_p38",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 38,
+          "string": 6
+        },
+        {
+          "id": "gtr_r_b001_t000_p45",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 45,
+          "string": 5
+        },
+        {
+          "id": "gtr_r_b001_t000_p50",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 50,
+          "string": 4
+        },
+        {
+          "id": "gtr_r_b001_t000_p57",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 57,
+          "string": 3
+        }
+      ],
+      "performance": {
+        "notes": {
+          "gtr_r_b001_t000_p38": {
+            "velocity": 108
+          },
+          "gtr_r_b001_t000_p45": {
+            "velocity": 108
+          },
+          "gtr_r_b001_t000_p50": {
+            "velocity": 108
+          },
+          "gtr_r_b001_t000_p57": {
+            "velocity": 108
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -22,
+        "pan": 0.8,
+        "highpass": 95,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.8
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "pad",
+      "role": "harmony",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "pad_b001_t000_p50",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 50
+        },
+        {
+          "id": "pad_b001_t000_p53",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 53
+        },
+        {
+          "id": "pad_b001_t000_p57",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 57
+        },
+        {
+          "id": "pad_b001_t000_p62",
+          "on": 0.0,
+          "duration": 8,
+          "pitch": 62
+        }
+      ],
+      "performance": {
+        "notes": {
+          "pad_b001_t000_p50": {
+            "velocity": 90
+          },
+          "pad_b001_t000_p53": {
+            "velocity": 90
+          },
+          "pad_b001_t000_p57": {
+            "velocity": 90
+          },
+          "pad_b001_t000_p62": {
+            "velocity": 90
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -24,
+        "reverb_db": -20
+      },
+      "surge": {
+        "preset": "databroth/pads/drifting_bodies"
+      },
+      "range": [
+        48,
+        84
+      ]
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -21
+  },
+  "loop": {
+    "start_bar": 0
+  },
+  "decisions": [
+    "plan.missing: a weapon sound of one bar or less, not a piece; it has no form to plan"
+  ]
+}

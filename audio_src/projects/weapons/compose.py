@@ -113,19 +113,27 @@ pad = s.part('pad', 'harmony', engine='surge', surge={'preset': 'databroth/pads/
 pad.chord(1, 1, [50, 53, 57, 62], 2, velocity=90)  # Dm: D3 F3 A3 D4
 pad.track['mix']['automation'] = [[0, -24], [2, 0]]
 
-# charge_full: a 1-bar sparkle loop held over full charge (Magpie's bells and pluck, a quiet low hum to stay dark).
-s = song('charge_full', 'special full charge: a 1-bar sparkle loop over a low hum', tail=7, lufs=-24, loop=True)
+# charge_hold: the charge carried on after its swell, looped until release: the chord struck forward where the reversed
+# one arrives, ringing two bars, the Dm pad held at full. charge_full's sparkle plays over it (Chris: over, not instead).
+s = song('charge_hold', 'special charge held: the doom chord rings on, the Dm pad held', bars=2, tail=6, lufs=-21,
+         loop=True)
+for ident, pan, drive in (('gtr_l', -0.8, 0.85), ('gtr_r', 0.8, 0.8)):
+    guitar(s, ident, pan, drive, reverb=-22).shape(1, 1, power('D') + [(3, 2)], 8, velocity=108)
+pad = s.part('pad', 'harmony', engine='surge', surge={'preset': 'databroth/pads/drifting_bodies'},
+             keys=('C3', 'C6'), mix={'level_dbfs': -24, 'reverb_db': -20})
+pad.chord(1, 1, [50, 53, 57, 62], 8, velocity=90)
+
+# charge_full: a 1-bar sparkle loop over charge_hold at full charge (Magpie's bells and pluck).
+s = song('charge_full', 'special full charge: a 1-bar sparkle loop, layered over charge_hold', tail=7, lufs=-24,
+         loop=True)
 bells = s.part('bells', 'texture', engine='surge', surge={'preset': 'rozzer/bells/enchanted'}, keys=('C5', 'C8'),
                mix={'level_dbfs': -22, 'reverb_db': -16, 'pan': -0.3})
 pluck = s.part('pluck', 'rhythm', engine='surge', surge={'preset': 'factory/plucks/mr_sparkle'}, keys=('C4', 'C7'),
                mix={'level_dbfs': -24, 'reverb_db': -18, 'pan': 0.3})
-hum = s.part('hum', 'harmony', engine='surge', surge={'preset': 'databroth/pads/drifting_bodies'}, keys=('C3', 'C6'),
-             mix={'level_dbfs': -28, 'reverb_db': -22})
 for k, p in enumerate([74, 77, 81, 86, 81, 77, 74, 81]):  # D5 F5 A5 D6 up and down, eighths
     bells.note(1, 1 + 0.5 * k, p, 0.5, velocity=84 if k % 2 == 0 else 70)
 for k, p in enumerate([86, 89, 93, 89] * 4):  # sixteenth glitter above: D6 F6 A6 F6
     pluck.note(1, 1 + 0.25 * k, p, 0.25, velocity=64 if k % 4 == 0 else 50)
-hum.chord(1, 1, [50, 57], 4, velocity=80)  # D3 A3, open, no third
 
 # release: a small chord stab (tap release).
 s = song('release', 'special tap release: a small D5 stab', meter=(2, 4), tail=0.8, lufs=-20)

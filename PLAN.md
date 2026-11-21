@@ -479,13 +479,13 @@ One project, `audio_src/projects/weapons/` (`compose.py`, `brief.md`, prompts ap
 
 ### MW2. In the game (one day)
 
-- **SoundDefs** in `content/sounds/` for each file above (`mw_primary_1`…`mw_primary_4`, `mw_primary_surge`, `mw_tap`, `mw_charge`, `mw_charge_full`, `mw_release`, `mw_release_full`, `mw_heavy` with its 2–3 streams picked at random).
+- **SoundDefs** in `content/sounds/` for each file above (`mw_primary_1`…`mw_primary_4`, `mw_primary_surge`, `mw_tap`, `mw_charge`, `mw_charge_hold`, `mw_charge_full`, `mw_release`, `mw_release_full`, `mw_heavy` with its 2–3 streams picked at random).
 - **Toggle:** `Tune.music_weapons: bool` (default on), and a button in the playground and the Workshop's Live scene, so Chris can switch old/new and compare. Off = today's per-weapon `fire_*`, `charge`, `release`, `heavy_*` sounds exactly as now.
 - **Primary:** one `Sfx.hold("primary", …)` voice while fire is held, whatever the number of primaries (legendaries: see "Not in MW"). Fade in on press, out fast on release (~50–80 ms). `mw_tap` on every fire start so a quick tap is heard.
   - **Step from fire rate:** the player's fire-rate multiplier (`Run` stat relics plus anything else that raises fire rate) picks the step; thresholds in `Tune` (`music_primary_steps: Array[float]`, start at 1.0 / 1.4 / 1.9 / 2.6). Changing step swaps the loop at the next beat, not mid-note. **Surge** always plays `mw_primary_surge`.
   - **Beat sync:** add `in_game_key: bool` to `MusicDef` (true for `game.tres` and `doom.tres`). When the current music is in the game key, start and swap the loop in phase with the music's bar (sound starts at once; its position follows the music clock). Otherwise play free. Use whichever is simpler, `AudioStreamSynchronized` or the music player's playback position, and say why in `NOTES.md`.
   - Duck the music a little (start −3 dB) while the primary loop plays.
-- **Special:** `mw_charge` starts on charge start and stops on release; on `Events.full_charge` hold `mw_charge_full` until release; release plays `mw_release` (tap) or `mw_release_full` (full). One voice each however many specials are stacked.
+- **Special:** `mw_charge` starts on charge start and stops on release; when it ends (at full charge) `mw_charge_hold` loops on under it, and on `Events.full_charge` `mw_charge_full` (the sparkle) plays **over** the hold, not instead (Chris 2026-11-21); both until release; release plays `mw_release` (tap) or `mw_release_full` (full). One voice each however many specials are stacked.
 - **Heavy:** every heavy strike plays `mw_heavy` (one of its streams at random) instead of its own `heavy_*` sound; block and reflect stay as they are.
 - **Everything else stays dry:** hits, kills, crits, enemy, pickup, Surge and UI sounds don't change.
 

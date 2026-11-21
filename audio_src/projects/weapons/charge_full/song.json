@@ -1,6 +1,6 @@
 {
   "schema": "music-production/v1",
-  "title": "MW charge_full: special full charge: a 1-bar sparkle loop over a low hum",
+  "title": "MW charge_full: special full charge: a 1-bar sparkle loop, layered over charge_hold",
   "version": "1.0",
   "clock": {
     "bars": 1,
@@ -21,7 +21,7 @@
       "id": "a",
       "start_bar": 0,
       "bars": 1,
-      "intent": "special full charge: a 1-bar sparkle loop over a low hum"
+      "intent": "special full charge: a 1-bar sparkle loop, layered over charge_hold"
     }
   ],
   "tracks": [
@@ -287,47 +287,6 @@
       "range": [
         60,
         96
-      ]
-    },
-    {
-      "id": "hum",
-      "role": "harmony",
-      "engine": "surge",
-      "notes": [
-        {
-          "id": "hum_b001_t000_p50",
-          "on": 0.0,
-          "duration": 4,
-          "pitch": 50
-        },
-        {
-          "id": "hum_b001_t000_p57",
-          "on": 0.0,
-          "duration": 4,
-          "pitch": 57
-        }
-      ],
-      "performance": {
-        "notes": {
-          "hum_b001_t000_p50": {
-            "velocity": 80
-          },
-          "hum_b001_t000_p57": {
-            "velocity": 80
-          }
-        },
-        "cc": []
-      },
-      "mix": {
-        "level_dbfs": -28,
-        "reverb_db": -22
-      },
-      "surge": {
-        "preset": "databroth/pads/drifting_bodies"
-      },
-      "range": [
-        48,
-        84
       ]
     }
   ],

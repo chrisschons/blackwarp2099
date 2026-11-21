@@ -21,7 +21,7 @@ STUDIO = Path.home() / '.claude/plugins/cache/music-skill/music-skill/0.9.0/skil
 PYTHON = Path.home() / 'Dev/music-tools/.venv/bin/python'
 CONFIG = Path.home() / 'Dev/music-tools/local-config.studio.json'
 ORDER = ['primary_1', 'primary_2', 'primary_2_alt', 'primary_3', 'primary_4', 'primary_surge', 'tap',
-         'charge', 'charge_full', 'release', 'release_full', 'heavy_d', 'heavy_bb', 'heavy_a']
+         'charge', 'charge_hold', 'charge_full', 'release', 'release_full', 'heavy_d', 'heavy_bb', 'heavy_a']
 # One-shots: (seconds kept, fade-out seconds at the end). charge is exactly Tune.charge_time (1.0 s).
 LENGTH = {'tap': (0.4, 0.15), 'charge': (1.0, 0.02), 'release': (0.8, 0.3), 'release_full': (3.0, 0.8),
           'heavy_d': (0.6, 0.25), 'heavy_bb': (0.6, 0.25), 'heavy_a': (0.6, 0.25)}
@@ -73,6 +73,37 @@ def main(force):
         lmms.add_sample_clip(f'render: {sound}', str(out), bar=bar)
         lmms.update_track(f'render: {sound}', muted=True)
     print(lmms.save_project(str(AUDIO / 'lmms' / '17_weapons.mmp')))
+    audition(stems)
+
+
+def audition(stems, sr=48000):
+    """stems/weapons/_audition.ogg: every sound in a row, the specials as the game will play them."""
+    import numpy as np
+
+    def load(n):
+        raw = subprocess.run([FFMPEG, '-loglevel', 'error', '-i', str(stems / f'{n}.ogg'), '-f', 'f32le', '-ac', '2',
+                              '-ar', str(sr), '-'], capture_output=True, check=True).stdout
+        return np.frombuffer(raw, np.float32).reshape(-1, 2)
+
+    def gap(s):
+        return np.zeros((int(s * sr), 2), np.float32)
+
+    def pad(x, s):
+        return np.vstack([x, gap(max(0.0, s - len(x) / sr))])[:int(s * sr)]
+
+    out = []
+    for n in ['primary_1', 'primary_2', 'primary_2_alt', 'primary_3', 'primary_4', 'primary_surge']:
+        out += [np.tile(load(n), (2, 1)), gap(0.7)]
+    out += [pad(load('tap'), 0.5)] * 4 + [gap(0.5)]
+    charge, hold, full = load('charge'), load('charge_hold'), load('charge_full')
+    out += [charge[:int(0.4 * sr)], load('release'), gap(0.7)]               # tap release: charge cut at 0.4 s
+    held = np.tile(hold, (1, 1))[:4 * sr] + np.tile(full, (2, 1))[:4 * sr]  # 4 s held: charge_hold under charge_full
+    out += [charge, held, load('release_full'), gap(0.7)]
+    for n in ['heavy_d', 'heavy_bb', 'heavy_a', 'heavy_d']:
+        out += [load(n), gap(0.25)]
+    a = np.vstack(out)
+    subprocess.run([FFMPEG, '-y', '-loglevel', 'error', '-f', 'f32le', '-ac', '2', '-ar', str(sr), '-i', '-',
+                    '-c:a', 'libvorbis', '-q:a', '6', str(stems / '_audition.ogg')], input=a.tobytes(), check=True)
 
 
 if __name__ == '__main__':

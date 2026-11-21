@@ -1209,7 +1209,8 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 | `primary_surge` | step 4 doubled L/R, bass, double kick, snare 2 and 4 | 1-bar loop | -22.4 |
 | `tap` | one quiet chug and hat | 0.4 s | peak -5 dB |
 | `charge` | reversed D5 doom chord swelling, Dm pad opening under it | 1.0 s | -21.4 |
-| `charge_full` | bells and pluck glitter over a low D-A hum | 1-bar loop | -20.0 |
+| `charge_hold` | the charge carried on: D5 chord struck where the swell arrives, ringing; Dm pad held | 2-bar loop | -21 |
+| `charge_full` | bells and pluck glitter, layered **over** `charge_hold` | 1-bar loop | -23 |
 | `release` | short D5 stab | 0.8 s | -20.3 |
 | `release_full` | both guitars ringing, bass, sub boom, impact, crash | 3.0 s | -16.2 |
 | `heavy_d`, `heavy_bb`, `heavy_a` | palm-muted chord hit, guitars, bass, kick and snare | 0.6 s (sounds ~0.3) | -16.4 |
@@ -1219,6 +1220,8 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 - Loops are exactly 96,000 samples with `LOOPSTART`/`LOOPLENGTH` tags. One-shots were trimmed and faded by `package.py` (`LENGTH`); `charge` is cut at exactly 1.0 s (`Tune.charge_time`).
 - **Where:** `audio_src/stems/weapons/*.ogg`, MIDI `audio_src/midi/weapons/`, LMMS `audio_src/lmms/17_weapons.mmp` (each sound two bars after the last, stand-in sounds, muted `render: <sound>` tracks for the real thing). Prompt: `audio_src/prompts.md`.
 
-**To try (listen):** `audio_src/stems/weapons/_audition.ogg` (45 s) plays, in order: primary 1, 2, 2_alt, 3, 4, surge (each twice), the tap ×4, a tap special (charge cut at 0.4 s → `release`), a full special (charge → 4 s of `charge_full` → `release_full`), then heavy D, Bb, A, D. For each: keep, vary ("darker", "less hat", "more chug"), or redo.
+**To try (listen):** `audio_src/stems/weapons/_audition.ogg` (45 s) plays, in order: primary 1, 2, 2_alt, 3, 4, surge (each twice), the tap ×4, a tap special (charge cut at 0.4 s → `release`), a full special (charge → 4 s of `charge_hold` with `charge_full` on top → `release_full`), then heavy D, Bb, A, D. For each: keep, vary ("darker", "less hat", "more chug"), or redo.
 
-**Next:** MW2 (SoundDefs, `Tune.music_weapons`, beat sync) after Chris's verdicts. Nothing in the game has changed yet.
+**Chris's verdict (2026-11-21):** all kept. One change: `charge_full` plays **over** the charge, not instead. So the charge now carries on after its 1 s swell as `charge_hold` (a 2-bar loop, the chord rung on and the pad held), the sparkle on top; the low hum left `charge_full` (the hold carries the low end). The join measures -18 dB at the charge's end to a steady -21 in the hold. MW2's special line in PLAN.md says so. `package.py` now builds `_audition.ogg` too. Still open: `primary_2` (8th triplets) or `primary_2_alt` (16th triplets).
+
+**Next:** MW2 (SoundDefs, `Tune.music_weapons`, beat sync). Nothing in the game has changed yet.
