@@ -10,7 +10,7 @@ const COMING: Dictionary = {
 	&"projectiles": "Drag the points. Double-click an edge to add one, right-click a point to remove it.",
 	&"heavies": "WS2: try it in Live with the loadout.",
 	&"enemies": "Drag the rings: body radius, bite reach, sight. Spawn some in Live; changes reach them as you make them.",
-	&"rigs": "WS5–WS6: layers, poses, pivots and aim limits on the canvas. Rigs are edited in their scene.",
+	&"rigs": "Opens its scene in the editor; every change goes through it (Ctrl+Z works, Save saves the scene).",
 	&"effects": "WS3: layers as timeline tracks and a looping preview.",
 	&"statuses": "Plain fields for now: the inspector beside this.",
 	&"relics": "Plain fields for now: the inspector beside this.",

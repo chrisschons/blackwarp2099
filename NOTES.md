@@ -983,3 +983,28 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **What to try:** open `rigs/chain_test.tscn`. The poses, motions, aims and sets are now resources in the inspector. Play a room with the player (beast boost flame), an NPC and the switch: they should move as before.
 
 **Heads-up:** the 7 rig scenes changed on disk. If any is open in the editor, reload it before saving. `pon_rig` was open last time and didn't change.
+
+## WS6: rigs (2026-11-20)
+
+**What changed:**
+
+- **Rig workspace** (`addons/workshop/rig_lab.gd`). Opening a rig opens its scene in the editor and comes back to the Workshop. **Every change goes through that open scene** with EditorUndoRedoManager: Ctrl+Z works, the scene tab shows unsaved, and the Workshop's Save saves the scene. Nothing writes the `.tscn`. If another scene becomes current, a banner offers to open the rig again and changes are refused until then.
+  - **Canvas:** a copy of the rig, stepped by the workspace. Wheel to zoom, middle-drag to pan, Frame.
+  - **Edit** (rest, or a pose picked in *Editing*): drag a part's **pivot** to move it and its **knob** to turn it (snaps to 0.5 and 1°). With a pose picked, the move or turn goes into the pose (the part is added to it if needed) and rest stays as it was. Drag the purple **aim wedge**'s ends to set its limits, and drag **sockets** and **chain ends**. Click a part's art to select it; the selected part shows in the inspector (its Follow / Limits / Art there).
+  - **Layers:** the parts as a tree. Drag a part onto another to re-parent it, or onto empty space for no parent (never under itself). ↓ / → change the draw order (z). The eye hides a part here only; the pin locks it against the canvas.
+  - **Poses:** a button per pose (Edit: edit it; Live: play it, with blending) and **Scrub** (blend between two poses with a slider). **Sets:** pick an option to see it.
+  - **Live:** the rig runs: drag to move the host (looseness, chains), Wobble, aim at the mouse, Hit (flash), Tell (blink), play speed.
+  - **Add:** a Part (a bar from the selected part's tip, in the rig's colour), a Chain, a Socket, an Aim (on the selected part, limits ±0.8), a Pose. **Remove** the selected part.
+- **"+ Rig"** in the Workshop bar: names a new rig, writes `rigs/<name>.tscn` (a Rig with a body), opens it.
+- **The tab's inspector** can now show nodes (it lets go of a node as the node leaves the tree), and Save on a rig saves its scene.
+- `RigEdit` (`addons/workshop/rig_edit.gd`): the inverse of the rig's placing (canvas point → `rest`, angle → turn), the Layers order, ids, the loop check, and the new-rig scene, all tested.
+
+**What to try (the done-when):** + Rig → "Tiny bot" → select body → Add Part (an arm) → Add Part again (a hand) → select body → Add Chain → select the arm → Add Aim → Add Pose twice → pick the second pose in Editing → turn the arm by its knob → Save. Then Live: drag it around, and press the pose buttons.
+
+**Checked:** 67 tests pass (new `test_rig_edit.gd`, including the inverse against a real rig's placed parts). In a windowed editor on a scratch copy: chain_test opens through its scene (8 parts) and the Workshop stays in front; a new Tiny bot got three parts (body ← part ← part2), a chain, an aim and two poses. Turning the arm in pose2 put `rot 1.2` in that pose only; moving part2's pivot undid back to (20, 0) and redid. Save wrote the scene (3 parts, the chain, the aim, the poses). Reloaded from disk, the rig in pose2 turns the arm to 1.20. Live ran the chain. **Not checked:** dragging by hand, drag-and-drop in Layers by hand, and the look.
+
+**Known limits:** the aim wedge moves when you let go, not while dragging. A new part's shape is a bar; reshape its Art polygon in the inspector (or the dock). Chain `wind` and `collide_ground` don't run in the canvas (the game's rig doesn't use `wind` either).
+
+**Heads-up:** turn the Workshop plugin off and on to pick up the new scripts. Opening a rig in the Workshop opens its scene in the editor too.
+
+**Next:** WS7, the fun pass.

@@ -19,6 +19,7 @@ const WORKSPACES: Dictionary = {
 	&"projectiles": preload("res://addons/workshop/projectile_shape.gd"),
 	&"effects": preload("res://addons/workshop/effect_lab.gd"),
 	&"enemies": preload("res://addons/workshop/enemy_lab.gd"),
+	&"rigs": preload("res://addons/workshop/rig_lab.gd"),
 }
 const LIVE: String = "res://tools/workshop/live.tscn"
 const META: String = "workshop"
@@ -60,7 +61,7 @@ var _dock: Button
 var _status: Label
 var _ping_at: int = 0
 var _live_on: bool = false
-var _held: Resource  ## what the embedded inspector is editing (see _show_active)
+var _held: Object  ## what the embedded inspector is editing (see inspect)
 
 
 func _exit_tree() -> void:
@@ -129,6 +130,7 @@ func _build_bar() -> Control:
 	_status.clip_text = true
 	_status.modulate = DIM
 	row.add_child(_status)
+	_button(row, "Rig", "rigs", _new_rig, "Make a new rig (rigs/<name>.tscn) and open it")
 	_button(row, "", "reload", _reload, "Read the Library's folders again")
 	_say_live()
 	return bar
@@ -344,25 +346,39 @@ func _show_active() -> void:
 		bridge.call(&"send", "open", [path])
 
 
-## Put `res` in the embedded inspector (the active item's by default; the bench shows its B copy).
-func inspect(res: Resource, title: String) -> void:
-	# EditorInspector keeps a bare pointer to what it edits, not a reference: hold the resource
+## Put `obj` in the embedded inspector (the active item's resource by default; the bench shows its
+## B copy, the effect workspace a layer, the rig workspace a part node or a pose).
+func inspect(obj: Object, title: String) -> void:
+	if _held is Node and is_instance_valid(_held) and (_held as Node).tree_exiting.is_connected(_on_held_gone):
+		(_held as Node).tree_exiting.disconnect(_on_held_gone)
+	# EditorInspector keeps a bare pointer to what it edits, not a reference: hold a resource
 	# ourselves until the inspector has let go of it, or it's freed under the inspector (a crash).
+	# A node can't be held that way: the inspector lets go of it as it leaves the tree.
 	if _inspector != null:
-		_inspector.call(&"edit", res)
-	_held = res
+		_inspector.call(&"edit", obj)
+	_held = obj
+	if obj is Node:
+		(obj as Node).tree_exiting.connect(_on_held_gone, CONNECT_ONE_SHOT)
 	_insp_title.text = title
-	_save.disabled = res == null or not _dirty.has(_file_of(res))
-	_dock.disabled = res == null
+	_save.disabled = obj == null or not _dirty.has(_file_of(obj))
+	_dock.disabled = obj == null
 
 
-## The file a resource is saved in (a layer inside an effect: the effect's).
-func _file_of(res: Resource) -> String:
-	var p: String = res.resource_path.get_slice("::", 0) if res != null else ""
+func _on_held_gone() -> void:
+	if _inspector != null:
+		_inspector.call(&"edit", null)
+	_held = null
+	_insp_title.text = ""
+
+
+## The file an inspected thing is saved in (a layer inside an effect: the effect's; a rig's part or
+## pose: the rig's scene).
+func _file_of(obj: Object) -> String:
+	var p: String = (obj as Resource).resource_path.get_slice("::", 0) if obj is Resource else ""
 	return p if p != "" else _active_path()
 
 
-func inspected() -> Resource:
+func inspected() -> Object:
 	return _held
 
 
@@ -379,31 +395,42 @@ func _active_resource() -> Resource:
 
 
 func _open_in_dock() -> void:
-	if _held != null:
+	if _held is Resource:
 		EditorInterface.edit_resource(_held)
+	elif _held is Node:
+		EditorInterface.inspect_object(_held)
 
 
-## Something changed the inspected resource (the inspector, or a workspace): pin its tab, mark it.
+## Something changed the inspected thing (the inspector, or a workspace): pin its tab, mark it.
 func mark_edited() -> void:
 	_edited()
 
 
 func _edited() -> void:
 	var path: String = _active_path()
-	if path == "" or _held == null:
+	if path == "":
 		return
 	WorkshopLibrary.pin(_tabs, path)
-	_dirty[_file_of(_held)] = true
+	_dirty[_file_of(_held) if _held != null else path] = true
 	_save.disabled = false
 	_refresh_tabs()
 	edited.emit()
 
 
 func _save_active() -> void:
-	if _held == null:
+	var path: String = _active_path()
+	if path.get_extension() == "tscn":  # a rig: the workspace saves the scene open in the editor
+		var w: Node = _work.get_child(-1) if _work.get_child_count() > 0 else null
+		if w != null and w.has_method(&"save"):
+			if w.call(&"save"):
+				_dirty.erase(path)
+				_save.disabled = true
+				_refresh_tabs()
+		return
+	if _held == null or not _held is Resource:
 		return
 	var file: String = _file_of(_held)
-	var res: Resource = _held if _held.resource_path == file else load(file)  # a layer: save its effect
+	var res: Resource = _held if (_held as Resource).resource_path == file else load(file)  # a layer: save its effect
 	var err: Error = ResourceSaver.save(res, file)
 	if err != OK:
 		_status.text = "Couldn't save %s (error %d)" % [file, err]
@@ -420,6 +447,33 @@ func is_dirty(path: String) -> bool:
 func forget_dirty(path: String) -> void:
 	_dirty.erase(path)
 	_refresh_tabs()
+
+
+# ---------------- a new rig ----------------
+
+func _new_rig() -> void:
+	var d: ConfirmationDialog = ConfirmationDialog.new()
+	d.title = "New rig"
+	var name_edit: LineEdit = LineEdit.new()
+	name_edit.placeholder_text = "Name (e.g. Tiny bot)"
+	d.add_child(name_edit)
+	d.register_text_enter(name_edit)
+	d.confirmed.connect(func() -> void:
+		var path: String = RigEdit.new_rig_path(name_edit.text)
+		if path == "" or FileAccess.file_exists(path):
+			_status.text = "Can't make that rig: %s" % ("a name is needed" if path == "" else path + " is taken")
+		else:
+			var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+			f.store_string(RigEdit.new_rig_text(name_edit.text))
+			f.close()
+			EditorInterface.get_resource_filesystem().update_file(path)
+			_reload()
+			_open(path, true)
+		d.queue_free())
+	d.canceled.connect(d.queue_free)
+	add_child(d)
+	d.popup_centered(Vector2i(320, 100))
+	name_edit.grab_focus()
 
 
 # ---------------- Live ----------------
