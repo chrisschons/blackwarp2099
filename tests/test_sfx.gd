@@ -177,3 +177,27 @@ func test_each_primary_and_heavy_has_its_own_sound() -> void:
 			var id: String = "heavy_" + h.name.to_snake_case()
 			assert_bool(ResourceLoader.exists(SoundDef.path_of(StringName(id)))) \
 				.override_failure_message("no %s" % id).is_true()
+
+
+func test_music_plays_on_its_bus_and_keeps_going_across_rooms() -> void:
+	var s: AudioStreamWAV = _stream()
+	sfx.music(s)
+	assert_object(sfx.music_stream()).is_same(s)
+	assert_str(String(sfx.get_node("Music").bus)).is_equal("Music")
+	var at: float = sfx.get_node("Music").get_playback_position()
+	sfx.music(s)  # the next room has the same music: no restart
+	assert_bool(sfx.get_node("Music").playing).is_true()
+	assert_float(sfx.get_node("Music").get_playback_position()).is_greater_equal(at)
+	sfx.stop_all()  # leaving a room doesn't cut the music
+	assert_object(sfx.music_stream()).is_same(s)
+	sfx.music(null)
+	assert_object(sfx.music_stream()).is_null()
+
+
+func test_the_hollow_earth_has_the_wreck_loop_and_import_keeps_it() -> void:
+	const PATH: String = "res://rooms/world/the_hollow_earth.tscn"
+	var m: AudioStream = preload("res://tools/room_import.gd").music_of(PATH)
+	assert_object(m).is_not_null()
+	assert_str(m.resource_path).is_equal("res://content/music/wreck_base.ogg")
+	assert_bool((m as AudioStreamOggVorbis).loop).is_true()
+	assert_object(preload("res://tools/room_import.gd").music_of("res://rooms/world/canyon.tscn")).is_null()

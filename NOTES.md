@@ -1065,3 +1065,30 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **Not checked:** listening. All of the above is counted, not heard. Chris: the S2 done-when (a Live session, a walk through a few rooms, three minutes of `swarm`) needs ears. Retune in the `.tres` files, or in the generator table and run it again.
 
 **Next:** the plan's next step after S.
+
+## M. Music tools and starter files
+
+**M1, the three tools** (all in `~/Dev/music-tools/`: a Python 3.12 venv `.venv`, the cloned repos, music-skill's `.runtime` and `local-config.json`):
+- **music-skill: yes.** Plugin installed. `brew install fluidsynth ffmpeg ffmpeg-full`, `bootstrap.py --system --ffmpeg $(brew --prefix ffmpeg-full)/bin/ffmpeg` (Surge XT 1.3.4 + 3,008 patches, about 660 MB); `studio.py doctor` passes, Ogg loops yes. What broke: Homebrew's plain `ffmpeg` has no libvorbis, so the loop Ogg needs `ffmpeg-full` (the plan should say so). **No sample banks fetched:** the starters are all Surge XT and the built-in 909, so `--only band` (GBs) wasn't needed; fetch it when a part needs a real instrument. Check: a 16-bar loop renders to `loop.ogg` with `LOOPSTART`/`LOOPLENGTH` and to layers, every loop check passing.
+- **lmms-mcp: yes, with two fixes.** It isn't on PyPI (`pip install lmms-mcp` fails): installed from the repo with `pip install -e ~/Dev/music-tools/lmms-mcp`. On macOS it finds `/Applications/LMMS.app` (1.2.2), writes `.mmp` files that LMMS opens, and `render_project` renders (Carla plugin warnings, harmless). Some bundled presets are too old to load (`TripleOscillator/TranceLead`). Not yet added as an MCP server; to use it as tools: `claude mcp add lmms -e LMMS_PROJECTS_DIR=$PWD/audio_src/lmms -- ~/Dev/music-tools/.venv/bin/python -m lmms_mcp`. Its Python API works directly in the meantime.
+- **PyTheory: yes.** Plugin installed, `pip install pytheory` in the venv. Check: four-chord progressions to MIDI (`audio_src/midi/m2_keys/`), one imported into LMMS through lmms-mcp and rendered.
+- Install note: `/plugin` isn't available in this environment, so the plugins were installed outside the session.
+
+**M2, key and tempo: D minor, 120 BPM** (Chris picked from three: D minor 120, A minor 128, E Dorian 110). Core progression Dm-Bb-F-C (i-VI-III-VII); 2 s a bar, so 16 bars = 32 s loops. Listen files: `audio_src/midi/m2_keys/*.wav` (local only). **To do (Chris):** add it to the design doc's sound section (the doc is in the Claude Project, out of reach here).
+
+**M3, four starters.** Starters 1-3 are **one piece in three layers** ("Brooch in the Sewer"), not three pieces: music-skill's `loop.layers` renders each layer as its own loop with the same length and loop points, so they can stack and cut. 16 bars, Dm-Bb-F-C | Gm-Bb-C-A (the A turns back to Dm at the seam).
+1. **Empty wreck** = layer `base`: drone (D octave held all 16 bars, Surge `inigo_kennedy/pads/pure_2`) and pad (`altenberg/pads/alone`, common tones held). -27.5 LUFS alone.
+2. **Swarm room** = `+ swarm`: pulse (eighths stitching root/fifth/octave, `factory/sequences/sine_sequencer_1`, ping-pong echo) and bass (3+3+2, `bluelight/basses/bass_13`). -23.3 LUFS alone.
+3. **Surge** = `+ surge`: lead (the two-bar "lasso" motif, high point D6 in bar 11, `a_liv/leads/novuo`), supersaw chords pumped by the kick (`factory/polysynths/japanese_unison`), 909 drums with a snare run into the seam. Full loop -14 LUFS.
+4. **Keyhole glimpse** ("Scarlet Globe"): a 12 s one-shot, Eb(maj7) over a D/Ab swell, glitter keys in a hopscotch rhythm above the lead's range, ends hanging on an open D-A so it sits over the loop anywhere.
+- Every review question is answered by a change or a decision in `song.json`. Seam: same tempo, every part carries over, all pitch classes after the seam sound before it, +1.35 dB jump. These are measurements, not listening.
+- **Where:** sources `audio_src/projects/{wreck,keyhole}/` (`compose.py` writes `song.json`; `brief.md`, `association.json`). LMMS: `audio_src/lmms/1_empty_wreck.mmp`, `2_swarm_room`, `3_surge`, `4_keyhole` (parts as named, coloured tracks on stand-in LMMS synths, since LMMS 1.2 can't host Surge, plus a muted `render:` track with the real render to A/B). MIDI: `audio_src/midi/{wreck,keyhole}/` (one per part plus `all.mid`). Stems and layers as Ogg: `audio_src/stems/`. Prompts: `audio_src/prompts.md`. Renders and caches (`final/`, `r*/`, `cache/`, 1 GB) are gitignored; `studio.py render` rebuilds them.
+
+**M4, the loop in the game.** `content/music/wreck_base.ogg` (layer `base`, import loop on, 120 BPM, 64 beats) is the `music` of **the-hollow-earth** (picked as the most cave-like; `../theblackwarp` isn't on this machine to check). `Room.music` → `Sfx.music()`: one player on the `Music` bus, so the P screen's music slider and M mute control it; the same stream keeps going across rooms, null stops it, `stop_all()` doesn't cut it. `tools/room_import.gd` now keeps a room's `music` when it rebuilds the room from the JS. Tests: `test_music_plays_on_its_bus_and_keeps_going_across_rooms`, `test_the_hollow_earth_has_the_wreck_loop_and_import_keeps_it`. **84 tests pass.**
+
+**To try:**
+- Open the four LMMS projects; for each starter, keep it, send it back for a variation ("darker", "half the notes"), or drop it. Unmute the `render:` track to hear the real sounds.
+- Play into the-hollow-earth: the loop should be near-silent and seamless at 32 s; move the music slider; leave the room (other rooms have no music, so it stops).
+- The base layer is quiet (-27.5 LUFS) by design; if it's too quiet in game, raise `music` volume in Godot, not the file.
+
+**Next:** Chris's keep / vary / drop for each starter. Not in M: layering and switching in game (feel pass).

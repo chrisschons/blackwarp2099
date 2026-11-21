@@ -89,7 +89,9 @@ static func run(only: Array[String] = []) -> void:
 		for e: Dictionary in s.get("exits", []):
 			links.append({ "room": id, "to": StringName(e.to), "at": StringName(e.get("at", "")) })
 		if only.is_empty() or only.has(String(id)):
-			var err: Error = RoomTools.save(build(s), WorldDef.scene_path(id))
+			var room: Room = build(s)
+			room.music = music_of(WorldDef.scene_path(id))  # the JS has no music: keep what was set in Godot
+			var err: Error = RoomTools.save(room, WorldDef.scene_path(id))
 			print("room ", id, ": ", "ok" if err == OK else error_string(err))
 	for id: String in world.order:
 		if ids.has(StringName(id)):
@@ -105,6 +107,17 @@ static func run(only: Array[String] = []) -> void:
 	w.links = links
 	ResourceSaver.save(w, WorldDef.PATH)
 	print("world: ", w.order.size(), " rooms, ", links.size(), " exits")
+
+
+## The music an existing room scene has set, or null (none, or no scene yet).
+static func music_of(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		return null
+	var state: SceneState = (load(path) as PackedScene).get_state()
+	for i: int in state.get_node_property_count(0):
+		if state.get_node_property_name(0, i) == &"music":
+			return state.get_node_property_value(0, i) as AudioStream
+	return null
 
 
 ## One room scene from a JS scene.

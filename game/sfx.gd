@@ -34,6 +34,8 @@ var _pool_flat: Array[Dictionary] = []
 var _loops: Dictionary = {}  ## key → { voice, seen }
 var _duck_until: float = -INF
 var _duck_len: float = 0.0
+## The room's music: one flat player on the `Music` bus (M4). No layers or switching yet.
+var _music: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -42,6 +44,10 @@ func _ready() -> void:
 		_pool_2d.append(_make_voice(AudioStreamPlayer2D.new()))
 	for i: int in VOICES_FLAT:
 		_pool_flat.append(_make_voice(AudioStreamPlayer.new()))
+	_music = AudioStreamPlayer.new()
+	_music.name = "Music"
+	_music.bus = &"Music" if AudioServer.get_bus_index(&"Music") >= 0 else &"Master"
+	add_child(_music)
 	load_settings()
 	_hook_events()
 
@@ -214,6 +220,22 @@ func _end_loop(key: String) -> void:
 	v.loop = false
 	v.player.call(&"stop")
 	_loops.erase(key)
+
+
+## Play `stream` as the music (a room calls it on entry). The same stream keeps going across rooms;
+## null stops it. The stream loops itself (Ogg import with loop on, or its loop points).
+func music(stream: AudioStream) -> void:
+	if stream == _music.stream and (_music.playing or stream == null):
+		return
+	_music.stop()
+	_music.stream = stream
+	if stream != null:
+		_music.play()
+
+
+## What's playing as music (tests).
+func music_stream() -> AudioStream:
+	return _music.stream if _music.playing else null
 
 
 ## Stop everything (leaving a room, tests).

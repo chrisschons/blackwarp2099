@@ -1,0 +1,457 @@
+{
+  "schema": "music-production/v1",
+  "title": "Scarlet Globe (keyhole sting)",
+  "version": "1.0",
+  "clock": {
+    "bars": 6,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 8,
+    "tempo": [
+      [
+        0,
+        120.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "glimpse",
+      "start_bar": 0,
+      "bars": 6,
+      "intent": "a chisel hit, the scarlet Eb over a D/Ab swell, glitter arcing; hangs on an open D-A"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "hit",
+      "role": "effect",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "hit_b001_t000_p38",
+          "on": 0.0,
+          "duration": 2,
+          "pitch": 38
+        }
+      ],
+      "performance": {
+        "notes": {
+          "hit_b001_t000_p38": {
+            "velocity": 104
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -22,
+        "reverb_db": -12
+      },
+      "surge": {
+        "preset": "inigo_kennedy/fx/saturn_v"
+      },
+      "range": [
+        24,
+        60
+      ]
+    },
+    {
+      "id": "swell",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "swell_b001_t000_p50",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 50
+        },
+        {
+          "id": "swell_b001_t000_p56",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 56
+        },
+        {
+          "id": "swell_b001_t000_p63",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 63
+        },
+        {
+          "id": "swell_b001_t000_p67",
+          "on": 0.0,
+          "duration": 16,
+          "pitch": 67
+        },
+        {
+          "id": "swell_b005_t000_p50",
+          "on": 16.0,
+          "duration": 4,
+          "pitch": 50
+        },
+        {
+          "id": "swell_b005_t000_p57",
+          "on": 16.0,
+          "duration": 4,
+          "pitch": 57
+        }
+      ],
+      "performance": {
+        "notes": {
+          "swell_b001_t000_p50": {
+            "velocity": 71,
+            "timing_ms": 0.18,
+            "gate": 1.0415
+          },
+          "swell_b001_t000_p56": {
+            "velocity": 71,
+            "timing_ms": -9.61,
+            "gate": 1.0415
+          },
+          "swell_b001_t000_p63": {
+            "velocity": 71,
+            "timing_ms": -8.67,
+            "gate": 1.0415
+          },
+          "swell_b001_t000_p67": {
+            "velocity": 71,
+            "timing_ms": -9.86,
+            "gate": 1.0415
+          },
+          "swell_b005_t000_p50": {
+            "velocity": 62,
+            "timing_ms": 9.32,
+            "gate": 1.0182
+          },
+          "swell_b005_t000_p57": {
+            "velocity": 62,
+            "timing_ms": 3.2,
+            "gate": 1.0182
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -24,
+        "reverb_db": -10
+      },
+      "surge": {
+        "preset": "kuniklo/pads/after_warp"
+      },
+      "range": [
+        36,
+        72
+      ]
+    },
+    {
+      "id": "glitter",
+      "role": "melody",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "glitter_b001_t000_p91",
+          "on": 0.0,
+          "duration": 1,
+          "pitch": 91
+        },
+        {
+          "id": "glitter_b001_t048_p94",
+          "on": 1.0,
+          "duration": 1,
+          "pitch": 94
+        },
+        {
+          "id": "glitter_b001_t096_p98",
+          "on": 2.0,
+          "duration": 1.5,
+          "pitch": 98
+        },
+        {
+          "id": "glitter_b001_t096_p99",
+          "on": 2.0,
+          "duration": 1.5,
+          "pitch": 99
+        },
+        {
+          "id": "glitter_b002_t000_p94",
+          "on": 4.0,
+          "duration": 1,
+          "pitch": 94
+        },
+        {
+          "id": "glitter_b002_t048_p98",
+          "on": 5.0,
+          "duration": 1,
+          "pitch": 98
+        },
+        {
+          "id": "glitter_b002_t096_p99",
+          "on": 6.0,
+          "duration": 1.5,
+          "pitch": 99
+        },
+        {
+          "id": "glitter_b002_t096_p103",
+          "on": 6.0,
+          "duration": 1.5,
+          "pitch": 103
+        },
+        {
+          "id": "glitter_b003_t000_p98",
+          "on": 8.0,
+          "duration": 1,
+          "pitch": 98
+        },
+        {
+          "id": "glitter_b003_t048_p94",
+          "on": 9.0,
+          "duration": 1,
+          "pitch": 94
+        },
+        {
+          "id": "glitter_b003_t096_p91",
+          "on": 10.0,
+          "duration": 1.5,
+          "pitch": 91
+        },
+        {
+          "id": "glitter_b003_t096_p94",
+          "on": 10.0,
+          "duration": 1.5,
+          "pitch": 94
+        },
+        {
+          "id": "glitter_b004_t000_p87",
+          "on": 12.0,
+          "duration": 1,
+          "pitch": 87
+        },
+        {
+          "id": "glitter_b004_t048_p91",
+          "on": 13.0,
+          "duration": 1,
+          "pitch": 91
+        },
+        {
+          "id": "glitter_b004_t096_p87",
+          "on": 14.0,
+          "duration": 1.5,
+          "pitch": 87
+        },
+        {
+          "id": "glitter_b004_t096_p94",
+          "on": 14.0,
+          "duration": 1.5,
+          "pitch": 94
+        },
+        {
+          "id": "glitter_b005_t000_p93",
+          "on": 16.0,
+          "duration": 4,
+          "pitch": 93
+        }
+      ],
+      "performance": {
+        "notes": {
+          "glitter_b001_t000_p91": {
+            "velocity": 77,
+            "timing_ms": 0.1,
+            "gate": 1.0026
+          },
+          "glitter_b001_t048_p94": {
+            "velocity": 74,
+            "timing_ms": -4.5,
+            "gate": 1.0232
+          },
+          "glitter_b001_t096_p98": {
+            "velocity": 87,
+            "timing_ms": -3.04,
+            "gate": 1.0433
+          },
+          "glitter_b001_t096_p99": {
+            "velocity": 87,
+            "timing_ms": -3.04,
+            "gate": 1.0433
+          },
+          "glitter_b002_t000_p94": {
+            "velocity": 78,
+            "timing_ms": -8.57,
+            "gate": 0.9841
+          },
+          "glitter_b002_t048_p98": {
+            "velocity": 77,
+            "timing_ms": 0.81,
+            "gate": 1.0154
+          },
+          "glitter_b002_t096_p99": {
+            "velocity": 94,
+            "timing_ms": 6.81,
+            "gate": 1.0203
+          },
+          "glitter_b002_t096_p103": {
+            "velocity": 95,
+            "timing_ms": 6.81,
+            "gate": 1.0203
+          },
+          "glitter_b003_t000_p98": {
+            "velocity": 85,
+            "timing_ms": -12.21,
+            "gate": 0.9931
+          },
+          "glitter_b003_t048_p94": {
+            "velocity": 77,
+            "timing_ms": -8.7,
+            "gate": 0.9788
+          },
+          "glitter_b003_t096_p91": {
+            "velocity": 87,
+            "timing_ms": -6.49,
+            "gate": 0.987
+          },
+          "glitter_b003_t096_p94": {
+            "velocity": 87,
+            "timing_ms": -6.49,
+            "gate": 0.987
+          },
+          "glitter_b004_t000_p87": {
+            "velocity": 81,
+            "timing_ms": 2.43,
+            "gate": 0.9794
+          },
+          "glitter_b004_t048_p91": {
+            "velocity": 75,
+            "timing_ms": 1.81,
+            "gate": 0.9641
+          },
+          "glitter_b004_t096_p87": {
+            "velocity": 88,
+            "timing_ms": -0.28,
+            "gate": 1.0023
+          },
+          "glitter_b004_t096_p94": {
+            "velocity": 90,
+            "timing_ms": -0.28,
+            "gate": 1.0023
+          },
+          "glitter_b005_t000_p93": {
+            "velocity": 73,
+            "timing_ms": 4.08,
+            "gate": 1.0245
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -22,
+        "reverb_db": -8,
+        "width": 0.8,
+        "automation": [
+          [
+            0,
+            0
+          ],
+          [
+            21,
+            0
+          ],
+          [
+            24,
+            -60
+          ]
+        ],
+        "delay": {
+          "beats": 0.75,
+          "feedback": 0.2,
+          "send_db": -14,
+          "ping_pong": true
+        }
+      },
+      "surge": {
+        "preset": "kinsey_dulcet/keys/cracks_in_the_sky",
+        "macros": {
+          "6": 0.3
+        }
+      },
+      "range": [
+        84,
+        108
+      ]
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -14
+  },
+  "harmony": [
+    {
+      "bar": 1,
+      "symbol": "Ebmaj7"
+    },
+    {
+      "bar": 5,
+      "symbol": "D5"
+    }
+  ],
+  "association": {
+    "source": "draw",
+    "seed": 3369033949,
+    "words": [
+      "globe",
+      "raft",
+      "platypus",
+      "dam",
+      "shelf",
+      "garland",
+      "chisel",
+      "badminton",
+      "scarlet",
+      "glitter",
+      "hopscotch",
+      "clatter"
+    ],
+    "whole": "Through a keyhole: a scarlet globe glitters on a shelf behind a dam of junk, under a paper garland. A platypus drifts past on a raft; a chisel clatters; somewhere children play hopscotch and a badminton shuttle arcs over and back.",
+    "gives": [
+      {
+        "level": "harmony",
+        "what": "the scarlet globe: Eb over D (the flat II) with the tritone Ab; ends on an open D-A",
+        "where": "swell, all bars"
+      },
+      {
+        "level": "rhythm",
+        "what": "hopscotch: one, one, two feet (single, single, dyad) each bar",
+        "where": "glitter"
+      },
+      {
+        "level": "melody",
+        "what": "the shuttle: the glitter arcs up to G7 and back down",
+        "where": "glitter, bars 1-4"
+      },
+      {
+        "level": "sounds",
+        "what": "the chisel: a dark fx hit opens it; glitter keys high with ping-pong echoes",
+        "where": "hit, glitter"
+      }
+    ]
+  },
+  "style": "game/dungeon",
+  "plan": {
+    "identity": "the flat II glimpsed over the D the loop holds; a one-shot that hangs rather than resolves",
+    "high_point": {
+      "section": "glimpse",
+      "means": "the glitter at G7 in bar 2"
+    }
+  },
+  "decisions": [
+    "vertical: the dam (D against Eb) and the dyads with a second in them are the glimpse being strange, meant",
+    "clash:swell.swell_b001_t000_p50+swell.swell_b001_t000_p63: the dam, D3 under Eb4, held on purpose",
+    "clash:glitter.glitter_b001_t096_p98+glitter.glitter_b001_t096_p99: a glass dyad D7-Eb7, the glitter, meant",
+    "outside_chord.melody: the glitter is a hopscotch pattern over a held colour, not a line that resolves",
+    "outside_chord.accompaniment: the swell carries D and Ab against Eb: the strangeness itself",
+    "pushes: a sting, no groove asked; it sits over the loop",
+    "ending: it hangs on an open D-A on purpose, so it can sit over the wreck loop wherever it lands"
+  ]
+}

@@ -8,3 +8,9 @@
 
 # Workshop bench: version B copies (WS2)
 /tools/workshop/scratch/
+
+# Music sources (M): music-skill renders and caches are rebuilt by `studio.py render`; WAVs stay local
+/audio_src/projects/*/cache/
+/audio_src/projects/*/final/
+/audio_src/projects/*/r[0-9]*/
+/audio_src/**/*.wav

@@ -28,6 +28,8 @@ const OUTLINE_PX: float = 3.0
 @export var show_hud: bool = true
 ## The air: depth fog on its layers. Empty: the JS defaults.
 @export var atmosphere: AtmosphereDef
+## Music while in this room (an Ogg from `content/music/`, set to loop). Empty: silence.
+@export var music: AudioStream
 
 ## Every solid polygon (StaticBody2D collision and solid RoomShapes), in world space.
 var solids: Solids = Solids.new()
@@ -72,6 +74,7 @@ func _ready() -> void:
 		if not lines.is_empty():
 			_outlined[l] = lines
 	_place_player()
+	Sfx.music(music)
 	_process(0.0)
 
 
