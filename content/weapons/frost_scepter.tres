@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/staff.gd" id="1_fscb"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_fscp"]
+[ext_resource type="Resource" path="res://content/projectiles/frost_bolt.tres" id="3_fscf"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_fscw"]
+
+[sub_resource type="Resource" id="Resource_staff"]
+script = ExtResource("1_fscb")
+color = Color(0.6, 0.85, 1, 1)
+
+[resource]
+script = ExtResource("4_fscw")
+name = "THE FROST SCEPTER"
+cooldown = 0.14
+proc = 0.6
+behaviour = SubResource("Resource_staff")
+on_fire = Array[ExtResource("2_fscp")]([ExtResource("3_fscf")])
+from = Vector2(32, -14)
+inherit = Vector2(0.3, 0.3)
+muzzle_sparks = 3
+legendary = true
+caption = "THE FROST SCEPTER. Cold to the touch. Colder to the wallet."
+scrap_multiplier = 2

@@ -298,6 +298,8 @@ func _knock(e: Enemy, n: Vector2, knock: float) -> void:
 
 
 func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
+	if e.frozen():  # frozen solid: it shatters (the Frost Scepter's doubled scrap comes out of this)
+		shatter(e)
 	e.die()
 	if pickups != null and e.drops:
 		pickups.drop(e.position, e.def.ink, scrap_of(e.def.scrap, source))
@@ -309,6 +311,15 @@ func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	fx.ink(e.position, n, e.def.color, 16, 1.6)
 	fx.ink(e.position, n, Fx.INK, 10, 1.3)
 	add_shake(5.0)
+
+
+## An enemy dying frozen: a burst of ice shards and a glassy break.
+func shatter(e: Enemy) -> void:
+	var ice: Color = Color("#d8f0ff")
+	fx.sparks(e.position, ice, 14, 1.4)
+	fx.sparks(e.position, Color("#8fd4ff"), 8, 0.9)
+	fx.ink(e.position, Vector2.UP, ice, 10, 1.2)
+	Sfx.play(&"ice_shatter", e.position)
 
 
 ## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.

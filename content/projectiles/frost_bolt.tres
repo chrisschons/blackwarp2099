@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_frbo"]
+
+[resource]
+script = ExtResource("1_frbo")
+look = PackedVector2Array()
+color = Color(0.92, 0.97, 1, 1)
+speed = 800.0
+jitter = 0.02
+tail_length = 8
+tail_color = Color(0.6, 0.85, 1, 1)
+smoke_every = 0.06
+smoke_size = 2.5
+smoke_grow = 8.0
+smoke_life = 0.6
+smoke_color = Color(0.78, 0.9, 1, 0.55)
+damage = 1.2
+radius = 5.0
+knock = 40.0
+inflicts = Array[StringName]([&"ice"])

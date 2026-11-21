@@ -148,3 +148,24 @@ func test_scythe_sweep_hits_and_fires_icicles() -> void:
 	assert_float(dummy.hp).is_equal_approx(hp - 4.0 * Combat.damage_scale(), 0.001)
 	assert_int(bullets.count()).is_equal(3)  # the icicles
 	assert_float(bullets._damage[0]).is_equal(0.0)
+
+
+# ---------------- the Frost Scepter ----------------
+
+func test_frost_bolt_freezes_and_scepter_kills_drop_double_scrap() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	var bullets: Bullets = runner.find_child("Bullets")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	await runner.simulate_frames(2)
+	var w: WeaponDef = load("res://content/weapons/frost_scepter.tres")
+	assert_bool(w.legendary).is_true()
+	assert_int(w.scrap_multiplier).is_equal(2)
+	bullets.clear()
+	bullets.add(w.on_fire[0], dummy.position - Vector2(30, 0), Vector2(800, 0), null, HitSource.of_weapon(w))
+	await runner.simulate_frames(6)
+	assert_bool(dummy.frozen()).is_true()
+	var combat: Combat = Combat.current
+	var before: int = combat.pickups.count()
+	var crystals: int = Combat.scrap_of(dummy.def.scrap, HitSource.of_weapon(load(CRYSTALS)))
+	combat.damage_enemy(dummy, 1000.0, Vector2.RIGHT, 0.0, 0.0, 0.0, true, HitSource.of_weapon(w))
+	assert_int(combat.pickups.count() - before).is_equal(dummy.def.ink + crystals * 2)

@@ -118,6 +118,14 @@ func time_scale() -> float:
 	return k
 
 
+## Frozen solid (a status that freezes is on it).
+func frozen() -> bool:
+	for id: StringName in statuses:
+		if has_status(id) and StatusDef.find(id).freezes:
+			return true
+	return false
+
+
 func confused() -> bool:
 	for id: StringName in statuses:
 		if has_status(id) and StatusDef.find(id).confuses:

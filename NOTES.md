@@ -1131,3 +1131,15 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **To try:** P screen → primaries → THE ??? SCYTHE (gold). In the wave room's `mixed` wave: hold fire near a crowd. Watch for icicles pushing without damage numbers, tentidrills on roughly every other hitting sweep (they need an enemy hit; they come from the floor below it), and the ding on kills. Tune in the inspector: the behaviour's `reach`, `half_arc`, `tentidrill_chance`; `icicle.tres` `knock`. If the dings are too much in a swarm, lower `scythe_kill`'s `voices_max` / raise its `gap`.
 
 **Next:** L3, the Frost Scepter.
+
+## L3: THE FROST SCEPTER (2026-11-20)
+
+- **`content/weapons/frost_scepter.tres`**: cooldown 0.14, `proc` 0.6, `scrap_multiplier` 2, firing **`frost_bolt.tres`** (speed 800, damage 1.2, radius 5, `inflicts [ice]`, a white-blue shot with a pale blue tail and little cold smoke puffs). `ice.tres` is unchanged (1 s frozen, 1.5 s guard).
+- **One change from the plan:** the plan said "no behaviour", but a plain weapon draws nothing, so the staff needs one. **`StaffBehaviour`** (`behaviours/weapons/staff.gd`) fires exactly like a plain weapon (the slot's loop is now `PrimarySlot.plain_tick`, which the Staff calls), and only adds the look: a pale shaft from the hand to the muzzle, a turning ice crystal on top, glitter, and a mist puff on each shot. Any future "plain weapon with a held look" can use it.
+- **Shatter:** any enemy that dies while frozen (`Enemy.frozen()`, by any weapon) bursts into ice shards and plays `ice_shatter` (`Combat.shatter`). A bolt freezes before it damages, so a killing bolt shatters too: the doubled scrap comes out of the burst.
+- **Sounds:** `fire_frost_scepter` (a cold crackle, 2 variants), `ice_shatter` (a glassy break: bright noise and three inharmonic pings, 2 variants).
+- Tests: a bolt freezes the dummy; a Scepter kill drops twice the scrap Crystals' does (ink unchanged). **98 tests pass** (one run had `test_every_heavy_hits_a_dummy_in_front_once` fail on the slam once; it passed alone and in two more full runs, so it's a timing flake in that test, not this change).
+
+**To try:** pick it in the P screen (or the bench with Crystals as B, to compare scrap: the bench counts kills, the drops are on the floor). In `mixed`: enemies freeze in ice blocks and burst when killed. If freezing is too rare (the 1.5 s guard), give the Scepter its own ice status rather than editing `ice.tres`.
+
+**Next:** L4, the Burning Mace.

@@ -276,6 +276,16 @@ SOUNDS = {
     "scythe_kill": S([{"wave": "square", "f0": 988, "dur": 0.3, "duty": 0.5, "decay": 1.1, "lp": 8000,
                        "arp": [(0.0, 1.0), (0.07, 1.335)]}],
                      vol=-14, pitch=(1.0, 1.0), voices=2, gap=0.07),
+    # THE FROST SCEPTER: a cold crackle; frozen enemies breaking like glass.
+    "fire_frost_scepter": S([{"wave": "noise", "f0": 22000, "dur": 0.07, "decay": 2.5, "lp": 9000, "hp": 3000, "am": 0.7, "am_rate": 90},
+                             {"wave": "sine", "f0": 2400, "f1": 1800, "dur": 0.05, "decay": 2.5, "gain": 0.2},
+                             {"wave": "sine", "f0": 150, "f1": 100, "dur": 0.03, "decay": 2.0, "gain": 0.3}],
+                            vol=-17, pitch=(0.9, 1.1), voices=3, gap=0.06, pos=False, variants=2),
+    "ice_shatter": S([{"wave": "noise", "f0": 22000, "dur": 0.3, "decay": 2.2, "hp": 2500, "lp": 12000, "lp1": 4000},
+                      {"wave": "sine", "f0": 3100, "dur": 0.25, "decay": 2.4, "gain": 0.35},
+                      {"wave": "sine", "f0": 4270, "dur": 0.18, "delay": 0.02, "decay": 2.6, "gain": 0.25},
+                      {"wave": "sine", "f0": 2290, "dur": 0.22, "delay": 0.04, "decay": 2.6, "gain": 0.25}],
+                     vol=-11, pitch=(0.9, 1.12), voices=3, gap=0.05, variants=2),
 }
 
 

@@ -56,10 +56,18 @@ func _physics_process(delta: float) -> void:
 		if w.behaviour != null:
 			w.behaviour.tick(self, w, st, held, delta)
 			continue
-		st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
-		if held and st.cool == 0.0:
-			st.cool = Combat.cooldown_of(w)
-			fire(w)
+		plain_tick(w, st, held, delta)
+
+
+## The plain loop: fire on_fire every cooldown while held. True if it fired this step. (Behaviours
+## that only add a look, like the Staff, call it too.)
+func plain_tick(w: WeaponDef, st: Dictionary, held: bool, delta: float) -> bool:
+	st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
+	if held and st.cool == 0.0:
+		st.cool = Combat.cooldown_of(w)
+		fire(w)
+		return true
+	return false
 
 
 ## One shot: every on_fire projectile `count` times, as a fan or a scatter over `arc`, the way the
