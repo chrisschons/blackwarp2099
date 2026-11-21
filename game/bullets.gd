@@ -241,6 +241,9 @@ func _steer(i: int, def: ProjectileDef, delta: float, combat: Combat) -> void:
 func _step_stuck(i: int, delta: float, combat: Combat) -> bool:
 	var s: Dictionary = _stick[i]
 	s.t -= delta
+	if s.enemy != null and not is_instance_valid(s.enemy):  # its enemy was freed (room reload)
+		_end(i, combat, false)
+		return true
 	var e: Enemy = s.enemy
 	if e != null:
 		if not e.alive():

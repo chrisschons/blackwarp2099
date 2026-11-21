@@ -50,7 +50,7 @@ func tick_special(slot: SpecialSlot, _w: WeaponDef, st: Dictionary, delta: float
 		L.anim -= delta
 		if L.anim <= 0.0:
 			continue
-		var target: Enemy = L.target
+		var target: Enemy = L.target if is_instance_valid(L.target) else null
 		if target != null and target.alive():  # keeps tracking it
 			L.ang = (target.position - (p.position + L.off)).angle()
 		lash_hits(_points(p.position, L, combat.t), L, combat, width, knock, L.source)

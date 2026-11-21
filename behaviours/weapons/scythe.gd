@@ -135,7 +135,7 @@ func _tick_lashes(w: WeaponDef, st: Dictionary, delta: float, combat: Combat) ->
 		L.anim -= delta
 		if L.anim <= 0.0:
 			continue
-		var target: Enemy = L.target
+		var target: Enemy = L.target if is_instance_valid(L.target) else null
 		if target != null and target.alive():  # keeps tracking it
 			L.ang = (target.position - L.base).angle()
 		TentaclesBehaviour.lash_hits(TentaclesBehaviour.lash_points(L.base, L, tentidrill_time, combat.t), L, combat,

@@ -1,81 +1,107 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://lvduaji4adhu"]
 
-[ext_resource type="Script" path="res://game/player.gd" id="player"]
-[ext_resource type="Script" path="res://game/camera.gd" id="camera"]
-[ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
-[ext_resource type="Script" path="res://game/combat.gd" id="combat"]
-[ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
-[ext_resource type="Script" path="res://game/fx.gd" id="fx"]
-[ext_resource type="Script" path="res://game/primary_slot.gd" id="slot"]
-[ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Script" uid="uid://tkaoc145vsgv" path="res://defs/weapon_def.gd" id="5_q0y2x"]
+[ext_resource type="Script" uid="uid://3ke3xayguujy" path="res://game/bullets.gd" id="bullets"]
+[ext_resource type="Script" uid="uid://cb1casuocihm" path="res://game/camera.gd" id="camera"]
+[ext_resource type="Script" uid="uid://dmxan43ujuka1" path="res://game/combat.gd" id="combat"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
-[ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
-[ext_resource type="Resource" path="res://content/weapons/shards.tres" id="shards_weapon"]
-[ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
-[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
-[ext_resource type="Resource" path="res://content/heavies/swipe.tres" id="swipe"]
+[ext_resource type="Script" uid="uid://bo7br2wlbljvi" path="res://game/fx.gd" id="fx"]
+[ext_resource type="Shader" uid="uid://crf3yy8m81por" path="res://fx/halftone.gdshader" id="halftone_shader"]
+[ext_resource type="Script" uid="uid://b68lxykvs15b0" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Script" uid="uid://bnpa4msiuv4mh" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Shader" uid="uid://cv6r2u6y37fh1" path="res://fx/metablob.gdshader" id="metablob_shader"]
+[ext_resource type="Script" uid="uid://tpvwdv0ngfdg" path="res://game/player.gd" id="player"]
+[ext_resource type="Resource" uid="uid://dgbmsiq3d10rh" path="res://content/weapons/shards.tres" id="shards_weapon"]
+[ext_resource type="Script" uid="uid://d23aq0y6p547s" path="res://game/primary_slot.gd" id="slot"]
+[ext_resource type="Script" uid="uid://i7cfg2udos10" path="res://game/special_slot.gd" id="special_slot"]
+[ext_resource type="Resource" uid="uid://6gll0hy6pixo" path="res://content/heavies/swipe.tres" id="swipe"]
+[ext_resource type="Texture2D" uid="uid://5cmenelxw5kp" path="res://img/player.png" id="tex"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
 
+[sub_resource type="ShaderMaterial" id="metablob_mat"]
+shader = ExtResource("metablob_shader")
+shader_parameter/color = Color(1, 0.42, 0.72, 1)
+shader_parameter/size = 4.0
+shader_parameter/angle = 40.0
+shader_parameter/radius = 0.33999999426298
+shader_parameter/drift = 0.25999999418848
+shader_parameter/speed = 2.10000003129252
+shader_parameter/threshold = 1.60000002384192
+shader_parameter/dot_max = 0.55
+
 [sub_resource type="ShaderMaterial" id="halftone_mat"]
 shader = ExtResource("halftone_shader")
+shader_parameter/size = 7.0
+shader_parameter/strength = 0.55
+shader_parameter/angle = 45.0
 
-[node name="Play" type="Node2D"]
+[node name="Play" type="Node2D" unique_id=1295507236]
 
-[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("player", "bullets", "fx")]
+[node name="Combat" type="Node" parent="." unique_id=922517436 node_paths=PackedStringArray("player", "bullets", "fx")]
 script = ExtResource("combat")
 player = NodePath("../Player")
 bullets = NodePath("../Bullets")
 fx = NodePath("../Fx")
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1207925631]
 motion_mode = 1
 script = ExtResource("player")
 
-[node name="Shape" type="CollisionShape2D" parent="Player"]
+[node name="Shape" type="CollisionShape2D" parent="Player" unique_id=800363099]
 shape = SubResource("player_shape")
 
-[node name="Visual" type="Node2D" parent="Player"]
+[node name="Blob" type="ColorRect" parent="Player" unique_id=338441124]
+material = SubResource("metablob_mat")
+offset_left = -24.000002
+offset_top = -39.0
+offset_right = 51.512726
+offset_bottom = 17.815868
+rotation = 0.4602158
+mouse_filter = 2
 
-[node name="Flame" type="Polygon2D" parent="Player/Visual"]
+[node name="Visual" type="Node2D" parent="Player" unique_id=884332345]
+
+[node name="Flame" type="Polygon2D" parent="Player/Visual" unique_id=1206867573]
 visible = false
 position = Vector2(-13.2, 0)
 color = Color(0.941, 0.541, 0.235, 0.8)
 polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
 
-[node name="Sprite" type="Sprite2D" parent="Player/Visual"]
-scale = Vector2(0.721, 0.721)
+[node name="Sprite" type="Sprite2D" parent="Player/Visual" unique_id=1143496975]
+position = Vector2(-1.0456982, 2.0216846)
+scale = Vector2(0.5467167, 0.54671663)
 texture = ExtResource("tex")
 offset = Vector2(-6, 11.6)
 
-[node name="PrimarySlot" type="Node" parent="Player"]
+[node name="PrimarySlot" type="Node" parent="Player" unique_id=1136969323]
 script = ExtResource("slot")
-weapons = Array[Resource]([ExtResource("crystals")])
+weapons = Array[ExtResource("5_q0y2x")]([ExtResource("crystals")])
 
-[node name="SpecialSlot" type="Node2D" parent="Player"]
+[node name="SpecialSlot" type="Node2D" parent="Player" unique_id=759785539]
 script = ExtResource("special_slot")
-weapons = Array[Resource]([ExtResource("shards_weapon")])
+weapons = Array[ExtResource("5_q0y2x")]([ExtResource("shards_weapon")])
 
-[node name="HeavySlot" type="Node2D" parent="Player"]
+[node name="HeavySlot" type="Node2D" parent="Player" unique_id=736622260]
 script = ExtResource("heavy_slot")
 heavy = ExtResource("swipe")
 
-[node name="Bullets" type="Node2D" parent="."]
+[node name="Bullets" type="Node2D" parent="." unique_id=923464651]
 script = ExtResource("bullets")
 
-[node name="Fx" type="Node2D" parent="."]
+[node name="Fx" type="Node2D" parent="." unique_id=1016831498]
 script = ExtResource("fx")
 
-[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera2D" parent="." unique_id=148464865 node_paths=PackedStringArray("target")]
 process_callback = 0
 script = ExtResource("camera")
 target = NodePath("../Player")
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=2045414007]
 layer = 2
 
-[node name="Debug" type="Label" parent="Hud"]
+[node name="Debug" type="Label" parent="Hud" unique_id=592848256]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -86,10 +112,10 @@ offset_bottom = -8.0
 grow_vertical = 0
 script = ExtResource("hud")
 
-[node name="Halftone" type="CanvasLayer" parent="."]
+[node name="Halftone" type="CanvasLayer" parent="." unique_id=173679527]
 visible = false
 
-[node name="Dots" type="ColorRect" parent="Halftone"]
+[node name="Dots" type="ColorRect" parent="Halftone" unique_id=899120022]
 material = SubResource("halftone_mat")
 anchors_preset = 15
 anchor_right = 1.0

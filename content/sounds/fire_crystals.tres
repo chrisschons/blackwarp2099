@@ -1,19 +1,16 @@
-[gd_resource type="Resource" script_class="SoundDef" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="SoundDef" format=3 uid="uid://dagw7kpjqhr80"]
 
-[ext_resource type="Script" path="res://defs/sound_def.gd" id="1_def"]
-[ext_resource type="AudioStream" path="res://content/sounds/wav/fire_crystals_1.wav" id="2_s"]
-[ext_resource type="AudioStream" path="res://content/sounds/wav/fire_crystals_2.wav" id="3_s"]
-[ext_resource type="AudioStream" path="res://content/sounds/wav/fire_crystals_3.wav" id="4_s"]
+[ext_resource type="Script" uid="uid://cbh7hi2pi7r5r" path="res://defs/sound_def.gd" id="1_def"]
+[ext_resource type="AudioStream" uid="uid://dqt1n7g1akcua" path="res://content/sounds/wav/fire_crystals_1.wav" id="2_s"]
+[ext_resource type="AudioStream" uid="uid://co24q1lgo2fyj" path="res://content/sounds/wav/fire_crystals_2.wav" id="3_s"]
+[ext_resource type="AudioStream" uid="uid://meq0osmranio" path="res://content/sounds/wav/fire_crystals_3.wav" id="4_s"]
 
 [resource]
 script = ExtResource("1_def")
 streams = Array[AudioStream]([ExtResource("2_s"), ExtResource("3_s"), ExtResource("4_s")])
-volume_db = -19.0
+volume_db = -25.0
 pitch_min = 0.92
 pitch_max = 1.08
-voices_max = 3
-gap = 0.070
-bus = "SFX"
+voices_max = 2
+gap = 0.07
 positional = false
-loop = false
-duck = 0.00

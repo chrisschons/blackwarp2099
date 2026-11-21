@@ -45,10 +45,11 @@ from = 30.0
 
 [resource]
 script = ExtResource("1_wave")
+length = 100.0
+quiet = 30.0
 alive = SubResource("Curve_alive")
 ramp_time = 90.0
-alive_max = 200
-group_min = 5
-group_max = 15
-mix = Array[ExtResource("2_entry")]([SubResource("Entry_chaser"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper")])
+alive_max = 122
+group_max = 12
+mix = Array[ExtResource("2_entry")]([SubResource("Entry_chaser"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper"), null])
 elites = Array[ExtResource("3_elite")]([SubResource("Elite_bigdummy")])

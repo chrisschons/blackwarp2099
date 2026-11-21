@@ -282,7 +282,7 @@ func _tick_lash(r: RelicDef, n: int, st: Dictionary, delta: float, combat: Comba
 	if lash.is_empty() or lash.anim <= 0.0:
 		return
 	lash.anim -= delta
-	var target: Enemy = lash.target
+	var target: Enemy = lash.target if is_instance_valid(lash.target) else null
 	if target != null and target.alive():
 		lash.ang = (target.position - (p + lash.off)).angle()
 	TentaclesBehaviour.lash_hits(L._points(p, lash, combat.t), lash, combat, L.width, L.knock, _source(r))

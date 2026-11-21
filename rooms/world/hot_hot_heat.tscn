@@ -1,21 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dngknuar7logs"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_ej58m"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_wfsqm"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_8nmub"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art11.png" id="4_fh4p4"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_1eshv"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_yldtg"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_76414"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_iy7lq"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_did8n"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="10_dvwxv"]
-[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="11_b2w6d"]
-[ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="12_hskud"]
-[ext_resource type="Resource" path="res://content/enemies/turret.tres" id="13_4larb"]
-[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="14_blnpo"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="15_21ijj"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_ej58m"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_wfsqm"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_8nmub"]
+[ext_resource type="Texture2D" uid="uid://b821r3ngn2k1h" path="res://img/backdrops/art11.png" id="4_fh4p4"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_1eshv"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_yldtg"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_76414"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_iy7lq"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_did8n"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="10_dvwxv"]
+[ext_resource type="Resource" uid="uid://d3ey81gri8r1n" path="res://content/enemies/hopper.tres" id="11_b2w6d"]
+[ext_resource type="Resource" uid="uid://d1gd8v4ijsmot" path="res://content/enemies/crawler.tres" id="12_hskud"]
+[ext_resource type="Resource" uid="uid://dswlwhdbdlqi1" path="res://content/enemies/turret.tres" id="13_4larb"]
+[ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="14_blnpo"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="15_21ijj"]
+[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="16_fh4p4"]
 [ext_resource type="Resource" path="res://content/music/doom.tres" id="16_music"]
+[ext_resource type="Resource" uid="uid://dd07m6eb3ykch" path="res://content/waves/starter.tres" id="17_1eshv"]
 
 [sub_resource type="Resource" id="Resource_hfnwp"]
 script = ExtResource("2_wfsqm")
@@ -30,6 +32,7 @@ atmosphere = SubResource("Resource_hfnwp")
 music = ExtResource("16_music")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=110409980]
+layer = -10
 script = ExtResource("3_8nmub")
 color = Color(0.16470589, 0.047058824, 0.023529412, 1)
 texture = ExtResource("4_fh4p4")
@@ -509,5 +512,9 @@ def = ExtResource("14_blnpo")
 position = Vector2(4600, 2400)
 script = ExtResource("10_dvwxv")
 def = ExtResource("14_blnpo")
+
+[node name="WaveSpawner" type="Node2D" parent="Enemies" unique_id=942768839]
+script = ExtResource("16_fh4p4")
+wave = ExtResource("17_1eshv")
 
 [node name="Play" parent="." unique_id=1882987891 instance=ExtResource("15_21ijj")]
