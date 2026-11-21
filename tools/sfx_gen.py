@@ -7,6 +7,7 @@ pass --defs to rewrite them too. Run from the project root:
 
     python3 tools/sfx_gen.py            # wavs, plus any missing .tres
     python3 tools/sfx_gen.py --defs     # rewrite every .tres from the table as well
+    python3 tools/sfx_gen.py fire_scythe scythe_kill   # only these sounds
 
 Then let Godot import (open the editor, or `godot --headless --import`).
 
@@ -263,6 +264,18 @@ SOUNDS = {
     "travel": S([{"wave": "noise", "f0": 12000, "dur": 0.5, "attack": 0.08, "decay": 1.2, "lp": 3000, "lp1": 300},
                  {"wave": "sine", "f0": 300, "f1": 120, "dur": 0.45, "decay": 1.2, "gain": 0.4}],
                 vol=-12, pitch=(1.0, 1.0), voices=1, gap=0.3, bus="UI", pos=False),
+    # --- the legendaries (L): loud on purpose ---
+    # THE ??? SCYTHE: bouncy old-console blips, square waves made from scratch (sfxr style).
+    "fire_scythe": S([{"wave": "square", "f0": 260, "f1": 820, "curve": 0.6, "dur": 0.13, "duty": 0.5, "decay": 1.3, "lp": 6000},
+                      {"wave": "square", "f0": 520, "f1": 1640, "curve": 0.6, "dur": 0.1, "duty": 0.25, "decay": 1.6, "lp": 7000, "gain": 0.3}],
+                     vol=-13, pitch=(0.95, 1.06), voices=2, gap=0.1, pos=False),
+    "scythe_tentidrill": S([{"wave": "square", "f0": 392, "dur": 0.42, "duty": 0.5, "decay": 0.9, "lp": 6000,
+                             "arp": [(0.0, 1.0), (0.05, 1.26), (0.1, 1.5), (0.15, 2.0), (0.2, 2.52), (0.25, 3.0), (0.3, 4.0)]},
+                            {"wave": "tri", "f0": 196, "f1": 392, "dur": 0.4, "decay": 1.0, "gain": 0.5}],
+                           vol=-10, pitch=(1.0, 1.0), voices=1, gap=0.2),
+    "scythe_kill": S([{"wave": "square", "f0": 988, "dur": 0.3, "duty": 0.5, "decay": 1.1, "lp": 8000,
+                       "arp": [(0.0, 1.0), (0.07, 1.335)]}],
+                     vol=-14, pitch=(1.0, 1.0), voices=2, gap=0.07),
 }
 
 
@@ -288,8 +301,14 @@ def tres(sid, spec, files):
 
 def main():
     rewrite = "--defs" in sys.argv
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    for sid in only:
+        if sid not in SOUNDS:
+            sys.exit("no sound %r in the table" % sid)
     os.makedirs(WAV, exist_ok=True)
     for sid, spec in SOUNDS.items():
+        if only and sid not in only:
+            continue
         files = []
         for v in range(spec["variants"]):
             name = sid + ("_%d" % (v + 1) if spec["variants"] > 1 else "") + ".wav"
@@ -304,7 +323,7 @@ def main():
         if rewrite or not os.path.exists(path):
             with open(path, "w") as f:
                 f.write(tres(sid, spec, files))
-    print("%d sounds -> %s" % (len(SOUNDS), os.path.relpath(OUT, ROOT)))
+    print("%d sounds -> %s" % (len(only) if only else len(SOUNDS), os.path.relpath(OUT, ROOT)))
 
 
 if __name__ == "__main__":

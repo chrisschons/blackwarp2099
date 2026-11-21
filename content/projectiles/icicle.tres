@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_icic"]
+
+[resource]
+script = ExtResource("1_icic")
+look = PackedVector2Array(9, 0, -3, 3, -7, 0, -3, -3)
+color = Color(0.91, 0.86, 1, 1)
+speed = 900.0
+life = 0.7
+tail_length = 6
+tail_color = Color(0.75, 0.6, 1, 1)
+radius = 4.0
+knock = 220.0

@@ -90,6 +90,16 @@ static func oldest(starts: Array[float]) -> int:
 	return best
 
 
+## A kill's sound: `<weapon>_kill` when a weapon's own hit did it and that sound exists (the
+## Scythe's coin), else kill or kill_elite.
+func kill_id(source: HitSource, elite: bool) -> StringName:
+	var fallback: StringName = &"kill_elite" if elite else &"kill"
+	if source == null or source.from_relic or source.weapon == null or source.weapon.resource_path == "":
+		return fallback
+	var own: StringName = StringName(source.weapon.resource_path.get_file().get_basename() + "_kill")
+	return own if def_of(own) != null else fallback
+
+
 ## `kind_<the resource's file name>` if that sound exists, else `fallback`. Cached.
 func id_for(kind: String, res: Resource, fallback: StringName) -> StringName:
 	if res == null or res.resource_path == "":
@@ -365,8 +375,8 @@ func _hook_events() -> void:
 	Events.hit.connect(func(_s: HitSource, e: Enemy, info: Dictionary) -> void:
 		if not info.get("status", false):  # status ticks stay quiet
 			play(&"hit", e.position))
-	Events.kill.connect(func(_s: HitSource, e: Enemy) -> void:
-		play(&"kill_elite" if e.elite else &"kill", e.position))
+	Events.kill.connect(func(s: HitSource, e: Enemy) -> void:
+		play(kill_id(s, e.elite), e.position))
 	Events.full_charge.connect(func(_slot: StringName) -> void: play(&"release_full"))
 	Events.boost_start.connect(func() -> void: play(&"boost"))
 	Events.relic_found.connect(func(_id: StringName) -> void: play(&"relic"))

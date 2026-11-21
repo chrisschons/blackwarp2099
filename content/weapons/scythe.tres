@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/scythe.gd" id="1_scyb"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_scyp"]
+[ext_resource type="Resource" path="res://content/projectiles/icicle.tres" id="3_scyi"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_scyw"]
+
+[sub_resource type="Resource" id="Resource_scythe"]
+script = ExtResource("1_scyb")
+color = Color(0.69803923, 0.41960785, 1, 1)
+
+[resource]
+script = ExtResource("4_scyw")
+name = "THE ??? SCYTHE"
+cooldown = 0.45
+proc = 1.5
+behaviour = SubResource("Resource_scythe")
+on_fire = Array[ExtResource("2_scyp")]([ExtResource("3_scyi")])
+from = Vector2(18, 0)
+count = 3
+arc = 0.25
+muzzle_sparks = 3
+legendary = true
+caption = "THE ??? SCYTHE. Nobody knows its name. Not even the scythe."

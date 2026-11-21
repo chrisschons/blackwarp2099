@@ -1118,3 +1118,16 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 - Tests: `tests/test_legendaries.gd` (one copy, stacking, Run, scrap ×2 incl. a real kill's drops, a zero-damage shot pushes the dummy without a hit, flash or damage). The test legendary is made in code (a Crystals copy), not a file, so there's nothing to delete. **95 tests pass.**
 
 **To try:** nothing to see yet beyond burning enemies looking the same. **Next:** L2, the Scythe.
+
+## L2: THE ??? SCYTHE (2026-11-20)
+
+- **`content/weapons/scythe.tres`** with **`ScytheBehaviour`** (`behaviours/weapons/scythe.gd`). Hold: a sweep every `cooldown` (0.45 s, faster in Surge like any weapon), reach 170, ±70° (`half_arc` 1.22), damage 4, knock 300, `proc` 1.5; each enemy in the arc is hit once. Speed ×0.85 while held. `ScytheBehaviour.in_arc` is the static reach check (an enemy's radius counts for reach and angle).
+- **Icicles:** each sweep fires the weapon's `on_fire` through the slot (`content/projectiles/icicle.tres`, 3 in a 0.25 fan, 900 speed, 0.7 s, damage 0, knock 220, a pale shard with a purple tail). Being damage 0 they use L1's harmless hit: a push and a sparkle, no damage, no procs.
+- **Tentidrills:** a sweep that hits rolls `tentidrill_chance` (0.5). On success 2 lashes burst up from the ground under the nearest enemy hit (probing straight down up to `ground_search` 300, snapped to the outline with `Solids.nearest_edge`; no ground: 40 below it) and track it. Damage 3, proc ×0.5 (their own `HitSource`). Their reach is 200, **or further if the ground is further** (distance + 40), so they always go up through the enemy. The Tentacles lash maths now lives in static helpers on `TentaclesBehaviour` (`lash_points`, `lash_hits`, `draw_lash`), used by Tentacles, the Tentacle relic and the Scythe.
+- **Look:** a purple crescent blade on a dark shaft, resting over the shoulder and swinging through the arc (alternating down and up); an additive glow round the blade and a purple trail of bands out to the reach on each sweep; purple sparks along the arc.
+- **Sounds** (`tools/sfx_gen.py`, square-wave blips made from scratch): `fire_scythe` (a springy rising blip, plays per sweep through the slot), `scythe_tentidrill` (a rising arpeggio), `scythe_kill` (a two-note ding). Kills now look for `<weapon>_kill` before `kill`/`kill_elite` (`Sfx.kill_id`), so any weapon can have its own. `sfx_gen.py` takes sound ids to render only those (`python3 tools/sfx_gen.py fire_scythe scythe_kill`), so the others aren't rewritten.
+- Tests: arc reach (inside, edge, below, behind, facing), a sweep hits a dummy and fires 3 harmless icicles. **97 tests pass.**
+
+**To try:** P screen → primaries → THE ??? SCYTHE (gold). In the wave room's `mixed` wave: hold fire near a crowd. Watch for icicles pushing without damage numbers, tentidrills on roughly every other hitting sweep (they need an enemy hit; they come from the floor below it), and the ding on kills. Tune in the inspector: the behaviour's `reach`, `half_arc`, `tentidrill_chance`; `icicle.tres` `knock`. If the dings are too much in a swarm, lower `scythe_kill`'s `voices_max` / raise its `gap`.
+
+**Next:** L3, the Frost Scepter.

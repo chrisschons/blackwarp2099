@@ -285,13 +285,7 @@ func _tick_lash(r: RelicDef, n: int, st: Dictionary, delta: float, combat: Comba
 	var target: Enemy = lash.target
 	if target != null and target.alive():
 		lash.ang = (target.position - (p + lash.off)).angle()
-	for q: Vector2 in L._points(p, lash, combat.t):
-		for e: Enemy in combat.enemies:
-			if not e.alive() or (lash.hit as Array).has(e) or e.position.distance_to(q) > e.def.radius + L.width * 0.7:
-				continue
-			lash.hit.append(e)
-			combat.damage_enemy(e, lash.damage * Combat.damage_scale(), Vector2.from_angle(lash.ang), L.knock, 2.0, 0.0,
-				false, _source(r))
+	TentaclesBehaviour.lash_hits(L._points(p, lash, combat.t), lash, combat, L.width, L.knock, _source(r))
 
 
 func _draw() -> void:
@@ -315,6 +309,4 @@ func _draw() -> void:
 		if r.action == RelicDef.Action.TENTACLE and r.lash != null:
 			var lash: Dictionary = st.get("lash", {})
 			if not lash.is_empty() and lash.anim > 0.0:
-				var pts: PackedVector2Array = r.lash._points(p, lash, combat.t)
-				for i: int in range(1, pts.size()):
-					draw_line(pts[i - 1], pts[i], r.color, r.lash.width * (1.0 - 0.85 * i / pts.size()))
+				TentaclesBehaviour.draw_lash(self, r.lash._points(p, lash, combat.t), Vector2.ZERO, r.color, r.lash.width)

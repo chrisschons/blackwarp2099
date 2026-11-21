@@ -115,3 +115,36 @@ func test_push_moves_a_massive_enemy() -> void:
 	Combat.current.push_enemy(dummy, Vector2.RIGHT, 220.0, Color.WHITE)
 	assert_float(dummy.vel.x).is_equal_approx(110.0, 0.001)
 	assert_float(dummy.flash).is_equal(0.0)
+
+
+# ---------------- the Scythe ----------------
+
+func test_scythe_arc_reach() -> void:
+	var reach: float = 170.0
+	var half: float = 1.22
+	assert_bool(ScytheBehaviour.in_arc(Vector2(100, 0), 10.0, 1.0, reach, half)).is_true()  # inside
+	assert_bool(ScytheBehaviour.in_arc(Vector2(178, 0), 10.0, 1.0, reach, half)).is_true()  # at the edge (its radius)
+	assert_bool(ScytheBehaviour.in_arc(Vector2(185, 0), 10.0, 1.0, reach, half)).is_false()  # past it
+	assert_bool(ScytheBehaviour.in_arc(Vector2.from_angle(1.15) * 120.0, 0.0, 1.0, reach, half)).is_true()  # low edge
+	assert_bool(ScytheBehaviour.in_arc(Vector2.from_angle(1.4) * 120.0, 0.0, 1.0, reach, half)).is_false()  # below it
+	assert_bool(ScytheBehaviour.in_arc(Vector2(-100, 0), 10.0, 1.0, reach, half)).is_false()  # behind
+	assert_bool(ScytheBehaviour.in_arc(Vector2(-100, 0), 10.0, -1.0, reach, half)).is_true()  # facing it
+
+
+func test_scythe_sweep_hits_and_fires_icicles() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	var player: Player = runner.find_child("Player")
+	var bullets: Bullets = runner.find_child("Bullets")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	await runner.simulate_frames(2)
+	var w: WeaponDef = load("res://content/weapons/scythe.tres")
+	var scythe: ScytheBehaviour = w.behaviour
+	player.face = 1
+	dummy.position = player.position + Vector2(150, -40)
+	bullets.clear()
+	var hp: float = dummy.hp
+	var hit: Array[Enemy] = scythe.sweep(player.primary, w, {})
+	assert_array(hit).contains([dummy])
+	assert_float(dummy.hp).is_equal_approx(hp - 4.0 * Combat.damage_scale(), 0.001)
+	assert_int(bullets.count()).is_equal(3)  # the icicles
+	assert_float(bullets._damage[0]).is_equal(0.0)
