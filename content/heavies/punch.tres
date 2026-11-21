@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="HeavyDef" format=3]
+[gd_resource type="Resource" script_class="HeavyDef" format=3 uid="uid://d3ajal2e5gq62"]
 
-[ext_resource type="Script" path="res://behaviours/heavies/punch.gd" id="1_punch"]
-[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_dc2hd"]
+[ext_resource type="Script" uid="uid://drw20akw0s2os" path="res://behaviours/heavies/punch.gd" id="1_punch"]
+[ext_resource type="Script" uid="uid://b1exq5diu5guj" path="res://defs/heavy_def.gd" id="2_dc2hd"]
 
 [sub_resource type="Resource" id="Resource_md3y1"]
 script = ExtResource("1_punch")

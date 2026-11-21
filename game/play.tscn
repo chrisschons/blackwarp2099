@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://content/weapons/shards.tres" id="shards_weapon"]
 [ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
 [ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
-[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
+[ext_resource type="Resource" path="res://content/heavies/swipe.tres" id="swipe"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
@@ -59,7 +59,7 @@ weapons = Array[Resource]([ExtResource("shards_weapon")])
 
 [node name="HeavySlot" type="Node2D" parent="Player"]
 script = ExtResource("heavy_slot")
-heavy = ExtResource("punch")
+heavy = ExtResource("swipe")
 
 [node name="Bullets" type="Node2D" parent="."]
 script = ExtResource("bullets")

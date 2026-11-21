@@ -58,6 +58,7 @@ godot-game-project/
 ## Milestones
 
 ### 0. Set up Cursor and the project (about 1 hour)
+
 - `git init`. Keep the existing `.gitignore` (it already ignores `.godot/`).
 - **Cursor:** install the **godot-tools** extension (GDScript language server, debugger). In Godot's Editor Settings → Text Editor → External, turn on **Use External Editor**. Point it at Cursor with the exec flags `{project} --goto {file}:{line}:{col}`. Make sure Godot is open so the language server (port 6005 by default) is running when Cursor needs it.
 - **Project settings:**
@@ -74,7 +75,9 @@ godot-game-project/
 - **Done when:** an empty `test_room.tscn` runs with F6, and a GDScript error in Cursor jumps to the right line.
 
 ### 1. Flight and camera (half a day)
+
 Port from `../theblackwarp/game/src/game/player.js`, `game/tuning.js` and `engine/camera.js`.
+
 - `game/player.gd` (`CharacterBody2D`): free flight in X and Y, no gravity. Speed 380, boost ×1.5, accel 0 (instant), facing follows the mouse when the mouse is in use, otherwise the F flip with a 0.33 s cooldown (a press during the cooldown is queued for 0.25 s).
 - `game/camera.gd` (`Camera2D`): follow 0.03 per frame on X and Y, look-ahead 80 in the facing direction, zoom ease 0.03. Use `position_smoothing` only if it matches the old feel; otherwise lerp by hand.
 - **Tuning as an autoload** (`game/tune.gd`) with the same defaults, so numbers live in one place.
@@ -82,7 +85,9 @@ Port from `../theblackwarp/game/src/game/player.js`, `game/tuning.js` and `engin
 - **Done when:** flying around the room next to the PixiJS build feels the same. Adjust here before going on. **Gate question 1 starts here.**
 
 ### 2. Definitions as Resources (half a day)
+
 This is the test of "the inspector for free".
+
 - `defs/projectile_def.gd` (`class_name ProjectileDef extends Resource`):
   - `look` (polygon points or radius), `color`, `speed`, `damage`, `radius`, `knock`, `jitter`
   - `pierce`, `life`, `inflicts`
@@ -96,7 +101,9 @@ This is the test of "the inspector for free".
 - **Done when:** `content/weapons/crystals.tres` opens in the inspector, grouped and readable, and changing a value there changes the game (milestone 3).
 
 ### 3. Bullets, Crystals, three enemies, hit feel (one day)
+
 Port from `game/combat.js`, `game/behaviours/guns.js` and `game/enemies/`.
+
 - **Bullets in one node, not one node each.** `game/bullets.gd` holds arrays (position, velocity, life, def) and draws them all in `_draw()` (or a `MultiMeshInstance2D` if `_draw()` is slow). Collisions are circle-vs-circle against enemies and against the solid shapes, like the JS. This is the known Godot way to handle bullet-hell counts.
 - **Crystals** (from `crystals.json`): sustained, a shot every 0.085 s, speed 950, damage 1, radius 3, jitter 0.035, knock 30.
 - **Primary slot:** holds up to 4 primaries that fire together (only Crystals now, but the slot shouldn't assume one).
@@ -106,7 +113,9 @@ Port from `game/combat.js`, `game/behaviours/guns.js` and `game/enemies/`.
 - **Done when:** shooting a swarm feels as good as PixiJS, and the stress test holds 60 fps. **Gate question 1 finishes here.**
 
 ### 4. Special slot and the Bomb (one day)
+
 Port from `content/weapons/bomb.json`, `game/behaviours/specials.js` and the charge code in `game/abilities.js`. This is the test of conditional weapon logic ("if released at full charge, do the thing").
+
 - **Special slot owns the charge:** tap below 0.15 s gives one bomb; holding adds a charge every 0.2 s up to 7; full charge time comes from tune (`chargeTime` 1 s). The slot has a cooldown (0.55 s). A charge meter on the HUD.
 - **Bomb:**
   - throw from (10, −4): speed 400, lift 160, gravity 900, radius 7
@@ -118,7 +127,9 @@ Port from `content/weapons/bomb.json`, `game/behaviours/specials.js` and the cha
 - **Done when:** tap, hold and full charge all behave like the PixiJS bomb.
 
 ### 5. Halftone and one programmatic effect (half a day)
+
 Port from `../theblackwarp/game/src/engine/gfx/shaders.js` (`halftone`).
+
 - `fx/halftone.gdshader`: a `canvas_item` shader on a full-screen `ColorRect` reading `hint_screen_texture`. Same maths: a 45° dot grid, dot size from darkness, strength 0.55, size 7.
 - **One extra from the stray-thoughts list,** to see how cheap these are now. Pick one:
   - a gradient backdrop with a halftone gradient
@@ -128,7 +139,9 @@ Port from `../theblackwarp/game/src/engine/gfx/shaders.js` (`halftone`).
 - **Done when:** the room looks right with halftone on, and the extra effect took under two hours. **Gate question 2.**
 
 ### 6. Weapon playground (one day)
+
 This is the test of "custom extensions instead of a full editor".
+
 - `scenes/playground.tscn`:
   - a grid background, the player fixed at the centre and auto-firing
   - an exported `weapon: WeaponDef` slot to drop any weapon `.tres` into
@@ -139,11 +152,13 @@ This is the test of "custom extensions instead of a full editor".
 - **Done when:** Chris can change Crystals' speed or spread in the inspector, save, and see it firing differently within a second. Note how long the playground took to build. **Gate question 4.**
 
 ### 7. Rig check (2 hours)
+
 - A `Skeleton2D` with 3–4 `Bone2D`s. Parts are a mix of `img/pon.png` (or `lips.png`) sprites and `Polygon2D`s, the way the rig notes want.
 - A short idle loop in `AnimationPlayer`, plus one part set to draw behind the player (z-index), to check the "boss engulfs the player" layering.
 - **Done when:** it works without fighting the editor. No need for polish.
 
 ### 8. Laptop and Cursor review (1 hour)
+
 - **Editor on the laptop:**
   - set the editor display scale
   - hide docks you don't use and save a layout (Editor → Editor Layout → Save)
@@ -158,6 +173,7 @@ This is the test of "custom extensions instead of a full editor".
 ## The gate
 
 After milestone 8, fill in Results and decide:
+
 - **All five yes:** move to Godot. The next plan covers porting the full kit (all primaries and specials, relics, statuses), the scenes and the content import, and retires the Studio shell work.
 - **Feel or look is a no:** stay with PixiJS. Restyle the Studio (Tailwind + shadcn, the UI notes list), keeping what was learned here (Resource-style grouped inspectors, playground design).
 - **Mixed:** write down what's blocking and decide with Claude.
@@ -166,27 +182,27 @@ After milestone 8, fill in Results and decide:
 
 ## Results (fill in as you go)
 
-| Question | Answer | Notes |
-|---|---|---|
-| 1. Feel | | |
-| 2. Look | | |
-| 3. Editor on the laptop | | |
-| 4. Custom tools | | |
-| 5. Cursor | | |
+| Question                | Answer | Notes |
+| ----------------------- | ------ | ----- |
+| 1. Feel                 |        |       |
+| 2. Look                 |        |       |
+| 3. Editor on the laptop |        |       |
+| 4. Custom tools         |        |       |
+| 5. Cursor               |        |       |
 
 **Time spent per milestone:**
 
 | Milestone | Hours | Notes |
-|---|---|---|
-| 0 | | |
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-| 6 | | |
-| 7 | | |
-| 8 | | |
+| --------- | ----- | ----- |
+| 0         |       |       |
+| 1         |       |       |
+| 2         |       |       |
+| 3         |       |       |
+| 4         |       |       |
+| 5         |       |       |
+| 6         |       |       |
+| 7         |       |       |
+| 8         |       |       |
 
 **Bullet stress test:** 2,000 bullets at ~95–117 fps (120 Hz display; bullet step ≈2.5 ms). See NOTES.md, milestone 3.
 
@@ -196,7 +212,7 @@ After milestone 8, fill in Results and decide:
 
 Written 2026-11-20 from the design doc (Claude Project "game on", `claude/design doc`, sections 5a, 5b and 6). The design doc's phase order is now: **1. combat kit** (built in T2; left: tune it), 2. feel pass, 3. world loop. The same rules apply as above and in `AGENTS.md`: Godot 4.7, typed GDScript, text scenes, **stop after each step for Chris to play**, one `NOTES.md` entry and one git commit per step, close a scene in the editor before changing its `.tscn` on disk.
 
-**Order (2026-11-20):** W1 (done) → **H, the other heavies** → W2, W3, W4. H is tried out in the wave room, so it needs only W1.
+**Order (2026-11-20):** W1 (done) → **H, the other heavies** → W2, W3, W4. H is tried out in the wave room, so it needs only W1. **WS (the Workshop) comes after H3, and S (a basic sound pass) comes straight after WS6, then M (music tools and starter files).** WS6 is done (2026-11-20), so S is next.
 
 ## W. The wave room
 
@@ -299,9 +315,11 @@ Import their JSON (extend `JsonImport.import_heavies()` and `tools/import.tscn -
 ### WS0. Spike (half a day). Stop for Chris.
 
 Three throwaway checks in 4.7, in a scratch branch or folder; nothing here is kept unless it works:
+
 1. **The link:** an editor plugin launches a scene with `EditorInterface.play_custom_scene`, it runs in the embedded Game view, the plugin sends it a message (`EditorDebuggerPlugin` / `EngineDebugger.send_message`, e.g. "spawn chaser at x, y") and the scene sends one back (e.g. its frame time). Note what works on macOS and what doesn't.
 2. **Effects in the editor:** an `Fx` running as a `@tool` node in a `SubViewport` inside a main-screen tab, looping one effect (`spark-spray`, `halftone-explosion`). Guard the hitstop code (`Combat.current`, `Tune`) for the editor. Check that the CanvasGroup shader effects draw there.
 3. **The inspector:** can an `EditorInspector` be created inside the tab and edit a `.tres`? If not, the tab uses the main Inspector dock (`EditorInterface.edit_resource`).
+
 - **Done when:** a short NOTES entry says which of the three work, and the plan is confirmed or changed (fallback: Live floats beside the editor, or everything live goes in-game, option B).
 
 ### WS1. The shell (one day)
@@ -342,10 +360,6 @@ Three throwaway checks in 4.7, in a scratch branch or folder; nothing here is ke
 - All edits go through the scene open in the editor with `EditorUndoRedoManager`; nothing rewrites a rig `.tscn` on disk.
 - **Done when:** Chris can build a small new rig (three parts, a chain, an aim, two poses) without opening Godot's 2D scene view.
 
-### WS7. The fun pass (half a day, more if it's fun)
-
-- Ink-wash transitions between workspaces, halftone hover states, the Surge palette flip on the Live button, and whatever else Chris wants the tools to feel like.
-
 ### WS done when
 
 Day-to-day building and tuning (a weapon, an effect, an enemy, a rig) happens in the Workshop, and the next tuning session is faster for it.
@@ -353,3 +367,80 @@ Day-to-day building and tuning (a weapon, an effect, an enemy, a rig) happens in
 ### Not in WS (on purpose)
 
 A node-based brain editor (only if brains get hard to write as scripts); room editing (the 2D editor and the World tab cover it); sprite editing or painting; relic and status workspaces beyond the inspector (until they're missed).
+
+## S. Sound pass: basic SFX (after WS6)
+
+**Why:** the game is completely silent, and it's sad to play muted. Decided 2026-11-20 (design doc phase 0b): once the editor work (the Workshop, WS) is done, get plain, functional sound effects in before more tuning, so tuning happens with sound on. This is **not** the mood pass: drones, music and the quiet night-time mix stay in the design doc's feel pass (phase 2).
+
+**Tone:** dry and synthy, not cartoony or comic (the design doc's "not pop-comic" rule). Small and readable beats loud.
+
+### S1. Plumbing (half a day)
+
+- **Buses** in `default_bus_layout.tres`: `Master` → `SFX`, `Music` (empty for now), `UI`. A light limiter on `Master` so a full swarm can't clip.
+- **`SoundDef`** (`defs/sound_def.gd`, files in `content/sounds/`): `streams: Array[AudioStream]` (picked at random), `volume_db`, `pitch_min` / `pitch_max` (jitter), `voices_max` (how many of this sound can play at once), `gap` (seconds before it can play again), `bus`, `positional` (2D or flat).
+- **`Sfx` autoload** (`game/sfx.gd`): a pool of `AudioStreamPlayer2D` (positional) and `AudioStreamPlayer` (flat) voices (start at 24 + 8). `Sfx.play(id, at := Vector2.INF)`. Applies `voices_max` and `gap` per sound and steals the oldest voice when the pool is full. This is what stops 4 stacked primaries from turning into a wall of noise.
+- **Hook up through `Events` where a signal exists** (`hit`, `kill`, `full_charge`, `boost_start`, `relic_found`, `player_died`, `heavy`, `surge_start`, `surge_end`), so combat code doesn't call sound directly. Add signals only where needed (firing, charge start, pickups, hurt) and call `Sfx` from the slot or pickup code for the rest.
+- **Settings:** SFX, music and UI volume in the P screen, saved with `Progress`; a **mute** key (M). Hitstop doesn't pause sound.
+- The Workshop's Live scene plays sound like the game; a mute toggle in the tab.
+- **Done when:** one test sound plays on each `Events` signal, volume and mute work, and 2,000 bullets don't make 2,000 sounds.
+
+### S2. The sounds (one day)
+
+Placeholders first (made with an sfxr-style generator, e.g. jsfxr or ChipTone, or a CC0 pack; credit any pack in `content/sounds/CREDITS.md`). Real sounds replace them later without code changes. One `SoundDef` each:
+
+- **Player:** each primary's fire (one per weapon, pitch-jittered; the gatling's pitch rises with spin; the chainsaw is a loop while held), special charge (a rising loop) and release (tap vs full charge differ), each heavy's strike, block, reflect, boost, flip, hurt, death and Pon's pull-back.
+- **Hits and enemies:** hit, crit, kill, elite kill, enemy shot, enemy tell (chargers, darters), midboss enrage, wave tear (W1's edge warning). Status ticks quiet or none.
+- **Pickups and systems:** ink, scrap, relic, level up, Surge ready / start / end (the hard stop must be heard).
+- **UI:** P screen open / close, select, talk blip, room travel.
+- **Done when:** a playground or Live session and a walk through a few rooms all feel right with sound on, and three minutes of the `swarm` wave isn't tiring to listen to.
+
+### S3. Mix check and tests (2 hours)
+
+- A **mix pass** in the wave room: the swarm wave at 40 alive with four primaries and Surge. Turn down whatever drowns the rest; the player's hurt and Surge end must always cut through.
+- **Tests** (`tests/test_sfx.gd`): `voices_max` and `gap` limit plays, voice stealing picks the oldest, every `SoundDef` in `content/sounds/` has at least one stream.
+- **Done when:** the tests pass and the mix notes are in `NOTES.md`.
+
+### Not in S (on purpose)
+
+Music, ambience and drones, room reverb or filters, Surge's music jump (all feel pass, design doc phase 2); final sound design; voices.
+
+## M. Music tools and starter files (next, after S)
+
+**Why:** music is fun but overwhelming. The aim is **starter files from a prompt**: Chris describes a moment ("a lonely drone for an empty wreck"), Claude makes a small, tidy starting point, and Chris opens it, listens and changes it by hand. Claude can't hear anything, so Chris does all the listening and decides. The tools and the reasoning are in the Claude Project "game on", doc `claude/sound and music tools`. This is setup plus first sketches; the real music work is the design doc's feel pass (phase 2).
+
+**Folders:** sources go in **`audio_src/`** (with a `.gdignore`, so Godot doesn't import it): `audio_src/lmms/` (`.mmp`), `audio_src/midi/`, `audio_src/stems/`, `audio_src/prompts.md` (each starter's prompt and what came out). Only finished `.ogg` / `.wav` files go into the game, in `content/music/`.
+
+### M1. Install and check the three tools (half a day). Stop for Chris.
+
+Install on the Mac, one at a time, and write in `NOTES.md` what worked:
+
+1. **music-skill** (<https://github.com/owoevan-dev/music-skill>): `/plugin marketplace add owoevan-dev/music-skill`, then `/plugin install music-skill@music-skill`. `brew install fluidsynth ffmpeg`, then `bootstrap.py --system`. Fetch **one** sound bank group to start (for example `--only band`), not all 3.4 GB. Check: a 16-bar loop renders to Ogg with loop points.
+2. **lmms-mcp** (<https://glama.ai/mcp/servers/ZipseLu/lmms-mcp>, code `TypeWolf/lmms-mcp`): install LMMS (`brew install --cask lmms`), `pip install lmms-mcp`, add `python -m lmms_mcp` as an MCP server (Claude Desktop config, or `claude mcp add lmms -- python -m lmms_mcp` in Claude Code), `LMMS_PROJECTS_DIR` = `audio_src/lmms/`. Its docs are Windows-first, so check on macOS: a project it writes opens in LMMS, and `render_project` renders (if rendering fails, editing alone is still useful).
+3. **PyTheory skill** (<https://github.com/kennethreitz/pytheory-skill>): `/plugin marketplace add kennethreitz/pytheory-skill`, `/plugin install composing-with-pytheory@pytheory`, `pip install pytheory`. Check: a four-chord progression comes out as MIDI and imports into LMMS.
+
+- **Done when:** each tool has a yes / no / partly in `NOTES.md`, with what broke. Anything that doesn't work on the Mac is dropped, not fought.
+
+### M2. Pick the key and tempo (1 hour)
+
+- One key and tempo for the game's core loops, so the explore, combat and Surge layers fit and can cut between each other. Ask PyTheory for options that feel lonely but warm (the *Oblivion* side) and still lift into euphoric (the *Starships* side). Chris picks; write it in `NOTES.md` and in the design doc's sound section.
+
+### M3. Four starters (half a day)
+
+Each one small: 2–4 parts, 8–16 bars, parts named and coloured clearly (drone, pad, pulse, bass, melody), in the M2 key and tempo. Each starter comes as an **LMMS project** (lmms-mcp) where it works, plus **MIDI and stems** (music-skill) and a rendered loop.
+
+1. **Empty wreck:** a low drone and a slow, cold pad, almost silent.
+2. **Swarm room:** the same, plus a pulse and a bass. A layer on top of 1, not a new piece.
+3. **Surge:** the full, bright synth version, the *Starships* moment, able to cut in on top of 2.
+4. **Keyhole glimpse:** a 10-second strange sting.
+
+- Write each prompt and any follow-ups ("darker", "half the notes") in `audio_src/prompts.md`, so a starter can be made again or varied.
+- **Done when:** Chris has opened all four in LMMS, and each one is either kept to work on, sent back for a variation, or dropped.
+
+### M4. One loop in the game (2 hours, optional)
+
+- Put the empty-wreck loop (Ogg with loop points) on the `Music` bus from S1, playing in one cave room, to hear it in place. No layering or switching yet; that's the feel pass.
+- **Done when:** it loops cleanly in the room and the music volume slider controls it.
+
+### Not in M (on purpose)
+
+Layered or adaptive music, switching on combat or Surge, ambience, final music, and sound effects from these tools (placeholder SFX are S2's job).

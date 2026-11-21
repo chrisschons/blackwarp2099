@@ -29,7 +29,7 @@ positions = {
 &"upper-canyon": Vector2(1260, 463),
 &"wave-room": Vector2(1750, 1000)
 }
-start = &"canyon"
+start = &"wave-room"
 links = Array[Dictionary]([{
 "at": &"from-bedroom",
 "room": &"bedroom",

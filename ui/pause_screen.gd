@@ -19,6 +19,7 @@ var _heavy_paths: Array[String] = []
 var _level: Label
 var _hp: Label
 var _where: Label
+var _rooms: OptionButton
 var _god: CheckBox
 var _volume: Dictionary = {}  ## bus → its HSlider
 var _mute: CheckBox
@@ -99,6 +100,7 @@ func _refresh() -> void:
 		(_volume[bus] as HSlider).set_value_no_signal(float(Sfx.volumes.get(bus, 1.0)))
 	_mute.set_pressed_no_signal(Sfx.muted)
 	var room: Room = Room.current(p) if p != null else null
+	_rooms.select(Rooms.world.order.find(room.id) if room != null else -1)
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
 
 
@@ -141,6 +143,14 @@ func _heal() -> void:
 	if p != null:
 		p.hp = p.max_hp
 	_refresh()
+
+
+func _go_to_room() -> void:
+	var i: int = _rooms.selected
+	if i < 0:
+		return
+	close()
+	Rooms.go(Rooms.world.order[i])
 
 
 func _respawn() -> void:
@@ -328,6 +338,17 @@ func _build_you(box: VBoxContainer) -> void:
 	_god.text = "Can't be hurt"
 	_god.toggled.connect(func(on: bool) -> void: Tune.god = on)
 	box.add_child(_god)
+
+	_sub(box, "Level")
+	var go: HBoxContainer = HBoxContainer.new()
+	_rooms = OptionButton.new()
+	_rooms.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_rooms.clip_text = true
+	for id: StringName in Rooms.world.order:
+		_rooms.add_item(String(id))
+	go.add_child(_rooms)
+	go.add_child(_small("Go", _go_to_room))
+	box.add_child(go)
 
 	_sub(box, "Sound")
 	for bus: StringName in [&"SFX", &"Music", &"UI"]:

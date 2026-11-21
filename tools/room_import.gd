@@ -100,7 +100,8 @@ static func run(only: Array[String] = []) -> void:
 	for id: String in world.positions:
 		var p: Dictionary = world.positions[id]
 		w.positions[StringName(id)] = Vector2(p.x, p.y)
-	w.start = w.order[0]
+	var old: WorldDef = WorldDef.load_world() if ResourceLoader.exists(WorldDef.PATH) else null
+	w.start = old.start if old != null and w.order.has(old.start) else w.order[0]  # keep a chosen start
 	w.links = links
 	ResourceSaver.save(w, WorldDef.PATH)
 	print("world: ", w.order.size(), " rooms, ", links.size(), " exits")
