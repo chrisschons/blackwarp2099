@@ -85,6 +85,17 @@ extends Resource
 ## Sticks into a wall it hits for this long, then pops. 0: ends at walls as usual.
 @export_range(0, 5, 0.05, "suffix:s") var stick_wall_time: float = 0.0
 
+@export_group("Drill")
+## Bores through terrain at this fraction of its speed (and ends at the room's edge). 0: ends at
+## walls as usual.
+@export_range(0, 1, 0.01) var dig: float = 0.0
+## Grinds through each enemy it touches for this long (instead of its `damage`), slowed to
+## `bore_slow` of its speed, then carries on out the other side. 0: doesn't bore.
+@export_range(0, 5, 0.01, "suffix:s") var bore_time: float = 0.0
+@export_range(0, 1, 0.01) var bore_slow: float = 0.12
+## Damage every 0.1 s while boring.
+@export_range(0, 20, 0.1) var bore_grind: float = 0.0
+
 @export_group("Split")
 ## Splits into `split_count` of these when it blows. 0 count: as many as the shot's charges.
 @export var split_into: ProjectileDef

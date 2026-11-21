@@ -46,6 +46,9 @@ var _dir: PackedFloat32Array = []  ## which way it was thrown (+1 right, -1 left
 var _ricochet: PackedInt32Array = []  ## bounces off walls at full speed this many more times (a relic)
 var _trail: Array = []  ## per bullet: null, or its tail (PackedVector2Array, newest last)
 var _smoke_t: PackedFloat32Array = []
+var _bore: Array = []  ## per bullet: null, or { t, tick, enemy } while grinding through an enemy
+var _bore_len: PackedFloat32Array = []  ## how long it bores through each enemy
+var _grind: PackedFloat32Array = []  ## its bore damage every 0.1 s
 var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
 var _room: Room
@@ -77,7 +80,8 @@ func count() -> int:
 
 ## Fire one projectile. vel already includes speed and direction.
 ## side: the weave's and curl's sign (flips across a group fired together). charges: the release's
-## charges it carries. over: per-shot "radius", "damage", "knock" in place of the def's.
+## charges it carries. over: per-shot "radius", "damage", "knock", "bore_time", "bore_grind" in place
+## of the def's.
 func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null,
 		source: HitSource = null, enemy: bool = false, side: float = 1.0, charges: int = 0,
 		over: Dictionary = {}) -> void:
@@ -94,7 +98,7 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_bounces.append(def.bounces)
 	_age.append(0.0)
 	_def.append(def)
-	_hit.append([] if def.pierce > 0 else null)
+	_hit.append([] if def.pierce > 0 or def.bore_time > 0.0 else null)
 	_split.append(split if split != null and split.split_count > 0 and split.split_into != null else null)
 	_src.append(source)
 	_enemy.append(1 if enemy else 0)
@@ -115,6 +119,10 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_ricochet.append(rico)
 	_trail.append(PackedVector2Array() if def.tail_length > 0 else null)
 	_smoke_t.append(0.0)
+	_bore.append(null)
+	_bore_len.append(over.get("bore_time", def.bore_time))
+	var grind: float = over.get("bore_grind", def.bore_grind)
+	_grind.append(grind if enemy else grind * Combat.damage_scale())
 
 
 func clear() -> void:
@@ -157,21 +165,32 @@ func _step(delta: float) -> void:
 			_vel[i] = v
 		if _back[i] > 0.0 and _age[i] > _back[i] and _boomerang(i, delta, combat):
 			continue
+		var f: float = 1.0  # drills crawl inside terrain and while grinding through an enemy
+		if def0.dig > 0.0 and solids != null and solids.has_point_fast(_pos[i]):
+			f = def0.dig
+			if randf() < delta * 30.0:
+				combat.fx.sparks(_pos[i], _color[i], 1, 0.4)
+		if _bore[i] != null:
+			f = minf(f, _bore_step(i, delta, combat))
 		var p: Vector2
 		if _wave[i] != 0.0:
 			var w: float = cos(_age[i] * 14.0) * _wave[i] * 14.0 * delta
 			var d0: float = maxf(v.length(), 0.001)
-			p = _pos[i] + v * delta + Vector2(-v.y, v.x) / d0 * w
+			p = _pos[i] + v * f * delta + Vector2(-v.y, v.x) / d0 * w
 			_pos[i] = p
 		elif _bounces[i] > 0 or _ricochet[i] > 0:
 			p = _move_bouncing(i, v, delta, solids)
 		else:
-			p = _pos[i] + v * delta
+			p = _pos[i] + v * f * delta
 			_pos[i] = p
 		if life <= 0.0 or (_screen[i] == 1 and not view.has_point(p)):
 			_end(i, combat, false)
 			continue
-		if solids != null and solids.has_point_fast(p):
+		if def0.dig > 0.0:
+			if _room != null and not Rect2(Vector2.ZERO, _room.size).has_point(p):  # bored out of the room
+				_end(i, combat, true)
+				continue
+		elif solids != null and solids.has_point_fast(p):
 			if def0.stick_wall_time > 0.0:  # sticks in the wall, just the tip in
 				var dir: Vector2 = _vel[i].normalized()
 				_pos[i] = p - dir * 4.0
@@ -261,6 +280,24 @@ func _step_stuck(i: int, delta: float, combat: Combat) -> bool:
 		_end(i, combat, false)
 		return true
 	return false
+
+
+## A drill grinding through an enemy (every 0.1 s while it touches it), until its bore time is up
+## or the enemy dies. Returns the speed factor: `bore_slow` while it grinds, else 1.
+## (combat.js boreTick.)
+func _bore_step(i: int, delta: float, combat: Combat) -> float:
+	var b: Dictionary = _bore[i]
+	b.t -= delta
+	if b.t <= 0.0 or not is_instance_valid(b.enemy) or not (b.enemy as Enemy).alive():
+		_bore[i] = null
+		return 1.0
+	var e: Enemy = b.enemy
+	b.tick -= delta
+	if b.tick <= 0.0 and e.touches(_pos[i], _radius[i]):
+		b.tick = 0.1
+		combat.damage_enemy(e, _grind[i], _vel[i].normalized(), 20.0, 0.0, 0.0, true, _src[i])
+		combat.fx.sparks(_pos[i], _color[i], 2, 0.4)
+	return _def[i].bore_slow
 
 
 ## A boomerang on its way back: pulled hard toward the player (capped at 900), caught within 20.
@@ -464,6 +501,9 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 			continue  # a mine bomb doesn't blow on contact: it settles where it ends up
 		for id: StringName in def.inflicts:  # statuses the shot itself puts on
 			combat.apply_status(e, id)
+		if def.bore_time > 0.0:  # grinds through it (in _bore_step), then carries on
+			_bore[i] = { "t": _bore_len[i], "tick": 0.0, "enemy": e }
+			continue
 		if _damage[i] > 0.0:  # (a blast shot with no damage just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
 		elif def.blast_radius <= 0.0:  # harmless (the Scythe's icicles): a push and a sparkle
@@ -508,6 +548,7 @@ func _remove(i: int) -> void:
 	_charges[i] = _charges[last]; _curl[i] = _curl[last]; _darted[i] = _darted[last]; _stick[i] = _stick[last]
 	_scale[i] = _scale[last]; _dir[i] = _dir[last]; _ricochet[i] = _ricochet[last]
 	_trail[i] = _trail[last]; _smoke_t[i] = _smoke_t[last]
+	_bore[i] = _bore[last]; _bore_len[i] = _bore_len[last]; _grind[i] = _grind[last]
 	_resize(last)
 
 
@@ -519,6 +560,7 @@ func _resize(n: int) -> void:
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
 	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n)
+	_bore.resize(n); _bore_len.resize(n); _grind.resize(n)
 
 
 func _view_rect() -> Rect2:

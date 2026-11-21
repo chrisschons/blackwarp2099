@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/specials/drill_launcher.gd" id="1_drlbh"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_drlpd"]
+[ext_resource type="Resource" path="res://content/projectiles/drill.tres" id="3_drlpr"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_drlwd"]
+
+[sub_resource type="Resource" id="Resource_drlbh"]
+script = ExtResource("1_drlbh")
+color = Color(0.76862746, 0.34509805, 0.18431373, 1)
+
+[resource]
+script = ExtResource("4_drlwd")
+name = "Drill launcher"
+slot = 1
+cooldown = 0.6
+behaviour = SubResource("Resource_drlbh")
+on_fire = Array[ExtResource("2_drlpd")]([ExtResource("3_drlpr")])
+from = Vector2(14, 0)
+charges_max = 7
