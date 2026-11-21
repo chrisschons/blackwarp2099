@@ -1049,3 +1049,19 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Not in:** blades have no sound (they orbit and never fire a shot). Specials share one release and one full-charge release; `release_<weapon>` isn't looked up yet.
 
 **Next:** S3, the mix check.
+
+## S3: mix check and tests (2026-11-20)
+
+**The mix pass (headless, by numbers, not by ear):** I ran the wave room for 10 s with Crystals, Gatling, Shotgun and Spread together, a special on auto full charge, Surge on and god mode. Before the pass: 566 sounds, Crystals at about 17 a second and the Gatling at about 23, peaking at 14 of 32 voices. Changes:
+
+- The rapid sounds are thinner and quieter: Crystals gap 0.07 s and −19 dB, Gatling 0.05 s and −21 dB, Spread 0.07 s, hit 0.04 s (3 voices), kill 0.05 s (3 voices), ink 0.05 s. Shotgun −12 dB, full-charge release −10 dB.
+- **Hurt and Surge end always cut through:** they're the loudest (−4 / −3 dB, flat), and a new `SoundDef.duck` dips every other sound by 10 dB as they start. The dip fades back over 0.4 s for hurt and 0.6 s for Surge end.
+- After the pass: 404 sounds in the same run, peaking at 12 voices. No errors.
+
+The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duck code went in with S1's `Sfx`.
+
+**Tests** (`tests/test_sfx.gd`, 16): the gap, oldest and duck rules; `voices_max` caps what plays at once; a play inside `gap` is dropped; 2,000 hits in one frame make one sound; a full pool takes its oldest voice; positional and flat stay apart; hold loops until let go; an `Events` signal plays its sound; volumes save; every SoundDef has streams; every sound the code names exists; each primary (but blades) and heavy has its own sound. **82 tests pass.**
+
+**Not checked:** listening. All of the above is counted, not heard. Chris: the S2 done-when (a Live session, a walk through a few rooms, three minutes of `swarm`) needs ears. Retune in the `.tres` files, or in the generator table and run it again.
+
+**Next:** the plan's next step after S.
