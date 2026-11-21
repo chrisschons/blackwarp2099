@@ -17,6 +17,7 @@ const WORKSPACE: Script = preload("res://addons/workshop/workspace.gd")
 const WORKSPACES: Dictionary = {
 	&"weapons": preload("res://addons/workshop/weapon_bench.gd"),
 	&"projectiles": preload("res://addons/workshop/projectile_shape.gd"),
+	&"effects": preload("res://addons/workshop/effect_lab.gd"),
 }
 const LIVE: String = "res://tools/workshop/live.tscn"
 const META: String = "workshop"
@@ -348,8 +349,14 @@ func inspect(res: Resource, title: String) -> void:
 		_inspector.call(&"edit", res)
 	_held = res
 	_insp_title.text = title
-	_save.disabled = res == null or not _dirty.has(res.resource_path)
+	_save.disabled = res == null or not _dirty.has(_file_of(res))
 	_dock.disabled = res == null
+
+
+## The file a resource is saved in (a layer inside an effect: the effect's).
+func _file_of(res: Resource) -> String:
+	var p: String = res.resource_path.get_slice("::", 0) if res != null else ""
+	return p if p != "" else _active_path()
 
 
 func inspected() -> Resource:
@@ -383,20 +390,21 @@ func _edited() -> void:
 	if path == "" or _held == null:
 		return
 	WorkshopLibrary.pin(_tabs, path)
-	_dirty[_held.resource_path] = true
+	_dirty[_file_of(_held)] = true
 	_save.disabled = false
 	_refresh_tabs()
 
 
 func _save_active() -> void:
-	var res: Resource = _held
-	if res == null:
+	if _held == null:
 		return
-	var err: Error = ResourceSaver.save(res, res.resource_path)
+	var file: String = _file_of(_held)
+	var res: Resource = _held if _held.resource_path == file else load(file)  # a layer: save its effect
+	var err: Error = ResourceSaver.save(res, file)
 	if err != OK:
-		_status.text = "Couldn't save %s (error %d)" % [res.resource_path, err]
+		_status.text = "Couldn't save %s (error %d)" % [file, err]
 		return
-	_dirty.erase(res.resource_path)
+	_dirty.erase(file)
 	_save.disabled = true
 	_refresh_tabs()
 

@@ -6,7 +6,7 @@ extends Room
 ## ("workshop:<name>" messages; the tab's end is addons/workshop/bridge.gd):
 ##   setup { a, b, ab, extras[], heavy, relics{}, auto, charge, enemy, count, shape, distance, time_scale,
 ##           paused, trajectory, click{kind, path} }   (all at once; resets the numbers)
-##   reset, surge, ping
+##   reset, surge, ping, effect { path, args }  (the saved file, at lane A's row)
 ## and sends back hello, pong and stats { a{}, b{}, frame_ms, fps } four times a second.
 ## Saved weapon files (and the projectiles they use) reload within half a second.
 ## Run on its own (F6), it benches the Spread.
@@ -80,6 +80,9 @@ func _on_message(message: String, data: Array) -> bool:
 			Combat.current.surge.start()
 		"open":
 			pass  # what the tab has open; nothing to do yet
+		"effect":
+			if not data.is_empty() and data[0] is Dictionary:
+				_play_effect(data[0])
 		_:
 			return false
 	return true
@@ -288,6 +291,18 @@ func _reload() -> void:
 	for path: String in _watch:
 		ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP)
 	_apply()
+
+
+## The effect workspace's Send to Live: the saved file (fresh from disk), at lane A's row.
+func _play_effect(d: Dictionary) -> void:
+	var path: String = str(d.get("path", ""))
+	if not ResourceLoader.exists(path):
+		return
+	var def: EffectDef = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP) as EffectDef
+	var args: Dictionary = (d.get("args", {}) as Dictionary).duplicate()
+	var p: Player = _lanes[0].player
+	args["at"] = p.position + Vector2(clampf(float(_config.distance), 60.0, 1800.0), 0.0)
+	Combat.current.fx.play(def, args)
 
 
 # ---------------- clicks: place an enemy, a status or an effect ----------------

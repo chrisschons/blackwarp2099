@@ -925,3 +925,24 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Heads-up:** the Workshop's scripts changed under the open editor. Turn the plugin off and on (or restart the editor) before trying it.
 
 **Next:** WS3, effects.
+
+## WS3: effects (2026-11-20)
+
+**What changed:**
+
+- **Effect workspace** (`addons/workshop/effect_lab.gd`):
+  - **Preview:** the effect loops in its own SubViewport (`fx_preview.gd`, a `@tool` Fx) at the game's zoom. The backdrop is Ink, Cream or any room in `rooms/world/`. The zoom kick (`punch`) and the flash show; shake and hitstop can't (no fight in the editor). Pause, Restart.
+  - **Caller's settings:** power, count (−1: the layer's own), direction, radius (−1: its own), the caller's colour, a moving host and its speed, and how often it loops (0: its length + 0.4 s). Presets: As hit / Muzzle / Blast. Remembered per project.
+  - **Timeline:** a track per layer, coloured by kind. The solid bar is when the layer acts; the faint tail is how long what it made lasts. Feel layers list shake, stop, punch and flash. A playhead follows the preview. **Drag a bar** to retime it (snaps to 0.01 s); **drag the white end** of a steady emitter or shader to change its duration. Each drag is one undo step. **Click a bar** to edit that layer in the inspector; **Effect** shows the whole effect again.
+  - Edits (timeline or inspector) show in the preview at once, because it plays the loaded effect. Save writes the effect's `.tres`, even while a layer is in the inspector.
+  - **Send to Live:** plays the *saved* file in Live, at lane A's row (`effect` message).
+  - The Compatibility-renderer reminder sits under the timeline.
+- **`EffectTimeline`** (`addons/workshop/effect_timeline.gd`): bars, tails, length and the drag rules as static functions.
+
+**What to try:** open halftone-explosion. Drag the ring's bar later and watch the loop change. Click the shader track and change its `size` in the inspector. Try it over a room, with power 2, then As blast. Open spark-spray with Moving host on, and change the host speed.
+
+**Checked:** 58 tests pass (new `test_effect_timeline.gd`, including that every effect file has a length). In a windowed editor on a scratch copy: four effects loop in the preview (halftone-explosion and bleed-fog build their CanvasGroup), a drag retimed a layer from 0.00 to 0.12 and marked the effect unsaved, undo put it back, a room backdrop loads and the effect is placed at its centre, and Save writes the effect while its layer is in the inspector. No crash. **Not checked:** dragging by hand, and the look.
+
+**Heads-up:** turn the Workshop plugin off and on (or restart the editor) to pick up the new scripts.
+
+**Next:** WS4, enemies.
