@@ -291,3 +291,65 @@ Import their JSON (extend `JsonImport.import_heavies()` and `tools/import.tscn -
 
 - Keep each strike's "who does it reach" as a static function and test it: the punch and swipe boxes, the long swipe's reach, the uppercut's tall box, the slam ring's radius at time t (and that it hits each enemy only once), the ram's sweep along its dash. Also that every heavy blocks, and that the Punch's numbers didn't change.
 - **Done when:** the tests pass alongside the rest.
+
+## WS. The Workshop (after H3)
+
+**Why:** a place to build enemies, test weapons and edit effects, and where the tools' UI gets to be fun. The reasoning, the options and the workspace detail are in **`workshop-plan.md`**; read it first. The shape: a **Workshop** tab in the editor (`addons/workshop/`, like the World tab) for building, plus a **Live** scene (`tools/workshop/live.tscn`, grown from the playground) that the tab launches and drives through `EditorDebuggerPlugin` messages.
+
+### WS0. Spike (half a day). Stop for Chris.
+
+Three throwaway checks in 4.7, in a scratch branch or folder; nothing here is kept unless it works:
+1. **The link:** an editor plugin launches a scene with `EditorInterface.play_custom_scene`, it runs in the embedded Game view, the plugin sends it a message (`EditorDebuggerPlugin` / `EngineDebugger.send_message`, e.g. "spawn chaser at x, y") and the scene sends one back (e.g. its frame time). Note what works on macOS and what doesn't.
+2. **Effects in the editor:** an `Fx` running as a `@tool` node in a `SubViewport` inside a main-screen tab, looping one effect (`spark-spray`, `halftone-explosion`). Guard the hitstop code (`Combat.current`, `Tune`) for the editor. Check that the CanvasGroup shader effects draw there.
+3. **The inspector:** can an `EditorInspector` be created inside the tab and edit a `.tres`? If not, the tab uses the main Inspector dock (`EditorInterface.edit_resource`).
+- **Done when:** a short NOTES entry says which of the three work, and the plan is confirmed or changed (fallback: Live floats beside the editor, or everything live goes in-game, option B).
+
+### WS1. The shell (one day)
+
+- `addons/workshop/` main-screen plugin: the **Workshop** tab.
+- **Library** column: sections for Weapons, Projectiles, Heavies, Enemies, Rigs, Effects, Statuses, Relics, Waves (read from `content/` and `rigs/`), each collapsible, with a filter. Single click previews in the workspace; double click or an edit pins (preview-tab rule).
+- **Workspace area** with an empty workspace per kind (filled in WS2–WS6), the inspector beside it (per WS0), and the **Live** button that launches `tools/workshop/live.tscn` with the message channel from WS0.
+- Theme: dark, effect-yellow accent, our own icons; panels resize and remember their size.
+- **Done when:** every content file shows in the Library and opens to its (empty) workspace, and Live launches and answers a ping.
+
+### WS2. Weapons bench (one day)
+
+- Live takes over the playground's job: loadout (heavy, primaries, specials, relics with counts), auto-fire, charge choice, Surge, click to place enemies or statuses, hot reload. The tab's weapon workspace drives it.
+- **A/B:** two players side by side with two versions of a weapon (or two stack counts), each firing at its own dummy row.
+- **Readouts:** DPS, time to kill, shots, procs per relic, frame time.
+- **Projectile shape editor** in the tab: drag `ProjectileDef.look` points; colour, tail and spin shown.
+- **Done when:** Chris can compare two versions of the Spread side by side and see which kills a dummy row faster, without leaving the Workshop.
+
+### WS3. Effects (one day)
+
+- The effect workspace: layers as timeline tracks (drag to retime), a looping preview over a chosen backdrop, the caller's settings as sliders (power, count, direction, colour, radius, a moving host), play as hit / muzzle / blast, send to Live.
+- **Done when:** Chris can retime and retune an existing effect and watch it loop while editing.
+
+### WS4. Enemies (one day)
+
+- In the tab: the look or rig, with `radius`, `bite_reach` and the brain's `sight` as draggable rings.
+- In Live: spawn 1 / 5 / 20, brains on or off, the trace (paths, state, tells), time to kill against the loadout, elite toggle; "send to wave".
+- **Done when:** Chris can tune a chaser's speed and sight and watch five of them change behaviour live.
+
+### WS5. Typed rig data (half a day)
+
+- `RigPose`, `RigMotion`, `RigAim` and `RigSet` resources (in `defs/`) replace `Rig`'s Dictionaries; re-import or convert the 8 rig scenes; tests that every rig's rest pose and a pose blend give the same positions as before.
+- **Done when:** the rigs play as before and their poses, motions and aims are readable in the inspector.
+
+### WS6. Rigs (one to two days)
+
+- Layers panel (reorder, re-parent, visible, lock, add, remove), Poses list with scrubbing, **Edit** tab (pivots, aim wedges, sockets, sets) and **Live** tab (looseness, chains, motions, wind, hit test, play speed, aim target), on-canvas handles.
+- All edits go through the scene open in the editor with `EditorUndoRedoManager`; nothing rewrites a rig `.tscn` on disk.
+- **Done when:** Chris can build a small new rig (three parts, a chain, an aim, two poses) without opening Godot's 2D scene view.
+
+### WS7. The fun pass (half a day, more if it's fun)
+
+- Ink-wash transitions between workspaces, halftone hover states, the Surge palette flip on the Live button, and whatever else Chris wants the tools to feel like.
+
+### WS done when
+
+Day-to-day building and tuning (a weapon, an effect, an enemy, a rig) happens in the Workshop, and the next tuning session is faster for it.
+
+### Not in WS (on purpose)
+
+A node-based brain editor (only if brains get hard to write as scripts); room editing (the 2D editor and the World tab cover it); sprite editing or painting; relic and status workspaces beyond the inspector (until they're missed).

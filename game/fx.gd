@@ -198,7 +198,8 @@ func _fire(inst: Dictionary, L: EffectLayer) -> void:
 			_group(inst).ribbons.append({ "inst": inst, "L": L, "pts": [], "color": L.color if L.has_color else inst.color })
 		EffectLayer.Kind.FEEL:
 			var k: float = inst.power if L.feel_scales else 1.0
-			var combat: Combat = Combat.current
+			# In the editor (the Workshop's @tool previews) there's no fight and no Tune autoload.
+			var combat: Combat = null if Engine.is_editor_hint() else Combat.current
 			if combat != null:
 				if L.shake > 0.0:
 					combat.add_shake(L.shake * k)

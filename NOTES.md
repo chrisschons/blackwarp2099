@@ -850,3 +850,26 @@ A regular wave enemy that has been off screen for **`Tune.wave_recycle_after`** 
 **Heads-up:** `tools/playground/playground.tscn` was changed on disk (the HeavySlot node). If it was open in the editor, reload it before saving.
 
 **Next:** H3, the tests.
+
+## WS0: the spike (2026-11-20)
+
+Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike** main-screen tab) and `tools/workshop_spike/`. The plugin is **not enabled** in `project.godot`: turn it on in Project Settings → Plugins → "Workshop spike", and off again after. The only change outside the spike folders is the editor guard in `game/fx.gd` (the FEEL layer skips `Combat.current` / `Tune` when `Engine.is_editor_hint()`); in the game that line does what it did before.
+
+**Results** (from a headless editor run with the plugin on: `WORKSHOP_SPIKE_CHECK=1 Godot --headless -e`, which drives the tab and prints `SPIKE:` lines):
+
+1. **The link: works.** `play_custom_scene("res://tools/workshop_spike/live.tscn")` launched the scene; it sent `spike:hello ["macOS", "macOS"]`; the tab's `ping` came back as `pong` with a 37 ms round trip (the first one, while the game was still starting), and `spawn` came back as `spawned [1]`. Messages are `spike:<name>` both ways (`EditorDebuggerPlugin._capture` on the editor side, `EngineDebugger.register_message_capture("spike", …)` in the game; both ends trim the prefix, so either form works). **Not checked:** that it runs *embedded* in the Game view. Headless, the game opened in its own window. Whether it embeds depends on the Game tab's "Embed game on next play" toggle.
+2. **Effects in the editor: work.** A `@tool` subclass of `Fx` (`tools/workshop_spike/fx_preview.gd`) runs in a `SubViewport` in the tab. `spark-spray` loops on a host circling the centre (16 particles live), and `halftone-explosion` replays every 1.4 s and builds its `CanvasGroup` with the halftone stage (one group, one owned instance). Its FEEL layer (shake, hitstop) passed through the guard: 0 errors. The preview stops while the tab is hidden. **Found:** `Fx` isn't `@tool`, so the editor never runs its static initialiser and `Fx.DOT` was null (10,000 `rp_texture is null` errors per run). The spike builds it in its own `_ready`. **Not checked:** what the shader effects look like on screen (headless has no renderer).
+3. **The inspector: looks like it works.** `ClassDB.can_instantiate("EditorInspector")` is true, and `EditorInspector.edit(load("res://content/enemies/chaser.tres"))` ran without errors inside the tab. **Not checked:** that it draws its fields, that an edit marks the file unsaved, or that Ctrl+Z undoes it. The fallback button ("Main Inspector dock") calls `EditorInterface.edit_resource`.
+
+**What to try** (Spike tab, plugin on):
+- **Column 1:** Run Live. Does it appear embedded in the Game view (Show Game view jumps there), or float? Then Ping (the log shows the round trip and the game's frame time) and Spawn (a red dot appears in the game).
+- **Column 2:** spark-spray and halftone-explosion over Ink and over Cream. Does the halftone cut-out show? It should look like it does in the game.
+- **Column 3:** Embedded EditorInspector. Does it show chaser's fields? Change one, check Ctrl+Z, then **put it back**, because saving the editor would write `chaser.tres`.
+
+**The plan:** it **stands (option C)**, unless the Game view won't embed on macOS (then Live floats beside the editor, and the link works the same way) or the embedded inspector misbehaves (then the main dock). Two changes for WS1/WS3:
+- `Fx` needs its `DOT` created lazily (a `static func dot()`), or `fx.gd` goes `@tool`. Lazy is safer: making it `@tool` would run every `Fx` in an open room scene inside the editor.
+- A `@tool` subclass of a game script must call `super()` in `_ready`. Godot 4 doesn't chain these callbacks.
+
+**Checked:** 40 tests pass. `project.godot` and `chaser.tres` are unchanged.
+
+**Next:** Chris checks the three by eye. Then WS1, the shell.
