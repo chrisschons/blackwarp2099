@@ -873,3 +873,25 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Checked:** 40 tests pass. `project.godot` and `chaser.tres` are unchanged.
 
 **Next:** Chris checks the three by eye. Then WS1, the shell.
+
+## WS1: the shell (2026-11-20)
+
+**What changed:**
+
+- **`addons/workshop/`**: the **Workshop** main-screen tab. **Turn it on** in Project Settings → Plugins ("Workshop"); I didn't touch `project.godot` because the editor was open. Turn "Workshop spike" off at the same time; `addons/workshop_spike/` and `tools/workshop_spike/` can be deleted once it's off (WS2 does it if you haven't).
+  - **Library** (left): a section each for Weapons, Projectiles, Heavies, Enemies, Rigs, Effects, Statuses, Relics, Waves and **Things** (added so every content file shows; `world.tres` stays the World tab's). Each section collapses (click its heading) and shows its count. The **filter** matches every word in the file name (case, `-` and `_` ignored) and opens the sections that match.
+  - **Workspace** (middle): open items as tabs. A single click previews in the one preview tab (dim icon), a double click on the item or its tab keeps it (yellow icon), and so does an edit. The workspace is empty per kind for now: a heading, the path, Show in FileSystem (and Open scene for rigs), and a line on what's coming in which milestone.
+  - **Inspector** (right): Godot's `EditorInspector` on the item's `.tres`. An edit marks the tab `*` and enables **Save** (writes that `.tres`). The arrow button opens it in the main Inspector dock instead. Rigs show "Edited in its scene".
+  - **Bar**: **Live** (yellow) launches `tools/workshop/live.tscn`; Stop; **Ping** (round trip, Live's frame time and fps); reload the Library.
+  - **Remembered per project** (editor project metadata, not a project file): column widths, collapsed sections, open tabs and the active one.
+  - Our own line icons (`icons.gd`: SVG drawn at the editor's scale) for the kinds and our buttons.
+- **`WorkshopLibrary`** (`addons/workshop/library.gd`): the kinds, the scan, the filter and the preview-tab rule as static functions.
+- **`tools/workshop/live.tscn`**: Live, still tiny. It answers `workshop:ping` and shows what the tab has open (`workshop:open`). WS2 grows it out of the playground.
+
+**What to try:** open the Workshop tab. Click through the Library (one preview tab is reused), double-click a couple of items (they stay), edit a number on an enemy (the tab pins and gets `*`; Save, or Ctrl+Z and close it). Collapse some sections, drag the column borders, and restart the editor: they should come back. Press Live, then Ping.
+
+**Checked:** new `tests/test_workshop.gd`: every `.tres` under `content/` (but `world.tres`) and every rig is in the Library, the filter, and the preview-tab rule. 46 tests pass. A headless editor on a **scratch copy** of the project (so I didn't run a second editor on the open one) with the Workshop plugin on: loads with no errors, 10 sections and 147 items, two single clicks leave one preview tab, a double click pins, a rig shows "Edited in its scene", the inspector opens `chaser.tres`, the filter "spark" leaves one section with 2 items, Live launches and answers a ping (42.7 ms, the first one), and the open tabs are remembered. **Not checked:** the look, by eye.
+
+**Heads-up:** the real project's class cache picks up `WorkshopLibrary` when the open editor next rescans. If the GdUnit panel reports "WorkshopLibrary not declared", click back into the editor once and run it again.
+
+**Next:** WS2, the weapons bench.
