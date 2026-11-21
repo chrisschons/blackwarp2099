@@ -26,7 +26,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 	st.winding = held and spin < 1.0
 	if held and st.cool == 0.0:
 		st.cool = Combat.cooldown_of(w, w.cooldown - faster * spin)
-		slot.fire(w, wild * spin)
+		slot.fire(w, wild * spin, 0.75 + 0.5 * spin)
 	if held:
 		slot.player.position.x -= slot.player.face * push * spin * spin * delta
 

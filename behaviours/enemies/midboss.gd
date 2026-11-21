@@ -21,6 +21,8 @@ func moves_itself() -> bool:
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var rage: bool = e.hp < e.def.hp / 2.0
+	if rage and not e.state.get("rage", false):
+		Sfx.play(&"enrage", e.position)
 	e.state.rage = rage
 	e.state.drift = e.state.get("drift", 0.0) + delta * (2.6 if rage else 1.0)
 	var wide: float = 1.8 if rage else 1.0

@@ -53,7 +53,10 @@ func _physics_process(delta: float) -> void:
 		h.behaviour.tick(self, h, _st, delta)
 	if pressed and not _interacting and _cool == 0.0:
 		strike()
+	var was_blocking: bool = blocking
 	blocking = h.block_after > 0.0 and held and _held_for > h.block_after
+	if blocking and not was_blocking:
+		Sfx.play(&"block")
 	if blocking:
 		reflect(h.block_reach, h.block_damage)
 
@@ -78,7 +81,10 @@ func hit(e: Enemy, dir: Vector2, h: HeavyDef) -> void:
 
 ## Enemy shots within `reach` in front fly back, hurting for `damage`. True if any did.
 func reflect(reach: float, damage: float) -> bool:
-	return Combat.current.bullets.reflect(player.position, player.face, reach, damage, _source)
+	var any: bool = Combat.current.bullets.reflect(player.position, player.face, reach, damage, _source)
+	if any:
+		Sfx.play(&"reflect")
+	return any
 
 
 ## Enemy shots for which `inside(at)` is true are cut (gone, with sparks in `color`).

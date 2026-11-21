@@ -94,6 +94,7 @@ func _physics_process(delta: float) -> void:
 
 func _collect(kind: int) -> void:
 	if kind == SCRAP:
+		Sfx.play(&"scrap")
 		Run.scrap += 1
 		Progress.scrap += 1
 	elif kind == SURGE:
@@ -110,6 +111,7 @@ func _collect(kind: int) -> void:
 				Progress.unlocked_relics.append(String(id))
 			Events.relic_found.emit(id)
 	else:
+		Sfx.play(&"ink")
 		Run.ink += 1
 		Progress.gain_ink(1)
 		Combat.current.surge.fill(Tune.surge_fill_ink)

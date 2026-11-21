@@ -64,12 +64,14 @@ func _physics_process(delta: float) -> void:
 
 ## One shot: every on_fire projectile `count` times, as a fan or a scatter over `arc`, the way the
 ## player faces. extra_jitter: more aim error on top of each projectile's (the Gatling's spin).
-func fire(w: WeaponDef, extra_jitter: float = 0.0) -> void:
+## pitch: the fire sound's (the Gatling rises with its spin).
+func fire(w: WeaponDef, extra_jitter: float = 0.0, pitch: float = 1.0) -> void:
 	var combat: Combat = Combat.current
 	var source: HitSource = source_of(w)
 	if w.limit > 0 and combat.bullets.count_from(source) >= w.limit:
 		return
 	shots += 1
+	Sfx.play(Sfx.id_for("fire", w, &"fire"), player.position, pitch)
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
 	var n: int = maxi(1, w.surge_count if Run.surging and w.surge_count > 0 else w.count)

@@ -151,6 +151,7 @@ func _tear(defs: Array[EnemyDef], elite: bool = false) -> void:
 	_tears.append({ "defs": defs, "at": at, "t": Tune.wave_tell, "seed": _rng.randf() * 100.0, "elite": elite })
 	var fx: Fx = Combat.current.fx
 	fx.ink(at, Vector2.ZERO, Fx.INK, 6, 0.8)
+	Sfx.play(&"tear", at)  # from off screen: heard from the side it's on
 	var ct: Transform2D = get_viewport().get_canvas_transform()
 	var mark: Dictionary = edge_mark(ct * (at as Vector2), get_viewport().get_visible_rect().size, EDGE_INSET)
 	if not mark.is_empty():  # a spray where the mark is, thrown inward
@@ -178,6 +179,7 @@ func _come_out(tear: Dictionary) -> void:
 		e.respawns = false
 		e.drops = true
 		e.hunts = true
+		e.elite = tear.get("elite", false)
 		var p: Vector2 = _spread(room.solids, at, def, i)
 		e.position = p
 		_mine.append(e)

@@ -99,6 +99,10 @@ func _on_message(message: String, data: Array) -> bool:
 				_spawn_lab(str(data[0].get("path", "")), int(data[0].get("n", 1)))
 		"clear":
 			_clear_lab()
+		"mute":
+			if not data.is_empty():  # the tab's toggle; not saved, so the game's setting stays
+				Sfx.muted = bool(data[0])
+				AudioServer.set_bus_mute(0, Sfx.muted)
 		"tune":
 			if not data.is_empty() and data[0] is Dictionary:
 				_tune(data[0])

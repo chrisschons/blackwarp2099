@@ -12,10 +12,14 @@ signal full_charge(slot: StringName)
 signal boost_start
 ## A relic was picked up (its id).
 signal relic_found(id: StringName)
+## The player was hurt (and lived through it, or not: player_died follows).
+signal player_hurt
 ## The player's health hit 0.
 signal player_died
 ## The heavy struck.
 signal heavy(strike: StringName)
+## The Surge meter filled (Surge can start).
+signal surge_ready
 ## Surge began / ended (T2).
 signal surge_start
 signal surge_end

@@ -49,6 +49,7 @@ func start(talker: Dictionary, side: StringName) -> void:
 	npc_side = side
 	_shown = 0.0
 	visible = true
+	Sfx.play(&"talk")
 	queue_redraw()
 
 
@@ -56,6 +57,8 @@ func advance() -> void:
 	line += 1
 	if line >= (who.lines as PackedStringArray).size():
 		close()
+	else:
+		Sfx.play(&"talk")
 	queue_redraw()
 
 

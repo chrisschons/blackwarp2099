@@ -20,6 +20,8 @@ var _level: Label
 var _hp: Label
 var _where: Label
 var _god: CheckBox
+var _volume: Dictionary = {}  ## bus → its HSlider
+var _mute: CheckBox
 var _new_game_armed: bool = false
 var _new_game: Button
 
@@ -57,10 +59,13 @@ func open() -> void:
 	_refresh()
 	_root.visible = true
 	get_tree().paused = true
+	Sfx.play(&"ui_open")
 	(_root.find_child("Resume", true, false) as Button).grab_focus()
 
 
 func close() -> void:
+	if _root.visible:
+		Sfx.play(&"ui_close")
 	_root.visible = false
 	get_tree().paused = false
 
@@ -90,6 +95,9 @@ func _refresh() -> void:
 	_level.text = str(Progress.level)
 	_hp.text = "%d / %d" % [p.hp, p.max_hp] if p != null else "-"
 	_god.set_pressed_no_signal(Tune.god)
+	for bus: StringName in _volume:
+		(_volume[bus] as HSlider).set_value_no_signal(float(Sfx.volumes.get(bus, 1.0)))
+	_mute.set_pressed_no_signal(Sfx.muted)
 	var room: Room = Room.current(p) if p != null else null
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
 
@@ -200,6 +208,15 @@ func _build() -> void:
 	_build_loadout(_column(cols, "Loadout"))
 	_build_relics(_column(cols, "Relics"))
 	_build_you(_column(cols, "You"))
+	_click_sounds(_root)
+
+
+## Every button clicks (Resume and close have their own sound).
+func _click_sounds(n: Node) -> void:
+	for c: Node in n.get_children():
+		if c is BaseButton and c.name != &"Resume":
+			(c as BaseButton).pressed.connect(func() -> void: Sfx.play(&"ui_select"))
+		_click_sounds(c)
 
 
 func _column(cols: HBoxContainer, heading: String) -> VBoxContainer:
@@ -311,6 +328,30 @@ func _build_you(box: VBoxContainer) -> void:
 	_god.text = "Can't be hurt"
 	_god.toggled.connect(func(on: bool) -> void: Tune.god = on)
 	box.add_child(_god)
+
+	_sub(box, "Sound")
+	for bus: StringName in [&"SFX", &"Music", &"UI"]:
+		var row: HBoxContainer = HBoxContainer.new()
+		var name_l: Label = Label.new()
+		name_l.text = {&"SFX": "Effects", &"Music": "Music", &"UI": "Menus"}[bus]
+		name_l.custom_minimum_size.x = 70
+		row.add_child(name_l)
+		var s: HSlider = HSlider.new()
+		s.min_value = 0.0
+		s.max_value = 1.0
+		s.step = 0.05
+		s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		s.value_changed.connect(func(v: float) -> void: Sfx.set_volume(bus, v))
+		if bus == &"UI":
+			s.drag_ended.connect(func(_changed: bool) -> void: Sfx.play(&"ui_select"))
+		row.add_child(s)
+		_volume[bus] = s
+		box.add_child(row)
+	_mute = CheckBox.new()
+	_mute.text = "Mute (M)"
+	_mute.toggled.connect(func(on: bool) -> void: Sfx.set_muted(on))
+	box.add_child(_mute)
 
 	box.add_child(HSeparator.new())
 	var resume: Button = Button.new()

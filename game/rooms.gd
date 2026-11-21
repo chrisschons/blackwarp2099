@@ -81,6 +81,7 @@ func go(to: StringName, at: StringName = &"") -> void:
 		push_warning("Rooms: no room \"%s\"" % to)
 		return
 	_going = true
+	Sfx.play(&"travel")
 	var p: Player = _player()
 	_hp = p.hp if p != null else -1
 	get_tree().paused = true

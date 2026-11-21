@@ -317,7 +317,8 @@ func hurt_player(n: Vector2, damage: float = 1.0) -> void:
 	player.position += n * 26.0
 	add_shake(9.0)
 	fx.ink(player.position, n, Color("#35e0c0"), 10, 1.2)
-	player.take_damage(maxi(1, roundi(damage)))
+	if not player.take_damage(maxi(1, roundi(damage))) and not player.dead and not Tune.god:
+		Events.player_hurt.emit()
 
 
 func nearest_enemy(p: Vector2, max_d: float = INF) -> Enemy:

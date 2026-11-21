@@ -37,12 +37,15 @@ var drops: bool = true
 ## Hunts the player (a wave's): its home follows the player, staying within HUNT_LEASH, so brains
 ## that "go home" when they can't see you come for you instead.
 var hunts: bool = false
+## A wave's elite (its kill sounds bigger).
+var elite: bool = false
 ## Extra body points that can be hit, and their radius (the crawler's parts).
 var parts: PackedVector2Array = []
 var part_radius: PackedFloat32Array = []
 ## Its rig, if its def has one (drawn instead of its look).
 var rig: Rig
 var _was_flash: float = 0.0
+var _was_tell: float = 0.0
 
 ## A hunter's home stays this close to the player (under every brain's sight), moving at HUNT_SPEED.
 const HUNT_LEASH: float = 360.0
@@ -248,6 +251,9 @@ func _physics_process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
 	wobble *= exp(-delta * 14.0)
 	var combat: Combat = Combat.current
+	if tell > 0.0 and _was_tell <= 0.0:  # a tell starts (a turret, crawler or darter winding up)
+		Sfx.play(&"enemy_tell", position)
+	_was_tell = tell
 	if rig != null:  # the rig: looks at the player, flashes on a new hit, blinks on its tell
 		rig.target = combat.player.position
 		rig.has_target = true
@@ -312,6 +318,7 @@ func touches(p: Vector2, r: float) -> bool:
 func shoot(shot: ProjectileDef, vel_: Vector2, from: Vector2 = Vector2.ZERO) -> void:
 	if shot != null and Combat.current != null:
 		Combat.current.bullets.add(shot, position + from, vel_, null, null, true)
+		Sfx.play(&"enemy_shot", position)
 
 
 func _draw() -> void:

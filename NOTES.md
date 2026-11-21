@@ -1008,3 +1008,29 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Heads-up:** turn the Workshop plugin off and on to pick up the new scripts. Opening a rig in the Workshop opens its scene in the editor too.
 
 **Next:** WS7, the fun pass.
+
+## S1: sound plumbing (2026-11-20)
+
+**Plan review first** (things in S that didn't match the code, and what I did):
+
+- **Pon's pull-back** and **crit**: neither is in the game, so no sound for them yet.
+- **Elite kill**: enemies didn't know they were elites. `Enemy.elite` is new; the wave spawner sets it.
+- **Hurt** had no signal: `Events.player_hurt` is new (from `Combat.hurt_player`, when the hit doesn't kill). `Events.surge_ready` is new too (the meter fills).
+- **Volumes saved with `Progress`** would be wiped by New game. They're in `user://settings.cfg` instead.
+- **"Hitstop doesn't pause sound"** was already true: hitstop is `Combat.stop`, not `Engine.time_scale` or a pause. `Sfx` runs while the tree is paused, so menu sounds work.
+- **Loops** (chainsaw, the special's charge) needed an API the plan didn't name: `Sfx.hold(key, id, on)`, called every frame. It stops when let go, or when the calls stop for 0.25 s (owner freed, room changed, paused).
+- **M for mute**: M isn't bound (the heavy's "M" in AGENTS.md means the middle mouse button), so M is free.
+
+**What changed:**
+
+- **Buses** (`default_bus_layout.tres`): Master (a hard limiter at −1 dB) → SFX, Music (empty), UI.
+- **`SoundDef`** (`defs/sound_def.gd`): `streams`, `volume_db`, `pitch_min`/`pitch_max`, `voices_max`, `gap`, `bus`, `positional`, `loop`, plus `duck` (from the S3 mix pass).
+- **`Sfx` autoload** (`game/sfx.gd`): 24 positional + 8 flat voices. `play(id, at, pitch)`, `hold(...)`, `id_for("fire", weapon, &"fire")` (the weapon's own sound if there is one, else the fallback). With `voices_max` reached, a new play restarts the oldest of that sound. A play inside `gap` is dropped. A full pool takes the oldest voice that isn't a held loop.
+- **From `Events`:** hit (status ticks stay quiet), kill / elite kill, full charge, boost, relic, hurt, death, heavy (`heavy_<strike>`), Surge ready / start / end, level up (`Progress.leveled`).
+- **Called directly:** each primary's shot (the Gatling's pitch rises with spin), the chainsaw loop, the charge loop and the tap release, block start, reflect, flip, enemy shot, enemy tell (when a tell starts), midboss enrage, wave tear (at the tear, so you hear which side), ink, scrap, room travel, talk, P screen open / close / buttons.
+- **P screen → You → Sound:** Effects, Music, Menus sliders and Mute (M).
+- **Workshop:** Live plays sound (the autoload runs there too). The speaker button in the bar mutes Live, and the editor remembers it.
+
+**Heads-up:** `project.godot` gained an `[audio]` section, the `Sfx` autoload and a `mute` action. If the editor was open, restart it (or check Project Settings shows them) before it saves `project.godot` again. Turn the Workshop plugin off and on.
+
+**Next:** S2, the sounds.

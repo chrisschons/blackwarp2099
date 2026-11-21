@@ -14,6 +14,7 @@ var _length: float = 0.0
 var _layer: CanvasLayer
 var _wash: ColorRect
 var _look: float = 0.0  ## the ink wash, fading in and out
+var _was_ready: bool = false
 
 
 func _ready() -> void:
@@ -67,6 +68,9 @@ func _physics_process(delta: float) -> void:
 	var p: Player = Combat.current.player if Combat.current != null else null
 	if p != null and not p.dead and Input.is_action_just_pressed("surge") and ready():
 		start()
+	if ready() and not _was_ready:
+		Events.surge_ready.emit()
+	_was_ready = ready()
 	if Run.surging and not Combat.frozen():
 		time_left -= delta
 		Run.surge = maxf(0.0, time_left / maxf(0.01, _length))  # the meter drains as it runs

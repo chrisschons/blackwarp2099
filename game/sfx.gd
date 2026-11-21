@@ -1,0 +1,309 @@
+extends Node
+## Sound effects (autoload `Sfx`). A fixed pool of voices: AudioStreamPlayer2D for sounds heard
+## where they happen, AudioStreamPlayer for flat ones (the player's own, UI). `play(id, at)` plays
+## `content/sounds/<id>.tres` (a SoundDef), keeping to its `voices_max` and `gap`; with every voice
+## busy it takes the oldest. That's what stops four stacked primaries or a swarm of hits turning
+## into a wall of noise. `hold(key, id, on)` keeps a loop going while it's called each frame.
+##
+## Most sounds come from `Events` (hooked up here), so combat code doesn't call sound. Firing, the
+## charge, pickups and a few edges call `Sfx` directly. Runs while the tree is paused (UI sounds,
+## and hitstop never pauses sound). Volumes and mute live in `user://settings.cfg`, apart from
+## `Progress` so a new game doesn't reset them. M mutes.
+
+## Sounds actually started (tests and the readout read it).
+var plays: int = 0
+## 0 to 1 per bus.
+var volumes: Dictionary = { &"SFX": 1.0, &"Music": 1.0, &"UI": 1.0 }
+var muted: bool = false
+## Where the volumes are saved (tests point it elsewhere).
+var settings_path: String = "user://settings.cfg"
+
+const VOICES_2D: int = 24
+const VOICES_FLAT: int = 8
+## A loop not refreshed for this long stops (its owner was freed, paused, or let go mid-hitstop).
+const LOOP_TIMEOUT: float = 0.25
+## How far other sounds dip while a ducking sound (SoundDef.duck) starts. They come back over its time.
+const DUCK_DB: float = -10.0
+
+var _defs: Dictionary = {}  ## id → SoundDef, or null if there's no file
+var _ids: Dictionary = {}  ## "kind:resource path" → the id `id_for` settled on
+var _last: Dictionary = {}  ## id → when it last started
+## Each voice: { player, id, start, loop }. The two pools never mix.
+var _pool_2d: Array[Dictionary] = []
+var _pool_flat: Array[Dictionary] = []
+var _loops: Dictionary = {}  ## key → { voice, seen }
+var _duck_until: float = -INF
+var _duck_len: float = 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i: int in VOICES_2D:
+		_pool_2d.append(_make_voice(AudioStreamPlayer2D.new()))
+	for i: int in VOICES_FLAT:
+		_pool_flat.append(_make_voice(AudioStreamPlayer.new()))
+	load_settings()
+	_hook_events()
+
+
+func _make_voice(p: Node) -> Dictionary:
+	p.name = "Voice%d" % get_child_count()
+	add_child(p)
+	var v: Dictionary = { "player": p, "id": &"", "start": -INF, "loop": false, "db": 0.0, "ducks": false }
+	p.connect(&"finished", func() -> void:
+		if v.loop:  # a loop whose stream doesn't loop itself: go round again
+			p.call(&"play"))
+	return v
+
+
+# ---------------- the rules (static so tests can check them without a scene) ----------------
+
+## May a sound start now? Not within `gap` of its last start.
+static func gap_ok(now: float, last: float, gap: float) -> bool:
+	return gap <= 0.0 or now - last >= gap - 0.000001
+
+
+## How far other sounds are dipped at `now`: DUCK_DB as a ducking sound starts, back to 0 by `until`.
+static func duck_db(now: float, until: float, length: float) -> float:
+	if now >= until or length <= 0.0:
+		return 0.0
+	return DUCK_DB * clampf((until - now) / length, 0.0, 1.0)
+
+
+## The index of the oldest start (the voice to take). -1 for none.
+static func oldest(starts: Array[float]) -> int:
+	var best: int = -1
+	for i: int in starts.size():
+		if best < 0 or starts[i] < starts[best]:
+			best = i
+	return best
+
+
+## `kind_<the resource's file name>` if that sound exists, else `fallback`. Cached.
+func id_for(kind: String, res: Resource, fallback: StringName) -> StringName:
+	if res == null or res.resource_path == "":
+		return fallback
+	var k: String = kind + ":" + res.resource_path
+	if not _ids.has(k):
+		var own: StringName = StringName(kind + "_" + res.resource_path.get_file().get_basename())
+		_ids[k] = own if def_of(own) != null else fallback
+	return _ids[k]
+
+
+func def_of(id: StringName) -> SoundDef:
+	if not _defs.has(id):
+		_defs[id] = SoundDef.find(id)
+	return _defs[id]
+
+
+## Clear the cached defs (after editing or regenerating the sounds).
+func reload() -> void:
+	_defs.clear()
+	_ids.clear()
+
+
+# ---------------- playing ----------------
+
+## Play a sound. `at`: where (world position) for a positional one; INF plays it flat. `pitch`
+## scales its own jitter (the Gatling's spin). True if it started.
+func play(id: StringName, at: Vector2 = Vector2.INF, pitch: float = 1.0) -> bool:
+	return start(id, at, pitch, _clock()) != null
+
+
+## `play`, at a given time (tests). Returns the voice, or null if it didn't start.
+func start(id: StringName, at: Vector2, pitch: float, now: float, loop: bool = false) -> Node:
+	var d: SoundDef = def_of(id)
+	if d == null or d.streams.is_empty():
+		return null
+	if not loop and not gap_ok(now, _last.get(id, -INF), d.gap):
+		return null
+	var flat: bool = not d.positional or at == Vector2.INF
+	var pool: Array[Dictionary] = _pool_flat if flat else _pool_2d
+	var v: Dictionary = _pick_voice(pool, id, d.voices_max)
+	if v.is_empty():
+		return null
+	var p: Node = v.player
+	p.call(&"stop")
+	v.id = id
+	v.start = now
+	v.loop = loop
+	p.set(&"stream", d.streams[randi() % d.streams.size()])
+	v.db = d.volume_db
+	v.ducks = d.duck > 0.0
+	if v.ducks:
+		_duck_until = now + d.duck
+		_duck_len = d.duck
+	p.set(&"volume_db", d.volume_db + (0.0 if v.ducks else duck_db(now, _duck_until, _duck_len)))
+	p.set(&"pitch_scale", d.pick_pitch(pitch))
+	p.set(&"bus", d.bus if AudioServer.get_bus_index(d.bus) >= 0 else &"Master")
+	if not flat:
+		(p as Node2D).global_position = at
+	p.call(&"play")
+	_last[id] = now
+	plays += 1
+	return p
+
+
+## The voice for a new play of `id`: at `voices_max` already, its oldest; else a free one; else
+## the oldest that isn't a held loop. Empty if every voice holds a loop.
+func _pick_voice(pool: Array[Dictionary], id: StringName, voices_max: int) -> Dictionary:
+	var mine: Array[Dictionary] = []
+	var free: Dictionary = {}
+	for v: Dictionary in pool:
+		var busy: bool = v.player.call(&"is_playing") or v.loop
+		if busy and v.id == id and not v.loop:
+			mine.append(v)
+		elif not busy and free.is_empty():
+			free = v
+	if mine.size() >= voices_max:
+		return _oldest_of(mine)
+	if not free.is_empty():
+		return free
+	return _oldest_of(pool.filter(func(v: Dictionary) -> bool: return not v.loop))
+
+
+func _oldest_of(vs: Array) -> Dictionary:
+	var starts: Array[float] = []
+	for v: Dictionary in vs:
+		starts.append(v.start)
+	var i: int = oldest(starts)
+	return vs[i] if i >= 0 else {}
+
+
+## How many of `id` are playing now.
+func playing(id: StringName) -> int:
+	var n: int = 0
+	for v: Dictionary in _pool_2d + _pool_flat:
+		if v.id == id and (v.loop or v.player.call(&"is_playing")):
+			n += 1
+	return n
+
+
+## Keep a looping sound going while `on` (call it every frame; it stops when `on` is false or the
+## calls stop). key: one per owner, e.g. "%d:chainsaw" % slot.get_instance_id().
+func hold(key: String, id: StringName, on: bool, at: Vector2 = Vector2.INF, pitch: float = 1.0) -> void:
+	var now: float = _clock()
+	if not on:
+		_end_loop(key)
+		return
+	if not _loops.has(key):
+		var p: Node = start(id, at, pitch, now, true)
+		if p == null:
+			return
+		_loops[key] = { "voice": _voice_of(p), "seen": now, "id": id }
+	var l: Dictionary = _loops[key]
+	l.seen = now
+	var p2: Node = l.voice.player
+	var d: SoundDef = def_of(id)
+	p2.set(&"pitch_scale", pitch * (d.pitch_min + d.pitch_max) * 0.5 if d != null else pitch)
+	if at != Vector2.INF and p2 is Node2D:
+		(p2 as Node2D).global_position = at
+
+
+func _voice_of(p: Node) -> Dictionary:
+	for v: Dictionary in _pool_2d + _pool_flat:
+		if v.player == p:
+			return v
+	return {}
+
+
+func _end_loop(key: String) -> void:
+	if not _loops.has(key):
+		return
+	var v: Dictionary = _loops[key].voice
+	v.loop = false
+	v.player.call(&"stop")
+	_loops.erase(key)
+
+
+## Stop everything (leaving a room, tests).
+func stop_all() -> void:
+	for key: String in _loops.keys():
+		_end_loop(key)
+	for v: Dictionary in _pool_2d + _pool_flat:
+		v.player.call(&"stop")
+
+
+func _process(_delta: float) -> void:
+	var now: float = _clock()
+	if now < _duck_until + 0.1:  # a duck going on (and one frame after, to land at 0)
+		var dip: float = duck_db(now, _duck_until, _duck_len)
+		for v: Dictionary in _pool_2d + _pool_flat:
+			if not v.ducks:
+				v.player.set(&"volume_db", float(v.db) + dip)
+	for key: String in _loops.keys():
+		if now - float(_loops[key].seen) > LOOP_TIMEOUT:
+			_end_loop(key)
+
+
+func _clock() -> float:
+	return Time.get_ticks_usec() / 1000000.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("mute") and not event.is_echo():
+		set_muted(not muted)
+		get_viewport().set_input_as_handled()
+
+
+# ---------------- volume ----------------
+
+func set_volume(bus: StringName, v: float) -> void:
+	volumes[bus] = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+	save_settings()
+
+
+func set_muted(on: bool) -> void:
+	muted = on
+	_apply_volumes()
+	save_settings()
+
+
+func _apply_volumes() -> void:
+	for bus: StringName in volumes:
+		var i: int = AudioServer.get_bus_index(bus)
+		if i >= 0:
+			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(0.0001, float(volumes[bus]))))
+			AudioServer.set_bus_mute(i, float(volumes[bus]) <= 0.0)
+	AudioServer.set_bus_mute(0, muted)
+
+
+func load_settings() -> void:
+	var c: ConfigFile = ConfigFile.new()
+	if c.load(settings_path) == OK:
+		for bus: StringName in volumes:
+			volumes[bus] = clampf(float(c.get_value("volume", String(bus), 1.0)), 0.0, 1.0)
+		muted = bool(c.get_value("volume", "muted", false))
+	_apply_volumes()
+
+
+func save_settings() -> void:
+	var c: ConfigFile = ConfigFile.new()
+	c.load(settings_path)  # keep anything else in there
+	for bus: StringName in volumes:
+		c.set_value("volume", String(bus), volumes[bus])
+	c.set_value("volume", "muted", muted)
+	c.save(settings_path)
+
+
+# ---------------- Events ----------------
+
+func _hook_events() -> void:
+	Events.hit.connect(func(_s: HitSource, e: Enemy, info: Dictionary) -> void:
+		if not info.get("status", false):  # status ticks stay quiet
+			play(&"hit", e.position))
+	Events.kill.connect(func(_s: HitSource, e: Enemy) -> void:
+		play(&"kill_elite" if e.elite else &"kill", e.position))
+	Events.full_charge.connect(func(_slot: StringName) -> void: play(&"release_full"))
+	Events.boost_start.connect(func() -> void: play(&"boost"))
+	Events.relic_found.connect(func(_id: StringName) -> void: play(&"relic"))
+	Events.player_hurt.connect(func() -> void: play(&"hurt"))
+	Events.player_died.connect(func() -> void: play(&"death"))
+	Events.heavy.connect(func(strike: StringName) -> void:
+		var own: StringName = StringName("heavy_" + String(strike))
+		play(own if def_of(own) != null else &"heavy"))
+	Events.surge_ready.connect(func() -> void: play(&"surge_ready"))
+	Events.surge_start.connect(func() -> void: play(&"surge_start"))
+	Events.surge_end.connect(func() -> void: play(&"surge_end"))
+	Progress.leveled.connect(func(_lv: int) -> void: play(&"level_up"))

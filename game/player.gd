@@ -175,6 +175,7 @@ func _update_facing(delta: float) -> void:
 	if _flip_queued > 0.0 and _flip_timer == 0.0:
 		face = -face
 		_flip_timer = Tune.flip_cooldown
+		Sfx.play(&"flip")
 		_flip_queued = 0.0
 
 
