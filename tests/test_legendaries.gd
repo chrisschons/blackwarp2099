@@ -252,3 +252,83 @@ func test_bees_to_spawn() -> void:
 	assert_int(HoneyAxeBehaviour.bees_to_spawn(23, 24, 2)).is_equal(1)
 	assert_int(HoneyAxeBehaviour.bees_to_spawn(24, 24, 2)).is_equal(0)
 	assert_int(HoneyAxeBehaviour.bees_to_spawn(30, 24, 2)).is_equal(0)
+
+
+# ---------------- L6: the real icicle, and the rolls ----------------
+
+func test_icicle_is_harmless_and_pushes() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	var bullets: Bullets = runner.find_child("Bullets")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	await runner.simulate_frames(2)
+	var icicle: ProjectileDef = load("res://content/projectiles/icicle.tres")
+	assert_float(icicle.damage).is_equal(0.0)
+	assert_float(icicle.knock).is_greater(0.0)
+	var hits: Array[int] = [0]
+	var count: Callable = func(_s: HitSource, _e: Enemy, _i: Dictionary) -> void: hits[0] += 1
+	Events.hit.connect(count)
+	bullets.clear()
+	var hp: float = dummy.hp
+	var wobble: float = dummy.wobble
+	var scythe: WeaponDef = load("res://content/weapons/scythe.tres")
+	bullets.add(icicle, dummy.position - Vector2(30, 0), Vector2(900, 0), null, HitSource.of_weapon(scythe))
+	await runner.simulate_frames(6)
+	Events.hit.disconnect(count)
+	assert_int(hits[0]).is_equal(0)
+	assert_float(dummy.hp).is_equal(hp)
+	assert_float(dummy.wobble).is_greater(wobble)
+
+
+func test_tentidrill_roll_about_half_of_hitting_sweeps() -> void:
+	seed(4242)
+	var n: int = 0
+	var tries: int = 20000
+	for i: int in tries:
+		if ScytheBehaviour.tentidrills_roll(0.5, true):
+			n += 1
+	assert_float(float(n) / tries).is_equal_approx(0.5, 0.02)
+	for i: int in 1000:  # a sweep that hit nothing never rolls
+		assert_bool(ScytheBehaviour.tentidrills_roll(0.5, false)).is_false()
+
+
+func test_red_bee_roll_about_a_third_of_spawns() -> void:
+	seed(4242)
+	var n: int = 0
+	var tries: int = 20000
+	for i: int in tries:
+		if HoneyAxeBehaviour.red_roll(0.35):
+			n += 1
+	assert_float(float(n) / tries).is_equal_approx(0.35, 0.02)
+
+
+func test_red_bees_in_play_about_a_third_of_releases() -> void:
+	var runner: GdUnitSceneRunner = await _axe_room()
+	var player: Player = runner.find_child("Player")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	var w: WeaponDef = load(AXE)
+	var st: Dictionary = player.primary._states[w]
+	seed(99)
+	for i: int in 600:
+		Combat.current.bullets.clear()  # (stay under the cap)
+		Events.hit.emit(player.primary.source_of(w), dummy, { "damage": 3.0, "dir": Vector2.RIGHT, "status": false })
+	assert_int(st.spawns).is_equal(600)
+	assert_float(float(st.reds) / st.spawns).is_equal_approx(0.35, 0.06)
+	Run.end()
+
+
+func test_scythe_tentidrills_about_half_of_hitting_sweeps_in_play() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	var player: Player = runner.find_child("Player")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	await runner.simulate_frames(2)
+	var w: WeaponDef = load("res://content/weapons/scythe.tres")
+	var scythe: ScytheBehaviour = w.behaviour
+	player.face = 1
+	var st: Dictionary = {}
+	seed(7)
+	for i: int in 400:
+		dummy.hp = 100000.0
+		dummy.position = player.position + Vector2(120, 0)
+		scythe.sweep(player.primary, w, st)
+		Combat.current.bullets.clear()
+	assert_float(float(st.get("drills", 0)) / 400.0).is_equal_approx(0.5, 0.07)

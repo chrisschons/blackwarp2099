@@ -1170,3 +1170,20 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **To try:** in `mixed`: throw into a crowd; each enemy the axe passes through (out and back) lets out two bees, so a swarm fills up fast and the cap matters. Listen for the buzz swelling and the red-bee drone. Tune: `bees_max`, `bees_per_hit`, `red_bee_chance` on the behaviour; `bee.tres` `home_after` / `home_rate` (how quickly they turn back).
 
 **Next:** L6, the tests.
+
+## L6: tests; L built (2026-11-20)
+
+`tests/test_legendaries.gd` now covers everything L6 asks for (24 tests):
+- One copy each (a test legendary, the four real files, `Run.begin`/`ensure`); ordinary weapons still stack.
+- `scrap_multiplier`: a weapon kill drops ×m scrap (a real kill's pickups counted), a relic kill, a status kill and a non-legendary kill don't, ink isn't multiplied; the Frost Scepter drops twice Crystals'.
+- Harmless hits: a zero-damage shot and the real icicle push the dummy with no `Events.hit`, no flash, no damage.
+- The arcs (`WeaponDef`-free static `in_arc`, with the Scythe's and the Mace's numbers): inside, at the edge, past, outside the angle, behind.
+- Rolls, seeded, 20,000 tries: tentidrills 50% ±2% of hitting sweeps and never on a miss; red bees 35% ±2%. In play: 400 real sweeps bring tentidrills about half the time (±7%); 600 real releases include a red bee about 35% of the time (±6%).
+- Bees: a sting or a status tick releases none; the cap of 24 holds over 40 hits.
+- **108 tests pass.**
+
+**L done when** still needs Chris: play each of the four in the `mixed` wave and write the tuning list here (too strong, too weak, too noisy). Things worth watching for that list:
+- **Scythe:** reach 170 at proc 1.5 may out-class everything at range; the coin ding in a swarm (voices 2, gap 0.07).
+- **Frost Scepter:** freezing is gated by ice's 1.5 s guard, so a long stream freezes in pulses; ×2 scrap may flood the level curve.
+- **Burning Mace:** green fire spreads to the whole crowd quickly; 9 damage every 0.6 s plus burn may be the strongest single-target weapon.
+- **Honey Axe:** with pierce 6 and the return pass, one throw can release up to 24 bees; the buzz loop's level.
