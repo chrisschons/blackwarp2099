@@ -897,3 +897,31 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Next:** WS2, the weapons bench.
 
 **Fix (WS1, same day): clicking through the Library crashed Godot.** `EditorInspector` keeps a bare pointer to what it edits, not a reference. When the next item opened, nothing else held the previous `.tres`, so it was freed while the inspector still pointed at it (the log showed "disconnect … from TreeItem" just before the crash). The tab now holds the edited resource itself (`_held`) and clears the inspector on exit. Checked in a windowed editor on a scratch copy: chaser, then a weapon, then 40 items across every section, with no crash and no error. The headless runs never drew the inspector, so they missed this.
+
+## WS2: the weapons bench (2026-11-20)
+
+**What changed:**
+
+- **Live** (`tools/workshop/live.tscn`, `WorkshopLive`) is now the bench. Lane A is on top and lane B below (B only with A/B). Each lane is a fixed player firing at its own row of dummies. A row comes back 0.6 s after its last dummy dies, and each round's time to kill is recorded. The numbers per lane are DPS over the last 3 s and overall, time to kill (last and average), rows, kills, damage, shots, and procs per relic (`BenchStats`). Saved weapon and projectile files reload within half a second. Clicking in Live places an enemy, a status or an effect, as the playground did. Run on its own (F6), it benches the Spread.
+- **Weapon workspace** (`addons/workshop/weapon_bench.gd`):
+  - **Live row:** Bench in Live (launches Live, or re-sends the setup), Reset, Surge, Pause, Speed (¼× to 2×).
+  - **A/B:** B is either **a copy of this weapon** or another weapon of the same slot. *Make copy* writes `tools/workshop/scratch/<name>.b.tres` (gitignored; outside `content/`, so the game never sees it) and shows it in the inspector. Change B there and Save. *Edit A / Edit B* switches the inspector. *Keep B* writes B over the weapon and keeps its uid. *Drop B* deletes the copy.
+  - **Dummy row:** enemy, count, wall or line, distance (default 450; the Shotgun can't reach 750).
+  - **Firing:** auto-fire, release charge (specials), trajectory, what a click does in Live.
+  - **Loadout** (folds away): heavy, other weapons carried by both lanes, relics with copies.
+  - **Numbers:** A and B side by side, the better one in yellow, plus Live's frame time.
+  - Every setting is remembered and goes to Live as soon as it changes.
+- **Projectile workspace** (`projectile_shape.gd`): `look` drawn big, with its colour, hit radius and tail. Drag points, double-click an edge to add a point, right-click a point to remove it. Snap ½, Mirror (moves the partner point across the flight line) and a Spin preview. Start a shape (an arrow sized to its radius) or Clear it (back to a circle). Each change is one undo step and marks the tab unsaved.
+- **The tab:** Save writes whatever the inspector shows (A, or B on the bench).
+- **Game code (counters only):** `PrimarySlot.shots` and `SpecialSlot.shots`, and `HitSource.relic`, set by `RelicRunner` so relic hits can be counted per relic. Nothing reads them in the game.
+- The spike's folders are deleted.
+
+**What to try:** open the Spread → Bench in Live → A/B on → Make copy → change B's `count` or `arc` in the inspector → Save. Live reloads B within half a second; compare the numbers. Try the Heavy dummy ×5 as a line to make spread differences show. Open a projectile and drag its shape.
+
+**Known limits:** relics fire from lane A's player (chains, waves and mines start there), so relic comparisons in A/B lean towards A. Enemies with brains chase lane A. B's projectiles are A's own files. "Two stack counts" isn't in: the game has no weapon stacks.
+
+**Checked:** 53 tests pass (new: `test_bench_stats.gd`, `test_live_bench.gd` (the Spread kills rows, A/B runs two lanes), B-copy header tests). In a windowed editor on a scratch copy: the weapon opens the bench, Make copy → B inspected, B's count 7 saved while A's stays 5, Live in A/B sends both lanes' numbers (5 rows each in 12 s, time to kill 1.87 s against 1.87 s: the wall dies either way), a projectile's Start shape sets 4 points and marks it unsaved, undo clears it, and Drop B deletes the copy. No crash or script errors. **Not checked:** the look and feel by hand.
+
+**Heads-up:** the Workshop's scripts changed under the open editor. Turn the plugin off and on (or restart the editor) before trying it.
+
+**Next:** WS3, effects.

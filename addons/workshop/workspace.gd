@@ -6,8 +6,8 @@ extends VBoxContainer
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
 const DIM: Color = Color("#9a92ae")
 const COMING: Dictionary = {
-	&"weapons": "WS2: the bench. A/B two versions side by side in Live, with DPS and time to kill.",
-	&"projectiles": "WS2: draw the shape by dragging its points; colour, tail and spin as you go.",
+	&"weapons": "The bench: Bench in Live fires it at a dummy row; A/B puts a second version beside it.",
+	&"projectiles": "Drag the points. Double-click an edge to add one, right-click a point to remove it.",
 	&"heavies": "WS2: try it in Live with the loadout.",
 	&"enemies": "WS4: radius, bite reach and sight as rings you drag; spawn 1, 5 or 20 in Live.",
 	&"rigs": "WS5–WS6: layers, poses, pivots and aim limits on the canvas. Rigs are edited in their scene.",
@@ -19,6 +19,8 @@ const COMING: Dictionary = {
 }
 
 var path: String = ""
+## The Workshop tab (workshop_view.gd): its inspector, Live and the bench settings.
+var view: Control
 
 
 func _ready() -> void:
@@ -51,9 +53,10 @@ func _ready() -> void:
 	add_child(note)
 
 
-func _button(parent: Control, text: String, icon: String, f: Callable) -> Button:
+func _button(parent: Control, text: String, icon: String, f: Callable, tip: String = "") -> Button:
 	var b: Button = Button.new()
 	b.text = text
+	b.tooltip_text = tip
 	b.icon = ICONS.get_icon(icon)
 	b.pressed.connect(f)
 	parent.add_child(b)

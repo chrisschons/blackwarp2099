@@ -18,6 +18,8 @@ const FULL_PROC: float = 1.5
 
 ## The shared charge, 0 to 1.
 var charge: float = 0.0
+## Releases (the Workshop's bench reads it).
+var shots: int = 0
 var _held_for: float = 0.0
 var _was_held: bool = false
 var _cool: PackedFloat32Array = []
@@ -104,6 +106,7 @@ func _state(w: WeaponDef) -> Dictionary:
 ## Let go at charge c: a special behaviour does its own thing; otherwise a volley of throws (one per
 ## charge) or one throw carrying the charges, with kick, shake and sparks growing per charge.
 func _release(w: WeaponDef, c: float) -> void:
+	shots += 1
 	var n: int = charges_for(c, w.charges_max)
 	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if is_full(c) else 1.0)
 	if w.behaviour is SpecialBehaviour:

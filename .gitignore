@@ -5,3 +5,6 @@
 
 # gdUnit4 test reports
 /reports/
+
+# Workshop bench: version B copies (WS2)
+/tools/workshop/scratch/

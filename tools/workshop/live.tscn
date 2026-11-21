@@ -1,6 +1,136 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://tools/workshop/live.gd" id="live"]
+[ext_resource type="Script" path="res://tools/playground/grid.gd" id="grid"]
+[ext_resource type="Script" path="res://tools/playground/trajectory.gd" id="trajectory"]
+[ext_resource type="Script" path="res://game/combat.gd" id="combat"]
+[ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
+[ext_resource type="Script" path="res://game/fx.gd" id="fx"]
+[ext_resource type="Script" path="res://game/player.gd" id="player"]
+[ext_resource type="Script" path="res://game/primary_slot.gd" id="primary_slot"]
+[ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
+[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
+[ext_resource type="Script" path="res://game/camera.gd" id="camera"]
+[ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
+
+[sub_resource type="CircleShape2D" id="player_shape"]
+radius = 6.0
 
 [node name="Live" type="Node2D"]
 script = ExtResource("live")
+size = Vector2(2400, 1350)
+view = 1350.0
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("player", "bullets", "fx")]
+script = ExtResource("combat")
+player = NodePath("../PlayerA")
+bullets = NodePath("../Bullets")
+fx = NodePath("../Fx")
+
+[node name="Grid" type="Node2D" parent="."]
+script = ExtResource("grid")
+
+[node name="TrajectoryA" type="Node2D" parent="."]
+script = ExtResource("trajectory")
+
+[node name="TrajectoryB" type="Node2D" parent="."]
+script = ExtResource("trajectory")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="PlayerA" type="CharacterBody2D" parent="."]
+position = Vector2(500, 380)
+motion_mode = 1
+script = ExtResource("player")
+fixed = true
+
+[node name="Shape" type="CollisionShape2D" parent="PlayerA"]
+shape = SubResource("player_shape")
+
+[node name="Visual" type="Node2D" parent="PlayerA"]
+
+[node name="Flame" type="Polygon2D" parent="PlayerA/Visual"]
+visible = false
+position = Vector2(-13.2, 0)
+color = Color(0.941, 0.541, 0.235, 0.8)
+polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
+
+[node name="Sprite" type="Sprite2D" parent="PlayerA/Visual"]
+scale = Vector2(0.721, 0.721)
+texture = ExtResource("tex")
+offset = Vector2(-6, 11.6)
+
+[node name="PrimarySlot" type="Node" parent="PlayerA"]
+script = ExtResource("primary_slot")
+from_run = false
+
+[node name="SpecialSlot" type="Node2D" parent="PlayerA"]
+script = ExtResource("special_slot")
+from_run = false
+
+[node name="HeavySlot" type="Node2D" parent="PlayerA"]
+script = ExtResource("heavy_slot")
+heavy = ExtResource("punch")
+from_run = false
+
+[node name="PlayerB" type="CharacterBody2D" parent="."]
+position = Vector2(500, 970)
+motion_mode = 1
+script = ExtResource("player")
+fixed = true
+
+[node name="Shape" type="CollisionShape2D" parent="PlayerB"]
+shape = SubResource("player_shape")
+
+[node name="Visual" type="Node2D" parent="PlayerB"]
+
+[node name="Flame" type="Polygon2D" parent="PlayerB/Visual"]
+visible = false
+position = Vector2(-13.2, 0)
+color = Color(0.941, 0.541, 0.235, 0.8)
+polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
+
+[node name="Sprite" type="Sprite2D" parent="PlayerB/Visual"]
+scale = Vector2(0.721, 0.721)
+texture = ExtResource("tex")
+offset = Vector2(-6, 11.6)
+
+[node name="PrimarySlot" type="Node" parent="PlayerB"]
+script = ExtResource("primary_slot")
+from_run = false
+
+[node name="SpecialSlot" type="Node2D" parent="PlayerB"]
+script = ExtResource("special_slot")
+from_run = false
+
+[node name="HeavySlot" type="Node2D" parent="PlayerB"]
+script = ExtResource("heavy_slot")
+heavy = ExtResource("punch")
+from_run = false
+
+[node name="Bullets" type="Node2D" parent="."]
+script = ExtResource("bullets")
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("fx")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+process_callback = 0
+script = ExtResource("camera")
+target = NodePath("../PlayerA")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 4
+
+[node name="Debug" type="Label" parent="Overlay"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -110.0
+offset_right = 420.0
+offset_bottom = -8.0
+grow_vertical = 0
+script = ExtResource("hud")

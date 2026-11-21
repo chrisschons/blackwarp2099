@@ -11,6 +11,8 @@ extends Node
 ## Fires as if `primary` were held (the playground).
 @export var auto_fire: bool = false
 
+## Shots fired (the Workshop's bench reads it).
+var shots: int = 0
 var _states: Dictionary = {}  ## WeaponDef → its state (cooldown, a behaviour's own things)
 var _sources: Dictionary = {}  ## WeaponDef → HitSource
 var _canvas: Node2D
@@ -67,6 +69,7 @@ func fire(w: WeaponDef, extra_jitter: float = 0.0) -> void:
 	var source: HitSource = source_of(w)
 	if w.limit > 0 and combat.bullets.count_from(source) >= w.limit:
 		return
+	shots += 1
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
 	var n: int = maxi(1, w.surge_count if Run.surging and w.surge_count > 0 else w.count)

@@ -37,6 +37,7 @@ func _state(id: StringName) -> Dictionary:
 func _source(r: RelicDef) -> HitSource:
 	var s: HitSource = HitSource.new()
 	s.from_relic = true
+	s.relic = _id(r)
 	return s
 
 

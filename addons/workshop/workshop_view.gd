@@ -13,6 +13,11 @@ extends PanelContainer
 
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
 const WORKSPACE: Script = preload("res://addons/workshop/workspace.gd")
+## Kinds with their own workspace (the rest get the plain one).
+const WORKSPACES: Dictionary = {
+	&"weapons": preload("res://addons/workshop/weapon_bench.gd"),
+	&"projectiles": preload("res://addons/workshop/projectile_shape.gd"),
+}
 const LIVE: String = "res://tools/workshop/live.tscn"
 const META: String = "workshop"
 
@@ -23,7 +28,12 @@ const PANEL: Color = Color("#1d1a27")
 const TEXT: Color = Color("#d8d2e6")
 const DIM: Color = Color("#8a829e")
 
+## Live's numbers, four times a second (the bench shows them).
+signal stats(data: Dictionary)
+
 var bridge: EditorDebuggerPlugin
+## The bench's settings (weapon_bench.gd), remembered per project.
+var bench: Dictionary = {}
 
 var _files: Dictionary = {}  ## kind → paths
 var _tabs: Array[Dictionary] = []  ## [{ path, pinned }] (WorkshopLibrary's preview-tab rule)
@@ -59,6 +69,7 @@ func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_stylebox_override(&"panel", _flat(BG))
 	_collapsed = _recall("collapsed", {})
+	bench = _recall("bench", {})
 	var root: VBoxContainer = VBoxContainer.new()
 	root.add_theme_constant_override(&"separation", 0)
 	add_child(root)
@@ -314,26 +325,35 @@ func _show_active() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_work.add_child(l)
 	else:
-		var w: Control = WORKSPACE.new()
+		var kind: StringName = WorkshopLibrary.kind_of(path)
+		if kind == &"weapons":
+			bench["a_last"] = path
+			save_bench()
+		var w: Control = (WORKSPACES.get(kind, WORKSPACE) as Script).new()
 		w.set(&"path", path)
+		w.set(&"view", self)
 		_work.add_child(w)
 	var res: Resource = _active_resource()
+	inspect(res, path.get_file() if res != null else ("Edited in its scene" if path != "" else ""))
+	_select_in_library()
+	if bridge != null:
+		bridge.call(&"send", "open", [path])
+
+
+## Put `res` in the embedded inspector (the active item's by default; the bench shows its B copy).
+func inspect(res: Resource, title: String) -> void:
 	# EditorInspector keeps a bare pointer to what it edits, not a reference: hold the resource
 	# ourselves until the inspector has let go of it, or it's freed under the inspector (a crash).
 	if _inspector != null:
 		_inspector.call(&"edit", res)
 	_held = res
-	if path == "":
-		_insp_title.text = ""
-	elif res == null:
-		_insp_title.text = "Edited in its scene"
-	else:
-		_insp_title.text = path.get_file()
-	_save.disabled = res == null or not _dirty.has(path)
+	_insp_title.text = title
+	_save.disabled = res == null or not _dirty.has(res.resource_path)
 	_dock.disabled = res == null
-	_select_in_library()
-	if bridge != null:
-		bridge.call(&"send", "open", [path])
+
+
+func inspected() -> Resource:
+	return _held
 
 
 func _active_path() -> String:
@@ -349,45 +369,93 @@ func _active_resource() -> Resource:
 
 
 func _open_in_dock() -> void:
-	var res: Resource = _active_resource()
-	if res != null:
-		EditorInterface.edit_resource(res)
+	if _held != null:
+		EditorInterface.edit_resource(_held)
+
+
+## Something changed the inspected resource (the inspector, or a workspace): pin its tab, mark it.
+func mark_edited() -> void:
+	_edited()
 
 
 func _edited() -> void:
 	var path: String = _active_path()
-	if path == "":
+	if path == "" or _held == null:
 		return
 	WorkshopLibrary.pin(_tabs, path)
-	_dirty[path] = true
+	_dirty[_held.resource_path] = true
 	_save.disabled = false
 	_refresh_tabs()
 
 
 func _save_active() -> void:
-	var res: Resource = _active_resource()
+	var res: Resource = _held
 	if res == null:
 		return
 	var err: Error = ResourceSaver.save(res, res.resource_path)
 	if err != OK:
 		_status.text = "Couldn't save %s (error %d)" % [res.resource_path, err]
 		return
-	_dirty.erase(_active_path())
+	_dirty.erase(res.resource_path)
 	_save.disabled = true
+	_refresh_tabs()
+
+
+func is_dirty(path: String) -> bool:
+	return _dirty.has(path)
+
+
+func forget_dirty(path: String) -> void:
+	_dirty.erase(path)
 	_refresh_tabs()
 
 
 # ---------------- Live ----------------
 
-func _run_live() -> void:
+func launch_live() -> void:
 	EditorInterface.play_custom_scene(LIVE)
 	_status.text = "Live: starting…"
+
+
+func _run_live() -> void:
+	launch_live()
+
+
+func live_on() -> bool:
+	return _live_on
 
 
 func _ping() -> void:
 	_ping_at = Time.get_ticks_usec()
 	if bridge == null or not bridge.call(&"send", "ping", [_ping_at]):
 		_status.text = "Live isn't running"
+
+
+## Send Live a message (false when it isn't running).
+func send(message: String, data: Array = []) -> bool:
+	return bridge != null and bool(bridge.call(&"send", message, data))
+
+
+func save_bench() -> void:
+	_remember("bench", bench)
+
+
+## The weapon on the bench: the open one, else the last one opened.
+func bench_weapon() -> String:
+	var path: String = _active_path()
+	return path if WorkshopLibrary.kind_of(path) == &"weapons" else str(bench.get("a_last", ""))
+
+
+## Live's whole setup from the bench settings (see tools/workshop/live.gd).
+func send_setup() -> void:
+	var c: Dictionary = bench.duplicate(true)
+	c.erase("a_last")
+	c.erase("b_mode")
+	var a: String = bench_weapon()
+	c["a"] = a
+	var mode: String = str(bench.get("b_mode", "copy"))
+	c["b"] = WorkshopLibrary.b_path(a) if mode == "copy" and a != "" else (mode if mode != "copy" else "")
+	send("setup", [c])
 
 
 func _on_running(on: bool) -> void:
@@ -400,11 +468,14 @@ func _on_got(message: String, data: Array) -> void:
 		"hello":
 			_live_on = true
 			_ping()
-			if bridge != null:
-				bridge.call(&"send", "open", [_active_path()])
+			send("open", [_active_path()])
+			send_setup()
 		"pong":
 			var rtt: float = (Time.get_ticks_usec() - int(data[0])) / 1000.0
 			_status.text = "Live: on   ping %.1f ms   %.2f ms a frame   %d fps" % [rtt, float(data[1]), int(data[2])]
+		"stats":
+			if not data.is_empty() and data[0] is Dictionary:
+				stats.emit(data[0])
 
 
 func _say_live() -> void:
