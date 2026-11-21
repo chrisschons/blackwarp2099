@@ -22,8 +22,12 @@ var scrap: int = 0
 ## Start a run with this loadout.
 func begin(start_primaries: Array[WeaponDef], start_specials: Array[WeaponDef]) -> void:
 	end()
-	primaries = start_primaries.duplicate()
-	specials = start_specials.duplicate()
+	primaries = []
+	specials = []
+	for w: WeaponDef in start_primaries:
+		WeaponDef.add_to(primaries, w)
+	for w: WeaponDef in start_specials:
+		WeaponDef.add_to(specials, w)
 	active = true
 	changed.emit()
 
@@ -36,7 +40,8 @@ func ensure(slot: StringName, defaults: Array[WeaponDef]) -> void:
 		specials = []
 	var list: Array[WeaponDef] = primaries if slot == &"primary" else specials
 	if list.is_empty() and not defaults.is_empty():
-		list.append_array(defaults)
+		for w: WeaponDef in defaults:  # (a legendary only once)
+			WeaponDef.add_to(list, w)
 		changed.emit()
 
 

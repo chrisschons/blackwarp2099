@@ -259,11 +259,7 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 	dmg *= e.damage_taken()
 	e.hp -= dmg
 	e.flash = 0.07
-	if knock > 0.0:
-		if e.def.mass > 0.0:
-			e.vel += n * knock / e.def.mass
-		else:
-			e.wobble = minf(8.0, e.wobble + knock / 40.0)
+	_knock(e, n, knock)
 	if not quiet:
 		fx.ink(e.position - n * e.def.radius * 0.5, n, e.def.color, 3 + mini(roundi(dmg), 20))  # (a 400-damage hit was 403 drops)
 	add_shake(hit_shake)
@@ -276,10 +272,35 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 		_kill(e, n, source)
 
 
+## The scrap a kill drops: ×the weapon's scrap_multiplier when its own hit (not a relic's) did it.
+static func scrap_of(scrap: int, source: HitSource) -> int:
+	if source == null or source.from_relic or source.weapon == null:
+		return scrap
+	return scrap * maxi(1, source.weapon.scrap_multiplier)
+
+
+## A hit that does no damage (the Scythe's icicles): it pushes and sparkles, but doesn't flash the
+## enemy, emit Events.hit (no relic procs, Surge fill or DPS) or count as a hit at all.
+func push_enemy(e: Enemy, n: Vector2, knock: float, color: Color) -> void:
+	if not e.alive():
+		return
+	_knock(e, n, knock)
+	fx.sparks(e.position - n * e.def.radius * 0.5, color, 4, 0.5)
+
+
+func _knock(e: Enemy, n: Vector2, knock: float) -> void:
+	if knock <= 0.0:
+		return
+	if e.def.mass > 0.0:
+		e.vel += n * knock / e.def.mass
+	else:
+		e.wobble = minf(8.0, e.wobble + knock / 40.0)
+
+
 func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 	e.die()
 	if pickups != null and e.drops:
-		pickups.drop(e.position, e.def.ink, e.def.scrap)
+		pickups.drop(e.position, e.def.ink, scrap_of(e.def.scrap, source))
 		if randf() < e.def.relic_chance:
 			pickups.drop_relic(e.position)
 		if randf() < Tune.surge_drop:

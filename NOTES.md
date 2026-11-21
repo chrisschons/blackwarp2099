@@ -1107,3 +1107,14 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **To try:** walk through a few rooms: the wreck loop near silent, and now and then (a minute or two) the surge version swells in and back out. Too rare or too long: `gap_min`/`gap_max`/`hold_min`/`hold_max` in `content/music/game.tres` (Library > Music). Go into hot-hot-heat or the-descent for the doom loop. Levels: the wreck base is -27.5 LUFS, the surge and doom loops -14, so the swell and the doom rooms are much louder by design; `volume_db` per MusicDef if it's too much.
 
 **Next:** Chris plays it and tunes the swell timing and levels. Not in M: layering and switching in game (feel pass).
+
+## L1: what every legendary shares (2026-11-20)
+
+- **`WeaponDef`**, new `Legendary` group: `legendary` (one copy at most), `caption` (the pickup line), `scrap_multiplier` (default 1). `WeaponDef.can_add` / `add_to` hold the one-copy rule; `Run.begin`, `Run.ensure`, the P screen picker and the Workshop's Live lanes all go through it. Ordinary weapons still stack.
+- **Pickers:** a legendary's name is gold with its caption as the tooltip, in the P screen's primary list and the bench's "Carry with it" grid; the bench shows the name and caption in gold at the top when you open one.
+- **Scrap:** `Combat.scrap_of(scrap, source)`: a kill by the weapon's own hit drops scrap × `scrap_multiplier`; a relic's kill, a status kill and ink are unchanged.
+- **Harmless hits:** a shot with no damage and no blast now pushes (`Combat.push_enemy`): knockback and a small spark in the shot's colour, no flash, no `Events.hit` (so no procs, no Surge fill, no DPS count), and it's used up as a normal hit. Before, a zero-damage shot passed through doing nothing. (Damage-0 blast shots, like the bombs, still just blow on contact.)
+- **Green burn:** `content/statuses/burn_green.tres` (a copy of burn, `#6cff5a`). Flames were hard-coded to `burn` and orange; now any status with `flames` on draws them in its `color` with `flame_tip` tips (burn looks as before).
+- Tests: `tests/test_legendaries.gd` (one copy, stacking, Run, scrap ×2 incl. a real kill's drops, a zero-damage shot pushes the dummy without a hit, flash or damage). The test legendary is made in code (a Crystals copy), not a file, so there's nothing to delete. **95 tests pass.**
+
+**To try:** nothing to see yet beyond burning enemies looking the same. **Next:** L2, the Scythe.

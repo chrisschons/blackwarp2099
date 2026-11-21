@@ -36,6 +36,7 @@ func _ready() -> void:
 	super()
 	if view == null:
 		return
+	_build_legendary()
 	_build_live_row()
 	_build_ab()
 	_build_row_setup()
@@ -116,11 +117,31 @@ func _spin(parent: Control, value: float, lo: float, hi: float, step: float, f: 
 	return s
 
 
+## A legendary's name in gold, its caption as the tooltip.
+static func _mark_legendary(c: Control, p: String) -> void:
+	var w: WeaponDef = load(p) as WeaponDef
+	if c == null or w == null or not w.legendary:
+		return
+	c.tooltip_text = w.caption
+	for k: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_hover_pressed_color"]:
+		c.add_theme_color_override(k, WeaponDef.LEGENDARY_COLOR)
+
+
 static func _names(paths: Array) -> Array:
 	return paths.map(func(p: String) -> String: return WorkshopLibrary.label(p))
 
 
 # ---------------- Live ----------------
+
+## A legendary's name and caption, in gold, above everything.
+func _build_legendary() -> void:
+	var w: WeaponDef = _weapon()
+	if w == null or not w.legendary:
+		return
+	var l: Label = _label(self, w.name + ("\n" + w.caption if w.caption != "" else ""))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override(&"font_color", WeaponDef.LEGENDARY_COLOR)
+
 
 func _build_live_row() -> void:
 	var r: HBoxContainer = _row(self)
@@ -336,12 +357,13 @@ func _build_loadout() -> void:
 	for p: String in WorkshopLibrary.files_in("res://content/weapons", "tres"):
 		if p == path:
 			continue
-		_check(grid, WorkshopLibrary.label(p), (_opt("extras", []) as Array).has(p), func(on: bool) -> void:
+		var cb: CheckBox = _check(grid, WorkshopLibrary.label(p), (_opt("extras", []) as Array).has(p), func(on: bool) -> void:
 			var ex: Array = (_opt("extras", []) as Array).duplicate()
 			ex.erase(p)
 			if on:
 				ex.append(p)
 			_put("extras", ex))
+		_mark_legendary(cb, p)
 	_label(box, "Relics (copies)")
 	var rg: GridContainer = GridContainer.new()
 	rg.columns = 4

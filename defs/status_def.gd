@@ -44,6 +44,9 @@ static var _cache: Dictionary = {}
 @export_group("Look")
 ## Tints the enemy toward `color` by this much. 0: no tint.
 @export_range(0, 1, 0.05) var tint: float = 0.0
+## Flickering flames on it (burn), in `color` with tips of `flame_tip`.
+@export var flames: bool = false
+@export var flame_tip: Color = Color("#ffcf6a")
 
 
 ## Damage one quarter-second tick does with this many stacks on an enemy moving this fast.

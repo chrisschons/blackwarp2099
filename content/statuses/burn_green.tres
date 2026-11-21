@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusDef" format=3]
+
+[ext_resource type="Script" path="res://defs/status_def.gd" id="1_spkef"]
+
+[resource]
+script = ExtResource("1_spkef")
+name = "Green fire"
+color = Color(0.42352942, 1, 0.3529412, 1)
+time = 2.5
+dps = 2.5
+spread_within = 55.0
+tint = 0.75
+flames = true
+flame_tip = Color(0.85, 1, 0.6, 1)

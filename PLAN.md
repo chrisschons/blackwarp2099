@@ -212,7 +212,7 @@ After milestone 8, fill in Results and decide:
 
 Written 2026-11-20 from the design doc (Claude Project "game on", `claude/design doc`, sections 5a, 5b and 6). The design doc's phase order is now: **1. combat kit** (built in T2; left: tune it), 2. feel pass, 3. world loop. The same rules apply as above and in `AGENTS.md`: Godot 4.7, typed GDScript, text scenes, **stop after each step for Chris to play**, one `NOTES.md` entry and one git commit per step, close a scene in the editor before changing its `.tscn` on disk.
 
-**Order (2026-11-20):** W1 (done) → **H, the other heavies** → W2, W3, W4. H is tried out in the wave room, so it needs only W1. **WS (the Workshop) comes after H3, and S (a basic sound pass) comes straight after WS6, then M (music tools and starter files).** WS6 is done (2026-11-20), so S is next.
+**Order (2026-11-20):** W1 (done) → **H, the other heavies** → W2, W3, W4. H is tried out in the wave room, so it needs only W1. **WS (the Workshop) comes after H3, and S (a basic sound pass) comes straight after WS6, then M (music tools and starter files).** WS, S and M are done (2026-11-20). **Next: W2–W4, then L (the four legendary weapons).** L only needs W1, WS2 and S1, so it can go first if Chris wants.
 
 ## W. The wave room
 
@@ -444,3 +444,100 @@ Each one small: 2–4 parts, 8–16 bars, parts named and coloured clearly (dron
 ### Not in M (on purpose)
 
 Layered or adaptive music, switching on combat or Surge, ambience, final music, and sound effects from these tools (placeholder SFX are S2's job).
+
+## L. Legendary weapons (after W4; can go earlier)
+
+**Why:** four named weapons requested 2026-11-20 (design doc section 5c, Claude Project "game on", `claude/design doc`): THE ??? SCYTHE, THE FROST SCEPTER, THE BURNING MACE and THE HONEY AXE. Each has its effects built in, rather than coming from relics. They're loud on purpose: a deliberate break from "deadpan, not pop-comic". What they do and look like was requested; numbers below are starting points for Chris to tune. **They reuse what's built**: the ice and burn statuses, the Tentacles lash, homing, boomerang flight, `Pickups.drop`, `Bullets.add` / `count_from`, `tools/sfx_gen.py`. No new systems beyond what L1 lists.
+
+**Order:** the design doc puts them after the kit is tuned in the wave room, so after W2–W4. They only need W1, the Workshop's weapon bench (WS2) and the sound plumbing (S1), so they can go first if Chris wants. Stop after each step for Chris to play, one `NOTES.md` entry and one commit per step, as everywhere.
+
+**Names:** in code and file names, `scythe`, `frost_scepter`, `burning_mace`, `honey_axe`. Display names are in capitals with the article (`WeaponDef.name = "THE ??? SCYTHE"`). The question marks are the real name (decided), not a placeholder.
+
+### L1. What every legendary shares (half a day)
+
+- **`WeaponDef.legendary: bool`** (default false) and **`WeaponDef.caption: String`** (the pickup line, in the relic style). In a new `Legendary` export group, so ordinary weapons don't show it.
+- **One copy each:** `Run.ensure` and every place that adds a primary (the P screen picker, the Workshop bench loadout) refuse a second copy of the same legendary. Ordinary weapons still stack as now.
+- **Where they come from, for now:** the P screen's primary picker and the Workshop weapon bench (both read `content/weapons/`). There are no weapon drops in a run yet, and where legendaries drop (a heart, a shrine, a scrap chest) waits for the wreck loop; don't build drops here. Mark them in the picker (the caption as a tooltip, a gold name) so they stand out.
+- **`WeaponDef.scrap_multiplier: int`** (default 1). In `Combat._kill`, when `source.weapon` has one above 1 and `source.from_relic` is false, the drop's scrap is multiplied (`pickups.drop(e.position, e.def.ink, e.def.scrap * m)`). Ink is not multiplied.
+- **Zero-damage hits:** the Scythe's icicles do no damage but push. Check how `Combat` treats a hit with `damage == 0` today. It must still knock back and show its hit effect, but **not** emit `Events.hit` (so no relic procs, no Surge fill, no DPS count) and not flash the enemy. Add a flag on the hit if needed (for example `ProjectileDef.harmless`, true when damage is 0 by default) rather than special-casing the Scythe.
+- **Green burn:** add `content/statuses/burn_green.tres`, a copy of `burn.tres` with a green colour (`#6cff5a`-ish). Check that wherever burning enemies draw flames, the flames take the status colour; if they're hard-coded orange, make them read `StatusDef.color`.
+- **Sounds:** one `SoundDef` per legendary action (listed per weapon below), made with `tools/sfx_gen.py` and kept in `content/sounds/`. Fire sounds follow the existing `fire_<id>` names.
+- **Done when:** a test legendary (a copy of Crystals with `legendary` on and `scrap_multiplier` 2) can be picked once and only once, its kills drop double scrap, and a zero-damage test shot pushes a dummy without a proc or a hit flash. Delete the test weapon afterwards.
+
+### L2. THE ??? SCYTHE (one day)
+
+Requested: long range, a 50% chance for tentidrills to come out of the ground, icicles that do no damage (they **push enemies back, with sparkles**, decided), Super Mario-style noises, glowing purple.
+
+- **`ScytheBehaviour`** (`behaviours/weapons/scythe.gd`), modelled on `ChainsawBehaviour` for the hold-to-swing timing and on the Swipe heavy for the arc shape:
+  - While held, a sweep every `cooldown` (start 0.45 s): an arc in front, reach 170 (the chainsaw is 78), ±70°, damage 4, knock 300, `proc` 1.5. Each enemy is hit once per sweep.
+  - Keep "who does a sweep reach" as a static function (point in arc), for L6.
+  - Speed factor 0.85 while sweeping.
+- **Icicles:** each sweep also fires the weapon's `on_fire`: `content/projectiles/icicle.tres`, 3 in a narrow fan (arc 0.25), speed 900, life 0.7, damage 0 (harmless, see L1), knock 220, radius 4, pale purple-white, a short tail. On a hit: a small spark spray (existing `Fx`) for the sparkle.
+- **Tentidrills:** a 50% roll **per sweep that hits at least one enemy**. On success, 2 tentacles burst up out of the ground under the enemy that was hit (or the nearest hit one), reaching up through it.
+  - Reuse the Tentacles lash: move `TentaclesBehaviour`'s lash maths (`_points`, the per-lash hit check, the drawing) into static helpers both can call, and give a lash an origin and angle instead of always the player.
+  - The origin is the nearest terrain edge below the target (`Solids.nearest_edge`, within 300). With no ground in reach, start just below the target.
+  - Lash damage 3, reach 200. Their hits carry the Scythe's source with `proc` × 0.5.
+  - Keep the 50% as an exported field (`tentidrill_chance`).
+- **Look:** a big curved blade drawn in the behaviour's `draw()`, glowing purple (`#b26bff`), with an additive glow and a purple trail along each sweep.
+- **Sounds:** chiptune-style, made from scratch with `tools/sfx_gen.py`'s jump / coin / power-up style presets (sfxr-type square-wave blips; **no samples from any Nintendo game**). `fire_scythe` (a springy jump-like blip per sweep), `scythe_tentidrill` (a rising power-up), `scythe_kill` (a coin ding on each kill by the Scythe, in place of the usual kill sound). They're allowed to be brighter and louder than the rest, but keep `voices_max` and `gap` sensible so a swarm isn't a wall of dings.
+- **Caption:** "THE ??? SCYTHE. Nobody knows its name. Not even the scythe."
+- **Done when:** in the wave room, the Scythe sweeps at range, the icicles push enemies back with sparkles and no damage, about half the hitting sweeps bring tentidrills up from the ground, and it sounds like a bouncy old console game.
+
+### L3. THE FROST SCEPTER (half a day)
+
+Requested: looks frozen, causes freezing, multiplies scrap.
+
+- A plain `WeaponDef` (no behaviour): `content/weapons/frost_scepter.tres`, cooldown 0.14, `proc` 0.6, `scrap_multiplier` 2.
+- **Projectile** `frost_bolt.tres`: speed 800, damage 1.2, radius 5, `inflicts [&"ice"]`, white-blue with a frosty tail and a little cold smoke (`smoke_every`, pale blue).
+- **Freezing:** `ice.tres` as it is (freezes for 1 s, then 1.5 s before it can freeze again). Don't change `ice.tres` itself for this weapon. If it needs to freeze for longer, give the Scepter its own status file.
+- **Shatter:** when an enemy dies while frozen (by any weapon), a burst of ice shards (existing `Fx` sparks, ice colour) and an `ice_shatter` sound. This is where the doubled scrap is seen coming out.
+- **Look:** the staff drawn at the muzzle (`main_color` ice blue), with frost mist puffs on each shot.
+- **Sounds:** `fire_frost_scepter` (a cold crackle), `ice_shatter` (a glassy break).
+- **Caption:** proposed "THE FROST SCEPTER. Cold to the touch. Colder to the wallet." (Chris can change it.)
+- **Done when:** its hits freeze enemies, frozen enemies shatter when killed, and its kills drop twice the scrap (check against Crystals in the bench).
+
+### L4. THE BURNING MACE (half a day)
+
+Requested: causes burn, a strong spiked mace with green flames, looks really cool.
+
+- **`MaceBehaviour`** (`behaviours/weapons/mace.gd`): while held, a heavy overhead swing every 0.6 s. The arc is in front, reach 110, ±80°, damage 9, knock 600, hitstop 0.05, screen shake 4. `proc` 1.5, and every hit applies `burn_green`. Speed factor 0.8 while swinging. Keep the reach as a static function for L6.
+- **Burn:** `burn_green` spreads like burn does (`spread_within`), so a crowd catches green fire.
+- **Look:** a big black spiked head on a heavy handle, drawn in `draw()`, wrapped in green flames that trail the swing (green smoke and sparks from `Fx`), and green embers on hit.
+- **Alternative (not now):** the design doc notes it could be a heavy instead. Build it as a primary. If Chris prefers it as a heavy, the arc code moves into a `HeavyBehaviour` later.
+- **Sounds:** `fire_burning_mace` (a heavy whoosh), `mace_hit` (a crunch with a flame roar).
+- **Caption:** proposed "THE BURNING MACE. The flames are green. Nobody asks why."
+- **Done when:** swings hit hard, enemies catch green fire and spread it, and it looks and sounds heavy.
+
+### L5. THE HONEY AXE (one day)
+
+Requested: spawns bees, a 35% chance to spawn a big red bee, looks goopy and yellow.
+
+- **`HoneyAxeBehaviour`** (`behaviours/weapons/honey_axe.gd`) on a `WeaponDef` whose `on_fire` is `honey_axe.tres`, a boomerang-style projectile (copy `boomerang.tres`'s flight): `returns_after` 0.35, spin 18, damage 3, radius 10, pierce 6, `limit` 1, cooldown 0.5. It leaves a yellow honey-drip trail (`smoke_every`, honey colour, falling drips if gravity can be given to smoke; otherwise just the trail).
+- **Bees:** the behaviour listens to `Events.hit`. When the source is the axe's own projectile (not a bee), it spawns 2 bees at the hit point with `Bullets.add`: `bee.tres`, small yellow-black, speed 380, homing (`home_rate` 8), a buzzy wobble (`curl_random`), life 3, damage 0.6, pierce 0.
+  - **Bees never make bees:** bee hits carry their own `HitSource` (proc 0.2) that the behaviour ignores.
+  - **Cap:** at most `bees_max` (start 24) bees out at once (`Bullets.count_from` on the bee source); skip spawns past it.
+- **Big red bee:** a 35% roll each time bees spawn. On success, one of the two is `red_bee.tres`: three times the size, red, damage 2.5, pierce 3, life 6, `home_rate` 5. Keep the 35% as an exported field (`red_bee_chance`).
+- **Look:** the axe drawn goopy and yellow, dripping. Bees are dots with a flicker of wings; the red bee is big enough to see from across the screen.
+- **Sounds:** `fire_honey_axe` (a wet spinning whoosh), `bees` (a buzz loop whose volume follows how many bees are out, silent at 0), `red_bee` (a deep, low drone while one is alive).
+- **Caption:** "THE HONEY AXE. Sticky. Buzzing. Do not lick."
+- **Done when:** axe hits release bees that chase and sting, the cap holds in a swarm, about a third of spawns include a red bee, and bees never spawn more bees.
+
+### L6. Tests (2 hours)
+
+`tests/test_legendaries.gd`:
+
+- One copy each: adding a legendary twice leaves one. Ordinary weapons still stack.
+- `scrap_multiplier`: a weapon kill drops ×m scrap, a relic kill and a non-legendary kill don't, and ink isn't multiplied.
+- Harmless hits: a zero-damage icicle knocks back, and `Events.hit` doesn't fire.
+- The Scythe's and the Mace's arc reach (static functions): inside, at the edge, behind.
+- Rolls, with a seeded RNG over many tries, like the proc-ratio test: tentidrills about 50% of hitting sweeps, red bees about 35% of bee spawns.
+- Bees: bees can't spawn bees, and the bee cap holds.
+- **Done when:** the tests pass alongside the rest.
+
+### L done when
+
+All four can be picked in the P screen and the Workshop bench, each plays the way section 5c of the design doc describes, and Chris has played each one in the `mixed` wave. Write a short tuning list in `NOTES.md` (too strong, too weak, too noisy).
+
+### Not in L (on purpose)
+
+Legendary drops and rarity (wait for the wreck loop), legendaries as specials or heavies, combos between two legendaries, Surge behaviour beyond what the slot already does, new enemies.

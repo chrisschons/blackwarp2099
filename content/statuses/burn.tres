@@ -10,3 +10,4 @@ time = 2.5
 dps = 2.5
 spread_within = 55.0
 tint = 0.75
+flames = true

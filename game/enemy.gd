@@ -383,12 +383,15 @@ func _draw_statuses(t: float) -> void:
 		for i: int in n:
 			var k: float = fmod(t * 1.2 + float(i) / n, 1.0)
 			draw_circle(Vector2(sin(i * 1.7) * r * 0.5, r * 0.4 + k * 12.0), 2.0, Color("#d42a4a", 1.0 - k))
-	if has_status(&"burn"):  # flickering flames
+	for id: StringName in statuses:  # flickering flames (burn, green burn), in the status's colours
+		var fs: StatusDef = StatusDef.find(id)
+		if fs == null or not fs.flames or not has_status(id):
+			continue
 		for i: int in 4:
 			var fx: float = (i - 1.5) * r * 0.45
 			var h: float = r * (0.5 + 0.4 * absf(sin(t * 17.0 + i * 1.9)))
 			draw_colored_polygon([Vector2(fx - 3, -r * 0.4), Vector2(fx, -r * 0.4 - h), Vector2(fx + 3, -r * 0.4)],
-				Color("#ffcf6a") if i % 2 == 1 else Color("#f0603c"))
+				fs.flame_tip if i % 2 == 1 else fs.color)
 	if has_status(&"weak"):  # a purple down-chevron over its head
 		var y: float = -r - 22.0
 		draw_polyline([Vector2(-5, y - 3), Vector2(0, y + 2), Vector2(5, y - 3)], Color("#c38bff"), 2.5)

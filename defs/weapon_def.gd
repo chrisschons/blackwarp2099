@@ -78,12 +78,42 @@ enum ChargesAs { VOLLEY, ONE_SHOT }
 ## The ones at either end of a volley are thrown this much softer (fraction of speed).
 @export_range(0, 1, 0.01) var volley_flatter: float = 0.0
 
+@export_group("Legendary")
+## A named weapon with its effects built in: one copy at most in a loadout, marked in the pickers.
+@export var legendary: bool = false
+## The pickup line (relic style), shown as the pickers' tooltip.
+@export_multiline var caption: String = ""
+## Scrap from its kills is multiplied by this (not ink, not its relics' kills).
+@export_range(1, 10, 1) var scrap_multiplier: int = 1
+
 
 ## The weapon's colour (muzzle sparks, the orb ring): its first projectile's, or its behaviour's.
 func main_color() -> Color:
 	if not on_fire.is_empty() and on_fire[0] != null:
 		return on_fire[0].color
 	return behaviour.color if behaviour != null else Color("#ece4d0")
+
+
+## Can `w` go into `list`? Ordinary weapons stack; a legendary only once (same file or same def).
+static func can_add(list: Array[WeaponDef], w: WeaponDef) -> bool:
+	if w == null:
+		return false
+	if not w.legendary:
+		return true
+	return not list.any(func(x: WeaponDef) -> bool:
+		return x == w or (x != null and x.resource_path != "" and x.resource_path == w.resource_path))
+
+
+## Add `w` to `list` if it may go in (see can_add). True if it was added.
+static func add_to(list: Array[WeaponDef], w: WeaponDef) -> bool:
+	if not can_add(list, w):
+		return false
+	list.append(w)
+	return true
+
+
+## The gold the pickers name a legendary in.
+const LEGENDARY_COLOR: Color = Color("#ffc94a")
 
 
 func _validate_property(property: Dictionary) -> void:

@@ -463,6 +463,8 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 			combat.apply_status(e, id)
 		if _damage[i] > 0.0:  # (a blast shot with no damage just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
+		elif def.blast_radius <= 0.0:  # harmless (the Scythe's icicles): a push and a sparkle
+			combat.push_enemy(e, _vel[i].normalized(), _knock[i], _color[i])
 		if def.hop > 0.0:  # bounces up off it (the teeth)
 			var hv: Vector2 = _vel[i]
 			hv.y = -def.hop

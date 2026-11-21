@@ -150,7 +150,7 @@ func _apply() -> void:
 			if main != null:
 				ws.append(main)
 			for w: WeaponDef in extras:
-				if not ws.has(w):
+				if not ws.has(w) and WeaponDef.can_add(ws, w):
 					ws.append(w)
 		lane.weapons = ws
 		var p: Player = lane.player

@@ -110,7 +110,7 @@ func _toggle_weapon(path: String, on: bool) -> void:
 	var w: WeaponDef = load(path)
 	var list: Array[WeaponDef] = Run.primaries if w.slot == WeaponDef.Slot.PRIMARY else Run.specials
 	if on:
-		list.append(w)
+		WeaponDef.add_to(list, w)
 	elif list.size() > 1:  # keep at least one in each slot
 		list.assign(list.filter(func(x: WeaponDef) -> bool: return x.resource_path != path))
 	Run.changed.emit()
@@ -279,6 +279,10 @@ func _build_loadout(box: VBoxContainer) -> void:
 				continue
 			var cb: CheckBox = CheckBox.new()
 			cb.text = w.name
+			if w.legendary:  # gold, with its caption
+				cb.tooltip_text = w.caption
+				for c: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_hover_pressed_color"]:
+					cb.add_theme_color_override(c, WeaponDef.LEGENDARY_COLOR)
 			cb.toggled.connect(func(on: bool) -> void: _toggle_weapon(path, on))
 			box.add_child(cb)
 			_weapon_boxes[path] = cb
