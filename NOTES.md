@@ -1241,3 +1241,9 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **To try:** in the playground, hold fire with Crystals: a quiet chug locked to the music's bar; stack fire-rate relics (P screen) to hear it step up at the next beat; "Surge now" for the Surge loop. Hold special: the swell, the chord ringing on, the sparkle on top at full; tap for the stab. Heavy (L): the three chord hits. Flip "Music weapons" to compare with the old sounds. Then a doom room (hot-hot-heat) and a wave.
 
 **Next:** MW3 (mix check, levels, tests).
+
+**MW2 follow-ups (Chris 2026-11-21):**
+- **Primary steps use the Surge loop's sound**, only slower in rhythm: both guitars, bass, sub pulse, double kick (with the chug, 16ths at most), snare on 2 and 4. Still 120 BPM so they stay on the music's bar. Steps 1-4 at -25.4 LUFS, Surge at -22.4, so Surge still lifts by 3 dB; step 4 and Surge are otherwise the same 32nds.
+- **`release_full` cut to 1.5 s** (fade from 0.9 s), half what it was.
+- **Release volume follows the charges:** the stab or the big hit plays `Tune.music_release_quiet_db` (-12 dB) at 1 charge, rising evenly to full at `Tune.music_release_full_at` (5) charges and over; with several specials, the most charges any of them let go. The full-charge sound now comes from the slot (it knows the charges), not from `Events.full_charge`; with `music_weapons` off it's as before. `Sfx.play` takes an extra `db`. 108 tests pass.
+

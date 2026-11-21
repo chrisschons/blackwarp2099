@@ -80,7 +80,7 @@ func _physics_process(delta: float) -> void:
 			_release(ws[i], auto_charge)
 			_cool[i] = Combat.cooldown_of(ws[i])
 		if not ready.is_empty():
-			Sfx.play(WeaponMusic.release_sound(is_full(auto_charge), Tune.music_weapons))
+			_release_sound(ws, ready, auto_charge)
 		_run_volleys(delta)
 		return
 	var held: bool = Input.is_action_pressed("special")
@@ -99,10 +99,23 @@ func _physics_process(delta: float) -> void:
 			_release(ws[i], c)
 			_cool[i] = Combat.cooldown_of(ws[i])
 		if is_full(c) and not ready.is_empty():
-			Events.full_charge.emit(&"special")  # its sound comes from Sfx
-		elif not ready.is_empty():
-			Sfx.play(WeaponMusic.release_sound(false, Tune.music_weapons))
+			Events.full_charge.emit(&"special")
+		if not ready.is_empty():
+			_release_sound(ws, ready, c)
 	_run_volleys(delta)
+
+
+## The release sound. Music weapons: one, as loud as the most charges any special let go (full at
+## Tune.music_release_full_at). Old sounds: `release`, and a full charge's from Sfx (Events.full_charge).
+func _release_sound(ws: Array[WeaponDef], ready: Array[int], c: float) -> void:
+	if not Tune.music_weapons:
+		if not is_full(c) or auto_charge >= 0.0:
+			Sfx.play(&"release_full" if is_full(c) else &"release")
+		return
+	var n: int = 0
+	for i: int in ready:
+		n = maxi(n, charges_for(c, ws[i].charges_max))
+	Sfx.weapons.release(is_full(c), n)
 
 
 func _state(w: WeaponDef) -> Dictionary:

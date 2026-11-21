@@ -23,7 +23,7 @@ CONFIG = Path.home() / 'Dev/music-tools/local-config.studio.json'
 ORDER = ['primary_1', 'primary_2', 'primary_2_alt', 'primary_3', 'primary_4', 'primary_surge', 'tap',
          'charge', 'charge_hold', 'charge_full', 'release', 'release_full', 'heavy_d', 'heavy_bb', 'heavy_a']
 # One-shots: (seconds kept, fade-out seconds at the end). charge is exactly Tune.charge_time (1.0 s).
-LENGTH = {'tap': (0.4, 0.15), 'charge': (1.0, 0.02), 'release': (0.8, 0.3), 'release_full': (3.0, 0.8),
+LENGTH = {'tap': (0.4, 0.15), 'charge': (1.0, 0.02), 'release': (0.8, 0.3), 'release_full': (1.5, 0.6),
           'heavy_d': (0.6, 0.25), 'heavy_bb': (0.6, 0.25), 'heavy_a': (0.6, 0.25)}
 
 

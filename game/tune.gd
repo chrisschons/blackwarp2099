@@ -72,6 +72,10 @@ extends Node
 @export var music_primary_steps: Array[float] = [1.0, 1.4, 1.9, 2.6]
 ## How far the music dips while the primary loop plays.
 @export_range(-24, 0, 0.5, "suffix:dB") var music_primary_duck: float = -3.0
+## A special's release sound by the charges it lets go: this quiet at 1 charge, full volume at
+## `music_release_full_at` charges and over.
+@export_range(-30, 0, 0.5, "suffix:dB") var music_release_quiet_db: float = -12.0
+@export_range(1, 12, 1) var music_release_full_at: int = 5
 
 @export_group("Waves")
 ## Wave enemies come in this far outside the camera's view.

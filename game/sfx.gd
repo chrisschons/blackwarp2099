@@ -132,13 +132,14 @@ func reload() -> void:
 # ---------------- playing ----------------
 
 ## Play a sound. `at`: where (world position) for a positional one; INF plays it flat. `pitch`
-## scales its own jitter (the Gatling's spin). True if it started.
-func play(id: StringName, at: Vector2 = Vector2.INF, pitch: float = 1.0) -> bool:
-	return start(id, at, pitch, _clock()) != null
+## scales its own jitter (the Gatling's spin). `db` on top of the def's volume (a release by its
+## charges). True if it started.
+func play(id: StringName, at: Vector2 = Vector2.INF, pitch: float = 1.0, db: float = 0.0) -> bool:
+	return start(id, at, pitch, _clock(), false, db) != null
 
 
 ## `play`, at a given time (tests). Returns the voice, or null if it didn't start.
-func start(id: StringName, at: Vector2, pitch: float, now: float, loop: bool = false) -> Node:
+func start(id: StringName, at: Vector2, pitch: float, now: float, loop: bool = false, db: float = 0.0) -> Node:
 	var d: SoundDef = def_of(id)
 	if d == null or d.streams.is_empty():
 		return null
@@ -155,12 +156,12 @@ func start(id: StringName, at: Vector2, pitch: float, now: float, loop: bool = f
 	v.start = now
 	v.loop = loop
 	p.set(&"stream", d.streams[randi() % d.streams.size()])
-	v.db = d.volume_db
+	v.db = d.volume_db + db
 	v.ducks = d.duck > 0.0
 	if v.ducks:
 		_duck_until = now + d.duck
 		_duck_len = d.duck
-	p.set(&"volume_db", d.volume_db + (0.0 if v.ducks else duck_db(now, _duck_until, _duck_len)))
+	p.set(&"volume_db", float(v.db) + (0.0 if v.ducks else duck_db(now, _duck_until, _duck_len)))
 	p.set(&"pitch_scale", d.pick_pitch(pitch))
 	p.set(&"bus", d.bus if AudioServer.get_bus_index(d.bus) >= 0 else &"Master")
 	if not flat:
@@ -417,7 +418,8 @@ func _hook_events() -> void:
 	Events.kill.connect(func(s: HitSource, e: Enemy) -> void:
 		play(kill_id(s, e.elite), e.position))
 	Events.full_charge.connect(func(_slot: StringName) -> void:
-		play(WeaponMusic.release_sound(true, Tune.music_weapons)))
+		if not Tune.music_weapons:  # the music release comes from the slot, with its charges
+			play(&"release_full"))
 	Events.boost_start.connect(func() -> void: play(&"boost"))
 	Events.relic_found.connect(func(_id: StringName) -> void: play(&"relic"))
 	Events.player_hurt.connect(func() -> void: play(&"hurt"))

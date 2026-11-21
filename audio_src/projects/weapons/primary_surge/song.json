@@ -1,6 +1,6 @@
 {
   "schema": "music-production/v1",
-  "title": "MW primary_surge: primary loop, Surge: the 32nd step doubled, bass and double kick",
+  "title": "MW primary_surge: primary loop, Surge: 32nds, 3 dB over the steps",
   "version": "1.0",
   "clock": {
     "bars": 1,
@@ -21,7 +21,7 @@
       "id": "a",
       "start_bar": 0,
       "bars": 1,
-      "intent": "primary loop, Surge: the 32nd step doubled, bass and double kick"
+      "intent": "primary loop, Surge: 32nds, 3 dB over the steps"
     }
   ],
   "tracks": [

@@ -48,7 +48,9 @@ def power(root, strings=3):
     return [(6, f), (5, f), (4, f)][:strings]
 
 
-# ---- primary: four steps, same chug, faster rhythm. Low, muted, under the music ----
+# ---- primary: four steps, the Surge loop's sound at a slower rhythm (Chris: "same as surge track, just slower") ----
+# Both guitars on the palm-muted D5, the bass doubling them, the sub pulse, double kick, snare on 2 and 4. The tempo
+# stays 120 so the loops keep the music's bar; only the subdivision changes. Steps sit 3 dB under Surge.
 STEPS = {  # notes per beat
     'primary_1': (2, '8th notes'),
     'primary_2': (3, '8th-note triplets'),
@@ -60,37 +62,35 @@ STEPS = {  # notes per beat
 
 def primary(ident, per_beat, title, surge=False):
     s = song(ident, title, tail=0.6, lufs=-23 if surge else -26, loop=True)
-    g = guitar(s, 'chug', -0.35 if surge else 0.0, 0.7, highpass=70, reverb=None)
-    g2 = guitar(s, 'chug_r', 0.35, 0.75, highpass=70, reverb=None) if surge else None
+    g = guitar(s, 'chug', -0.35, 0.7, highpass=70, reverb=None)
+    g2 = guitar(s, 'chug_r', 0.35, 0.75, highpass=70, reverb=None)
     pulse = s.part('pulse', 'bass', engine='synth', synth={'preset': 'sub_bass'}, keys=('A0', 'E2'),
                    mix={'level_dbfs': -22, 'reverb_db': None})
     d = drums(s, level=-21, reverb=None)
-    b = bass(s, level=-21) if surge else None
+    b = bass(s, level=-21)
     step = 1 / per_beat
     for k in range(4 * per_beat):
         beat = 1 + k * step
         on_beat = k % per_beat == 0
         vel = 104 if on_beat else (88 if k % 2 == 0 or per_beat == 3 else 80)
         for gg in (g, g2):
-            if gg:
-                gg.shape(1, beat, power('D', 2), step, velocity=vel, mute='palm')
-        if b:
-            b.note(1, beat, 26, step, velocity=vel, gate=0.5)
-        d.note(1, beat, 42, step, velocity=(70 if on_beat else 52) + (10 if surge else 0))  # the ticking hat
-    for beat in (1, 2, 3, 4):  # the low pulse: a short sub D on every beat, with a soft kick
+            gg.shape(1, beat, power('D', 2), step, velocity=vel, mute='palm')
+        b.note(1, beat, 26, step, velocity=vel, gate=0.5)
+        d.note(1, beat, 42, step, velocity=80 if on_beat else 62)  # the ticking hat
+    for beat in (1, 2, 3, 4):  # the low pulse: a short sub D on every beat, with the kick
         pulse.note(1, beat, 26, 0.5, velocity=96)
-        d.note(1, beat, 36, 0.5, velocity=100 if surge else 74)
-    if surge:  # fuller: double kick on 16ths, snare on 2 and 4
-        for k in range(16):
-            if k % 4:
-                d.note(1, 1 + 0.25 * k, 36, 0.25, velocity=84)
-        for beat in (2, 4):
-            d.note(1, beat, 38, 1, velocity=104)
+        d.note(1, beat, 36, 0.5, velocity=100)
+    kick = min(per_beat, 4)  # double kick with the chug, 16ths at most (as Surge)
+    for k in range(4 * kick):
+        if k % kick:
+            d.note(1, 1 + k / kick, 36, 1 / kick, velocity=84)
+    for beat in (2, 4):
+        d.note(1, beat, 38, 1, velocity=104)
 
 
 for ident, (per_beat, rhythm) in STEPS.items():
     primary(ident, per_beat, f'primary loop, {rhythm}')
-primary('primary_surge', 8, 'primary loop, Surge: the 32nd step doubled, bass and double kick', surge=True)
+primary('primary_surge', 8, 'primary loop, Surge: 32nds, 3 dB over the steps', surge=True)
 
 s = song('tap', 'primary tap: one quiet palm-muted chug for fire start', meter=(1, 4), tail=0.3, lufs=-24)
 guitar(s, 'chug', 0.0, 0.7, highpass=70, reverb=None).shape(1, 1, power('D', 2), 0.25, velocity=100, mute='palm')

@@ -94,7 +94,22 @@ static func release_sound(full: bool, music: bool) -> StringName:
 	return &"release_full" if full else &"release"
 
 
+## A release's volume (dB) by the charges it lets go: `quiet_db` at 1 charge, rising to full (0)
+## at `full_at` charges and over.
+static func release_db(charges: int, full_at: int, quiet_db: float) -> float:
+	if full_at <= 1:
+		return 0.0
+	return lerpf(quiet_db, 0.0, clampf(float(charges - 1) / float(full_at - 1), 0.0, 1.0))
+
+
 # ---------------- what the slots call ----------------
+
+## A special slot let go: the stab or the big hit, as loud as its charges (Tune.music_release_*).
+func release(full: bool, charges: int) -> void:
+	Sfx.play(release_sound(full, true), Vector2.INF, 1.0,
+		release_db(charges, Tune.music_release_full_at, Tune.music_release_quiet_db))
+
+
 
 ## A primary slot, every physics step: `on` while it fires a weapon that uses the loop.
 func primary(owner_id: int, on: bool, mult: float, surging: bool) -> void:

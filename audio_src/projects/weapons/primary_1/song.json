@@ -215,11 +215,227 @@
       "mix": {
         "level_dbfs": -20,
         "reverb_db": null,
-        "pan": 0.0,
+        "pan": -0.35,
         "highpass": 70,
         "amp": {
           "voice": "high_gain",
           "drive": 0.7
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "chug_r",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "chug_r_b001_t000_p38",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t000_p45",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t024_p38",
+          "on": 0.5,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t024_p45",
+          "on": 0.5,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t048_p38",
+          "on": 1.0,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t048_p45",
+          "on": 1.0,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t072_p38",
+          "on": 1.5,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t072_p45",
+          "on": 1.5,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t096_p38",
+          "on": 2.0,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t096_p45",
+          "on": 2.0,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t120_p38",
+          "on": 2.5,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t120_p45",
+          "on": 2.5,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t144_p38",
+          "on": 3.0,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t144_p45",
+          "on": 3.0,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t168_p38",
+          "on": 3.5,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_r_b001_t168_p45",
+          "on": 3.5,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        }
+      ],
+      "performance": {
+        "notes": {
+          "chug_r_b001_t000_p38": {
+            "velocity": 104
+          },
+          "chug_r_b001_t000_p45": {
+            "velocity": 104
+          },
+          "chug_r_b001_t024_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t024_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t048_p38": {
+            "velocity": 104
+          },
+          "chug_r_b001_t048_p45": {
+            "velocity": 104
+          },
+          "chug_r_b001_t072_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t072_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t096_p38": {
+            "velocity": 104
+          },
+          "chug_r_b001_t096_p45": {
+            "velocity": 104
+          },
+          "chug_r_b001_t120_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t120_p45": {
+            "velocity": 80
+          },
+          "chug_r_b001_t144_p38": {
+            "velocity": 104
+          },
+          "chug_r_b001_t144_p45": {
+            "velocity": 104
+          },
+          "chug_r_b001_t168_p38": {
+            "velocity": 80
+          },
+          "chug_r_b001_t168_p45": {
+            "velocity": 80
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": null,
+        "pan": 0.35,
+        "highpass": 70,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.75
         }
       },
       "strings": [
@@ -376,45 +592,99 @@
           "on": 3.0,
           "duration": 0.5,
           "pitch": 36
+        },
+        {
+          "id": "drums_b001_t024_p36",
+          "on": 0.5,
+          "duration": 0.5,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t072_p36",
+          "on": 1.5,
+          "duration": 0.5,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t120_p36",
+          "on": 2.5,
+          "duration": 0.5,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t168_p36",
+          "on": 3.5,
+          "duration": 0.5,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t048_p38",
+          "on": 1.0,
+          "duration": 1,
+          "pitch": 38
+        },
+        {
+          "id": "drums_b001_t144_p38",
+          "on": 3.0,
+          "duration": 1,
+          "pitch": 38
         }
       ],
       "performance": {
         "notes": {
           "drums_b001_t000_p42": {
-            "velocity": 70
+            "velocity": 80
           },
           "drums_b001_t024_p42": {
-            "velocity": 52
+            "velocity": 62
           },
           "drums_b001_t048_p42": {
-            "velocity": 70
+            "velocity": 80
           },
           "drums_b001_t072_p42": {
-            "velocity": 52
+            "velocity": 62
           },
           "drums_b001_t096_p42": {
-            "velocity": 70
+            "velocity": 80
           },
           "drums_b001_t120_p42": {
-            "velocity": 52
+            "velocity": 62
           },
           "drums_b001_t144_p42": {
-            "velocity": 70
+            "velocity": 80
           },
           "drums_b001_t168_p42": {
-            "velocity": 52
+            "velocity": 62
           },
           "drums_b001_t000_p36": {
-            "velocity": 74
+            "velocity": 100
           },
           "drums_b001_t048_p36": {
-            "velocity": 74
+            "velocity": 100
           },
           "drums_b001_t096_p36": {
-            "velocity": 74
+            "velocity": 100
           },
           "drums_b001_t144_p36": {
-            "velocity": 74
+            "velocity": 100
+          },
+          "drums_b001_t024_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t072_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t120_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t168_p36": {
+            "velocity": 84
+          },
+          "drums_b001_t048_p38": {
+            "velocity": 104
+          },
+          "drums_b001_t144_p38": {
+            "velocity": 104
           }
         },
         "cc": []
@@ -434,6 +704,117 @@
         59
       ],
       "drums": true
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "bass_b001_t000_p26",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t024_p26",
+          "on": 0.5,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t048_p26",
+          "on": 1.0,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t072_p26",
+          "on": 1.5,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t096_p26",
+          "on": 2.0,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t120_p26",
+          "on": 2.5,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t144_p26",
+          "on": 3.0,
+          "duration": 0.5,
+          "pitch": 26
+        },
+        {
+          "id": "bass_b001_t168_p26",
+          "on": 3.5,
+          "duration": 0.5,
+          "pitch": 26
+        }
+      ],
+      "performance": {
+        "notes": {
+          "bass_b001_t000_p26": {
+            "velocity": 104,
+            "gate": 0.5
+          },
+          "bass_b001_t024_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
+          "bass_b001_t048_p26": {
+            "velocity": 104,
+            "gate": 0.5
+          },
+          "bass_b001_t072_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
+          "bass_b001_t096_p26": {
+            "velocity": 104,
+            "gate": 0.5
+          },
+          "bass_b001_t120_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          },
+          "bass_b001_t144_p26": {
+            "velocity": 104,
+            "gate": 0.5
+          },
+          "bass_b001_t168_p26": {
+            "velocity": 80,
+            "gate": 0.5
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -21,
+        "reverb_db": null,
+        "highpass": 18,
+        "amp": {
+          "voice": "bass",
+          "drive": 0.55
+        }
+      },
+      "soundfont": "bass_darkblack",
+      "patch": {
+        "bank": 0,
+        "program": 33
+      },
+      "program": 33,
+      "range": [
+        23,
+        64
+      ]
     }
   ],
   "mix": {
