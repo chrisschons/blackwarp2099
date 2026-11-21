@@ -221,6 +221,19 @@ func hold(key: String, id: StringName, on: bool, at: Vector2 = Vector2.INF, pitc
 		(p2 as Node2D).global_position = at
 
 
+## Scale a held loop's volume: linear `gain` × its def's volume (the Honey Axe's buzz follows the
+## swarm). Call after `hold`.
+func hold_gain(key: String, gain: float) -> void:
+	if not _loops.has(key):
+		return
+	var v: Dictionary = _loops[key].voice
+	var d: SoundDef = def_of(_loops[key].id)
+	if v.is_empty() or d == null:
+		return
+	v.db = d.volume_db + linear_to_db(maxf(0.0001, gain))
+	v.player.set(&"volume_db", v.db)
+
+
 func _voice_of(p: Node) -> Dictionary:
 	for v: Dictionary in _pool_2d + _pool_flat:
 		if v.player == p:

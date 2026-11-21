@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_hax"]
+
+[resource]
+script = ExtResource("1_hax")
+look = PackedVector2Array(-12, -2, 2, -3, 6, -12, 13, -10, 15, -2, 14, 6, 9, 12, 4, 9, 2, 3, -12, 2)
+color = Color(1, 0.75, 0.12, 1)
+spin = 18.0
+speed = 820.0
+life = 3.0
+returns_after = 0.35
+smoke_every = 0.03
+smoke_size = 3.0
+smoke_grow = 4.0
+smoke_life = 0.5
+smoke_color = Color(1, 0.72, 0.1, 0.6)
+damage = 3.0
+radius = 10.0
+knock = 150.0
+pierce = 6

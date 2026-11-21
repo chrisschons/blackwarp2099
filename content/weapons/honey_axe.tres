@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/honey_axe.gd" id="1_hab"]
+[ext_resource type="Resource" path="res://content/projectiles/bee.tres" id="2_hbe"]
+[ext_resource type="Resource" path="res://content/projectiles/red_bee.tres" id="3_hrb"]
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="4_hpd"]
+[ext_resource type="Resource" path="res://content/projectiles/honey_axe.tres" id="5_hpa"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="6_hwd"]
+
+[sub_resource type="Resource" id="Resource_honey"]
+script = ExtResource("1_hab")
+color = Color(1, 0.75, 0.12, 1)
+bee = ExtResource("2_hbe")
+red_bee = ExtResource("3_hrb")
+
+[resource]
+script = ExtResource("6_hwd")
+name = "THE HONEY AXE"
+cooldown = 0.5
+behaviour = SubResource("Resource_honey")
+on_fire = Array[ExtResource("4_hpd")]([ExtResource("5_hpa")])
+from = Vector2(16, 0)
+inherit = Vector2(0, 0.3)
+limit = 1
+uses_bullet_speed = false
+legendary = true
+caption = "THE HONEY AXE. Sticky. Buzzing. Do not lick."

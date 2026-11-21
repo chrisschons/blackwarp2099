@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_hdl"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_hdd"]
+
+[sub_resource type="Curve" id="Curve_hd"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.6, 1), 0.0, -2.5, 1, 1, Vector2(1, 0), -2.5, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_hd"]
+script = ExtResource("1_hdl")
+alpha_over = SubResource("Curve_hd")
+burst = 1
+arc = 0.6
+angle = 1.5708
+speed = 20.0
+speed_plus = 40.0
+life = 0.7
+life_plus = 0.4
+size = 2.0
+size_plus = 2.0
+gravity = 520.0
+
+[resource]
+script = ExtResource("2_hdd")
+name = "Honey drip"
+layers = Array[ExtResource("1_hdl")]([SubResource("Resource_hd")])

@@ -1156,3 +1156,17 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **To try:** in `mixed`, swing into a group: one hit should set a crowd alight in green as it spreads. Feel: `lands_at` (earlier = snappier), `anim`, `hitstop`, `hit_shake` on the behaviour.
 
 **Next:** L5, the Honey Axe.
+
+## L5: THE HONEY AXE (2026-11-20)
+
+- **`content/weapons/honey_axe.tres`** with **`HoneyAxeBehaviour`** (`behaviours/weapons/honey_axe.gd`): cooldown 0.5, `limit` 1, throws **`honey_axe.tres`** (boomerang flight: `returns_after` 0.35, spin 18, damage 3, radius 10, pierce 6, an axe-head shape in honey yellow, a honey smoke trail). The axe fires through the slot's plain loop (`plain_tick`), so `fire_honey_axe` plays per throw.
+- **Bees:** the behaviour listens to `Events.hit`; a hit whose source is the axe's own releases `bees_per_hit` (2) **`bee.tres`** (yellow, speed 380, wobbling: `wave` + `curl`, homing at 8 after 0.35 s, life 3, damage 0.6, pierce 0). They start just outside the enemy and fly out before turning back to sting (spawned inside it, they stung it on the next frame and were gone). Bee hits carry their own `HitSource` (proc 0.2), so **bees never make bees**; status ticks and relic hits don't either (`HoneyAxeBehaviour.makes_bees`).
+- **Cap:** `bees_max` 24 out at once (`Bullets.count_from` on the bee source, red bees included); a hit past the cap releases only what fits (`bees_to_spawn`).
+- **Big red bee:** each release rolls `red_bee_chance` (0.35); on success one of the two is **`red_bee.tres`** (radius 9, red with a red tail, damage 2.5, pierce 3, life 6, homing 5).
+- **Look:** the held axe is a wobbling honey blob on a stubby handle, with a drip stretching off it; it vanishes while thrown. Falling honey drips (a new effect, `content/effects/honey-drip.tres`: one drop with gravity) come off the axe in flight, the held axe and each release. Bees are drawn on an overlay above the shots: body, black stripe and head, flickering wings; the red bee is big enough to see across the screen.
+- **Sounds:** `fire_honey_axe` (a wet, wobbling whoosh), `bees` (a buzz loop, held while any bee is out: louder and a bit higher with more bees, via the new `Sfx.hold_gain`), `red_bee` (a low drone loop while a red bee is alive).
+- Tests: an axe hit releases 2 bees, a sting or a status tick releases none, 40 hits stop at the cap of 24, `bees_to_spawn`. **103 tests pass.**
+
+**To try:** in `mixed`: throw into a crowd; each enemy the axe passes through (out and back) lets out two bees, so a swarm fills up fast and the cap matters. Listen for the buzz swelling and the red-bee drone. Tune: `bees_max`, `bees_per_hit`, `red_bee_chance` on the behaviour; `bee.tres` `home_after` / `home_rate` (how quickly they turn back).
+
+**Next:** L6, the tests.

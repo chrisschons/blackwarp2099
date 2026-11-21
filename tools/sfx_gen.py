@@ -295,6 +295,17 @@ SOUNDS = {
                    {"wave": "square", "f0": 70, "f1": 45, "dur": 0.12, "duty": 0.5, "decay": 1.8, "lp": 500, "gain": 0.5},
                    {"wave": "noise", "f0": 6000, "dur": 0.55, "attack": 0.04, "decay": 1.2, "lp": 700, "lp1": 350, "am": 0.5, "am_rate": 23, "gain": 0.7}],
                   vol=-7, pitch=(0.9, 1.08), voices=2, gap=0.08, pos=False),
+    # THE HONEY AXE: a wet spinning whoosh; a buzz loop that follows the swarm; a low red-bee drone.
+    "fire_honey_axe": S([{"wave": "noise", "f0": 12000, "dur": 0.28, "attack": 0.04, "decay": 1.4, "lp": 600, "lp1": 2200, "hp": 150, "am": 0.6, "am_rate": 18},
+                         {"wave": "sine", "f0": 180, "f1": 90, "dur": 0.12, "decay": 2.0, "vib": 0.3, "vib_rate": 25, "gain": 0.6}],
+                        vol=-13, voices=2, gap=0.1, pos=False),
+    "bees": S([{"wave": "saw", "f0": 215, "dur": 0.6, "vib": 0.04, "vib_rate": 11, "am": 0.35, "am_rate": 31, "lp": 1600},
+               {"wave": "saw", "f0": 229, "dur": 0.6, "vib": 0.05, "vib_rate": 7, "am": 0.3, "am_rate": 23, "lp": 1400, "gain": 0.7},
+               {"wave": "square", "f0": 323, "dur": 0.6, "duty": 0.2, "vib": 0.06, "vib_rate": 13, "lp": 1200, "gain": 0.25}],
+              vol=-18, pitch=(1.0, 1.0), voices=2, pos=False, loop=True),
+    "red_bee": S([{"wave": "saw", "f0": 62, "dur": 0.8, "vib": 0.03, "vib_rate": 5, "am": 0.3, "am_rate": 15, "lp": 500},
+                  {"wave": "square", "f0": 93, "dur": 0.8, "duty": 0.4, "am": 0.4, "am_rate": 15, "lp": 380, "gain": 0.5}],
+                 vol=-12, pitch=(1.0, 1.0), voices=1, pos=False, loop=True),
 }
 
 

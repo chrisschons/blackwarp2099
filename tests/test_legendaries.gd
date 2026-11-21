@@ -197,3 +197,58 @@ func test_mace_hits_hard_and_sets_green_fire() -> void:
 	assert_float(dummy.hp).is_equal_approx(hp - 9.0 * Combat.damage_scale(), 0.001)
 	assert_bool(dummy.has_status(&"burn_green")).is_true()
 	assert_float(Combat.current.stop).is_greater(0.0)
+
+
+# ---------------- the Honey Axe ----------------
+
+const AXE: String = "res://content/weapons/honey_axe.tres"
+
+
+## A test room with the Honey Axe as the only primary, ticked once (so it's listening).
+func _axe_room() -> GdUnitSceneRunner:
+	var w: WeaponDef = load(AXE)
+	Run.begin([w] as Array[WeaponDef], [] as Array[WeaponDef])
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	await runner.simulate_frames(3)
+	return runner
+
+
+func _bees_out(player: Player, w: WeaponDef) -> int:
+	var st: Dictionary = player.primary._states[w]
+	return Combat.current.bullets.count_from(st.bee_source) if st.has("bee_source") else 0
+
+
+func test_axe_hits_release_bees_and_bees_never_make_bees() -> void:
+	var runner: GdUnitSceneRunner = await _axe_room()
+	var player: Player = runner.find_child("Player")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	var w: WeaponDef = load(AXE)
+	Combat.current.bullets.clear()
+	Events.hit.emit(player.primary.source_of(w), dummy, { "damage": 3.0, "dir": Vector2.RIGHT, "status": false })
+	assert_int(_bees_out(player, w)).is_equal(2)
+	var st: Dictionary = player.primary._states[w]
+	Events.hit.emit(st.bee_source, dummy, { "damage": 0.6, "dir": Vector2.RIGHT, "status": false })  # a sting
+	assert_int(_bees_out(player, w)).is_equal(2)
+	Events.hit.emit(null, dummy, { "damage": 1.0, "dir": Vector2.ZERO, "status": true })  # a status tick
+	assert_int(_bees_out(player, w)).is_equal(2)
+	Run.end()
+
+
+func test_bee_cap_holds() -> void:
+	var runner: GdUnitSceneRunner = await _axe_room()
+	var player: Player = runner.find_child("Player")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	var w: WeaponDef = load(AXE)
+	var axe: HoneyAxeBehaviour = w.behaviour
+	Combat.current.bullets.clear()
+	for i: int in 40:
+		Events.hit.emit(player.primary.source_of(w), dummy, { "damage": 3.0, "dir": Vector2.RIGHT, "status": false })
+	assert_int(_bees_out(player, w)).is_equal(axe.bees_max)
+	Run.end()
+
+
+func test_bees_to_spawn() -> void:
+	assert_int(HoneyAxeBehaviour.bees_to_spawn(0, 24, 2)).is_equal(2)
+	assert_int(HoneyAxeBehaviour.bees_to_spawn(23, 24, 2)).is_equal(1)
+	assert_int(HoneyAxeBehaviour.bees_to_spawn(24, 24, 2)).is_equal(0)
+	assert_int(HoneyAxeBehaviour.bees_to_spawn(30, 24, 2)).is_equal(0)

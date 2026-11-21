@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_rbee"]
+
+[resource]
+script = ExtResource("1_rbee")
+look = PackedVector2Array()
+color = Color(0.9, 0.12, 0.1, 1)
+speed = 300.0
+life = 6.0
+wave = 4.0
+tail_length = 6
+tail_color = Color(0.9, 0.2, 0.15, 1)
+damage = 2.5
+radius = 9.0
+knock = 60.0
+pierce = 3
+home_rate = 5.0
+home_after = 0.4
+curl = 2.0
+curl_random = 4.0
