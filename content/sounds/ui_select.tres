@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SoundDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://defs/sound_def.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://content/sounds/wav/ui_select.wav" id="2_s"]
+
+[resource]
+script = ExtResource("1_def")
+streams = Array[AudioStream]([ExtResource("2_s")])
+volume_db = -18.0
+pitch_min = 0.95
+pitch_max = 1.05
+voices_max = 2
+gap = 0.030
+bus = "UI"
+positional = false
+loop = false
+duck = 0.00

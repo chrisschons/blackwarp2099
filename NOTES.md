@@ -1034,3 +1034,18 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Heads-up:** `project.godot` gained an `[audio]` section, the `Sfx` autoload and a `mute` action. If the editor was open, restart it (or check Project Settings shows them) before it saves `project.godot` again. Turn the Workshop plugin off and on.
 
 **Next:** S2, the sounds.
+
+## S2: the sounds (2026-11-20)
+
+**What changed:**
+
+- **43 placeholder sounds** (53 WAVs; some sounds have 2 or 3 versions so repeats don't sound the same) in `content/sounds/wav/`, one `SoundDef` each in `content/sounds/`. They're dry, synthy blips, thumps and noise sweeps. Nothing cartoony.
+- **They come from a script, not a pack:** `tools/sfx_gen.py` (sfxr-style, Python stdlib only). Each sound is a recipe of layers (wave, pitch slide, envelope, filter, arpeggio). Run `python3 tools/sfx_gen.py` to rewrite the WAVs. It only writes `.tres` files that are missing, so inspector tuning survives (`--defs` rewrites them all). Loops carry a WAV `smpl` loop, which Godot's import picks up. No credits are needed (`content/sounds/` has no third-party files, so there's no `CREDITS.md`).
+- **The set:** a fire sound for each primary (crystals, spread, shotgun, helix, boomerang, gatling, chainsaw loop) plus a fallback `fire`, the charge loop, release / full-charge release, a strike for each heavy plus a fallback `heavy`, block, reflect, boost, flip, hurt, death; hit, kill, elite kill, enemy shot, enemy tell, enrage, tear; ink, scrap, relic, level up, Surge ready / start / end; UI open / close / select, talk, travel.
+- **Workshop Library:** a Sounds section, so a SoundDef opens in the tab's inspector.
+
+**What to try:** play the wave room with a few primaries. Try P → Sound sliders, and M. Talk to an NPC, go through an exit, and fill and pop Surge. To swap a sound, drop a new WAV into the `.tres`'s `streams`.
+
+**Not in:** blades have no sound (they orbit and never fire a shot). Specials share one release and one full-charge release; `release_<weapon>` isn't looked up yet.
+
+**Next:** S3, the mix check.
