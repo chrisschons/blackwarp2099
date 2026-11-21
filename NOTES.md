@@ -1143,3 +1143,16 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 **To try:** pick it in the P screen (or the bench with Crystals as B, to compare scrap: the bench counts kills, the drops are on the floor). In `mixed`: enemies freeze in ice blocks and burst when killed. If freezing is too rare (the 1.5 s guard), give the Scepter its own ice status rather than editing `ice.tres`.
 
 **Next:** L4, the Burning Mace.
+
+## L4: THE BURNING MACE (2026-11-20)
+
+- **`content/weapons/burning_mace.tres`** with **`MaceBehaviour`** (`behaviours/weapons/mace.gd`): hold for an overhead swing every `cooldown` (0.6 s). The blow lands 45% through the 0.24 s swing (`lands_at`): everything in the arc (reach 110, ±80°: `half_arc` 1.4) takes damage 9, knock 600, hitstop 0.05, screen shake 4 (a miss shakes 1), and catches **`burn_green`** (the `burns` field). `proc` 1.5. Speed ×0.8 while held or swinging. The arc check is now `WeaponBehaviour.in_arc` (shared by the Scythe and the Mace).
+- **Green fire:** `burn_green` spreads like burn (`spread_within` 55), so a crowd catches; the flames on burning enemies are green (L1).
+- **Look:** a black spiked iron head (green-rimmed spikes) on a dark wooden handle, resting over the shoulder; green flames lick up off the head all the time, a flame trail follows the head through the swing, green smoke and sparks trail it, green embers burst on each hit.
+- **Sounds:** `fire_burning_mace` (a low whoosh at the start of each swing), `mace_hit` (a crunch and thump with a rumbling flame roar, once per landed swing that hits).
+- Built as a primary. As a heavy instead, `land()` and the look would move into a `HeavyBehaviour`.
+- Tests: arc reach (inside, edge, past, straight up, behind); a landed swing does 9 (× damage scale), sets green fire and hitstop. **100 tests pass.**
+
+**To try:** in `mixed`, swing into a group: one hit should set a crowd alight in green as it spreads. Feel: `lands_at` (earlier = snappier), `anim`, `hitstop`, `hit_shake` on the behaviour.
+
+**Next:** L5, the Honey Axe.

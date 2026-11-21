@@ -40,18 +40,6 @@ const EDGE: Color = Color("#f2e6ff")
 const SHAFT: Color = Color("#3a2850")
 
 
-## Is an enemy at `offset` from the player (radius `r`) inside the sweep, facing `face`? Its radius
-## counts both for the reach and for the angle.
-static func in_arc(offset: Vector2, r: float, face: float, reach_: float, half: float) -> bool:
-	var d: float = offset.length()
-	if d > reach_ + r:
-		return false
-	if d <= r:
-		return true  # on top of you
-	var off_angle: float = absf(Vector2(face, 0.0).angle_to(offset))
-	return off_angle <= half + asin(minf(1.0, r / d))
-
-
 ## Does this sweep bring tentidrills up? Only a sweep that hit something rolls.
 static func tentidrills_roll(chance: float, hit_any: bool) -> bool:
 	return hit_any and randf() < chance

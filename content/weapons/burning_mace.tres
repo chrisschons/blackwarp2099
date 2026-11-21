@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/weapons/mace.gd" id="1_bmab"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="2_bmaw"]
+
+[sub_resource type="Resource" id="Resource_mace"]
+script = ExtResource("1_bmab")
+color = Color(0.42352942, 1, 0.3529412, 1)
+
+[resource]
+script = ExtResource("2_bmaw")
+name = "THE BURNING MACE"
+cooldown = 0.6
+proc = 1.5
+behaviour = SubResource("Resource_mace")
+legendary = true
+caption = "THE BURNING MACE. The flames are green. Nobody asks why."

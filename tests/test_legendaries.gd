@@ -169,3 +169,31 @@ func test_frost_bolt_freezes_and_scepter_kills_drop_double_scrap() -> void:
 	var crystals: int = Combat.scrap_of(dummy.def.scrap, HitSource.of_weapon(load(CRYSTALS)))
 	combat.damage_enemy(dummy, 1000.0, Vector2.RIGHT, 0.0, 0.0, 0.0, true, HitSource.of_weapon(w))
 	assert_int(combat.pickups.count() - before).is_equal(dummy.def.ink + crystals * 2)
+
+
+# ---------------- the Burning Mace ----------------
+
+func test_mace_arc_reach() -> void:
+	var m: MaceBehaviour = (load("res://content/weapons/burning_mace.tres") as WeaponDef).behaviour
+	assert_bool(MaceBehaviour.in_arc(Vector2(60, -20), 10.0, 1.0, m.reach, m.half_arc)).is_true()  # inside
+	assert_bool(MaceBehaviour.in_arc(Vector2(118, 0), 10.0, 1.0, m.reach, m.half_arc)).is_true()  # at the edge
+	assert_bool(MaceBehaviour.in_arc(Vector2(125, 0), 10.0, 1.0, m.reach, m.half_arc)).is_false()  # past it
+	assert_bool(MaceBehaviour.in_arc(Vector2(0, -80), 0.0, 1.0, m.reach, m.half_arc)).is_false()  # straight up: past ±80°
+	assert_bool(MaceBehaviour.in_arc(Vector2(-60, 0), 10.0, 1.0, m.reach, m.half_arc)).is_false()  # behind
+
+
+func test_mace_hits_hard_and_sets_green_fire() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://rooms/test_room.tscn")
+	var player: Player = runner.find_child("Player")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	await runner.simulate_frames(2)
+	var w: WeaponDef = load("res://content/weapons/burning_mace.tres")
+	player.face = 1
+	dummy.position = player.position + Vector2(80, 10)
+	dummy.hp = 1000.0  # (the saved level scales damage: keep it alive to see the fire)
+	var hp: float = dummy.hp
+	var hit: Array[Enemy] = (w.behaviour as MaceBehaviour).land(player.primary, w, {})
+	assert_array(hit).contains([dummy])
+	assert_float(dummy.hp).is_equal_approx(hp - 9.0 * Combat.damage_scale(), 0.001)
+	assert_bool(dummy.has_status(&"burn_green")).is_true()
+	assert_float(Combat.current.stop).is_greater(0.0)

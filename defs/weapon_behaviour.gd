@@ -9,6 +9,19 @@ extends Resource
 @export var color: Color = Color("#ece4d0")
 
 
+## Is an enemy at `offset` from the player (radius `r`) inside an arc in front (facing `face`), out
+## to `reach_` and `half` radians each way? Its radius counts both for the reach and for the angle.
+## (The Scythe's sweep, the Mace's swing.)
+static func in_arc(offset: Vector2, r: float, face: float, reach_: float, half: float) -> bool:
+	var d: float = offset.length()
+	if d > reach_ + r:
+		return false
+	if d <= r:
+		return true  # on top of you
+	var off_angle: float = absf(Vector2(face, 0.0).angle_to(offset))
+	return off_angle <= half + asin(minf(1.0, r / d))
+
+
 ## One physics step. held: the slot's button (or auto-fire).
 func tick(_slot: PrimarySlot, _w: WeaponDef, _st: Dictionary, _held: bool, _delta: float) -> void:
 	pass

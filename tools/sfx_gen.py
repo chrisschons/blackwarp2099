@@ -286,6 +286,15 @@ SOUNDS = {
                       {"wave": "sine", "f0": 4270, "dur": 0.18, "delay": 0.02, "decay": 2.6, "gain": 0.25},
                       {"wave": "sine", "f0": 2290, "dur": 0.22, "delay": 0.04, "decay": 2.6, "gain": 0.25}],
                      vol=-11, pitch=(0.9, 1.12), voices=3, gap=0.05, variants=2),
+    # THE BURNING MACE: a heavy whoosh; a crunch with a flame roar.
+    "fire_burning_mace": S([{"wave": "noise", "f0": 12000, "dur": 0.3, "attack": 0.08, "decay": 1.4, "lp": 300, "lp1": 1800, "hp": 60},
+                            {"wave": "sine", "f0": 70, "f1": 110, "dur": 0.25, "attack": 0.06, "decay": 1.5, "gain": 0.5}],
+                           vol=-10, pitch=(0.9, 1.05), voices=2, gap=0.1, pos=False),
+    "mace_hit": S([{"wave": "noise", "f0": 9000, "dur": 0.09, "decay": 2.2, "lp": 3000, "hp": 200},
+                   {"wave": "sine", "f0": 120, "f1": 40, "dur": 0.2, "decay": 1.4},
+                   {"wave": "square", "f0": 70, "f1": 45, "dur": 0.12, "duty": 0.5, "decay": 1.8, "lp": 500, "gain": 0.5},
+                   {"wave": "noise", "f0": 6000, "dur": 0.55, "attack": 0.04, "decay": 1.2, "lp": 700, "lp1": 350, "am": 0.5, "am_rate": 23, "gain": 0.7}],
+                  vol=-7, pitch=(0.9, 1.08), voices=2, gap=0.08, pos=False),
 }
 
 
