@@ -46,6 +46,13 @@ var _dock: Button
 var _status: Label
 var _ping_at: int = 0
 var _live_on: bool = false
+var _held: Resource  ## what the embedded inspector is editing (see _show_active)
+
+
+func _exit_tree() -> void:
+	if _inspector != null:
+		_inspector.call(&"edit", null)
+	_held = null
 
 
 func _ready() -> void:
@@ -311,8 +318,11 @@ func _show_active() -> void:
 		w.set(&"path", path)
 		_work.add_child(w)
 	var res: Resource = _active_resource()
+	# EditorInspector keeps a bare pointer to what it edits, not a reference: hold the resource
+	# ourselves until the inspector has let go of it, or it's freed under the inspector (a crash).
 	if _inspector != null:
 		_inspector.call(&"edit", res)
+	_held = res
 	if path == "":
 		_insp_title.text = ""
 	elif res == null:

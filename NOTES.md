@@ -895,3 +895,5 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Heads-up:** the real project's class cache picks up `WorkshopLibrary` when the open editor next rescans. If the GdUnit panel reports "WorkshopLibrary not declared", click back into the editor once and run it again.
 
 **Next:** WS2, the weapons bench.
+
+**Fix (WS1, same day): clicking through the Library crashed Godot.** `EditorInspector` keeps a bare pointer to what it edits, not a reference. When the next item opened, nothing else held the previous `.tres`, so it was freed while the inspector still pointed at it (the log showed "disconnect … from TreeItem" just before the crash). The tab now holds the edited resource itself (`_held`) and clears the inspector on exit. Checked in a windowed editor on a scratch copy: chaser, then a weapon, then 40 items across every section, with no crash and no error. The headless runs never drew the inspector, so they missed this.
