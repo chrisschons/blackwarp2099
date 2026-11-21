@@ -1,30 +1,39 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/rig.gd" id="1_tqm5m"]
-[ext_resource type="Script" path="res://game/rig_part.gd" id="2_pf5at"]
+[ext_resource type="Script" path="res://game/rig.gd" id="1_u5o7o"]
+[ext_resource type="Script" path="res://defs/rig_pose.gd" id="2_6rqid"]
+[ext_resource type="Script" path="res://defs/rig_part_pose.gd" id="3_jquc1"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="4_t608d"]
+
+[sub_resource type="Resource" id="Resource_edkf2"]
+script = ExtResource("2_6rqid")
+name = &"off"
+
+[sub_resource type="Resource" id="Resource_4synr"]
+script = ExtResource("3_jquc1")
+part = &"lamp"
+set_scale = true
+scale = 1.5
+
+[sub_resource type="Resource" id="Resource_1wogp"]
+script = ExtResource("3_jquc1")
+part = &"lever"
+set_rot = true
+rot = -2.3
+
+[sub_resource type="Resource" id="Resource_njchl"]
+script = ExtResource("2_6rqid")
+name = &"on"
+time = 0.12
+parts = Array[ExtResource("3_jquc1")]([SubResource("Resource_4synr"), SubResource("Resource_1wogp")])
 
 [node name="TestSwitch" type="Node2D" unique_id=1007174339]
-script = ExtResource("1_tqm5m")
+script = ExtResource("1_u5o7o")
 rig_color = Color(0.47843137, 0.81960785, 1, 1)
-poses = {
-"off": {
-"parts": {}
-},
-"on": {
-"parts": {
-"lamp": {
-"scale": 1.5
-},
-"lever": {
-"rot": -2.3
-}
-},
-"time": 0.12
-}
-}
+poses = Array[ExtResource("2_6rqid")]([SubResource("Resource_edkf2"), SubResource("Resource_njchl")])
 
 [node name="Post" type="Node2D" parent="." unique_id=1124257943]
-script = ExtResource("2_pf5at")
+script = ExtResource("4_t608d")
 part_id = &"post"
 
 [node name="Art" type="Polygon2D" parent="Post" unique_id=1642194132]
@@ -40,7 +49,7 @@ joint_mode = 2
 
 [node name="Lever" type="Node2D" parent="." unique_id=455954885]
 z_index = 1
-script = ExtResource("2_pf5at")
+script = ExtResource("4_t608d")
 part_id = &"lever"
 parent_id = &"post"
 rest = Vector2(0, -18)
@@ -62,7 +71,7 @@ joint_mode = 2
 
 [node name="Lamp" type="Node2D" parent="." unique_id=1927427651]
 z_index = 2
-script = ExtResource("2_pf5at")
+script = ExtResource("4_t608d")
 part_id = &"lamp"
 parent_id = &"post"
 rest = Vector2(0, -30)

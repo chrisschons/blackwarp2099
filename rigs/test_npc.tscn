@@ -1,27 +1,29 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/rig.gd" id="1_26cy5"]
-[ext_resource type="Script" path="res://game/rig_part.gd" id="2_smdv8"]
+[ext_resource type="Script" path="res://game/rig.gd" id="1_1bw7o"]
+[ext_resource type="Script" path="res://defs/rig_motion.gd" id="2_jygwj"]
+[ext_resource type="Script" path="res://defs/rig_aim.gd" id="3_qy1u4"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="4_4ubp3"]
+
+[sub_resource type="Resource" id="Resource_qna2p"]
+script = ExtResource("2_jygwj")
+part = &"body"
+amp = 0.8
+freq = 0.35
+
+[sub_resource type="Resource" id="Resource_grre6"]
+script = ExtResource("3_qy1u4")
+part = &"head"
+speed = 5.0
 
 [node name="TestNpc" type="Node2D" unique_id=1036813213]
-script = ExtResource("1_26cy5")
+script = ExtResource("1_1bw7o")
 rig_color = Color(1, 0.83137256, 0.2784314, 1)
-motions = Array[Dictionary]([{
-"amp": 0.8,
-"channel": "y",
-"freq": 0.35,
-"part": "body",
-"type": "sine"
-}])
-aims = Array[Dictionary]([{
-"part": "head",
-"speed": 5.0,
-"target": "player",
-"type": "aim"
-}])
+motions = Array[ExtResource("2_jygwj")]([SubResource("Resource_qna2p")])
+aims = Array[ExtResource("3_qy1u4")]([SubResource("Resource_grre6")])
 
 [node name="Body" type="Node2D" parent="." unique_id=439254155]
-script = ExtResource("2_smdv8")
+script = ExtResource("4_4ubp3")
 part_id = &"body"
 rest = Vector2(0, 1)
 
@@ -31,7 +33,7 @@ polygon = PackedVector2Array(-6, -11, 6, -11, 6, 11, -6, 11)
 
 [node name="Head" type="Node2D" parent="." unique_id=1215970780]
 z_index = 1
-script = ExtResource("2_smdv8")
+script = ExtResource("4_4ubp3")
 part_id = &"head"
 parent_id = &"body"
 rest = Vector2(0, -18)
@@ -44,7 +46,7 @@ polygon = PackedVector2Array(7, 0, 6.761481, 1.8117332, 6.0621777, 3.5, 4.949747
 
 [node name="Nose" type="Node2D" parent="." unique_id=1362327354]
 z_index = 2
-script = ExtResource("2_smdv8")
+script = ExtResource("4_4ubp3")
 part_id = &"nose"
 parent_id = &"head"
 rest = Vector2(6, 0)

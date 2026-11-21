@@ -1,55 +1,57 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/rig.gd" id="1_qhnwx"]
-[ext_resource type="Script" path="res://game/rig_part.gd" id="2_y13j8"]
+[ext_resource type="Script" path="res://game/rig.gd" id="1_y13j8"]
+[ext_resource type="Script" path="res://defs/rig_motion.gd" id="2_lee3h"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="3_x2rmo"]
+
+[sub_resource type="Resource" id="Resource_icw3d"]
+script = ExtResource("2_lee3h")
+part = &"leg0"
+channel = 0
+amp = 3.0
+clock = &"pace"
+
+[sub_resource type="Resource" id="Resource_1tswf"]
+script = ExtResource("2_lee3h")
+part = &"leg1"
+channel = 0
+amp = 3.0
+phase = 2.0
+clock = &"pace"
+
+[sub_resource type="Resource" id="Resource_dfq5d"]
+script = ExtResource("2_lee3h")
+part = &"leg2"
+channel = 0
+amp = 3.0
+phase = -2.283185
+clock = &"pace"
+
+[sub_resource type="Resource" id="Resource_217b5"]
+script = ExtResource("2_lee3h")
+part = &"antenna0"
+channel = 2
+amp = 0.14
+freq = 0.7
+phase = -1.0
+clock = &"pace"
+
+[sub_resource type="Resource" id="Resource_45mbm"]
+script = ExtResource("2_lee3h")
+part = &"antenna1"
+channel = 2
+amp = 0.14
+freq = 0.7
+phase = 1.0
+clock = &"pace"
 
 [node name="Crawler" type="Node2D" unique_id=783998007]
-script = ExtResource("1_qhnwx")
-motions = Array[Dictionary]([{
-"amp": 3.0,
-"channel": "x",
-"clock": "pace",
-"freq": 1.0,
-"part": "leg0",
-"phase": 0.0,
-"type": "sine"
-}, {
-"amp": 3.0,
-"channel": "x",
-"clock": "pace",
-"freq": 1.0,
-"part": "leg1",
-"phase": 2.0,
-"type": "sine"
-}, {
-"amp": 3.0,
-"channel": "x",
-"clock": "pace",
-"freq": 1.0,
-"part": "leg2",
-"phase": -2.283185,
-"type": "sine"
-}, {
-"amp": 0.14,
-"channel": "rot",
-"clock": "pace",
-"freq": 0.7,
-"part": "antenna0",
-"phase": -1.0,
-"type": "sine"
-}, {
-"amp": 0.14,
-"channel": "rot",
-"clock": "pace",
-"freq": 0.7,
-"part": "antenna1",
-"phase": 1.0,
-"type": "sine"
-}])
+script = ExtResource("1_y13j8")
+motions = Array[ExtResource("2_lee3h")]([SubResource("Resource_icw3d"), SubResource("Resource_1tswf"), SubResource("Resource_dfq5d"), SubResource("Resource_217b5"), SubResource("Resource_45mbm")])
 
 [node name="Head" type="Node2D" parent="." unique_id=1340574104]
 z_index = 10
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"head"
 blinks = true
 
@@ -66,7 +68,7 @@ joint_mode = 2
 
 [node name="Leg0" type="Node2D" parent="." unique_id=1689908495]
 z_index = 8
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"leg0"
 parent_id = &"head"
 rest = Vector2(-7.7, 6.6)
@@ -78,7 +80,7 @@ polygon = PackedVector2Array(-1.5, -4.4, 1.5, -4.4, 1.5, 4.4, -1.5, 4.4)
 
 [node name="Leg1" type="Node2D" parent="." unique_id=1731716945]
 z_index = 8
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"leg1"
 parent_id = &"head"
 rest = Vector2(0, 6.6)
@@ -90,7 +92,7 @@ polygon = PackedVector2Array(-1.5, -4.4, 1.5, -4.4, 1.5, 4.4, -1.5, 4.4)
 
 [node name="Leg2" type="Node2D" parent="." unique_id=1642796418]
 z_index = 8
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"leg2"
 parent_id = &"head"
 rest = Vector2(7.7, 6.6)
@@ -102,7 +104,7 @@ polygon = PackedVector2Array(-1.5, -4.4, 1.5, -4.4, 1.5, 4.4, -1.5, 4.4)
 
 [node name="Antenna0" type="Node2D" parent="." unique_id=652122634]
 z_index = 7
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"antenna0"
 parent_id = &"head"
 rest = Vector2(-3.3, -6.6)
@@ -115,7 +117,7 @@ default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 
 [node name="Antenna1" type="Node2D" parent="." unique_id=1822168903]
 z_index = 7
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"antenna1"
 parent_id = &"head"
 rest = Vector2(3.3, -6.6)
@@ -128,7 +130,7 @@ default_color = Color(0.043137256, 0.039215688, 0.07058824, 1)
 
 [node name="Eye0" type="Node2D" parent="." unique_id=8381336]
 z_index = 11
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"eye0"
 parent_id = &"head"
 rest = Vector2(-4.4, -3.3)
@@ -140,7 +142,7 @@ polygon = PackedVector2Array(2, 0, 1.9318516, 0.5176381, 1.7320508, 1, 1.4142135
 
 [node name="Eye1" type="Node2D" parent="." unique_id=630060966]
 z_index = 11
-script = ExtResource("2_y13j8")
+script = ExtResource("3_x2rmo")
 part_id = &"eye1"
 parent_id = &"head"
 rest = Vector2(4.4, -3.3)

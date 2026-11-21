@@ -1,62 +1,79 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://game/rig.gd" id="1_yiebe"]
-[ext_resource type="Script" path="res://game/rig_part.gd" id="2_51j1l"]
-[ext_resource type="Texture2D" path="res://img/sprites/lips.png" id="3_fo8ip"]
-[ext_resource type="Script" path="res://game/rig_chain.gd" id="4_8d3bi"]
-[ext_resource type="Script" path="res://game/rig_socket.gd" id="5_8wuai"]
-[ext_resource type="Resource" path="res://content/effects/spark-spray.tres" id="6_tbu85"]
+[ext_resource type="Script" path="res://game/rig.gd" id="1_tbu85"]
+[ext_resource type="Script" path="res://defs/rig_set.gd" id="2_4vhgb"]
+[ext_resource type="Script" path="res://defs/rig_motion.gd" id="3_p7nch"]
+[ext_resource type="Script" path="res://defs/rig_aim.gd" id="4_r3226"]
+[ext_resource type="Script" path="res://defs/rig_pose.gd" id="5_aagkv"]
+[ext_resource type="Script" path="res://defs/rig_part_pose.gd" id="6_q3xtf"]
+[ext_resource type="Script" path="res://game/rig_part.gd" id="7_vd1jt"]
+[ext_resource type="Texture2D" path="res://img/sprites/lips.png" id="8_hcmis"]
+[ext_resource type="Script" path="res://game/rig_chain.gd" id="9_rmllv"]
+[ext_resource type="Script" path="res://game/rig_socket.gd" id="10_ffa40"]
+[ext_resource type="Resource" path="res://content/effects/spark-spray.tres" id="11_t2tx0"]
+
+[sub_resource type="Resource" id="Resource_1g7xy"]
+script = ExtResource("2_4vhgb")
+name = &"hat"
+options = Array[StringName]([&"point", &"cap", &"none"])
+default = &"point"
+
+[sub_resource type="Resource" id="Resource_mvkjb"]
+script = ExtResource("3_p7nch")
+part = &"body"
+amp = 3.0
+freq = 0.6
+
+[sub_resource type="Resource" id="Resource_8gm7w"]
+script = ExtResource("3_p7nch")
+type = 1
+part = &"head"
+channel = 2
+amp = 0.05
+freq = 0.4
+
+[sub_resource type="Resource" id="Resource_074yy"]
+script = ExtResource("4_r3226")
+part = &"head"
+speed = 4.0
+has_limits = true
+limits = Vector2(-0.6, 0.6)
+
+[sub_resource type="Resource" id="Resource_td07i"]
+script = ExtResource("6_q3xtf")
+part = &"arm"
+set_rot = true
+rot = 0.6
+
+[sub_resource type="Resource" id="Resource_6vm5d"]
+script = ExtResource("6_q3xtf")
+part = &"head"
+set_y = true
+y = -26.0
+set_rot = true
+rot = -0.3
+
+[sub_resource type="Resource" id="Resource_27xu0"]
+script = ExtResource("5_aagkv")
+name = &"alert"
+time = 0.25
+parts = Array[ExtResource("6_q3xtf")]([SubResource("Resource_td07i"), SubResource("Resource_6vm5d")])
+order = Array[StringName]([&"cable", &"body", &"badge", &"arm", &"hand", &"head", &"eye", &"hat", &"cap"])
+
+[sub_resource type="Resource" id="Resource_fmfiw"]
+script = ExtResource("5_aagkv")
+name = &"idle"
 
 [node name="ChainTest" type="Node2D" unique_id=1982380983]
-script = ExtResource("1_yiebe")
+script = ExtResource("1_tbu85")
 rig_color = Color(0.6392157, 0.60784316, 0.7607843, 1)
-sets = {
-"hat": {
-"default": "point",
-"options": ["point", "cap", "none"]
-}
-}
-motions = Array[Dictionary]([{
-"amp": 3.0,
-"channel": "y",
-"freq": 0.6,
-"part": "body",
-"type": "sine"
-}, {
-"amp": 0.05,
-"channel": "rot",
-"freq": 0.4,
-"part": "head",
-"type": "noise"
-}])
-aims = Array[Dictionary]([{
-"limits": [-0.6, 0.6],
-"part": "head",
-"speed": 4.0,
-"target": "player",
-"type": "aim"
-}])
-poses = {
-"alert": {
-"order": ["cable", "body", "badge", "arm", "hand", "head", "eye", "hat", "cap"],
-"parts": {
-"arm": {
-"rot": 0.6
-},
-"head": {
-"rot": -0.3,
-"y": -26.0
-}
-},
-"time": 0.25
-},
-"idle": {
-"parts": {}
-}
-}
+sets = Array[ExtResource("2_4vhgb")]([SubResource("Resource_1g7xy")])
+motions = Array[ExtResource("3_p7nch")]([SubResource("Resource_mvkjb"), SubResource("Resource_8gm7w")])
+aims = Array[ExtResource("4_r3226")]([SubResource("Resource_074yy")])
+poses = Array[ExtResource("5_aagkv")]([SubResource("Resource_27xu0"), SubResource("Resource_fmfiw")])
 
 [node name="Body" type="Node2D" parent="." unique_id=18101705]
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"body"
 
 [node name="Art" type="Polygon2D" parent="Body" unique_id=773546455]
@@ -72,7 +89,7 @@ joint_mode = 2
 
 [node name="Head" type="Node2D" parent="." unique_id=1304772579]
 z_index = 2
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"head"
 parent_id = &"body"
 rest = Vector2(26, -22)
@@ -96,7 +113,7 @@ joint_mode = 2
 
 [node name="Eye" type="Node2D" parent="." unique_id=1218735160]
 z_index = 3
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"eye"
 parent_id = &"head"
 rest = Vector2(5, -2)
@@ -108,7 +125,7 @@ polygon = PackedVector2Array(3, 0, 2.8977776, 0.77645713, 2.598076, 1.5, 2.12132
 
 [node name="Badge" type="Node2D" parent="." unique_id=36965976]
 z_index = 1
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"badge"
 parent_id = &"body"
 rest = Vector2(-6, 2)
@@ -118,13 +135,13 @@ damping = 0.4
 
 [node name="Art" type="Sprite2D" parent="Badge" unique_id=909105192]
 scale = Vector2(0.23, 0.23)
-texture = ExtResource("3_fo8ip")
+texture = ExtResource("8_hcmis")
 centered = false
 offset = Vector2(-339, -195.5)
 
 [node name="Arm" type="Node2D" parent="." unique_id=772563334]
 z_index = -1
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"arm"
 parent_id = &"body"
 rest = Vector2(-24, 6)
@@ -145,7 +162,7 @@ joint_mode = 2
 
 [node name="Hand" type="Node2D" parent="." unique_id=1114147913]
 z_index = -1
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"hand"
 parent_id = &"arm"
 rest = Vector2(28, 0)
@@ -165,7 +182,7 @@ joint_mode = 2
 
 [node name="Hat" type="Node2D" parent="." unique_id=414439915]
 z_index = 4
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"hat"
 parent_id = &"head"
 rest = Vector2(0, -12)
@@ -185,7 +202,7 @@ joint_mode = 2
 
 [node name="Cap" type="Node2D" parent="." unique_id=289939330]
 z_index = 4
-script = ExtResource("2_51j1l")
+script = ExtResource("7_vd1jt")
 part_id = &"cap"
 parent_id = &"head"
 rest = Vector2(0, -11)
@@ -210,7 +227,7 @@ default_color = Color(0.3529412, 0.32156864, 0.4392157, 1)
 joint_mode = 2
 begin_cap_mode = 2
 end_cap_mode = 2
-script = ExtResource("4_8d3bi")
+script = ExtResource("9_rmllv")
 chain_id = &"cable"
 from_part = &"body"
 from_at = Vector2(-20, 18)
@@ -221,14 +238,14 @@ wind = 1.0
 collide_ground = true
 
 [node name="SocketMuzzle" type="Marker2D" parent="." unique_id=43495644]
-script = ExtResource("5_8wuai")
+script = ExtResource("10_ffa40")
 socket_id = &"muzzle"
 part_id = &"head"
 at = Vector2(14, 0)
 
 [node name="SocketSpark" type="Marker2D" parent="." unique_id=262497915]
-script = ExtResource("5_8wuai")
+script = ExtResource("10_ffa40")
 socket_id = &"spark"
 chain_id = &"cable"
 along = 0.5
-effect = ExtResource("6_tbu85")
+effect = ExtResource("11_t2tx0")

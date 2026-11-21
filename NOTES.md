@@ -969,3 +969,17 @@ Three throwaway checks for the Workshop, in `addons/workshop_spike/` (a **Spike*
 **Heads-up:** turn the Workshop plugin off and on to pick up the new scripts.
 
 **Next:** WS5, typed rig data.
+
+## WS5: typed rig data (2026-11-20)
+
+**What changed:**
+
+- **New resources** (`defs/`): `RigPose` (name, time, parts: `RigPartPose` with a switch per channel: x, y, rot, scale; plus the JS `order`, kept but unused), `RigMotion` (sine or noise, part, channel, amp, freq, phase; the JS `clock`, kept but unused), `RigAim` (part, target: player / heading / up, speed, its own limits or the part's, offset) and `RigSet` (name, options, default). Each has `from_dict()` for the JS / old form.
+- **`Rig`** keeps `sets`, `motions`, `aims` and `poses` as typed arrays of those, readable and editable in the inspector. Same API (`set_pose`, `set_option`, `socket`).
+- **The 7 rigs with data were converted** (`tools/rig_convert.tscn`, a one-off that keeps each scene's uid; run in a scratch copy and copied back). `player_rider` has none. `pon_rig` and `rig_check` aren't JS rigs. `RigImport` now builds the typed form.
+
+**Checked:** `tests/data/rig_baseline.json` was recorded with the **old** code: every rig's parts, chains and sockets at rest, after half a second of motion, aims and chains, and partway through and after blending into each pose. `test_rig_data.gd` replays that with the new data and matches to 0.001, plus the typed fields on `chain_test`. 61 tests pass (on a scratch copy; the open editor still has to pick up the new classes).
+
+**What to try:** open `rigs/chain_test.tscn`. The poses, motions, aims and sets are now resources in the inspector. Play a room with the player (beast boost flame), an NPC and the switch: they should move as before.
+
+**Heads-up:** the 7 rig scenes changed on disk. If any is open in the editor, reload it before saving. `pon_rig` was open last time and didn't change.

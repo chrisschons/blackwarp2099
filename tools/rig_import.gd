@@ -25,21 +25,37 @@ static func run(ids: Array[String] = RIGS) -> void:
 	print("RigImport: done ", ids)
 
 
+## The rig's sets, motions, aims and poses as typed resources (WS5), from the JS / old Dictionary
+## form. (The converter for the old scenes uses this too.)
+static func _fill_data(rig: Rig, sets: Dictionary, motions: Array, constraints: Array, poses: Dictionary) -> void:
+	var ss: Array[RigSet] = []
+	var names: Array = sets.keys()
+	names.sort()
+	for n: Variant in names:
+		ss.append(RigSet.from_dict(str(n), sets[n]))
+	rig.sets = ss
+	var ms: Array[RigMotion] = []
+	for m: Dictionary in motions:
+		ms.append(RigMotion.from_dict(m))
+	rig.motions = ms
+	var aims: Array[RigAim] = []
+	for c: Dictionary in constraints:
+		if c.get("type", "aim") == "aim":
+			aims.append(RigAim.from_dict(c))
+	rig.aims = aims
+	var ps: Array[RigPose] = []
+	var pn: Array = poses.keys()
+	pn.sort()
+	for n: Variant in pn:
+		ps.append(RigPose.from_dict(str(n), poses[n]))
+	rig.poses = ps
+
+
 static func _build(j: Dictionary) -> Rig:
 	var rig: Rig = Rig.new()
 	rig.name = String(j.id).to_pascal_case()
 	rig.rig_color = Color(j.get("color", "#ece4d0"))
-	rig.sets = j.get("sets", {})
-	var motions: Array[Dictionary] = []
-	for m: Dictionary in j.get("motion", []):
-		motions.append(m)
-	rig.motions = motions
-	var aims: Array[Dictionary] = []
-	for c: Dictionary in j.get("constraints", []):
-		if c.get("type") == "aim":
-			aims.append(c)
-	rig.aims = aims
-	rig.poses = j.get("poses", {})
+	_fill_data(rig, j.get("sets", {}), j.get("motion", []), j.get("constraints", []), j.get("poses", {}))
 	var inside: bool = j.get("outline", {}).get("inside", true)
 	for d: Dictionary in j.get("parts", []):
 		var p: RigPart = RigPart.new()

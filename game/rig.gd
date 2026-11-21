@@ -17,14 +17,14 @@ const FLASH_COLOR: Color = Color(2.0, 0.6, 0.6)  # "lighten" toward red (the JS 
 	set(v):
 		rig_color = v
 		_paint()
-## name → { "default": option, "options": [...] }
-@export var sets: Dictionary = {}
-## [{ type: "sine"/"noise", part, channel: x/y/rot/scale, amp, freq, phase, clock }]
-@export var motions: Array[Dictionary] = []
-## [{ part, target: "player"/"heading"/"up", speed, limits: [a, b], offset }]
-@export var aims: Array[Dictionary] = []
-## name → { "parts": { id: { x, y, rot, scale } }, "time": s }
-@export var poses: Dictionary = {}
+## Swappable sets (parts marked "<set>:<option>" show only while it's picked).
+@export var sets: Array[RigSet] = []
+## Procedural motion on top of the pose (sine or noise on a part's channel).
+@export var motions: Array[RigMotion] = []
+## Aim constraints (a part turns toward the player, the heading, or up).
+@export var aims: Array[RigAim] = []
+## Poses the rig can blend into (set_pose(name)).
+@export var poses: Array[RigPose] = []
 
 ## -1 mirrors the rig.
 var flip: float = 1.0
@@ -41,6 +41,7 @@ var _by_id: Dictionary = {}
 var _sockets: Array[RigSocket] = []
 var _chains: Array[RigChain] = []
 var _options: Dictionary = {}
+var _poses: Dictionary = {}  ## name → RigPose
 var _t: float = 0.0
 var _pose: Dictionary = { "name": &"", "from": &"", "k": 1.0, "time": 0.15 }
 var _flash: float = 0.0
@@ -49,8 +50,9 @@ var _fresh: bool = true
 
 func _ready() -> void:
 	_collect()
-	for name: Variant in sets:
-		_options[StringName(name)] = StringName(sets[name].get("default", ""))
+	for s: RigSet in sets:
+		if s != null:
+			_options[s.name] = s.default
 	_paint()
 	_step(0.0, true)
 	if not Engine.is_editor_hint() and Combat.current != null:  # effects that live on sockets
@@ -72,6 +74,10 @@ func _collect() -> void:
 			_sockets.append(n)
 		elif n is RigChain:
 			_chains.append(n)
+	_poses.clear()
+	for pose: RigPose in poses:
+		if pose != null:
+			_poses[pose.name] = pose
 	# Parents before children.
 	var ordered: Array[RigPart] = []
 	var left: Array[RigPart] = _parts.duplicate()
@@ -102,7 +108,8 @@ func set_option(set_name: StringName, option: StringName) -> void:
 func set_pose(name: StringName, time: float = -1.0) -> void:
 	if _pose.name == name:
 		return
-	var t: float = time if time >= 0.0 else float(poses.get(name, {}).get("time", 0.15))
+	var pose: RigPose = _poses.get(name)
+	var t: float = time if time >= 0.0 else (pose.time if pose != null else 0.15)
 	_pose = { "name": name, "from": _pose.name, "k": 0.0, "time": t }
 
 
@@ -137,35 +144,37 @@ func _step(delta: float, snap: bool) -> void:
 	if _pose.k < 1.0:
 		_pose.k = minf(1.0, _pose.k + delta / _pose.time) if _pose.time > 0.0 else 1.0
 	var blend: float = _pose.k * _pose.k * (3.0 - 2.0 * _pose.k)
-	var pose_now: Dictionary = poses.get(_pose.name, {}).get("parts", {})
-	var pose_was: Dictionary = poses.get(_pose.from, {}).get("parts", {})
+	var pose_now: RigPose = _poses.get(_pose.name)
+	var pose_was: RigPose = _poses.get(_pose.from)
 	var host: Vector2 = global_position
 	var hrot: float = global_rotation
 	_flash = maxf(0.0, _flash - delta)
 	var blink: bool = tell > 0.0 and int(tell * 8.0) % 2 == 1
 	for p: RigPart in _parts:
 		p.visible = _shown(p)
+		var was: RigPartPose = pose_was.of(p.part_id) if pose_was != null else null
+		var now: RigPartPose = pose_now.of(p.part_id) if pose_now != null else null
 		var ch: Callable = func(k: String, base: float) -> float:
-			var a: float = float(pose_was.get(String(p.part_id), {}).get(k, base))
-			var b: float = float(pose_now.get(String(p.part_id), {}).get(k, base))
+			var a: float = was.value(k, base) if was != null else base
+			var b: float = now.value(k, base) if now != null else base
 			return a + (b - a) * blend
 		var lx: float = ch.call("x", p.rest.x)
 		var ly: float = ch.call("y", p.rest.y)
 		var lrot: float = ch.call("rot", p.rest_rot)
 		var lscale: float = ch.call("scale", p.rest_scale)
 		var mrot: float = 0.0
-		for m: Dictionary in motions:  # procedural motion
-			if StringName(m.part) != p.part_id:
+		for m: RigMotion in motions:  # procedural motion
+			if m == null or m.part != p.part_id:
 				continue
 			var val: float
-			if m.type == "noise":
-				val = (_noise(_t * m.freq, String(m.part).length() * 7.3 + String(m.channel).unicode_at(0)) - 0.5) * 2.0 * m.amp
+			if m.type == RigMotion.Type.NOISE:
+				val = (_noise(_t * m.freq, String(m.part).length() * 7.3 + m.channel_name().unicode_at(0)) - 0.5) * 2.0 * m.amp
 			else:
-				val = m.amp * sin(TAU * m.freq * _t + m.get("phase", 0.0))
+				val = m.amp * sin(TAU * m.freq * _t + m.phase)
 			match m.channel:
-				"x": lx += val
-				"y": ly += val
-				"rot": mrot += val
+				RigMotion.Channel.X: lx += val
+				RigMotion.Channel.Y: ly += val
+				RigMotion.Channel.ROT: mrot += val
 				_: lscale += val
 		var par: RigPart = _by_id.get(p.parent_id)
 		var px: float = par.wx if par != null else host.x
@@ -177,24 +186,25 @@ func _step(delta: float, snap: bool) -> void:
 		var si: float = sin(prot)
 		var tx: float = px + (co * psx * lx - si * ly) * ps
 		var ty: float = py + (si * psx * lx + co * ly) * ps
-		for a: Dictionary in aims:  # aim constraints
-			if StringName(a.part) != p.part_id:
+		for a: RigAim in aims:  # aim constraints
+			if a == null or a.part != p.part_id:
 				continue
 			var A: float = NAN
-			if a.target == "player" and has_target:
+			if a.target == RigAim.Target.PLAYER and has_target:
 				A = atan2(target.y - ty, target.x - tx)
-			elif a.target == "heading" and heading != Vector2.ZERO:
+			elif a.target == RigAim.Target.HEADING and heading != Vector2.ZERO:
 				A = heading.angle()
-			elif a.target == "up":
+			elif a.target == RigAim.Target.UP:
 				A = -PI / 2.0
 			var want: float = 0.0
 			if not is_nan(A):
-				var o: float = a.get("offset", 0.0)
+				var o: float = a.offset
 				want = wrapf((A - atan2(sin(o), psx * cos(o)) - prot) * psx - lrot, -PI, PI)
-				var lim: Array = a.get("limits", [p.limits.x, p.limits.y] if p.has_limits else [])
-				if lim.size() == 2:
-					want = clampf(want, lim[0], lim[1])
-			p.aim += wrapf(want - p.aim, -PI, PI) * (1.0 if snap else 1.0 - exp(-float(a.get("speed", 6.0)) * delta))
+				if a.has_limits:
+					want = clampf(want, a.limits.x, a.limits.y)
+				elif p.has_limits:
+					want = clampf(want, p.limits.x, p.limits.y)
+			p.aim += wrapf(want - p.aim, -PI, PI) * (1.0 if snap else 1.0 - exp(-a.speed * delta))
 			lrot += p.aim
 		lrot += mrot
 		if p.has_limits:
