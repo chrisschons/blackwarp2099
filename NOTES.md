@@ -1197,3 +1197,28 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 - **M6 verdict and rework (Chris 2026-11-21):** `mix_thrash_sparkle` kept and finished (`lmms/11_magpie_spider_cabin.mmp`). The other five reworked toward his notes (darker, drum and bass, longer intros, builds before each change, heavier doom); first drafts kept beside them as `compose_v1.py`. See `audio_src/prompts.md`.
 - **Reworks round 2 (Chris):** kept and finished: `mix_pop_doom`, `mix_doom_ambient` (lmms 12, 13). Changed: `mix_ambient_technopop` (arp out), `mix_technopop_thrash` (doom chords for the hook), the eerie half of `mix_sparkle_eerie` is now `projects/ravine/`.
 - **All kept and finished:** 6 mixes: Magpie (11), Shadow on the Mesa (12), Giant Sleeps (13), Chalk at Dawn (14), Steamroller (15), The Ravine (16) in `audio_src/lmms/`, `stems/`, `midi/`. Not in the game yet.
+
+## MW1: weapon sound sources (2026-11-21)
+
+**The pipeline makes a real guitar:** the sampled drop-D guitars (`fsbs_direct`) through the `high_gain` amp, as in Gondola over the Pit. 14 sounds, all D minor 120, each its own small song in `audio_src/projects/weapons/` (`compose.py` → `<sound>/song.json`; `package.py [--render]` renders and packages). Every render check passes. What each one is: `projects/weapons/brief.md`.
+
+| Sound | What | Length | Level |
+|---|---|---|---|
+| `primary_1`…`4` | palm-muted D5 chug, sub D on the beat, ticking hat; 8ths / 8th triplets / 16ths / 32nds | 1-bar loop | -25.4 LUFS |
+| `primary_2_alt` | step 2 as 16th triplets (see below) | 1-bar loop | -25.5 |
+| `primary_surge` | step 4 doubled L/R, bass, double kick, snare 2 and 4 | 1-bar loop | -22.4 |
+| `tap` | one quiet chug and hat | 0.4 s | peak -5 dB |
+| `charge` | reversed D5 doom chord swelling, Dm pad opening under it | 1.0 s | -21.4 |
+| `charge_full` | bells and pluck glitter over a low D-A hum | 1-bar loop | -20.0 |
+| `release` | short D5 stab | 0.8 s | -20.3 |
+| `release_full` | both guitars ringing, bass, sub boom, impact, crash | 3.0 s | -16.2 |
+| `heavy_d`, `heavy_bb`, `heavy_a` | palm-muted chord hit, guitars, bass, kick and snare | 0.6 s (sounds ~0.3) | -16.4 |
+
+- The primary loops sit about 11 dB under the doom and surge loops (-14), and each step is levelled to the same loudness, so only the rhythm changes.
+- **One question:** the plan's order "8ths → 16th triplets → 16ths → 32nds" isn't faster at every step: 16th triplets are 6 a beat, 16ths only 4. So `primary_2` is **8th-note triplets** (3 a beat) and the plan's version is there as `primary_2_alt`. Pick one.
+- Loops are exactly 96,000 samples with `LOOPSTART`/`LOOPLENGTH` tags. One-shots were trimmed and faded by `package.py` (`LENGTH`); `charge` is cut at exactly 1.0 s (`Tune.charge_time`).
+- **Where:** `audio_src/stems/weapons/*.ogg`, MIDI `audio_src/midi/weapons/`, LMMS `audio_src/lmms/17_weapons.mmp` (each sound two bars after the last, stand-in sounds, muted `render: <sound>` tracks for the real thing). Prompt: `audio_src/prompts.md`.
+
+**To try (listen):** `audio_src/stems/weapons/_audition.ogg` (45 s) plays, in order: primary 1, 2, 2_alt, 3, 4, surge (each twice), the tap ×4, a tap special (charge cut at 0.4 s → `release`), a full special (charge → 4 s of `charge_full` → `release_full`), then heavy D, Bb, A, D. For each: keep, vary ("darker", "less hat", "more chug"), or redo.
+
+**Next:** MW2 (SoundDefs, `Tune.music_weapons`, beat sync) after Chris's verdicts. Nothing in the game has changed yet.

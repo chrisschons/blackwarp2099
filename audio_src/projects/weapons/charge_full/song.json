@@ -1,0 +1,345 @@
+{
+  "schema": "music-production/v1",
+  "title": "MW charge_full: special full charge: a 1-bar sparkle loop over a low hum",
+  "version": "1.0",
+  "clock": {
+    "bars": 1,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 7,
+    "tempo": [
+      [
+        0,
+        120.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 1,
+      "intent": "special full charge: a 1-bar sparkle loop over a low hum"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "bells",
+      "role": "texture",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "bells_b001_t000_p74",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b001_t024_p77",
+          "on": 0.5,
+          "duration": 0.5,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b001_t048_p81",
+          "on": 1.0,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b001_t072_p86",
+          "on": 1.5,
+          "duration": 0.5,
+          "pitch": 86
+        },
+        {
+          "id": "bells_b001_t096_p81",
+          "on": 2.0,
+          "duration": 0.5,
+          "pitch": 81
+        },
+        {
+          "id": "bells_b001_t120_p77",
+          "on": 2.5,
+          "duration": 0.5,
+          "pitch": 77
+        },
+        {
+          "id": "bells_b001_t144_p74",
+          "on": 3.0,
+          "duration": 0.5,
+          "pitch": 74
+        },
+        {
+          "id": "bells_b001_t168_p81",
+          "on": 3.5,
+          "duration": 0.5,
+          "pitch": 81
+        }
+      ],
+      "performance": {
+        "notes": {
+          "bells_b001_t000_p74": {
+            "velocity": 84
+          },
+          "bells_b001_t024_p77": {
+            "velocity": 70
+          },
+          "bells_b001_t048_p81": {
+            "velocity": 84
+          },
+          "bells_b001_t072_p86": {
+            "velocity": 70
+          },
+          "bells_b001_t096_p81": {
+            "velocity": 84
+          },
+          "bells_b001_t120_p77": {
+            "velocity": 70
+          },
+          "bells_b001_t144_p74": {
+            "velocity": 84
+          },
+          "bells_b001_t168_p81": {
+            "velocity": 70
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -22,
+        "reverb_db": -16,
+        "pan": -0.3
+      },
+      "surge": {
+        "preset": "rozzer/bells/enchanted"
+      },
+      "range": [
+        72,
+        108
+      ]
+    },
+    {
+      "id": "pluck",
+      "role": "rhythm",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "pluck_b001_t000_p86",
+          "on": 0.0,
+          "duration": 0.25,
+          "pitch": 86
+        },
+        {
+          "id": "pluck_b001_t012_p89",
+          "on": 0.25,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t024_p93",
+          "on": 0.5,
+          "duration": 0.25,
+          "pitch": 93
+        },
+        {
+          "id": "pluck_b001_t036_p89",
+          "on": 0.75,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t048_p86",
+          "on": 1.0,
+          "duration": 0.25,
+          "pitch": 86
+        },
+        {
+          "id": "pluck_b001_t060_p89",
+          "on": 1.25,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t072_p93",
+          "on": 1.5,
+          "duration": 0.25,
+          "pitch": 93
+        },
+        {
+          "id": "pluck_b001_t084_p89",
+          "on": 1.75,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t096_p86",
+          "on": 2.0,
+          "duration": 0.25,
+          "pitch": 86
+        },
+        {
+          "id": "pluck_b001_t108_p89",
+          "on": 2.25,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t120_p93",
+          "on": 2.5,
+          "duration": 0.25,
+          "pitch": 93
+        },
+        {
+          "id": "pluck_b001_t132_p89",
+          "on": 2.75,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t144_p86",
+          "on": 3.0,
+          "duration": 0.25,
+          "pitch": 86
+        },
+        {
+          "id": "pluck_b001_t156_p89",
+          "on": 3.25,
+          "duration": 0.25,
+          "pitch": 89
+        },
+        {
+          "id": "pluck_b001_t168_p93",
+          "on": 3.5,
+          "duration": 0.25,
+          "pitch": 93
+        },
+        {
+          "id": "pluck_b001_t180_p89",
+          "on": 3.75,
+          "duration": 0.25,
+          "pitch": 89
+        }
+      ],
+      "performance": {
+        "notes": {
+          "pluck_b001_t000_p86": {
+            "velocity": 64
+          },
+          "pluck_b001_t012_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t024_p93": {
+            "velocity": 50
+          },
+          "pluck_b001_t036_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t048_p86": {
+            "velocity": 64
+          },
+          "pluck_b001_t060_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t072_p93": {
+            "velocity": 50
+          },
+          "pluck_b001_t084_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t096_p86": {
+            "velocity": 64
+          },
+          "pluck_b001_t108_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t120_p93": {
+            "velocity": 50
+          },
+          "pluck_b001_t132_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t144_p86": {
+            "velocity": 64
+          },
+          "pluck_b001_t156_p89": {
+            "velocity": 50
+          },
+          "pluck_b001_t168_p93": {
+            "velocity": 50
+          },
+          "pluck_b001_t180_p89": {
+            "velocity": 50
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -24,
+        "reverb_db": -18,
+        "pan": 0.3
+      },
+      "surge": {
+        "preset": "factory/plucks/mr_sparkle"
+      },
+      "range": [
+        60,
+        96
+      ]
+    },
+    {
+      "id": "hum",
+      "role": "harmony",
+      "engine": "surge",
+      "notes": [
+        {
+          "id": "hum_b001_t000_p50",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 50
+        },
+        {
+          "id": "hum_b001_t000_p57",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 57
+        }
+      ],
+      "performance": {
+        "notes": {
+          "hum_b001_t000_p50": {
+            "velocity": 80
+          },
+          "hum_b001_t000_p57": {
+            "velocity": 80
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -28,
+        "reverb_db": -22
+      },
+      "surge": {
+        "preset": "databroth/pads/drifting_bodies"
+      },
+      "range": [
+        48,
+        84
+      ]
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -24
+  },
+  "loop": {
+    "start_bar": 0
+  },
+  "decisions": [
+    "plan.missing: a weapon sound of one bar or less, not a piece; it has no form to plan"
+  ]
+}

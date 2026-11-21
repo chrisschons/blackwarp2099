@@ -445,6 +445,61 @@ Each one small: 2–4 parts, 8–16 bars, parts named and coloured clearly (dron
 
 Layered or adaptive music, switching on combat or Surge, ambience, final music, and sound effects from these tools (placeholder SFX are S2's job).
 
+## MW. Music-based weapon sounds (next, 2026-11-21)
+
+**Why:** the SFX pass (S) went well, and the music (M3–M6) went much better than expected: the sounds in the music beat the SFX. So the player's own weapon sounds are now made from musical material, with the same script-built pipeline as the music (`audio_src/projects/`, `compose.py` → `song.json`, music-skill render). Decided by Chris 2026-11-21; the reasoning is in the Claude Project "game on", `claude/design doc`, section 6, "Music-based weapon sounds".
+
+**First pass: three sounds, no stacking.**
+- **Primary:** one held, rhythmic loop.
+- **Special:** one charge-and-release sound: guitar chords building through the charge, a bit of sparkle once fully charged, a big chord hit on release.
+- **Heavy:** a guitar chord hit.
+- **No stacked sounds:** holding several primaries or specials still plays one primary sound and one special sound. No per-weapon sounds or layers in this pass.
+
+**Key and tempo:** the game key, **D minor, 120 BPM** (M2). One bar = 2 s. Chords from D minor and its relatives (Dm, F, Bb, Gm, A, C; the core progression is Dm-Bb-F-C).
+
+**References (Chris):**
+- **Fight feel:** `thrash_a` (The Hare in the Hexagon), `thrash_b` (The Elephant in the Aquarium), `mix_thrash_sparkle` (Magpie).
+- **Special charge:** the doom guitar parts in `mix_doom_ambient` (Giant Sleeps) and `mix_pop_doom` (Shadow on the Mesa).
+- These are for sound and feel only; none of them is in D minor 120. **Gondola over the Pit** (`projects/doom/`, starter 2) **is** in D minor 120 with the same drop-D doom guitars (`fsbs_direct` through `high_gain`), so start the guitar setup from it.
+- **Primary (Chris):** not high-pitched. Subtle and rhythmic, and **the rhythm gets faster with fire-rate buffs.**
+
+### MW1. The sources (one day). Stop for Chris.
+
+One project, `audio_src/projects/weapons/` (`compose.py`, `brief.md`, prompts appended to `audio_src/prompts.md`). Render to `audio_src/stems/weapons/` and LMMS `audio_src/lmms/17_weapons.mmp` (stand-ins plus muted `render:` tracks, like M3).
+
+- **Primary loop, four steps** on the 120 BPM grid: **8th notes → 16th-note triplets → 16th notes → 32nd notes.** Same sound and pitch in each, only the rhythm changes. Each step is a seamless **1-bar loop** (2 s) with loop points, plus a fuller **Surge** version of the top step. Low, muted and percussive (palm-muted chug on the low D, a low pulse, a ticking hat), not a melody; it sits under the music. Plus one short, quiet **tap** transient for fire start.
+- **Special:**
+  - `charge`: a doom guitar chord (Dm) swelling up, volume and filter opening, exactly `Tune.charge_time` long (1.0 s now).
+  - `charge_full`: a sparkle loop (shimmer, bells, high glitter; Magpie's sparkle side), 1 bar, seamless, to hold over full charge.
+  - `release`: a small chord stab (tap).
+  - `release_full`: the big chord hit with a low boom under it.
+- **Heavy:** 2–3 short palm-muted chord hits (different chords, e.g. Dm, Bb, A), shorter and chunkier than `release_full` so the two never blur.
+- Level them against the game music (`wreck_base` −27.5 LUFS, the surge and doom loops −14): the primary loop should sit well under the doom loop.
+- **Stop for Chris:** he listens to the renders (and in LMMS) and keeps, varies or redoes each before they go into the game.
+
+### MW2. In the game (one day)
+
+- **SoundDefs** in `content/sounds/` for each file above (`mw_primary_1`…`mw_primary_4`, `mw_primary_surge`, `mw_tap`, `mw_charge`, `mw_charge_full`, `mw_release`, `mw_release_full`, `mw_heavy` with its 2–3 streams picked at random).
+- **Toggle:** `Tune.music_weapons: bool` (default on), and a button in the playground and the Workshop's Live scene, so Chris can switch old/new and compare. Off = today's per-weapon `fire_*`, `charge`, `release`, `heavy_*` sounds exactly as now.
+- **Primary:** one `Sfx.hold("primary", …)` voice while fire is held, whatever the number of primaries (legendaries: see "Not in MW"). Fade in on press, out fast on release (~50–80 ms). `mw_tap` on every fire start so a quick tap is heard.
+  - **Step from fire rate:** the player's fire-rate multiplier (`Run` stat relics plus anything else that raises fire rate) picks the step; thresholds in `Tune` (`music_primary_steps: Array[float]`, start at 1.0 / 1.4 / 1.9 / 2.6). Changing step swaps the loop at the next beat, not mid-note. **Surge** always plays `mw_primary_surge`.
+  - **Beat sync:** add `in_game_key: bool` to `MusicDef` (true for `game.tres` and `doom.tres`). When the current music is in the game key, start and swap the loop in phase with the music's bar (sound starts at once; its position follows the music clock). Otherwise play free. Use whichever is simpler, `AudioStreamSynchronized` or the music player's playback position, and say why in `NOTES.md`.
+  - Duck the music a little (start −3 dB) while the primary loop plays.
+- **Special:** `mw_charge` starts on charge start and stops on release; on `Events.full_charge` hold `mw_charge_full` until release; release plays `mw_release` (tap) or `mw_release_full` (full). One voice each however many specials are stacked.
+- **Heavy:** every heavy strike plays `mw_heavy` (one of its streams at random) instead of its own `heavy_*` sound; block and reflect stay as they are.
+- **Everything else stays dry:** hits, kills, crits, enemy, pickup, Surge and UI sounds don't change.
+
+### MW3. Mix check and tests (2 hours)
+
+- **Mix:** the `swarm` wave at 40 alive, four primaries, fire-rate relics stacked to the top step, Surge, in a doom room and in a game-music room. Nothing clashes or turns to mud; hurt and Surge end still cut through; three minutes of held fire isn't tiring.
+- **Tests** (`tests/test_music_weapons.gd`): the step for a given fire-rate multiplier; four primaries still make one primary voice; the toggle off plays the old sounds; tap vs full release picks the right sound; every `mw_*` loop loops and is a whole number of bars at 120 BPM.
+- **Report, don't change:** the key and BPM of every fight piece in `audio_src/projects/` (none is in D minor 120 yet), as a list in `NOTES.md` for Chris to decide what to transpose and retime.
+- **Done when:** the tests pass and Chris has compared old and new in the playground and a wave and picked one (or sent sounds back).
+
+### Not in MW (on purpose)
+
+Per-weapon musical sounds or layering stacked weapons; chords that follow the music's current harmony (later idea); transposing or retiming any music piece; musical hit, kill or enemy sounds. **Legendaries keep their own sounds (L) in this pass;** whether a held legendary also plays the primary loop is for Chris to decide after MW2.
+
 ## L. Legendary weapons (after W4; can go earlier)
 
 **Why:** four named weapons requested 2026-11-20 (design doc section 5c, Claude Project "game on", `claude/design doc`): THE ??? SCYTHE, THE FROST SCEPTER, THE BURNING MACE and THE HONEY AXE. Each has its effects built in, rather than coming from relics. They're loud on purpose: a deliberate break from "deadpan, not pop-comic". What they do and look like was requested; numbers below are starting points for Chris to tune. **They reuse what's built**: the ice and burn statuses, the Tentacles lash, homing, boomerang flight, `Pickups.drop`, `Bullets.add` / `count_from`, `tools/sfx_gen.py`. No new systems beyond what L1 lists.

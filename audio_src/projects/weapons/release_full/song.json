@@ -1,0 +1,353 @@
+{
+  "schema": "music-production/v1",
+  "title": "MW release_full: special full release: the big Dm chord hit with a low boom under it",
+  "version": "1.0",
+  "clock": {
+    "bars": 1,
+    "meter": [
+      4,
+      4
+    ],
+    "tail_seconds": 10,
+    "tempo": [
+      [
+        0,
+        120.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 1,
+      "intent": "special full release: the big Dm chord hit with a low boom under it"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "gtr_l",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "gtr_l_b001_t000_p38",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 38,
+          "string": 6
+        },
+        {
+          "id": "gtr_l_b001_t000_p45",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 45,
+          "string": 5
+        },
+        {
+          "id": "gtr_l_b001_t000_p50",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 50,
+          "string": 4
+        },
+        {
+          "id": "gtr_l_b001_t000_p57",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 57,
+          "string": 3
+        }
+      ],
+      "performance": {
+        "notes": {
+          "gtr_l_b001_t000_p38": {
+            "velocity": 127
+          },
+          "gtr_l_b001_t000_p45": {
+            "velocity": 127
+          },
+          "gtr_l_b001_t000_p50": {
+            "velocity": 127
+          },
+          "gtr_l_b001_t000_p57": {
+            "velocity": 127
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -20,
+        "pan": -0.9,
+        "highpass": 95,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.85
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "gtr_r",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "gtr_r_b001_t000_p38",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 38,
+          "string": 6
+        },
+        {
+          "id": "gtr_r_b001_t000_p45",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 45,
+          "string": 5
+        },
+        {
+          "id": "gtr_r_b001_t000_p50",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 50,
+          "string": 4
+        },
+        {
+          "id": "gtr_r_b001_t000_p57",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 57,
+          "string": 3
+        }
+      ],
+      "performance": {
+        "notes": {
+          "gtr_r_b001_t000_p38": {
+            "velocity": 127
+          },
+          "gtr_r_b001_t000_p45": {
+            "velocity": 127
+          },
+          "gtr_r_b001_t000_p50": {
+            "velocity": 127
+          },
+          "gtr_r_b001_t000_p57": {
+            "velocity": 127
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -20,
+        "pan": 0.9,
+        "highpass": 95,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.8
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "bass",
+      "role": "bass",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "bass_b001_t000_p26",
+          "on": 0.0,
+          "duration": 4,
+          "pitch": 26
+        }
+      ],
+      "performance": {
+        "notes": {
+          "bass_b001_t000_p26": {
+            "velocity": 120
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -19,
+        "reverb_db": null,
+        "highpass": 18,
+        "amp": {
+          "voice": "bass",
+          "drive": 0.55
+        }
+      },
+      "soundfont": "bass_darkblack",
+      "patch": {
+        "bank": 0,
+        "program": 33
+      },
+      "program": 33,
+      "range": [
+        23,
+        64
+      ]
+    },
+    {
+      "id": "boom",
+      "role": "bass",
+      "engine": "synth",
+      "notes": [
+        {
+          "id": "boom_b001_t000_p26",
+          "on": 0.0,
+          "duration": 2,
+          "pitch": 26
+        }
+      ],
+      "performance": {
+        "notes": {
+          "boom_b001_t000_p26": {
+            "velocity": 127
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -16,
+        "reverb_db": null
+      },
+      "synth": {
+        "preset": "sub_bass"
+      },
+      "range": [
+        21,
+        40
+      ]
+    },
+    {
+      "id": "impact",
+      "role": "effect",
+      "engine": "noise",
+      "notes": [
+        {
+          "id": "impact_b001_t000_p60",
+          "on": 0.0,
+          "duration": 2,
+          "pitch": 60,
+          "articulation": "impact"
+        }
+      ],
+      "performance": {
+        "notes": {
+          "impact_b001_t000_p60": {
+            "velocity": 110
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -22,
+        "reverb_db": -14
+      },
+      "range": [
+        60,
+        60
+      ]
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "drums_b001_t000_p36",
+          "on": 0.0,
+          "duration": 2,
+          "pitch": 36
+        },
+        {
+          "id": "drums_b001_t000_p49",
+          "on": 0.0,
+          "duration": 2,
+          "pitch": 49
+        },
+        {
+          "id": "drums_b001_t000_p41",
+          "on": 0.0,
+          "duration": 2,
+          "pitch": 41
+        }
+      ],
+      "performance": {
+        "notes": {
+          "drums_b001_t000_p36": {
+            "velocity": 127
+          },
+          "drums_b001_t000_p49": {
+            "velocity": 118
+          },
+          "drums_b001_t000_p41": {
+            "velocity": 110
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -15,
+        "reverb_db": -16
+      },
+      "soundfont": "rusty",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        59
+      ],
+      "drums": true
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -16
+  },
+  "decisions": [
+    "plan.missing: a weapon sound of one bar or less, not a piece; it has no form to plan"
+  ]
+}

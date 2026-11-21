@@ -1,0 +1,135 @@
+{
+  "schema": "music-production/v1",
+  "title": "MW tap: primary tap: one quiet palm-muted chug for fire start",
+  "version": "1.0",
+  "clock": {
+    "bars": 1,
+    "meter": [
+      1,
+      4
+    ],
+    "tail_seconds": 1.0,
+    "tempo": [
+      [
+        0,
+        120.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 1,
+      "intent": "primary tap: one quiet palm-muted chug for fire start"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "chug",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "chug_b001_t000_p38",
+          "on": 0.0,
+          "duration": 0.25,
+          "pitch": 38,
+          "string": 6,
+          "mute": "palm"
+        },
+        {
+          "id": "chug_b001_t000_p45",
+          "on": 0.0,
+          "duration": 0.25,
+          "pitch": 45,
+          "string": 5,
+          "mute": "palm"
+        }
+      ],
+      "performance": {
+        "notes": {
+          "chug_b001_t000_p38": {
+            "velocity": 100
+          },
+          "chug_b001_t000_p45": {
+            "velocity": 100
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": null,
+        "pan": 0.0,
+        "highpass": 70,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.7
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "drums_b001_t000_p42",
+          "on": 0.0,
+          "duration": 0.25,
+          "pitch": 42
+        }
+      ],
+      "performance": {
+        "notes": {
+          "drums_b001_t000_p42": {
+            "velocity": 72
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -22,
+        "reverb_db": null
+      },
+      "soundfont": "rusty",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        59
+      ],
+      "drums": true
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -24
+  },
+  "decisions": [
+    "plan.missing: a weapon sound of one bar or less, not a piece; it has no form to plan"
+  ]
+}

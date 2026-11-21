@@ -1,0 +1,143 @@
+{
+  "schema": "music-production/v1",
+  "title": "MW release: special tap release: a small D5 stab",
+  "version": "1.0",
+  "clock": {
+    "bars": 1,
+    "meter": [
+      2,
+      4
+    ],
+    "tail_seconds": 1.0,
+    "tempo": [
+      [
+        0,
+        120.0
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "id": "a",
+      "start_bar": 0,
+      "bars": 1,
+      "intent": "special tap release: a small D5 stab"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "gtr",
+      "role": "rhythm",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "gtr_b001_t000_p38",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 38,
+          "string": 6
+        },
+        {
+          "id": "gtr_b001_t000_p45",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 45,
+          "string": 5
+        },
+        {
+          "id": "gtr_b001_t000_p50",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 50,
+          "string": 4
+        }
+      ],
+      "performance": {
+        "notes": {
+          "gtr_b001_t000_p38": {
+            "velocity": 112
+          },
+          "gtr_b001_t000_p45": {
+            "velocity": 112
+          },
+          "gtr_b001_t000_p50": {
+            "velocity": 112
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -24,
+        "pan": 0.0,
+        "highpass": 95,
+        "amp": {
+          "voice": "high_gain",
+          "drive": 0.8
+        }
+      },
+      "strings": [
+        38,
+        45,
+        50,
+        55,
+        59,
+        64
+      ],
+      "soundfont": "fsbs_direct",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        86
+      ]
+    },
+    {
+      "id": "drums",
+      "role": "drums",
+      "engine": "soundfont",
+      "notes": [
+        {
+          "id": "drums_b001_t000_p36",
+          "on": 0.0,
+          "duration": 0.5,
+          "pitch": 36
+        }
+      ],
+      "performance": {
+        "notes": {
+          "drums_b001_t000_p36": {
+            "velocity": 96
+          }
+        },
+        "cc": []
+      },
+      "mix": {
+        "level_dbfs": -20,
+        "reverb_db": -28
+      },
+      "soundfont": "rusty",
+      "patch": {
+        "bank": 0,
+        "program": 0
+      },
+      "program": 0,
+      "range": [
+        35,
+        59
+      ],
+      "drums": true
+    }
+  ],
+  "mix": {
+    "chain": "bus",
+    "rules": 2,
+    "target_lufs": -20
+  },
+  "decisions": [
+    "plan.missing: a weapon sound of one bar or less, not a piece; it has no form to plan"
+  ]
+}
