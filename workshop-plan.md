@@ -28,15 +28,14 @@ Draft 1, 2026-11-20. A place to build enemies, test weapons and edit effects, an
   - Godot's inspector for plain fields (embedded in the tab if `EditorInspector` allows it, else the main Inspector dock via `EditorInterface.edit_resource`)
 - **Live** is a Workshop scene (`tools/workshop/live.tscn`) that grows out of the playground:
   - the tab launches it with `EditorInterface.play_custom_scene` into Godot's embedded Game view
-  - the tab sends commands through an `EditorDebuggerPlugin` ↔ `EngineDebugger` message channel: spawn this enemy, set the loadout, play this effect, A/B, pause, step, time scale; Live sends back readouts (DPS, kills, procs, frame time)
+  - the tab sends commands through an `EditorDebuggerPlugin` ↔ `EngineDebugger` message channel: spawn this enemy, set the loadout, play this effect, pause, step, time scale; Live sends back readouts (DPS, kills, procs, frame time)
   - saved `.tres` files hot-reload in Live as they do in the playground today
 - **Edit and Live** are the old Studio tabs: Edit is the editor side, Live is the running game, and one button swaps between them.
 
 ## 3. The workspaces
 
 ### Weapons (the bench)
-The playground's final form (T6: spawn tool, A/B).
-- **A/B side by side:** two players with two versions of a weapon (or two stack counts) firing into matching dummy rows. Version B can be a temporary duplicate of the `.tres`, kept out of `content/` until you keep it.
+The playground's final form (T6: spawn tool).
 - **Readouts:** DPS, time to kill, shots and procs per relic, frame time.
 - **Controls:** charge slider (tap, half, full), Surge on or off, stack count, auto-fire, relics with counts, heavy.
 - **Trajectory overlays** (`tools/playground/trajectory.gd`).
@@ -86,3 +85,4 @@ See `PLAN.md`, section WS. Order: weapons first (tuning the combat kit is the cu
 - Does the embedded Game view plus the debugger channel feel good enough for Live, or does Live run floating beside the editor? (WS0.)
 - Embedded inspector in the tab, or the main Inspector dock? (WS0.)
 - Does the playground (`tools/playground/`) go away once Live covers it, or stay as the quick F6 bench?
+- **A/B** (two players side by side with two versions of a weapon, or two stack counts, each firing at its own dummy row; version B a temporary copy of the `.tres` outside `content/`): built in WS2, removed in WS-R1, too confusing; revisit once the main editor UI settles.

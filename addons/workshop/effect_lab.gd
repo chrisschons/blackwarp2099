@@ -5,7 +5,7 @@ extends "res://addons/workshop/workspace.gd"
 ## host) with presets for a hit, a muzzle and a blast; the layers as timeline tracks. Drag a bar to
 ## retime the layer, drag its right end to change a running layer's duration, click it to edit
 ## that layer in the inspector. Edits show in the preview at once (it plays the loaded effect);
-## Save writes the .tres. Send to Live plays the saved file in Live, at lane A's row.
+## Save writes the .tres. Send to Live (in the toolbar) plays the saved file in Live, at the row.
 
 const FX_PREVIEW: Script = preload("res://addons/workshop/fx_preview.gd")
 const ACCENT: Color = Color("#ffd447")
@@ -88,7 +88,6 @@ func _build_preview() -> void:
 	_button(bar, "Effect", "effects", func() -> void:
 		_selected = -1
 		view.call(&"inspect", _def, path.get_file()), "Show the whole effect in the inspector")
-	_button(bar, "Send to Live", "live", _send_to_live, "Play the saved file in Live, at lane A's row")
 	var box: SubViewportContainer = SubViewportContainer.new()
 	box.stretch = true
 	box.custom_minimum_size = Vector2(320, 300)
@@ -236,11 +235,17 @@ func _apply() -> void:
 	_fx.call(&"restart")
 
 
+func fill_toolbar(bar: HBoxContainer) -> void:
+	if _def != null:
+		_button(bar, "Send to Live", "effects", _send_to_live, "Play the saved file in Live, at the row")
+	super(bar)
+
+
 func _send_to_live() -> void:
 	if view.call(&"is_dirty", path):
-		view.get(&"_status").set(&"text", "Save the effect first: Live plays the saved file.")
+		view.call(&"say", "Save the effect first: Live plays the saved file.")
 	if not view.call(&"send", "effect", [{ "path": path, "args": _args() }]):
-		view.get(&"_status").set(&"text", "Live isn't running (Bench in Live on a weapon, or the Live button).")
+		view.call(&"say", "Live isn't running: the Live button first.")
 
 
 # ---------------- the timeline ----------------

@@ -1,14 +1,16 @@
 @tool
 extends PanelContainer
-## The Workshop tab (WS1, the shell). Three columns:
+## The Workshop tab (WS1, the shell; WS-R1, Godot's three columns). Three columns, each divider a
+## 1 px line (BORDER) that still drags to resize:
 ## - **Library**: a section per kind of content (WorkshopLibrary.KINDS), each collapsible, and a
-##   filter. A single click previews an item; a double click (or an edit) pins it.
-## - **Workspace**: the open items as tabs (the preview tab's icon is dim) and the active one's
-##   workspace (workspace.gd; empty per kind until WS2–WS6).
+##   filter. A single click previews an item; a double click (or an edit) pins it. Rigs has a +.
+## - **Work area**: the open items as tabs (the preview tab's icon is dim), then the active kind's
+##   own toolbar, then its workspace (workspace.gd and the ones in WORKSPACES). Nothing open: an
+##   empty state, no toolbar. Kinds that use Live (LIVE_KINDS) get a status dot in the toolbar:
+##   grey Live isn't running, yellow connecting (running, not answering yet), green answering.
 ## - **Inspector**: Godot's own EditorInspector on the item's .tres (WS0), with Save. Rigs are
 ##   edited in their scene, not here.
-## The bar on top launches Live (tools/workshop/live.tscn) and pings it over the debugger.
-## Column widths, collapsed sections and open tabs are remembered per project.
+## Column widths, collapsed sections, open tabs and the bench settings are remembered per project.
 ## Nothing here touches the game: Live runs as its own process.
 
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
@@ -21,15 +23,25 @@ const WORKSPACES: Dictionary = {
 	&"enemies": preload("res://addons/workshop/enemy_lab.gd"),
 	&"rigs": preload("res://addons/workshop/rig_lab.gd"),
 }
+## Kinds whose workspace drives Live (the toolbar's Live button and status dot).
+const LIVE_KINDS: Array[StringName] = [&"weapons", &"enemies", &"effects"]
+## Kinds whose toolbar also has Surge, Pause, Step and Reset view.
+const SIM_KINDS: Array[StringName] = [&"weapons", &"enemies"]
 const LIVE: String = "res://tools/workshop/live.tscn"
 const META: String = "workshop"
+const PING_EVERY: float = 1.0
+const ANSWER_MS: int = 2500  ## a pong this recent: Live is answering
 
 const ACCENT: Color = Color("#ffd447")  ## the effect yellow
 const INK: Color = Color("#0b0a12")
 const BG: Color = Color("#15131c")
 const PANEL: Color = Color("#1d1a27")
+const BORDER: Color = Color("#363044")  ## the column dividers and the toolbar's underline
 const TEXT: Color = Color("#d8d2e6")
 const DIM: Color = Color("#8a829e")
+const DOT_OFF: Color = Color("#6b6578")
+const DOT_WAIT: Color = Color("#ffd447")
+const DOT_ON: Color = Color("#4fd27a")
 
 ## Live's numbers, four times a second (the bench shows them).
 signal stats(data: Dictionary)
@@ -37,10 +49,8 @@ signal stats(data: Dictionary)
 signal edited
 
 var bridge: EditorDebuggerPlugin
-## The bench's settings (weapon_bench.gd), remembered per project.
+## The bench's settings (weapon_bench.gd, enemy_lab.gd, effect_lab.gd), remembered per project.
 var bench: Dictionary = {}
-var _sound: Button
-var _mw: Button
 
 var _files: Dictionary = {}  ## kind → paths
 var _tabs: Array[Dictionary] = []  ## [{ path, pinned }] (WorkshopLibrary's preview-tab rule)
@@ -55,15 +65,28 @@ var _lists: Dictionary = {}  ## kind → ItemList
 var _split_lib: HSplitContainer
 var _split_insp: HSplitContainer
 var _tab_bar: TabBar
+var _toolbar: PanelContainer
+var _tools: HBoxContainer  ## the active kind's actions (rebuilt with each workspace)
 var _work: MarginContainer
 var _inspector: Control
 var _insp_title: Label
 var _save: Button
 var _dock: Button
 var _status: Label
+var _dot: Control
+var _dot_color: Color = DOT_OFF
+var _ping_timer: Timer
 var _ping_at: int = 0
+var _pong_at: int = -1  ## ticks (ms) of the last pong; -1 none since Live started
+var _ping_info: String = ""
 var _live_on: bool = false
 var _held: Object  ## what the embedded inspector is editing (see inspect)
+# The toolbar's Live widgets (only while a Live kind is open).
+var _live_btn: Button
+var _surge_box: CheckBox
+var _pause_btn: Button
+var _sound: Button
+var _mw: Button
 
 
 func _exit_tree() -> void:
@@ -77,23 +100,25 @@ func _ready() -> void:
 	add_theme_stylebox_override(&"panel", _flat(BG))
 	_collapsed = _recall("collapsed", {})
 	bench = _recall("bench", {})
-	var root: VBoxContainer = VBoxContainer.new()
-	root.add_theme_constant_override(&"separation", 0)
-	add_child(root)
-	root.add_child(_build_bar())
+	_forget_ab()
 	_split_lib = HSplitContainer.new()
 	_split_lib.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(_split_lib)
-	_split_lib.add_child(_build_library())
+	add_child(_split_lib)
+	_split_lib.add_child(_column(_build_library(), false))
 	_split_insp = HSplitContainer.new()
 	_split_insp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_split_lib.add_child(_split_insp)
 	_split_insp.add_child(_build_workspace())
-	_split_insp.add_child(_build_inspector())
+	_split_insp.add_child(_column(_build_inspector(), true))
 	_split_lib.split_offset = _recall("lib_offset", 0)
 	_split_insp.split_offset = _recall("insp_offset", 0)
 	_split_lib.dragged.connect(func(o: int) -> void: _remember("lib_offset", o))
 	_split_insp.dragged.connect(func(o: int) -> void: _remember("insp_offset", o))
+	_ping_timer = Timer.new()
+	_ping_timer.wait_time = PING_EVERY
+	_ping_timer.timeout.connect(_on_ping_timer)
+	add_child(_ping_timer)
+	_ping_timer.start()
 	if bridge != null:
 		bridge.got.connect(_on_got)
 		bridge.running_changed.connect(_on_running)
@@ -106,40 +131,32 @@ func _ready() -> void:
 	_show_active()
 
 
+## Settings left from the A/B bench (removed in WS-R1).
+func _forget_ab() -> void:
+	if bench.has("a_last") and not bench.has("last_weapon"):
+		bench["last_weapon"] = bench["a_last"]
+	for k: String in ["a_last", "ab", "b_mode", "b"]:
+		bench.erase(k)
+
+
 # ---------------- building ----------------
 
-func _build_bar() -> Control:
-	var bar: PanelContainer = PanelContainer.new()
-	var sb: StyleBoxFlat = _flat(PANEL)
-	sb.set_content_margin_all(6)
-	bar.add_theme_stylebox_override(&"panel", sb)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 6)
-	bar.add_child(row)
-	var live: Button = _button(row, "Live", "live", _run_live, "Launch Live (tools/workshop/live.tscn) in the Game view")
-	live.icon = ICONS.get_icon("live", INK)
-	for s: String in ["normal", "hover", "pressed", "focus"]:
-		var st: StyleBoxFlat = _flat(ACCENT if s != "hover" else ACCENT.lightened(0.2), 4)
-		st.content_margin_left = 10
-		st.content_margin_right = 12
-		live.add_theme_stylebox_override(StringName(s), st)
-	for s: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		live.add_theme_color_override(StringName(s), INK)
-	_button(row, "", "stop", func() -> void: EditorInterface.stop_playing_scene(), "Stop Live")
-	_button(row, "Ping", "ping", _ping, "Ask Live for its frame time")
-	_sound = _button(row, "", "sound", _toggle_sound, "Live's sound on or off (remembered)")
-	_say_sound()
-	_mw = _button(row, "MW", "sounds", _toggle_mw, "")
-	_say_mw()
-	_status = Label.new()
-	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status.clip_text = true
-	_status.modulate = DIM
-	row.add_child(_status)
-	_button(row, "Rig", "rigs", _new_rig, "Make a new rig (rigs/<name>.tscn) and open it")
-	_button(row, "", "reload", _reload, "Read the Library's folders again")
-	_say_live()
-	return bar
+## A column with its 1 px divider on the side that faces the work area.
+func _column(content: Control, divider_left: bool) -> PanelContainer:
+	var box: PanelContainer = PanelContainer.new()
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.draw_center = false
+	sb.border_color = BORDER
+	if divider_left:
+		sb.border_width_left = 1
+		sb.content_margin_left = 1
+	else:
+		sb.border_width_right = 1
+		sb.content_margin_right = 1
+	box.add_theme_stylebox_override(&"panel", sb)
+	box.size_flags_horizontal = content.size_flags_horizontal
+	box.add_child(content)
+	return box
 
 
 func _build_library() -> Control:
@@ -148,12 +165,17 @@ func _build_library() -> Control:
 	col.theme = _theme()
 	var pad: MarginContainer = _margin(8)
 	col.add_child(pad)
+	var head: HBoxContainer = HBoxContainer.new()
+	pad.add_child(head)
 	_filter = LineEdit.new()
 	_filter.placeholder_text = "Filter"
 	_filter.right_icon = ICONS.get_icon("search", DIM)
 	_filter.clear_button_enabled = true
+	_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_filter.text_changed.connect(func(_t: String) -> void: _fill_library())
-	pad.add_child(_filter)
+	head.add_child(_filter)
+	var again: Button = _button(head, "", "reload", _reload, "Read the Library's folders again")
+	again.flat = true
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -181,10 +203,46 @@ func _build_workspace() -> Control:
 	_tab_bar.tab_close_pressed.connect(_close_tab)
 	_tab_bar.gui_input.connect(_on_tab_input)
 	col.add_child(_tab_bar)
+	col.add_child(_build_toolbar())
+	# Own scroll, so a tall bench can't grow the whole tab (that clipped all three columns).
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
 	_work = _margin(16)
+	_work.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_work.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(_work)
+	scroll.add_child(_work)
 	return col
+
+
+## The work area's toolbar: the kind's actions (_tools), a status line, Live's dot.
+func _build_toolbar() -> Control:
+	_toolbar = PanelContainer.new()
+	var sb: StyleBoxFlat = _flat(PANEL)
+	sb.set_content_margin_all(6)
+	sb.border_width_bottom = 1
+	sb.border_color = BORDER
+	_toolbar.add_theme_stylebox_override(&"panel", sb)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	_toolbar.add_child(row)
+	_tools = HBoxContainer.new()
+	_tools.add_theme_constant_override(&"separation", 6)
+	row.add_child(_tools)
+	_status = Label.new()
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status.clip_text = true
+	_status.modulate = DIM
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_status)
+	_dot = Control.new()
+	_dot.custom_minimum_size = Vector2(14, 14)
+	_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_dot.mouse_filter = Control.MOUSE_FILTER_PASS
+	_dot.draw.connect(func() -> void: _dot.draw_circle(_dot.size / 2.0, 5.0, _dot_color))
+	row.add_child(_dot)
+	return _toolbar
 
 
 func _build_inspector() -> Control:
@@ -210,6 +268,84 @@ func _build_inspector() -> Control:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		col.add_child(l)
 	return col
+
+
+# ---------------- the toolbar ----------------
+
+## The active kind's toolbar: Live's controls for the kinds that use it, New rig for rigs, then
+## whatever the workspace adds (its fill_toolbar).
+func _fill_toolbar(kind: StringName, w: Node) -> void:
+	for c: Node in _tools.get_children():
+		_tools.remove_child(c)
+		c.queue_free()
+	_live_btn = null
+	_surge_box = null
+	_pause_btn = null
+	_sound = null
+	_mw = null
+	if kind in LIVE_KINDS:
+		_live_btn = _button(_tools, "Live", "live", _toggle_live, "")
+		_say_live_button()
+	if kind in SIM_KINDS:
+		_surge_box = CheckBox.new()
+		_surge_box.text = "Surge"
+		_surge_box.tooltip_text = "Surge in Live: on for as long as this is checked"
+		_surge_box.button_pressed = bool(bench.get("surge", false))
+		_surge_box.toggled.connect(func(on: bool) -> void:
+			bench["surge"] = on
+			save_bench()
+			send("surge", [on]))
+		_tools.add_child(_surge_box)
+		_pause_btn = _button(_tools, "Pause", "pause", func() -> void: pass, "Freeze Live (P in Live). The view and dragging still work.")
+		_pause_btn.toggle_mode = true
+		_pause_btn.button_pressed = bool(bench.get("paused", false))
+		_pause_btn.toggled.connect(func(on: bool) -> void:
+			bench["paused"] = on
+			save_bench()
+			send("pause", [on]))
+		_button(_tools, "", "step", func() -> void: send("step"), "One frame forward while paused (. in Live)")
+		_button(_tools, "Reset view", "fit", func() -> void: send("fit"), "Fit Live's view to its walls (0 in Live)")
+		_sound = _button(_tools, "", "sound", _toggle_sound, "")
+		_say_sound()
+		_mw = _button(_tools, "MW", "sounds", _toggle_mw, "")
+		_say_mw()
+	if kind == &"rigs":
+		_button(_tools, "New rig", "plus", _new_rig, "Make a new rig (rigs/<name>.tscn) and open it")
+	if w != null and w.has_method(&"fill_toolbar"):
+		w.call(&"fill_toolbar", _tools)
+	_dot.visible = kind in LIVE_KINDS
+	_say_dot()
+
+
+func _toggle_live() -> void:
+	if _live_on:
+		EditorInterface.stop_playing_scene()
+	else:
+		launch_live()
+
+
+func _say_live_button() -> void:
+	if not is_instance_valid(_live_btn):
+		return
+	_live_btn.text = "Stop" if _live_on else "Live"
+	_live_btn.icon = ICONS.get_icon("stop" if _live_on else "live", INK)
+	_live_btn.tooltip_text = "Stop the running scene" if _live_on else "Launch Live (tools/workshop/live.tscn) in the Game view"
+	for s: String in ["normal", "hover", "pressed", "focus"]:
+		var st: StyleBoxFlat = _flat(ACCENT if s != "hover" else ACCENT.lightened(0.2), 4)
+		st.content_margin_left = 10
+		st.content_margin_right = 12
+		_live_btn.add_theme_stylebox_override(StringName(s), st)
+	for s: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		_live_btn.add_theme_color_override(StringName(s), INK)
+
+
+## Grey: not running. Yellow: running, no answer yet (or lately). Green: answering pings.
+func _say_dot() -> void:
+	var answering: bool = _live_on and _pong_at >= 0 and Time.get_ticks_msec() - _pong_at < ANSWER_MS
+	_dot_color = DOT_ON if answering else (DOT_WAIT if _live_on else DOT_OFF)
+	_dot.tooltip_text = ("Live: answering   " + _ping_info) if answering else (
+		"Live: connecting…" if _live_on else "Live isn't running")
+	_dot.queue_redraw()
 
 
 # ---------------- the Library ----------------
@@ -241,14 +377,20 @@ func _fill_library() -> void:
 		if text != "" and shown.is_empty():
 			continue
 		var open: bool = text != "" or not _collapsed.get(String(k.id), false)
+		var head_row: HBoxContainer = HBoxContainer.new()
+		_sections.add_child(head_row)
 		var head: Button = Button.new()
 		head.flat = true
 		head.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.text = "%s   %d" % [k.title, shown.size()]
 		head.icon = ICONS.get_icon("down" if open else "right", DIM)
 		head.add_theme_color_override(&"font_color", TEXT)
 		head.tooltip_text = k.dir
-		_sections.add_child(head)
+		head_row.add_child(head)
+		if k.id == &"rigs":
+			var add: Button = _button(head_row, "", "plus", _new_rig, "Make a new rig (rigs/<name>.tscn) and open it")
+			add.flat = true
 		var list: ItemList = ItemList.new()
 		list.auto_height = true
 		list.visible = open
@@ -318,6 +460,7 @@ func _refresh_tabs() -> void:
 		_tab_bar.set_tab_tooltip(i, p if t.pinned else "%s\n(preview: double-click or edit to keep it open)" % p)
 	if _active >= 0:
 		_tab_bar.current_tab = _active
+	_tab_bar.visible = not _tabs.is_empty()
 	_syncing = false
 	var saved: Array = []
 	for t: Dictionary in _tabs:
@@ -330,21 +473,28 @@ func _show_active() -> void:
 	for c: Node in _work.get_children():
 		c.queue_free()
 	var path: String = _active_path()
+	var w: Control = null
 	if path == "":
+		_toolbar.visible = false
 		var l: Label = Label.new()
-		l.text = "Pick something in the Library. A single click previews it; a double click keeps it open."
+		l.text = "Nothing open.\nPick something in the Library: a single click previews it, a double click keeps it open."
 		l.modulate = DIM
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_work.add_child(l)
 	else:
 		var kind: StringName = WorkshopLibrary.kind_of(path)
 		if kind == &"weapons":
-			bench["a_last"] = path
+			bench["last_weapon"] = path
 			save_bench()
-		var w: Control = (WORKSPACES.get(kind, WORKSPACE) as Script).new()
+		w = (WORKSPACES.get(kind, WORKSPACE) as Script).new()
 		w.set(&"path", path)
 		w.set(&"view", self)
 		_work.add_child(w)
+		_toolbar.visible = true
+		_status.text = ""
+		_fill_toolbar(kind, w)
 	var res: Resource = _active_resource()
 	inspect(res, path.get_file() if res != null else ("Edited in its scene" if path != "" else ""))
 	_select_in_library()
@@ -352,8 +502,8 @@ func _show_active() -> void:
 		bridge.call(&"send", "open", [path])
 
 
-## Put `obj` in the embedded inspector (the active item's resource by default; the bench shows its
-## B copy, the effect workspace a layer, the rig workspace a part node or a pose).
+## Put `obj` in the embedded inspector (the active item's resource by default; the effect
+## workspace shows a layer, the rig workspace a part node or a pose).
 func inspect(obj: Object, title: String) -> void:
 	if _held is Node and is_instance_valid(_held) and (_held as Node).tree_exiting.is_connected(_on_held_gone):
 		(_held as Node).tree_exiting.disconnect(_on_held_gone)
@@ -439,7 +589,7 @@ func _save_active() -> void:
 	var res: Resource = _held if (_held as Resource).resource_path == file else load(file)  # a layer: save its effect
 	var err: Error = ResourceSaver.save(res, file)
 	if err != OK:
-		_status.text = "Couldn't save %s (error %d)" % [file, err]
+		say("Couldn't save %s (error %d)" % [file, err])
 		return
 	_dirty.erase(file)
 	_save.disabled = true
@@ -455,6 +605,13 @@ func forget_dirty(path: String) -> void:
 	_refresh_tabs()
 
 
+## A line in the toolbar's status (and the output, for when nothing is open).
+func say(text: String) -> void:
+	_status.text = text
+	if not _toolbar.visible:
+		print("Workshop: ", text)
+
+
 # ---------------- a new rig ----------------
 
 func _new_rig() -> void:
@@ -467,7 +624,7 @@ func _new_rig() -> void:
 	d.confirmed.connect(func() -> void:
 		var path: String = RigEdit.new_rig_path(name_edit.text)
 		if path == "" or FileAccess.file_exists(path):
-			_status.text = "Can't make that rig: %s" % ("a name is needed" if path == "" else path + " is taken")
+			say("Can't make that rig: %s" % ("a name is needed" if path == "" else path + " is taken"))
 		else:
 			var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 			f.store_string(RigEdit.new_rig_text(name_edit.text))
@@ -486,21 +643,20 @@ func _new_rig() -> void:
 
 func launch_live() -> void:
 	EditorInterface.play_custom_scene(LIVE)
-	_status.text = "Live: starting…"
-
-
-func _run_live() -> void:
-	launch_live()
+	_pong_at = -1
+	say("Live: starting…")
 
 
 func live_on() -> bool:
 	return _live_on
 
 
-func _ping() -> void:
-	_ping_at = Time.get_ticks_usec()
-	if bridge == null or not bridge.call(&"send", "ping", [_ping_at]):
-		_status.text = "Live isn't running"
+func _on_ping_timer() -> void:
+	if _live_on:
+		_ping_at = Time.get_ticks_usec()
+		send("ping", [_ping_at])
+	if is_instance_valid(_dot) and _dot.is_visible_in_tree():
+		_say_dot()
 
 
 func _toggle_sound() -> void:
@@ -510,6 +666,8 @@ func _toggle_sound() -> void:
 
 
 func _say_sound() -> void:
+	if not is_instance_valid(_sound):
+		return
 	var off: bool = bool(_recall("muted", false))
 	_sound.icon = ICONS.get_icon("muted" if off else "sound")
 	_sound.tooltip_text = "Live is muted (click for sound)" if off else "Live plays sound (click to mute)"
@@ -522,6 +680,8 @@ func _toggle_mw() -> void:
 
 
 func _say_mw() -> void:
+	if not is_instance_valid(_mw):
+		return
 	var on: bool = bool(_recall("music_weapons", true))
 	_mw.text = "MW on" if on else "MW off"
 	_mw.tooltip_text = ("Live plays the music-based weapon sounds (click for the old ones)" if on
@@ -540,46 +700,65 @@ func save_bench() -> void:
 ## The weapon on the bench: the open one, else the last one opened.
 func bench_weapon() -> String:
 	var path: String = _active_path()
-	return path if WorkshopLibrary.kind_of(path) == &"weapons" else str(bench.get("a_last", ""))
+	return path if WorkshopLibrary.kind_of(path) == &"weapons" else str(bench.get("last_weapon", ""))
 
 
 ## Live's whole setup from the bench settings (see tools/workshop/live.gd).
 func send_setup() -> void:
 	var c: Dictionary = bench.duplicate(true)
-	c.erase("a_last")
-	c.erase("b_mode")
-	var a: String = bench_weapon()
-	c["a"] = a
-	var mode: String = str(bench.get("b_mode", "copy"))
-	c["b"] = WorkshopLibrary.b_path(a) if mode == "copy" and a != "" else (mode if mode != "copy" else "")
+	for k: String in ["last_weapon", "fx", "fold_loadout"]:
+		c.erase(k)
+	c["weapon"] = bench_weapon()
 	send("setup", [c])
 
 
 func _on_running(on: bool) -> void:
 	_live_on = on
-	_say_live()
+	if not on:  # a new Live starts running (Surge is kept: it's the Workshop's to say)
+		_pong_at = -1
+		say("")
+		bench["paused"] = false
+		save_bench()
+		if is_instance_valid(_pause_btn):
+			_pause_btn.set_pressed_no_signal(false)
+	_say_live_button()
+	_say_dot()
 
 
 func _on_got(message: String, data: Array) -> void:
 	match message:
 		"hello":
 			_live_on = true
-			_ping()
+			_pong_at = Time.get_ticks_msec()
+			say("")
 			send("open", [_active_path()])
 			send_setup()
 			send("mute", [bool(_recall("muted", false))])
 			send("music_weapons", [bool(_recall("music_weapons", true))])
+			_say_live_button()
+			_say_dot()
 		"pong":
+			_pong_at = Time.get_ticks_msec()
 			var rtt: float = (Time.get_ticks_usec() - int(data[0])) / 1000.0
-			_status.text = "Live: on   ping %.1f ms   %.2f ms a frame   %d fps" % [rtt, float(data[1]), int(data[2])]
+			_ping_info = "ping %.1f ms   %.2f ms a frame   %d fps" % [rtt, float(data[1]), int(data[2])]
+			_say_dot()
+		"state":
+			if not data.is_empty() and data[0] is Dictionary:
+				_on_state(data[0])
 		"stats":
 			if not data.is_empty() and data[0] is Dictionary:
 				stats.emit(data[0])
 
 
-func _say_live() -> void:
-	if _status != null:
-		_status.text = "Live: on" if _live_on else "Live: off"
+## Live's pause and Surge (it may have changed them itself: P in Live).
+func _on_state(s: Dictionary) -> void:
+	bench["paused"] = bool(s.get("paused", false))
+	bench["surge"] = bool(s.get("surge", false))
+	save_bench()
+	if is_instance_valid(_pause_btn):
+		_pause_btn.set_pressed_no_signal(bench.paused)
+	if is_instance_valid(_surge_box):
+		_surge_box.set_pressed_no_signal(bench.surge)
 
 
 # ---------------- look ----------------

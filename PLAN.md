@@ -333,10 +333,9 @@ Three throwaway checks in 4.7, in a scratch branch or folder; nothing here is ke
 ### WS2. Weapons bench (one day)
 
 - Live takes over the playground's job: loadout (heavy, primaries, specials, relics with counts), auto-fire, charge choice, Surge, click to place enemies or statuses, hot reload. The tab's weapon workspace drives it.
-- **A/B:** two players side by side with two versions of a weapon (or two stack counts), each firing at its own dummy row.
 - **Readouts:** DPS, time to kill, shots, procs per relic, frame time.
 - **Projectile shape editor** in the tab: drag `ProjectileDef.look` points; colour, tail and spin shown.
-- **Done when:** Chris can compare two versions of the Spread side by side and see which kills a dummy row faster, without leaving the Workshop.
+- **Done when:** Chris can tune the Spread in the Workshop and see how fast it kills a dummy row in Live, without leaving the Workshop. (A/B was built here and removed in WS-R1; see `workshop-plan.md`, open questions.)
 
 ### WS3. Effects (one day)
 

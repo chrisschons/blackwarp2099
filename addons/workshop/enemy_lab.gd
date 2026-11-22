@@ -2,7 +2,7 @@
 extends "res://addons/workshop/workspace.gd"
 ## The enemy workspace (WS4). Two views with draggable rings: **Body** (radius, and the bite's
 ## reach beyond it; the rig at rest if it has one) and **Sight** (the brain's sight, with the body
-## and a player to scale). Each drag is one undo step. In Live: spawn 1, 5 or 20 ahead of lane A,
+## and a player to scale). Each drag is one undo step. In Live: spawn 1, 5 or 20 ahead of the player,
 ## brains on or off, the trace (paths, sight, state, tells), dummy rows off; every change here (a
 ## ring, or the inspector) is sent to Live at once, saved or not, so the spawned ones change as you
 ## tune. "Use as the dummy row" times kills against the loadout on the bench; "Send to wave" adds it
@@ -276,7 +276,7 @@ func _on_stats(d: Dictionary) -> void:
 	if str(_opt("enemy", "")) != path or not _opt("rows", true):
 		_row_info.text = ""
 		return
-	var a: Dictionary = d.get("a", {})
+	var a: Dictionary = d.get("bench", {})
 	if a.is_empty():
 		return
 	_row_info.text = "Row of these: time to kill %.2f s (avg), DPS %.1f, %d rows" % [float(a.get("ttk_avg", 0.0)),

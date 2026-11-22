@@ -27,6 +27,10 @@ const PATHS: Dictionary = {
 	"down": "<path d='M6 9l6 6 6-6'/>",
 	"right": "<path d='M9 6l6 6-6 6'/>",
 	"pin": "<path d='M9 4h6l-1 6 4 3H6l4-3zM12 13v8'/>",
+	"pause": "<path d='M8 5v14M16 5v14'/>",
+	"step": "<path d='M6 5v14l9-7zM18 5v14'/>",
+	"fit": "<path d='M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4'/>",
+	"plus": "<path d='M12 5v14M5 12h14'/>",
 }
 
 static var _cache: Dictionary = {}

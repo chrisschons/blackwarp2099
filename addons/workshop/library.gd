@@ -112,37 +112,3 @@ static func close(tabs: Array[Dictionary], i: int, active: int) -> int:
 	if active > i or active >= tabs.size():
 		return active - 1
 	return active
-
-
-# ---------------- the bench's B copy ----------------
-# Version B of a weapon is a copy of its .tres outside content/ (so nothing in the game sees it),
-# edited freely, then kept (written over A, A's uid kept) or dropped.
-
-const SCRATCH: String = "res://tools/workshop/scratch"
-
-
-static func b_path(a: String) -> String:
-	return SCRATCH.path_join("%s.b.tres" % a.get_file().get_basename())
-
-
-## The uid in a resource file's header line ("" if none).
-static func header_uid(text: String) -> String:
-	var head: String = text.get_slice("\n", 0)
-	var at: int = head.find(" uid=\"")
-	if at < 0:
-		return ""
-	var from: int = at + 6
-	return head.substr(from, head.find("\"", from) - from)
-
-
-## The text with its header's uid set to `uid` (removed if "").
-static func with_uid(text: String, uid: String) -> String:
-	var lines: PackedStringArray = text.split("\n")
-	var head: String = lines[0]
-	var old: String = header_uid(text)
-	if old != "":
-		head = head.replace(" uid=\"%s\"" % old, "")
-	if uid != "":
-		head = head.trim_suffix("]") + " uid=\"%s\"]" % uid
-	lines[0] = head
-	return "\n".join(lines)

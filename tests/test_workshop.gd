@@ -65,14 +65,3 @@ func test_close() -> void:
 	assert_int(WorkshopLibrary.close(tabs, 0, 1)).is_equal(0)  # closing one before the active one
 	assert_str(str(tabs[0].path)).is_equal("b")
 	assert_int(WorkshopLibrary.close(tabs, 0, 0)).is_equal(-1)
-
-
-func test_b_copy_header_uid() -> void:
-	var a: String = "[gd_resource type=\"Resource\" script_class=\"WeaponDef\" format=3 uid=\"uid://abc\"]\n\n[resource]\nname = \"Spread\"\n"
-	assert_str(WorkshopLibrary.header_uid(a)).is_equal("uid://abc")
-	var b: String = WorkshopLibrary.with_uid(a, "")
-	assert_str(WorkshopLibrary.header_uid(b)).is_equal("")
-	assert_str(b.get_slice("\n", 0)).is_equal("[gd_resource type=\"Resource\" script_class=\"WeaponDef\" format=3]")
-	assert_str(WorkshopLibrary.header_uid(WorkshopLibrary.with_uid(b, "uid://abc"))).is_equal("uid://abc")
-	assert_str(WorkshopLibrary.with_uid(b, "uid://abc")).is_equal(a)
-	assert_str(WorkshopLibrary.b_path("res://content/weapons/spread.tres")).is_equal("res://tools/workshop/scratch/spread.b.tres")

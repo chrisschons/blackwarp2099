@@ -1,12 +1,13 @@
 @tool
 extends VBoxContainer
 ## A workspace: what the Workshop shows for one open item. Empty for every kind in WS1 (a heading
-## and what's coming); WS2–WS6 give weapons, effects, enemies and rigs their own.
+## and what's coming); WS2–WS6 give weapons, effects, enemies and rigs their own. Its actions go in
+## the work area's toolbar (fill_toolbar; WS-R1), not in the workspace.
 
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
 const DIM: Color = Color("#9a92ae")
 const COMING: Dictionary = {
-	&"weapons": "The bench: Bench in Live fires it at a dummy row; A/B puts a second version beside it.",
+	&"weapons": "The bench: Live fires it at a dummy row. Saved changes reach Live within half a second.",
 	&"projectiles": "Drag the points. Double-click an edge to add one, right-click a point to remove it.",
 	&"heavies": "WS2: try it in Live with the loadout.",
 	&"enemies": "Drag the rings: body radius, bite reach, sight. Spawn some in Live; changes reach them as you make them.",
@@ -41,16 +42,18 @@ func _ready() -> void:
 	where.text = path
 	where.modulate = DIM
 	add_child(where)
-	var row: HBoxContainer = HBoxContainer.new()
-	add_child(row)
-	if kind == &"rigs":
-		_button(row, "Open scene", "open", func() -> void: EditorInterface.open_scene_from_path(path))
-	_button(row, "Show in FileSystem", "search", func() -> void: EditorInterface.select_file(path))
 	var note: Label = Label.new()
 	note.text = COMING.get(kind, "")
 	note.modulate = DIM
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(note)
+
+
+## This kind's actions in the work area's toolbar (subclasses add theirs, then call this).
+func fill_toolbar(bar: HBoxContainer) -> void:
+	if WorkshopLibrary.kind_of(path) == &"rigs":
+		_button(bar, "Open scene", "open", func() -> void: EditorInterface.open_scene_from_path(path))
+	_button(bar, "", "search", func() -> void: EditorInterface.select_file(path), "Show in FileSystem")
 
 
 func _button(parent: Control, text: String, icon: String, f: Callable, tip: String = "") -> Button:

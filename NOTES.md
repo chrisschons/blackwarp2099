@@ -1255,3 +1255,30 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 - New test: a drill inside terrain moves on at `dig` × speed. 109 tests pass.
 
 **To try:** P screen → specials → Drill launcher. Tap into a line of enemies (one small drill grinding through), full charge while strafing up and down (a column of big drills), and fire into a wall (they bore through slowly). Tune in the inspector: the behaviour's sizes/grind, `drill.tres` `dig`, `bore_slow`.
+
+## WS-R1: the Workshop, first revision (2026-11-21)
+
+Chris's first revision: a Live you can look around in, Godot's three columns, per-kind toolbars, no A/B. Tools only: the game plays as before.
+
+- **Live** (`tools/workshop/live.tscn`, `live.gd`, new `live_view.gd` camera):
+  - **Walls on all four sides**, solid strips (24 units) in `room.solids` at the edges of the arena, so shots stop on them, the player and enemies are held inside (Live also clamps enemies whose brains steer through walls). The arena **is** the view at its fit zoom (1.875 world units per view pixel: 1280×720 → 2400×1350, the old size), so the walls sit on the view's edges.
+  - **Resizing: went with `size_changed`, no fallback radio.** Live listens to the viewport's `size_changed` and rebuilds the arena, walls, grid and camera limits (bodies are clamped back inside). Checked on macOS in a normal window: 1280×720 → 600×1000 gives a 2400×3999 arena that the view shows exactly; 900×900 a square one; back again fine. **Not checked: the embedded Game view** (can't drive it from here). If the embedded view doesn't resize the game window, the Game view's "stretch/fit" option should; else say so and I'll add the Horizontal/Vertical/Square fallback.
+  - **Camera:** wheel or trackpad pinch zooms toward the cursor (0.5× to 8× the fit), middle-drag, Space+drag or two-finger scroll pans, **0 / Home** fits the walls again (also **Reset view** in the Workshop). It runs on idle frames, so it works while paused.
+  - **Pause:** **P** in Live or **Pause** in the Workshop (time scale 0); **.** (or the step button) moves one physics frame. A new Live always starts unpaused.
+  - **Drag** the player or any enemy (paused or not): it stays where you drop it, velocity zeroed (an enemy's home moves with it). A press on an enemy without moving still clicks (a status onto it).
+  - **No auto Surge:** the meter is held at 0, Surge pickups don't drop in Live (`Tune.surge_drop` 0 while Live runs, put back on exit).
+- **Surge checkbox** in the weapon and enemy toolbars: on starts a Surge and holds it (no 6 s end) until unchecked. Live reports `state { paused, surge }` back on every change and after each setup, so the toolbar follows Live (P in Live) and Surge stays as set across relaunches (remembered).
+- **Layout:** Library | work area | inspector, each divider a 1 px line (`BORDER`, the Workshop palette's) that still drags and remembers its width. **No top bar:** the work area has the open tabs, then the active kind's toolbar:
+  - weapons, enemies: Live (launches; Stop while running), Surge, Pause, step, Reset view, sound, MW
+  - effects: Live, Send to Live
+  - rigs: New rig, Open scene (also a **+** on the Library's Rigs heading, for when nothing is open)
+  - every kind: show in FileSystem (the old body buttons moved here); Library reload sits by the filter
+  - **Status dot** (weapons, enemies, effects): grey Live not running, yellow running but not answering, green answering a ping (sent every second; hover for ping, frame time, fps). Ping is no longer a button.
+  - Nothing open: an empty state, no toolbar, no tab bar.
+- **A/B removed** from the bench, Live (one player, one row; stats come back as `bench`), `WorkshopLibrary` (the B-copy helpers and their test) and the remembered settings. Nothing else used it. `workshop-plan.md` has it under open questions ("removed in WS-R1, too confusing; revisit once the main editor UI settles"); PLAN.md's WS2 "done when" says so.
+- Tests: new `test_live_view.gd` (zoom about the cursor, limits, fit, walls, clamping); `test_live_bench.gd` now covers the arena and walls, dragging and strays held inside, Surge held past its length and never starting itself, pause and step. **117 tests pass.**
+- **macOS notes:** gdUnit's `simulate_frames` hangs at time scale 0 (its timers stop), so the pause test waits on plain frames. Middle mouse is also the heavy and Space the boost, so a middle-drag pan punches and a Space-drag boosts (the fixed player doesn't move; boost relics would fire).
+
+**To try:** open the Spread, Live, then: make the Game view tall (does the arena follow?), wheel-zoom into the row, pan, 0 to fit. P, drag dummies about, . to step, P again. Check Surge and watch it hold past 6 s; relaunch Live and see the box stay right. Open an effect: Send to Live is in the toolbar. Close every tab: the empty state.
+
+**Next:** Chris's verdict on WS-R1 (and the embedded resizing); then W2–W4 or L.
