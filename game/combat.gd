@@ -346,7 +346,7 @@ func hurt_player(n: Vector2, damage: float = 1.0) -> void:
 	if player.hurt > 0.0 or player.dead:
 		return
 	player.hurt = 1.0
-	player.position += n * 26.0
+	player.move_and_collide(n * 26.0)  # (stops at terrain, never into it)
 	add_shake(9.0)
 	fx.ink(player.position, n, Color("#35e0c0"), 10, 1.2)
 	if not player.take_damage(maxi(1, roundi(damage))) and not player.dead and not Tune.god:

@@ -186,3 +186,5 @@ func _clamp_to_room() -> void:
 	var r: float = ($Shape.shape as CircleShape2D).radius
 	position.x = clampf(position.x, r, room.size.x - r)
 	position.y = clampf(position.y, r, room.size.y - r)
+	if room.solids != null:  # shoved into terrain somehow (a hit, a push): climb back out
+		position = room.solids.push_out(position, r)

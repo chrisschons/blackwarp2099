@@ -21,3 +21,22 @@ ongoing trains of thought
 - alfie requests:
   THE ??? Scythe has long range, 50% to have tentidrills to come out of the ground, has icicle(no damage), super mario noises, and the scythe is glowing purple, multiplies scrap(money) looks frozen
   THE FROST SCEPTER also causes freezing. Next THE BURNING MACE causes burn it look like A strong spiked mace with green flames also looks really cool. My last idea is THE HONEY AXE causes bees to spawn 35% chance to spawn a big red bee and looks goopy and yellow. Those are my ideas ask me for more:).
+
+Drifting through the world…
+Roller girl hands in hoody
+Scooter delivery guy
+Lime scooter
+Isuzu work truck full of plants, on back of some sort of beast
+
+Entity
+Chain based snake dragon things
+Jelly fish
+Chomp, chained in place
+
+The sixiven hive mind goblin gnomes with too much energy, trouble focusing. Their goals are unknown
+
+Brute get guitars and speakers
+
+Garg (of the oil) of the stone men, oil dealer, when ink bleeds from the black into this dimension it forms a crude black oil, beloved by the heavy for their war machines, the brute for their engine burners and bbq seasoning, other races tbd.
+
+Pangea 7 of ??! 300-500 millions years ago give or take a week

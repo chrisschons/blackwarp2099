@@ -16,7 +16,7 @@ func _pieces(room_id: StringName) -> Dictionary:
 
 func test_every_room_loads_with_an_entrance() -> void:
 	var w: WorldDef = WorldDef.load_world()
-	assert_int(w.order.size()).is_equal(22)
+	assert_int(w.order.size()).is_equal(16)
 	for id: StringName in w.order:
 		var p: Dictionary = _pieces(id)
 		assert_str(String(p.id)).is_equal(String(id))

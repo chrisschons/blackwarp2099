@@ -1,4 +1,4 @@
-"""Writes rooms/enemy_room.tscn: a room with one of each enemy, for T3. Run from the project root.
+"""Writes rooms/sandbox/enemy_room.tscn: a room with one of each enemy, for T3. Run from the project root.
 Only while the scene isn't open with unsaved changes in Godot."""
 SOLIDS = [
     [(0, 1450), (3200, 1450), (3200, 1600), (0, 1600)],          # floor
@@ -74,4 +74,4 @@ out.append(node("Hud", "CanvasLayer", "."))
 out.append(node("Debug", "Label", "Hud", anchors_preset="2", anchor_top="1.0", anchor_bottom="1.0",
                 offset_left="12.0", offset_top="-140.0", offset_right="600.0", offset_bottom="-8.0",
                 grow_vertical="0", script='ExtResource("hud")'))
-open("rooms/enemy_room.tscn", "w").write("\n".join(out))
+open("rooms/sandbox/enemy_room.tscn", "w").write("\n".join(out))

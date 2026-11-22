@@ -74,14 +74,19 @@ func _physics_process(delta: float) -> void:
 		var magnet: float = MAGNET[_kind[i]]
 		if t > 0.35 and d < magnet:  # pulled harder the closer it gets
 			v += dir * (2600.0 * (1.0 - d / magnet) + 600.0) * delta
+			var side: Vector2 = v - dir * v.dot(dir)  # sideways speed bleeds off, so it can't orbit
+			v -= side * (1.0 - exp(-delta * 8.0))
 		v *= drag
 		if _kind[i] == INK and t > 0.35:  # a slow creep toward the player from anywhere
 			var along: float = v.dot(dir)
 			if along < INK_DRIFT:
 				v += dir * (INK_DRIFT - along) * minf(1.0, delta * 6.0)
 		_vel[i] = v
-		_pos[i] += v * delta
-		if d < reach and t > 0.2 and not player.dead:
+		var step: Vector2 = v * delta
+		# (caught if this step passes through reach too, so a fast one can't overshoot back and forth)
+		var passed: float = Geometry2D.get_closest_point_to_segment(player.position, _pos[i], _pos[i] + step).distance_to(player.position)
+		_pos[i] += step
+		if minf(d, passed) < reach and t > 0.2 and not player.dead:
 			_collect(_kind[i])
 			_remove(i)
 			continue

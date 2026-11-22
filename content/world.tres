@@ -4,29 +4,23 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"canyon", &"flight-room", &"upper-canyon", &"mortal-combat", &"test-room", &"long-ermpty-rail", &"brute-outpost", &"duncan-town", &"skyway", &"death-canyon-1", &"death-canyon-2", &"brute-bar", &"secret-stash", &"gold-coast", &"the-descent", &"hot-hot-heat", &"the-hollow-earth", &"undertown", &"bedroom", &"garage", &"depth-test", &"wave-room"])
+order = Array[StringName]([&"long-ermpty-rail", &"brute-outpost", &"duncan-town", &"skyway", &"death-canyon-1", &"death-canyon-2", &"brute-bar", &"secret-stash", &"gold-coast", &"the-descent", &"hot-hot-heat", &"the-hollow-earth", &"undertown", &"bedroom", &"garage", &"wave-room"])
 positions = {
 &"bedroom": Vector2(-1425, 564),
 &"brute-bar": Vector2(-301, 668),
 &"brute-outpost": Vector2(-346, 361),
-&"canyon": Vector2(1260, 648),
 &"death-canyon-1": Vector2(-33, 371),
 &"death-canyon-2": Vector2(420, 469),
-&"depth-test": Vector2(841, 938),
 &"duncan-town": Vector2(-1445, 399),
-&"flight-room": Vector2(1290, 868),
 &"garage": Vector2(-1315, 564),
 &"gold-coast": Vector2(-1939, 295),
 &"hot-hot-heat": Vector2(-2051, 1214),
 &"long-ermpty-rail": Vector2(-1118, 381),
-&"mortal-combat": Vector2(921, 434),
 &"secret-stash": Vector2(-58, 718),
 &"skyway": Vector2(-1013, -32),
-&"test-room": Vector2(921, 768),
 &"the-descent": Vector2(-1811, 658),
 &"the-hollow-earth": Vector2(-1140, 1296),
 &"undertown": Vector2(-196, 1084),
-&"upper-canyon": Vector2(1260, 463),
 &"wave-room": Vector2(1750, 1000)
 }
 start = &"wave-room"

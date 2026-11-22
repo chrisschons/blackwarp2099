@@ -59,14 +59,35 @@ func _ready() -> void:
 	_side.add_theme_constant_override("separation", 6)
 	margin.add_child(_side)
 	_reload()
+	if Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().filesystem_changed.connect(_on_files_changed)
 
 
 func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		var fs: EditorFileSystem = EditorInterface.get_resource_filesystem()
+		if fs.filesystem_changed.is_connected(_on_files_changed):
+			fs.filesystem_changed.disconnect(_on_files_changed)
 	if model != null:
 		model.free_rooms()
 
 
-func _reload() -> void:
+## A room's scene was deleted in the FileSystem dock: reload (keeping the selection) unless there
+## are unsaved changes, which a reload would drop.
+func _on_files_changed() -> void:
+	if model == null or not model.scenes_changed():
+		return
+	if not model.dirty.is_empty() or model.world_dirty:
+		_say("A room's scene was deleted. Reload to drop it from the world (unsaved changes go).")
+		return
+	var keep: StringName = _map.selection
+	_reload(false)
+	if model.rooms.has(keep):
+		_map.selection = keep
+		_build_side()
+
+
+func _reload(frame: bool = true) -> void:
 	if model != null:
 		model.free_rooms()
 	model = WorldModel.new()
@@ -75,9 +96,13 @@ func _reload() -> void:
 	_map.selection = &""
 	_build_side()
 	_map.queue_redraw()
-	_map.frame_all.call_deferred()
+	if frame:
+		_map.frame_all.call_deferred()
 	_say("%d rooms, %d exits" % [model.ids().size(), model.links().size()])
 	_save.text = "Save"
+	if not model.missing.is_empty():
+		_save.text = "Save*"
+		_say("Dropped %s (scene gone). Save to update world.tres." % ", ".join(model.missing))
 
 
 ## After an edit: redraw, and rebuild the panel (not while typing in it: `side` false).

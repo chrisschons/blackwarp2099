@@ -14,6 +14,7 @@ var rooms_dir: String
 var rooms: Dictionary = {}  ## id → Room (an edit copy of its scene)
 var dirty: Dictionary = {}  ## id → true: the room changed since it was loaded or saved
 var world_dirty: bool = false
+var missing: Array[StringName] = []  ## rooms in the world whose scene is gone (dropped on load)
 
 
 func _init(path: String = WorldDef.PATH, dir: String = WorldDef.ROOMS_DIR) -> void:
@@ -32,15 +33,46 @@ func load_all() -> void:
 		world = ResourceLoader.load(world_path, "", ResourceLoader.CACHE_MODE_REPLACE)
 	else:
 		world = WorldDef.new()
+	dirty.clear()
+	world_dirty = false
+	missing.clear()
 	for id: StringName in world.order:
 		var path: String = scene_path(id)
-		if not ResourceLoader.exists(path):
-			push_warning("World editor: no scene for room %s (%s)" % [id, path])
+		if not FileAccess.file_exists(path):
+			missing.append(id)
 			continue
 		var packed: PackedScene = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
 		rooms[id] = packed.instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
-	dirty.clear()
-	world_dirty = false
+	_drop_missing()
+
+
+## Rooms whose scene was deleted leave the world (order, map position, start) and every exit that
+## led to them leads nowhere. The world and those rooms are marked changed; Save writes it.
+func _drop_missing() -> void:
+	if missing.is_empty():
+		return
+	push_warning("World editor: no scene for %s; dropped from the world (Save to keep it)" % ", ".join(missing))
+	for id: StringName in missing:
+		world.order.erase(id)
+		world.positions.erase(id)
+	if missing.has(world.start):
+		world.start = world.order[0] if not world.order.is_empty() else &""
+	for id: StringName in rooms:
+		for x: Exit in exits(id):
+			if missing.has(x.to):
+				x.to = &""
+				x.at = &""
+				dirty[id] = true
+	world_dirty = true
+
+
+## True when a loaded room's scene was deleted on disk since load_all() (rooms made with
+## new_room() and not saved yet don't count).
+func scenes_changed() -> bool:
+	for id: StringName in rooms:
+		if not dirty.has(id) and not FileAccess.file_exists(scene_path(id)):
+			return true
+	return false
 
 
 func free_rooms() -> void:
