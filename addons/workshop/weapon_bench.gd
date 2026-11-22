@@ -6,6 +6,7 @@ extends "res://addons/workshop/workspace.gd"
 ## are in the toolbar (workshop_view.gd). (A/B was removed in WS-R1.)
 
 const ACCENT: Color = Color("#ffd447")
+const CELL: float = 190.0  ## a loadout cell's width (the lists wrap to fit the panel)
 ## Readout rows: label, stats key, format.
 const READOUTS: Array[Array] = [
 	["DPS now (3 s)", "dps", "%.1f"],
@@ -209,34 +210,52 @@ func _build_loadout() -> void:
 	var heavies: Array = WorkshopLibrary.files_in("res://content/heavies", "tres")
 	_pick(r, _names(heavies), heavies.find(str(_opt("heavy", "res://content/heavies/punch.tres"))),
 		func(i: int) -> void: _put("heavy", heavies[i]))
-	_label(box, "Carry with it")
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 3
-	box.add_child(grid)
-	for p: String in WorkshopLibrary.files_in("res://content/weapons", "tres"):
-		if p == path:
-			continue
-		var cb: CheckBox = _check(grid, WorkshopLibrary.label(p), (_opt("extras", []) as Array).has(p), func(on: bool) -> void:
-			var ex: Array = (_opt("extras", []) as Array).duplicate()
-			ex.erase(p)
-			if on:
-				ex.append(p)
-			_put("extras", ex))
-		_mark_legendary(cb, p)
+	var weapons: Array = WorkshopLibrary.files_in("res://content/weapons", "tres")
+	for slot: Array in [[WeaponDef.Slot.PRIMARY, "Carry with it: primaries"], [WeaponDef.Slot.SPECIAL, "Carry with it: specials"]]:
+		_label(box, slot[1])
+		var flow: HFlowContainer = _flow(box)
+		for p: String in weapons:
+			var w: WeaponDef = load(p) as WeaponDef
+			if p == path or w == null or w.slot != slot[0]:
+				continue
+			var cb: CheckBox = _check(flow, WorkshopLibrary.label(p), (_opt("extras", []) as Array).has(p), func(on: bool) -> void:
+				var ex: Array = (_opt("extras", []) as Array).duplicate()
+				ex.erase(p)
+				if on:
+					ex.append(p)
+				_put("extras", ex))
+			cb.custom_minimum_size.x = CELL
+			cb.clip_text = true
+			_mark_legendary(cb, p)
 	_label(box, "Relics (copies)")
-	var rg: GridContainer = GridContainer.new()
-	rg.columns = 4
-	box.add_child(rg)
+	var rf: HFlowContainer = _flow(box)
 	for p: String in WorkshopLibrary.files_in("res://content/relics", "tres"):
 		var id: String = WorkshopLibrary.label(p)
-		_label(rg, id)
-		_spin(rg, float((_opt("relics", {}) as Dictionary).get(id, 0)), 0, 9, 1, func(v: float) -> void:
+		var cell: HBoxContainer = HBoxContainer.new()
+		cell.custom_minimum_size.x = CELL
+		rf.add_child(cell)
+		var l: Label = _label(cell, id)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.clip_text = true
+		l.tooltip_text = id
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		_spin(cell, float((_opt("relics", {}) as Dictionary).get(id, 0)), 0, 9, 1, func(v: float) -> void:
 			var rel: Dictionary = (_opt("relics", {}) as Dictionary).duplicate()
 			if v > 0:
 				rel[id] = int(v)
 			else:
 				rel.erase(id)
 			_put("relics", rel))
+
+
+## Cells that wrap to the panel's width (as many columns as fit, each CELL wide).
+func _flow(parent: Control) -> HFlowContainer:
+	var f: HFlowContainer = HFlowContainer.new()
+	f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	f.add_theme_constant_override(&"h_separation", 12)
+	f.add_theme_constant_override(&"v_separation", 4)
+	parent.add_child(f)
+	return f
 
 
 # ---------------- readouts ----------------
