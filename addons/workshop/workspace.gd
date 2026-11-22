@@ -7,7 +7,6 @@ extends VBoxContainer
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
 const DIM: Color = Color("#9a92ae")
 const COMING: Dictionary = {
-	&"weapons": "The bench: Demo fires it at a dummy row. Saved changes reach Demo within half a second.",
 	&"projectiles": "Drag the points. Double-click an edge to add one, right-click a point to remove it.",
 	&"heavies": "WS2: try it in Demo with the loadout.",
 	&"enemies": "Drag the rings: body radius, bite reach, sight. Spawn some in Demo; changes reach them as you make them.",
@@ -37,16 +36,15 @@ func _ready() -> void:
 	var title: Label = Label.new()
 	title.text = WorkshopLibrary.label(path)
 	title.add_theme_font_size_override(&"font_size", 22)
+	title.tooltip_text = path  # (the path is in the tooltip, not on the page)
+	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	head.add_child(title)
-	var where: Label = Label.new()
-	where.text = path
-	where.modulate = DIM
-	add_child(where)
-	var note: Label = Label.new()
-	note.text = COMING.get(kind, "")
-	note.modulate = DIM
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(note)
+	if COMING.has(kind):
+		var note: Label = Label.new()
+		note.text = COMING[kind]
+		note.modulate = DIM
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(note)
 
 
 ## This kind's actions in the work area's toolbar (subclasses add theirs, then call this).
