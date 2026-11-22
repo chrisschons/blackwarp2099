@@ -40,6 +40,30 @@ static func files_in(dir: String, ext: String) -> PackedStringArray:
 	return out
 
 
+## The Library's sections from scan()'s files: one per kind, except weapons, which split into
+## Primary and Special by `slot_of(path)` (true for a special). Each: { id, kind, title, dir, paths }.
+static func sections(files: Dictionary, slot_of: Callable) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for k: Dictionary in KINDS:
+		var paths: PackedStringArray = files.get(k.id, PackedStringArray())
+		if k.id != &"weapons":
+			out.append({ "id": String(k.id), "kind": k.id, "title": k.title, "dir": k.dir, "paths": paths })
+			continue
+		var prim: PackedStringArray = []
+		var spec: PackedStringArray = []
+		for p: String in paths:
+			(spec if slot_of.call(p) else prim).append(p)
+		out.append({ "id": "weapons_primary", "kind": k.id, "title": "Primary weapons", "dir": k.dir, "paths": prim })
+		out.append({ "id": "weapons_special", "kind": k.id, "title": "Special weapons", "dir": k.dir, "paths": spec })
+	return out
+
+
+## A weapon file is a special (else a primary).
+static func is_special(path: String) -> bool:
+	var w: WeaponDef = load(path) as WeaponDef if ResourceLoader.exists(path) else null
+	return w != null and w.slot == WeaponDef.Slot.SPECIAL
+
+
 ## The kind a path belongs to (&"" for none).
 static func kind_of(path: String) -> StringName:
 	for k: Dictionary in KINDS:

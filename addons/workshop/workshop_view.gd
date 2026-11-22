@@ -369,14 +369,14 @@ func _fill_library() -> void:
 		c.queue_free()
 	_lists.clear()
 	var text: String = _filter.text.strip_edges()
-	for k: Dictionary in WorkshopLibrary.KINDS:
+	for k: Dictionary in WorkshopLibrary.sections(_files, func(p: String) -> bool: return WorkshopLibrary.is_special(p)):
 		var shown: PackedStringArray = []
-		for p: String in _files.get(k.id, PackedStringArray()):
+		for p: String in k.paths:
 			if WorkshopLibrary.matches(p, text):
 				shown.append(p)
 		if text != "" and shown.is_empty():
 			continue
-		var open: bool = text != "" or not _collapsed.get(String(k.id), false)
+		var open: bool = text != "" or not _collapsed.get(k.id, false)
 		var head_row: HBoxContainer = HBoxContainer.new()
 		_sections.add_child(head_row)
 		var head: Button = Button.new()
@@ -388,14 +388,14 @@ func _fill_library() -> void:
 		head.add_theme_color_override(&"font_color", TEXT)
 		head.tooltip_text = k.dir
 		head_row.add_child(head)
-		if k.id == &"rigs":
+		if k.kind == &"rigs":
 			var add: Button = _button(head_row, "", "plus", _new_rig, "Make a new rig (rigs/<name>.tscn) and open it")
 			add.flat = true
 		var list: ItemList = ItemList.new()
 		list.auto_height = true
 		list.visible = open
 		list.focus_mode = Control.FOCUS_NONE
-		var icon: Texture2D = ICONS.get_icon(String(k.id), DIM)
+		var icon: Texture2D = ICONS.get_icon(String(k.kind), DIM)
 		for p: String in shown:
 			var i: int = list.add_item(WorkshopLibrary.label(p), icon)
 			list.set_item_metadata(i, p)
@@ -406,7 +406,7 @@ func _fill_library() -> void:
 		list.item_activated.connect(func(i: int) -> void: _open(str(list.get_item_metadata(i)), true))
 		_sections.add_child(list)
 		_lists[k.id] = list
-		var id: String = String(k.id)
+		var id: String = k.id
 		head.pressed.connect(func() -> void:
 			if _filter.text.strip_edges() != "":
 				return

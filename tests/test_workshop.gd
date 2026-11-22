@@ -65,3 +65,15 @@ func test_close() -> void:
 	assert_int(WorkshopLibrary.close(tabs, 0, 1)).is_equal(0)  # closing one before the active one
 	assert_str(str(tabs[0].path)).is_equal("b")
 	assert_int(WorkshopLibrary.close(tabs, 0, 0)).is_equal(-1)
+
+
+func test_weapons_split_into_primary_and_special_sections() -> void:
+	var files: Dictionary = { &"weapons": PackedStringArray(["a/spread.tres", "a/bomb.tres"]), &"rigs": PackedStringArray(["r/x.tscn"]) }
+	var out: Array[Dictionary] = WorkshopLibrary.sections(files, func(p: String) -> bool: return p.contains("bomb"))
+	assert_str(out[0].id).is_equal("weapons_primary")
+	assert_array(Array(out[0].paths)).contains_exactly(["a/spread.tres"])
+	assert_str(out[1].id).is_equal("weapons_special")
+	assert_array(Array(out[1].paths)).contains_exactly(["a/bomb.tres"])
+	assert_int(out.size()).is_equal(WorkshopLibrary.KINDS.size() + 1)
+	assert_bool(WorkshopLibrary.is_special("res://content/weapons/bomb.tres")).is_true()
+	assert_bool(WorkshopLibrary.is_special("res://content/weapons/spread.tres")).is_false()
