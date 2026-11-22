@@ -1289,3 +1289,4 @@ Chris's first revision: a Live you can look around in, Godot's three columns, pe
 - With the editor open: turn the Workshop plugin off and on (Project Settings → Plugins), or restart the editor, so it picks up the renamed scripts.
 - **Bench loadout wraps:** "Carry with it" is two lists now, primaries and specials, and both lists and the relics flow to the panel's width (190 px cells, as many columns as fit) instead of fixed 3- and 4-column grids.
 - **Bench loadout, again:** three 220 px columns side by side, Primary | Special | Relic (copies), each a plain list (they stack if the panel is too narrow). Workspaces no longer print their res:// path (it's the title's tooltip), and the bench's note at the top is gone.
+- **Loadout columns share the width:** a third each (stretch ratio 1:1:1), at least 160 px; they no longer wrap.

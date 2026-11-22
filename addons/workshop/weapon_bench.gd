@@ -6,7 +6,7 @@ extends "res://addons/workshop/workspace.gd"
 ## are in the toolbar (workshop_view.gd). (A/B was removed in WS-R1.)
 
 const ACCENT: Color = Color("#ffd447")
-const CELL: float = 220.0  ## a loadout column's width
+const CELL: float = 160.0  ## a loadout column's narrowest (they share the width equally)
 ## Readout rows: label, stats key, format.
 const READOUTS: Array[Array] = [
 	["DPS now (3 s)", "dps", "%.1f"],
@@ -210,11 +210,10 @@ func _build_loadout() -> void:
 	var heavies: Array = WorkshopLibrary.files_in("res://content/heavies", "tres")
 	_pick(r, _names(heavies), heavies.find(str(_opt("heavy", "res://content/heavies/punch.tres"))),
 		func(i: int) -> void: _put("heavy", heavies[i]))
-	# Three columns, Primary | Special | Relic, side by side (they wrap under each other if the panel is narrow).
-	var cols: HFlowContainer = HFlowContainer.new()
+	# Three columns, Primary | Special | Relic: a third of the width each (stretch 1:1:1), never under CELL.
+	var cols: HBoxContainer = HBoxContainer.new()
 	cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override(&"h_separation", 24)
-	cols.add_theme_constant_override(&"v_separation", 12)
+	cols.add_theme_constant_override(&"separation", 24)
 	box.add_child(cols)
 	var weapons: Array = WorkshopLibrary.files_in("res://content/weapons", "tres")
 	for slot: Array in [[WeaponDef.Slot.PRIMARY, "Primary"], [WeaponDef.Slot.SPECIAL, "Special"]]:
@@ -250,10 +249,12 @@ func _build_loadout() -> void:
 			_put("relics", rel))
 
 
-## A loadout column, CELL wide, under its heading.
+## A loadout column under its heading: an equal share of the width, at least CELL.
 func _column(parent: Control, title: String) -> VBoxContainer:
 	var col: VBoxContainer = VBoxContainer.new()
 	col.custom_minimum_size.x = CELL
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_stretch_ratio = 1.0
 	parent.add_child(col)
 	var l: Label = _label(col, title)
 	l.modulate = DIM
