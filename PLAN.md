@@ -310,7 +310,7 @@ Import their JSON (extend `JsonImport.import_heavies()` and `tools/import.tscn -
 
 ## WS. The Workshop (after H3)
 
-**Why:** a place to build enemies, test weapons and edit effects, and where the tools' UI gets to be fun. The reasoning, the options and the workspace detail are in **`workshop-plan.md`**; read it first. The shape: a **Workshop** tab in the editor (`addons/workshop/`, like the World tab) for building, plus a **Live** scene (`tools/workshop/live.tscn`, grown from the playground) that the tab launches and drives through `EditorDebuggerPlugin` messages.
+**Why:** a place to build enemies, test weapons and edit effects, and where the tools' UI gets to be fun. The reasoning, the options and the workspace detail are in **`workshop-plan.md`**; read it first. The shape: a **Workshop** tab in the editor (`addons/workshop/`, like the World tab) for building, plus a **Demo** scene (`tools/workshop/demo.tscn`; called Live until WS-R1; grown from the playground) that the tab launches and drives through `EditorDebuggerPlugin` messages.
 
 ### WS0. Spike (half a day). Stop for Chris.
 
@@ -326,7 +326,7 @@ Three throwaway checks in 4.7, in a scratch branch or folder; nothing here is ke
 
 - `addons/workshop/` main-screen plugin: the **Workshop** tab.
 - **Library** column: sections for Weapons, Projectiles, Heavies, Enemies, Rigs, Effects, Statuses, Relics, Waves (read from `content/` and `rigs/`), each collapsible, with a filter. Single click previews in the workspace; double click or an edit pins (preview-tab rule).
-- **Workspace area** with an empty workspace per kind (filled in WS2–WS6), the inspector beside it (per WS0), and the **Live** button that launches `tools/workshop/live.tscn` with the message channel from WS0.
+- **Workspace area** with an empty workspace per kind (filled in WS2–WS6), the inspector beside it (per WS0), and the **Live** button (now **Demo**) that launches `tools/workshop/demo.tscn` with the message channel from WS0.
 - Theme: dark, effect-yellow accent, our own icons; panels resize and remember their size.
 - **Done when:** every content file shows in the Library and opens to its (empty) workspace, and Live launches and answers a ping.
 

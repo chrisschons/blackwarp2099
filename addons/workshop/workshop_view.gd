@@ -6,12 +6,12 @@ extends PanelContainer
 ##   filter. A single click previews an item; a double click (or an edit) pins it. Rigs has a +.
 ## - **Work area**: the open items as tabs (the preview tab's icon is dim), then the active kind's
 ##   own toolbar, then its workspace (workspace.gd and the ones in WORKSPACES). Nothing open: an
-##   empty state, no toolbar. Kinds that use Live (LIVE_KINDS) get a status dot in the toolbar:
-##   grey Live isn't running, yellow connecting (running, not answering yet), green answering.
+##   empty state, no toolbar. Kinds that use Demo (DEMO_KINDS) get a status dot in the toolbar:
+##   grey Demo isn't running, yellow connecting (running, not answering yet), green answering.
 ## - **Inspector**: Godot's own EditorInspector on the item's .tres (WS0), with Save. Rigs are
 ##   edited in their scene, not here.
 ## Column widths, collapsed sections, open tabs and the bench settings are remembered per project.
-## Nothing here touches the game: Live runs as its own process.
+## Nothing here touches the game: Demo runs as its own process.
 
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
 const WORKSPACE: Script = preload("res://addons/workshop/workspace.gd")
@@ -23,14 +23,14 @@ const WORKSPACES: Dictionary = {
 	&"enemies": preload("res://addons/workshop/enemy_lab.gd"),
 	&"rigs": preload("res://addons/workshop/rig_lab.gd"),
 }
-## Kinds whose workspace drives Live (the toolbar's Live button and status dot).
-const LIVE_KINDS: Array[StringName] = [&"weapons", &"enemies", &"effects"]
+## Kinds whose workspace drives Demo (the toolbar's Demo button and status dot).
+const DEMO_KINDS: Array[StringName] = [&"weapons", &"enemies", &"effects"]
 ## Kinds whose toolbar also has Surge, Pause, Step and Reset view.
 const SIM_KINDS: Array[StringName] = [&"weapons", &"enemies"]
-const LIVE: String = "res://tools/workshop/live.tscn"
+const DEMO: String = "res://tools/workshop/demo.tscn"
 const META: String = "workshop"
 const PING_EVERY: float = 1.0
-const ANSWER_MS: int = 2500  ## a pong this recent: Live is answering
+const ANSWER_MS: int = 2500  ## a pong this recent: Demo is answering
 
 const ACCENT: Color = Color("#ffd447")  ## the effect yellow
 const INK: Color = Color("#0b0a12")
@@ -43,7 +43,7 @@ const DOT_OFF: Color = Color("#6b6578")
 const DOT_WAIT: Color = Color("#ffd447")
 const DOT_ON: Color = Color("#4fd27a")
 
-## Live's numbers, four times a second (the bench shows them).
+## Demo's numbers, four times a second (the bench shows them).
 signal stats(data: Dictionary)
 ## The inspected resource changed (an inspector edit, or a workspace's).
 signal edited
@@ -77,12 +77,12 @@ var _dot: Control
 var _dot_color: Color = DOT_OFF
 var _ping_timer: Timer
 var _ping_at: int = 0
-var _pong_at: int = -1  ## ticks (ms) of the last pong; -1 none since Live started
+var _pong_at: int = -1  ## ticks (ms) of the last pong; -1 none since Demo started
 var _ping_info: String = ""
-var _live_on: bool = false
+var _demo_on: bool = false
 var _held: Object  ## what the embedded inspector is editing (see inspect)
-# The toolbar's Live widgets (only while a Live kind is open).
-var _live_btn: Button
+# The toolbar's Demo widgets (only while a Demo kind is open).
+var _demo_btn: Button
 var _surge_box: CheckBox
 var _pause_btn: Button
 var _sound: Button
@@ -216,7 +216,7 @@ func _build_workspace() -> Control:
 	return col
 
 
-## The work area's toolbar: the kind's actions (_tools), a status line, Live's dot.
+## The work area's toolbar: the kind's actions (_tools), a status line, Demo's dot.
 func _build_toolbar() -> Control:
 	_toolbar = PanelContainer.new()
 	var sb: StyleBoxFlat = _flat(PANEL)
@@ -272,39 +272,39 @@ func _build_inspector() -> Control:
 
 # ---------------- the toolbar ----------------
 
-## The active kind's toolbar: Live's controls for the kinds that use it, New rig for rigs, then
+## The active kind's toolbar: Demo's controls for the kinds that use it, New rig for rigs, then
 ## whatever the workspace adds (its fill_toolbar).
 func _fill_toolbar(kind: StringName, w: Node) -> void:
 	for c: Node in _tools.get_children():
 		_tools.remove_child(c)
 		c.queue_free()
-	_live_btn = null
+	_demo_btn = null
 	_surge_box = null
 	_pause_btn = null
 	_sound = null
 	_mw = null
-	if kind in LIVE_KINDS:
-		_live_btn = _button(_tools, "Live", "live", _toggle_live, "")
-		_say_live_button()
+	if kind in DEMO_KINDS:
+		_demo_btn = _button(_tools, "Demo", "demo", _toggle_demo, "")
+		_say_demo_button()
 	if kind in SIM_KINDS:
 		_surge_box = CheckBox.new()
 		_surge_box.text = "Surge"
-		_surge_box.tooltip_text = "Surge in Live: on for as long as this is checked"
+		_surge_box.tooltip_text = "Surge in Demo: on for as long as this is checked"
 		_surge_box.button_pressed = bool(bench.get("surge", false))
 		_surge_box.toggled.connect(func(on: bool) -> void:
 			bench["surge"] = on
 			save_bench()
 			send("surge", [on]))
 		_tools.add_child(_surge_box)
-		_pause_btn = _button(_tools, "Pause", "pause", func() -> void: pass, "Freeze Live (P in Live). The view and dragging still work.")
+		_pause_btn = _button(_tools, "Pause", "pause", func() -> void: pass, "Freeze Demo (P in Demo). The view and dragging still work.")
 		_pause_btn.toggle_mode = true
 		_pause_btn.button_pressed = bool(bench.get("paused", false))
 		_pause_btn.toggled.connect(func(on: bool) -> void:
 			bench["paused"] = on
 			save_bench()
 			send("pause", [on]))
-		_button(_tools, "", "step", func() -> void: send("step"), "One frame forward while paused (. in Live)")
-		_button(_tools, "Reset view", "fit", func() -> void: send("fit"), "Fit Live's view to its walls (0 in Live)")
+		_button(_tools, "", "step", func() -> void: send("step"), "One frame forward while paused (. in Demo)")
+		_button(_tools, "Reset view", "fit", func() -> void: send("fit"), "Fit Demo's view to its walls (0 in Demo)")
 		_sound = _button(_tools, "", "sound", _toggle_sound, "")
 		_say_sound()
 		_mw = _button(_tools, "MW", "sounds", _toggle_mw, "")
@@ -313,38 +313,38 @@ func _fill_toolbar(kind: StringName, w: Node) -> void:
 		_button(_tools, "New rig", "plus", _new_rig, "Make a new rig (rigs/<name>.tscn) and open it")
 	if w != null and w.has_method(&"fill_toolbar"):
 		w.call(&"fill_toolbar", _tools)
-	_dot.visible = kind in LIVE_KINDS
+	_dot.visible = kind in DEMO_KINDS
 	_say_dot()
 
 
-func _toggle_live() -> void:
-	if _live_on:
+func _toggle_demo() -> void:
+	if _demo_on:
 		EditorInterface.stop_playing_scene()
 	else:
-		launch_live()
+		launch_demo()
 
 
-func _say_live_button() -> void:
-	if not is_instance_valid(_live_btn):
+func _say_demo_button() -> void:
+	if not is_instance_valid(_demo_btn):
 		return
-	_live_btn.text = "Stop" if _live_on else "Live"
-	_live_btn.icon = ICONS.get_icon("stop" if _live_on else "live", INK)
-	_live_btn.tooltip_text = "Stop the running scene" if _live_on else "Launch Live (tools/workshop/live.tscn) in the Game view"
+	_demo_btn.text = "Stop" if _demo_on else "Demo"
+	_demo_btn.icon = ICONS.get_icon("stop" if _demo_on else "demo", INK)
+	_demo_btn.tooltip_text = "Stop the running scene" if _demo_on else "Launch Demo (tools/workshop/demo.tscn) in the Game view"
 	for s: String in ["normal", "hover", "pressed", "focus"]:
 		var st: StyleBoxFlat = _flat(ACCENT if s != "hover" else ACCENT.lightened(0.2), 4)
 		st.content_margin_left = 10
 		st.content_margin_right = 12
-		_live_btn.add_theme_stylebox_override(StringName(s), st)
+		_demo_btn.add_theme_stylebox_override(StringName(s), st)
 	for s: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		_live_btn.add_theme_color_override(StringName(s), INK)
+		_demo_btn.add_theme_color_override(StringName(s), INK)
 
 
 ## Grey: not running. Yellow: running, no answer yet (or lately). Green: answering pings.
 func _say_dot() -> void:
-	var answering: bool = _live_on and _pong_at >= 0 and Time.get_ticks_msec() - _pong_at < ANSWER_MS
-	_dot_color = DOT_ON if answering else (DOT_WAIT if _live_on else DOT_OFF)
-	_dot.tooltip_text = ("Live: answering   " + _ping_info) if answering else (
-		"Live: connecting…" if _live_on else "Live isn't running")
+	var answering: bool = _demo_on and _pong_at >= 0 and Time.get_ticks_msec() - _pong_at < ANSWER_MS
+	_dot_color = DOT_ON if answering else (DOT_WAIT if _demo_on else DOT_OFF)
+	_dot.tooltip_text = ("Demo: answering   " + _ping_info) if answering else (
+		"Demo: connecting…" if _demo_on else "Demo isn't running")
 	_dot.queue_redraw()
 
 
@@ -639,20 +639,20 @@ func _new_rig() -> void:
 	name_edit.grab_focus()
 
 
-# ---------------- Live ----------------
+# ---------------- Demo ----------------
 
-func launch_live() -> void:
-	EditorInterface.play_custom_scene(LIVE)
+func launch_demo() -> void:
+	EditorInterface.play_custom_scene(DEMO)
 	_pong_at = -1
-	say("Live: starting…")
+	say("Demo: starting…")
 
 
-func live_on() -> bool:
-	return _live_on
+func demo_on() -> bool:
+	return _demo_on
 
 
 func _on_ping_timer() -> void:
-	if _live_on:
+	if _demo_on:
 		_ping_at = Time.get_ticks_usec()
 		send("ping", [_ping_at])
 	if is_instance_valid(_dot) and _dot.is_visible_in_tree():
@@ -670,7 +670,7 @@ func _say_sound() -> void:
 		return
 	var off: bool = bool(_recall("muted", false))
 	_sound.icon = ICONS.get_icon("muted" if off else "sound")
-	_sound.tooltip_text = "Live is muted (click for sound)" if off else "Live plays sound (click to mute)"
+	_sound.tooltip_text = "Demo is muted (click for sound)" if off else "Demo plays sound (click to mute)"
 
 
 func _toggle_mw() -> void:
@@ -684,11 +684,11 @@ func _say_mw() -> void:
 		return
 	var on: bool = bool(_recall("music_weapons", true))
 	_mw.text = "MW on" if on else "MW off"
-	_mw.tooltip_text = ("Live plays the music-based weapon sounds (click for the old ones)" if on
-		else "Live plays each weapon's own sounds (click for the music-based ones)")
+	_mw.tooltip_text = ("Demo plays the music-based weapon sounds (click for the old ones)" if on
+		else "Demo plays each weapon's own sounds (click for the music-based ones)")
 
 
-## Send Live a message (false when it isn't running).
+## Send Demo a message (false when it isn't running).
 func send(message: String, data: Array = []) -> bool:
 	return bridge != null and bool(bridge.call(&"send", message, data))
 
@@ -703,7 +703,7 @@ func bench_weapon() -> String:
 	return path if WorkshopLibrary.kind_of(path) == &"weapons" else str(bench.get("last_weapon", ""))
 
 
-## Live's whole setup from the bench settings (see tools/workshop/live.gd).
+## Demo's whole setup from the bench settings (see tools/workshop/demo.gd).
 func send_setup() -> void:
 	var c: Dictionary = bench.duplicate(true)
 	for k: String in ["last_weapon", "fx", "fold_loadout"]:
@@ -713,29 +713,29 @@ func send_setup() -> void:
 
 
 func _on_running(on: bool) -> void:
-	_live_on = on
-	if not on:  # a new Live starts running (Surge is kept: it's the Workshop's to say)
+	_demo_on = on
+	if not on:  # a new Demo starts running (Surge is kept: it's the Workshop's to say)
 		_pong_at = -1
 		say("")
 		bench["paused"] = false
 		save_bench()
 		if is_instance_valid(_pause_btn):
 			_pause_btn.set_pressed_no_signal(false)
-	_say_live_button()
+	_say_demo_button()
 	_say_dot()
 
 
 func _on_got(message: String, data: Array) -> void:
 	match message:
 		"hello":
-			_live_on = true
+			_demo_on = true
 			_pong_at = Time.get_ticks_msec()
 			say("")
 			send("open", [_active_path()])
 			send_setup()
 			send("mute", [bool(_recall("muted", false))])
 			send("music_weapons", [bool(_recall("music_weapons", true))])
-			_say_live_button()
+			_say_demo_button()
 			_say_dot()
 		"pong":
 			_pong_at = Time.get_ticks_msec()
@@ -750,7 +750,7 @@ func _on_got(message: String, data: Array) -> void:
 				stats.emit(data[0])
 
 
-## Live's pause and Surge (it may have changed them itself: P in Live).
+## Demo's pause and Surge (it may have changed them itself: P in Demo).
 func _on_state(s: Dictionary) -> void:
 	bench["paused"] = bool(s.get("paused", false))
 	bench["surge"] = bool(s.get("surge", false))

@@ -1,7 +1,7 @@
 @tool
 extends EditorPlugin
 ## Adds the Workshop tab next to 2D, Script, World and AssetLib (see workshop_view.gd), and the
-## debugger bridge that talks to Live (bridge.gd).
+## debugger bridge that talks to Demo (bridge.gd).
 
 const VIEW: Script = preload("res://addons/workshop/workshop_view.gd")
 const BRIDGE: Script = preload("res://addons/workshop/bridge.gd")

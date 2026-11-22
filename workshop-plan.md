@@ -26,7 +26,7 @@ Draft 1, 2026-11-20. A place to build enemies, test weapons and edit effects, an
   - opening an item opens its **workspace** (no mode switching); single click previews, double click or an edit pins (the Studio preview-tab rule)
   - custom workspaces for rigs, effects and projectile shapes, with previews in the editor
   - Godot's inspector for plain fields (embedded in the tab if `EditorInspector` allows it, else the main Inspector dock via `EditorInterface.edit_resource`)
-- **Live** is a Workshop scene (`tools/workshop/live.tscn`) that grows out of the playground:
+- **Live** (renamed **Demo** in WS-R1: `tools/workshop/demo.tscn`) is a Workshop scene that grows out of the playground:
   - the tab launches it with `EditorInterface.play_custom_scene` into Godot's embedded Game view
   - the tab sends commands through an `EditorDebuggerPlugin` ↔ `EngineDebugger` message channel: spawn this enemy, set the loadout, play this effect, pause, step, time scale; Live sends back readouts (DPS, kills, procs, frame time)
   - saved `.tres` files hot-reload in Live as they do in the playground today

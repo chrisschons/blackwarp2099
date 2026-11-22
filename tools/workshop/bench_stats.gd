@@ -1,8 +1,8 @@
 class_name BenchStats
 extends RefCounted
-## One lane's numbers on the Workshop bench (Live): damage, DPS over a recent window and since
+## One lane's numbers on the Workshop bench (Demo): damage, DPS over a recent window and since
 ## the start, kills, shots, relic procs, and time to kill the dummy row (a round runs from the
-## row appearing to its last dummy dying). Times are Live's own clock, in seconds.
+## row appearing to its last dummy dying). Times are Demo's own clock, in seconds.
 
 ## DPS "now" is the damage over this many seconds.
 const WINDOW: float = 3.0
@@ -66,7 +66,7 @@ func ttk_avg() -> float:
 	return s / rounds.size()
 
 
-## What Live sends the tab.
+## What Demo sends the tab.
 func summary(t: float) -> Dictionary:
 	return { "dps": dps_now(t), "dps_all": dps_all(t), "damage": damage, "kills": kills, "shots": shots,
 		"ttk": rounds[-1] if not rounds.is_empty() else 0.0, "ttk_avg": ttk_avg(), "rounds": rounds.size(),

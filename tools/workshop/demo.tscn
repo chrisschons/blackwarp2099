@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://tools/workshop/live.gd" id="live"]
+[ext_resource type="Script" path="res://tools/workshop/demo.gd" id="demo"]
 [ext_resource type="Script" path="res://tools/playground/grid.gd" id="grid"]
 [ext_resource type="Script" path="res://tools/playground/trajectory.gd" id="trajectory"]
 [ext_resource type="Script" path="res://game/combat.gd" id="combat"]
@@ -11,15 +11,15 @@
 [ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
 [ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
 [ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
-[ext_resource type="Script" path="res://tools/workshop/live_view.gd" id="camera"]
+[ext_resource type="Script" path="res://tools/workshop/demo_view.gd" id="camera"]
 [ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
 
-[node name="Live" type="Node2D"]
-script = ExtResource("live")
+[node name="Demo" type="Node2D"]
+script = ExtResource("demo")
 size = Vector2(2400, 1350)
 view = 1350.0
 

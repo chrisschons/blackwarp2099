@@ -2,9 +2,9 @@
 extends "res://addons/workshop/workspace.gd"
 ## The enemy workspace (WS4). Two views with draggable rings: **Body** (radius, and the bite's
 ## reach beyond it; the rig at rest if it has one) and **Sight** (the brain's sight, with the body
-## and a player to scale). Each drag is one undo step. In Live: spawn 1, 5 or 20 ahead of the player,
+## and a player to scale). Each drag is one undo step. In Demo: spawn 1, 5 or 20 ahead of the player,
 ## brains on or off, the trace (paths, sight, state, tells), dummy rows off; every change here (a
-## ring, or the inspector) is sent to Live at once, saved or not, so the spawned ones change as you
+## ring, or the inspector) is sent to Demo at once, saved or not, so the spawned ones change as you
 ## tune. "Use as the dummy row" times kills against the loadout on the bench; "Send to wave" adds it
 ## to a wave's mix.
 
@@ -33,7 +33,7 @@ func _ready() -> void:
 	if _def == null or view == null:
 		return
 	_build_views()
-	_build_live()
+	_build_demo()
 	_build_wave()
 	view.connect(&"edited", _send_tune)
 	view.connect(&"stats", _on_stats)
@@ -215,11 +215,11 @@ func _commit() -> void:
 	view.call(&"mark_edited")
 
 
-# ---------------- Live ----------------
+# ---------------- Demo ----------------
 
-func _build_live() -> void:
+func _build_demo() -> void:
 	var l: Label = Label.new()
-	l.text = "In Live"
+	l.text = "In Demo"
 	l.add_theme_color_override(&"font_color", ACCENT)
 	add_child(l)
 	var r: HBoxContainer = HBoxContainer.new()
@@ -246,16 +246,16 @@ func _build_live() -> void:
 
 
 func _spawn(n: int) -> void:
-	if not view.call(&"live_on"):
-		view.call(&"launch_live")
-		await get_tree().create_timer(2.0).timeout  # Live says hello, gets its setup
+	if not view.call(&"demo_on"):
+		view.call(&"launch_demo")
+		await get_tree().create_timer(2.0).timeout  # Demo says hello, gets its setup
 		if not is_inside_tree():
 			return
 	_send_tune()
 	view.call(&"send", "spawn", [{ "path": path, "n": n }])
 
 
-## The def's and its brain's plain values (saved or not) to Live.
+## The def's and its brain's plain values (saved or not) to Demo.
 func _send_tune() -> void:
 	if _def == null:
 		return

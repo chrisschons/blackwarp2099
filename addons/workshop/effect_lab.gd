@@ -5,7 +5,7 @@ extends "res://addons/workshop/workspace.gd"
 ## host) with presets for a hit, a muzzle and a blast; the layers as timeline tracks. Drag a bar to
 ## retime the layer, drag its right end to change a running layer's duration, click it to edit
 ## that layer in the inspector. Edits show in the preview at once (it plays the loaded effect);
-## Save writes the .tres. Send to Live (in the toolbar) plays the saved file in Live, at the row.
+## Save writes the .tres. Send to Demo (in the toolbar) plays the saved file in Demo, at the row.
 
 const FX_PREVIEW: Script = preload("res://addons/workshop/fx_preview.gd")
 const ACCENT: Color = Color("#ffd447")
@@ -237,15 +237,15 @@ func _apply() -> void:
 
 func fill_toolbar(bar: HBoxContainer) -> void:
 	if _def != null:
-		_button(bar, "Send to Live", "effects", _send_to_live, "Play the saved file in Live, at the row")
+		_button(bar, "Send to Demo", "effects", _send_to_demo, "Play the saved file in Demo, at the row")
 	super(bar)
 
 
-func _send_to_live() -> void:
+func _send_to_demo() -> void:
 	if view.call(&"is_dirty", path):
-		view.call(&"say", "Save the effect first: Live plays the saved file.")
+		view.call(&"say", "Save the effect first: Demo plays the saved file.")
 	if not view.call(&"send", "effect", [{ "path": path, "args": _args() }]):
-		view.call(&"say", "Live isn't running: the Live button first.")
+		view.call(&"say", "Demo isn't running: the Demo button first.")
 
 
 # ---------------- the timeline ----------------

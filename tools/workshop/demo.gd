@@ -1,6 +1,6 @@
-class_name WorkshopLive
+class_name WorkshopDemo
 extends Room
-## Live: the Workshop's running half (WS2: the weapons bench, grown from the playground; WS-R1: walls,
+## Demo: the Workshop's running half (WS2: the weapons bench, grown from the playground; WS-R1: walls,
 ## a free camera, pause, dragging). A fixed player fires at a row of dummies inside four walls. The
 ## arena is the view at its fit zoom, so the walls sit on the view's edges; it follows the window (or
 ## the embedded Game view) as it resizes, rebuilding the walls and the camera's limits.
@@ -15,7 +15,7 @@ extends Room
 ## and sends back hello, pong, state { paused, surge } (on every change) and stats { bench{},
 ## frame_ms, fps } four times a second.
 ## Surge is on only while the Workshop says so (no meter, no pickups, no 6 s limit).
-## In Live: wheel or pinch zooms toward the cursor, middle-drag, Space-drag or two-finger scroll pans,
+## In Demo: wheel or pinch zooms toward the cursor, middle-drag, Space-drag or two-finger scroll pans,
 ## 0 / Home fits the walls again, P pauses, . steps one physics frame while paused, and the player
 ## and the enemies can be dragged (paused or not). The player can't die here.
 ## Saved weapon files (and the projectiles they use) reload within half a second.
@@ -57,10 +57,10 @@ var _drag_moved: bool = false
 var _press_at: Vector2
 var _panning: bool = false
 var _space: bool = false
-var _surge_drop: float = 0.0  ## Tune's, while Live has it at 0
+var _surge_drop: float = 0.0  ## Tune's, while Demo has it at 0
 
 @onready var enemies: Node2D = $Enemies
-@onready var cam: LiveView = $Camera
+@onready var cam: DemoView = $Camera
 
 
 func _ready() -> void:
@@ -107,7 +107,8 @@ func _exit_tree() -> void:
 # ---------------- messages ----------------
 
 func _on_message(message: String, data: Array) -> bool:
-	var on: bool = not data.is_empty() and bool(data[0])
+	# (only the toggles carry a bool; setup's first item is a Dictionary, which bool() can't take)
+	var on: bool = not data.is_empty() and data[0] is bool and data[0]
 	match message.trim_prefix("workshop:"):
 		"ping":
 			EngineDebugger.send_message("workshop:pong", [data[0] if not data.is_empty() else 0, _frame_ms(),
@@ -163,7 +164,7 @@ func _send_stats() -> void:
 	EngineDebugger.send_message("workshop:stats", [out])
 
 
-## Pause and Surge, back to the tab (its toggles follow Live, so they're right after a relaunch).
+## Pause and Surge, back to the tab (its toggles follow Demo, so they're right after a relaunch).
 func _send_state() -> void:
 	if EngineDebugger.is_active():
 		EngineDebugger.send_message("workshop:state", [{ "paused": bool(_config.paused), "surge": bool(_config.surge) }])
@@ -223,10 +224,10 @@ func _hold_surge() -> void:
 
 ## The arena is the view at fit: walls on its edges, the camera's limits, the bodies kept inside.
 func _layout() -> void:
-	var s: Vector2 = LiveView.arena_for(get_viewport().get_visible_rect().size, UNITS)
+	var s: Vector2 = DemoView.arena_for(get_viewport().get_visible_rect().size, UNITS)
 	size = s
 	solids = Solids.new()
-	for r: Rect2 in LiveView.wall_rects(s, WALL):
+	for r: Rect2 in DemoView.wall_rects(s, WALL):
 		solids.add(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]))
 	solids.bake(s)
 	$Grid.set(&"size", s)
@@ -244,7 +245,7 @@ func _layout() -> void:
 
 
 func _draw_walls() -> void:
-	for r: Rect2 in LiveView.wall_rects(size, WALL):
+	for r: Rect2 in DemoView.wall_rects(size, WALL):
 		_walls.draw_rect(r, WALL_COLOR)
 
 
@@ -256,7 +257,7 @@ func _radius(body: Node2D) -> float:
 
 ## Put a body somewhere inside the walls, still: no velocity, and an enemy's home moves with it.
 func _move_body(body: Node2D, at: Vector2) -> void:
-	var p: Vector2 = LiveView.inside(at, _radius(body), size, WALL)
+	var p: Vector2 = DemoView.inside(at, _radius(body), size, WALL)
 	body.position = p
 	if body is Player:
 		(body as Player)._fixed_at = p
@@ -273,7 +274,7 @@ func _keep_inside() -> void:
 		var e: Enemy = n as Enemy
 		if e == null or e == _drag or e.def == null:
 			continue
-		var p: Vector2 = LiveView.inside(e.position, e.def.radius, size, WALL)
+		var p: Vector2 = DemoView.inside(e.position, e.def.radius, size, WALL)
 		if p != e.position:
 			e.position = p
 
@@ -332,7 +333,7 @@ func _reset() -> void:
 ## Where the row (and the workspaces' spawns and effects) goes: `distance` ahead of the player.
 func _ahead() -> Vector2:
 	var p: Player = _lane.player
-	return LiveView.inside(p.position + Vector2(clampf(float(_config.distance), 60.0, 1800.0), 0.0), 0.0, size, WALL)
+	return DemoView.inside(p.position + Vector2(clampf(float(_config.distance), 60.0, 1800.0), 0.0), 0.0, size, WALL)
 
 
 ## The row: `count` enemies of the chosen kind, as a wall across or a line along the aim.
@@ -351,7 +352,7 @@ func _spawn_row() -> void:
 		e.def = d
 		e.respawns = false
 		var k: float = i - (n - 1) / 2.0
-		e.position = LiveView.inside(at + (Vector2(k * gap, 0.0) if _config.shape == "line" else Vector2(0.0, k * gap)),
+		e.position = DemoView.inside(at + (Vector2(k * gap, 0.0) if _config.shape == "line" else Vector2(0.0, k * gap)),
 			d.radius, size, WALL)
 		enemies.add_child(e)
 		row.append(e)
@@ -375,7 +376,7 @@ func _say() -> void:
 	if _config.paused:
 		text += "   PAUSED (P: go on, .: one frame)"
 	if not EngineDebugger.is_active():
-		text += "   (no Workshop link: launch Live from the Workshop tab)"
+		text += "   (no Workshop link: launch Demo from the Workshop tab)"
 	_label.text = text + "\nwheel: zoom   middle / Space drag: pan   0: fit   drag the player or an enemy to move it"
 
 
@@ -472,7 +473,7 @@ func _reload() -> void:
 	_apply()
 
 
-## The effect workspace's Send to Live: the saved file (fresh from disk), at the row.
+## The effect workspace's Send to Demo: the saved file (fresh from disk), at the row.
 func _play_effect(d: Dictionary) -> void:
 	var path: String = str(d.get("path", ""))
 	if not ResourceLoader.exists(path):
@@ -494,7 +495,7 @@ func _spawn_lab(path: String, n: int) -> void:
 	for i: int in clampi(n, 1, 50):
 		var e: Enemy = Enemy.new()
 		e.def = def
-		e.position = LiveView.inside(at + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * 160.0, def.radius, size, WALL)
+		e.position = DemoView.inside(at + Vector2.from_angle(randf() * TAU) * sqrt(randf()) * 160.0, def.radius, size, WALL)
 		enemies.add_child(e)
 		_lab.append(e)
 
@@ -602,7 +603,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var pan: InputEventPanGesture = event as InputEventPanGesture
 	if pan != null:
-		cam.pan(-pan.delta * LiveView.PAN_GESTURE)
+		cam.pan(-pan.delta * DemoView.PAN_GESTURE)
 		return
 	var pinch: InputEventMagnifyGesture = event as InputEventMagnifyGesture
 	if pinch != null:
@@ -614,7 +615,7 @@ func _on_button(mb: InputEventMouseButton) -> void:
 		MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN:
 			if mb.pressed:
 				var notches: float = mb.factor if mb.factor > 0.0 else 1.0
-				cam.zoom_at(mb.position, pow(LiveView.WHEEL, notches if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -notches))
+				cam.zoom_at(mb.position, pow(DemoView.WHEEL, notches if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -notches))
 		MOUSE_BUTTON_MIDDLE:
 			_panning = mb.pressed
 		MOUSE_BUTTON_LEFT:
@@ -665,7 +666,7 @@ func _body_at(at: Vector2) -> Node2D:
 	return best
 
 
-## A press on nothing: place an enemy, a status or an effect (the bench's "Click in Live").
+## A press on nothing: place an enemy, a status or an effect (the bench's "Click in Demo").
 func _click(at: Vector2) -> void:
 	var click: Dictionary = _config.click
 	if click.is_empty():
@@ -677,7 +678,7 @@ func _click(at: Vector2) -> void:
 			if def != null:
 				var e: Enemy = Enemy.new()
 				e.def = def
-				e.position = LiveView.inside(at, def.radius, size, WALL)
+				e.position = DemoView.inside(at, def.radius, size, WALL)
 				enemies.add_child(e)
 		"status":
 			var target: Enemy = _enemy_at(at)

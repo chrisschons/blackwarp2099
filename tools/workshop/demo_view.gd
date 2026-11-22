@@ -1,9 +1,9 @@
-class_name LiveView
+class_name DemoView
 extends Camera2D
-## Live's camera (WS-R1). It fits the arena (Live's walls) to the view, and the wheel (or a
+## Demo's camera (WS-R1). It fits the arena (Demo's walls) to the view, and the wheel (or a
 ## trackpad pinch) zooms toward the cursor between ZOOM_MIN and ZOOM_MAX × that fit; a middle-drag,
-## a Space-drag or a two-finger scroll pans; `fit()` (0 or Home in Live, Reset view in the Workshop)
-## puts it back. It runs on idle frames, so it keeps working while Live is paused (time scale 0).
+## a Space-drag or a two-finger scroll pans; `fit()` (0 or Home in Demo, Reset view in the Workshop)
+## puts it back. It runs on idle frames, so it keeps working while Demo is paused (time scale 0).
 ## Screen shake and the effect punch still play on top, as with the game's camera.
 ## The rules are static so tests can check them.
 

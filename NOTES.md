@@ -1282,3 +1282,8 @@ Chris's first revision: a Live you can look around in, Godot's three columns, pe
 **To try:** open the Spread, Live, then: make the Game view tall (does the arena follow?), wheel-zoom into the row, pan, 0 to fit. P, drag dummies about, . to step, P again. Check Surge and watch it hold past 6 s; relaunch Live and see the box stay right. Open an effect: Send to Live is in the toolbar. Close every tab: the empty state.
 
 **Next:** Chris's verdict on WS-R1 (and the embedded resizing); then W2–W4 or L.
+
+**WS-R1 follow-ups (Chris 2026-11-21):**
+- **Fix: Live stalled on open** ("Nonexistent 'bool' constructor"): the message handler read every message's first item as a bool, and `setup` sends a Dictionary. Only real bools count now; new test `test_messages_from_the_workshop` runs setup, surge, pause and fit through the handler.
+- **Live is now Demo:** `tools/workshop/demo.tscn` / `demo.gd` (`WorkshopDemo`), camera `demo_view.gd` (`DemoView`), tests `test_demo_bench.gd` / `test_demo_view.gd`, and "Demo" in the Workshop (button, dot, tooltips, Send to Demo). The rig workspace's own Edit / Live tabs keep their name. The plans point at the new path. 118 tests pass.
+- With the editor open: turn the Workshop plugin off and on (Project Settings → Plugins), or restart the editor, so it picks up the renamed scripts.

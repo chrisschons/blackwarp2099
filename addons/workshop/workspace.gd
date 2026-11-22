@@ -7,10 +7,10 @@ extends VBoxContainer
 const ICONS: Script = preload("res://addons/workshop/icons.gd")
 const DIM: Color = Color("#9a92ae")
 const COMING: Dictionary = {
-	&"weapons": "The bench: Live fires it at a dummy row. Saved changes reach Live within half a second.",
+	&"weapons": "The bench: Demo fires it at a dummy row. Saved changes reach Demo within half a second.",
 	&"projectiles": "Drag the points. Double-click an edge to add one, right-click a point to remove it.",
-	&"heavies": "WS2: try it in Live with the loadout.",
-	&"enemies": "Drag the rings: body radius, bite reach, sight. Spawn some in Live; changes reach them as you make them.",
+	&"heavies": "WS2: try it in Demo with the loadout.",
+	&"enemies": "Drag the rings: body radius, bite reach, sight. Spawn some in Demo; changes reach them as you make them.",
 	&"rigs": "Opens its scene in the editor; every change goes through it (Ctrl+Z works, Save saves the scene).",
 	&"effects": "WS3: layers as timeline tracks and a looping preview.",
 	&"statuses": "Plain fields for now: the inspector beside this.",
@@ -20,7 +20,7 @@ const COMING: Dictionary = {
 }
 
 var path: String = ""
-## The Workshop tab (workshop_view.gd): its inspector, Live and the bench settings.
+## The Workshop tab (workshop_view.gd): its inspector, Demo and the bench settings.
 var view: Control
 
 

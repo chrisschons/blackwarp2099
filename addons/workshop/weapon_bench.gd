@@ -1,8 +1,8 @@
 @tool
 extends "res://addons/workshop/workspace.gd"
-## The weapons bench (WS2): drives Live for the open weapon (the toolbar's Live launches it), which
-## fires it at a dummy row. Live sends back DPS, time to kill the row, kills, shots and procs.
-## Every setting is remembered (view.bench) and goes to Live at once. Surge, Pause and the view
+## The weapons bench (WS2): drives Demo for the open weapon (the toolbar's Demo launches it), which
+## fires it at a dummy row. Demo sends back DPS, time to kill the row, kills, shots and procs.
+## Every setting is remembered (view.bench) and goes to Demo at once. Surge, Pause and the view
 ## are in the toolbar (workshop_view.gd). (A/B was removed in WS-R1.)
 
 const ACCENT: Color = Color("#ffd447")
@@ -28,14 +28,14 @@ func _ready() -> void:
 	if view == null:
 		return
 	_build_legendary()
-	_build_live_row()
+	_build_demo_row()
 	_build_row_setup()
 	_build_fire()
 	_build_loadout()
 	_build_readouts()
 	view.connect(&"stats", _on_stats)
-	if view.call(&"live_on"):
-		view.call(&"send_setup")  # Live benches the weapon that's open
+	if view.call(&"demo_on"):
+		view.call(&"send_setup")  # Demo benches the weapon that's open
 
 
 # ---------------- settings ----------------
@@ -122,7 +122,7 @@ static func _names(paths: Array) -> Array:
 	return paths.map(func(p: String) -> String: return WorkshopLibrary.label(p))
 
 
-# ---------------- Live ----------------
+# ---------------- Demo ----------------
 
 ## A legendary's name and caption, in gold, above everything.
 func _build_legendary() -> void:
@@ -134,7 +134,7 @@ func _build_legendary() -> void:
 	l.add_theme_color_override(&"font_color", WeaponDef.LEGENDARY_COLOR)
 
 
-func _build_live_row() -> void:
+func _build_demo_row() -> void:
 	var r: HBoxContainer = _row(self)
 	_button(r, "Reset numbers", "reload", func() -> void: view.call(&"send", "reset"), "Zero the numbers and bring the row back")
 	var speeds: Array[float] = [0.25, 0.5, 1.0, 2.0]
@@ -170,7 +170,7 @@ func _build_fire() -> void:
 		_pick(r, ["Tap", "Half charge", "Full charge"], int(_opt("charge", 2)), func(i: int) -> void: _put("charge", i))
 	_check(r, "Trajectory", _opt("trajectory", true), func(on: bool) -> void: _put("trajectory", on))
 	var r2: HBoxContainer = _row(box)
-	_label(r2, "Click in Live")
+	_label(r2, "Click in Demo")
 	var items: Array[Dictionary] = [{}]
 	var labels: Array = ["Nothing"]
 	for p: String in WorkshopLibrary.files_in("res://content/enemies", "tres"):
@@ -258,7 +258,7 @@ func _build_readouts() -> void:
 	_procs.custom_minimum_size.x = 140
 	_frame = Label.new()
 	_frame.modulate = DIM
-	_frame.text = "Live isn't running."
+	_frame.text = "Demo isn't running."
 	box.add_child(_frame)
 
 
@@ -272,5 +272,5 @@ func _on_stats(d: Dictionary) -> void:
 	for id: Variant in p:
 		parts.append("%s %d" % [id, p[id]])
 	_procs.text = ", ".join(parts) if not parts.is_empty() else ("—" if a.is_empty() else "none")
-	_frame.text = "Live: %.2f ms a frame, %d fps, %.1f s since the last reset" % [float(d.get("frame_ms", 0.0)),
+	_frame.text = "Demo: %.2f ms a frame, %d fps, %.1f s since the last reset" % [float(d.get("frame_ms", 0.0)),
 		int(d.get("fps", 0)), float(a.get("time", 0.0))]

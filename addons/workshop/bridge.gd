@@ -1,7 +1,7 @@
 @tool
 extends EditorDebuggerPlugin
-## The editor end of the Live link (WS0): messages are "workshop:<name>" both ways. Live's end
-## is tools/workshop/live.gd.
+## The editor end of the Demo link (WS0): messages are "workshop:<name>" both ways. Demo's end
+## is tools/workshop/demo.gd.
 
 signal got(message: String, data: Array)
 signal running_changed(on: bool)

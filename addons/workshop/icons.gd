@@ -14,7 +14,7 @@ const PATHS: Dictionary = {
 	"relics": "<path d='M6 4h12l3 5-9 11L3 9z'/><path d='M3 9h18M10 4l-2 5 4 11 4-11-2-5'/>",
 	"waves": "<path d='M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0'/>",
 	"things": "<path d='M12 3l8 4.5v9L12 21l-8-4.5v-9z'/><path d='M4 7.5l8 4.5 8-4.5M12 12v9'/>",
-	"live": "<path d='M7 4v16l13-8z'/>",
+	"demo": "<path d='M7 4v16l13-8z'/>",
 	"sound": "<path d='M4 9h4l5-4v14l-5-4H4z'/><path d='M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'/>",
 	"sounds": "<path d='M4 9h4l5-4v14l-5-4H4z'/><path d='M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11'/>",
 	"muted": "<path d='M4 9h4l5-4v14l-5-4H4z'/><path d='M16 10l4 4M20 10l-4 4'/>",
