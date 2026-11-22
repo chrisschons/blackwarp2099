@@ -1291,3 +1291,20 @@ Chris's first revision: a Live you can look around in, Godot's three columns, pe
 - **Bench loadout, again:** three 220 px columns side by side, Primary | Special | Relic (copies), each a plain list (they stack if the panel is too narrow). Workspaces no longer print their res:// path (it's the title's tooltip), and the bench's note at the top is gone.
 - **Loadout columns share the width:** a third each (stretch ratio 1:1:1), at least 160 px; they no longer wrap.
 - **Library: Primary weapons and Special weapons** are separate sections now (by each file's `slot`; `WorkshopLibrary.sections`, tested). They still open the same bench.
+
+## World map: smarter link curves (2026-11-22)
+
+Editor only (`addons/world_editor`); the game is unchanged.
+
+**Before** (Chris's screenshot): each end took the box side nearest its door, whatever the target, and left it with fixed handles. On the real map 5 of the 18 passages hooked or cut through a room: brute-bar → secret-stash left brute-bar's bottom and came round into secret-stash's right side (both ends facing away); brute-outpost → brute-bar and duncan-town → bedroom came in through the lower room's left side and crossed it; death-canyon-1 → secret-stash entered from the right through secret-stash; death-canyon-2 → undertown looped out of both right sides. Two-way passages also drew a third dotted stub (door, arrival point and the way back's door).
+
+**After:** every passage leaves the side that faces its other end. brute-bar → secret-stash is a short almost-straight line right edge → left edge (85 map units across a 63 gap); brute-outpost → brute-bar, duncan-town → bedroom, death-canyon-1 → secret-stash go straight down bottom → top; death-canyon-2 → undertown leaves its left side to undertown's right; skyway's two long ones run out its sides (left to gold-coast, right then down onto death-canyon-1's top) instead of hanging off its bottom. **No passage on the real map crosses a box** (0 of 18), so the "every side pair blocked" fallback (draw the cheapest anyway) never happens there yet. Two-way passages: one curve door to door, one dotted leader per door, an arrow at each end.
+
+- **`link_router.gd` (`LinkRouter`, static, no nodes):** for each link it tries all 16 side pairs. An end's anchor is its door's projection onto the side (leader stays square to it). Score: curve length + 0.25 × the two leaders + 100000 per box the curve passes through (its own two rooms included, grown by 4 map units; leaders and the first 12 units at each anchor exempt) + 150 per other room's name tab it passes through + 400 per end facing away from the other. Cubic handles point straight out, clamp(0.4 × anchor distance, 24, 200) map units, never more than 0.4 × the distance when the ends face each other (close rooms: short, near-straight). Crossings use 32 samples per curve, with a bounding-box check first and a cut-off once no remaining pair can win.
+- **Shared sides:** anchors stay at their door's projection; ones closer than 8 map units on the same side are pushed apart along it (ordered by where their other ends lie).
+- **Cache:** `world_map.gd` builds the inputs (boxes, name tabs, links) each draw and reroutes only when they differ: a room moved or resized, a door or entrance moved, a link changed, or the zoom changed a name tab's size. The whole map routes in about 4 ms.
+- Tests: `test_link_router.gd` (side by side, the brute-bar / secret-stash case, room above, door near the far side, never back through its own rooms (B all round A, three distances, four doors), brute-outpost → brute-bar, a room between, near-straight facing ends, crowded anchors spread, segment test). **129 tests pass.**
+
+**To try:** open the World tab and look at the brute-bar / secret-stash / brute-outpost / death-canyon corner. Drag rooms around each other (put one in the way of a passage, stack two, push two close together) and watch the curves switch sides; drag a door across its room.
+
+**Next:** Chris's verdict. If a real layout ever leaves every side pair blocked, that's when obstacle routing (bending round a room) would be worth building.

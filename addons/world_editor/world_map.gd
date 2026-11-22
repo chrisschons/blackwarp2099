@@ -2,9 +2,10 @@
 extends Control
 ## The world map (like the JS editor's): every room a rectangle at its place, its real size × 0.1,
 ## in its colour, with its name. Passages are curves from box edge to box edge, an arrow where you
-## arrive (a two-way passage is one curve with an arrow at each end). Inside each box: its doors
-## (cream frames), edge exits (pink bands) and entrances (teal dots); a door or an entrance away
-## from the edge is joined to where its curve meets the box by a dotted line.
+## arrive (a two-way passage is one curve, door to door, with an arrow at each end); LinkRouter
+## picks the sides. Inside each box: its doors (cream frames), edge exits (pink bands) and
+## entrances (teal dots); a door or an entrance away from the edge is joined to where its curve
+## meets the box by a dotted line, square to that side.
 ##   drag a room          move it          click: select it      double-click: open its scene
 ##   drag a door / entrance  move it (an edge exit slides along its edge; a two-way door's
 ##                         arrival point comes with it)          Delete: remove the selected one
@@ -27,6 +28,8 @@ const EDGE_EXIT: Color = Color("#ff3f7f")
 const ENTRANCE: Color = Color("#35e0c0")
 ## An end farther than this (screen px) from its box's edge gets a dotted line out to it.
 const DOT_MIN: float = 3.0
+const LABEL_SIZE: int = 13
+const Router = preload("res://addons/world_editor/link_router.gd")  ## LinkRouter (preloaded: works before the class cache knows it)
 
 var model: WorldModel
 var selection: StringName = &""
@@ -37,6 +40,8 @@ var piece: Dictionary = {}
 var _drag: Dictionary = {}  ## { id, kind ("room", "exit", "entrance"), i, grab, start, moved }
 var _panning: bool = false
 var _space: bool = false
+var _route_key: Array = []  ## what _routes were computed from (boxes, name tabs, links)
+var _routes: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -273,16 +278,30 @@ func _draw_room(id: StringName) -> void:
 	_draw_pieces(id, box)
 	draw_rect(box, CREAM if sel else c.lightened(0.4), false, 2.0 if sel else 1.0)
 	var font: Font = get_theme_default_font()
-	var fs: int = 13
-	var name_text: String = String(id) + ("  •" if model.dirty.has(id) else "")
-	var tw: float = font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	if tw + 12.0 <= box.size.x and box.size.y > fs + 6.0:  # fits inside
+	var fs: int = LABEL_SIZE
+	var name_text: String = _label_text(id)
+	var tab: Rect2 = _label_tab(id)
+	if not tab.has_area():  # fits inside
 		var text_col: Color = Color.BLACK if fill.get_luminance() > 0.55 else CREAM
 		draw_string(font, box.position + Vector2(6, fs + 3), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
 	else:  # too narrow: above the box, on a dark tab
-		var at: Vector2 = box.position + Vector2(0, -4)
-		draw_rect(Rect2(at - Vector2(0, fs + 2), Vector2(tw + 8, fs + 6)), Color(BG, 0.85))
-		draw_string(font, at + Vector2(4, 0), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM if sel else c.lightened(0.6))
+		draw_rect(tab, Color(BG, 0.85))
+		draw_string(font, box.position + Vector2(4, -4), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM if sel else c.lightened(0.6))
+
+
+func _label_text(id: StringName) -> String:
+	return String(id) + ("  •" if model.dirty.has(id) else "")
+
+
+## A room's name tab above its box (screen), or an empty Rect2 when the name fits inside.
+func _label_tab(id: StringName) -> Rect2:
+	var r: Rect2 = model.map_rect(id)
+	var box: Rect2 = Rect2(to_screen(r.position), r.size * zoom)
+	var fs: int = LABEL_SIZE
+	var tw: float = get_theme_default_font().get_string_size(_label_text(id), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if tw + 12.0 <= box.size.x and box.size.y > fs + 6.0:
+		return Rect2()
+	return Rect2(box.position - Vector2(0, fs + 6), Vector2(tw + 8, fs + 6))
 
 
 ## Doors as small frames, edge exits as bands, entrances as dots, all at their place in the room.
@@ -310,9 +329,22 @@ func _is_piece(id: StringName, kind: String, i: int) -> bool:
 
 ## Each exit that leads somewhere: a curve from where it leaves its box to where it arrives in the
 ## other's. An exit and the one coming back are one curve with an arrow at each end.
+## Routing (LinkRouter) runs only when its inputs change: a room moved or resized, a door or
+## entrance moved, a link changed, or (for rooms whose name sits on a tab) the zoom.
 func _draw_links() -> void:
+	var ids: Array[StringName] = model.ids()
+	var index: Dictionary = {}
+	var boxes: Array[Rect2] = []
+	var labels: Array[Rect2] = []
+	for id: StringName in ids:
+		index[id] = boxes.size()
+		boxes.append(model.map_rect(id))
+		var tab: Rect2 = _label_tab(id)
+		var map_tab: Rect2 = Rect2(boxes[-1].position - Vector2(0, tab.size.y / zoom), tab.size / zoom)
+		labels.append(map_tab if tab.has_area() else Rect2())  # (from the box, so panning keeps it)
+	var links: Array[Dictionary] = []
 	var done: Dictionary = {}  ## "room:i" of exits already drawn as the way back
-	for id: StringName in model.ids():
+	for id: StringName in ids:
 		var xs: Array[Exit] = model.exits(id)
 		for i: int in xs.size():
 			if done.has("%s:%d" % [id, i]):
@@ -324,20 +356,26 @@ func _draw_links() -> void:
 			if not model.rooms.has(x.to):  # leads to a room that doesn't exist
 				var a: Dictionary = _edge(model.map_rect(id), from)
 				_dotted(from, a.at, LINK_BROKEN)
-				_curve(a, { "at": a.at + a.out * 40.0 / zoom, "out": -a.out }, LINK_BROKEN, false, true)
+				var o: Vector2 = a.out * 40.0 / zoom
+				_curve(PackedVector2Array([a.at, a.at + o * 0.33, a.at + o * 0.66, a.at + o]), LINK_BROKEN, false, true)
 				continue
 			var back: int = _way_back(id, i)
 			if back >= 0:
 				done["%s:%d" % [x.to, back]] = true
-			var to: Vector2 = model.entrance_map_point(x.to, x.at)
-			var col: Color = LINK if back >= 0 else LINK_ONE_WAY
-			var ea: Dictionary = _edge(model.map_rect(id), from)
-			var eb: Dictionary = _edge(model.map_rect(x.to), to)
-			_dotted(from, ea.at, col)  # the door (or exit) out to the edge
-			_dotted(to, eb.at, col)  # the edge in to where you arrive
-			if back >= 0:  # and the way back's door, at the other end
-				_dotted(model.exit_map_point(x.to, back), eb.at, col)
-			_curve(ea, eb, col, back >= 0, true)
+			# a two-way passage runs door to door; a one-way one from the door to where you arrive
+			var to: Vector2 = model.exit_map_point(x.to, back) if back >= 0 else model.entrance_map_point(x.to, x.at)
+			links.append({ "a": index[id], "a_door": from, "b": index[x.to], "b_door": to, "two_way": back >= 0 })
+	var key: Array = [boxes, labels, links]
+	if key != _route_key:
+		_route_key = key.duplicate(true)
+		_routes = Router.route_all(links, boxes, labels)
+	for n: int in mini(links.size(), _routes.size()):
+		var l: Dictionary = links[n]
+		var r: Dictionary = _routes[n]
+		var col: Color = LINK if l.two_way else LINK_ONE_WAY
+		_dotted(l.a_door, r.a, col)  # each door (or exit, or arrival) out to its side
+		_dotted(l.b_door, r.b, col)
+		_curve(r.points, col, l.two_way, true)
 
 
 ## The exit in the other room that comes back to this one, nearest to where this one arrives.
@@ -380,23 +418,19 @@ func _edge(r: Rect2, p: Vector2) -> Dictionary:
 	return { "at": (s[1] as Vector2).clamp(r.position, r.end), "out": s[2] }
 
 
-## A curve leaving each end straight out before bending round; arrows at the ends asked for.
-func _curve(a: Dictionary, b: Dictionary, col: Color, arrow_a: bool, arrow_b: bool) -> void:
-	var p0: Vector2 = to_screen(a.at)
-	var p3: Vector2 = to_screen(b.at)
-	var k: float = clampf(p0.distance_to(p3) * 0.4, 24.0, 180.0)
-	var p1: Vector2 = p0 + (a.out as Vector2) * k
-	var p2: Vector2 = p3 + (b.out as Vector2) * k
-	var pts: PackedVector2Array = []
-	for n: int in 25:
-		var t: float = n / 24.0
-		pts.append(p0.bezier_interpolate(p1, p2, p3, t))
+## A cubic (its 4 points, map units) drawn on screen; arrows at the ends asked for.
+func _curve(c: PackedVector2Array, col: Color, arrow_a: bool, arrow_b: bool) -> void:
+	var pts: PackedVector2Array = Router.sample(c, 32)
+	for n: int in pts.size():
+		pts[n] = to_screen(pts[n])
 	draw_polyline(pts, Color(BG, 0.8), 5.0, true)
 	draw_polyline(pts, col, 2.0, true)
+	var p0: Vector2 = pts[0]
+	var p3: Vector2 = pts[pts.size() - 1]
 	if arrow_b:
-		_arrow(p3, (p3 - p2).normalized(), col)
+		_arrow(p3, (p3 - to_screen(c[2])).normalized(), col)
 	if arrow_a:
-		_arrow(p0, (p0 - p1).normalized(), col)
+		_arrow(p0, (p0 - to_screen(c[1])).normalized(), col)
 
 
 func _arrow(tip: Vector2, dir: Vector2, col: Color) -> void:
