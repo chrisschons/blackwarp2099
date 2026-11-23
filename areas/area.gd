@@ -24,6 +24,9 @@ const OUTLINE_PX: float = 3.0
 			_bounds.queue_redraw()
 ## View height in world units (540 = the old normal camera).
 @export var view: float = 540.0
+## A room: the camera stays fixed on the area's centre at `view` and doesn't follow (zoom zones
+## don't apply). Make `size` one screen: view × 16/9 wide, view high (540 → 960 × 540).
+@export var lock_camera: bool = false
 ## Show the HUD in this room (the playground turns it off).
 @export var show_hud: bool = true
 ## The air: its layers fade toward the background colour behind and the foreground colour in

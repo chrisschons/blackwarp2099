@@ -45,3 +45,7 @@ func test_once_enemy_stays_dead() -> void:
 	assert_object(again.get_node_or_null("Dummy0")).is_null()
 	again.free()
 	Progress.cleared = saved
+
+
+func test_locked_camera_sits_in_the_middle() -> void:  # a room: one screen, no follow
+	assert_vector(preload("res://game/camera.gd").locked_at(Vector2(960, 540))).is_equal(Vector2(480, 270))

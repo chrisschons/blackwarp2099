@@ -44,8 +44,11 @@ func snap() -> void:
 	reset_physics_interpolation()
 
 
-## Inside a zoom zone (with a view): its view, and no look-ahead. Else the room's view.
+## Inside a zoom zone (with a view): its view, and no look-ahead. Else the room's view. A locked
+## area (a room) always uses its own view.
 func _target_view(room: Area) -> float:
+	if room.lock_camera:
+		return room.view * Tune.view_scale
 	var zone: ZoomZone = ZoomZone.at(get_tree(), target.position)
 	return zone.view if zone != null else room.view * Tune.view_scale
 
@@ -62,12 +65,21 @@ func _view_size() -> Vector2:
 
 
 func _guide(room: Area) -> Vector2:
+	if room.lock_camera:
+		return locked_at(room.size)
 	var look: float = 0.0 if ZoomZone.at(get_tree(), target.position) != null else Tune.look_ahead
 	var p: Vector2 = target.position + Vector2(look * target.face, 0.0)
 	return _clamp_view(p, room)
 
 
+## Where a locked camera sits: the area's centre.
+static func locked_at(area_size: Vector2) -> Vector2:
+	return area_size / 2.0
+
+
 func _clamp_view(p: Vector2, room: Area) -> Vector2:
+	if room.lock_camera:
+		return locked_at(room.size)
 	var v: Vector2 = _view_size()
 	return Vector2(_clamp_axis(p.x, v.x, room.size.x), _clamp_axis(p.y, v.y, room.size.y))
 

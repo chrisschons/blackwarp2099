@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/area.gd" id="1_hcgcv"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_8xg5m"]
+[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_kc8tw"]
+[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_t8ldf"]
+[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_on4sr"]
+[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="6_aqer3"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="7_i2xbm"]
+
+[sub_resource type="Resource" id="Resource_idf1s"]
+script = ExtResource("2_8xg5m")
+
+[node name="new_room" type="Node2D" unique_id=1343575783]
+editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200)."
+script = ExtResource("1_hcgcv")
+id = &"new-room"
+size = Vector2(2400, 1200)
+atmosphere = SubResource("Resource_idf1s")
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+script = ExtResource("3_kc8tw")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
+z_index = -200
+script = ExtResource("4_t8ldf")
+
+[node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
+z_index = -199
+script = ExtResource("4_t8ldf")
+
+[node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -198
+script = ExtResource("4_t8ldf")
+
+[node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
+z_index = -197
+script = ExtResource("4_t8ldf")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+z_index = -60
+script = ExtResource("4_t8ldf")
+true_depth = true
+
+[node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=1882070094]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 40, 0, 40)
+script = ExtResource("5_on4sr")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=494692436]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 1140, 2400, 1140, 2400, 1200, 0, 1200)
+script = ExtResource("5_on4sr")
+solid = true
+outlined = true
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("4_t8ldf")
+
+[node name="600" type="Node2D" parent="Layers" unique_id=141837405]
+z_index = 201
+script = ExtResource("4_t8ldf")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=891041258]
+position = Vector2(200, 600)
+script = ExtResource("6_aqer3")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_i2xbm")]

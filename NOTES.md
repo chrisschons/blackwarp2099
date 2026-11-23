@@ -1398,3 +1398,14 @@ Replaces the old atmosphere (curves, grey, darken, dots) and the inked-lines wor
 **Heads-up:** duplicating a layer in the scene tree lets Godot bump the trailing number (`-300` → `-301`), which moves it by 1. Rename it after duplicating.
 
 **Next:** `plans/area-template.md` (T1: `areas/_template.tscn` with the A layer names).
+
+## T1: the area template (2026-11-22). Stop for Chris.
+
+- **`areas/_template.tscn`:** 2400 × 1200, layers `-1000 backdrop`, `-600`, `-300`, `-100`, `0 play` (solid, a ceiling and a floor), `200`, `600`, a default atmosphere (60 / 30, edit it on the root), entrance `start`, the play kit. The root's **editor description** (hover it in the scene tree) says how to make an area and a room. Made by `AreaTools.make_template()` (`tools/import.tscn -- template`); after that, edit the file by hand.
+- **`Area.lock_camera`** (default off): the camera sits on the area's centre at its `view` and doesn't follow; zoom zones don't apply. That's what makes a **room**: lock it, make `size` one screen (960 × 540 at view 540), delete the layers you don't need (usually keep `-300`, `0 play`, `200`). Rule: `camera.gd` `locked_at()`, tested in `test_world.gd`.
+- **New areas:** duplicate the template, or World tab → **New area** (already there; it copies the template). `AGENTS.md` says so.
+- **151 tests pass.**
+
+**To try:** open `areas/_template.tscn`, F6: fly around the empty template. Tick `lock_camera` on the root and F6 again: the camera stays put.
+
+**Next:** T2, the five test areas (`rail`, `upper_atmosphere`, `wave`, `town`, `room`).

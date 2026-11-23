@@ -11,16 +11,15 @@ extends RefCounted
 const PLAY_KIT: String = "res://game/play.tscn"
 const DEFAULT_COLOR: Color = Color("#3d3654")
 
-## The starter layers (depth, label, solid), far to near: the old JS layers at their new depths
-## (depth = -50 × the JS z).
+## The template's layers (depth, label, solid), far to near.
 const LAYERS: Array[Dictionary] = [
-	{ "depth": -600.0, "label": "far", "solid": false },
-	{ "depth": -225.0, "label": "terrain", "solid": true },
-	{ "depth": -175.0, "label": "objects", "solid": false },
+	{ "depth": -1000.0, "label": "backdrop", "solid": false },
+	{ "depth": -600.0, "label": "", "solid": false },
+	{ "depth": -300.0, "label": "", "solid": false },
+	{ "depth": -100.0, "label": "", "solid": false },
 	{ "depth": 0.0, "label": "play", "solid": true },
-	{ "depth": 175.0, "label": "objects", "solid": false },
-	{ "depth": 225.0, "label": "terrain", "solid": true },
-	{ "depth": 600.0, "label": "near", "solid": false },
+	{ "depth": 200.0, "label": "", "solid": false },
+	{ "depth": 600.0, "label": "", "solid": false },
 ]
 
 
@@ -193,9 +192,12 @@ static func save(room: Area, path: String, sort: bool = true) -> Error:
 	return ResourceSaver.save(packed, path)
 
 
-## The template new rooms start from (JS newScene): 2400 × 1200, a ceiling and a floor, an
-## entrance "start" at the left, an empty layer at each depth in LAYERS. Edit areas/_template.tscn to change what new rooms get.
+## The template new areas start from: 2400 × 1200, a ceiling and a floor, an entrance "start" at
+## the left, a default atmosphere, an empty layer at each depth in LAYERS. Edit areas/_template.tscn
+## to change what new areas get (make_template() writes the built-in one).
 const TEMPLATE: String = "res://areas/_template.tscn"
+## On the template's root (shown as its tooltip in the scene tree).
+const ROOM_HOWTO: String = "An area. To make a new one, duplicate this file (or use New area in the World tab).\nLayers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.\nTo make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200)."
 
 
 static func make_template() -> Error:
@@ -210,6 +212,7 @@ static func _plain_template() -> Area:
 	var room: Area = new_room(&"new-room", Vector2(2400, 1200), 540.0)
 	(room.get_node("Backdrop") as Backdrop).color = Color("#1a1726")
 	room.atmosphere = AtmosphereDef.new()
+	room.editor_description = ROOM_HOWTO
 	for info: Dictionary in LAYERS:  # a layer at every depth, ready for art
 		layer_for(room, info.depth, info.label, 1 if info.solid else 0)
 	add_shape(room, 0.0, PackedVector2Array([Vector2(0, 0), Vector2(2400, 0), Vector2(2400, 40), Vector2(0, 40)]), DEFAULT_COLOR)
