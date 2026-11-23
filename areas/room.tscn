@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/area.gd" id="1_6e114"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_iljwc"]
+[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_3jffu"]
+[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_emang"]
+[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_u3qu0"]
+[ext_resource type="Script" path="res://areas/pieces/exit.gd" id="6_lr8vy"]
+[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="7_m7fgs"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="8_5sad2"]
+
+[sub_resource type="Resource" id="Resource_mawxg"]
+script = ExtResource("2_iljwc")
+
+[node name="room" type="Node2D" unique_id=1343575783]
+editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200)."
+script = ExtResource("1_6e114")
+id = &"room"
+title = "Room"
+size = Vector2(960, 540)
+lock_camera = true
+atmosphere = SubResource("Resource_mawxg")
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+script = ExtResource("3_3jffu")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -200
+script = ExtResource("4_emang")
+
+[node name="Shape0" type="Polygon2D" parent="Layers/-300" unique_id=921565687]
+color = Color(0.22745098, 0.2, 0.32156864, 1)
+polygon = PackedVector2Array(520, 120, 820, 120, 820, 340, 520, 340)
+script = ExtResource("5_u3qu0")
+
+[node name="Shape1" type="Polygon2D" parent="Layers/-300" unique_id=548804355]
+color = Color(0.2901961, 0.26666668, 0.4, 1)
+polygon = PackedVector2Array(200, 140, 360, 140, 360, 260, 200, 260)
+script = ExtResource("5_u3qu0")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+z_index = -60
+script = ExtResource("4_emang")
+true_depth = true
+
+[node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=918838609]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 30, 0, 30)
+script = ExtResource("5_u3qu0")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=1995555273]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 490, 960, 490, 960, 540, 0, 540)
+script = ExtResource("5_u3qu0")
+solid = true
+outlined = true
+
+[node name="Shape2" type="Polygon2D" parent="Layers/0 play" unique_id=120675955]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 0, 30, 0, 30, 540, 0, 540)
+script = ExtResource("5_u3qu0")
+solid = true
+outlined = true
+
+[node name="Shape3" type="Polygon2D" parent="Layers/0 play" unique_id=1216458597]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(930, 0, 960, 0, 960, 540, 930, 540)
+script = ExtResource("5_u3qu0")
+solid = true
+outlined = true
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("4_emang")
+
+[node name="Shape0" type="Polygon2D" parent="Layers/200" unique_id=1953472825]
+color = Color(0.06666667, 0.05490196, 0.101960786, 1)
+polygon = PackedVector2Array(600, 420, 860, 420, 860, 450, 600, 450)
+script = ExtResource("5_u3qu0")
+
+[node name="Shape1" type="Polygon2D" parent="Layers/200" unique_id=16626564]
+color = Color(0.06666667, 0.05490196, 0.101960786, 1)
+polygon = PackedVector2Array(620, 450, 640, 450, 640, 490, 620, 490)
+script = ExtResource("5_u3qu0")
+
+[node name="Shape2" type="Polygon2D" parent="Layers/200" unique_id=485461206]
+color = Color(0.06666667, 0.05490196, 0.101960786, 1)
+polygon = PackedVector2Array(820, 450, 840, 450, 840, 490, 820, 490)
+script = ExtResource("5_u3qu0")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Exit_town" type="Node2D" parent="Pieces" unique_id=1056257745]
+position = Vector2(80, 350)
+script = ExtResource("6_lr8vy")
+to = &"town"
+at = &"from-room"
+door = true
+label = "Leave"
+
+[node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=1567339638]
+position = Vector2(120, 450)
+script = ExtResource("7_m7fgs")
+id = &"from-town"
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_5sad2")]

@@ -1,10 +1,48 @@
-[gd_resource type="Resource" script_class="WorldDef" format=3 uid="uid://chs05kpoa5n6"]
+[gd_resource type="Resource" script_class="WorldDef" format=3]
 
-[ext_resource type="Script" uid="uid://bxd7cru2x4jkm" path="res://defs/world_def.gd" id="1_2q6yp"]
+[ext_resource type="Script" path="res://defs/world_def.gd" id="1_2q6yp"]
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([])
-positions = {}
-start = &""
-links = Array[Dictionary]([])
+order = Array[StringName]([&"rail", &"upper-atmosphere", &"wave", &"town", &"room"])
+positions = {
+&"rail": Vector2(0, 0),
+&"room": Vector2(1812, 140),
+&"town": Vector2(1512, 0),
+&"upper-atmosphere": Vector2(800, 0),
+&"wave": Vector2(1240, 0)
+}
+start = &"rail"
+links = Array[Dictionary]([{
+"at": &"from-rail",
+"room": &"rail",
+"to": &"upper-atmosphere"
+}, {
+"at": &"from-upper-atmosphere",
+"room": &"upper-atmosphere",
+"to": &"rail"
+}, {
+"at": &"from-upper-atmosphere",
+"room": &"upper-atmosphere",
+"to": &"wave"
+}, {
+"at": &"from-wave",
+"room": &"wave",
+"to": &"upper-atmosphere"
+}, {
+"at": &"from-wave",
+"room": &"wave",
+"to": &"town"
+}, {
+"at": &"from-town",
+"room": &"town",
+"to": &"room"
+}, {
+"at": &"from-town",
+"room": &"town",
+"to": &"wave"
+}, {
+"at": &"from-room",
+"room": &"room",
+"to": &"town"
+}])

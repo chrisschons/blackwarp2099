@@ -1409,3 +1409,21 @@ Replaces the old atmosphere (curves, grey, darken, dots) and the inked-lines wor
 **To try:** open `areas/_template.tscn`, F6: fly around the empty template. Tick `lock_camera` on the root and F6 again: the camera stays put.
 
 **Next:** T2, the five test areas (`rail`, `upper_atmosphere`, `wave`, `town`, `room`).
+
+## T2: the five test areas (2026-11-23). Stop for Chris.
+
+All five at once (your call). Built from the template by `tools/starter_areas.gd` (`tools/import.tscn -- starter_areas`); placeholder boxes only. Running it again overwrites the five areas and `content/world.tres`, so don't once you've edited them by hand.
+
+Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ **town** ⇄ (door) **room**. New games start in `rail`.
+
+- **rail** (7200 × 900): a long rail with supports; something on every layer (`-1000` mountains … `600` big pillars in front). Parallax over distance.
+- **upper-atmosphere** (3600 × 2400): open sky, two floating islands as the only solids, clouds at every depth behind and a few in front. Background `#d8e6f5` at strength **100**, foreground white at 20; no `600` layer.
+- **wave** (1920 × 1080): an arena (floor, ceiling, two ledges) with a `WaveSpawner` playing `content/waves/starter.tres` (it starts when you arrive).
+- **town** (4800 × 1200): a street, two rows of houses behind, close-set lamp posts at `200` and big dark shapes at `600` over the play layer, three NPCs (Keeper, Walker, Big One) to talk to, and a door ("Go in") to the room.
+- **room** (960 × 540): `lock_camera` on, layers `-300`, `0 play`, `200` only; walls, a shelf and window behind, a table edge in front, a door ("Leave") back to town.
+- **Checked:** a headless run travelled rail → upper-atmosphere → wave → town → room → town (the save follows each step), and the room's camera sits at its centre. Each area plays on its own (F6) with no errors. Tests: `test_world` checks again that every area loads with an entrance and every exit leads to an existing entrance with a way back. **153 tests pass.**
+- My headless run used your real save: it now points at `town` / `room`. Continue lands there; delete `user://` save to start in `rail`.
+
+**To try:** F5 (or F8 → rail). Use (O) at each edge to travel; talk in town; go through the door, check the camera stays still in the room, leave. Quit and continue in any area. Tune each area's atmosphere on its root.
+
+**Next:** your art in these areas; W (waves) when it's time.
