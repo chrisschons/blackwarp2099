@@ -1427,3 +1427,16 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** F5 (or F8 → rail). Use (O) at each edge to travel; talk in town; go through the door, check the camera stays still in the room, leave. Quit and continue in any area. Tune each area's atmosphere on its root.
 
 **Next:** your art in these areas; W (waves) when it's time.
+
+## B1: the backdrop gets the atmosphere (2026-11-23). Stop for Chris.
+
+- **Rule:** the `Backdrop` takes its depth from its name like any layer (`-700 sky` → -700); **no number: -1000**. Its sky colour and picture are both tinted with `air().look(depth)`. At background strength 100 the whole backdrop is the background colour (picture gone): lower the strength or name it shallower to keep a painted sky. A backdrop named `0 …` stays untinted, like the play layer.
+- **Code:** `Backdrop.tint(m)` puts the material on its internal sky and picture; `Area.apply_air()` tints every Backdrop alongside the layers (kept in `_air_mats`, so zones blend it too: `_ease_air` → new `Area.show_air(to, w)`). Renaming the backdrop re-tints in the editor.
+- **Editor preview:** the picture now shows in the editor too, placed as if the camera were at the area's centre and sized to the **project's base size (1280 × 720)**, the same rectangle the sky colour fills there.
+- **Names:** the Backdrop node is now **`-1000 sky`** in the template and all five areas (the `-1000 backdrop` layer is unchanged). `AreaTools` / `starter_areas` use `Backdrop.NAME`.
+- Your uncommitted edits to rail, town, upper_atmosphere, wave and `world.tres` are in this commit too.
+- **156 tests pass** (backdrop depth from names, its sky through the look at 0 / 50 / 100, the area tinting it and a zone blend at 0.5 reaching it).
+
+**To try:** open each area, select the root, change the atmosphere's background colour or strength: the sky and picture follow. Rename `-1000 sky` to `-500 sky` and watch it lighten.
+
+**Next:** your call.

@@ -31,7 +31,7 @@ static func new_room(id: StringName, size: Vector2, view: float) -> Area:
 	room.size = size
 	room.view = view
 	var bd: Backdrop = Backdrop.new()
-	bd.name = "Backdrop"
+	bd.name = Backdrop.NAME
 	room.add_child(bd)
 	for group: String in ["Layers", "Pieces", "Enemies"]:
 		var n: Node2D = Node2D.new()
@@ -210,7 +210,7 @@ static func make_template() -> Error:
 ## The built-in starter (what make_template saves), not saved.
 static func _plain_template() -> Area:
 	var room: Area = new_room(&"new-room", Vector2(2400, 1200), 540.0)
-	(room.get_node("Backdrop") as Backdrop).color = Color("#1a1726")
+	(room.get_node(Backdrop.NAME) as Backdrop).color = Color("#1a1726")
 	room.atmosphere = AtmosphereDef.new()
 	room.editor_description = ROOM_HOWTO
 	for info: Dictionary in LAYERS:  # a layer at every depth, ready for art

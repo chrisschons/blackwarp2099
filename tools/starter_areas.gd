@@ -61,7 +61,7 @@ static func upper_atmosphere() -> Area:
 	a.atmosphere.background_strength = 100
 	a.atmosphere.foreground = Color("#ffffff")
 	a.atmosphere.foreground_strength = 20
-	(a.get_node("Backdrop") as Backdrop).color = Color("#c9dcf0")
+	(a.get_node(Backdrop.NAME) as Backdrop).color = Color("#c9dcf0")
 	_drop_layers(a, [600.0])
 	_box(a, 0.0, Rect2(900, 1500, 420, 60), STONE)  # two floating islands
 	_box(a, 0.0, Rect2(2300, 900, 360, 60), STONE)

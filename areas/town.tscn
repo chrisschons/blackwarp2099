@@ -1,14 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dk4xy8jhwg1s3"]
 
-[ext_resource type="Script" path="res://areas/area.gd" id="1_8mgha"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_w4a6w"]
-[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_wje11"]
-[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_gh4m8"]
-[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_jttre"]
-[ext_resource type="Script" path="res://areas/pieces/npc.gd" id="6_2hqb2"]
-[ext_resource type="Script" path="res://areas/pieces/exit.gd" id="7_a0awo"]
-[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="8_16p6i"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="9_gerar"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_8mgha"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_w4a6w"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_wje11"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_gh4m8"]
+[ext_resource type="Texture2D" uid="uid://2m2nwctl1wgu" path="res://img/backdrops/art12.png" id="4_w4a6w"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_jttre"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://areas/pieces/npc.gd" id="6_2hqb2"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_a0awo"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="8_16p6i"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="9_gerar"]
 
 [sub_resource type="Resource" id="Resource_b7hyd"]
 script = ExtResource("2_w4a6w")
@@ -23,9 +24,11 @@ title = "Town"
 size = Vector2(4800, 1200)
 atmosphere = SubResource("Resource_b7hyd")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+layer = -10
 script = ExtResource("3_wje11")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+texture = ExtResource("4_w4a6w")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 

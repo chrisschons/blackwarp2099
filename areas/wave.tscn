@@ -1,15 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlitgxidm5582"]
 
-[ext_resource type="Script" path="res://areas/area.gd" id="1_yifkd"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_s8tto"]
-[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_7wt06"]
-[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_34wkw"]
-[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_n60de"]
-[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="6_go6pi"]
-[ext_resource type="Script" path="res://areas/pieces/exit.gd" id="7_tqkw6"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="8_pq1eo"]
-[ext_resource type="Script" path="res://game/wave_spawner.gd" id="9_qj37a"]
-[ext_resource type="Resource" path="res://content/waves/starter.tres" id="10_xelwh"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_yifkd"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_s8tto"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_7wt06"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_34wkw"]
+[ext_resource type="Texture2D" uid="uid://d2d3ysverslhs" path="res://img/backdrops/art6.png" id="4_s8tto"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_n60de"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_go6pi"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_tqkw6"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_pq1eo"]
+[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="9_qj37a"]
+[ext_resource type="Resource" uid="uid://dd07m6eb3ykch" path="res://content/waves/starter.tres" id="10_xelwh"]
 
 [sub_resource type="Resource" id="Resource_drme2"]
 script = ExtResource("2_s8tto")
@@ -24,9 +25,11 @@ title = "Wave"
 size = Vector2(1920, 1080)
 atmosphere = SubResource("Resource_drme2")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+layer = -10
 script = ExtResource("3_7wt06")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+texture = ExtResource("4_s8tto")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 

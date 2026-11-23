@@ -1,13 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5cq7rsnamevq"]
 
-[ext_resource type="Script" path="res://areas/area.gd" id="1_7d24n"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_nhr6r"]
-[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_uah2t"]
-[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_cb4un"]
-[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_tertu"]
-[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="6_pjt48"]
-[ext_resource type="Script" path="res://areas/pieces/exit.gd" id="7_f2xsg"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="8_pnolv"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_7d24n"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_nhr6r"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_uah2t"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_cb4un"]
+[ext_resource type="Texture2D" uid="uid://dp5svssfuwhek" path="res://img/backdrops/art15.png" id="4_nhr6r"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_tertu"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_pjt48"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_f2xsg"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_pnolv"]
 
 [sub_resource type="Resource" id="Resource_1ajlw"]
 script = ExtResource("2_nhr6r")
@@ -26,9 +27,11 @@ title = "Upper atmosphere"
 size = Vector2(3600, 2400)
 atmosphere = SubResource("Resource_1ajlw")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+layer = -10
 script = ExtResource("3_uah2t")
-color = Color(0.7882353, 0.8627451, 0.9411765, 1)
+color = Color(0, 0.07136415, 0.14648438, 1)
+texture = ExtResource("4_nhr6r")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 

@@ -4,6 +4,13 @@ extends CanvasLayer
 ## A room's sky: its background colour, and a big picture behind everything that barely moves
 ## (port of draw.js drawBackdrop). The picture covers the screen with `scroll` to spare and pans
 ## across that spare as the camera crosses the room.
+## Named by depth like a layer (`-1000 sky`, `-700 sky`); without a number it counts as -1000. The
+## area's atmosphere tints the sky colour and the picture alike, as for any layer at that depth.
+
+## The name new areas give it.
+const NAME: String = "-1000 sky"
+## The depth when the name has no number.
+const DEFAULT_DEPTH: float = -1000.0
 
 @export var color: Color = Color("#05040a"):
 	set(v):
@@ -20,10 +27,48 @@ extends CanvasLayer
 
 var _fill: ColorRect
 var _pic: Sprite2D
+var _mat: ShaderMaterial
+
+## The depth, from the name (DEFAULT_DEPTH without a number).
+var depth: float:
+	get:
+		return depth_from_name(String(name))
+
+
+## A backdrop's depth for a name: its number, else DEFAULT_DEPTH (`0 sky` is the play layer: 0).
+static func depth_from_name(n: String) -> float:
+	return DepthLayer.depth_from_name(n) if DepthLayer.has_depth_name(n) else DEFAULT_DEPTH
+
+
+func _enter_tree() -> void:
+	if Engine.is_editor_hint() and not renamed.is_connected(_on_renamed):
+		renamed.connect(_on_renamed)
+
+
+## In the editor: a new name is a new depth, so the area re-tints.
+func _on_renamed() -> void:
+	var a: Area = Area.current(self)
+	if a != null:
+		a.queue_air()
 
 
 func _ready() -> void:
 	layer = -10
+	_build()
+	tint(_mat)
+
+
+## Draws the sky colour and the picture with `m` (null: as drawn).
+func tint(m: ShaderMaterial) -> void:
+	_mat = m
+	_build()
+	_fill.material = m
+	_pic.material = m
+
+
+func _build() -> void:
+	if _fill != null:
+		return
 	_fill = ColorRect.new()
 	_fill.color = color
 	_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -36,18 +81,17 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if texture == null or Engine.is_editor_hint():
-		_pic.visible = texture != null and not Engine.is_editor_hint()
+	_pic.visible = texture != null
+	if texture == null:
 		return
-	_pic.visible = true
-	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var vp: Vector2 = _screen()
 	var spare: float = 1.0 + scroll
 	var ts: Vector2 = texture.get_size()
 	var k: float = maxf(vp.x * spare / ts.x, vp.y * spare / ts.y)
 	var size: Vector2 = ts * k
 	var f: Vector2 = Vector2(0.5, 0.5)
 	var room: Area = get_parent() as Area
-	if room != null:
+	if room != null and not Engine.is_editor_hint():  # the editor: as if the camera were at the centre
 		var view: Rect2 = room.view_rect()
 		if room.size.x > view.size.x:
 			f.x = clampf(view.position.x / (room.size.x - view.size.x), 0.0, 1.0)
@@ -55,3 +99,12 @@ func _process(_delta: float) -> void:
 			f.y = clampf(view.position.y / (room.size.y - view.size.y), 0.0, 1.0)
 	_pic.scale = Vector2(k, k)
 	_pic.position = -(size - vp) * f
+
+
+## The screen it covers: the game's viewport; in the editor, the project's base size (where the
+## editor draws a CanvasLayer, the same rectangle the sky colour fills there).
+func _screen() -> Vector2:
+	if Engine.is_editor_hint():
+		return Vector2(ProjectSettings.get_setting("display/window/size/viewport_width"),
+			ProjectSettings.get_setting("display/window/size/viewport_height"))
+	return get_viewport().get_visible_rect().size

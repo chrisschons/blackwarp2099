@@ -107,6 +107,53 @@ func test_shader_has_just_colour_and_amount() -> void:
 	assert_array(names).contains_exactly_in_any_order(["color", "amount"])
 
 
+func test_backdrop_depth_from_name() -> void:
+	var b: Backdrop = auto_free(Backdrop.new())
+	b.name = "-1000 sky"
+	assert_float(Area.depth_of(b)).is_equal(-1000.0)
+	b.name = "-700 sky"
+	assert_float(Area.depth_of(b)).is_equal(-700.0)
+	b.name = "Backdrop"
+	assert_float(Area.depth_of(b)).is_equal(-1000.0)  # no number: full background
+	b.name = "0 sky"
+	assert_float(Area.depth_of(b)).is_equal(0.0)  # named 0: the play layer, untinted
+
+
+func test_backdrop_sky_through_its_look() -> void:
+	var b: Backdrop = auto_free(Backdrop.new())
+	b.name = "Backdrop"
+	b.color = Color(0.1, 0.2, 0.9)
+	var a: AtmosphereDef = _air(100, 0)
+	a.background = Color(0.9, 0.8, 0.1)
+	assert_bool(AtmosphereDef.shade(b.color, a.look(Area.depth_of(b))).is_equal_approx(a.background)).is_true()
+	a.background_strength = 0
+	assert_object(AtmosphereDef.shade(b.color, a.look(Area.depth_of(b)))).is_equal(b.color)
+	a.background_strength = 50
+	var half: Color = AtmosphereDef.shade(b.color, a.look(Area.depth_of(b)))
+	assert_bool(half.is_equal_approx(b.color.lerp(a.background, 0.5))).is_true()
+
+
+func test_area_tints_the_backdrop_and_zones_reach_it() -> void:
+	var area: Area = Area.new()
+	var b: Backdrop = Backdrop.new()
+	b.name = Backdrop.NAME
+	area.add_child(b)
+	b.owner = area  # as in a saved area (find_children looks at owned nodes)
+	area.atmosphere = _air(100, 0)
+	add_child(area)
+	auto_free(area)
+	var m: ShaderMaterial = area._air_mats.get(b)
+	assert_object(m).is_not_null()
+	assert_object(b._fill.material).is_same(m)
+	assert_object(b._pic.material).is_same(m)
+	assert_float(m.get_shader_parameter(&"amount")).is_equal_approx(1.0, 0.0001)
+	area.show_air(_air(0, 0), 0.5)  # a zone halfway in
+	assert_float(m.get_shader_parameter(&"amount")).is_equal_approx(0.5, 0.0001)
+	area.atmosphere = null  # re-applying swaps the material
+	assert_object(b._fill.material).is_same(area._air_mats.get(b))
+	assert_object(b._fill.material).is_not_same(m)
+
+
 func _air(back: int, front: int) -> AtmosphereDef:
 	var a: AtmosphereDef = AtmosphereDef.new()
 	a.background_strength = back

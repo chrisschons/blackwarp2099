@@ -58,7 +58,7 @@ var _air_k: float = 0.0
 var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
 var _default_air: AtmosphereDef
 var _air_queued: bool = false
-var _air_mats: Dictionary = {}  ## layer (DepthLayer or Parallax2D) → its ShaderMaterial
+var _air_mats: Dictionary = {}  ## layer (DepthLayer, Parallax2D or Backdrop) → its ShaderMaterial
 ## Editor only: draws the room's bounds over everything (not saved: it has no owner).
 var _bounds: Node2D
 
@@ -193,9 +193,13 @@ func _ease_air(delta: float) -> void:
 	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k):
 		return
 	_air_drawn = [_air_zone, _air_k]
-	var to: AtmosphereDef = _air_zone.atmosphere if _air_zone != null else air()
-	for layer: CanvasItem in _air_mats:
-		AtmosphereDef.set_look(_air_mats[layer], AtmosphereDef.blend(air(), to, depth_of(layer), _air_k))
+	show_air(_air_zone.atmosphere if _air_zone != null else air(), _air_k)
+
+
+## Every tinted layer shows `w` of the way from this area's air to `to`.
+func show_air(to: AtmosphereDef, w: float) -> void:
+	for layer: Node in _air_mats:
+		AtmosphereDef.set_look(_air_mats[layer], AtmosphereDef.blend(air(), to, depth_of(layer), w))
 
 
 ## The atmosphere in use: the area's, else a subtle default.
@@ -207,23 +211,22 @@ func air() -> AtmosphereDef:
 	return _default_air
 
 
-## Tints every depth layer (DepthLayers and hand-made Parallax2Ds) by the atmosphere. The play
-## layer (depth 0) is left as drawn. Runs in the editor too, whenever the air or a layer's name
-## changes.
+## Tints every depth layer (DepthLayers, hand-made Parallax2Ds and the Backdrop) by the
+## atmosphere. The play layer (depth 0) is left as drawn. Runs in the editor too, whenever the air
+## or a layer's name changes.
 func apply_air() -> void:
 	if not is_inside_tree():
 		return
-	for layer: CanvasItem in _air_mats:
+	for layer: Node in _air_mats:
 		if is_instance_valid(layer):
-			AtmosphereDef.tint(layer, null)
+			_tint(layer, null)
 	_air_mats.clear()
-	for n: Node in find_children("*", "DepthLayer") + find_children("*", "Parallax2D"):
-		var layer: CanvasItem = n
+	for layer: Node in find_children("*", "DepthLayer") + find_children("*", "Parallax2D") + find_children("*", "Backdrop"):
 		var d: float = depth_of(layer)
 		if d == 0.0:
 			continue
 		var m: ShaderMaterial = AtmosphereDef.material(air().look(d))
-		AtmosphereDef.tint(layer, m)
+		_tint(layer, m)
 		_air_mats[layer] = m
 	_air_drawn = [null, -1.0]
 
@@ -238,8 +241,18 @@ func queue_air() -> void:
 		apply_air()).call_deferred()
 
 
-## A layer's depth: the number its name starts with (DepthLayers and hand-made Parallax2Ds alike).
+static func _tint(layer: Node, m: ShaderMaterial) -> void:
+	if layer is Backdrop:
+		(layer as Backdrop).tint(m)
+	else:
+		AtmosphereDef.tint(layer as CanvasItem, m)
+
+
+## A layer's depth: the number its name starts with (DepthLayers and hand-made Parallax2Ds alike;
+## a Backdrop without a number is -1000).
 static func depth_of(layer: Node) -> float:
+	if layer is Backdrop:
+		return Backdrop.depth_from_name(String(layer.name))
 	return DepthLayer.depth_from_name(String(layer.name))
 
 

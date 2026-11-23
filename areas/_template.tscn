@@ -20,7 +20,7 @@ id = &"new-room"
 size = Vector2(2400, 1200)
 atmosphere = SubResource("Resource_idf1s")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 script = ExtResource("3_kc8tw")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
 

@@ -23,7 +23,7 @@ size = Vector2(960, 540)
 lock_camera = true
 atmosphere = SubResource("Resource_mawxg")
 
-[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1763147435]
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 script = ExtResource("3_3jffu")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
 

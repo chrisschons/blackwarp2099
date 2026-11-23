@@ -4,9 +4,10 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 
 | Order | Plan | Status |
 |---|---|---|
-| 1 | `plans/reset.md`: snapshot, archive the old levels, rename rooms to areas | next |
-| 2 | `plans/atmosphere.md`: depth from layer names, the four-control atmosphere | after reset |
-| 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | after atmosphere |
+| 1 | `plans/reset.md`: snapshot, archive the old levels, rename rooms to areas | done |
+| 2 | `plans/atmosphere.md`: depth from layer names, the four-control atmosphere | done |
+| 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | done |
+| 4 | `plans/backdrop-atmosphere.md`: the backdrop gets the atmosphere (depth from its name, default -1000) | done |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.
 
