@@ -128,16 +128,16 @@ func test_category_survives_save() -> void:
 	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
 	m.load_all()
 	m.new_room(&"calm-room", Vector2(0, 0))
-	assert_int(m.category_of(&"calm-room")).is_equal(Room.Category.NORMAL)  # new rooms start normal
+	assert_int(m.category_of(&"calm-room")).is_equal(Area.Category.NORMAL)  # new rooms start normal
 	assert_array(m.save()).is_empty()
-	m.set_category(&"calm-room", Room.Category.PEACEFUL)
+	m.set_category(&"calm-room", Area.Category.PEACEFUL)
 	assert_bool(m.dirty.has(&"calm-room")).is_true()
 	assert_array(m.save()).is_empty()
 	m.free_rooms()
 
 	var again: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
 	again.load_all()
-	assert_int(again.category_of(&"calm-room")).is_equal(Room.Category.PEACEFUL)
-	again.set_category(&"calm-room", Room.Category.PEACEFUL)  # no change: not dirty
+	assert_int(again.category_of(&"calm-room")).is_equal(Area.Category.PEACEFUL)
+	again.set_category(&"calm-room", Area.Category.PEACEFUL)  # no change: not dirty
 	assert_bool(again.dirty.has(&"calm-room")).is_false()
 	again.free_rooms()

@@ -6,7 +6,7 @@ extends Node
 ##   godot --headless --path . res://tools/import.tscn -- rigs          the rig scenes (rigs/*.tscn)
 ##   godot --headless --path . res://tools/import.tscn -- enemies [ids]  the enemies (or just these)
 ##   godot --headless --path . res://tools/import.tscn -- bomb_types    just the 10 bomb types
-##   godot --headless --path . res://tools/import.tscn -- template      rooms/room_template.tscn (new rooms start from it)
+##   godot --headless --path . res://tools/import.tscn -- template      areas/_template.tscn (new rooms start from it)
 
 
 func _ready() -> void:
@@ -24,7 +24,7 @@ func _ready() -> void:
 		ids.assign(args.slice(1) if args.size() > 1 else PackedStringArray(JsonImport.ENEMIES))
 		JsonImport.import_enemies(ids)
 	elif args[0] == "template":
-		print("template: ", error_string(RoomTools.make_template()))
+		print("template: ", error_string(AreaTools.make_template()))
 	elif args[0] == "relics":
 		JsonImport.import_relics()
 	elif args[0] == "statuses":

@@ -16,7 +16,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	if target == null or room == null:
 		return
 	view += (_target_view(room) - view) * Tune.ease_step(Tune.zoom_ease, delta)
@@ -35,7 +35,7 @@ func _process(_delta: float) -> void:
 
 ## Jump straight to the resting position (scene load, respawn).
 func snap() -> void:
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	if target == null or room == null:
 		return
 	view = _target_view(room)
@@ -45,7 +45,7 @@ func snap() -> void:
 
 
 ## Inside a zoom zone (with a view): its view, and no look-ahead. Else the room's view.
-func _target_view(room: Room) -> float:
+func _target_view(room: Area) -> float:
 	var zone: ZoomZone = ZoomZone.at(get_tree(), target.position)
 	return zone.view if zone != null else room.view * Tune.view_scale
 
@@ -61,13 +61,13 @@ func _view_size() -> Vector2:
 	return Vector2(view * vp.x / vp.y, view)
 
 
-func _guide(room: Room) -> Vector2:
+func _guide(room: Area) -> Vector2:
 	var look: float = 0.0 if ZoomZone.at(get_tree(), target.position) != null else Tune.look_ahead
 	var p: Vector2 = target.position + Vector2(look * target.face, 0.0)
 	return _clamp_view(p, room)
 
 
-func _clamp_view(p: Vector2, room: Room) -> Vector2:
+func _clamp_view(p: Vector2, room: Area) -> Vector2:
 	var v: Vector2 = _view_size()
 	return Vector2(_clamp_axis(p.x, v.x, room.size.x), _clamp_axis(p.y, v.y, room.size.y))
 

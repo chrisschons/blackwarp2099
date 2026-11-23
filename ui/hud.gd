@@ -35,7 +35,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var c: Combat = Combat.current
-	var room: Room = c.get_parent() as Room if c != null else null
+	var room: Area = c.get_parent() as Area if c != null else null
 	visible = c != null and c.player != null and (room == null or room.show_hud)
 	if visible:
 		_canvas.queue_redraw()
@@ -97,7 +97,7 @@ func _draw_hud() -> void:
 	elif Run.surging:
 		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "SURGE!", SURGE)
 	# A peaceful room: weapons are stowed (heavies still work)
-	if Room.peaceful(p):
+	if Area.peaceful(p):
 		y += 18.0
 		_text(Vector2(X, y + 10), "PEACEFUL", PEACE)
 

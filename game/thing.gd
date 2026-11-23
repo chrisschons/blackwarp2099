@@ -43,7 +43,7 @@ func usable() -> bool:
 ## E was pressed on it: talk if it has lines, and fire its "use" triggers.
 func use() -> void:
 	if not def.lines.is_empty():
-		Rooms.talk({ "id": def.resource_path.get_file().get_basename(), "name": def.name, "color": def.color, "lines": def.lines,
+		Areas.talk({ "id": def.resource_path.get_file().get_basename(), "name": def.name, "color": def.color, "lines": def.lines,
 			"build": def.build, "at": global_position })
 	_fire(ThingTrigger.On.USE)
 

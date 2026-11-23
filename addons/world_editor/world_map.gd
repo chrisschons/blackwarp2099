@@ -26,7 +26,7 @@ const LINK_BROKEN: Color = Color("#ff5a3d")
 const DOOR: Color = Color("#ece4d0")
 const EDGE_EXIT: Color = Color("#ff3f7f")
 const ENTRANCE: Color = Color("#35e0c0")
-## A peaceful room's inner border (Room.Category.PEACEFUL: no shooting, no spawns).
+## A peaceful room's inner border (Area.Category.PEACEFUL: no shooting, no spawns).
 const PEACEFUL: Color = Color("#9fe0a8")
 ## An end farther than this (screen px) from its box's edge gets a dotted line out to it.
 const DOT_MIN: float = 3.0
@@ -279,7 +279,7 @@ func _draw_room(id: StringName) -> void:
 	var sel: bool = id == selection
 	_draw_pieces(id, box)
 	draw_rect(box, CREAM if sel else c.lightened(0.4), false, 2.0 if sel else 1.0)
-	if model.category_of(id) == Room.Category.PEACEFUL and box.size.x > 10.0 and box.size.y > 10.0:
+	if model.category_of(id) == Area.Category.PEACEFUL and box.size.x > 10.0 and box.size.y > 10.0:
 		draw_rect(box.grow(-3.0), PEACEFUL, false, 2.0)
 	var font: Font = get_theme_default_font()
 	var fs: int = LABEL_SIZE

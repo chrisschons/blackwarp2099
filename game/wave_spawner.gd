@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 	var combat: Combat = Combat.current
 	if wave == null or combat == null or combat.player == null or Combat.frozen() or combat.player.dead:
 		return
-	if Room.peaceful(self):  # a peaceful room: the wave never starts
+	if Area.peaceful(self):  # a peaceful room: the wave never starts
 		return
 	if waiting:
 		return
@@ -169,7 +169,7 @@ func _tears_holding() -> int:
 
 ## Open a tear for these enemies (all one kind) at a spot that fits; skipped if none does.
 func _tear(defs: Array[EnemyDef], elite: bool = false) -> void:
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	if room == null or defs.is_empty():
 		return
 	var at: Variant = _find_spot(room, defs[0])
@@ -196,7 +196,7 @@ func _open_tears(delta: float) -> void:
 
 ## The tear opens: its enemies come in, spread round the spot.
 func _come_out(tear: Dictionary) -> void:
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	var combat: Combat = Combat.current
 	var at: Vector2 = tear.at
 	var defs: Array = tear.defs
@@ -249,7 +249,7 @@ func _spread(solids: Solids, at: Vector2, def: EnemyDef, i: int) -> Vector2:
 func _recycle(delta: float) -> void:
 	if Tune.wave_recycle_after <= 0.0 or _away.is_empty():
 		return
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	if room == null:
 		return
 	var view: Rect2 = room.view_rect()
@@ -279,7 +279,7 @@ func _on_kill(_source: HitSource, e: Enemy) -> void:
 
 ## A spot for this enemy, or null: a crawler on the nearest terrain edge, a hopper above the view
 ## (else like the rest), anything else just outside the view.
-func _find_spot(room: Room, def: EnemyDef) -> Variant:
+func _find_spot(room: Area, def: EnemyDef) -> Variant:
 	var view: Rect2 = room.view_rect()
 	var player: Vector2 = Combat.current.player.position
 	var r: float = def.radius

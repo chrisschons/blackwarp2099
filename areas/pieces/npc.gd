@@ -24,7 +24,7 @@ func _enter_tree() -> void:
 
 
 func talk() -> void:
-	Rooms.talk({ "id": String(id), "name": title, "color": color, "lines": lines, "build": build,
+	Areas.talk({ "id": String(id), "name": title, "color": color, "lines": lines, "build": build,
 		"at": global_position })
 
 

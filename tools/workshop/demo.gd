@@ -1,5 +1,5 @@
 class_name WorkshopDemo
-extends Room
+extends Area
 ## Demo: the Workshop's running half (WS2: the weapons bench, grown from the playground; WS-R1: walls,
 ## a free camera, pause, dragging). A fixed player fires at a row of dummies inside four walls. The
 ## arena is the view at its fit zoom, so the walls sit on the view's edges; it follows the window (or

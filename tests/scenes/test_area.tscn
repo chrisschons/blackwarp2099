@@ -16,12 +16,12 @@
 [ext_resource type="Script" uid="uid://bnpa4msiuv4mh" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Script" uid="uid://tpvwdv0ngfdg" path="res://game/player.gd" id="player"]
 [ext_resource type="Resource" uid="uid://d3ajal2e5gq62" path="res://content/heavies/punch.tres" id="punch"]
-[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="room"]
 [ext_resource type="Script" uid="uid://d23aq0y6p547s" path="res://game/primary_slot.gd" id="slot"]
 [ext_resource type="Script" uid="uid://i7cfg2udos10" path="res://game/special_slot.gd" id="special_slot"]
 [ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="swarmer"]
 [ext_resource type="Texture2D" uid="uid://5cmenelxw5kp" path="res://img/player.png" id="tex"]
-[ext_resource type="Script" uid="uid://k8s64yh37wb8" path="res://rooms/pieces/zoom_zone.gd" id="zoom_zone"]
+[ext_resource type="Script" uid="uid://k8s64yh37wb8" path="res://areas/pieces/zoom_zone.gd" id="zoom_zone"]
 
 [sub_resource type="ShaderMaterial" id="gradient_mat"]
 shader = ExtResource("gradient_shader")

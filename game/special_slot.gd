@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 			_release_sound(ws, ready, auto_charge)
 		_run_volleys(delta)
 		return
-	var calm: bool = Room.peaceful(player)  # a peaceful room: no charging, no release
+	var calm: bool = Area.peaceful(player)  # a peaceful room: no charging, no release
 	if calm:
 		charge = 0.0
 	var held: bool = Input.is_action_pressed("special") and not calm

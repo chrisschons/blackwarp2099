@@ -27,7 +27,7 @@ Run="*res://game/run.gd"
 Progress="*res://game/progress.gd"
 Hud="*res://ui/hud.gd"
 DeathScreen="*res://ui/death_screen.gd"
-Rooms="*res://game/rooms.gd"
+Areas="*res://game/areas.gd"
 Pause="*res://ui/pause_screen.gd"
 Sfx="*res://game/sfx.gd"
 

@@ -46,7 +46,7 @@ func _process(_delta: float) -> void:
 	var k: float = maxf(vp.x * spare / ts.x, vp.y * spare / ts.y)
 	var size: Vector2 = ts * k
 	var f: Vector2 = Vector2(0.5, 0.5)
-	var room: Room = get_parent() as Room
+	var room: Area = get_parent() as Area
 	if room != null:
 		var view: Rect2 = room.view_rect()
 		if room.size.x > view.size.x:

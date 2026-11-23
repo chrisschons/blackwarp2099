@@ -51,7 +51,7 @@ var _bore_len: PackedFloat32Array = []  ## how long it bores through each enemy
 var _grind: PackedFloat32Array = []  ## its bore damage every 0.1 s
 var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
-var _room: Room
+var _room: Area
 var _mm: MultiMesh
 var _buf: PackedFloat32Array = []
 var _custom: int = 0  ## bullets with a `look` polygon (drawn in _draw)
@@ -62,7 +62,7 @@ var draw_usec: int = 0
 
 
 func _ready() -> void:
-	_room = Room.current(self)
+	_room = Area.current(self)
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_2D
 	_mm.use_colors = true

@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 
 func test_full_charge_bomb_splits() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var bomb: WeaponDef = load("res://content/weapons/bomb.tres")
 	bullets.clear()
@@ -15,7 +15,7 @@ func test_full_charge_bomb_splits() -> void:
 
 
 func test_plain_bomb_does_not_split() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var bomb: WeaponDef = load("res://content/weapons/bomb.tres")
 	bullets.clear()
@@ -27,9 +27,9 @@ func test_plain_bomb_does_not_split() -> void:
 
 ## A drill inside terrain crawls on at `dig` of its speed instead of ending at the wall.
 func test_drill_digs_through_terrain_slowly() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
-	var room: Room = bullets._room
+	var room: Area = bullets._room
 	var at: Vector2 = Vector2(-1, -1)
 	for y: int in range(20, int(room.size.y) - 20, 8):
 		for x: int in range(20, int(room.size.x) - 20, 8):

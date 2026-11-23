@@ -4,4 +4,4 @@ extends Node
 
 
 func _ready() -> void:
-	Rooms.start()
+	Areas.start()

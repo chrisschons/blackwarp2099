@@ -1367,3 +1367,17 @@ Restore point: tag `pre-reset-2026-11-22` (R0, done by Chris).
 **To try:** run the game (F5): it opens the playground. The World tab is empty; add a room to check it saves into `rooms/`.
 
 **Next:** R2, rename rooms to areas.
+
+## Reset R2: rooms renamed to areas (2026-11-22). Stop for Chris.
+
+Mechanical rename, no behaviour changes.
+
+- **Files:** `rooms/` → `areas/` (`room.gd` → `area.gd`, `room_shape.gd` → `area_shape.gd`, `depth_layer.gd` and `pieces/` as they were), `game/rooms.gd` → `game/areas.gd`, `tools/rooms.gd` → `tools/areas.gd`, `tests/scenes/test_room.tscn` → `test_area.tscn`, `tests/test_room_category.gd` → `test_area_category.gd`. `.uid` files moved along, so references hold.
+- **Names:** `Room` → `Area`, `RoomShape` → `AreaShape`, `RoomTools` → `AreaTools`, autoload `Rooms` → `Areas`, `WorldDef.ROOMS_DIR` → `AREAS_DIR` (`res://areas/`). Variables, save keys (`Progress.room`, the links' `"room"`) and the `Area.Category` values stay as they were, so `world.tres` and saves read the same.
+- **Template:** `rooms/room_template.tscn` is gone. `AreaTools.TEMPLATE` now points at `areas/_template.tscn` (T1 makes it); until then the World tab's **New area** builds the old starter in memory, so it keeps working.
+- **Text:** World tab and pause screen say "area" (and "file" / "Open area" instead of "scene"). `AGENTS.md` has the terms and new paths.
+- **Checked:** headless import with no missing-resource errors; the game boots (into the playground, empty world); the playground and the Workshop demo run; **150 tests pass**.
+
+**To try:** reopen the project in the editor (the class names changed; if the editor complains, Project → Reload Current Project). Turn the World and Workshop plugins off and on. F5 → playground. World tab → New area → Save: it lands in `areas/`.
+
+**Next:** `plans/atmosphere.md`, then `plans/area-template.md` (T1: `areas/_template.tscn`).

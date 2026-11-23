@@ -4,7 +4,7 @@ extends Node2D
 ## block. The slot does what every heavy shares: the input, the cooldown, the block (slows you and
 ## bounces back shots that reach you), `Events.heavy`, and helpers for the strikes (`hit`,
 ## `reflect`). The strike itself is the heavy's behaviour (HeavyBehaviour). Only `heavy` strikes;
-## `use` is separate (Rooms). Uses `Run.heavy`; `heavy` here seeds it.
+## `use` is separate (Areas). Uses `Run.heavy`; `heavy` here seeds it.
 ## (Port of behaviours/heavies.js: block, reflect.)
 
 @export var heavy: HeavyDef

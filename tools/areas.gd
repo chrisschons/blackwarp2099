@@ -1,12 +1,12 @@
-class_name RoomTools
+class_name AreaTools
 extends RefCounted
 ## Building room scenes in code: a new room, its layers, shapes, decor and pieces, and saving it.
 ## The room importer uses these; the world plugin (T6) will call the same ones.
 ##
-##   var room: Room = RoomTools.new_room(&"canyon", Vector2(3206, 1100), 540.0)
-##   RoomTools.add_shape(room, &"play", 0.0, points, Color("#5a3f3a"))
-##   RoomTools.add_exit(room, Rect2(0, 600, 20, 400), &"brute-outpost", &"from-canyon", false)
-##   RoomTools.save(room, WorldDef.scene_path(&"canyon"))
+##   var room: Area = AreaTools.new_room(&"canyon", Vector2(3206, 1100), 540.0)
+##   AreaTools.add_shape(room, &"play", 0.0, points, Color("#5a3f3a"))
+##   AreaTools.add_exit(room, Rect2(0, 600, 20, 400), &"brute-outpost", &"from-canyon", false)
+##   AreaTools.save(room, WorldDef.scene_path(&"canyon"))
 
 const PLAY_KIT: String = "res://game/play.tscn"
 const DEFAULT_COLOR: Color = Color("#3d3654")
@@ -25,8 +25,8 @@ const LAYERS: Dictionary = {
 
 
 ## A new room with a backdrop, the node groups pieces go in, and the play kit.
-static func new_room(id: StringName, size: Vector2, view: float) -> Room:
-	var room: Room = Room.new()
+static func new_room(id: StringName, size: Vector2, view: float) -> Area:
+	var room: Area = Area.new()
 	room.name = _node_name(String(id))
 	room.id = id
 	room.size = size
@@ -45,7 +45,7 @@ static func new_room(id: StringName, size: Vector2, view: float) -> Room:
 
 
 ## The layer for this JS layer id at depth z (made if needed).
-static func layer_for(room: Room, layer: StringName, z: float) -> DepthLayer:
+static func layer_for(room: Area, layer: StringName, z: float) -> DepthLayer:
 	var holder: Node = room.get_node("Layers")
 	for n: Node in holder.get_children():
 		var l: DepthLayer = n
@@ -62,12 +62,12 @@ static func layer_for(room: Room, layer: StringName, z: float) -> DepthLayer:
 
 ## A flat shape. Solid: blocks things (the layer's default when left out). Shapes that cross
 ## themselves are split into clean pieces. Returns the shapes made.
-static func add_shape(room: Room, layer: StringName, z: float, points: PackedVector2Array, color: Color,
-		solid: int = -1) -> Array[RoomShape]:
+static func add_shape(room: Area, layer: StringName, z: float, points: PackedVector2Array, color: Color,
+		solid: int = -1) -> Array[AreaShape]:
 	var l: DepthLayer = layer_for(room, layer, z)
-	var made: Array[RoomShape] = []
+	var made: Array[AreaShape] = []
 	for poly: PackedVector2Array in clean_polygon(points):
-		var s: RoomShape = RoomShape.new()
+		var s: AreaShape = AreaShape.new()
 		s.name = "Shape%d" % l.get_child_count()
 		s.polygon = poly
 		s.color = color
@@ -79,7 +79,7 @@ static func add_shape(room: Room, layer: StringName, z: float, points: PackedVec
 
 
 ## A picture at a depth, `pos` its middle.
-static func add_decor(room: Room, layer: StringName, z: float, tex: Texture2D, pos: Vector2, scale: float,
+static func add_decor(room: Area, layer: StringName, z: float, tex: Texture2D, pos: Vector2, scale: float,
 		flip: bool = false, rot: float = 0.0) -> Sprite2D:
 	var l: DepthLayer = layer_for(room, layer, z)
 	var s: Sprite2D = Sprite2D.new()
@@ -93,7 +93,7 @@ static func add_decor(room: Room, layer: StringName, z: float, tex: Texture2D, p
 	return s
 
 
-static func add_entrance(room: Room, id: StringName, pos: Vector2, face: int) -> Entrance:
+static func add_entrance(room: Area, id: StringName, pos: Vector2, face: int) -> Entrance:
 	var e: Entrance = Entrance.new()
 	e.name = "Entrance_" + _node_name(String(id))
 	e.id = id
@@ -103,7 +103,7 @@ static func add_entrance(room: Room, id: StringName, pos: Vector2, face: int) ->
 	return e
 
 
-static func add_exit(room: Room, box: Rect2, to: StringName, at: StringName, door: bool, label: String = "") -> Exit:
+static func add_exit(room: Area, box: Rect2, to: StringName, at: StringName, door: bool, label: String = "") -> Exit:
 	var x: Exit = Exit.new()
 	x.name = "Exit_" + (_node_name(String(to)) if to != &"" else "nowhere")
 	x.position = box.position
@@ -116,7 +116,7 @@ static func add_exit(room: Room, box: Rect2, to: StringName, at: StringName, doo
 	return x
 
 
-static func add_zoom_zone(room: Room, box: Rect2, view: float, air: AtmosphereDef = null) -> ZoomZone:
+static func add_zoom_zone(room: Area, box: Rect2, view: float, air: AtmosphereDef = null) -> ZoomZone:
 	var z: ZoomZone = ZoomZone.new()
 	z.name = "ZoomZone%d" % room.get_node("Pieces").get_child_count()
 	z.position = box.position
@@ -127,7 +127,7 @@ static func add_zoom_zone(room: Room, box: Rect2, view: float, air: AtmosphereDe
 	return z
 
 
-static func add_npc(room: Room, id: StringName, pos: Vector2, title: String, color: Color,
+static func add_npc(room: Area, id: StringName, pos: Vector2, title: String, color: Color,
 		lines: PackedStringArray, build: String = "human") -> Npc:
 	var n: Npc = Npc.new()
 	n.name = "Npc_" + _node_name(String(id))
@@ -141,7 +141,7 @@ static func add_npc(room: Room, id: StringName, pos: Vector2, title: String, col
 	return n
 
 
-static func add_thing(room: Room, def: ThingDef, pos: Vector2) -> Thing:
+static func add_thing(room: Area, def: ThingDef, pos: Vector2) -> Thing:
 	var t: Thing = Thing.new()
 	t.def = def
 	t.position = pos
@@ -151,7 +151,7 @@ static func add_thing(room: Room, def: ThingDef, pos: Vector2) -> Thing:
 	return t
 
 
-static func add_enemy(room: Room, def: EnemyDef, pos: Vector2, once: bool = false) -> Enemy:
+static func add_enemy(room: Area, def: EnemyDef, pos: Vector2, once: bool = false) -> Enemy:
 	var e: Enemy = Enemy.new()
 	e.def = def
 	e.position = pos
@@ -164,7 +164,7 @@ static func add_enemy(room: Room, def: EnemyDef, pos: Vector2, once: bool = fals
 
 ## Draw order: the layers behind (far first), the play layer, then the ones in front over the
 ## player. Also sorts them in the scene tree the same way.
-static func sort_layers(room: Room) -> void:
+static func sort_layers(room: Area) -> void:
 	var holder: Node = room.get_node("Layers")
 	var ls: Array[DepthLayer] = []
 	for n: Node in holder.get_children():
@@ -184,7 +184,7 @@ static func sort_layers(room: Room) -> void:
 
 ## Saves the room as a scene (everything it holds becomes part of it). `sort`: put the layers in
 ## draw order first (the importer does; the world editor leaves hand-made order alone).
-static func save(room: Room, path: String, sort: bool = true) -> Error:
+static func save(room: Area, path: String, sort: bool = true) -> Error:
 	if sort:
 		sort_layers(room)
 	_own(room, room)
@@ -198,12 +198,20 @@ static func save(room: Room, path: String, sort: bool = true) -> Error:
 
 
 ## The template new rooms start from (JS newScene): 2400 × 1200, a ceiling and a floor, an
-## entrance "start" at the left, an empty layer at each depth in LAYERS. Edit rooms/room_template.tscn to change what new rooms get.
-const TEMPLATE: String = "res://rooms/room_template.tscn"
+## entrance "start" at the left, an empty layer at each depth in LAYERS. Edit areas/_template.tscn to change what new rooms get.
+const TEMPLATE: String = "res://areas/_template.tscn"
 
 
 static func make_template() -> Error:
-	var room: Room = new_room(&"new-room", Vector2(2400, 1200), 540.0)
+	var room: Area = _plain_template()
+	var err: Error = save(room, TEMPLATE)
+	room.free()
+	return err
+
+
+## The built-in starter (what make_template saves), not saved.
+static func _plain_template() -> Area:
+	var room: Area = new_room(&"new-room", Vector2(2400, 1200), 540.0)
 	(room.get_node("Backdrop") as Backdrop).color = Color("#1a1726")
 	room.atmosphere = AtmosphereDef.new()
 	room.atmosphere.far = Color("#1a1726")
@@ -212,14 +220,14 @@ static func make_template() -> Error:
 	add_entrance(room, &"start", Vector2(200, 600), 1)
 	for layer: StringName in LAYERS:  # an empty layer at every depth, ready for art
 		layer_for(room, layer, _info(layer).z)
-	var err: Error = save(room, TEMPLATE)
-	room.free()
-	return err
+	return room
 
 
-## A new room from the template, with this id (not saved yet).
-static func from_template(id: StringName, title: String = "") -> Room:
-	var room: Room = (load(TEMPLATE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN)
+## A new room from the template, with this id (not saved yet). Without a template file it starts
+## from the built-in one.
+static func from_template(id: StringName, title: String = "") -> Area:
+	var room: Area = (load(TEMPLATE) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_MAIN) \
+		if ResourceLoader.exists(TEMPLATE) else _plain_template()
 	room.name = _node_name(String(id))
 	room.id = id
 	room.title = title

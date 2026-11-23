@@ -68,7 +68,7 @@ func _build_preview() -> void:
 	bar.add_theme_constant_override(&"separation", 8)
 	add_child(bar)
 	var backs: Array[String] = ["Ink", "Cream"]
-	var rooms: Array = WorkshopLibrary.files_in(WorldDef.ROOMS_DIR.trim_suffix("/"), "tscn")
+	var rooms: Array = WorkshopLibrary.files_in(WorldDef.AREAS_DIR.trim_suffix("/"), "tscn")
 	for r: String in rooms:
 		backs.append(WorkshopLibrary.label(r))
 	var o: OptionButton = OptionButton.new()
@@ -118,7 +118,7 @@ func _set_backdrop() -> void:
 		r.size = Vector2(8000, 8000)
 		_backdrop = r
 	else:
-		var p: String = WorldDef.ROOMS_DIR + "%s.tscn" % name
+		var p: String = WorldDef.AREAS_DIR + "%s.tscn" % name
 		var scene: PackedScene = load(p) as PackedScene if ResourceLoader.exists(p) else null
 		if scene != null:
 			_backdrop = scene.instantiate()

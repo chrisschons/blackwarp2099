@@ -24,7 +24,7 @@ var at: String = ""
 var visited: Array[String] = []
 ## Things that happened ("talked:<room>:<npc>", switches...): name → value.
 var flags: Dictionary = {}
-## Room id → the keys of enemies there that stay dead.
+## Area id → the keys of enemies there that stay dead.
 var cleared: Dictionary = {}
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH

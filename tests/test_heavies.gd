@@ -6,7 +6,7 @@ const PUNCH: String = "res://content/heavies/punch.tres"
 
 func _room() -> GdUnitSceneRunner:
 	Run.heavy = load(PUNCH)
-	return scene_runner("res://tests/scenes/test_room.tscn")
+	return scene_runner("res://tests/scenes/test_area.tscn")
 
 
 func test_punch_numbers_unchanged() -> void:
@@ -102,7 +102,7 @@ func test_every_heavy_loads_in_order_with_a_behaviour() -> void:
 func test_every_heavy_hits_a_dummy_in_front_once() -> void:
 	for path: String in HeavyDef.paths():
 		Run.heavy = load(path)
-		var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
+		var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 		var player: Player = runner.find_child("Player")
 		var dummy: Enemy = runner.find_child("Dummy1")
 		await runner.simulate_frames(2)
@@ -117,7 +117,7 @@ func test_every_heavy_hits_a_dummy_in_front_once() -> void:
 func test_ram_and_uppercut_move_the_player() -> void:
 	for id: String in ["ram", "uppercut"]:
 		Run.heavy = load("res://content/heavies/%s.tres" % id)
-		var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
+		var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 		var player: Player = runner.find_child("Player")
 		await runner.simulate_frames(2)
 		player.face = 1
@@ -131,7 +131,7 @@ func test_ram_and_uppercut_move_the_player() -> void:
 
 func test_swipe_cuts_a_shot_in_front() -> void:
 	Run.heavy = load("res://content/heavies/swipe.tres")
-	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 	var player: Player = runner.find_child("Player")
 	var bullets: Bullets = runner.find_child("Bullets")
 	await runner.simulate_frames(2)

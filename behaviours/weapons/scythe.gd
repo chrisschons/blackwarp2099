@@ -109,7 +109,7 @@ func sweep(slot: PrimarySlot, w: WeaponDef, st: Dictionary) -> Array[Enemy]:
 
 
 func _tentidrills(w: WeaponDef, st: Dictionary, target: Enemy, at: Vector2, combat: Combat) -> void:
-	var room: Room = Room.current(combat)
+	var room: Area = Area.current(combat)
 	var base: Vector2 = ground_below(at, room.solids if room != null else null, ground_search)
 	if not st.has("lashes"):
 		st.lashes = []

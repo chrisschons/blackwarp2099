@@ -1,10 +1,10 @@
 @tool
-class_name Room
+class_name Area
 extends Node2D
 ## A level. Origin is the top-left corner; the player and camera stay inside `size`.
 ##
 ## Its pieces: DepthLayers (shapes and decor at a depth, scaled about the camera each frame),
-## RoomShapes (solid ones become collision at load), a Backdrop, Entrances and Exits, ZoomZones,
+## AreaShapes (solid ones become collision at load), a Backdrop, Entrances and Exits, ZoomZones,
 ## enemies, and the play kit (game/play.tscn: Combat, the player, shots, effects, camera, HUD).
 ## A tool script (so the world editor can read rooms in the editor), but it only does anything
 ## while playing.
@@ -36,10 +36,10 @@ const OUTLINE_PX: float = 3.0
 
 enum Category { NORMAL, PEACEFUL }
 
-## Every solid polygon (StaticBody2D collision and solid RoomShapes), in world space.
+## Every solid polygon (StaticBody2D collision and solid AreaShapes), in world space.
 var solids: Solids = Solids.new()
 var _layers: Array[DepthLayer] = []
-var _outlined: Dictionary = {}  ## DepthLayer → Array[RoomShape] with outlines
+var _outlined: Dictionary = {}  ## DepthLayer → Array[AreaShape] with outlines
 ## The air: a zone's eases in over AIR_EASE seconds while the player is inside it.
 const AIR_EASE: float = 0.6
 var _air_zone: ZoomZone
@@ -72,9 +72,9 @@ func _ready() -> void:
 		_layers.append(l)
 		if l.z != 0.0:
 			atmosphere.apply(l, l.z)
-		var lines: Array[RoomShape] = []
+		var lines: Array[AreaShape] = []
 		for s: Node in l.get_children():
-			if s is RoomShape and (s as RoomShape).outlined:
+			if s is AreaShape and (s as AreaShape).outlined:
 				lines.append(s)
 		if not lines.is_empty():
 			_outlined[l] = lines
@@ -97,11 +97,11 @@ func _add_bounds() -> void:
 	add_child(_bounds, false, Node.INTERNAL_MODE_FRONT)
 
 
-## Solid RoomShapes become one StaticBody2D, at their true place (their layers aren't scaled yet).
+## Solid AreaShapes become one StaticBody2D, at their true place (their layers aren't scaled yet).
 func _build_collision() -> void:
 	var body: StaticBody2D
-	for n: Node in find_children("*", "RoomShape"):
-		var s: RoomShape = n
+	for n: Node in find_children("*", "AreaShape"):
+		var s: AreaShape = n
 		if not s.solid or s.polygon.size() < 3:
 			continue
 		if body == null:
@@ -115,12 +115,12 @@ func _build_collision() -> void:
 		solids.add(poly)
 
 
-## The player starts at the entrance Rooms picks (rooms without entrances leave it where it is).
+## The player starts at the entrance Areas picks (rooms without entrances leave it where it is).
 func _place_player() -> void:
 	var p: Player = Combat.current.player if Combat.current != null else null
-	if p == null or Room.current(p) != self:
+	if p == null or Area.current(p) != self:
 		return
-	var e: Entrance = Rooms.arrive(self, p)
+	var e: Entrance = Areas.arrive(self, p)
 	if e == null:
 		return
 	p.position = e.global_position
@@ -164,7 +164,7 @@ func _process(delta: float) -> void:
 	for l: DepthLayer in _layers:
 		var k: float = l.place(center, v)
 		if _outlined.has(l):
-			for s: RoomShape in _outlined[l]:
+			for s: AreaShape in _outlined[l]:
 				s.outline_width = OUTLINE_PX * px / k
 
 
@@ -212,15 +212,15 @@ static func spawns_allowed(c: Category) -> bool:
 
 ## True when `node` is inside a peaceful room (outside any room, like the playground: false).
 static func peaceful(node: Node) -> bool:
-	var r: Room = current(node)
+	var r: Area = current(node)
 	return r != null and r.category == Category.PEACEFUL
 
 
-## The Room that contains `node`, or null.
-static func current(node: Node) -> Room:
+## The Area that contains `node`, or null.
+static func current(node: Node) -> Area:
 	var n: Node = node.get_parent()
 	while n != null:
-		if n is Room:
+		if n is Area:
 			return n
 		n = n.get_parent()
 	return null

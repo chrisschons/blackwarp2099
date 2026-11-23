@@ -26,7 +26,7 @@ func moves_itself() -> bool:
 
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
-	var room: Room = Room.current(combat)
+	var room: Area = Area.current(combat)
 	if room == null:
 		return
 	var solids: Solids = room.solids

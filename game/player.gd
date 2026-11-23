@@ -188,7 +188,7 @@ func _update_facing(delta: float) -> void:
 
 
 func _clamp_to_room() -> void:
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	if room == null:
 		return
 	var r: float = ($Shape.shape as CircleShape2D).radius

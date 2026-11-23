@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Travel between rooms (autoload `Rooms`; port of the JS loadScene, game.js go/fade and
+## Travel between rooms (autoload `Areas`; port of the JS loadScene, game.js go/fade and
 ## interact.js). Standing in an exit, or near an NPC or a thing you can use, shows a prompt; Use
 ## goes, talks (the talk box, the world holding still) or uses the thing.
 ## Going fades out, loads the room's scene, puts you at the entrance the exit names (or the room's
@@ -7,7 +7,7 @@ extends CanvasLayer
 ## saves on every room change. F8 opens a list of every room (a debug picker).
 
 ## A room was entered (after its pieces are ready and the player is placed).
-signal entered(room: Room)
+signal entered(room: Area)
 
 const FADE_OUT: float = 0.18
 const FADE_IN: float = 0.25
@@ -54,7 +54,7 @@ func _ready() -> void:
 ## ("talked:<room>:<id>" in Progress.flags).
 func talk(who: Dictionary) -> void:
 	var p: Player = _player()
-	var room: Room = Room.current(p) if p != null else null
+	var room: Area = Area.current(p) if p != null else null
 	if room != null:
 		Progress.flags["talked:%s:%s" % [room.id, who.id]] = true
 	var side: StringName = &"right" if p == null or (who.at as Vector2).x >= p.position.x else &"left"
@@ -76,7 +76,7 @@ func start() -> void:
 	Progress.room = String(id)
 	var path: String = WorldDef.scene_path(id) if id != &"" else PLAYGROUND
 	if id == &"":
-		push_warning("Rooms: the world has no rooms yet; opening the playground")
+		push_warning("Areas: the world has no areas yet; opening the playground")
 	get_tree().change_scene_to_file.call_deferred(path)
 
 
@@ -95,7 +95,7 @@ func go(to: StringName, at: StringName = &"") -> void:
 	if _going:
 		return
 	if not world.has_room(to):
-		push_warning("Rooms: no room \"%s\"" % to)
+		push_warning("Areas: no area \"%s\"" % to)
 		return
 	_going = true
 	Sfx.play(&"travel")
@@ -119,7 +119,7 @@ func go(to: StringName, at: StringName = &"") -> void:
 ## A room asks where its player arrives: the entrance Progress names if this is the room it's
 ## going to, else the room's first. Also brings the carried health along, marks the room visited
 ## and saves.
-func arrive(room: Room, p: Player) -> Entrance:
+func arrive(room: Area, p: Player) -> Entrance:
 	var want: StringName = StringName(Progress.at) if Progress.room == String(room.id) else &""
 	var e: Entrance = room.entrance(want)
 	if room.id != &"" and world.has_room(room.id):
@@ -153,7 +153,7 @@ func _physics_process(delta: float) -> void:
 		_bubble.queue_redraw()
 		return
 	var p: Player = _player()
-	var room: Room = Room.current(p) if p != null else null
+	var room: Area = Area.current(p) if p != null else null
 	var now: Dictionary = {}
 	if room != null and not _going and not get_tree().paused and not p.dead and not _talk.is_open():
 		now = _find_focus(room, p)
@@ -171,7 +171,7 @@ func _physics_process(delta: float) -> void:
 
 ## What you could use from here: an exit you're standing in, else the nearest NPC or usable thing
 ## in range.
-func _find_focus(room: Room, p: Player) -> Dictionary:
+func _find_focus(room: Area, p: Player) -> Dictionary:
 	for n: Node in room.get_tree().get_nodes_in_group(&"exit"):
 		var x: Exit = n
 		if x.touches(p.position, p.radius()):

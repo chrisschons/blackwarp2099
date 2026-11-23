@@ -22,9 +22,9 @@ func _ready() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var bar: HBoxContainer = HBoxContainer.new()
 	add_child(bar)
-	_save = _tool_button(bar, "Save", "Save", _do_save, "Write the changed rooms and content/world.tres")
+	_save = _tool_button(bar, "Save", "Save", _do_save, "Write the changed areas and content/world.tres")
 	_tool_button(bar, "Reload", "Reload", _reload, "Drop unsaved changes and read everything again")
-	_tool_button(bar, "Frame all", "DistractionFree", func() -> void: _map.frame_all(), "Show every room (F on the map)")
+	_tool_button(bar, "Frame all", "DistractionFree", func() -> void: _map.frame_all(), "Show every area (F on the map)")
 	_status = Label.new()
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.clip_text = true
@@ -78,7 +78,7 @@ func _on_files_changed() -> void:
 	if model == null or not model.scenes_changed():
 		return
 	if not model.dirty.is_empty() or model.world_dirty:
-		_say("A room's scene was deleted. Reload to drop it from the world (unsaved changes go).")
+		_say("An area's file was deleted. Reload to drop it from the world (unsaved changes go).")
 		return
 	var keep: StringName = _map.selection
 	_reload(false)
@@ -98,11 +98,11 @@ func _reload(frame: bool = true) -> void:
 	_map.queue_redraw()
 	if frame:
 		_map.frame_all.call_deferred()
-	_say("%d rooms, %d exits" % [model.ids().size(), model.links().size()])
+	_say("%d areas, %d exits" % [model.ids().size(), model.links().size()])
 	_save.text = "Save"
 	if not model.missing.is_empty():
 		_save.text = "Save*"
-		_say("Dropped %s (scene gone). Save to update world.tres." % ", ".join(model.missing))
+		_say("Dropped %s (file gone). Save to update world.tres." % ", ".join(model.missing))
 
 
 ## After an edit: redraw, and rebuild the panel (not while typing in it: `side` false).
@@ -113,7 +113,7 @@ func _changed(side: bool = true) -> void:
 	var n: int = model.dirty.size()
 	_save.text = "Save*" if n > 0 or model.world_dirty else "Save"
 	if n > 0:
-		_say("%d room%s changed" % [n, "" if n == 1 else "s"])
+		_say("%d area%s changed" % [n, "" if n == 1 else "s"])
 
 
 func _say(text: String) -> void:
@@ -135,21 +135,21 @@ func _build_side() -> void:
 
 func _build_world() -> void:
 	_heading("World")
-	_note("%d rooms, %d exits. Click a room to edit it; drag to move it; double-click to open its scene." % [model.ids().size(), model.links().size()])
-	_heading("New room")
+	_note("%d areas, %d exits. Click an area to edit it; drag to move it; double-click to open it." % [model.ids().size(), model.links().size()])
+	_heading("New area")
 	var id_edit: LineEdit = LineEdit.new()
 	id_edit.placeholder_text = "id, e.g. upper-mines"
 	_side.add_child(id_edit)
 	var make: Button = Button.new()
 	make.text = "Create from template"
-	make.tooltip_text = "A new room from rooms/room_template.tscn, in the middle of the map view"
+	make.tooltip_text = "A new area from areas/_template.tscn, in the middle of the map view"
 	var create: Callable = func() -> void:
 		var nid: String = id_edit.text.strip_edges()
 		if not WorldModel.valid_id(nid):
-			_say("New room: lower case, words joined by -  (e.g. upper-mines)")
+			_say("New area: lower case, words joined by -  (e.g. upper-mines)")
 			return
 		if model.rooms.has(StringName(nid)) or ResourceLoader.exists(model.scene_path(StringName(nid))):
-			_say("New room: %s already exists" % nid)
+			_say("New area: %s already exists" % nid)
 			return
 		var middle: Vector2 = _map.to_map(_map.size / 2.0)
 		model.new_room(StringName(nid), middle - Vector2(120, 60))
@@ -161,7 +161,7 @@ func _build_world() -> void:
 
 
 func _build_room(id: StringName) -> void:
-	var r: Room = model.room(id)
+	var r: Area = model.room(id)
 	var head: HBoxContainer = HBoxContainer.new()
 	var title: Label = Label.new()
 	title.text = String(id) + ("  •" if model.dirty.has(id) else "")
@@ -169,7 +169,7 @@ func _build_room(id: StringName) -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var open: Button = Button.new()
-	open.text = "Open scene"
+	open.text = "Open area"
 	open.pressed.connect(func() -> void: _open(id))
 	head.add_child(open)
 	_side.add_child(head)
@@ -206,12 +206,12 @@ func _build_room(id: StringName) -> void:
 		_changed(false))
 	_field("Colour", color)
 	var kind: OptionButton = OptionButton.new()
-	kind.add_item("Normal", Room.Category.NORMAL)
-	kind.add_item("Peaceful", Room.Category.PEACEFUL)
+	kind.add_item("Normal", Area.Category.NORMAL)
+	kind.add_item("Peaceful", Area.Category.PEACEFUL)
 	kind.select(kind.get_item_index(model.category_of(id)))
 	kind.tooltip_text = "Normal: everything goes.\nPeaceful: no shooting or specials (heavies are fine), and no enemies spawn."
 	kind.item_selected.connect(func(k: int) -> void:
-		model.set_category(id, kind.get_item_id(k) as Room.Category)
+		model.set_category(id, kind.get_item_id(k) as Area.Category)
 		_changed())
 	_field("Kind", kind)
 
@@ -241,7 +241,7 @@ func _build_room(id: StringName) -> void:
 			model.set_face(id, i, 1 if k == 0 else -1)
 			_changed(false))
 		row.add_child(face)
-		row.add_child(_x("Remove this entrance (exits that led here go to the room's first)", func() -> void:
+		row.add_child(_x("Remove this entrance (exits that led here go to the area's first)", func() -> void:
 			model.remove_entrance(id, i)
 			_changed()))
 		_side.add_child(row)
@@ -260,7 +260,7 @@ func _build_room(id: StringName) -> void:
 
 	# Passage
 	_heading("Two-way passage")
-	_note("An exit and an entrance in each room, on the sides facing each other on the map, leading both ways.")
+	_note("An exit and an entrance in each area, on the sides facing each other on the map, leading both ways.")
 	var to: OptionButton = OptionButton.new()
 	to.clip_text = true
 	to.fit_to_longest_item = false

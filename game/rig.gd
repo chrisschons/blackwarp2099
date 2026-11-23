@@ -336,7 +336,7 @@ func _hang(c: RigChain, delta: float, snap: bool) -> void:
 				c.pts[i] += d * off * kp
 				c.pts[i + 1] -= d * off * kq
 		if c.collide_ground and Combat.current != null:
-			var room: Room = Room.current(Combat.current)
+			var room: Area = Area.current(Combat.current)
 			if room != null:
 				for i: int in range(1, n + 1):
 					var up: float = 0.0

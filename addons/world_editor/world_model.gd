@@ -1,7 +1,7 @@
 class_name WorldModel
 extends RefCounted
 ## What the world editor edits (port of the JS editor's world map, editor/model.ts): the WorldDef
-## (room order and map positions) and every room's entrances and exits. Rooms are held as edit
+## (room order and map positions) and every room's entrances and exits. Areas are held as edit
 ## copies of their scenes; save() writes back the rooms that changed and the WorldDef (with its
 ## links rebuilt from the exits). Kept apart from the editor UI so tests can drive it.
 
@@ -11,13 +11,13 @@ const K: float = 0.1
 var world: WorldDef
 var world_path: String
 var rooms_dir: String
-var rooms: Dictionary = {}  ## id → Room (an edit copy of its scene)
+var rooms: Dictionary = {}  ## id → Area (an edit copy of its scene)
 var dirty: Dictionary = {}  ## id → true: the room changed since it was loaded or saved
 var world_dirty: bool = false
 var missing: Array[StringName] = []  ## rooms in the world whose scene is gone (dropped on load)
 
 
-func _init(path: String = WorldDef.PATH, dir: String = WorldDef.ROOMS_DIR) -> void:
+func _init(path: String = WorldDef.PATH, dir: String = WorldDef.AREAS_DIR) -> void:
 	world_path = path
 	rooms_dir = dir
 
@@ -46,7 +46,7 @@ func load_all() -> void:
 	_drop_missing()
 
 
-## Rooms whose scene was deleted leave the world (order, map position, start) and every exit that
+## Areas whose scene was deleted leave the world (order, map position, start) and every exit that
 ## led to them leads nowhere. The world and those rooms are marked changed; Save writes it.
 func _drop_missing() -> void:
 	if missing.is_empty():
@@ -89,7 +89,7 @@ func ids() -> Array[StringName]:
 	return out
 
 
-func room(id: StringName) -> Room:
+func room(id: StringName) -> Area:
 	return rooms.get(id)
 
 
@@ -206,14 +206,14 @@ func unique_entrance_id(id: StringName, base: String) -> StringName:
 
 
 func _add_entrance(id: StringName, eid: StringName, pos: Vector2, face: int) -> Entrance:
-	var e: Entrance = RoomTools.add_entrance(room(id), eid, pos, face)
+	var e: Entrance = AreaTools.add_entrance(room(id), eid, pos, face)
 	e.owner = room(id)
 	dirty[id] = true
 	return e
 
 
 func _add_exit(id: StringName, box: Rect2, door: bool, to: StringName, at: StringName) -> Exit:
-	var x: Exit = RoomTools.add_exit(room(id), box, to, at, door)
+	var x: Exit = AreaTools.add_exit(room(id), box, to, at, door)
 	x.owner = room(id)
 	dirty[id] = true
 	return x
@@ -236,19 +236,19 @@ func set_color(id: StringName, c: Color) -> void:
 
 ## Its name in pickers (`title`), size and view. Resizing doesn't move anything inside it.
 func set_room(id: StringName, title: String, size: Vector2, view: float) -> void:
-	var r: Room = room(id)
+	var r: Area = room(id)
 	r.title = title
 	r.size = size.round().max(Vector2(200, 200))
 	r.view = view
 	dirty[id] = true
 
 
-## What the room allows (Room.Category): Normal, or Peaceful (no shooting or specials, no spawns).
-func category_of(id: StringName) -> Room.Category:
+## What the room allows (Area.Category): Normal, or Peaceful (no shooting or specials, no spawns).
+func category_of(id: StringName) -> Area.Category:
 	return room(id).category
 
 
-func set_category(id: StringName, c: Room.Category) -> void:
+func set_category(id: StringName, c: Area.Category) -> void:
 	if room(id).category == c:
 		return
 	room(id).category = c
@@ -375,10 +375,10 @@ func entrance_map_point(id: StringName, at: StringName) -> Vector2:
 
 # ---------------- rooms ----------------
 
-## A new room from the template (RoomTools.TEMPLATE), placed on the map at `pos`. Saved with save().
-func new_room(id: StringName, pos: Vector2, title: String = "") -> Room:
+## A new room from the template (AreaTools.TEMPLATE), placed on the map at `pos`. Saved with save().
+func new_room(id: StringName, pos: Vector2, title: String = "") -> Area:
 	assert(not rooms.has(id), "a room %s already exists" % id)
-	var r: Room = RoomTools.from_template(id, title)
+	var r: Area = AreaTools.from_template(id, title)
 	rooms[id] = r
 	world.order.append(id)
 	world.positions[id] = pos.round()
@@ -403,7 +403,7 @@ func save(skip: Array[String] = []) -> Array[StringName]:
 		if skip.has(path):
 			not_saved.append(id)
 			continue
-		var err: Error = RoomTools.save(room(id), path, false)
+		var err: Error = AreaTools.save(room(id), path, false)
 		if err != OK:
 			push_error("World editor: couldn't save %s (%s)" % [path, error_string(err)])
 			not_saved.append(id)

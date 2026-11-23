@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 		_canvas.queue_redraw()
 	if Combat.frozen() or player.dead:
 		return
-	var calm: bool = Room.peaceful(player)  # a peaceful room: weapons stowed
+	var calm: bool = Area.peaceful(player)  # a peaceful room: weapons stowed
 	var held: bool = (auto_fire or Input.is_action_pressed("primary")) and not calm
 	var ws: Array[WeaponDef] = list()
 	if Tune.music_weapons:  # one loop however many primaries (legendaries keep their own sounds)

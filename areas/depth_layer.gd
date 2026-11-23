@@ -2,7 +2,7 @@
 class_name DepthLayer
 extends Node2D
 ## A depth layer of a room (port of engine/layers.js): its shapes and decor sit at depth `z`
-## (positive = behind the play plane, negative = in front). While playing, the Room scales it
+## (positive = behind the play plane, negative = in front). While playing, the Area scales it
 ## about the camera each frame, as the JS drew it: things behind shrink and lag, things in front
 ## grow and lead (k = D / (D + z), D = view / 2.7, the old 3D camera's distance). Its depth tint
 ## comes from the room's atmosphere. In the editor it shows at its true size.

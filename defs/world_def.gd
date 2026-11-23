@@ -4,9 +4,9 @@ extends Resource
 ## sits on the world map (for the world plugin; the game doesn't need it), the room a new game
 ## starts in, and every exit's link. Edited in the World tab (addons/world_editor).
 
-## Room ids in picker order.
+## Area ids in picker order.
 @export var order: Array[StringName] = []
-## Room id → its place on the world map.
+## Area id → its place on the world map.
 @export var positions: Dictionary = {}
 ## A new game starts here (at its first entrance).
 @export var start: StringName
@@ -14,7 +14,7 @@ extends Resource
 @export var links: Array[Dictionary] = []
 
 const PATH: String = "res://content/world.tres"
-const ROOMS_DIR: String = "res://rooms/"
+const AREAS_DIR: String = "res://areas/"
 
 
 static func load_world() -> WorldDef:
@@ -23,7 +23,7 @@ static func load_world() -> WorldDef:
 
 ## The scene file of a room.
 static func scene_path(room_id: StringName) -> String:
-	return ROOMS_DIR + String(room_id).replace("-", "_") + ".tscn"
+	return AREAS_DIR + String(room_id).replace("-", "_") + ".tscn"
 
 
 func has_room(room_id: StringName) -> bool:

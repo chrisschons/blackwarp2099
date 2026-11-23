@@ -59,7 +59,7 @@ func _ready() -> void:
 	if once and cleared(self):
 		queue_free()
 		return
-	if Room.peaceful(self):  # nothing spawns in a peaceful room
+	if Area.peaceful(self):  # nothing spawns in a peaceful room
 		queue_free()
 		return
 	_spawn()
@@ -215,12 +215,12 @@ func die() -> void:
 
 ## Was this `once` enemy killed before (in its room, by its node name)?
 static func cleared(e: Enemy) -> bool:
-	var room: Room = Room.current(e)
+	var room: Area = Area.current(e)
 	return room != null and (Progress.cleared.get(String(room.id), []) as Array).has(String(e.name))
 
 
 func _remember() -> void:
-	var room: Room = Room.current(self)
+	var room: Area = Area.current(self)
 	if room == null:
 		return
 	var list: Array[String] = []
@@ -285,7 +285,7 @@ func _physics_process(delta: float) -> void:
 	if def.mass > 0.0 and (brain == null or not brain.moves_itself()):
 		vel *= exp(-delta * 3.0)
 		position += vel * delta
-		var room: Room = Room.current(self)
+		var room: Area = Area.current(self)
 		if room != null:
 			position = room.solids.push_out(position, def.radius)
 	queue_redraw()

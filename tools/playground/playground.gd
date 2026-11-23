@@ -1,5 +1,5 @@
 class_name Playground
-extends Room
+extends Area
 ## The weapon playground: the player sits in the middle firing its loadout; click to place enemies
 ## or put statuses on them. The left panel picks one weapon quickly; the Loadout panel on the right
 ## picks the heavy, any primaries and specials together, and relics with how many copies. When a weapon's

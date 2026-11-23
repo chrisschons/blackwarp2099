@@ -99,8 +99,8 @@ func _refresh() -> void:
 	for bus: StringName in _volume:
 		(_volume[bus] as HSlider).set_value_no_signal(float(Sfx.volumes.get(bus, 1.0)))
 	_mute.set_pressed_no_signal(Sfx.muted)
-	var room: Room = Room.current(p) if p != null else null
-	_rooms.select(Rooms.world.order.find(room.id) if room != null else -1)
+	var room: Area = Area.current(p) if p != null else null
+	_rooms.select(Areas.world.order.find(room.id) if room != null else -1)
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
 
 
@@ -150,7 +150,7 @@ func _go_to_room() -> void:
 	if i < 0:
 		return
 	close()
-	Rooms.go(Rooms.world.order[i])
+	Areas.go(Areas.world.order[i])
 
 
 func _respawn() -> void:
@@ -172,7 +172,7 @@ func _start_over() -> void:
 	Run.end()
 	Progress.reset()
 	Progress.save_file()
-	Rooms.start()
+	Areas.start()
 
 
 # ---------------- building it ----------------
@@ -348,7 +348,7 @@ func _build_you(box: VBoxContainer) -> void:
 	_rooms = OptionButton.new()
 	_rooms.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_rooms.clip_text = true
-	for id: StringName in Rooms.world.order:
+	for id: StringName in Areas.world.order:
 		_rooms.add_item(String(id))
 	go.add_child(_rooms)
 	go.add_child(_small("Go", _go_to_room))
@@ -394,7 +394,7 @@ func _build_you(box: VBoxContainer) -> void:
 	_new_game.pressed.connect(_start_over)
 	box.add_child(_new_game)
 	var keys: Label = Label.new()
-	keys.text = "F1 readout · F3 halftone · F7 fill Surge · F8 rooms"
+	keys.text = "F1 readout · F3 halftone · F7 fill Surge · F8 areas"
 	keys.modulate = DIM
 	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(keys)

@@ -2,7 +2,7 @@ class_name TalkBox
 extends Control
 ## The talk box (port of ui/dialog.js): placeholder portraits of you and whoever you're talking to,
 ## each on the side of the screen they stood on; their name and one line at a time in a box at the
-## bottom. advance() shows the next line (past the last, it closes). Rooms opens it, feeds it
+## bottom. advance() shows the next line (past the last, it closes). Areas opens it, feeds it
 ## confirm / Use (advance) and back (close), and holds the world still while it's open.
 
 signal closed
