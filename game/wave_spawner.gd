@@ -1,19 +1,21 @@
 class_name WaveSpawner
 extends Node2D
-## Plays a WaveDef in its room: after the wave's `quiet`, enemies come out of Warp tears just
+## Plays a WaveDef in its room: after the wave's `start_delay`, enemies come out of Warp tears just
 ## outside the camera's view, keeping the alive count on the wave's curve; elites arrive at their
 ## times. A tear shows first as a mark on the screen edge facing it (and at the spot itself, for
 ## when the camera catches it), then the enemy comes in. Wave enemies don't respawn, do drop, and
 ## hunt the player. Stragglers (off screen a while, and far) are recycled: removed without a kill,
 ## so the count refills near the view. Elites never are. Reused later by the wreck heart's swarm phase (listen for `finished`).
-## Starts when the room starts; `restart()` starts it over.
+## Starts when the room starts (or on `start()`, with `autostart` off); `restart()` starts it over.
 
-## The wave began (after its quiet).
+## The wave began (after its start delay).
 signal started
 ## An enemy came out of a tear.
 signal spawned(enemy: Enemy)
-## The wave's `length` ran out (never, for an endless wave).
+## The wave's `duration` ran out (never, for an endless wave). Its enemies may still be alive.
 signal finished
+## After `finished`, the last of the wave's enemies (elites too) is dead or gone.
+signal cleared
 
 ## Tries round the view's edge for one tear; none fit: that tear is skipped.
 const TRIES: int = 12
@@ -23,21 +25,29 @@ const CREAM: Color = Color("#ece4d0")
 const WARP: Color = Color("#ff3f7f")
 
 @export var wave: WaveDef
+## On: the wave starts when the room does. Off: it waits for `start()` (a trigger, a boss phase).
+@export var autostart: bool = true
 
-## Seconds into the wave (from the end of its quiet).
+## Seconds into the wave (from the end of its start delay).
 var time: float = 0.0
 ## True while it spawns (between `started` and `finished`).
 var running: bool = false
 ## True once `finished` has fired.
 var done: bool = false
+## True once `cleared` has fired.
+var all_clear: bool = false
+## True until `start()`, when `autostart` is off.
+var waiting: bool = false
 ## How many should be alive now.
 var target: int = 0
 ## Wave enemies killed.
 var kills: int = 0
 ## Stragglers removed (off screen too long, too far).
 var recycled: int = 0
+## Tears skipped: no spot round the view fitted.
+var skipped: int = 0
 
-var _quiet: float = 0.0
+var _delay: float = 0.0
 var _gap: float = 0.0
 var _elites_due: Array[WaveElite] = []
 ## Tears opening: { defs: Array[EnemyDef], at: Vector2, t: float, seed: float }.
@@ -59,9 +69,16 @@ func _ready() -> void:
 	layer.add_child(_edge)
 	Events.kill.connect(_on_kill)
 	restart()
+	waiting = not autostart
 
 
-## Start the wave over: its enemies and tears gone, the clock at 0, the quiet again.
+## Start the wave now (from the top), for a spawner with `autostart` off.
+func start() -> void:
+	restart()
+	waiting = false
+
+
+## Start the wave over: its enemies and tears gone, the clock at 0, the start delay again.
 func restart() -> void:
 	for e: Enemy in _mine:
 		if is_instance_valid(e):
@@ -72,10 +89,12 @@ func restart() -> void:
 	time = 0.0
 	kills = 0
 	recycled = 0
+	skipped = 0
 	target = 0
 	running = false
 	done = false
-	_quiet = wave.quiet if wave != null else 0.0
+	all_clear = false
+	_delay = wave.start_delay if wave != null else 0.0
 	_gap = 0.0
 	_elites_due.clear()
 	if wave != null:
@@ -98,13 +117,20 @@ func _physics_process(delta: float) -> void:
 	var combat: Combat = Combat.current
 	if wave == null or combat == null or combat.player == null or Combat.frozen() or combat.player.dead:
 		return
+	if Room.peaceful(self):  # a peaceful room: the wave never starts
+		return
+	if waiting:
+		return
 	queue_redraw()
 	_edge.queue_redraw()
 	if done:
+		if not all_clear and alive_count() == 0:
+			all_clear = true
+			cleared.emit()
 		return
 	if not running:
-		_quiet -= delta
-		if _quiet <= 0.0:
+		_delay -= delta
+		if _delay <= 0.0:
 			running = true
 			started.emit()
 		return
@@ -118,15 +144,16 @@ func _physics_process(delta: float) -> void:
 	_gap -= delta
 	var coming: int = alive_count() + _tears_holding()
 	if _gap <= 0.0 and coming < target:
-		_gap = _rng.randf_range(wave.gap_min, maxf(wave.gap_min, wave.gap_max))
-		var def: EnemyDef = wave.pick(time, _rng.randf())
-		if def != null:
-			var n: int = mini(_rng.randi_range(wave.group_min, maxi(wave.group_min, wave.group_max)), target - coming)
+		_gap = _rng.randf_range(wave.tear_gap_min, maxf(wave.tear_gap_min, wave.tear_gap_max))
+		var entry: WaveEntry = wave.pick(time, _rng.randf())
+		if entry != null:
+			var size: Vector2i = wave.per_tear(entry)
+			var n: int = mini(_rng.randi_range(size.x, size.y), target - coming)
 			var defs: Array[EnemyDef] = []
 			for i: int in n:
-				defs.append(def)
+				defs.append(entry.enemy)
 			_tear(defs)
-	if wave.length > 0.0 and time >= wave.length:
+	if wave.length() > 0.0 and time >= wave.length():
 		running = false
 		done = true
 		_tears.clear()
@@ -147,6 +174,7 @@ func _tear(defs: Array[EnemyDef], elite: bool = false) -> void:
 		return
 	var at: Variant = _find_spot(room, defs[0])
 	if at == null:
+		skipped += 1
 		return
 	_tears.append({ "defs": defs, "at": at, "t": Tune.wave_tell, "seed": _rng.randf() * 100.0, "elite": elite })
 	var fx: Fx = Combat.current.fx

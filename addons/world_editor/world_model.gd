@@ -243,6 +243,18 @@ func set_room(id: StringName, title: String, size: Vector2, view: float) -> void
 	dirty[id] = true
 
 
+## What the room allows (Room.Category): Normal, or Peaceful (no shooting or specials, no spawns).
+func category_of(id: StringName) -> Room.Category:
+	return room(id).category
+
+
+func set_category(id: StringName, c: Room.Category) -> void:
+	if room(id).category == c:
+		return
+	room(id).category = c
+	dirty[id] = true
+
+
 ## Rename an entrance; exits anywhere that led to it follow.
 func rename_entrance(id: StringName, i: int, new_id: StringName) -> void:
 	var e: Entrance = entrances(id)[i]

@@ -18,8 +18,7 @@ const PROMPT_OUT: float = 0.1
 var world: WorldDef
 ## Something you can use right now: { kind: "door" / "edge" / "npc" / "thing", node, label }.
 var focus: Dictionary = {}
-## Use has a target this frame (an exit, NPC or thing in reach, or the talk box open). When it
-## doesn't, Use is a heavy attack (HeavySlot reads this; interaction takes priority).
+## Use has a target this frame (an exit, NPC or thing in reach, or the talk box open).
 var can_use: bool = false
 var _going: bool = false
 var _hp: int = -1  ## health carried into the next room (-1: none)
@@ -43,7 +42,9 @@ func _ready() -> void:
 	_bubble.draw.connect(_draw_prompt)
 	add_child(_bubble)
 	_talk = TalkBox.new()
-	_talk.closed.connect(func() -> void: get_tree().paused = false)
+	# Deferred: the press that closed it (pad A is also special, B also heavy) mustn't reach the
+	# room, which would otherwise unpause and read it as just pressed this same tick.
+	_talk.closed.connect(func() -> void: get_tree().set_deferred(&"paused", false))
 	add_child(_talk)
 
 
@@ -127,9 +128,10 @@ func _player() -> Player:
 func _physics_process(delta: float) -> void:
 	if _talk.is_open():  # (all Use presses come through here, so one press does one thing)
 		can_use = true
-		if Input.is_action_just_pressed("use"):
+		# confirm (pad A / Enter) or Use: next line; back (pad B / Escape): leave.
+		if Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("use"):
 			_talk.advance()
-		elif Input.is_action_just_pressed("ui_cancel"):
+		elif Input.is_action_just_pressed("back"):
 			_talk.close()
 		_prompt_alpha = 0.0
 		_bubble.queue_redraw()

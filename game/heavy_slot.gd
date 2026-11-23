@@ -3,9 +3,8 @@ extends Node2D
 ## The heavy slot (the beast): tap `heavy` for the strike, keep holding past `block_after` to
 ## block. The slot does what every heavy shares: the input, the cooldown, the block (slows you and
 ## bounces back shots that reach you), `Events.heavy`, and helpers for the strikes (`hit`,
-## `reflect`). The strike itself is the heavy's behaviour (HeavyBehaviour). L is both `heavy` and
-## `use`: a press that has something to use (Rooms.can_use) interacts instead of striking. Use's
-## pad button (LB) strikes too when there's nothing to use. Uses `Run.heavy`; `heavy` here seeds it.
+## `reflect`). The strike itself is the heavy's behaviour (HeavyBehaviour). Only `heavy` strikes;
+## `use` is separate (Rooms). Uses `Run.heavy`; `heavy` here seeds it.
 ## (Port of behaviours/heavies.js: block, reflect.)
 
 @export var heavy: HeavyDef
@@ -14,7 +13,6 @@ extends Node2D
 var blocking: bool = false
 var _cool: float = 0.0
 var _held_for: float = 0.0
-var _interacting: bool = false  ## the current press went to Use (an exit, NPC or thing), not the heavy
 var _source: HitSource = HitSource.new()
 var _st: Dictionary = {}  ## the behaviour's own state
 var _st_for: HeavyDef  ## the heavy `_st` belongs to
@@ -41,17 +39,12 @@ func _physics_process(delta: float) -> void:
 		blocking = false
 		return
 	_cool = maxf(0.0, _cool - delta)
-	var pressed: bool = Input.is_action_just_pressed("heavy") or Input.is_action_just_pressed("use")
-	var down: bool = Input.is_action_pressed("heavy") or Input.is_action_pressed("use")
-	if pressed:
-		_interacting = Input.is_action_just_pressed("use") and Rooms.can_use
-	elif not down:
-		_interacting = false
-	var held: bool = down and not _interacting
+	var pressed: bool = Input.is_action_just_pressed("heavy")
+	var held: bool = Input.is_action_pressed("heavy")
 	_held_for = _held_for + delta if held else 0.0
 	if h.behaviour != null:
 		h.behaviour.tick(self, h, _st, delta)
-	if pressed and not _interacting and _cool == 0.0:
+	if pressed and _cool == 0.0:
 		strike()
 	var was_blocking: bool = blocking
 	blocking = h.block_after > 0.0 and held and _held_for > h.block_after

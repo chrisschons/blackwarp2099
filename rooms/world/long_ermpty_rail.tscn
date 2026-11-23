@@ -13,7 +13,8 @@
 [ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="11_vp7d6"]
 [ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="12_qtrgq"]
 [ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="13_vr2un"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="14_e8ge7"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="14_e8ge7"]
+[ext_resource type="Resource" path="res://content/music/chalk_dawn.tres" id="music_chalk_dawn"]
 
 [sub_resource type="Resource" id="Resource_krije"]
 script = ExtResource("2_06byk")
@@ -25,6 +26,7 @@ id = &"long-ermpty-rail"
 title = "long empty rail"
 size = Vector2(6748, 1758)
 atmosphere = SubResource("Resource_krije")
+music = ExtResource("music_chalk_dawn")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=79017014]
 layer = -10

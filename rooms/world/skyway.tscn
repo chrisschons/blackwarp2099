@@ -14,6 +14,7 @@
 [ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="12_uix3w"]
 [ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="13_6lsov"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="14_0dsqi"]
+[ext_resource type="Resource" path="res://content/music/somersault_tundra.tres" id="music_somersault_tundra"]
 
 [sub_resource type="Resource" id="Resource_t7u6w"]
 script = ExtResource("2_mf60r")
@@ -25,6 +26,7 @@ id = &"skyway"
 title = "skyway"
 size = Vector2(3754, 2500)
 atmosphere = SubResource("Resource_t7u6w")
+music = ExtResource("music_somersault_tundra")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=1454813941]
 layer = -10

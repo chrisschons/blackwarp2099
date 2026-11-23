@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3]
+
+[ext_resource type="Script" path="res://defs/music_def.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://content/music/hare_hexagon.ogg" id="2_loop"]
+
+[resource]
+script = ExtResource("1_def")
+stream = ExtResource("2_loop")

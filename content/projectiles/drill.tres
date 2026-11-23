@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+[gd_resource type="Resource" script_class="ProjectileDef" format=3 uid="uid://uciiw1eidwp7"]
 
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_drlpj"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="1_drlpj"]
 
 [resource]
 script = ExtResource("1_drlpj")
-look = PackedVector2Array(12, 0, 8, -1.6, 8.6, -2.4, 4, -3.2, 4.6, -4, 0, -4.6, -4, -4.6, -4, -2.5, -9, -2.5, -9, 2.5, -4, 2.5, -4, 4.6, 0, 4.6, 4.6, 4, 4, 3.2, 8.6, 2.4, 8, 1.6)
+look = PackedVector2Array(10, 0, -5, 5, -8, 0, -5, -5)
 color = Color(0.76862746, 0.34509805, 0.18431373, 1)
 speed = 620.0
 life = 1.6
 radius = 5.0
 dig = 0.2
 bore_time = 0.35
-bore_slow = 0.12
 bore_grind = 1.0

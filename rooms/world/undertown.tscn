@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_j48pc"]
 [ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_i3jur"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="10_8jfc1"]
+[ext_resource type="Resource" path="res://content/music/giant_sleeps.tres" id="music_giant_sleeps"]
 
 [sub_resource type="Resource" id="Resource_u7cke"]
 script = ExtResource("2_6jcpq")
@@ -21,6 +22,7 @@ id = &"undertown"
 title = "undertown"
 size = Vector2(1801, 2600)
 atmosphere = SubResource("Resource_u7cke")
+music = ExtResource("music_giant_sleeps")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=830541087]
 script = ExtResource("3_6q8hb")

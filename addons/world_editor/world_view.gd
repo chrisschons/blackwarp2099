@@ -1,7 +1,7 @@
 @tool
 extends VBoxContainer
 ## The World tab: the world map (world_map.gd) and, beside it, a panel where everything is
-## edited. With a room selected: its name, size, view and colour; its entrances (id, facing); its
+## edited. With a room selected: its name, size, view, colour and kind (Normal / Peaceful); its entrances (id, facing); its
 ## exits (door or edge, where they lead, which entrance there); + exit, + entrance; a two-way
 ## passage to another room; open its scene. With none selected: the world, and New room.
 ## Save writes the changed rooms and content/world.tres. A room that's open in the editor is
@@ -205,6 +205,15 @@ func _build_room(id: StringName) -> void:
 		model.set_color(id, c)
 		_changed(false))
 	_field("Colour", color)
+	var kind: OptionButton = OptionButton.new()
+	kind.add_item("Normal", Room.Category.NORMAL)
+	kind.add_item("Peaceful", Room.Category.PEACEFUL)
+	kind.select(kind.get_item_index(model.category_of(id)))
+	kind.tooltip_text = "Normal: everything goes.\nPeaceful: no shooting or specials (heavies are fine), and no enemies spawn."
+	kind.item_selected.connect(func(k: int) -> void:
+		model.set_category(id, kind.get_item_id(k) as Room.Category)
+		_changed())
+	_field("Kind", kind)
 
 	# Entrances
 	_heading("Entrances", ENTRANCE_COLOR)

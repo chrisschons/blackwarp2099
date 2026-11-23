@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://detuxgps8y63x"]
+
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_y2tlx"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_ve462"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="4_pqvru"]
+[ext_resource type="Texture2D" uid="uid://dq38uhac3so8" path="res://img/backdrops/art4.png" id="4_y2tlx"]
+[ext_resource type="Texture2D" uid="uid://kjtlq7fti1v8" path="res://img/bg-terrain-test.png" id="6_1agy3"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="6_ebwis"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_m040a"]
+[ext_resource type="Resource" uid="uid://y7nwoohy4lup" path="res://content/atmospheres/inked.tres" id="8_air"]
+
+[node name="environmental_demo" type="Node2D" unique_id=592414026]
+script = ExtResource("1_y2tlx")
+id = &"environmental-demo"
+title = "environmental demo"
+size = Vector2(2400, 1200)
+atmosphere = ExtResource("8_air")
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=1954700421]
+layer = -10
+script = ExtResource("3_ve462")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+texture = ExtResource("4_y2tlx")
+
+[node name="Layers" type="Node2D" parent="." unique_id=1945204295]
+
+[node name="bg_far" type="Node2D" parent="Layers" unique_id=1203948581]
+z_index = -200
+script = ExtResource("4_pqvru")
+z = 12.0
+layer = &"bg-far"
+
+[node name="BgTerrainTestFar" type="Sprite2D" parent="Layers/bg_far" unique_id=1409126261]
+position = Vector2(1300, 600)
+texture = ExtResource("6_1agy3")
+
+[node name="bg_terrain" type="Node2D" parent="Layers" unique_id=1203948582]
+z_index = -199
+script = ExtResource("4_pqvru")
+z = 4.5
+layer = &"bg-terrain"
+true_depth = true
+
+[node name="BgTerrainTest" type="Sprite2D" parent="Layers/bg_terrain" unique_id=1409126260]
+position = Vector2(779, 639)
+scale = Vector2(0.8876952, 0.8876952)
+texture = ExtResource("6_1agy3")
+
+[node name="BgTerrainTest2" type="Sprite2D" parent="Layers/bg_terrain" unique_id=1146088540]
+position = Vector2(1826, 585.5001)
+scale = Vector2(1.1533203, 1.1533203)
+texture = ExtResource("6_1agy3")
+
+[node name="bg_objects" type="Node2D" parent="Layers" unique_id=1203948583]
+z_index = -198
+script = ExtResource("4_pqvru")
+z = 3.5
+layer = &"bg-objects"
+
+[node name="BgTerrainTest3" type="Sprite2D" parent="Layers/bg_objects" unique_id=646245566]
+position = Vector2(1826, 585.5001)
+scale = Vector2(1.1533203, 1.1533203)
+texture = ExtResource("6_1agy3")
+
+[node name="play" type="Node2D" parent="Layers" unique_id=473319176]
+z_index = -60
+script = ExtResource("4_pqvru")
+true_depth = true
+
+[node name="fg_objects" type="Node2D" parent="Layers" unique_id=1203948584]
+z_index = 200
+script = ExtResource("4_pqvru")
+z = -3.5
+layer = &"fg-objects"
+
+[node name="BgTerrainTest4" type="Sprite2D" parent="Layers/fg_objects" unique_id=570641337]
+position = Vector2(1826, 585.5001)
+scale = Vector2(1.1533203, 1.1533203)
+texture = ExtResource("6_1agy3")
+
+[node name="fg_terrain" type="Node2D" parent="Layers" unique_id=1203948585]
+z_index = 201
+script = ExtResource("4_pqvru")
+z = -4.5
+layer = &"fg-terrain"
+true_depth = true
+
+[node name="BgTerrainTest4" type="Sprite2D" parent="Layers/fg_terrain" unique_id=1790398516]
+position = Vector2(1826, 585.5001)
+scale = Vector2(1.1533203, 1.1533203)
+texture = ExtResource("6_1agy3")
+
+[node name="fg_near" type="Node2D" parent="Layers" unique_id=1203948586]
+z_index = 202
+script = ExtResource("4_pqvru")
+z = -12.0
+layer = &"fg-near"
+
+[node name="BgTerrainTest5" type="Sprite2D" parent="Layers/fg_near" unique_id=449858252]
+position = Vector2(2166, 536)
+scale = Vector2(1.1533203, 1.1533203)
+texture = ExtResource("6_1agy3")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=2053388475]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1167314729]
+position = Vector2(200, 600)
+script = ExtResource("6_ebwis")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=862589138]
+
+[node name="Play" parent="." unique_id=1412117540 instance=ExtResource("7_m040a")]

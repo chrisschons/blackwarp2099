@@ -35,6 +35,8 @@ var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
 var _dash: float = 0.0  ## seconds left of a dash (a heavy's: the ram, the uppercut's hop)
 var _dash_velocity: Vector2
+## Dash ghosts while boosting or dashing (game/afterimage.gd).
+var afterimage: Afterimage
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
@@ -45,6 +47,10 @@ var _dash_velocity: Vector2
 
 func _ready() -> void:
 	_fixed_at = position
+	afterimage = Afterimage.new()
+	afterimage.flat = Tune.afterimage_flat  # before add_child: _ready builds the shader from it
+	add_child(afterimage)
+	move_child(afterimage, 0)  # first child: ghosts draw behind the rigs
 	if beast_rig != null:
 		beast = beast_rig.instantiate()
 		add_child(beast)
@@ -90,6 +96,7 @@ func take_damage(amount: int) -> bool:
 	if hp == 0:
 		dead = true
 		visual.visible = false
+		afterimage.emitting = false
 		Events.player_died.emit()
 		return true
 	return false
@@ -148,6 +155,7 @@ func _physics_process(delta: float) -> void:
 	if beast == null:
 		flame.visible = boosting
 	_update_rigs()
+	afterimage.emitting = Tune.afterimage and (boosting or _dash > 0.0)
 
 
 ## Moves the player at `vel` for `time` seconds, overriding movement (heavies: the ram, the

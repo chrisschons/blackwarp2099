@@ -23,6 +23,25 @@ color = Color(0.101960786, 0.09019608, 0.14901961, 1)
 
 [node name="Layers" type="Node2D" parent="." unique_id=1945204295]
 
+[node name="bg_far" type="Node2D" parent="Layers" unique_id=1203948571]
+z_index = -200
+script = ExtResource("4_38im6")
+z = 12.0
+layer = &"bg-far"
+
+[node name="bg_terrain" type="Node2D" parent="Layers" unique_id=1203948572]
+z_index = -199
+script = ExtResource("4_38im6")
+z = 4.5
+layer = &"bg-terrain"
+true_depth = true
+
+[node name="bg_objects" type="Node2D" parent="Layers" unique_id=1203948573]
+z_index = -198
+script = ExtResource("4_38im6")
+z = 3.5
+layer = &"bg-objects"
+
 [node name="play" type="Node2D" parent="Layers" unique_id=473319176]
 z_index = -60
 script = ExtResource("4_38im6")
@@ -41,6 +60,25 @@ polygon = PackedVector2Array(0, 1140, 2400, 1140, 2400, 1200, 0, 1200)
 script = ExtResource("5_85iqq")
 solid = true
 outlined = true
+
+[node name="fg_objects" type="Node2D" parent="Layers" unique_id=1203948574]
+z_index = 200
+script = ExtResource("4_38im6")
+z = -3.5
+layer = &"fg-objects"
+
+[node name="fg_terrain" type="Node2D" parent="Layers" unique_id=1203948575]
+z_index = 201
+script = ExtResource("4_38im6")
+z = -4.5
+layer = &"fg-terrain"
+true_depth = true
+
+[node name="fg_near" type="Node2D" parent="Layers" unique_id=1203948576]
+z_index = 202
+script = ExtResource("4_38im6")
+z = -12.0
+layer = &"fg-near"
 
 [node name="Pieces" type="Node2D" parent="." unique_id=2053388475]
 

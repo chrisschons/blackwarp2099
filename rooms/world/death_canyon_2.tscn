@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://content/enemies/darter.tres" id="12_2v3no"]
 [ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="13_s22eb"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="14_wmhhh"]
+[ext_resource type="Resource" path="res://content/music/ravine.tres" id="music_ravine"]
 
 [sub_resource type="Resource" id="Resource_tlwhj"]
 script = ExtResource("2_iklqf")
@@ -26,6 +27,7 @@ title = "death-canyon-2"
 size = Vector2(1801, 2863)
 view = 700.0
 atmosphere = SubResource("Resource_tlwhj")
+music = ExtResource("music_ravine")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=351811899]
 script = ExtResource("3_p2sl3")

@@ -11,6 +11,7 @@ ongoing trains of thought
   - doom metal
   - thrash metal
   - castlevania
+  - drone electronic
 
 - ditch 2 person npc screen, just the npc facing us
 
@@ -28,7 +29,7 @@ Scooter delivery guy
 Lime scooter
 Isuzu work truck full of plants, on back of some sort of beast
 
-Entity
+Entity ideas/behaviours
 Chain based snake dragon things
 Jelly fish
 Chomp, chained in place

@@ -13,6 +13,7 @@ const LABEL: Color = Color(0.925, 0.894, 0.816, 0.5)
 const SCRAP: Color = Color("#c4582f")
 const SURGE: Color = Color("#a66bff")
 const INK: Color = Color("#0b0a12")
+const PEACE: Color = Color("#9fe0a8")
 const FONT_SIZE: int = 13
 const BAR_W: float = 120.0
 const CHARGE_PIPS: int = 7
@@ -95,6 +96,10 @@ func _draw_hud() -> void:
 		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "R", PAPER)
 	elif Run.surging:
 		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "SURGE!", SURGE)
+	# A peaceful room: weapons are stowed (heavies still work)
+	if Room.peaceful(p):
+		y += 18.0
+		_text(Vector2(X, y + 10), "PEACEFUL", PEACE)
 
 
 ## A loadout row: grey label, then the names. Returns where the text ends.

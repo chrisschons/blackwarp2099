@@ -1,15 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cigyonk75hqnp"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_bn0go"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_8mmp5"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_4mmue"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art2.png" id="4_yu0jy"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_phwpd"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_h21ve"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_rnqns"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_apnom"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_fg3tr"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="10_hc2xg"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_bn0go"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_8mmp5"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_4mmue"]
+[ext_resource type="Texture2D" uid="uid://cadp3fbwb11er" path="res://img/backdrops/art2.png" id="4_yu0jy"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_phwpd"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_h21ve"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_rnqns"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_apnom"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_fg3tr"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="10_hc2xg"]
+[ext_resource type="Resource" path="res://content/music/steamroller.tres" id="music_steamroller"]
 
 [sub_resource type="Resource" id="Resource_mddos"]
 script = ExtResource("2_8mmp5")
@@ -22,6 +23,8 @@ title = "brute-bar"
 size = Vector2(1801, 1000)
 view = 500.0
 atmosphere = SubResource("Resource_mddos")
+music = ExtResource("music_steamroller")
+category = 1
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=309716769]
 script = ExtResource("3_4mmue")

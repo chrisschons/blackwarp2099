@@ -1,24 +1,121 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dxtifi5m6bvkq"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_c37ol"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_7ey53"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_w0fhj"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art7.png" id="4_ibrmu"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_ch4pl"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_760n0"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_eqn40"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_d634x"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_uwpsx"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="10_t41uj"]
-[ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="11_rsuhw"]
-[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="12_u7ixf"]
-[ext_resource type="Resource" path="res://content/enemies/turret.tres" id="13_yc3qa"]
-[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="14_l0nwa"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="15_rkgdx"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_c37ol"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_7ey53"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_w0fhj"]
+[ext_resource type="Texture2D" uid="uid://dwbqnm4yxh3rp" path="res://img/backdrops/art7.png" id="4_ibrmu"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_ch4pl"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_760n0"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_eqn40"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_d634x"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_uwpsx"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="10_t41uj"]
+[ext_resource type="Resource" uid="uid://d1gd8v4ijsmot" path="res://content/enemies/crawler.tres" id="11_rsuhw"]
+[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="11_uwpsx"]
+[ext_resource type="Script" uid="uid://1t4i5bf1usju" path="res://defs/wave_elite.gd" id="12_t41uj"]
+[ext_resource type="Resource" uid="uid://e00us7i7o2u3" path="res://content/enemies/midboss.tres" id="13_rsuhw"]
+[ext_resource type="Resource" uid="uid://dswlwhdbdlqi1" path="res://content/enemies/turret.tres" id="13_yc3qa"]
+[ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="14_l0nwa"]
+[ext_resource type="Script" uid="uid://c4dvgsde4wqrk" path="res://defs/wave_entry.gd" id="14_u7ixf"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="15_rkgdx"]
+[ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="15_yc3qa"]
+[ext_resource type="Resource" uid="uid://c32f48n6ixgtn" path="res://content/enemies/chaser.tres" id="16_l0nwa"]
+[ext_resource type="Resource" uid="uid://j53ee7q6nihn" path="res://content/enemies/orbiter.tres" id="18_rkgdx"]
+[ext_resource type="Script" uid="uid://da0fjd1npuyx5" path="res://defs/wave_def.gd" id="19_6fsle"]
+[ext_resource type="Resource" path="res://content/music/shadow_mesa.tres" id="music_shadow_mesa"]
 
 [sub_resource type="Resource" id="Resource_6fsle"]
 script = ExtResource("2_7ey53")
 far = Color(0.3529412, 0.26666668, 0.1882353, 1)
+
+[sub_resource type="Resource" id="Resource_p8ru1"]
+resource_name = "Midboss at 15 s"
+script = ExtResource("12_t41uj")
+enemy = ExtResource("13_rsuhw")
+at = 15.0
+metadata/_custom_type_script = "uid://1t4i5bf1usju"
+
+[sub_resource type="Resource" id="Resource_affyg"]
+script = ExtResource("12_t41uj")
+metadata/_custom_type_script = "uid://1t4i5bf1usju"
+
+[sub_resource type="Resource" id="Resource_f1s88"]
+resource_name = "Swarmer ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("15_yc3qa")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_3qjxy"]
+resource_name = "Swarmer ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("15_yc3qa")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_tp6o4"]
+resource_name = "Chaser ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("16_l0nwa")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_xhdne"]
+resource_name = "Darter ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("14_l0nwa")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_vdry2"]
+resource_name = "Swarmer ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("15_yc3qa")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_0kd17"]
+resource_name = "Swarmer ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("15_yc3qa")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_di1ue"]
+resource_name = "Orbiter ×1, 0 s–end"
+script = ExtResource("14_u7ixf")
+enemy = ExtResource("18_rkgdx")
+own_per_tear = null
+per_tear_min = null
+per_tear_max = null
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_xnmhg"]
+script = ExtResource("19_6fsle")
+endless = false
+duration = 105.0
+start_delay = 5.0
+build_up_time = null
+count_max = 200
+tear_gap_min = null
+tear_gap_max = 0.7
+per_tear_min = null
+per_tear_max = 13
+mix = Array[ExtResource("14_u7ixf")]([SubResource("Resource_f1s88"), SubResource("Resource_3qjxy"), SubResource("Resource_tp6o4"), SubResource("Resource_xhdne"), SubResource("Resource_vdry2"), SubResource("Resource_0kd17"), SubResource("Resource_di1ue")])
+elites = Array[ExtResource("12_t41uj")]([SubResource("Resource_p8ru1"), SubResource("Resource_affyg")])
+metadata/_custom_type_script = "uid://da0fjd1npuyx5"
 
 [node name="death_canyon_1" type="Node2D" unique_id=202267950]
 script = ExtResource("1_c37ol")
@@ -26,8 +123,10 @@ id = &"death-canyon-1"
 title = "death-canyon-1"
 size = Vector2(3754, 2600)
 atmosphere = SubResource("Resource_6fsle")
+music = ExtResource("music_shadow_mesa")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=690303666]
+layer = -10
 script = ExtResource("3_w0fhj")
 color = Color(0.16470589, 0.12156863, 0.078431375, 1)
 texture = ExtResource("4_ibrmu")
@@ -244,10 +343,10 @@ lines = PackedStringArray("This canyon eats riders. I\'m what\'s left of the las
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1442390193]
 
-[node name="Crawler0" type="Node2D" parent="Enemies" unique_id=1196789052]
-position = Vector2(1000, 1340)
-script = ExtResource("10_t41uj")
-def = ExtResource("11_rsuhw")
+[node name="WaveSpawner" type="Node2D" parent="Enemies" unique_id=793384151]
+script = ExtResource("11_uwpsx")
+wave = SubResource("Resource_xnmhg")
+metadata/_custom_type_script = "uid://do74lg17ffrio"
 
 [node name="Crawler1" type="Node2D" parent="Enemies" unique_id=525099755]
 position = Vector2(2500, 1220)
@@ -258,16 +357,6 @@ def = ExtResource("11_rsuhw")
 position = Vector2(1500, 2306)
 script = ExtResource("10_t41uj")
 def = ExtResource("11_rsuhw")
-
-[node name="Hopper3" type="Node2D" parent="Enemies" unique_id=302942251]
-position = Vector2(2400, 2351)
-script = ExtResource("10_t41uj")
-def = ExtResource("12_u7ixf")
-
-[node name="Hopper4" type="Node2D" parent="Enemies" unique_id=558206442]
-position = Vector2(900, 2390)
-script = ExtResource("10_t41uj")
-def = ExtResource("12_u7ixf")
 
 [node name="Turret5" type="Node2D" parent="Enemies" unique_id=1810837751]
 position = Vector2(2900, 1880)

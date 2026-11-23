@@ -198,7 +198,7 @@ static func save(room: Room, path: String, sort: bool = true) -> Error:
 
 
 ## The template new rooms start from (JS newScene): 2400 × 1200, a ceiling and a floor, an
-## entrance "start" at the left. Edit rooms/room_template.tscn to change what new rooms get.
+## entrance "start" at the left, an empty layer at each depth in LAYERS. Edit rooms/room_template.tscn to change what new rooms get.
 const TEMPLATE: String = "res://rooms/room_template.tscn"
 
 
@@ -210,6 +210,8 @@ static func make_template() -> Error:
 	add_shape(room, &"play", 0.0, PackedVector2Array([Vector2(0, 0), Vector2(2400, 0), Vector2(2400, 40), Vector2(0, 40)]), DEFAULT_COLOR)
 	add_shape(room, &"play", 0.0, PackedVector2Array([Vector2(0, 1140), Vector2(2400, 1140), Vector2(2400, 1200), Vector2(0, 1200)]), DEFAULT_COLOR)
 	add_entrance(room, &"start", Vector2(200, 600), 1)
+	for layer: StringName in LAYERS:  # an empty layer at every depth, ready for art
+		layer_for(room, layer, _info(layer).z)
 	var err: Error = save(room, TEMPLATE)
 	room.free()
 	return err

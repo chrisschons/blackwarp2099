@@ -1,19 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cc0oe0u13srvj"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_urvui"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_lx2q2"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_6q1qe"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art10.png" id="4_s2tcj"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_bpolx"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_ru762"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_0oulm"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_jskph"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_pde2t"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="10_mw8nq"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="11_fikjk"]
-[ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="12_6ujti"]
-[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="13_ceudd"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="14_vqb4v"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_urvui"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_lx2q2"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_6q1qe"]
+[ext_resource type="Texture2D" uid="uid://cg572d28gjay" path="res://img/backdrops/art10.png" id="4_s2tcj"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_bpolx"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_ru762"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_0oulm"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_jskph"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_pde2t"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="10_mw8nq"]
+[ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="11_fikjk"]
+[ext_resource type="Resource" uid="uid://j53ee7q6nihn" path="res://content/enemies/orbiter.tres" id="12_6ujti"]
+[ext_resource type="Resource" uid="uid://d3ey81gri8r1n" path="res://content/enemies/hopper.tres" id="13_ceudd"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="14_vqb4v"]
+[ext_resource type="Resource" uid="uid://laqlnaw3vcp2" path="res://content/music/magpie_spider_cabin.tres" id="music_magpie_spider_cabin"]
 
 [sub_resource type="Resource" id="Resource_mgi0u"]
 script = ExtResource("2_lx2q2")
@@ -25,8 +26,10 @@ id = &"gold-coast"
 title = "gold-coast"
 size = Vector2(4269, 2863)
 atmosphere = SubResource("Resource_mgi0u")
+music = ExtResource("music_magpie_spider_cabin")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=271975336]
+layer = -10
 script = ExtResource("3_6q1qe")
 color = Color(0.16470589, 0.14117648, 0.0627451, 1)
 texture = ExtResource("4_s2tcj")

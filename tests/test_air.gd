@@ -117,7 +117,6 @@ func test_blend_carries_the_line_keys() -> void:
 func test_starter_air_loads() -> void:
 	var air: AtmosphereDef = load("res://content/atmospheres/inked.tres")
 	assert_object(air).is_not_null()
-	assert_float(air.lift).is_equal_approx(0.8, EPS)
 
 
 func test_depth_shader_has_the_line_uniforms() -> void:

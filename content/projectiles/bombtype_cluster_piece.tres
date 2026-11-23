@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+[gd_resource type="Resource" script_class="ProjectileDef" format=3 uid="uid://dc32qmwplwtiq"]
 
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_h8f74"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="1_h8f74"]
 
 [resource]
 script = ExtResource("1_h8f74")
-look = PackedVector2Array()
+look = PackedVector2Array(8, 0, -4, 4, -1.6, 0, -4, -4)
 color = Color(0.9411765, 0.5411765, 0.23529412, 1)
 gravity = 900.0
 life = 0.55

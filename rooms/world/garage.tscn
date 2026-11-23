@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dkfdwvk3y82r5"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_qnap4"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_wf2sl"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_6udpf"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art5.png" id="4_5q8sr"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_uirla"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_a2f7d"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_r5vra"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_b8c7w"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_q30fs"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="10_qyc7l"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_qnap4"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_wf2sl"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_6udpf"]
+[ext_resource type="Texture2D" uid="uid://dsjset7cv6fl8" path="res://img/backdrops/art5.png" id="4_5q8sr"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_uirla"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_a2f7d"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_r5vra"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_b8c7w"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_q30fs"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="10_qyc7l"]
 
 [sub_resource type="Resource" id="Resource_yhsv2"]
 script = ExtResource("2_wf2sl")
@@ -22,6 +22,7 @@ title = "garage"
 size = Vector2(900, 577)
 view = 460.0
 atmosphere = SubResource("Resource_yhsv2")
+category = 1
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=331168714]
 script = ExtResource("3_6udpf")

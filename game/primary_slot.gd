@@ -44,7 +44,8 @@ func _physics_process(delta: float) -> void:
 		_canvas.queue_redraw()
 	if Combat.frozen() or player.dead:
 		return
-	var held: bool = auto_fire or Input.is_action_pressed("primary")
+	var calm: bool = Room.peaceful(player)  # a peaceful room: weapons stowed
+	var held: bool = (auto_fire or Input.is_action_pressed("primary")) and not calm
 	var ws: Array[WeaponDef] = list()
 	if Tune.music_weapons:  # one loop however many primaries (legendaries keep their own sounds)
 		Sfx.weapons.primary(get_instance_id(), held and uses_loop(ws, Tune.primaries_max), Combat.fire_rate(),

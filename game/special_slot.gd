@@ -83,8 +83,11 @@ func _physics_process(delta: float) -> void:
 			_release_sound(ws, ready, auto_charge)
 		_run_volleys(delta)
 		return
-	var held: bool = Input.is_action_pressed("special")
-	var released: bool = (_was_held and not held) or (Input.is_action_just_pressed("special") and not held)
+	var calm: bool = Room.peaceful(player)  # a peaceful room: no charging, no release
+	if calm:
+		charge = 0.0
+	var held: bool = Input.is_action_pressed("special") and not calm
+	var released: bool = not calm and ((_was_held and not held) or (Input.is_action_just_pressed("special") and not held))
 	_held_for = _held_for + delta if held else 0.0
 	_was_held = held
 	charge = charge_step(charge, held, _held_for, delta, not ready.is_empty(), Tune.charge_tap, Combat.charge_time())

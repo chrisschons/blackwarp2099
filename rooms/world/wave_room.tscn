@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="7_play"]
 [ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="8_spawner"]
 [ext_resource type="Resource" uid="uid://dd07m6eb3ykch" path="res://content/waves/starter.tres" id="9_wave"]
+[ext_resource type="Resource" path="res://content/music/hare_hexagon.tres" id="music_hare_hexagon"]
 
 [sub_resource type="Resource" id="Resource_atmo"]
 script = ExtResource("2_atmo")
@@ -20,6 +21,7 @@ id = &"wave-room"
 title = "Wave room"
 size = Vector2(3200, 1400)
 atmosphere = SubResource("Resource_atmo")
+music = ExtResource("music_hare_hexagon")
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=1759143298]
 layer = -10

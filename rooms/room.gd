@@ -30,6 +30,11 @@ const OUTLINE_PX: float = 3.0
 @export var atmosphere: AtmosphereDef
 ## Music while in this room (`content/music/*.tres`). Empty: the general game music.
 @export var music: MusicDef
+## What the room allows. Normal: everything. Peaceful: no primaries or specials (every heavy is
+## fine) and no enemies (placed ones don't appear, waves don't run). Set in the World tab.
+@export var category: Category = Category.NORMAL
+
+enum Category { NORMAL, PEACEFUL }
 
 ## Every solid polygon (StaticBody2D collision and solid RoomShapes), in world space.
 var solids: Solids = Solids.new()
@@ -193,6 +198,22 @@ static func depth_of(layer: Parallax2D) -> float:
 	if layer.has_meta(&"depth"):
 		return float(layer.get_meta(&"depth"))
 	return (1.0 - layer.scroll_scale.x) * 30.0
+
+
+## May primaries and specials fire in a room of this category? (Heavies always may.)
+static func weapons_allowed(c: Category) -> bool:
+	return c != Category.PEACEFUL
+
+
+## May enemies appear (placed ones, waves) in a room of this category?
+static func spawns_allowed(c: Category) -> bool:
+	return c != Category.PEACEFUL
+
+
+## True when `node` is inside a peaceful room (outside any room, like the playground: false).
+static func peaceful(node: Node) -> bool:
+	var r: Room = current(node)
+	return r != null and r.category == Category.PEACEFUL
 
 
 ## The Room that contains `node`, or null.

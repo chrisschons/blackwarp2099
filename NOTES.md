@@ -1256,6 +1256,9 @@ The new mix numbers live in `tools/sfx_gen.py` and the S2 `.tres` files. The duc
 
 **To try:** P screen → specials → Drill launcher. Tap into a line of enemies (one small drill grinding through), full charge while strafing up and down (a column of big drills), and fire into a wall (they bore through slowly). Tune in the inspector: the behaviour's sizes/grind, `drill.tres` `dig`, `bore_slow`.
 
+**Music in the rooms (2026-11-21).** The 12 new pieces are each a MusicDef in `content/music/<id>.tres` (loop `<id>.ogg` from `audio_src/stems/<piece>/loop.ogg`, imported with loop on) and on a room: bedroom gingerbread_pylon, secret_stash balloon_coral, death_canyon_1 shadow_mesa, death_canyon_2 ravine, undertown giant_sleeps, long_ermpty_rail chalk_dawn, brute_bar steamroller, brute_outpost elephant_aquarium, wave_room hare_hexagon, gold_coast magpie_spider_cabin, duncan_town tulips_silt, skyway somersault_tundra. Unchanged: hot-hot-heat and the-descent (doom), the-hollow-earth and garage (game music). None is `in_game_key` (none is D minor at 120). Test `test_new_music_is_on_its_rooms_and_loops`; **110 tests pass.**
+- **To try:** walk through the rooms; each new room restarts its own loop (no crossfade between pieces yet). The ambient ones (balloon_coral, gingerbread_pylon, ravine) are mastered at -18 LUFS, the rest -14 to -16: `volume_db` per MusicDef if a room is too loud or quiet.
+
 ## WS-R1: the Workshop, first revision (2026-11-21)
 
 Chris's first revision: a Live you can look around in, Godot's three columns, per-kind toolbars, no A/B. Tools only: the game plays as before.
@@ -1308,6 +1311,31 @@ Editor only (`addons/world_editor`); the game is unchanged.
 **To try:** open the World tab and look at the brute-bar / secret-stash / brute-outpost / death-canyon corner. Drag rooms around each other (put one in the way of a passage, stack two, push two close together) and watch the curves switch sides; drag a door across its room.
 
 **Next:** Chris's verdict. If a real layout ever leaves every side pair blocked, that's when obstacle routing (bending round a room) would be worth building.
+
+## Boost afterimage (2026-11-22)
+
+Symphony of the Night style dash ghosts behind the player while boosting, and during a heavy's dash (the ram, the uppercut's hop).
+
+- **`game/afterimage.gd` (`Afterimage`):** while `emitting`, drops a frozen copy of every visible Sprite2D / Polygon2D under its parent (beast rig, rider, boost flame) every `every` s (0.035), once the player has moved `min_distance` px (4) since the last one. Ghosts stay in world space (`top_level`) and fade `color_start` → `color_end` (violet 0.75 → blue 0) over `life` s (0.28). `flat` (on): a solid silhouette in the tint; off: the art, tinted. `additive`: glowier. Pool of `count` (12) ghosts, reused oldest first. `burst()` drops one on demand (a hit, a Surge start). Sources are re-collected at each boost start, so rig swaps are picked up.
+- **Player:** makes one as its first child in `_ready` (ghosts draw behind the rigs); `emitting = Tune.afterimage and (boosting or _dash > 0)`; off on death.
+- **Tune → Flight → `afterimage`:** on/off. The look (rate, life, colours, flat, additive) is on the player's `Afterimage` node: Remote → Player → Afterimage while running.
+
+**To try:** hold Space and fly in loops; flip mid-boost; ram with a heavy. In Remote try `flat` off, `additive` on, `every` 0.02 / 0.06, `life` 0.15 / 0.5. Check it during Surge's palette flip.
+
+**Next:** Chris's verdict on colour and density. Maybe: ghosts in the Surge ink colour during Surge, a `burst()` on taking a hit.
+
+## Room categories: Peaceful (2026-11-22)
+
+A room is now **Normal** or **Peaceful** (`Room.category`, enum `Room.Category`). Set it in the World tab: select a room, **Kind** under Colour. Peaceful rooms get a soft green inner border on the map.
+
+- **Peaceful means:** no primaries and no specials (no charging either; a charge held on the way in is dropped, not released). **Every heavy still works** (punch, swipe, ram, shockwave and the rest, blocking included). **Nothing spawns:** enemies placed in the room don't appear, and a WaveSpawner in it never starts.
+- **Feel:** pressing primary or special does nothing, silently. The HUD shows PEACEFUL in pale green under the Surge row.
+- **Code:** `Room.peaceful(node)` (is this node in a peaceful room; outside any room, like the playground: false), rules `Room.weapons_allowed()` / `Room.spawns_allowed()`. Checked in `PrimarySlot`, `SpecialSlot`, `Enemy._ready`, `WaveSpawner._physics_process`, `hud.gd`. Model: `WorldModel.category_of()` / `set_category()`.
+- Every existing room stays Normal. Tests: `test_room_category.gd` (rules, finding the room), `test_world_editor.gd::test_category_survives_save`. All new tests pass; `test_demo_bench::test_spread_kills_rows_and_counts` fails with or without this change (it was already failing before this change).
+
+**To try:** reload the World tab (or turn the plugin off and on), mark duncan-town Peaceful, Save, play into it: fire and special click and do nothing, heavies swing, no enemies. Fly back out and shoot.
+
+**Next:** Chris's verdict. Maybe: enemies that chase you to a peaceful room's edge stop there; more categories (e.g. "no heavies" or "hazard") if they're wanted.
 
 ## A1–A3: inked lines in the air (2026-11-22). Stop for Chris.
 

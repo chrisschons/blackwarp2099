@@ -11,6 +11,10 @@ extends Node
 @export_group("Flight")
 @export_range(40, 900, 5) var speed: float = 380.0
 @export_range(1, 3, 0.05) var boost: float = 1.5
+## Ghost trail behind the player while boosting or dashing (tune it on the player's Afterimage).
+@export var afterimage: bool = true
+## true: ghosts are solid silhouettes in the tint. false: the sprite art, tinted.
+@export var afterimage_flat: bool = false
 ## 0 = instant. Higher eases into speed (per second).
 @export_range(0, 40, 0.5) var accel: float = 0.0
 @export_range(0, 1, 0.01, "suffix:s") var flip_cooldown: float = 0.33

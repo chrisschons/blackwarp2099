@@ -59,6 +59,9 @@ func _ready() -> void:
 	if once and cleared(self):
 		queue_free()
 		return
+	if Room.peaceful(self):  # nothing spawns in a peaceful room
+		queue_free()
+		return
 	_spawn()
 	z_index = def.layer
 	if def.rig != null:

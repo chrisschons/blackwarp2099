@@ -1,20 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rr7317oseav6"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="1_ysox4"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_bm17i"]
-[ext_resource type="Script" path="res://rooms/pieces/backdrop.gd" id="3_x24io"]
-[ext_resource type="Texture2D" path="res://img/backdrops/art3.png" id="4_xnxf4"]
-[ext_resource type="Script" path="res://rooms/depth_layer.gd" id="5_nicif"]
-[ext_resource type="Script" path="res://rooms/room_shape.gd" id="6_ieisl"]
-[ext_resource type="Script" path="res://rooms/pieces/entrance.gd" id="7_61vrn"]
-[ext_resource type="Script" path="res://rooms/pieces/exit.gd" id="8_4f7ln"]
-[ext_resource type="Script" path="res://rooms/pieces/npc.gd" id="9_xel1x"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="10_esaix"]
-[ext_resource type="Resource" path="res://content/enemies/turret.tres" id="11_jo8yd"]
-[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="12_mfksy"]
-[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="13_cef7b"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="1_ysox4"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_bm17i"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://rooms/pieces/backdrop.gd" id="3_x24io"]
+[ext_resource type="Texture2D" uid="uid://dq7dcljj7xwbv" path="res://img/backdrops/art3.png" id="4_xnxf4"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://rooms/depth_layer.gd" id="5_nicif"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://rooms/room_shape.gd" id="6_ieisl"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://rooms/pieces/entrance.gd" id="7_61vrn"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://rooms/pieces/exit.gd" id="8_4f7ln"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://rooms/pieces/npc.gd" id="9_xel1x"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="10_esaix"]
+[ext_resource type="Resource" uid="uid://dswlwhdbdlqi1" path="res://content/enemies/turret.tres" id="11_jo8yd"]
+[ext_resource type="Resource" uid="uid://c32f48n6ixgtn" path="res://content/enemies/chaser.tres" id="12_mfksy"]
+[ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="13_cef7b"]
 [ext_resource type="Resource" path="res://content/enemies/bigdummy.tres" id="14_40ujt"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="15_82crb"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="15_82crb"]
+[ext_resource type="Resource" path="res://content/music/elephant_aquarium.tres" id="music_elephant_aquarium"]
 
 [sub_resource type="Resource" id="Resource_v7mlv"]
 script = ExtResource("2_bm17i")
@@ -26,8 +27,11 @@ id = &"brute-outpost"
 title = "brute-outpost"
 size = Vector2(2400, 2450)
 atmosphere = SubResource("Resource_v7mlv")
+music = ExtResource("music_elephant_aquarium")
+category = 1
 
 [node name="Backdrop" type="CanvasLayer" parent="." unique_id=551793565]
+layer = -10
 script = ExtResource("3_x24io")
 color = Color(0.14117648, 0.078431375, 0.05490196, 1)
 texture = ExtResource("4_xnxf4")

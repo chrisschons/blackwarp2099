@@ -29,8 +29,9 @@ func _process(_delta: float) -> void:
 	var waves: Array[Node] = room.find_children("*", "WaveSpawner", true, false) if room != null else []
 	if not waves.is_empty():  # (a stand-in until the wave HUD, W2)
 		var w: WaveSpawner = waves[0]
-		text += "\nwave %s  %d s   alive %d / %d   kills %d   recycled %d" % [
-			"done" if w.done else ("on" if w.running else "quiet"), roundi(w.time), w.alive_count(), w.target, w.kills, w.recycled]
+		var state: String = "waiting" if w.waiting else ("clear" if w.all_clear else ("done" if w.done else ("on" if w.running else "delay")))
+		text += "\nwave %s  %d s   alive %d / %d   kills %d   recycled %d   skipped %d" % [
+			state, roundi(w.time), w.alive_count(), w.target, w.kills, w.recycled, w.skipped]
 	var slot: SpecialSlot = c.player.special
 	if slot != null:
 		var bars: int = roundi(slot.charge * 10.0)

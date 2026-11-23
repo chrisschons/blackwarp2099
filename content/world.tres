@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="WorldDef" format=3]
+[gd_resource type="Resource" script_class="WorldDef" format=3 uid="uid://chs05kpoa5n6"]
 
-[ext_resource type="Script" path="res://defs/world_def.gd" id="1_2q6yp"]
+[ext_resource type="Script" uid="uid://bxd7cru2x4jkm" path="res://defs/world_def.gd" id="1_2q6yp"]
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"long-ermpty-rail", &"brute-outpost", &"duncan-town", &"skyway", &"death-canyon-1", &"death-canyon-2", &"brute-bar", &"secret-stash", &"gold-coast", &"the-descent", &"hot-hot-heat", &"the-hollow-earth", &"undertown", &"bedroom", &"garage", &"wave-room"])
+order = Array[StringName]([&"long-ermpty-rail", &"brute-outpost", &"duncan-town", &"skyway", &"death-canyon-1", &"death-canyon-2", &"brute-bar", &"secret-stash", &"gold-coast", &"the-descent", &"hot-hot-heat", &"the-hollow-earth", &"undertown", &"bedroom", &"garage", &"wave-room", &"environmental-demo"])
 positions = {
 &"bedroom": Vector2(-1425, 564),
 &"brute-bar": Vector2(-301, 668),
@@ -12,6 +12,7 @@ positions = {
 &"death-canyon-1": Vector2(-33, 371),
 &"death-canyon-2": Vector2(420, 469),
 &"duncan-town": Vector2(-1445, 399),
+&"environmental-demo": Vector2(-1027, 885),
 &"garage": Vector2(-1315, 564),
 &"gold-coast": Vector2(-1939, 295),
 &"hot-hot-heat": Vector2(-2051, 1214),
@@ -25,17 +26,17 @@ positions = {
 }
 start = &"wave-room"
 links = Array[Dictionary]([{
-"at": &"from-bedroom",
-"room": &"bedroom",
+"at": &"from-long-ermpty-rail",
+"room": &"long-ermpty-rail",
 "to": &"duncan-town"
 }, {
-"at": &"from-brute-bar",
-"room": &"brute-bar",
-"to": &"secret-stash"
-}, {
-"at": &"from-brute-bar",
-"room": &"brute-bar",
+"at": &"from-long-ermpty-rail",
+"room": &"long-ermpty-rail",
 "to": &"brute-outpost"
+}, {
+"at": &"from-long-ermpty-rail",
+"room": &"long-ermpty-rail",
+"to": &"skyway"
 }, {
 "at": &"from-brute-outpost",
 "room": &"brute-outpost",
@@ -48,30 +49,6 @@ links = Array[Dictionary]([{
 "at": &"from-brute-outpost",
 "room": &"brute-outpost",
 "to": &"brute-bar"
-}, {
-"at": &"from-death-canyon-1",
-"room": &"death-canyon-1",
-"to": &"brute-outpost"
-}, {
-"at": &"from-death-canyon-1",
-"room": &"death-canyon-1",
-"to": &"death-canyon-2"
-}, {
-"at": &"from-death-canyon-1",
-"room": &"death-canyon-1",
-"to": &"secret-stash"
-}, {
-"at": &"from-death-canyon-1",
-"room": &"death-canyon-1",
-"to": &"skyway"
-}, {
-"at": &"from-death-canyon-2",
-"room": &"death-canyon-2",
-"to": &"death-canyon-1"
-}, {
-"at": &"from-death-canyon-2",
-"room": &"death-canyon-2",
-"to": &"undertown"
 }, {
 "at": &"from-duncan-town",
 "room": &"duncan-town",
@@ -89,50 +66,6 @@ links = Array[Dictionary]([{
 "room": &"duncan-town",
 "to": &"gold-coast"
 }, {
-"at": &"from-garage",
-"room": &"garage",
-"to": &"duncan-town"
-}, {
-"at": &"from-gold-coast",
-"room": &"gold-coast",
-"to": &"the-descent"
-}, {
-"at": &"from-gold-coast",
-"room": &"gold-coast",
-"to": &"skyway"
-}, {
-"at": &"from-gold-coast",
-"room": &"gold-coast",
-"to": &"duncan-town"
-}, {
-"at": &"from-hot-hot-heat",
-"room": &"hot-hot-heat",
-"to": &"the-descent"
-}, {
-"at": &"from-hot-hot-heat",
-"room": &"hot-hot-heat",
-"to": &"the-hollow-earth"
-}, {
-"at": &"from-long-ermpty-rail",
-"room": &"long-ermpty-rail",
-"to": &"duncan-town"
-}, {
-"at": &"from-long-ermpty-rail",
-"room": &"long-ermpty-rail",
-"to": &"brute-outpost"
-}, {
-"at": &"from-long-ermpty-rail",
-"room": &"long-ermpty-rail",
-"to": &"skyway"
-}, {
-"at": &"from-secret-stash",
-"room": &"secret-stash",
-"to": &"death-canyon-1"
-}, {
-"at": &"from-secret-stash",
-"room": &"secret-stash",
-"to": &"brute-bar"
-}, {
 "at": &"from-skyway",
 "room": &"skyway",
 "to": &"gold-coast"
@@ -145,6 +78,58 @@ links = Array[Dictionary]([{
 "room": &"skyway",
 "to": &"death-canyon-1"
 }, {
+"at": &"from-death-canyon-1",
+"room": &"death-canyon-1",
+"to": &"brute-outpost"
+}, {
+"at": &"from-death-canyon-1",
+"room": &"death-canyon-1",
+"to": &"death-canyon-2"
+}, {
+"at": &"from-death-canyon-1",
+"room": &"death-canyon-1",
+"to": &"secret-stash"
+}, {
+"at": &"from-death-canyon-1",
+"room": &"death-canyon-1",
+"to": &"skyway"
+}, {
+"at": &"from-death-canyon-2",
+"room": &"death-canyon-2",
+"to": &"death-canyon-1"
+}, {
+"at": &"from-death-canyon-2",
+"room": &"death-canyon-2",
+"to": &"undertown"
+}, {
+"at": &"from-brute-bar",
+"room": &"brute-bar",
+"to": &"secret-stash"
+}, {
+"at": &"from-brute-bar",
+"room": &"brute-bar",
+"to": &"brute-outpost"
+}, {
+"at": &"from-secret-stash",
+"room": &"secret-stash",
+"to": &"death-canyon-1"
+}, {
+"at": &"from-secret-stash",
+"room": &"secret-stash",
+"to": &"brute-bar"
+}, {
+"at": &"from-gold-coast",
+"room": &"gold-coast",
+"to": &"the-descent"
+}, {
+"at": &"from-gold-coast",
+"room": &"gold-coast",
+"to": &"skyway"
+}, {
+"at": &"from-gold-coast",
+"room": &"gold-coast",
+"to": &"duncan-town"
+}, {
 "at": &"from-the-descent",
 "room": &"the-descent",
 "to": &"gold-coast"
@@ -152,6 +137,14 @@ links = Array[Dictionary]([{
 "at": &"from-the-descent",
 "room": &"the-descent",
 "to": &"hot-hot-heat"
+}, {
+"at": &"from-hot-hot-heat",
+"room": &"hot-hot-heat",
+"to": &"the-descent"
+}, {
+"at": &"from-hot-hot-heat",
+"room": &"hot-hot-heat",
+"to": &"the-hollow-earth"
 }, {
 "at": &"from-the-hollow-earth",
 "room": &"the-hollow-earth",
@@ -168,4 +161,12 @@ links = Array[Dictionary]([{
 "at": &"from-undertown",
 "room": &"undertown",
 "to": &"death-canyon-2"
+}, {
+"at": &"from-bedroom",
+"room": &"bedroom",
+"to": &"duncan-town"
+}, {
+"at": &"from-garage",
+"room": &"garage",
+"to": &"duncan-town"
 }])

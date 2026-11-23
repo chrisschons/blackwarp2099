@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="WeaponDef" format=3]
+[gd_resource type="Resource" script_class="WeaponDef" format=3 uid="uid://bxwfr2qpafjjt"]
 
-[ext_resource type="Script" path="res://behaviours/specials/drill_launcher.gd" id="1_drlbh"]
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_drlpd"]
+[ext_resource type="Script" uid="uid://gy0amj8f0xkr" path="res://behaviours/specials/drill_launcher.gd" id="1_drlbh"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="2_drlpd"]
 [ext_resource type="Resource" path="res://content/projectiles/drill.tres" id="3_drlpr"]
-[ext_resource type="Script" path="res://defs/weapon_def.gd" id="4_drlwd"]
+[ext_resource type="Script" uid="uid://tkaoc145vsgv" path="res://defs/weapon_def.gd" id="4_drlwd"]
 
 [sub_resource type="Resource" id="Resource_drlbh"]
 script = ExtResource("1_drlbh")

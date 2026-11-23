@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="MusicDef" format=3 uid="uid://laqlnaw3vcp2"]
+
+[ext_resource type="Script" uid="uid://beppwj7vnr1au" path="res://defs/music_def.gd" id="1_def"]
+[ext_resource type="AudioStream" uid="uid://dbpj47n0uj4bt" path="res://content/music/shadow_mesa.ogg" id="2_3rufe"]
+
+[resource]
+script = ExtResource("1_def")
+stream = ExtResource("2_3rufe")

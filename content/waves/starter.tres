@@ -15,41 +15,48 @@ _data = [Vector2(0, 0.1), 0.0, 0.4, 0, 0, Vector2(1, 1), 1.5, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="Resource" id="Elite_bigdummy"]
+resource_name = "Heavy dummy at 60 s"
 script = ExtResource("3_elite")
 enemy = ExtResource("10_bigdummy")
 at = 60.0
 
-[sub_resource type="Resource" id="Entry_chaser"]
+[sub_resource type="Resource" id="Resource_hkmpa"]
+resource_name = "Chaser ×1, 0 s–end"
 script = ExtResource("2_entry")
 enemy = ExtResource("4_chaser")
-weight = 3.0
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
 
 [sub_resource type="Resource" id="Entry_swarmer"]
+resource_name = "Swarmer ×3, 0 s–end"
 script = ExtResource("2_entry")
 enemy = ExtResource("5_swarmer")
 weight = 3.0
 
 [sub_resource type="Resource" id="Entry_drifter"]
+resource_name = "Drifter ×1, 0 s–end"
 script = ExtResource("2_entry")
 enemy = ExtResource("6_drifter")
 
 [sub_resource type="Resource" id="Entry_darter"]
+resource_name = "Darter ×1, 20 s–end"
 script = ExtResource("2_entry")
 enemy = ExtResource("7_darter")
 from = 20.0
 
 [sub_resource type="Resource" id="Entry_hopper"]
+resource_name = "Hopper ×1, 30 s–end"
 script = ExtResource("2_entry")
 enemy = ExtResource("8_hopper")
 from = 30.0
 
 [resource]
 script = ExtResource("1_wave")
-length = 100.0
-quiet = 30.0
-alive = SubResource("Curve_alive")
-ramp_time = 90.0
-alive_max = 122
-group_max = 12
-mix = Array[ExtResource("2_entry")]([SubResource("Entry_chaser"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper"), null])
+endless = false
+duration = 100.0
+start_delay = 30.0
+count_curve = SubResource("Curve_alive")
+build_up_time = 90.0
+count_max = 122
+per_tear_max = 12
+mix = Array[ExtResource("2_entry")]([SubResource("Resource_hkmpa"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper")])
 elites = Array[ExtResource("3_elite")]([SubResource("Elite_bigdummy")])

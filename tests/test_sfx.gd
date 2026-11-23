@@ -246,3 +246,18 @@ func test_rooms_music_and_import_keeps_it() -> void:
 		if d.swell != null:
 			assert_bool((d.swell as AudioStreamOggVorbis).loop).is_true()
 			assert_float(d.swell.get_length()).is_equal_approx(d.stream.get_length(), 0.01)
+
+
+func test_new_music_is_on_its_rooms_and_loops() -> void:
+	var keep: GDScript = preload("res://tools/room_import.gd")
+	var rooms: Dictionary = {
+		"bedroom": "gingerbread_pylon", "secret_stash": "balloon_coral", "death_canyon_1": "shadow_mesa",
+		"death_canyon_2": "ravine", "undertown": "giant_sleeps", "long_ermpty_rail": "chalk_dawn",
+		"brute_bar": "steamroller", "brute_outpost": "elephant_aquarium", "wave_room": "hare_hexagon",
+		"gold_coast": "magpie_spider_cabin", "duncan_town": "tulips_silt", "skyway": "somersault_tundra",
+	}
+	for room: String in rooms:
+		var d: MusicDef = keep.music_of("res://rooms/world/%s.tscn" % room)
+		assert_str(d.resource_path).is_equal("res://content/music/%s.tres" % rooms[room])
+		assert_bool((d.stream as AudioStreamOggVorbis).loop).is_true()
+		assert_bool(d.in_game_key).is_false()  # none is in D minor at 120

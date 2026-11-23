@@ -1,246 +1,259 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://du4jilovwkise"]
 
-[ext_resource type="Script" path="res://rooms/room.gd" id="room"]
-[ext_resource type="Script" path="res://game/player.gd" id="player"]
-[ext_resource type="Script" path="res://game/camera.gd" id="camera"]
-[ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
-[ext_resource type="Script" path="res://game/combat.gd" id="combat"]
-[ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
-[ext_resource type="Script" path="res://game/fx.gd" id="fx"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="enemy"]
-[ext_resource type="Script" path="res://game/primary_slot.gd" id="slot"]
-[ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Script" uid="uid://tkaoc145vsgv" path="res://defs/weapon_def.gd" id="11_v53b1"]
+[ext_resource type="Resource" uid="uid://cyuq8mor4pjwh" path="res://content/weapons/bomb.tres" id="bomb_weapon"]
+[ext_resource type="Script" uid="uid://3ke3xayguujy" path="res://game/bullets.gd" id="bullets"]
+[ext_resource type="Script" uid="uid://cb1casuocihm" path="res://game/camera.gd" id="camera"]
+[ext_resource type="Script" uid="uid://dmxan43ujuka1" path="res://game/combat.gd" id="combat"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
-[ext_resource type="Script" path="res://game/special_slot.gd" id="special_slot"]
-[ext_resource type="Resource" path="res://content/weapons/bomb.tres" id="bomb_weapon"]
+[ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="drifter"]
 [ext_resource type="Resource" path="res://content/enemies/dummy.tres" id="dummy"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="drifter"]
-[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="swarmer"]
-[ext_resource type="Shader" path="res://fx/halftone.gdshader" id="halftone_shader"]
-[ext_resource type="Shader" path="res://fx/halftone_gradient.gdshader" id="gradient_shader"]
-[ext_resource type="Script" path="res://game/heavy_slot.gd" id="heavy_slot"]
-[ext_resource type="Resource" path="res://content/heavies/punch.tres" id="punch"]
-[ext_resource type="Script" path="res://rooms/pieces/zoom_zone.gd" id="zoom_zone"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="enemy"]
+[ext_resource type="Script" uid="uid://bo7br2wlbljvi" path="res://game/fx.gd" id="fx"]
+[ext_resource type="Shader" uid="uid://ytodasxp3u00" path="res://fx/halftone_gradient.gdshader" id="gradient_shader"]
+[ext_resource type="Shader" uid="uid://crf3yy8m81por" path="res://fx/halftone.gdshader" id="halftone_shader"]
+[ext_resource type="Script" uid="uid://b68lxykvs15b0" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Script" uid="uid://bnpa4msiuv4mh" path="res://ui/debug_hud.gd" id="hud"]
+[ext_resource type="Script" uid="uid://tpvwdv0ngfdg" path="res://game/player.gd" id="player"]
+[ext_resource type="Resource" uid="uid://d3ajal2e5gq62" path="res://content/heavies/punch.tres" id="punch"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://rooms/room.gd" id="room"]
+[ext_resource type="Script" uid="uid://d23aq0y6p547s" path="res://game/primary_slot.gd" id="slot"]
+[ext_resource type="Script" uid="uid://i7cfg2udos10" path="res://game/special_slot.gd" id="special_slot"]
+[ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="swarmer"]
+[ext_resource type="Texture2D" uid="uid://5cmenelxw5kp" path="res://img/player.png" id="tex"]
+[ext_resource type="Script" uid="uid://k8s64yh37wb8" path="res://rooms/pieces/zoom_zone.gd" id="zoom_zone"]
+
+[sub_resource type="ShaderMaterial" id="gradient_mat"]
+shader = ExtResource("gradient_shader")
+shader_parameter/top_color = Color(0.11, 0.11, 0.16, 1)
+shader_parameter/bottom_color = Color(0.24, 0.15, 0.22, 1)
+shader_parameter/dot_color = Color(0.05, 0.04, 0.08, 1)
+shader_parameter/size = 14.0
+shader_parameter/angle = 45.0
+shader_parameter/dot_min = 0.0
+shader_parameter/dot_max = 0.6
+shader_parameter/from = 0.1
+shader_parameter/to = 1.0
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
 
 [sub_resource type="ShaderMaterial" id="halftone_mat"]
 shader = ExtResource("halftone_shader")
+shader_parameter/size = 7.0
+shader_parameter/strength = 0.55
+shader_parameter/angle = 45.0
 
-[sub_resource type="ShaderMaterial" id="gradient_mat"]
-shader = ExtResource("gradient_shader")
-
-[node name="TestRoom" type="Node2D"]
+[node name="TestRoom" type="Node2D" unique_id=1010827535]
 script = ExtResource("room")
 
-[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("player", "bullets", "fx")]
+[node name="Combat" type="Node" parent="." unique_id=1968726349 node_paths=PackedStringArray("player", "bullets", "fx")]
 script = ExtResource("combat")
 player = NodePath("../Player")
 bullets = NodePath("../Bullets")
 fx = NodePath("../Fx")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=278168012]
 material = SubResource("gradient_mat")
 offset_right = 2400.0
 offset_bottom = 1400.0
 mouse_filter = 2
 color = Color(0.105, 0.11, 0.14, 1)
 
-[node name="Decor" type="Parallax2D" parent="."]
+[node name="Decor" type="Parallax2D" parent="." unique_id=701199894]
 scroll_scale = Vector2(0.6, 0.6)
 
-[node name="Hill0" type="Polygon2D" parent="Decor"]
+[node name="Hill0" type="Polygon2D" parent="Decor" unique_id=1228775984]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(200, 1300, 500, 700, 800, 1300)
 
-[node name="Hill1" type="Polygon2D" parent="Decor"]
+[node name="Hill1" type="Polygon2D" parent="Decor" unique_id=793105411]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(900, 1300, 1300, 550, 1700, 1300)
 
-[node name="Hill2" type="Polygon2D" parent="Decor"]
+[node name="Hill2" type="Polygon2D" parent="Decor" unique_id=325342255]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(1600, 1300, 1900, 800, 2300, 1300)
 
-[node name="Hill3" type="Polygon2D" parent="Decor"]
+[node name="Hill3" type="Polygon2D" parent="Decor" unique_id=687674360]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(2200, 1300, 2600, 650, 3000, 1300)
 
-[node name="Solids" type="Node2D" parent="."]
+[node name="Solids" type="Node2D" parent="." unique_id=928094283]
 
-[node name="Solid0" type="StaticBody2D" parent="Solids"]
+[node name="Solid0" type="StaticBody2D" parent="Solids" unique_id=1614341676]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid0"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid0" unique_id=161830331]
 polygon = PackedVector2Array(0, 1250, 2400, 1250, 2400, 1400, 0, 1400)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid0"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid0" unique_id=334455336]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(0, 1250, 2400, 1250, 2400, 1400, 0, 1400)
 
-[node name="Solid1" type="StaticBody2D" parent="Solids"]
+[node name="Solid1" type="StaticBody2D" parent="Solids" unique_id=472914729]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid1"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid1" unique_id=2032021390]
 polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 90, 0, 90)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid1"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid1" unique_id=40216424]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 90, 0, 90)
 
-[node name="Solid2" type="StaticBody2D" parent="Solids"]
+[node name="Solid2" type="StaticBody2D" parent="Solids" unique_id=111670331]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid2"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid2" unique_id=2127951899]
 polygon = PackedVector2Array(500, 1250, 620, 1050, 760, 1050, 880, 1250)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid2"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid2" unique_id=2056425846]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(500, 1250, 620, 1050, 760, 1050, 880, 1250)
 
-[node name="Solid3" type="StaticBody2D" parent="Solids"]
+[node name="Solid3" type="StaticBody2D" parent="Solids" unique_id=1181492934]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid3"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid3" unique_id=1737764010]
 polygon = PackedVector2Array(1100, 500, 1400, 460, 1450, 620, 1150, 680)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid3"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid3" unique_id=555048229]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(1100, 500, 1400, 460, 1450, 620, 1150, 680)
 
-[node name="Solid4" type="StaticBody2D" parent="Solids"]
+[node name="Solid4" type="StaticBody2D" parent="Solids" unique_id=1912811373]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid4"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid4" unique_id=108285285]
 polygon = PackedVector2Array(1750, 90, 1850, 90, 1820, 600, 1780, 600)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid4"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid4" unique_id=853044473]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(1750, 90, 1850, 90, 1820, 600, 1780, 600)
 
-[node name="Solid5" type="StaticBody2D" parent="Solids"]
+[node name="Solid5" type="StaticBody2D" parent="Solids" unique_id=2100528946]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid5"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid5" unique_id=1253828339]
 polygon = PackedVector2Array(1900, 1250, 2000, 900, 2150, 880, 2250, 1250)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid5"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid5" unique_id=1952492583]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(1900, 1250, 2000, 900, 2150, 880, 2250, 1250)
 
-[node name="Solid6" type="StaticBody2D" parent="Solids"]
+[node name="Solid6" type="StaticBody2D" parent="Solids" unique_id=1408742108]
 
-[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid6"]
+[node name="Collision" type="CollisionPolygon2D" parent="Solids/Solid6" unique_id=986505202]
 polygon = PackedVector2Array(300, 350, 450, 330, 470, 420, 320, 440)
 
-[node name="Look" type="Polygon2D" parent="Solids/Solid6"]
+[node name="Look" type="Polygon2D" parent="Solids/Solid6" unique_id=420948074]
 color = Color(0.36, 0.34, 0.31, 1)
 polygon = PackedVector2Array(300, 350, 450, 330, 470, 420, 320, 440)
 
-[node name="Enemies" type="Node2D" parent="."]
+[node name="Enemies" type="Node2D" parent="." unique_id=782558616]
 
-[node name="Dummy1" type="Node2D" parent="Enemies"]
+[node name="Dummy1" type="Node2D" parent="Enemies" unique_id=405924059]
 position = Vector2(700, 800)
 script = ExtResource("enemy")
 def = ExtResource("dummy")
 
-[node name="Dummy2" type="Node2D" parent="Enemies"]
+[node name="Dummy2" type="Node2D" parent="Enemies" unique_id=1015379098]
 position = Vector2(950, 700)
 script = ExtResource("enemy")
 def = ExtResource("dummy")
 
-[node name="Drifter1" type="Node2D" parent="Enemies"]
+[node name="Drifter1" type="Node2D" parent="Enemies" unique_id=1829756153]
 position = Vector2(1300, 880)
 script = ExtResource("enemy")
 def = ExtResource("drifter")
 
-[node name="Drifter2" type="Node2D" parent="Enemies"]
+[node name="Drifter2" type="Node2D" parent="Enemies" unique_id=248857560]
 position = Vector2(1550, 1050)
 script = ExtResource("enemy")
 def = ExtResource("drifter")
 
-[node name="Swarmer1" type="Node2D" parent="Enemies"]
+[node name="Swarmer1" type="Node2D" parent="Enemies" unique_id=1427929335]
 position = Vector2(2050, 675)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer2" type="Node2D" parent="Enemies"]
+[node name="Swarmer2" type="Node2D" parent="Enemies" unique_id=1414675500]
 position = Vector2(2089, 616)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer3" type="Node2D" parent="Enemies"]
+[node name="Swarmer3" type="Node2D" parent="Enemies" unique_id=521778142]
 position = Vector2(2067, 677)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer4" type="Node2D" parent="Enemies"]
+[node name="Swarmer4" type="Node2D" parent="Enemies" unique_id=1646877776]
 position = Vector2(2080, 680)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer5" type="Node2D" parent="Enemies"]
+[node name="Swarmer5" type="Node2D" parent="Enemies" unique_id=78459733]
 position = Vector2(2094, 608)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer6" type="Node2D" parent="Enemies"]
+[node name="Swarmer6" type="Node2D" parent="Enemies" unique_id=1731137033]
 position = Vector2(2097, 601)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer7" type="Node2D" parent="Enemies"]
+[node name="Swarmer7" type="Node2D" parent="Enemies" unique_id=1369730343]
 position = Vector2(2136, 660)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Swarmer8" type="Node2D" parent="Enemies"]
+[node name="Swarmer8" type="Node2D" parent="Enemies" unique_id=166968153]
 position = Vector2(2053, 670)
 script = ExtResource("enemy")
 def = ExtResource("swarmer")
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1297241687]
 position = Vector2(300, 800)
 motion_mode = 1
 script = ExtResource("player")
 
-[node name="Shape" type="CollisionShape2D" parent="Player"]
+[node name="Shape" type="CollisionShape2D" parent="Player" unique_id=219271329]
 shape = SubResource("player_shape")
 
-[node name="Visual" type="Node2D" parent="Player"]
+[node name="Visual" type="Node2D" parent="Player" unique_id=1751636072]
 
-[node name="Flame" type="Polygon2D" parent="Player/Visual"]
+[node name="Flame" type="Polygon2D" parent="Player/Visual" unique_id=377670620]
 visible = false
 position = Vector2(-13.2, 0)
 color = Color(0.941, 0.541, 0.235, 0.8)
 polygon = PackedVector2Array(0, -3, -21, 0, 0, 3)
 
-[node name="Sprite" type="Sprite2D" parent="Player/Visual"]
+[node name="Sprite" type="Sprite2D" parent="Player/Visual" unique_id=1667703799]
 scale = Vector2(0.721, 0.721)
 texture = ExtResource("tex")
 offset = Vector2(-6, 11.6)
 
-[node name="PrimarySlot" type="Node" parent="Player"]
+[node name="PrimarySlot" type="Node" parent="Player" unique_id=1700009872]
 script = ExtResource("slot")
-weapons = Array[Resource]([ExtResource("crystals")])
+weapons = Array[ExtResource("11_v53b1")]([ExtResource("crystals")])
 
-[node name="SpecialSlot" type="Node2D" parent="Player"]
+[node name="SpecialSlot" type="Node2D" parent="Player" unique_id=918725695]
 script = ExtResource("special_slot")
-weapons = Array[Resource]([ExtResource("bomb_weapon")])
+weapons = Array[ExtResource("11_v53b1")]([ExtResource("bomb_weapon")])
 
-[node name="HeavySlot" type="Node2D" parent="Player"]
+[node name="HeavySlot" type="Node2D" parent="Player" unique_id=739003956]
 script = ExtResource("heavy_slot")
 heavy = ExtResource("punch")
 
-[node name="Bullets" type="Node2D" parent="."]
+[node name="Bullets" type="Node2D" parent="." unique_id=604128869]
 script = ExtResource("bullets")
 
-[node name="Fx" type="Node2D" parent="."]
+[node name="Fx" type="Node2D" parent="." unique_id=1770295660]
 script = ExtResource("fx")
 
-[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera2D" parent="." unique_id=387384162 node_paths=PackedStringArray("target")]
 process_callback = 0
 script = ExtResource("camera")
 target = NodePath("../Player")
 
-[node name="Hud" type="CanvasLayer" parent="."]
+[node name="Hud" type="CanvasLayer" parent="." unique_id=512034860]
 layer = 2
 
-[node name="Debug" type="Label" parent="Hud"]
+[node name="Debug" type="Label" parent="Hud" unique_id=11266936]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -251,10 +264,10 @@ offset_bottom = -8.0
 grow_vertical = 0
 script = ExtResource("hud")
 
-[node name="Halftone" type="CanvasLayer" parent="."]
+[node name="Halftone" type="CanvasLayer" parent="." unique_id=1868957161]
 visible = false
 
-[node name="Dots" type="ColorRect" parent="Halftone"]
+[node name="Dots" type="ColorRect" parent="Halftone" unique_id=1250687442]
 material = SubResource("halftone_mat")
 anchors_preset = 15
 anchor_right = 1.0
@@ -263,9 +276,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="SwarmZoom" type="Node2D" parent="."]
+[node name="SwarmZoom" type="Node2D" parent="." unique_id=501305176]
 position = Vector2(1880, 280)
 script = ExtResource("zoom_zone")
 size = Vector2(520, 560)
 view = 810.0
-

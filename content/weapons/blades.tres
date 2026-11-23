@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="WeaponDef" format=3]
+[gd_resource type="Resource" script_class="WeaponDef" format=3 uid="uid://dm1kosasuqp6g"]
 
-[ext_resource type="Script" path="res://behaviours/weapons/blades.gd" id="1_00gkw"]
-[ext_resource type="Script" path="res://defs/projectile_def.gd" id="2_r61ko"]
-[ext_resource type="Script" path="res://defs/weapon_def.gd" id="3_fitqu"]
+[ext_resource type="Script" uid="uid://j7qh0vi4l1at" path="res://behaviours/weapons/blades.gd" id="1_00gkw"]
+[ext_resource type="Script" uid="uid://b5xeei8yjn0er" path="res://defs/projectile_def.gd" id="2_r61ko"]
+[ext_resource type="Script" uid="uid://tkaoc145vsgv" path="res://defs/weapon_def.gd" id="3_fitqu"]
 
 [sub_resource type="Resource" id="Resource_u0mrn"]
 script = ExtResource("1_00gkw")
