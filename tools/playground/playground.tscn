@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://tools/playground/playground.gd" id="playground"]
 [ext_resource type="Script" path="res://tools/playground/grid.gd" id="grid"]
+[ext_resource type="Script" path="res://areas/depth_layer.gd" id="depth_layer"]
 [ext_resource type="Script" path="res://tools/playground/trajectory.gd" id="trajectory"]
 [ext_resource type="Script" path="res://game/combat.gd" id="combat"]
 [ext_resource type="Script" path="res://game/bullets.gd" id="bullets"]
@@ -33,6 +34,86 @@ fx = NodePath("../Fx")
 
 [node name="Grid" type="Node2D" parent="."]
 script = ExtResource("grid")
+
+[node name="-1000 far" type="Node2D" parent="."]
+z_index = -200
+script = ExtResource("depth_layer")
+
+[node name="Block0" type="Polygon2D" parent="-1000 far"]
+color = Color(0.12, 0.1, 0.18, 1)
+polygon = PackedVector2Array(0, 700, 260, 700, 260, 2000, 0, 2000)
+
+[node name="Block1" type="Polygon2D" parent="-1000 far"]
+color = Color(0.12, 0.1, 0.18, 1)
+polygon = PackedVector2Array(500, 700, 760, 700, 760, 2000, 500, 2000)
+
+[node name="Block2" type="Polygon2D" parent="-1000 far"]
+color = Color(0.12, 0.1, 0.18, 1)
+polygon = PackedVector2Array(1000, 700, 1260, 700, 1260, 2000, 1000, 2000)
+
+[node name="Block3" type="Polygon2D" parent="-1000 far"]
+color = Color(0.12, 0.1, 0.18, 1)
+polygon = PackedVector2Array(1500, 700, 1760, 700, 1760, 2000, 1500, 2000)
+
+[node name="Block4" type="Polygon2D" parent="-1000 far"]
+color = Color(0.12, 0.1, 0.18, 1)
+polygon = PackedVector2Array(2000, 700, 2260, 700, 2260, 2000, 2000, 2000)
+
+[node name="Block5" type="Polygon2D" parent="-1000 far"]
+color = Color(0.12, 0.1, 0.18, 1)
+polygon = PackedVector2Array(2500, 700, 2760, 700, 2760, 2000, 2500, 2000)
+
+[node name="-300 hills" type="Node2D" parent="."]
+z_index = -199
+script = ExtResource("depth_layer")
+
+[node name="Block0" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(150, 1300, 330, 1300, 330, 2000, 150, 2000)
+
+[node name="Block1" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(600, 1300, 780, 1300, 780, 2000, 600, 2000)
+
+[node name="Block2" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(1050, 1300, 1230, 1300, 1230, 2000, 1050, 2000)
+
+[node name="Block3" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(1500, 1300, 1680, 1300, 1680, 2000, 1500, 2000)
+
+[node name="Block4" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(1950, 1300, 2130, 1300, 2130, 2000, 1950, 2000)
+
+[node name="Block5" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(2400, 1300, 2580, 1300, 2580, 2000, 2400, 2000)
+
+[node name="Block6" type="Polygon2D" parent="-300 hills"]
+color = Color(0.2, 0.17, 0.28, 1)
+polygon = PackedVector2Array(2850, 1300, 3030, 1300, 3030, 2000, 2850, 2000)
+
+[node name="200 rocks" type="Node2D" parent="."]
+z_index = 200
+script = ExtResource("depth_layer")
+
+[node name="Block0" type="Polygon2D" parent="200 rocks"]
+color = Color(0.05, 0.04, 0.08, 1)
+polygon = PackedVector2Array(300, 1700, 420, 1700, 420, 2000, 300, 2000)
+
+[node name="Block1" type="Polygon2D" parent="200 rocks"]
+color = Color(0.05, 0.04, 0.08, 1)
+polygon = PackedVector2Array(1000, 1700, 1120, 1700, 1120, 2000, 1000, 2000)
+
+[node name="Block2" type="Polygon2D" parent="200 rocks"]
+color = Color(0.05, 0.04, 0.08, 1)
+polygon = PackedVector2Array(1700, 1700, 1820, 1700, 1820, 2000, 1700, 2000)
+
+[node name="Block3" type="Polygon2D" parent="200 rocks"]
+color = Color(0.05, 0.04, 0.08, 1)
+polygon = PackedVector2Array(2400, 1700, 2520, 1700, 2520, 2000, 2400, 2000)
 
 [node name="Trajectory" type="Node2D" parent="."]
 script = ExtResource("trajectory")

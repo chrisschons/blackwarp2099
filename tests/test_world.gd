@@ -19,18 +19,6 @@ func test_depth_scale() -> void:  # layers.js depthScale: behind shrinks, in fro
 	assert_float(DepthLayer.depth_scale(-500.0, 200.0)).is_equal(200.0)  # never divides by < 1
 
 
-func test_air_blend() -> void:  # atmosphere.js blendLook
-	var a: Dictionary = { "fog": Color.RED, "amount": 0.5, "grey": 0.0, "darken": 0.0 }
-	var b: Dictionary = { "fog": Color.BLUE, "amount": 0.5, "grey": 1.0, "darken": 0.4 }
-	var m: Dictionary = AtmosphereDef.blend(a, b, 0.5)
-	assert_float(m.amount).is_equal_approx(0.5, 0.0001)
-	assert_float(m.grey).is_equal_approx(0.5, 0.0001)
-	assert_float(m.darken).is_equal_approx(0.2, 0.0001)
-	assert_float((m.fog as Color).r).is_equal_approx(0.5, 0.0001)
-	assert_that(AtmosphereDef.blend(a, b, 0.0)).is_equal(a)
-	assert_that(AtmosphereDef.blend(a, b, 1.0)).is_equal(b)
-
-
 func _room_with_once_enemy() -> Area:
 	var room: Area = Area.new()
 	room.id = &"test-once"

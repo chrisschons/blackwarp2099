@@ -62,6 +62,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	super._process(delta)  # the depth layers
 	_watch_t += delta
 	if _watch_t < WATCH_EVERY:
 		return

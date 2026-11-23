@@ -60,22 +60,22 @@ offset_bottom = 1400.0
 mouse_filter = 2
 color = Color(0.105, 0.11, 0.14, 1)
 
-[node name="Decor" type="Parallax2D" parent="." unique_id=701199894]
+[node name="-600 Decor" type="Parallax2D" parent="." unique_id=701199894]
 scroll_scale = Vector2(0.6, 0.6)
 
-[node name="Hill0" type="Polygon2D" parent="Decor" unique_id=1228775984]
+[node name="Hill0" type="Polygon2D" parent="-600 Decor" unique_id=1228775984]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(200, 1300, 500, 700, 800, 1300)
 
-[node name="Hill1" type="Polygon2D" parent="Decor" unique_id=793105411]
+[node name="Hill1" type="Polygon2D" parent="-600 Decor" unique_id=793105411]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(900, 1300, 1300, 550, 1700, 1300)
 
-[node name="Hill2" type="Polygon2D" parent="Decor" unique_id=325342255]
+[node name="Hill2" type="Polygon2D" parent="-600 Decor" unique_id=325342255]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(1600, 1300, 1900, 800, 2300, 1300)
 
-[node name="Hill3" type="Polygon2D" parent="Decor" unique_id=687674360]
+[node name="Hill3" type="Polygon2D" parent="-600 Decor" unique_id=687674360]
 color = Color(0.17, 0.18, 0.23, 1)
 polygon = PackedVector2Array(2200, 1300, 2600, 650, 3000, 1300)
 

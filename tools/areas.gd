@@ -4,24 +4,24 @@ extends RefCounted
 ## The room importer uses these; the world plugin (T6) will call the same ones.
 ##
 ##   var room: Area = AreaTools.new_room(&"canyon", Vector2(3206, 1100), 540.0)
-##   AreaTools.add_shape(room, &"play", 0.0, points, Color("#5a3f3a"))
+##   AreaTools.add_shape(room, 0.0, points, Color("#5a3f3a"))
 ##   AreaTools.add_exit(room, Rect2(0, 600, 20, 400), &"brute-outpost", &"from-canyon", false)
 ##   AreaTools.save(room, WorldDef.scene_path(&"canyon"))
 
 const PLAY_KIT: String = "res://game/play.tscn"
 const DEFAULT_COLOR: Color = Color("#3d3654")
 
-## The JS depth layers (engine/layers.js), far to near: their depth, whether their shapes are
-## solid, and which band they draw in (behind the play things, with them, or in front).
-const LAYERS: Dictionary = {
-	&"bg-far": { "z": 12.0, "solid": false, "band": -1 },
-	&"bg-terrain": { "z": 4.5, "solid": true, "band": -1 },
-	&"bg-objects": { "z": 3.5, "solid": false, "band": -1 },
-	&"play": { "z": 0.0, "solid": true, "band": 0 },
-	&"fg-objects": { "z": -3.5, "solid": false, "band": 1 },
-	&"fg-terrain": { "z": -4.5, "solid": true, "band": 1 },
-	&"fg-near": { "z": -12.0, "solid": false, "band": 1 },
-}
+## The starter layers (depth, label, solid), far to near: the old JS layers at their new depths
+## (depth = -50 × the JS z).
+const LAYERS: Array[Dictionary] = [
+	{ "depth": -600.0, "label": "far", "solid": false },
+	{ "depth": -225.0, "label": "terrain", "solid": true },
+	{ "depth": -175.0, "label": "objects", "solid": false },
+	{ "depth": 0.0, "label": "play", "solid": true },
+	{ "depth": 175.0, "label": "objects", "solid": false },
+	{ "depth": 225.0, "label": "terrain", "solid": true },
+	{ "depth": 600.0, "label": "near", "solid": false },
+]
 
 
 ## A new room with a backdrop, the node groups pieces go in, and the play kit.
@@ -44,44 +44,43 @@ static func new_room(id: StringName, size: Vector2, view: float) -> Area:
 	return room
 
 
-## The layer for this JS layer id at depth z (made if needed).
-static func layer_for(room: Area, layer: StringName, z: float) -> DepthLayer:
+## The layer at this depth (made if needed, named "<depth> <label>"). New ones are solid when
+## `solid` (the play layer is by default).
+static func layer_for(room: Area, depth: float, label: String = "", solid: int = -1) -> DepthLayer:
 	var holder: Node = room.get_node("Layers")
 	for n: Node in holder.get_children():
 		var l: DepthLayer = n
-		if l.layer == layer and is_equal_approx(l.z, z):
+		if is_equal_approx(l.depth, depth):
 			return l
 	var l: DepthLayer = DepthLayer.new()
-	l.layer = layer
-	l.z = z
-	l.true_depth = _info(layer).solid
-	l.name = _node_name(String(layer)) + ("" if is_equal_approx(z, _info(layer).z) else "_z" + String.num(z).replace(".", "_").replace("-", "m"))
+	l.true_depth = depth == 0.0 if solid < 0 else solid == 1
+	l.name = ("%d %s" % [roundi(depth), label]).strip_edges()
 	holder.add_child(l)
 	return l
 
 
-## A flat shape. Solid: blocks things (the layer's default when left out). Shapes that cross
-## themselves are split into clean pieces. Returns the shapes made.
-static func add_shape(room: Area, layer: StringName, z: float, points: PackedVector2Array, color: Color,
+## A flat shape at a depth. Solid: blocks things (the layer's own setting when left out). Shapes
+## that cross themselves are split into clean pieces. Returns the shapes made.
+static func add_shape(room: Area, depth: float, points: PackedVector2Array, color: Color,
 		solid: int = -1) -> Array[AreaShape]:
-	var l: DepthLayer = layer_for(room, layer, z)
+	var l: DepthLayer = layer_for(room, depth)
 	var made: Array[AreaShape] = []
 	for poly: PackedVector2Array in clean_polygon(points):
 		var s: AreaShape = AreaShape.new()
 		s.name = "Shape%d" % l.get_child_count()
 		s.polygon = poly
 		s.color = color
-		s.solid = _info(layer).solid if solid < 0 else solid == 1
-		s.outlined = _info(layer).band == 0
+		s.solid = l.true_depth if solid < 0 else solid == 1
+		s.outlined = depth == 0.0
 		l.add_child(s)
 		made.append(s)
 	return made
 
 
 ## A picture at a depth, `pos` its middle.
-static func add_decor(room: Area, layer: StringName, z: float, tex: Texture2D, pos: Vector2, scale: float,
+static func add_decor(room: Area, depth: float, tex: Texture2D, pos: Vector2, scale: float,
 		flip: bool = false, rot: float = 0.0) -> Sprite2D:
-	var l: DepthLayer = layer_for(room, layer, z)
+	var l: DepthLayer = layer_for(room, depth)
 	var s: Sprite2D = Sprite2D.new()
 	s.name = "Decor%d" % l.get_child_count()
 	s.texture = tex
@@ -169,15 +168,12 @@ static func sort_layers(room: Area) -> void:
 	var ls: Array[DepthLayer] = []
 	for n: Node in holder.get_children():
 		ls.append(n as DepthLayer)
-	ls.sort_custom(func(a: DepthLayer, b: DepthLayer) -> bool:
-		var ba: int = _info(a.layer).band
-		var bb: int = _info(b.layer).band
-		return ba < bb if ba != bb else a.z > b.z)
+	ls.sort_custom(func(a: DepthLayer, b: DepthLayer) -> bool: return a.depth < b.depth)
 	var rank: Dictionary = { -1: 0, 0: 0, 1: 0 }
 	for i: int in ls.size():
 		var l: DepthLayer = ls[i]
 		holder.move_child(l, i)
-		var band: int = _info(l.layer).band
+		var band: int = signi(int(l.depth))
 		l.z_index = { -1: -200, 0: -60, 1: 200 }[band] + rank[band]
 		rank[band] += 1
 
@@ -214,12 +210,11 @@ static func _plain_template() -> Area:
 	var room: Area = new_room(&"new-room", Vector2(2400, 1200), 540.0)
 	(room.get_node("Backdrop") as Backdrop).color = Color("#1a1726")
 	room.atmosphere = AtmosphereDef.new()
-	room.atmosphere.far = Color("#1a1726")
-	add_shape(room, &"play", 0.0, PackedVector2Array([Vector2(0, 0), Vector2(2400, 0), Vector2(2400, 40), Vector2(0, 40)]), DEFAULT_COLOR)
-	add_shape(room, &"play", 0.0, PackedVector2Array([Vector2(0, 1140), Vector2(2400, 1140), Vector2(2400, 1200), Vector2(0, 1200)]), DEFAULT_COLOR)
+	for info: Dictionary in LAYERS:  # a layer at every depth, ready for art
+		layer_for(room, info.depth, info.label, 1 if info.solid else 0)
+	add_shape(room, 0.0, PackedVector2Array([Vector2(0, 0), Vector2(2400, 0), Vector2(2400, 40), Vector2(0, 40)]), DEFAULT_COLOR)
+	add_shape(room, 0.0, PackedVector2Array([Vector2(0, 1140), Vector2(2400, 1140), Vector2(2400, 1200), Vector2(0, 1200)]), DEFAULT_COLOR)
 	add_entrance(room, &"start", Vector2(200, 600), 1)
-	for layer: StringName in LAYERS:  # an empty layer at every depth, ready for art
-		layer_for(room, layer, _info(layer).z)
 	return room
 
 
@@ -250,10 +245,6 @@ static func clean_polygon(points: PackedVector2Array) -> Array[PackedVector2Arra
 			if p.size() >= 3:
 				out.append(p)
 	return out
-
-
-static func _info(layer: StringName) -> Dictionary:
-	return LAYERS.get(layer, LAYERS[&"play"])
 
 
 static func _own(node: Node, owner_node: Node) -> void:

@@ -26,8 +26,16 @@ const OUTLINE_PX: float = 3.0
 @export var view: float = 540.0
 ## Show the HUD in this room (the playground turns it off).
 @export var show_hud: bool = true
-## The air: depth fog on its layers. Empty: the JS defaults.
-@export var atmosphere: AtmosphereDef
+## The air: its layers fade toward the background colour behind and the foreground colour in
+## front. Empty: a subtle default. Changes show on the layers in the editor straight away.
+@export var atmosphere: AtmosphereDef:
+	set(v):
+		if atmosphere != null and atmosphere.changed.is_connected(apply_air):
+			atmosphere.changed.disconnect(apply_air)
+		atmosphere = v
+		if atmosphere != null and Engine.is_editor_hint():
+			atmosphere.changed.connect(apply_air)
+		apply_air()
 ## Music while in this room (`content/music/*.tres`). Empty: the general game music.
 @export var music: MusicDef
 ## What the room allows. Normal: everything. Peaceful: no primaries or specials (every heavy is
@@ -45,6 +53,9 @@ const AIR_EASE: float = 0.6
 var _air_zone: ZoomZone
 var _air_k: float = 0.0
 var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
+var _default_air: AtmosphereDef
+var _air_queued: bool = false
+var _air_mats: Dictionary = {}  ## layer (DepthLayer or Parallax2D) → its ShaderMaterial
 ## Editor only: draws the room's bounds over everything (not saved: it has no owner).
 var _bounds: Node2D
 
@@ -55,6 +66,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_process(false)
 		_add_bounds()
+		apply_air()
 		return
 	process_priority = 1000  # after the camera has moved this frame
 	for body: Node in find_children("*", "StaticBody2D"):
@@ -63,15 +75,10 @@ func _ready() -> void:
 			solids.add(cp.global_transform * cp.polygon)
 	_build_collision()
 	solids.bake(size)
-	if atmosphere == null:
-		atmosphere = AtmosphereDef.new()
-	for n: Node in find_children("*", "Parallax2D"):  # hand-made parallax layers
-		atmosphere.apply(n as Parallax2D, depth_of(n as Parallax2D))
+	apply_air()
 	for n: Node in find_children("*", "DepthLayer"):
 		var l: DepthLayer = n
 		_layers.append(l)
-		if l.z != 0.0:
-			atmosphere.apply(l, l.z)
 		var lines: Array[AreaShape] = []
 		for s: Node in l.get_children():
 			if s is AreaShape and (s as AreaShape).outlined:
@@ -183,21 +190,54 @@ func _ease_air(delta: float) -> void:
 	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k):
 		return
 	_air_drawn = [_air_zone, _air_k]
-	for l: DepthLayer in _layers:
-		if l.z == 0.0 or not l.material is ShaderMaterial:
+	var to: AtmosphereDef = _air_zone.atmosphere if _air_zone != null else air()
+	for layer: CanvasItem in _air_mats:
+		AtmosphereDef.set_look(_air_mats[layer], AtmosphereDef.blend(air(), to, depth_of(layer), _air_k))
+
+
+## The atmosphere in use: the area's, else a subtle default.
+func air() -> AtmosphereDef:
+	if atmosphere != null:
+		return atmosphere
+	if _default_air == null:
+		_default_air = AtmosphereDef.new()
+	return _default_air
+
+
+## Tints every depth layer (DepthLayers and hand-made Parallax2Ds) by the atmosphere. The play
+## layer (depth 0) is left as drawn. Runs in the editor too, whenever the air or a layer's name
+## changes.
+func apply_air() -> void:
+	if not is_inside_tree():
+		return
+	for layer: CanvasItem in _air_mats:
+		if is_instance_valid(layer):
+			AtmosphereDef.tint(layer, null)
+	_air_mats.clear()
+	for n: Node in find_children("*", "DepthLayer") + find_children("*", "Parallax2D"):
+		var layer: CanvasItem = n
+		var d: float = depth_of(layer)
+		if d == 0.0:
 			continue
-		var look: Dictionary = atmosphere.look(l.z)
-		if _air_zone != null and _air_k > 0.0:
-			look = AtmosphereDef.blend(look, _air_zone.atmosphere.look(l.z), _air_k)
-		AtmosphereDef.set_look(l.material, look)
+		var m: ShaderMaterial = AtmosphereDef.material(air().look(d))
+		AtmosphereDef.tint(layer, m)
+		_air_mats[layer] = m
+	_air_drawn = [null, -1.0]
 
 
-## A parallax layer's depth: its "depth" meta if set, else from how slowly it scrolls (0.6 → 12,
-## the JS "background far"; faster than 1 → in front).
-static func depth_of(layer: Parallax2D) -> float:
-	if layer.has_meta(&"depth"):
-		return float(layer.get_meta(&"depth"))
-	return (1.0 - layer.scroll_scale.x) * 30.0
+## apply_air() once at the end of this frame (many changes in a row, like a layer filling up).
+func queue_air() -> void:
+	if _air_queued:
+		return
+	_air_queued = true
+	(func() -> void:
+		_air_queued = false
+		apply_air()).call_deferred()
+
+
+## A layer's depth: the number its name starts with (DepthLayers and hand-made Parallax2Ds alike).
+static func depth_of(layer: Node) -> float:
+	return DepthLayer.depth_from_name(String(layer.name))
 
 
 ## May primaries and specials fire in a room of this category? (Heavies always may.)

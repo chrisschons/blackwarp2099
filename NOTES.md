@@ -1381,3 +1381,20 @@ Mechanical rename, no behaviour changes.
 **To try:** reopen the project in the editor (the class names changed; if the editor complains, Project → Reload Current Project). Turn the World and Workshop plugins off and on. F5 → playground. World tab → New area → Save: it lands in `areas/`.
 
 **Next:** `plans/atmosphere.md`, then `plans/area-template.md` (T1: `areas/_template.tscn`).
+
+## A1–A4: layers named by depth, the simplified atmosphere (2026-11-22). Stop for Chris.
+
+Replaces the old atmosphere (curves, grey, darken, dots) and the inked-lines work. One commit for all four steps: they share `area.gd` and the tests.
+
+- **A1, depth from the name:** a `DepthLayer`'s depth is the number its node name starts with (`-1000`, `-300 hills`, `200 rocks`, `0 play`). Behind is negative, in front positive. Rename it in the scene tree to move it. No number first: an editor warning, and it counts as 0. `z` and the JS `layer` field are gone; `true_depth` stays. Parallax keeps today's feel: `DepthLayer.DEPTH_PER_Z = 50`, so `-1000` moves like the old z 20. Hand-made `Parallax2D` layers use the same name rule (the `depth` meta and the scroll-scale guess are gone; the test area's `Decor` is now `-600 Decor`). `AreaTools` builds layers by depth (`layer_for(room, depth, label)`, `add_shape(room, depth, …)`); the built-in starter has `-600 far`, `-225 terrain`, `-175 objects`, `0 play`, `175`, `225`, `600`.
+- **A2, the atmosphere:** `AtmosphereDef` is just `background` + `background_strength` and `foreground` + `foreground_strength` (0–100). Amount = strength / 100 × clamp(depth / full, 0, 1), with `BACK_FULL = -1000` and `FRONT_FULL = 1000`; full strength past that, 0 at the play layer. `fx/depth.gdshader` is one `mix` (alpha kept). Zone air still eases: colours and strengths blend (`AtmosphereDef.blend`).
+- **A3, live in the editor:** pick the Area node, edit `atmosphere` in the inspector: the layers re-tint straight away. Renaming a layer or adding something to it does too. The tint goes through the RenderingServer, so nothing about it is saved into the scene. No atmosphere: a default (background `#c3cbd8` at 60, foreground `#0b0a12` at 30; yours to tune).
+- **Removed:** the Workshop's Air bench (and its Library section), `fx/line_mask.gdshader`, `fx/depth.gdshaderinc`, `content/atmospheres/inked.tres`, `tests/test_air.gd`.
+- **Playground:** three test layers (`-1000 far`, `-300 hills`, `200 rocks`, plain blocks along the bottom). It also now calls `Area._process`, which it skipped before, so its layers move.
+- **A4:** `tests/test_atmosphere.gd` (names, the warning, parallax conversion, amounts on both sides and past full, strength 0 and 100, zone blend, the `changed` signal, the shader's two uniforms). **150 tests pass.**
+
+**To try:** F6 the playground and fly: the blocks parallax and fade toward the pale background (behind) and the dark foreground (in front). In the editor: open `tests/scenes/test_area.tscn` or any area, select the root, add an atmosphere and drag the strengths; rename a layer from `-300` to `-900` and watch it fade further.
+
+**Heads-up:** duplicating a layer in the scene tree lets Godot bump the trailing number (`-300` → `-301`), which moves it by 1. Rename it after duplicating.
+
+**Next:** `plans/area-template.md` (T1: `areas/_template.tscn` with the A layer names).
