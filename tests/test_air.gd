@@ -129,9 +129,6 @@ func test_depth_shader_has_the_line_uniforms() -> void:
 
 func test_air_bench_copies_a_rooms_air() -> void:
 	var bench: Script = load("res://addons/workshop/air_bench.gd")
-	assert_bool(bench.call("room_paths").has("res://rooms/world/environmental_demo.tscn")).is_true()
-	var from: AtmosphereDef = bench.call("room_atmosphere", "res://rooms/world/environmental_demo.tscn")
-	assert_object(from).is_not_null()
 	var src: AtmosphereDef = AtmosphereDef.new()
 	src.lift = 0.6
 	src.line_lum = Vector2(0.1, 0.2)

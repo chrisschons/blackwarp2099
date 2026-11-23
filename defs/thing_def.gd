@@ -1,8 +1,8 @@
 class_name ThingDef
 extends Resource
 ## Something in a room that isn't an enemy (theblackwarp content/entities with template ambient,
-## scenery, hazard or npc): a rig, plus what it can do. Placed as a Thing. Made by
-## tools/room_import.gd (`tools/import.tscn -- things`) into content/things/.
+## scenery, hazard or npc): a rig, plus what it can do. Placed as a Thing. Imported once
+## from the JS build into content/things/ (the importer is archived in _archive/).
 ##   prompt     it can be used from close by; the "E" bubble says `prompt`
 ##   dialogue   using it starts a conversation (`lines`)
 ##   states     named states; triggers move it between them

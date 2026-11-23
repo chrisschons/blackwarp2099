@@ -14,6 +14,8 @@ const FADE_IN: float = 0.25
 ## The prompt fades in over 0.2 s and out over 0.1 s, like the old balloon.
 const PROMPT_IN: float = 0.2
 const PROMPT_OUT: float = 0.1
+## Opened when the world has no rooms yet.
+const PLAYGROUND: String = "res://tools/playground/playground.tscn"
 
 var world: WorldDef
 ## Something you can use right now: { kind: "door" / "edge" / "npc" / "thing", node, label }.
@@ -64,14 +66,28 @@ func talking() -> bool:
 	return _talk.is_open()
 
 
-## The scene a new game (or a continue) starts in: the saved room, else the world's start.
+## The scene a new game (or a continue) starts in: the saved room, else the world's start, else
+## its first room. An old save naming a room that's gone lands there too. With no rooms at all
+## (a fresh world) it opens the playground.
 func start() -> void:
-	var id: StringName = StringName(Progress.room)
-	if id == &"" or not world.has_room(id):
-		id = world.start
+	var id: StringName = start_room(world, StringName(Progress.room))
+	if id != StringName(Progress.room):
 		Progress.at = ""
 	Progress.room = String(id)
-	get_tree().change_scene_to_file.call_deferred(WorldDef.scene_path(id))
+	var path: String = WorldDef.scene_path(id) if id != &"" else PLAYGROUND
+	if id == &"":
+		push_warning("Rooms: the world has no rooms yet; opening the playground")
+	get_tree().change_scene_to_file.call_deferred(path)
+
+
+## Where to start: `saved` if the world has it, else the world's start, else its first room, else
+## none (&"").
+static func start_room(w: WorldDef, saved: StringName) -> StringName:
+	if saved != &"" and w.has_room(saved):
+		return saved
+	if w.has_room(w.start):
+		return w.start
+	return w.order[0] if not w.order.is_empty() else &""
 
 
 ## Go to a room, arriving at entrance `at` (empty: its first).

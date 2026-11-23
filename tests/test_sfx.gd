@@ -234,30 +234,10 @@ func test_a_swell_fades_in_then_waits_its_gap() -> void:
 	assert_float(sync.get_sync_stream_volume(1)).is_greater(-60.0)  # the swell is coming up
 
 
-func test_rooms_music_and_import_keeps_it() -> void:
-	var keep: GDScript = preload("res://tools/room_import.gd")
-	var doom: MusicDef = keep.music_of("res://rooms/world/hot_hot_heat.tscn")
-	assert_str(doom.resource_path).is_equal("res://content/music/doom.tres")
-	assert_object(keep.music_of("res://rooms/world/the_descent.tscn")).is_same(doom)
-	assert_object(keep.music_of("res://rooms/world/the_hollow_earth.tscn")).is_null()  # the game music
+func test_music_loops() -> void:
 	for path: String in [MusicDef.DEFAULT, "res://content/music/doom.tres"]:
 		var d: MusicDef = load(path)
 		assert_bool((d.stream as AudioStreamOggVorbis).loop).is_true()
 		if d.swell != null:
 			assert_bool((d.swell as AudioStreamOggVorbis).loop).is_true()
 			assert_float(d.swell.get_length()).is_equal_approx(d.stream.get_length(), 0.01)
-
-
-func test_new_music_is_on_its_rooms_and_loops() -> void:
-	var keep: GDScript = preload("res://tools/room_import.gd")
-	var rooms: Dictionary = {
-		"bedroom": "gingerbread_pylon", "secret_stash": "balloon_coral", "death_canyon_1": "shadow_mesa",
-		"death_canyon_2": "ravine", "undertown": "giant_sleeps", "long_ermpty_rail": "chalk_dawn",
-		"brute_bar": "steamroller", "brute_outpost": "elephant_aquarium", "wave_room": "hare_hexagon",
-		"gold_coast": "magpie_spider_cabin", "duncan_town": "tulips_silt", "skyway": "somersault_tundra",
-	}
-	for room: String in rooms:
-		var d: MusicDef = keep.music_of("res://rooms/world/%s.tscn" % room)
-		assert_str(d.resource_path).is_equal("res://content/music/%s.tres" % rooms[room])
-		assert_bool((d.stream as AudioStreamOggVorbis).loop).is_true()
-		assert_bool(d.in_game_key).is_false()  # none is in D minor at 120

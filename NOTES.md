@@ -1352,3 +1352,18 @@ Black line art in background layers now takes on the air: the darks **lift** tow
 **Heads-up on the key:** with the start thresholds a fill is only fully safe from line recolour at saturation ≥ 0.30 (max − min channel); a dark navy like `#0a0f66` is, `#0d1238` is still about two-thirds keyed. Lift alone doesn't care.
 
 **Next (A4, after your verdict):** your pieces into `environmental_demo` at two or three depths with the air you saved; check zones and Surge over it; frame time in the busiest room.
+
+## Reset R1: old levels archived (2026-11-22)
+
+Restore point: tag `pre-reset-2026-11-22` (R0, done by Chris).
+
+- **Archived** to `_archive/rooms_2026-11-22/` (Godot ignores `_archive/` via `.gdignore`): the 17 JS rooms (`world/`), `enemy_room.tscn`, and the JS room importer `tools/room_import.gd` (so `import.tscn -- rooms` and `-- things` are gone; `content/things/` stays as imported).
+- **Kept:** all code and tools (`room.gd`, `depth_layer.gd`, `room_shape.gd`, `pieces/`, playground, Workshop, `content/`, World editor).
+- **The test room** moved to `tests/scenes/test_room.tscn` instead of the archive: the bullet / heavy / legendary tests play in it.
+- **World reset:** `content/world.tres` is empty (no rooms, links or start). New rooms go straight into `rooms/` (`WorldDef.ROOMS_DIR`); the Workshop's Air bench and Effect lab list rooms from there.
+- **Old saves:** `Rooms.start_room()` picks the saved room if it still exists, else the world's start, else its first room; with no rooms at all the game opens the playground (with a warning) instead of crashing.
+- **Tests:** dropped the ones that checked the 17 rooms, their links and their music; added `test_start_room_falls_back`. **150 tests pass.**
+
+**To try:** run the game (F5): it opens the playground. The World tab is empty; add a room to check it saves into `rooms/`.
+
+**Next:** R2, rename rooms to areas.

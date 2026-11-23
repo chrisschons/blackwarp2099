@@ -67,7 +67,7 @@ func test_scrap_multiplier() -> void:
 
 
 func test_kill_drops_multiplied_scrap_not_ink() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
 	var combat: Combat = Combat.current
@@ -79,7 +79,7 @@ func test_kill_drops_multiplied_scrap_not_ink() -> void:
 # ---------------- harmless hits ----------------
 
 func test_harmless_shot_pushes_without_a_hit() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
@@ -105,7 +105,7 @@ func test_harmless_shot_pushes_without_a_hit() -> void:
 
 
 func test_push_moves_a_massive_enemy() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
 	var heavy: EnemyDef = dummy.def.duplicate()
@@ -132,7 +132,7 @@ func test_scythe_arc_reach() -> void:
 
 
 func test_scythe_sweep_hits_and_fires_icicles() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var player: Player = runner.find_child("Player")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var dummy: Enemy = runner.find_child("Dummy1")
@@ -153,7 +153,7 @@ func test_scythe_sweep_hits_and_fires_icicles() -> void:
 # ---------------- the Frost Scepter ----------------
 
 func test_frost_bolt_freezes_and_scepter_kills_drop_double_scrap() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
@@ -183,7 +183,7 @@ func test_mace_arc_reach() -> void:
 
 
 func test_mace_hits_hard_and_sets_green_fire() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var player: Player = runner.find_child("Player")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
@@ -208,7 +208,7 @@ const AXE: String = "res://content/weapons/honey_axe.tres"
 func _axe_room() -> GdUnitSceneRunner:
 	var w: WeaponDef = load(AXE)
 	Run.begin([w] as Array[WeaponDef], [] as Array[WeaponDef])
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	await runner.simulate_frames(3)
 	return runner
 
@@ -257,7 +257,7 @@ func test_bees_to_spawn() -> void:
 # ---------------- L6: the real icicle, and the rolls ----------------
 
 func test_icicle_is_harmless_and_pushes() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
@@ -317,7 +317,7 @@ func test_red_bees_in_play_about_a_third_of_releases() -> void:
 
 
 func test_scythe_tentidrills_about_half_of_hitting_sweeps_in_play() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://rooms/sandbox/test_room.tscn")
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_room.tscn")
 	var player: Player = runner.find_child("Player")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)

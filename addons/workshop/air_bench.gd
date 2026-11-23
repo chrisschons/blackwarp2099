@@ -12,7 +12,7 @@ const DEPTH_SHADER: String = "res://fx/depth.gdshader"
 const MASK_SHADER: String = "res://fx/line_mask.gdshader"
 const PNG_DIR: String = "res://img/backdrops"
 const AIR_DIR: String = "res://content/atmospheres"
-const ROOM_DIRS: PackedStringArray = ["res://rooms/world", "res://rooms/sandbox"]
+const ROOM_DIRS: PackedStringArray = [WorldDef.ROOMS_DIR]
 const SMALL: PackedFloat32Array = [2.0, 8.0, 16.0]
 const HELP: String = "Draw lines true black (opaque in the middle of the stroke); keep a little colour in the darkest fills so they aren't keyed as line; one transparent PNG per depth piece in img/backdrops/."
 const SPLIT: Color = Color("#ffd447")
@@ -288,7 +288,7 @@ func _pick_picture() -> void:
 	d.popup_file_dialog()
 
 
-## Rooms that can lend their atmosphere (rooms/world, rooms/sandbox).
+## Rooms that can lend their atmosphere (WorldDef.ROOMS_DIR).
 static func room_paths() -> PackedStringArray:
 	var out: PackedStringArray = []
 	for dir: String in ROOM_DIRS:

@@ -2,7 +2,7 @@ class_name WorldDef
 extends Resource
 ## The world (from the JS scenes/world.json): which rooms there are, in picker order, where each
 ## sits on the world map (for the world plugin; the game doesn't need it), the room a new game
-## starts in, and every exit's link. Made by tools/room_import.gd from the rooms' exits.
+## starts in, and every exit's link. Edited in the World tab (addons/world_editor).
 
 ## Room ids in picker order.
 @export var order: Array[StringName] = []
@@ -14,7 +14,7 @@ extends Resource
 @export var links: Array[Dictionary] = []
 
 const PATH: String = "res://content/world.tres"
-const ROOMS_DIR: String = "res://rooms/world/"
+const ROOMS_DIR: String = "res://rooms/"
 
 
 static func load_world() -> WorldDef:
