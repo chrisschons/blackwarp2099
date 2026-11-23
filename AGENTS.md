@@ -1,6 +1,6 @@
 # Agent rules
 
-This is a time-boxed Godot test for The Black Warp. `PLAN.md` holds the milestones; `NOTES.md` holds one entry per milestone.
+This is a time-boxed Godot test for The Black Warp. `PLAN.md` starts with an index of the current plans, one file per task in `plans/`: **read only the plan for the task you're on** (plus this file); `NOTES.md` holds one entry per milestone.
 
 - **Godot version: 4.7** (see `project.godot`). Use Godot 4 APIs only. Models often slip into Godot 3, so watch for these:
   - `await`, not `yield`

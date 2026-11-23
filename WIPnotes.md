@@ -41,3 +41,12 @@ Brute get guitars and speakers
 Garg (of the oil) of the stone men, oil dealer, when ink bleeds from the black into this dimension it forms a crude black oil, beloved by the heavy for their war machines, the brute for their engine burners and bbq seasoning, other races tbd.
 
 Pangea 7 of ??! 300-500 millions years ago give or take a week
+
+
+
+scene depth
+
+- we will need more layers, we should shift to a naming convention based system, play layer is 0, layers going back might be -100 -300 -700 -1000, foreground layrs might be 200 300 600. so we have granular control.
+-we ditch sky/inked/atmosphere, whatever we had before. all we need is foreground depth color (darker color if needed) and background depth color (light atmospheric color), then maybe an influence/strength slider for each, 1-100, almost percentage based, so bg depth 100 means any sprites at maybe -1000, are 100% color, everything in between can be liner for now, ramp in future.
+- we dont need sky bench, this should all be easily accessible in scenes. it can still be called atmosphere, im sure it will evolve.
+- no pattern fills or advanced features needed yet. something like a halftone gradient overlay would be per sprite/object, not universal atmosphere

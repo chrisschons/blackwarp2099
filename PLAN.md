@@ -1,3 +1,17 @@
+# Current plans (start here)
+
+One file per piece of work in `plans/`. **Read only the plan for the task you're on, plus `AGENTS.md`.** The rest of this file is history and older milestones; don't read it unless a plan points you to it.
+
+| Order | Plan | Status |
+|---|---|---|
+| 1 | `plans/reset.md`: snapshot, archive the old levels, rename rooms to areas | next |
+| 2 | `plans/atmosphere.md`: depth from layer names, the four-control atmosphere | after reset |
+| 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | after atmosphere |
+
+Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.
+
+---
+
 # Godot test: plan
 
 Draft 1, 2026-11-19. A **time-boxed test** (aim: one weekend, two at most) of whether The Black Warp should move from the PixiJS build plus a custom Studio (`../theblackwarp`) to Godot. It also tests working in **Cursor** again.
@@ -498,52 +512,6 @@ One project, `audio_src/projects/weapons/` (`compose.py`, `brief.md`, prompts ap
 ### Not in MW (on purpose)
 
 Per-weapon musical sounds or layering stacked weapons; chords that follow the music's current harmony (later idea); transposing or retiming any music piece; musical hit, kill or enemy sounds. **Legendaries keep their own sounds (L) in this pass;** whether a held legendary also plays the primary loop is for Chris to decide after MW2.
-
-## A. Depth layers and atmosphere, simplified (next, 2026-11-22)
-
-**Why:** Chris is starting environment art and needs more layers, with simple, obvious controls. The goal is **simplicity: fewer options, obvious controls, easy to understand.** This replaces the old atmosphere (far/near curves, grey, darken, pattern dots) and the earlier "inked lines" idea (lift, line recolour, air bench), which are dropped. Decided by Chris 2026-11-22. It is still called **atmosphere**; it will evolve.
-
-**What Chris wants:**
-- **Depth from the layer's name.** The play layer is `0`. Layers behind are negative (`-100`, `-300`, `-700`, `-1000`); layers in front are positive (`200`, `300`, `600`). Any number works, so there's fine control and as many layers as needed.
-- **Two colours, two strengths.** A **background colour** (light, atmospheric) and a **foreground colour** (darker, if needed), each with a **strength from 0 to 100**, read as a percentage. Background strength 100 means a sprite at `-1000` is 100% the background colour; strength 50 means 50%. **Linear** from the play layer (0%) to the full depth for now; a ramp can come later.
-- **Edited in the scenes.** No bench or separate tool: the room's atmosphere is in the inspector, and changes show live in the editor.
-- **No pattern fills or other extras.** Effects like a halftone gradient overlay will be **per sprite or object**, not part of the atmosphere (later, not in A).
-
-### A1. Layers named by depth (one day)
-
-- **Name convention:** a depth layer's depth is the **number at the start of its node name**: `-300`, `-300 hills`, `200 rocks`, `0 play`. Renaming a layer in the scene tree changes its depth. A layer whose name doesn't start with a number gets an editor configuration warning and is treated as `0`.
-- `DepthLayer` reads its depth from the name (keep `z` as a read-only, derived value or remove it; don't keep two sources of truth). Keep `true_depth` (solid layers line up with collision); drop the JS `layer` name once nothing needs it, and say what replaced it in `NOTES.md`.
-- **Parallax keeps today's feel:** new depth `-1000` behaves like today's `z = 20`. Internally `z_old = -depth / 50` in `depth_scale` (so `-1000` → 20, `-100` → 2, `600` → −12). Put the 50 in one constant.
-- Hand-made `Parallax2D` layers follow the same name rule (replacing the `depth` meta and the scroll-scale guess in `Room.depth_of`).
-- **Migrate the existing rooms:** rename every DepthLayer in `rooms/` by the rule (`z × −50`, rounded to a tidy number: bg-far 12 → `-600`, bg-terrain 4.5 → `-225`, fg-near −12 → `600`…), and update `tools/room_import.gd` to name new layers this way. Play each migrated room once and note anything that moved in `NOTES.md`.
-- **Done when:** every room plays as before, and adding a layer named `-700 mountains` puts it at the right depth and parallax with no other setup.
-
-### A2. The new atmosphere (half a day)
-
-- Replace `AtmosphereDef`'s fields with just these four (and the two full depths as constants for now):
-  - `background: Color` (light, atmospheric) · `background_strength: int` (0–100, `@export_range(0, 100)`)
-  - `foreground: Color` (dark) · `foreground_strength: int` (0–100)
-  - `BACK_FULL := -1000.0`, `FRONT_FULL := 1000.0`: the depths where strength applies fully.
-- **The rule:** amount = strength / 100 × clamp(depth / FULL, 0, 1), on the background side for negative depths and the foreground side for positive ones; 0 at the play layer. Layers beyond the full depth stay at full strength. Linear only.
-- `fx/depth.gdshader` becomes just `mix(COLOR.rgb, color.rgb, amount)` (keep alpha). Remove grey, darken and the dot pattern from the shader and the def.
-- **Air zones** (`ZoomZone` air, `Room._ease_air`) keep easing between two atmospheres: blend the colours and strengths. If that turns out to be more than a few lines, keep zones on the old behaviour switched off and ask Chris.
-- Migrate the existing atmosphere `.tres` files: `far` → `background`, `near` → `foreground`, strengths picked so the rooms look about the same; drop the rest. List anything that clearly looks different in `NOTES.md`.
-
-### A3. Live in the editor (half a day). Stop for Chris.
-
-- The room's `atmosphere` shows in the inspector on the Room node; changing a colour or a strength, or renaming a layer, **updates the layers in the editor straight away** (Room and DepthLayer are already `@tool`; connect the resource's `changed` signal and re-apply).
-- New rooms get a default atmosphere (subtle: background strength around 60, foreground around 30; Chris tunes).
-- **Stop for Chris:** he sets up his first environment pieces in a room at several depths and tunes the four controls.
-
-### A4. Tests (2 hours)
-
-- `tests/test_atmosphere.gd`: depth from names (`-300`, `-300 hills`, `200 rocks`, `hills` → 0 with a warning); amount at 0, half and full depth on both sides and beyond full depth; strength 0 leaves a colour unchanged; strength 100 at `-1000` gives exactly the background colour; the parallax conversion (`-1000` scales like today's 20); zone blending at 0, 0.5 and 1.
-- Remove or update tests for the old fields (curves, grey, darken, pattern).
-- **Done when:** the tests pass and Chris has played a room with his art.
-
-### Not in A (on purpose)
-
-Ramps or curves (linear only for now), per-room full depths, grey or darken, pattern fills, lifting blacks or recolouring lines, any separate bench or tool, and per-sprite effects such as a halftone gradient overlay (a later, per-object effect).
 
 ## L. Legendary weapons (after W4; can go earlier)
 
