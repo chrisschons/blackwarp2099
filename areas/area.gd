@@ -248,6 +248,7 @@ func glow_now() -> float:
 
 ## Every tinted layer shows `w` of the way from this area's air to `to`.
 func show_air(to: AtmosphereDef, w: float) -> void:
+	HitchLog.note(&"air", "redraw")
 	var now: AtmosphereDef = air() if w <= 0.0 else (to if w >= 1.0 else AtmosphereDef.mix(air(), to, w))
 	for layer: Node in _air_mats:
 		AtmosphereDef.set_look(_air_mats[layer], now.look(depth_of(layer)))
@@ -299,6 +300,7 @@ func _time_look() -> AtmosphereDef:
 func apply_air() -> void:
 	if not is_inside_tree():
 		return
+	HitchLog.note(&"air", "apply")
 	_time_air = null
 	for layer: Node in _air_mats:
 		if is_instance_valid(layer):
@@ -414,6 +416,7 @@ func _on_node_added(n: Node) -> void:
 func _adopt(n: Node) -> void:
 	if not is_instance_valid(n) or not n.is_inside_tree() or _play_roots.has(n):
 		return
+	HitchLog.note(&"adopt", n.get_class())
 	var p: Node = n.get_parent()
 	while p != null and p is CanvasItem:
 		if p.is_in_group(GLOW) or (p as CanvasItem).material != null:

@@ -83,6 +83,7 @@ func ring(at: Vector2, radius: float, color: Color) -> void:
 func play(def: EffectDef, args: Dictionary = {}) -> Dictionary:
 	if def == null:
 		return {}
+	HitchLog.note(&"fx", def.resource_path.get_file().get_basename())
 	var host: Node2D = args.get("host")
 	var d: Vector2 = args.get("dir", Vector2.RIGHT)
 	var inst: Dictionary = { "def": def, "t": 0.0, "at": args.get("at", host.global_position if host != null else Vector2.ZERO),

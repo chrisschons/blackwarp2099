@@ -53,7 +53,7 @@ script = ExtResource("9_tertu")
 metadata/_custom_type_script = "uid://qkq4aqfrtruu"
 
 [node name="ScreenTall3" type="Sprite2D" parent="Layers/-900" unique_id=497969598]
-position = Vector2(1603, 1007)
+position = Vector2(3148.374, 803.1396)
 scale = Vector2(0.6914482, 0.6958333)
 texture = ExtResource("6_cb4un")
 script = ExtResource("9_tertu")
@@ -64,14 +64,15 @@ z_index = -199
 script = ExtResource("4_cb4un")
 
 [node name="ScreenTall2" type="Sprite2D" parent="Layers/-800" unique_id=1135391825]
-position = Vector2(1603, 1007)
+position = Vector2(3148.374, 803.1396)
 scale = Vector2(0.6914482, 0.6958333)
 texture = ExtResource("7_tertu")
 script = ExtResource("9_tertu")
 metadata/_custom_type_script = "uid://qkq4aqfrtruu"
 
 [node name="ScreenTall3" type="Sprite2D" parent="Layers/-800" unique_id=1104126594]
-position = Vector2(761, 910)
+position = Vector2(1252, 945)
+rotation = 3.1209402
 scale = Vector2(0.56833595, 0.6958333)
 texture = ExtResource("6_nhr6r")
 script = ExtResource("9_tertu")
@@ -82,7 +83,7 @@ z_index = -199
 script = ExtResource("4_cb4un")
 
 [node name="ScreenTall3" type="Sprite2D" parent="Layers/-601" unique_id=2000684185]
-position = Vector2(2208, 910)
+position = Vector2(1796, 776)
 scale = Vector2(0.56833595, 0.6958333)
 texture = ExtResource("6_nhr6r")
 script = ExtResource("9_tertu")
@@ -91,13 +92,6 @@ metadata/_custom_type_script = "uid://qkq4aqfrtruu"
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
 script = ExtResource("4_cb4un")
-
-[node name="ScreenTall2" type="Sprite2D" parent="Layers/-300" unique_id=2006139115]
-position = Vector2(2748, 910)
-scale = Vector2(0.56833595, 0.6958333)
-texture = ExtResource("6_nhr6r")
-script = ExtResource("9_tertu")
-metadata/_custom_type_script = "uid://qkq4aqfrtruu"
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197

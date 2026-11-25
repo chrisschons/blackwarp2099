@@ -1506,6 +1506,35 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 
 **Next:** L3 (light sources).
 
+## Fullscreen jitter: Max FPS 60 (2026-11-24)
+
+- **Seen:** a small stutter while moving, in fullscreen only (rail and town alike). Windowed, maximised or any size: smooth.
+- **Ruled out:** the day/night clock (`time` fixed, `Tune.day_minutes` 0: no change), the art, the window mode (native fullscreen `mode=3`, exclusive `mode=4` and a borderless window filling the screen all jittered).
+- **Cause:** the game runs 105–112 FPS uncapped on rail (L1b's numbers), just under 120. In fullscreen a frame that misses its 120 Hz slot shows the last one twice. At **Max FPS 60** it's smooth; at 120 it jitters.
+- **Decided:** `application/run/max_fps=60` for now. Physics stays at 120 ticks with interpolation, so controls and collisions are unchanged.
+- **Later:** `plans/performance.md` (profile first; aim for 130+ uncapped so 120 is safe; then pick the default cap and maybe a 60 / 120 / uncapped setting).
+
+
+## Boost hitch: the afterimage (2026-11-24)
+
+- **Seen:** a visible hitch on the first boost in every area (again after re-entering), with a moment of roughness after it; later boosts smooth.
+- **Cause:** `Afterimage` built its shader from code (`Shader.new()`) every time the player was made, i.e. every area load, so the renderer compiled a "new" shader on the first boost in each area. And the ghost pool (12 ghosts × every sprite and polygon in the beast, rider and flame) made its nodes during that first boost, each new node also going through the area's `node_added` check (L1).
+- **Fix (`game/afterimage.gd`):** one shared shader per flat / additive pair for the whole session (`_shader_for`, a static cache), and `_warm()` (deferred from `_ready`, once the rigs are in place) builds every ghost's nodes hidden and draws one ghost for a single frame at alpha 0.004, so the compile happens at load, off the first boost.
+- Tests: `tests/test_afterimage.gd` (shared shader, separate flat / additive shaders, pool built at load, the warm-up ghost faint then hidden, a first boost makes no new nodes). **Not run yet** (written from the cloud session; run the suite in the editor).
+- **To try:** enter rail, boost: no hitch on the first boost; leave and come back, boost again. If the very first boost of the session still hitches slightly, the warm-up draw isn't reaching the renderer (it should, at alpha 0.004); a general shader warm-up at boot (effects, Surge, screen shaders) is the next step.
+
+## Hitch logger (2026-11-24)
+
+- **`HitchLog`** (`game/hitch_log.gd`), added by the debug HUD (debug builds only): every frame over **25 ms** is logged with what happened in it: nodes added (count and top types), effects played (`fx`), sounds started (`sfx`), lighting redraws (`air`: apply / redraw), nodes the play-layer lighting picked up (`adopt`), video memory and objects added, and the frame's script and physics time. A name marked **`*`** is its first time in this area, so first-time costs (a shader compiling, a pool filling) stand out. The first 3 frames in an area and paused frames (transitions) aren't counted.
+- **Where:** the Output panel (`HITCH …`) and **`res://reports/hitches.log`** when run from the editor (`user://hitches.log` otherwise), with a header each time you enter an area. `reports/` is gitignored. F1's readout shows the count and the last one.
+- Hooks: `Fx.play`, `Sfx.start`, `Area.apply_air` / `show_air` / `_adopt` call `HitchLog.note()`; it returns at once when the logger isn't running (release builds, the editor, tests).
+- Tests: `tests/test_hitch_log.gd` (the line's contents, what's left out, the first-time mark once, off notes nothing). **Not run yet.**
+- **To try:** F6 an area, play a few minutes the way the hitches showed up, then look at `reports/hitches.log`.
+- **First log (2026-11-24):** no hitch listed anything happening (no nodes, effects, sounds or lighting redraws), so they aren't first-time costs. But **script time was 11–13 ms per frame in rail** (of 16.7 at 60 FPS), which leaves little headroom. Added: a **baseline** line every 5 s (average and worst frame, average script and physics, FPS, node count) and **paused / unpaused** lines; the frames right after unpausing aren't counted as hitches. The debug HUD now skips its work while hidden (it searched the whole area for wave spawners every frame, F1 or not).
+- **Correction (second log, 2026-11-24):** the "script" number was `Performance.TIME_PROCESS`, which includes waiting (it often read more than the whole frame), so it's gone from the log. The editor's Profiler gives the real numbers: **frame time 6.0 ms, script 1.2 ms** (physics frame 8.33 ms is the 120 Hz tick interval, not a cost). The CPU has plenty of room at 60.
+- **What the log shows:** a steady 16.7 ms average (60 FPS); pausing makes no difference; most "hitches" are **25 ms**, half a 60 Hz frame late, i.e. one 120 Hz refresh late: Max FPS 60 caps by waiting, not by syncing to a 120 Hz screen, so a frame sometimes lands a refresh late (a small judder with nothing slow). A few real spikes (93, 55, 41 ms) with nothing listed; one freed 23.7 MB of video memory after an area change (the last area's images).
+- **To try:** the display at a fixed 60 Hz (fullscreen): if the judder goes, it's the 60-on-120 timing. And `Stretch → Mode → viewport` (draws at 1920×1080 and scales up: far fewer pixels on a Retina screen) at Max FPS 120: if 120 holds smoothly, the limit was the GPU drawing at full Retina resolution (`plans/performance.md`).
+
 ## L3: light sources (2026-11-24). Stop for Chris.
 
 - **`LampLight`** (`areas/pieces/lamp_light.gd`): a real `PointLight2D` drawn by a new **`light()` in `fx/depth.gdshader`**: bands (1–3) with halftone fringes, rims on edges facing the lamp (outline and past lines), line treatment black / colour-hold / bleed. Settings on the lamp: radius, strength, bands, edge, dot size, rim width, line distance, line mode, hold, `shadows`, `halo`, `always_on`. Its falloff is its texture's alpha (shared radial texture; `radius` sets the scale).

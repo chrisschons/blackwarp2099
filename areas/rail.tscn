@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ud1xivj2er8y"]
 
 [ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_kdtkm"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_0guks"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_0guks"]
 [ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_cdi6w"]
 [ext_resource type="Texture2D" uid="uid://du0m5h183xnpe" path="res://img/backdrops/art8.png" id="4_j8s6q"]
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_k7clw"]
@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" uid="uid://djn24e8i6cnmd" path="res://img/terrain/rock-float-3.png" id="11_ofj5t"]
 [ext_resource type="Texture2D" uid="uid://x0bnljiu6gdp" path="res://img/terrain/rock-float-4.png" id="12_0guks"]
 [ext_resource type="Texture2D" uid="uid://bj14pe3451scf" path="res://img/terrain/rock-float-7.png" id="13_3ipv8"]
+[ext_resource type="Script" uid="uid://qapyydbafspf" path="res://areas/pieces/lamp_light.gd" id="14_3ipv8"]
 [ext_resource type="Texture2D" uid="uid://c3mu2wi48pa1l" path="res://img/terrain/rock-float-8.png" id="14_umtto"]
 [ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="15_bpjjo"]
 [ext_resource type="Texture2D" uid="uid://bqlub7ggahcyt" path="res://img/terrain/rock-float-10.png" id="16_7x3me"]
@@ -28,6 +29,17 @@
 script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
+
+[sub_resource type="Gradient" id="Gradient_3ipv8"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_umtto"]
+gradient = SubResource("Gradient_3ipv8")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="rail" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -112,12 +124,12 @@ z_index = -198
 script = ExtResource("4_k7clw")
 
 [node name="RockFloat2" type="Sprite2D" parent="Layers/-450" unique_id=1580426657]
-position = Vector2(1982, 835)
+position = Vector2(2834, -29)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("8_4qjlo")
 
 [node name="RockFloat3" type="Sprite2D" parent="Layers/-450" unique_id=645330245]
-position = Vector2(1736.2927, 805.58514)
+position = Vector2(1714, 893)
 scale = Vector2(0.3798314, 0.38280788)
 texture = ExtResource("8_4qjlo")
 
@@ -126,7 +138,7 @@ z_index = -198
 script = ExtResource("4_k7clw")
 
 [node name="RockFloat2" type="Sprite2D" parent="Layers/-300" unique_id=807440788]
-position = Vector2(1982, 835)
+position = Vector2(1981, 874.00006)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("8_4qjlo")
 
@@ -164,9 +176,20 @@ z_index = 200
 script = ExtResource("4_k7clw")
 
 [node name="RockFloatSkull" type="Sprite2D" parent="Layers/200" unique_id=1629165920]
-position = Vector2(5251.0005, 44)
+position = Vector2(6461.0005, 145)
 scale = Vector2(0.95518, 0.95518)
 texture = ExtResource("6_cdi6w")
+
+[node name="LampLight" type="PointLight2D" parent="Layers/200" unique_id=181057237]
+position = Vector2(6658, 598)
+scale = Vector2(1.228126, 1.0437499)
+color = Color(0.8627451, 0.95686275, 0.29803923, 1)
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_umtto")
+texture_scale = 2.5
+script = ExtResource("14_3ipv8")
+dot_size = 2.5
+metadata/_custom_type_script = "uid://qapyydbafspf"
 
 [node name="600" type="Node2D" parent="Layers" unique_id=141837405]
 z_index = 201
@@ -174,6 +197,16 @@ script = ExtResource("4_k7clw")
 
 [node name="RockFloat1" type="Sprite2D" parent="Layers" unique_id=1478969640]
 position = Vector2(2241, 404)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("10_iss36")
+
+[node name="RockFloat2" type="Sprite2D" parent="Layers" unique_id=1585254327]
+position = Vector2(752, 128.00003)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("10_iss36")
+
+[node name="RockFloat6" type="Sprite2D" parent="Layers" unique_id=600048199]
+position = Vector2(3770, 238)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("10_iss36")
 

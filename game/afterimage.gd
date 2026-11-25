@@ -5,6 +5,10 @@ extends Node2D
 ## that stay put in the world and fade out. The player adds one as its first child (so ghosts
 ## draw behind) and sets `emitting` while boosting or dashing. Pooled: nothing is allocated
 ## while it runs once the pool is warm.
+##
+## No first-boost hitch: the shader is shared by every Afterimage for the whole session (one per
+## flat / additive pair, compiled once, not once per area), and `_warm()` builds the whole pool
+## and draws one invisible ghost at load, so the first boost in an area only reuses nodes.
 
 ## Seconds between ghosts.
 @export_range(0.005, 0.2, 0.005, "suffix:s") var every: float = 0.035
@@ -31,6 +35,13 @@ var _timer: float = 0.0
 var _last_pos: Vector2 = Vector2.INF
 var _sources: Array[Node2D] = []
 
+## Shared shaders, by flat / additive (see _shader_for).
+static var _shaders: Dictionary = {}
+
+## A ghost's alpha for the one warm-up draw at load: drawn (so the shader compiles off the first
+## boost), too faint to see.
+const WARM_ALPHA: float = 0.004
+
 
 func _ready() -> void:
 	top_level = true
@@ -46,6 +57,30 @@ func _ready() -> void:
 		g.use_parent_material = true
 		add_child(g)
 		_groups.append(g)
+	_warm.call_deferred()  # after the parent's rigs are in place
+
+
+## Builds every ghost's nodes now (hidden), and draws one ghost once, nearly invisible, so the
+## shader compiles at load instead of on the first boost.
+func _warm() -> void:
+	if not is_inside_tree():
+		return
+	_collect_sources()
+	for g: Node2D in _groups:
+		for j in _sources.size():
+			_slot(g, j, _sources[j])
+	if _groups.is_empty() or _sources.is_empty():
+		return
+	var g0: Node2D = _groups[0]
+	var shown: int = 0
+	for j in _sources.size():
+		if _copy(_sources[j], g0.get_child(j) as Node2D):
+			shown += 1
+	if shown == 0:
+		return
+	g0.modulate = Color(color_start, WARM_ALPHA)
+	g0.visible = true
+	_ages[0] = life  # _process hides it on the next frame
 
 
 func set_emitting(value: bool) -> void:
@@ -184,6 +219,16 @@ func _collect(node: Node) -> void:
 
 
 func _make_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = _shader_for(flat, additive)
+	return m
+
+
+## The shared shader for this look: built once per session, so it compiles once.
+static func _shader_for(flat: bool, additive: bool) -> Shader:
+	var key: int = (1 if flat else 0) | (2 if additive else 0)
+	if _shaders.has(key):
+		return _shaders[key]
 	var code: String = "shader_type canvas_item;\n"
 	if additive:
 		code += "render_mode blend_add;\n"
@@ -195,6 +240,5 @@ func _make_material() -> ShaderMaterial:
 		code += "void fragment() { COLOR = texture(TEXTURE, UV) * tint; }\n"
 	var sh := Shader.new()
 	sh.code = code
-	var m := ShaderMaterial.new()
-	m.shader = sh
-	return m
+	_shaders[key] = sh
+	return sh

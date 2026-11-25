@@ -8,7 +8,8 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 | 2 | `plans/atmosphere.md`: depth from layer names, the four-control atmosphere | done |
 | 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | done |
 | 4 | `plans/backdrop-atmosphere.md`: the backdrop gets the atmosphere (depth from its name, default -1000) | done |
-| 5 | `plans/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock done; **L1b next**: base plus dusk and night overlays, gradient light, low sun, coloured shadows; then L3 light sources, L4 day and night town; L5 underground later) | in progress |
+| 5 | `plans/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock, L1b overlays and gradient light done; **L3 light sources next**, then L4 day and night town; L5 underground later) | in progress |
+| later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.
 

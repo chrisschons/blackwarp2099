@@ -1,6 +1,6 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
-## F1: show or hide this readout (hidden at start). F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
+## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
 ## (level 1, no ink or scrap). The keys work while it's hidden.
 
 const STRESS: int = 2000
@@ -12,9 +12,12 @@ const STRESS: int = 2000
 
 func _ready() -> void:
 	visible = start_visible
+	add_child(HitchLog.new())  # frames over 25 ms, with what happened in them (debug builds)
 
 
 func _process(_delta: float) -> void:
+	if not visible:  # (it searches the area for wave spawners: not every frame while hidden)
+		return
 	var c: Combat = Combat.current
 	if c == null:
 		return
@@ -27,6 +30,8 @@ func _process(_delta: float) -> void:
 		Progress.ink_to_next(Progress.level), Progress.scrap]
 	text += "\ntime %02d:%02d%s   ([ ]: an hour back / on)" % [int(WorldTime.hour()), int(fmod(WorldTime.hour(), 1.0) * 60.0),
 		"   (held)" if WorldTime.held() else ""]
+	if HitchLog.count > 0:
+		text += "\nhitches %d   last: %s" % [HitchLog.count, HitchLog.last.substr(0, 160)]
 	var room: Area = Area.current(c)
 	var waves: Array[Node] = room.find_children("*", "WaveSpawner", true, false) if room != null else []
 	if not waves.is_empty():  # (a stand-in until the wave HUD, W2)

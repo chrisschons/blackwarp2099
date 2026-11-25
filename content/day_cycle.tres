@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="DayCycleDef" format=3]
+[gd_resource type="Resource" script_class="DayCycleDef" format=3 uid="uid://cdljgy1bwqly4"]
 
-[ext_resource type="Script" path="res://defs/day_cycle_def.gd" id="1"]
-[ext_resource type="Script" path="res://defs/day_key.gd" id="2"]
-[ext_resource type="Resource" path="res://content/atmospheres/dusk.tres" id="5"]
-[ext_resource type="Resource" path="res://content/atmospheres/night.tres" id="6"]
+[ext_resource type="Script" uid="uid://dvp5cl4gtdsr4" path="res://defs/day_cycle_def.gd" id="1"]
+[ext_resource type="Script" uid="uid://cv7hpx747n44l" path="res://defs/day_key.gd" id="2"]
+[ext_resource type="Resource" uid="uid://buqokdoq86i0j" path="res://content/atmospheres/dusk.tres" id="5"]
+[ext_resource type="Resource" uid="uid://ddc74drs5j55c" path="res://content/atmospheres/night.tres" id="6"]
 
 [sub_resource type="Resource" id="k1"]
 script = ExtResource("2")

@@ -1,9 +1,8 @@
-[gd_resource type="Resource" script_class="AtmosphereDef" format=3]
+[gd_resource type="Resource" script_class="AtmosphereDef" format=3 uid="uid://ddc74drs5j55c"]
 
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="1"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="1"]
 
 [sub_resource type="Gradient" id="light"]
-offsets = PackedFloat32Array(0, 1)
 colors = PackedColorArray(0.43, 0.5, 0.8, 1, 0.56, 0.62, 0.88, 1)
 
 [resource]

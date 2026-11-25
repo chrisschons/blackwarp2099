@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://d2d3ysverslhs" path="res://img/backdrops/art6.png" id="4_s8tto"]
 [ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_n60de"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_go6pi"]
+[ext_resource type="Script" uid="uid://qapyydbafspf" path="res://areas/pieces/lamp_light.gd" id="7_7wt06"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_tqkw6"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_pq1eo"]
 [ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="9_qj37a"]
@@ -15,6 +16,17 @@
 [sub_resource type="Resource" id="Resource_drme2"]
 script = ExtResource("2_s8tto")
 background = Color(0.972549, 0.42352942, 0.6117647, 1)
+
+[sub_resource type="Gradient" id="Gradient_7wt06"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_34wkw"]
+gradient = SubResource("Gradient_7wt06")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="wave" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -138,6 +150,23 @@ script = ExtResource("5_n60de")
 solid = true
 outlined = true
 
+[node name="LampLight" type="PointLight2D" parent="Layers/0 play" unique_id=2135388690]
+position = Vector2(1208, 887)
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_34wkw")
+texture_scale = 2.5
+script = ExtResource("7_7wt06")
+metadata/_custom_type_script = "uid://qapyydbafspf"
+
+[node name="LampLight2" type="PointLight2D" parent="Layers/0 play" unique_id=259767667]
+position = Vector2(568, 963)
+energy = 2.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_34wkw")
+texture_scale = 2.5
+script = ExtResource("7_7wt06")
+metadata/_custom_type_script = "uid://qapyydbafspf"
+
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_34wkw")
@@ -170,11 +199,10 @@ script = ExtResource("6_go6pi")
 id = &"from-upper-atmosphere"
 
 [node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1461182608]
-position = Vector2(0, 340)
 script = ExtResource("7_tqkw6")
 to = &"upper-atmosphere"
 at = &"from-wave"
-size = Vector2(20, 400)
+size = Vector2(100, 1080)
 
 [node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=1531828916]
 position = Vector2(1800, 540)
@@ -183,11 +211,11 @@ id = &"from-town"
 face = -1
 
 [node name="Exit_town" type="Node2D" parent="Pieces" unique_id=1419144851]
-position = Vector2(1900, 340)
+position = Vector2(1820, 0)
 script = ExtResource("7_tqkw6")
 to = &"town"
 at = &"from-wave"
-size = Vector2(20, 400)
+size = Vector2(100, 1080)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

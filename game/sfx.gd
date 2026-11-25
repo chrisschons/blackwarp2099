@@ -151,6 +151,7 @@ func start(id: StringName, at: Vector2, pitch: float, now: float, loop: bool = f
 	if v.is_empty():
 		return null
 	var p: Node = v.player
+	HitchLog.note(&"sfx", String(id))
 	p.call(&"stop")
 	v.id = id
 	v.start = now
