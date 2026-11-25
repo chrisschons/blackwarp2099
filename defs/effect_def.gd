@@ -14,6 +14,8 @@ static var _cache: Dictionary = {}
 @export var loop: bool = false
 ## Drawn under the shots (smoke, fog), not over them.
 @export var under: bool = false
+## Takes the play layer's light and haze (dust, debris, smoke, drips); off: glows (sparks, embers).
+@export var lit: bool = false
 @export var layers: Array[EffectLayer] = []
 
 

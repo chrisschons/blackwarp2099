@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_s"]
+_data = [Vector2(0, 0.4), 0.0, 6.0, 1, 1, Vector2(0.1, 1), 6.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_splat"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+burst = 1
+arc = 0.0
+life = 0.9
+life_plus = 0.4
+size = 2.0
+size_plus = 1.5
+size_over = SubResource("Curve_s")
+particle = 2
+splat_points = 8
+splat_rough = 0.55
+
+[resource]
+script = ExtResource("2_d")
+name = "Land splat (a small ink splat where debris lands)"
+color = Color(0.043137256, 0.039215688, 0.07058824, 1)
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_splat")])

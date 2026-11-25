@@ -406,6 +406,7 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed, null, source)
 	elif wall:
 		combat.fx.sparks(p, def.color, 4, 0.6)
+		combat.terrain_hit(p, 16.0, 0.5, false, 2)  # a chip or two off the wall
 	if def.on_blow != null and not mine:
 		combat.on_blow(def.on_blow, p, def.color, source)
 	if def.split_into != null:  # its own split: a fan upward, or a ring

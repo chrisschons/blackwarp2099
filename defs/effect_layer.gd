@@ -9,7 +9,7 @@ enum Kind { EMITTER, SHAPE, RIBBON, FEEL, SHADER }
 enum Aim { DIR, FIXED, OUT }
 enum From { POINT, CIRCLE, LINE, BOX }
 enum Scales { NONE, PLUS, ALL }
-enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK }
+enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK, SHARD }
 enum Turn { ALONG, SPIN }
 enum Shape { RING, DISC }
 
@@ -84,6 +84,7 @@ enum Shape { RING, DISC }
 ## Streak: a tapered stroke along its way, this many seconds of travel long (at least its size).
 ## With `outline`, a longer, wider ink streak goes under it.
 @export_range(0, 0.2, 0.001, "suffix:s") var streak: float = 0.03
+## Sprite: the picture. Shard: one of a few jagged ink-edged pieces baked at startup (Fx.SHARDS).
 @export var texture: Texture2D
 @export var turn: Turn = Turn.ALONG
 @export_range(0, 30, 0.5) var spin: float = 6.0
@@ -97,6 +98,14 @@ enum Shape { RING, DISC }
 @export_range(0, 1, 0.05) var bounce: float = 0.4
 @export_range(0, 1, 0.05) var friction: float = 0.3
 @export_range(0, 10, 1) var bounces: int = 1
+## Settles: a colliding particle slower than this after a hit stops there (0: only when out of
+## bounces), lies for `rest_time`, turns to ink, then goes.
+@export_range(0, 500, 1) var rest_speed: float = 0.0
+@export_range(0, 20, 0.05, "suffix:s") var rest_time: float = 0.0
+## Played where a particle first hits a surface (along the surface's normal), at most
+## `on_land_max` times per play of this effect.
+@export var on_land: EffectDef
+@export_range(0, 50, 1) var on_land_max: int = 4
 
 @export_group("Shape")
 @export var shape: Shape = Shape.RING
@@ -150,7 +159,7 @@ const _members: Dictionary = {
 		"size", "size_plus", "size_scales", "size_over", "grow", "drag", "gravity", "drift", "jitter", "flow_strength",
 		"flow_scale", "flow_speed", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
 		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
-		"friction", "bounces"],
+		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],
 	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
 	"Feel": ["shake", "hitstop", "punch", "feel_scales", "flash_time", "flash_color", "flash_alpha"],
 	"Shader": ["on_screen", "shader", "params"],

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 0.6), 0.0, 0.0, 1, 1, Vector2(0.45, 0.42), -0.4, -0.76, 1, 1, Vector2(1, 0), -0.76, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_dust"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+burst = 10
+from = 1
+from_radius = 8.0
+arc = 2.6
+speed = 20.0
+speed_plus = 70.0
+speed_scales = 1
+life = 0.6
+life_plus = 0.6
+size = 4.0
+size_plus = 6.0
+size_scales = 1
+grow = 18.0
+drag = 3.0
+gravity = -25.0
+flow_strength = 40.0
+flow_scale = 0.03
+flow_speed = 0.4
+
+[sub_resource type="Resource" id="Resource_halftone"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.4
+shader = &"halftone"
+params = {
+"cut": true,
+"size": 5.0,
+"strength": 0.45
+}
+
+[resource]
+script = ExtResource("2_d")
+name = "Dust puff (halftoned, lit)"
+color = Color(0.72, 0.67, 0.6, 1)
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_dust"), SubResource("Resource_halftone")])

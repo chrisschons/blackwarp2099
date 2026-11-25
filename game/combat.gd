@@ -336,8 +336,26 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
+	terrain_hit(p, radius * 0.75, clampf(radius / 60.0, 0.6, 2.0), true)
 	if Tune.blast_shake:
 		add_shake(radius / 16.0)
+
+
+## Debris (and with `dust`, a dust puff) off the terrain nearest p, if any is within `reach`: thrown
+## out along the surface's normal. Blasts and shots against walls call it.
+func terrain_hit(p: Vector2, reach: float, power: float, dust: bool, count: int = -1) -> void:
+	var room: Area = Area.current(self)
+	if room == null:
+		return
+	var edge: Dictionary = room.solids.nearest_edge(p, reach)
+	if edge.is_empty():
+		return
+	var at: Dictionary = room.solids.edge_point(edge)
+	var n: Vector2 = at.normal
+	var from: Vector2 = (at.point as Vector2) + n * 4.0
+	fx.play(EffectDef.find(&"debris"), { "at": from, "dir": n, "power": power, "count": count })
+	if dust:
+		fx.play(EffectDef.find(&"dust-puff"), { "at": from + n * 4.0, "dir": n, "power": power })
 
 
 ## The player gets hit: loses `damage` health, knocked back, a second of blinking invulnerability.

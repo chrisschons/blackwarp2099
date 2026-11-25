@@ -1584,3 +1584,19 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** playground or rail: shoot walls and enemies (bullets' sparks now streak and bounce off the floor); F1 then F6 for the stress burst; in the Workshop's Effects, open `sparks` with Ground on and tune `streak`, `bounce`, `bounces`, `tint`.
 
 **Next:** P2 (dirt and debris: shards, settling, lit effects).
+
+## P2: dirt and debris (2026-11-25). Stop for Chris.
+
+- **`SHARD` particle:** 6 jagged pieces (4–6 corners) baked at startup (`Fx.SHARDS`, seeded so they're the same every run), white with an ink edge so a tint leaves the edge dark. One is picked per particle; with `turn` = Spin they tumble.
+- **Settling:** `rest_speed` and `rest_time`. A colliding particle slower than `rest_speed` after a hit (or out of bounces) stops there. Its curves hold where they were, it lies there for `rest_time`, then turns to ink and fades (0.6 s: ink first, then out).
+- **Landing effects:** `on_land` (an EffectDef) plays where a particle first hits, along the surface's normal, at most `on_land_max` times per play.
+- **`EffectDef.lit`:** lit effects draw under a new lit node in `Fx` that uses the play layer's light material (`Area.play_material()`, a new getter). An effect with its own shader stages (the dust puff's halftone) puts the light material on its particles, inside its CanvasGroup. Default off, so existing effects don't change.
+- **Content:** `debris.tres` (lit): shards with gravity, spin, 3 bounces, settling after 1.4 s, up to 4 landing splats, plus fine grit that settles at once. `land-splat.tres` (lit): a small ink splat. `dust-puff.tres` (lit): growing DOTs through the halftone stage (cut). The puff's opacity is kept under 0.6 so the dots show; at full opacity the cut halftone merges solid.
+- **Hooked up:** `Combat.terrain_hit(p, reach, power, dust)` throws debris (and a dust puff) off the nearest terrain edge along its normal. **Every blast** (`Combat.explode`) calls it within ¾ of its radius; **shots hitting a wall without a blast** chip off 2 pieces (no dust). **Heavies** have no terrain hit of their own (they cut shots and hit enemies), so nothing to hook there; their blasts go through `explode`.
+- Fx's warm-up now also loads debris, dust-puff and land-splat and draws the shard textures once.
+- **Checked** (a scripted run in wave, a blast against the floor ledge at 12:00 and 23:00): shards fly, bounce and settle on the ledge, turn to ink and go; grit and splats land; the puff is dotted at its edges; at night the puff and debris are dimmed with the terrain while the blast's sparks still glow. No hitch from the effects (the big frames I first saw were my screenshot saves).
+- Tests (5 more in `tests/test_particles.gd`): a slow particle settles and is gone after `rest_time` + the fade; the settle look (ink, then out); `on_land` once per particle and capped per play; a lit effect goes to the lit group and an unlit one doesn't; the shard textures exist and differ. Full run: **221 of 223**; the same two failing (world editor, afterimage).
+
+**To try:** wave or town: bomb a wall or the floor (any blast weapon), shoot walls with a primary (chips), then `]` to night and do it again. In the Workshop's Effects: `debris` with Ground on (bounces, `rest_speed`, `rest_time`); `dust-puff` (its halftone `size` and `strength`, the alpha curve).
+
+**Next:** P3 (scenery emitters: AmbientEffect, polygon and edge emitters, glints).

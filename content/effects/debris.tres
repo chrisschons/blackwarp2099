@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/effects/land-splat.tres" id="3_s"]
+
+[sub_resource type="Gradient" id="Gradient_rock"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.56, 0.5, 0.44, 1, 0.42, 0.38, 0.34, 1)
+
+[sub_resource type="Resource" id="Resource_shards"]
+script = ExtResource("1_l")
+burst = 8
+arc = 2.4
+speed = 140.0
+speed_plus = 260.0
+speed_scales = 1
+life = 3.0
+life_plus = 1.0
+size = 2.5
+size_plus = 3.0
+size_scales = 1
+drag = 0.4
+gravity = 900.0
+colors = SubResource("Gradient_rock")
+particle = 5
+turn = 1
+spin = 12.0
+collide = true
+bounce = 0.35
+friction = 0.45
+bounces = 3
+rest_speed = 70.0
+rest_time = 1.4
+on_land = ExtResource("3_s")
+on_land_max = 4
+
+[sub_resource type="Resource" id="Resource_grit"]
+script = ExtResource("1_l")
+burst = 12
+count_share = 1.5
+arc = 2.8
+speed = 100.0
+speed_plus = 300.0
+speed_scales = 1
+life = 0.5
+life_plus = 0.5
+size = 0.7
+size_plus = 0.8
+drag = 0.6
+gravity = 900.0
+colors = SubResource("Gradient_rock")
+collide = true
+bounce = 0.2
+bounces = 0
+rest_time = 0.5
+
+[resource]
+script = ExtResource("2_d")
+name = "Debris (shards and grit off terrain)"
+color = Color(0.5, 0.45, 0.4, 1)
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_shards"), SubResource("Resource_grit")])

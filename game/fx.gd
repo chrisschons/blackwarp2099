@@ -27,6 +27,10 @@ static var DOT: Texture2D = _make_dot(64)
 ## A white stroke tapering from a point (tail, left) to a round head (right): streaks draw as it,
 ## stretched and turned, so they batch like DOT.
 static var STREAK: Texture2D = _make_streak(128, 32)
+## Jagged white pieces with an ink edge (debris), one picked per shard particle.
+static var SHARDS: Array[Texture2D] = _make_shards(6, 48)
+## A settled particle turns to ink over the first half of this, then fades out over the second.
+const SETTLE_FADE: float = 0.6
 ## A warm-up draw's alpha: drawn (so the shader compiles at load), too faint to see.
 const WARM_ALPHA: float = 0.004
 
@@ -42,6 +46,13 @@ var _live: Array[Dictionary] = []
 var _over: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
 var _under: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
 var _under_node: Node2D
+## Lit effects (EffectDef.lit): drawn with the play layer's light material, not glowing.
+var _lit: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
+var _lit_under: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
+var _lit_node: Node2D
+var _lit_under_node: Node2D
+var _area: Area
+var _landed: Array[Dictionary] = []  ## landing effects to play after this step
 var _screen: CanvasLayer
 var _flash: ColorRect
 var _flash_t: float = 0.0
@@ -60,6 +71,13 @@ func _ready() -> void:
 	_under_node.z_index = -1  # under the shots
 	_under_node.draw.connect(func() -> void: _draw_group(_under_node, _under))
 	add_child(_under_node)
+	_lit_under_node = Node2D.new()
+	_lit_under_node.z_index = -1
+	_lit_under_node.draw.connect(func() -> void: _draw_group(_lit_under_node, _lit_under))
+	add_child(_lit_under_node)
+	_lit_node = Node2D.new()
+	_lit_node.draw.connect(func() -> void: _draw_group(_lit_node, _lit))
+	add_child(_lit_node)
 	_screen = CanvasLayer.new()
 	_screen.layer = 2  # over the world and the halftone, under Surge and the HUD
 	add_child(_screen)
@@ -83,10 +101,13 @@ func _warm_shaders() -> void:
 	var plain: Node2D = Node2D.new()  # the streak texture's first use, unshaded
 	plain.draw.connect(func() -> void:
 		streak(plain, at, 0.0, 1.0, 0.5, Color(1, 1, 1, WARM_ALPHA))
+		for tex: Texture2D in SHARDS:
+			plain.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2.ONE), false, Color(1, 1, 1, WARM_ALPHA))
 		plain.draw_set_transform(Vector2.ZERO))
 	add_child(plain)
 	held.append(plain)
-	EffectDef.find(&"sparks")  # (loaded now, not at the first hit)
+	for id: StringName in [&"sparks", &"debris", &"dust-puff", &"land-splat"]:  # (loaded now, not at the first hit)
+		EffectDef.find(id)
 	var g: CanvasGroup = CanvasGroup.new()
 	var gm: ShaderMaterial = ShaderMaterial.new()
 	gm.shader = GROUP_SHADER
@@ -173,7 +194,15 @@ func play(def: EffectDef, args: Dictionary = {}) -> Dictionary:
 func _group(inst: Dictionary) -> Dictionary:
 	if inst.has("own"):
 		return inst.own
-	return _under if (inst.def as EffectDef).under else _over
+	var def: EffectDef = inst.def
+	if def.lit:
+		return _lit_under if def.under else _lit
+	return _under if def.under else _over
+
+
+## The play layer's light material (null outside an area, or before its light is set up).
+func _lit_material() -> ShaderMaterial:
+	return _area.play_material() if _area != null else null
 
 
 ## An effect with shaders over its own drawing gets its own particles, drawn inside a CanvasGroup
@@ -215,6 +244,8 @@ func _own_layer(inst: Dictionary) -> void:
 			group_mat.set_shader_parameter(StringName(_param_name(stage, String(k))), v)
 		reach = maxf(reach, float(L.params.get("blur", L.params.get("soft", L.params.get("width", 0.0)))))
 		mats.append({ "mat": group_mat, "L": L, "stage": stage })
+	if def.lit and drawer.material == null:  # lit particles inside the group, the group's stages over them
+		drawer.material = _lit_material()
 	if group_mat != null:
 		var g: CanvasGroup = CanvasGroup.new()
 		g.material = group_mat
@@ -222,7 +253,8 @@ func _own_layer(inst: Dictionary) -> void:
 		g.clear_margin = g.fit_margin
 		g.add_child(drawer)
 		top = g
-	(_under_node if def.under else self).add_child(top)
+	var parent: Node2D = (_lit_under_node if def.under else _lit_node) if def.lit else (_under_node if def.under else self)
+	parent.add_child(top)
 	inst.own_root = top
 	inst.own_drawer = drawer
 	inst.own_mats = mats
@@ -315,7 +347,13 @@ func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
 			for k: int in L.splat_points:
 				pts.append(1.0 - randf() * L.splat_rough)
 			q.pts = pts
-		if L.particle == EffectLayer.Particle.SPRITE and L.turn == EffectLayer.Turn.SPIN:  # tumbles
+		if L.particle == EffectLayer.Particle.SHARD:
+			q.shard = randi() % SHARDS.size()
+		if L.on_land != null:  # (one counter per layer per play: on_land_max)
+			var lands: Dictionary = inst.get_or_add("lands", {})
+			q.land = lands.get_or_add(L, { "left": L.on_land_max })
+		if (L.particle == EffectLayer.Particle.SPRITE or L.particle == EffectLayer.Particle.SHARD) \
+				and L.turn == EffectLayer.Turn.SPIN:  # tumbles
 			q.rot = randf() * TAU
 			q.spin = L.spin * (-1.0 if randf() < 0.5 else 1.0) * (0.5 + randf() * 0.5)
 		if L.ghosts > 0:
@@ -352,9 +390,13 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if not _solids_looked and not Engine.is_editor_hint():
 		_solids_looked = true
-		var area: Area = Area.current(self)
-		if area != null and solids == null:
-			solids = area.solids
+		_area = Area.current(self)
+		if _area != null and solids == null:
+			solids = _area.solids
+	var lm: ShaderMaterial = _lit_material()
+	if _lit_node.material != lm:  # (the area can make a new one)
+		_lit_node.material = lm
+		_lit_under_node.material = lm
 	for inst: Dictionary in _live:
 		var def: EffectDef = inst.def
 		var h: Node2D = inst.host
@@ -392,7 +434,14 @@ func _physics_process(delta: float) -> void:
 	_live = _live.filter(func(i: Dictionary) -> bool: return not i.over)
 	_step_group(_over, delta, CAP_OVER)
 	_step_group(_under, delta, CAP_UNDER)
+	_step_group(_lit, delta, CAP_OVER)
+	_step_group(_lit_under, delta, CAP_UNDER)
 	_step_owned(delta)
+	if not _landed.is_empty():
+		var landed: Array[Dictionary] = _landed
+		_landed = []
+		for e: Dictionary in landed:
+			play(e.def, { "at": e.at, "dir": e.dir })
 	if _flash.visible:
 		_flash_t += delta
 		_flash.color.a = _flash_alpha * maxf(0.0, 1.0 - _flash_t / _flash_time)
@@ -405,6 +454,8 @@ func _physics_process(delta: float) -> void:
 	punch = punch * exp(-delta * 14.0) if punch > 0.0005 else 0.0
 	queue_redraw()
 	_under_node.queue_redraw()
+	_lit_node.queue_redraw()
+	_lit_under_node.queue_redraw()
 
 
 ## Effects with their own shaders: step their particles, feed their shaders, free them when done.
@@ -443,7 +494,7 @@ static func _length(def: EffectDef) -> float:
 
 func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 	for q: Dictionary in g.parts:
-		step_particle(q, q.L, delta, _t, solids)
+		step_particle(q, q.L, delta, _t, solids, _landed)
 	if g.parts.size() > cap:  # the oldest go first
 		g.parts = g.parts.slice(g.parts.size() - cap)
 	g.parts = g.parts.filter(func(q: Dictionary) -> bool: return q.life > 0.0)
@@ -469,9 +520,13 @@ func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 
 ## One particle's step: forces, ghosts, moving (and hitting `solids` if its layer collides), growing,
 ## turning. Static, so other emitters can step particles the same way.
-static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float, solids: Solids) -> void:
+## Landings (for `on_land`) are added to `landed` as { def, at, dir }.
+static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float, solids: Solids,
+		landed: Array[Dictionary]) -> void:
 	q.life -= delta
 	if q.rest:
+		if q.has("rest_age"):
+			q.rest_age += delta
 		return
 	var v: Vector2 = q.v
 	if L.gravity != 0.0:
@@ -495,7 +550,7 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 	var from: Vector2 = q.p
 	var to: Vector2 = from + (v + L.drift) * delta
 	if L.collide and solids != null:
-		to = _collide(q, L, from, to, solids)
+		to = _collide(q, L, from, to, solids, landed)
 	q.p = to
 	if q.grow != 0.0:
 		q.r += q.grow * delta
@@ -504,23 +559,47 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 
 
 ## Moves along from → to in steps of a solid cell; at the first solid point it bounces (or, its
-## bounces used up, stops) at the last clear point. Returns where it ends up.
-static func _collide(q: Dictionary, L: EffectLayer, from: Vector2, to: Vector2, solids: Solids) -> Vector2:
+## bounces used up or slower than `rest_speed`, settles) at the last clear point. Returns where it
+## ends up.
+static func _collide(q: Dictionary, L: EffectLayer, from: Vector2, to: Vector2, solids: Solids,
+		landed: Array[Dictionary]) -> Vector2:
 	var n_steps: int = clampi(ceili(from.distance_to(to) / Solids.CELL), 1, 6)
 	var last: Vector2 = from
 	for i: int in n_steps:
 		var p: Vector2 = from.lerp(to, float(i + 1) / n_steps)
 		if solids.has_point_fast(p):
 			q.hits += 1
+			var v: Vector2 = q.v
+			var n: Vector2 = solids.normal_at(p, 48.0, -v.normalized() if v != Vector2.ZERO else Vector2.UP)
+			if q.hits == 1 and q.has("land") and q.land.left > 0:
+				q.land.left -= 1
+				landed.append({ "def": L.on_land, "at": last, "dir": n })
 			if q.hits > L.bounces:
-				q.v = Vector2.ZERO
-				q.rest = true
+				_settle(q, L)
 			else:
-				var v: Vector2 = q.v
-				q.v = bounce_velocity(v, solids.normal_at(p, 48.0, -v.normalized()), L.bounce, L.friction)
+				q.v = bounce_velocity(v, n, L.bounce, L.friction)
+				if L.rest_speed > 0.0 and (q.v as Vector2).length() < L.rest_speed:
+					_settle(q, L)
 			return last
 		last = p
 	return to
+
+
+## Stops it where it is. With `rest_time`: its curves hold where they are, it lies there that long,
+## then turns to ink and fades (SETTLE_FADE); without, it lives out its life.
+static func _settle(q: Dictionary, L: EffectLayer) -> void:
+	q.v = Vector2.ZERO
+	q.rest = true
+	if L.rest_time > 0.0:
+		q.frozen_u = clampf(1.0 - q.life / q.max, 0.0, 1.0)
+		q.rest_age = 0.0
+		q.life = L.rest_time + SETTLE_FADE
+
+
+## A settled particle's look after lying `age` seconds: x how far to ink, y its alpha.
+static func settle_look(age: float, rest_time: float) -> Vector2:
+	var k: float = clampf((age - rest_time) / SETTLE_FADE, 0.0, 1.0)
+	return Vector2(minf(1.0, k * 2.0), clampf(2.0 - k * 2.0, 0.0, 1.0))
 
 
 ## The velocity off a surface with outward normal n: `bounce` of the speed into it comes back out,
@@ -564,6 +643,37 @@ static func _make_streak(w: int, h: int) -> Texture2D:
 			img.set_pixel(x, y, Color(1, 1, 1, clampf(half - absf(y - mid), 0.0, 1.0)))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+
+## `count` jagged pieces, `px` square: 4–6 corners at uneven angles and radii, white with an ink
+## edge (so a tint leaves the edge dark). Seeded, so they're the same every run.
+static func _make_shards(count: int, px: int) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7171
+	var mid: Vector2 = Vector2(px, px) / 2.0
+	var edge: float = px / 14.0
+	for i: int in count:
+		var n: int = rng.randi_range(4, 6)
+		var poly: PackedVector2Array = []
+		for k: int in n:
+			var a: float = TAU * (k + rng.randf_range(-0.3, 0.3)) / n
+			poly.append(mid + Vector2.from_angle(a) * px * 0.5 * rng.randf_range(0.5, 0.97))
+		var img: Image = Image.create(px, px, true, Image.FORMAT_RGBA8)
+		for y: int in px:
+			for x: int in px:
+				var p: Vector2 = Vector2(x + 0.5, y + 0.5)
+				var d: float = INF
+				for k: int in n:
+					d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, poly[k], poly[(k + 1) % n])))
+				var inside: bool = Geometry2D.is_point_in_polygon(p, poly)
+				var a: float = 1.0 if inside else clampf(1.0 - d, 0.0, 1.0)
+				var c: Color = INK if d < edge else Color.WHITE
+				c.a = a
+				img.set_pixel(x, y, c)
+		img.generate_mipmaps()
+		out.append(ImageTexture.create_from_image(img))
+	return out
 
 
 ## A filled circle, drawn as the DOT texture (cheap; see DOT).
@@ -614,8 +724,13 @@ func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 	n.draw_set_transform(Vector2.ZERO)
 	for q: Dictionary in g.parts:
 		var L: EffectLayer = q.L
-		var u: float = clampf(1.0 - q.life / q.max, 0.0, 1.0)
+		var u: float = q.frozen_u if q.has("frozen_u") else clampf(1.0 - q.life / q.max, 0.0, 1.0)
 		var alpha: float = L.alpha * _curve(L.alpha_over, u)
+		var ink: float = 0.0
+		if q.has("rest_age"):
+			var look: Vector2 = settle_look(q.rest_age, L.rest_time)
+			ink = look.x
+			alpha *= look.y
 		var size: float = q.r * _curve(L.size_over, u)
 		if alpha <= 0.0 or size <= 0.0:
 			continue
@@ -628,6 +743,8 @@ func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 			for i: int in range(tr.size() - 1, -1, -1):
 				var k: float = 1.0 - float(i + 1) / (tr.size() + 1)
 				dot(n, tr[i], size * (0.5 + 0.5 * k), Color(c, minf(1.0, alpha) * k * 0.6))
+		if ink > 0.0:
+			c = c.lerp(Color(INK, c.a), ink)
 		c.a *= minf(1.0, alpha)
 		_draw_particle(n, q, L, size, c)
 	n.draw_set_transform(Vector2.ZERO)
@@ -641,6 +758,10 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 			if v.length_squared() > 1.0:
 				q.rot = v.angle()
 			streak(n, p, q.rot, streak_length(v.length(), L.streak, size), size, c)
+			n.draw_set_transform(Vector2.ZERO)
+		EffectLayer.Particle.SHARD:  # `size` is half its width
+			n.draw_set_transform(p, q.rot)
+			n.draw_texture_rect(SHARDS[q.shard], Rect2(-size, -size, size * 2.0, size * 2.0), false, c)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.SPRITE:  # a picture: `size` is half its width
 			if L.texture == null:

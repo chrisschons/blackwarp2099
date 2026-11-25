@@ -468,6 +468,11 @@ static func peaceful(node: Node) -> bool:
 	return r != null and r.category == Category.PEACEFUL
 
 
+## The play layer's light material (lit effects draw with it); null before the light is set up.
+func play_material() -> ShaderMaterial:
+	return _play_mat
+
+
 ## The Area that contains `node`, or null.
 static func current(node: Node) -> Area:
 	var n: Node = node.get_parent()

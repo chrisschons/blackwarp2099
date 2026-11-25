@@ -33,6 +33,8 @@ func _ready() -> void:
 		Fx.DOT = Fx._make_dot(64)
 	if Fx.STREAK == null:
 		Fx.STREAK = Fx._make_streak(128, 32)
+	if Fx.SHARDS.is_empty():
+		Fx.SHARDS = Fx._make_shards(6, 48)
 	super()
 	_host = Node2D.new()
 	add_child(_host)
