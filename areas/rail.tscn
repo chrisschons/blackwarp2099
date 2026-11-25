@@ -29,6 +29,7 @@
 [ext_resource type="Resource" path="res://content/effects/sequin-glints.tres" id="22_glint"]
 [ext_resource type="Script" path="res://areas/pieces/npc.gd" id="23_npc"]
 [ext_resource type="Resource" path="res://content/effects/motes.tres" id="24_motes"]
+[ext_resource type="Resource" path="res://content/effects/smoke-column.tres" id="26_smoke"]
 [ext_resource type="Script" path="res://areas/pieces/active_when.gd" id="25_aw"]
 
 [sub_resource type="Resource" id="Resource_day"]
@@ -161,6 +162,13 @@ hit_solids = false
 [node name="Shape" type="Polygon2D" parent="Layers/-300/Drips"]
 color = Color(0.3, 0.8, 1, 0.35)
 polygon = PackedVector2Array(-111.7, 64.6, -84, 75, -56.4, 85.4, -28.7, 95.2, -1.1, 95.2, 26.6, 88.6, 54.2, 79.4, 81.8, 57.5, 109.5, 40, 109.5, 26, 81.8, 43.5, 54.2, 65.4, 26.6, 74.6, -1.1, 81.2, -28.7, 81.2, -56.4, 71.4, -84, 61, -111.7, 50.6)
+
+[node name="Smoke" type="Node2D" parent="Layers/-300"]
+position = Vector2(2045, 790)
+script = ExtResource("20_amb")
+effect = ExtResource("26_smoke")
+cap = 80
+margin = 500.0
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197

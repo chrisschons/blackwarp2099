@@ -1632,3 +1632,25 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail by day next to the start: the motes in the sunbeam drift right in pulses; the drips under the rocks lean a little. On the rail root (inspector → Wind): try strength 0 (still), or gust strength 1 with a small scale (gusty). The beam's shape is `Layers/-100/Motes/Sunbeam` (hidden while playing). At 45 px/s many motes drift out of the beam before they fade: lower the wind or the motes' `life` if that's too much.
 
 **Next:** P5 (dust clouds and a smoke column).
+
+## P5: dust clouds and a smoke column (2026-11-25). Stop for Chris. (Last particles milestone.)
+
+- **The group shader takes the layer's look:** `fx/group_effect.gdshader` now has the depth shader's look uniforms under the same names (lit, tint, light gradient, brightness, saturation, shadow, haze colour or gradient, amount). `AtmosphereDef.set_look` drives it as is; the light step and haze run after the stages (the outline ink takes the haze too). Off by default, so existing effects are unchanged.
+- **The area feeds it:** `Area.track_look(material, item)` / `untrack_look`. Like masked items, the material gets the look of the layer `item` is in, and follows the clock. An AmbientEffect whose effect has shader stages draws its particles inside a CanvasGroup running them and, if lit, tracks its look. Fx's statics `shader_group`, `stage_into`, `feed_group` are shared with Fx's own effects.
+- **Sine path:** `wave_amplitude`, `wave_grow` (px/s of age), `wave_frequency`. The sway is across the particle's first direction, 0 at birth whatever its phase. **`flow_over`** (a curve over life × `flow_strength`) is what lets the smoke curl only near the top. A curve could drive it, so it was a small addition.
+- **Content:**
+  - `smoke-column.tres` (lit): DOTs rising with a growing sway, merged by **metaball**, an ink **outline**, a **halftone** shade, **posterized** to 3 levels, `wind` 1, flow rising late in life.
+  - `dust-cloud.tres` (lit): a swirl merged by metaball, outlined, posterized. Particle colours are neutral greys, because posterize rounds each channel and turned warm greys red; the light gives them colour.
+- **Hooked up:** `Combat.terrain_hit` adds a dust cloud for big blasts (power ≥ `BIG_BLAST` 1.2, so blast radius ≥ 72) along with P2's debris and puff.
+- **In rail:** `Layers/-300/Smoke` on top of the -300 rock (x ~2045, y 790), with that rock's drips underneath.
+- **Checked** (scripted windowed runs):
+  - Rail at 12:00: one inky outlined column, halftone-shaded, leaning downwind.
+  - Rail at 23:00: dark blue and hazed with the layer.
+  - The column shows bands of colour by height. That's the -300 layer's light gradient (the art behind it gets the same).
+  - Wave, a radius-100 blast against the ledge: the dust cloud forms with the debris.
+  - No shader errors, no hitch.
+- Tests (`tests/test_smoke.gd`, 5): the wave offset is 0 at birth (any phase), grows with `wave_grow`, and is 0 without amplitude; the group shader has the look uniforms; a lit look reaches an AmbientEffect's group material (night at -300: lit, haze amount, tint); a smoke particle leans a second's worth of wind and still rises. Full run: **242 of 244**; the same two failing.
+
+**To try:** rail near x 2000: the smoke column (watch it lean and pulse with the gusts), then `]` to night. Wave or town: a big blast weapon against a wall for the dust cloud. Tune in the Workshop's Effects: `smoke-column` (rate, sway, blur and threshold, posterize levels).
+
+**Next:** the particles plan is done. Not in it (later plans): shader-only scenery (rain, fog, waterfalls), occlusion, the verlet core (vines, cloth, ropes, which can read `Area.wind_at`), grass, water, speed lines, painted masks.

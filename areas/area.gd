@@ -91,6 +91,7 @@ var _play_roots: Dictionary = {}  ## CanvasItem → true
 const GLOW: StringName = AtmosphereDef.GLOW
 var _glow_mats: Dictionary = {}  ## depth layer → [haze-only ShaderMaterial, Array of its glow nodes]
 var _masked: Dictionary = {}  ## item with a glow mask (AtmosphereDef.is_masked) → its depth
+var _looks: Dictionary = {}  ## materials fed a layer's look (track_look) → their depth
 var _time_air: AtmosphereDef  ## the day cycle's look at _time_hour (live and held areas)
 var _time_hour: float = -1.0
 var _glow_now: float = 0.0
@@ -273,6 +274,8 @@ func show_air(to: AtmosphereDef, w: float) -> void:
 	for item: Node in _masked:
 		if is_instance_valid(item):
 			AtmosphereDef.set_look((item as CanvasItem).material, now.look(_masked[item]))
+	for m: ShaderMaterial in _looks:
+		AtmosphereDef.set_look(m, now.look(_looks[m]))
 	_glow_now = now.glow
 
 
@@ -512,6 +515,17 @@ static func wind_from(w: Dictionary, p: Vector2, t: float) -> Vector2:
 	if w.is_empty():
 		return Vector2.ZERO
 	return wind_at(p, t, w.direction, w.strength, w.gust, w.scale, w.speed)
+
+
+## Keeps `m` (a material with the depth shader's look uniforms, like an AmbientEffect's group
+## shader) set to the look of the layer `item` is in, as the time changes. Untrack when it goes.
+func track_look(m: ShaderMaterial, item: Node) -> void:
+	_looks[m] = _depth_above(item)
+	AtmosphereDef.set_look(m, air().look(_looks[m]))
+
+
+func untrack_look(m: ShaderMaterial) -> void:
+	_looks.erase(m)
 
 
 ## The play layer's light material (lit effects draw with it); null before the light is set up.

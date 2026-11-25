@@ -43,6 +43,10 @@ var _area: Area
 var _view_t: float = 0.0
 var _asleep: bool = false
 var _lands_t: float = 0.0
+## With shader stages (metaball, halftone, posterize): its particles draw in here, the group's
+## shader runs the stages and (lit) its layer's look, fed by the area (Area.track_look).
+var _group: CanvasGroup
+var _drawer: Node2D
 
 
 func _enter_tree() -> void:
@@ -62,6 +66,24 @@ func _ready() -> void:
 	if poly != null:
 		poly.visible = false
 	_restart()
+	_group = Fx.shader_group(effect) if effect != null else null
+	if _group != null:
+		_drawer = Node2D.new()
+		_drawer.draw.connect(func() -> void: Fx.draw_group(_drawer, _g))
+		_group.add_child(_drawer)
+		add_child(_group)
+		if effect.lit and _area != null:
+			_area.track_look(_group.material, self)
+
+
+func _exit_tree() -> void:
+	if _group != null and _area != null:
+		_area.untrack_look(_group.material)
+
+
+## (Tests.) The shader group's material, or null.
+func group_material() -> ShaderMaterial:
+	return _group.material if _group != null else null
 
 
 ## Starts the effect over: bursts fire, rates begin, shapes are built.
@@ -153,7 +175,11 @@ func _physics_process(delta: float) -> void:
 			if L.kind == EffectLayer.Kind.EMITTER and L.burst > 0:
 				Fx.emit_into(_g, sub, L, L.burst)
 	_landed.clear()
-	queue_redraw()
+	if _group != null:
+		Fx.feed_group(_group.material, get_viewport(), _t)
+		_drawer.queue_redraw()
+	else:
+		queue_redraw()
 
 
 ## The area's solids near the view, in this node's space: the shape for `from_solids` layers, and
@@ -186,7 +212,7 @@ func _look_at_solids() -> void:
 
 
 func _draw() -> void:
-	if not Engine.is_editor_hint():
+	if not Engine.is_editor_hint() and _group == null:
 		Fx.draw_group(self, _g)
 
 

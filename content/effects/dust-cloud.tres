@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.55, 0.9), -0.2, -2.0, 1, 1, Vector2(1, 0), -2.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_dust"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.7, 0.7, 0.7, 1, 0.45, 0.45, 0.45, 1, 0.2, 0.2, 0.2, 1)
+
+[sub_resource type="Resource" id="Resource_swirl"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+burst = 18
+from = 1
+from_radius = 10.0
+arc = 2.6
+speed = 60.0
+speed_plus = 150.0
+speed_scales = 1
+life = 0.9
+life_plus = 0.8
+size = 8.0
+size_plus = 8.0
+size_scales = 1
+grow = 22.0
+drag = 2.5
+gravity = -20.0
+wind = 1.0
+flow_strength = 160.0
+flow_scale = 0.02
+flow_speed = 1.0
+colors = SubResource("Gradient_dust")
+
+[sub_resource type="Resource" id="Resource_metaball"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.8
+shader = &"metaball"
+params = {
+"blur": 7.0,
+"threshold": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_outline"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.8
+shader = &"outline"
+params = {
+"width": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_posterize"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.8
+shader = &"posterize"
+params = {
+"levels": 3.0
+}
+
+[resource]
+script = ExtResource("2_d")
+name = "Dust cloud (a boiling ink shape; big blasts against terrain)"
+color = Color(0.55, 0.5, 0.45, 1)
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_swirl"), SubResource("Resource_metaball"), SubResource("Resource_outline"), SubResource("Resource_posterize")])

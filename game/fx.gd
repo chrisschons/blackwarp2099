@@ -110,7 +110,7 @@ func _warm_shaders() -> void:
 		plain.draw_set_transform(Vector2.ZERO))
 	add_child(plain)
 	held.append(plain)
-	for id: StringName in [&"sparks", &"debris", &"dust-puff", &"land-splat"]:  # (loaded now, not at the first hit)
+	for id: StringName in [&"sparks", &"debris", &"dust-puff", &"land-splat", &"dust-cloud"]:  # (loaded now, not at the first hit)
 		EffectDef.find(id)
 	var g: CanvasGroup = CanvasGroup.new()
 	var gm: ShaderMaterial = ShaderMaterial.new()
@@ -239,15 +239,8 @@ func _own_layer(inst: Dictionary) -> void:
 		if group_mat == null:
 			group_mat = ShaderMaterial.new()
 			group_mat.shader = GROUP_SHADER
-		var stage: String = String(L.shader)
-		group_mat.set_shader_parameter(StringName("use_" + stage), true)
-		for k: Variant in L.params:
-			var v: Variant = L.params[k]
-			if v is String and (v as String).begins_with("#"):
-				v = Color(v)
-			group_mat.set_shader_parameter(StringName(_param_name(stage, String(k))), v)
-		reach = maxf(reach, float(L.params.get("blur", L.params.get("soft", L.params.get("width", 0.0)))))
-		mats.append({ "mat": group_mat, "L": L, "stage": stage })
+		reach = maxf(reach, stage_into(group_mat, L))
+		mats.append({ "mat": group_mat, "L": L, "stage": String(L.shader) })
 	if def.lit and drawer.material == null:  # lit particles inside the group, the group's stages over them
 		drawer.material = _lit_material()
 	if group_mat != null:
@@ -263,6 +256,49 @@ func _own_layer(inst: Dictionary) -> void:
 	inst.own_drawer = drawer
 	inst.own_mats = mats
 	_owned.append(inst)
+
+
+## Switches on shader layer L's stage in a group material (fx/group_effect.gdshader) with its
+## settings. Returns how far the stage reaches past the drawing (blur, softness, outline width).
+static func stage_into(group_mat: ShaderMaterial, L: EffectLayer) -> float:
+	var stage: String = String(L.shader)
+	group_mat.set_shader_parameter(StringName("use_" + stage), true)
+	for k: Variant in L.params:
+		var v: Variant = L.params[k]
+		if v is String and (v as String).begins_with("#"):
+			v = Color(v)
+		group_mat.set_shader_parameter(StringName(_param_name(stage, String(k))), v)
+	return float(L.params.get("blur", L.params.get("soft", L.params.get("width", 0.0))))
+
+
+## A CanvasGroup running def's own-drawing shader stages (none: null), with room round the
+## drawing for its blurs and outlines. Its drawing goes in as a child.
+static func shader_group(def: EffectDef) -> CanvasGroup:
+	var m: ShaderMaterial = null
+	var reach: float = 0.0
+	for L: EffectLayer in def.layers:
+		if L.kind != EffectLayer.Kind.SHADER or L.on_screen or L.shader == &"refract":
+			continue
+		if m == null:
+			m = ShaderMaterial.new()
+			m.shader = GROUP_SHADER
+		reach = maxf(reach, stage_into(m, L))
+	if m == null:
+		return null
+	var g: CanvasGroup = CanvasGroup.new()
+	g.material = m
+	g.fit_margin = 40.0 + reach * 3.0
+	g.clear_margin = g.fit_margin
+	return g
+
+
+## Feeds a group material where the world is on screen (for its world-space patterns) and the time.
+static func feed_group(m: ShaderMaterial, vp: Viewport, t: float) -> void:
+	var ct: Transform2D = vp.get_canvas_transform()
+	m.set_shader_parameter(&"shift", ct.origin)
+	m.set_shader_parameter(&"zoom", ct.x.x)
+	m.set_shader_parameter(&"view_size", vp.get_visible_rect().size)
+	m.set_shader_parameter(&"time", t)
 
 
 ## A JS shader setting → its uniform in group_effect.gdshader (metaball's are bare: blur, threshold).
@@ -373,6 +409,12 @@ static func emit_into(g: Dictionary, inst: Dictionary, L: EffectLayer, n: int) -
 			q.rot = randf() * TAU
 		if L.hang > 0.0 or L.hang_plus > 0.0:
 			q.hang = L.hang + randf() * L.hang_plus
+		if L.wave_amplitude > 0.0 or L.wave_grow > 0.0:  # (across its first way; its own phase)
+			var way: Vector2 = Vector2.from_angle(a)
+			q.wave_axis = way.orthogonal()
+			q.wave_phase = randf() * TAU
+			q.wave_was = 0.0
+			q.age = 0.0
 		if L.on_land != null:  # (one counter per layer per play: on_land_max)
 			var lands: Dictionary = inst.get_or_add("lands", {})
 			q.land = lands.get_or_add(L, { "left": L.on_land_max })
@@ -575,7 +617,8 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 	if L.flow_strength > 0.0:  # drift along a slowly changing field
 		var fp: Vector2 = q.p
 		var a: float = Rig._noise(fp.x * L.flow_scale + t * L.flow_speed, fp.y * L.flow_scale) * TAU * 2.0
-		v += Vector2.from_angle(a) * L.flow_strength * delta
+		var k: float = L.flow_over.sample(clampf(1.0 - q.life / q.max, 0.0, 1.0)) if L.flow_over != null else 1.0
+		v += Vector2.from_angle(a) * L.flow_strength * k * delta
 	if L.drag > 0.0:
 		v *= exp(-delta * L.drag)
 	q.v = v
@@ -590,6 +633,11 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 			q.trail = tr
 	var from: Vector2 = q.p
 	var to: Vector2 = from + (v + L.drift + wind_push(from, L.wind, t, wind)) * delta
+	if q.has("wave_axis"):  # the sway: moved by how much the offset changed this step
+		q.age += delta
+		var off: float = wave_offset(q.age, L.wave_amplitude, L.wave_grow, L.wave_frequency, q.wave_phase)
+		to += (q.wave_axis as Vector2) * (off - (q.wave_was as float))
+		q.wave_was = off
 	if L.collide and solids != null:
 		to = _collide(q, L, from, to, solids, landed)
 	q.p = to
@@ -597,6 +645,11 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 		q.r += q.grow * delta
 	if q.spin != 0.0:
 		q.rot += q.spin * delta
+
+
+## The sideways sway at `age`: 0 at age 0 whatever the phase, swinging wider as it ages.
+static func wave_offset(age: float, amplitude: float, grow: float, frequency: float, phase: float) -> float:
+	return (amplitude + grow * age) * (sin(TAU * frequency * age + phase) - sin(phase))
 
 
 ## The wind's push on a particle at p (in its own space) for a layer taking `share` of it.

@@ -2,9 +2,13 @@
 // dissolve, halftone, posterize, outline). On the effect's CanvasGroup: it reads what the effect
 // drew. Each stage is switched on by the effect's shader layers. (Godot can't nest CanvasGroups
 // with shaders here, so the chain is one shader.) The group's buffer is premultiplied; so are we.
+// Last, its layer's look (AtmosphereDef.set_look, same uniform names as fx/depth.gdshader): the
+// light step and the haze, for scenery effects in a depth layer (a CanvasGroup's material replaces
+// the layer's, so it carries the look itself). Off (lit false, amount 0) by default: as before.
 shader_type canvas_item;
 render_mode unshaded, blend_premul_alpha;
 #include "res://fx/fx_common.gdshaderinc"
+#include "res://fx/light.gdshaderinc"
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 
 uniform bool use_displace = false;
@@ -38,6 +42,21 @@ uniform float posterize_ink = 0.0;
 uniform bool use_outline = false;
 uniform float outline_width = 3.0;
 uniform vec4 outline_color : source_color = vec4(0.043, 0.039, 0.071, 1.0);
+// The layer's look (as in fx/depth.gdshader).
+uniform bool lit = false;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform bool use_light_tex = false;
+uniform sampler2D light_tex : filter_linear, repeat_disable;
+uniform float brightness = 1.0;
+uniform float saturation = 1.0;
+uniform float shadow = 0.0;
+uniform vec4 shadow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec2 line_lum = vec2(0.05, 0.25);
+uniform vec2 line_sat = vec2(0.10, 0.30);
+uniform vec4 color : source_color = vec4(0.76, 0.8, 0.85, 1.0);
+uniform float amount : hint_range(0.0, 1.0) = 0.0;
+uniform bool use_haze_tex = false;
+uniform sampler2D haze_tex : filter_linear, repeat_disable;
 
 // The drawing at uv, blurred by a disc `r` screen px wide (0: sharp). px: one screen pixel in uv.
 vec4 sample_blur(vec2 uv, float r, vec2 px) {
@@ -120,7 +139,19 @@ void fragment() {
 		col = floor(col * posterize_levels + 0.5) / posterize_levels;
 		col *= step(posterize_ink * 0.5, dot(col, vec3(0.299, 0.587, 0.114)));
 	}
-	vec3 out_rgb = col * a + outline_color.rgb * ring * (1.0 - a);
+	float y = clamp(SCREEN_UV.y, 0.0, 1.0);
+	vec3 ink = outline_color.rgb;
+	if (lit) {  // the time of day (lines, by their key, stay as drawn)
+		vec3 t = tint.rgb;
+		if (use_light_tex) {
+			t *= texture(light_tex, vec2(y, 0.5)).rgb;
+		}
+		col = mix(light_step(col, t, brightness, saturation, shadow, shadow_color.rgb), col, line_key(col, line_lum, line_sat));
+	}
+	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(y, 0.5)).rgb : color.rgb;
+	col = mix(col, hz, amount);
+	ink = mix(ink, hz, amount);
+	vec3 out_rgb = col * a + ink * ring * (1.0 - a);
 	float out_a = a + ring * (1.0 - a);
 	COLOR = vec4(out_rgb, out_a);
 }

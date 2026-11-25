@@ -341,6 +341,9 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		add_shake(radius / 16.0)
 
 
+## A blast this strong (terrain_hit's power: blast radius / 60) also throws a dust cloud.
+const BIG_BLAST: float = 1.2
+
 ## Debris (and with `dust`, a dust puff) off the terrain nearest p, if any is within `reach`: thrown
 ## out along the surface's normal. Blasts and shots against walls call it.
 func terrain_hit(p: Vector2, reach: float, power: float, dust: bool, count: int = -1) -> void:
@@ -356,6 +359,8 @@ func terrain_hit(p: Vector2, reach: float, power: float, dust: bool, count: int 
 	fx.play(EffectDef.find(&"debris"), { "at": from, "dir": n, "power": power, "count": count })
 	if dust:
 		fx.play(EffectDef.find(&"dust-puff"), { "at": from + n * 4.0, "dir": n, "power": power })
+	if dust and power >= BIG_BLAST:  # a big one: a boiling cloud too
+		fx.play(EffectDef.find(&"dust-cloud"), { "at": from + n * 10.0, "dir": n, "power": power * 0.7 })
 
 
 ## The player gets hit: loses `damage` health, knocked back, a second of blinking invulnerability.

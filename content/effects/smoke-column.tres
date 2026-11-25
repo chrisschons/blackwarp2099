@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 0.6), 0.0, 4.0, 1, 1, Vector2(0.1, 1), 4.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Curve" id="Curve_flow"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.45, 0.1), 0.0, 1.6363636, 1, 1, Vector2(1, 1), 1.6363636, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.82, 0.82, 0.82, 1, 0.55, 0.55, 0.55, 1, 0.3, 0.3, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_puffs"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+rate = 9.0
+from = 1
+from_radius = 6.0
+aim = 1
+angle = -1.5708
+arc = 0.35
+speed = 45.0
+speed_plus = 20.0
+life = 3.5
+life_plus = 1.2
+size = 7.0
+size_plus = 5.0
+grow = 9.0
+drag = 0.25
+gravity = -8.0
+wind = 1.0
+flow_strength = 90.0
+flow_scale = 0.012
+flow_speed = 0.35
+flow_over = SubResource("Curve_flow")
+wave_amplitude = 2.0
+wave_grow = 6.0
+wave_frequency = 0.35
+colors = SubResource("Gradient_smoke")
+
+[sub_resource type="Resource" id="Resource_metaball"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.0
+shader = &"metaball"
+params = {
+"blur": 7.0,
+"threshold": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_outline"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.0
+shader = &"outline"
+params = {
+"width": 2.0
+}
+
+[sub_resource type="Resource" id="Resource_halftone"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.0
+shader = &"halftone"
+params = {
+"size": 5.0,
+"strength": 0.45
+}
+
+[sub_resource type="Resource" id="Resource_posterize"]
+script = ExtResource("1_l")
+kind = 4
+duration = 1.0
+shader = &"posterize"
+params = {
+"levels": 3.0
+}
+
+[resource]
+script = ExtResource("2_d")
+name = "Smoke column (one inky shape; for an AmbientEffect)"
+color = Color(0.6, 0.57, 0.55, 1)
+loop = true
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_puffs"), SubResource("Resource_metaball"), SubResource("Resource_outline"), SubResource("Resource_halftone"), SubResource("Resource_posterize")])

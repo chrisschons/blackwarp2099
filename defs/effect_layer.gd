@@ -82,6 +82,13 @@ enum Shape { RING, DISC }
 @export_range(0, 500, 1) var flow_strength: float = 0.0
 @export_range(0, 0.1, 0.001) var flow_scale: float = 0.01
 @export_range(0, 5, 0.05) var flow_speed: float = 0.0
+## The flow's strength over its life (a smoke column curling where it breaks up at the top).
+@export var flow_over: Curve
+## Sways sideways (across its first way) as it goes: `wave_amplitude` px, more by `wave_grow` px a
+## second of its age, `wave_frequency` times a second.
+@export_range(0, 200, 0.5, "suffix:px") var wave_amplitude: float = 0.0
+@export_range(0, 200, 0.5, "suffix:px/s") var wave_grow: float = 0.0
+@export_range(0, 10, 0.05, "suffix:Hz") var wave_frequency: float = 0.5
 ## Colour over its life (otherwise `color` / the effect's).
 @export var colors: Gradient
 ## How much the caller's colour tints `colors` (0: none; 1: white in the gradient becomes the
@@ -170,7 +177,7 @@ const _members: Dictionary = {
 	"Emitter": ["burst", "count_share", "rate", "rate_by_speed", "rate_max", "rate_range", "from", "from_radius", "from_edge",
 		"from_size", "edge_facing", "edge_tolerance", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
 		"size", "size_plus", "size_scales", "size_over", "grow", "hang", "hang_plus", "drag", "gravity", "drift", "wind", "jitter", "flow_strength",
-		"flow_scale", "flow_speed", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
+		"flow_scale", "flow_speed", "flow_over", "wave_amplitude", "wave_grow", "wave_frequency", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
 		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
 		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],
 	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
