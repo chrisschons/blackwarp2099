@@ -394,7 +394,7 @@ func _build_you(box: VBoxContainer) -> void:
 	_new_game.pressed.connect(_start_over)
 	box.add_child(_new_game)
 	var keys: Label = Label.new()
-	keys.text = "F1 readout · F3 halftone · F7 fill Surge · F8 areas"
+	keys.text = "F1 readout · F3 halftone · F7 fill Surge · F8 areas · [ ] time"
 	keys.modulate = DIM
 	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(keys)

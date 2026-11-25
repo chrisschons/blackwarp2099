@@ -141,6 +141,7 @@ func test_presets_load() -> void:
 
 func test_sky_gradient_reaches_the_backdrop() -> void:
 	var area: Area = Area.new()
+	area.time = Area.TimeMode.FIXED  # its own atmosphere, not the clock's
 	var b: Backdrop = Backdrop.new()
 	b.name = Backdrop.NAME
 	b.color = Color(0.1, 0.1, 0.1)
@@ -159,6 +160,7 @@ func test_sky_gradient_reaches_the_backdrop() -> void:
 
 func test_play_layer_gets_the_light_and_glow_and_own_materials_dont() -> void:
 	var area: Area = Area.new()
+	area.time = Area.TimeMode.FIXED
 	var layers: Node2D = Node2D.new()
 	area.add_child(layers)
 	var back: DepthLayer = DepthLayer.new()
@@ -192,3 +194,161 @@ func test_play_layer_gets_the_light_and_glow_and_own_materials_dont() -> void:
 	assert_bool(area._play_roots.has(player)).is_true()
 	assert_bool(area._play_mat.get_shader_parameter(&"lit")).is_true()
 	assert_float(area._play_mat.get_shader_parameter(&"amount")).is_equal(0.0)
+
+
+# ---------------- L2: the clock and time settings ----------------
+
+func _cycle() -> DayCycleDef:
+	var c: DayCycleDef = DayCycleDef.new()
+	var a: AtmosphereDef = AtmosphereDef.new()
+	a.light_brightness = 0.4
+	a.glow = 1.0
+	var b: AtmosphereDef = AtmosphereDef.new()
+	b.light_brightness = 1.0
+	b.glow = 0.0
+	c.keys = [DayKey.make(22.0, a), DayKey.make(8.0, b)] as Array[DayKey]
+	return c
+
+
+func test_around_finds_the_keys_and_wraps() -> void:
+	var hours: Array[float] = [6.0, 18.0, 21.0]
+	assert_array(DayCycleDef.around(hours, 6.0)).is_equal([0, 1, 0.0])
+	assert_array(DayCycleDef.around(hours, 12.0)).is_equal([0, 1, 0.5])
+	var late: Array = DayCycleDef.around(hours, 23.0)  # past the last key: toward tomorrow's first
+	assert_int(late[0]).is_equal(2)
+	assert_int(late[1]).is_equal(0)
+	assert_float(late[2]).is_equal_approx(2.0 / 9.0, EPS)
+	var early: Array = DayCycleDef.around(hours, 1.5)  # before the first key: from yesterday's last
+	assert_int(early[0]).is_equal(2)
+	assert_float(early[2]).is_equal_approx(4.5 / 9.0, EPS)
+	assert_array(DayCycleDef.around(hours, 30.0)).is_equal([0, 1, 0.0])  # 30 h is 6 h
+
+
+func test_look_at_a_key_halfway_and_past_midnight() -> void:
+	var c: DayCycleDef = _cycle()
+	assert_float(c.look_at(22.0).light_brightness).is_equal_approx(0.4, EPS)  # at a key: that preset
+	assert_float(c.look_at(8.0).light_brightness).is_equal_approx(1.0, EPS)
+	assert_float(c.look_at(3.0).light_brightness).is_equal_approx(0.7, EPS)  # halfway 22 → 8, past midnight
+	assert_float(c.look_at(3.0).glow).is_equal_approx(0.5, EPS)
+	assert_float(c.look_at(27.0).light_brightness).is_equal_approx(0.7, EPS)  # wraps past 24
+	assert_float(c.look_at(15.0).light_brightness).is_equal_approx(0.7, EPS)  # halfway 8 → 22
+
+
+func test_the_games_cycle_loads() -> void:
+	var c: DayCycleDef = DayCycleDef.main()
+	assert_object(c).is_not_null()
+	assert_int(c.keys.size()).is_greater_equal(4)
+	var day: AtmosphereDef = load("res://content/atmospheres/day.tres")
+	var noon: AtmosphereDef = c.look_at(12.0)
+	assert_that(noon.light_tint).is_equal(day.light_tint)
+	assert_float(c.look_at(0.0).glow).is_greater(0.9)  # night: lamps on
+	assert_float(noon.glow).is_equal(0.0)
+
+
+func test_mix_lerps_every_field() -> void:
+	var a: AtmosphereDef = AtmosphereDef.new()
+	var b: AtmosphereDef = AtmosphereDef.new()
+	b.background_strength = 100
+	a.background_strength = 0
+	b.light_shadow = 1.0
+	b.sky_top = Color.WHITE
+	var m: AtmosphereDef = AtmosphereDef.mix(a, b, 0.5)
+	assert_int(m.background_strength).is_equal(50)
+	assert_float(m.light_shadow).is_equal_approx(0.5, EPS)
+	assert_float(m.sky_top.a).is_equal_approx(0.5, EPS)
+	assert_float(m.sky(Color.BLACK)[0].a).is_equal(1.0)  # a half-set sky still draws opaque
+
+
+func test_clock_advances_and_held_pauses_it() -> void:
+	assert_float(WorldTime.advance(9.0, 60.0, 24.0)).is_equal_approx(10.0, EPS)  # 24 min a day: 1 h a minute
+	assert_float(WorldTime.advance(23.5, 60.0, 24.0)).is_equal_approx(0.5, EPS)
+	assert_float(WorldTime.advance(9.0, 60.0, 0.0)).is_equal(9.0)  # 0: stopped
+	var was: float = Progress.hour
+	var town: Object = auto_free(Node.new())
+	Progress.hour = 12.0
+	WorldTime.hold(town)
+	WorldTime.step(600.0)
+	assert_float(WorldTime.hour()).is_equal(12.0)  # held: the clock doesn't move
+	WorldTime.release(town)
+	assert_bool(WorldTime.held()).is_false()
+	WorldTime.step(60.0)
+	assert_float(WorldTime.hour()).is_equal_approx(advance_from(12.0), EPS)  # resumes from the same time
+	Progress.hour = was
+
+
+func advance_from(h: float) -> float:
+	return WorldTime.advance(h, 60.0, Tune.day_minutes)
+
+
+func test_area_time_live_held_fixed() -> void:
+	var was: float = Progress.hour
+	var own: AtmosphereDef = AtmosphereDef.new()
+	own.background_strength = 90
+	own.light_brightness = 0.2
+	var area: Area = Area.new()
+	area.atmosphere = own
+	area.time = Area.TimeMode.FIXED
+	Progress.hour = 0.0
+	add_child(area)
+	auto_free(area)
+	assert_float(area.air().light_brightness).is_equal(0.2)  # fixed: its own, whatever the time
+	area.time = Area.TimeMode.LIVE
+	var night: AtmosphereDef = DayCycleDef.main().look_at(0.0)
+	assert_float(area.air().light_brightness).is_equal_approx(night.light_brightness, EPS)
+	assert_int(area.air().background_strength).is_equal(90)  # its strengths stay
+	Progress.hour = 12.0  # the clock moves on: the next frame redraws at noon
+	area._follow_time()
+	assert_float(area.air().light_brightness).is_equal_approx(DayCycleDef.main().look_at(12.0).light_brightness, EPS)
+	area.queue_free()
+	await await_idle_frame()
+	var held: Area = Area.new()
+	held.time = Area.TimeMode.HELD
+	add_child(held)
+	assert_bool(WorldTime.held()).is_true()
+	held.queue_free()
+	await await_idle_frame()
+	assert_bool(WorldTime.held()).is_false()  # leaving lets the clock go
+	Progress.hour = was
+
+
+func test_clock_survives_save_and_load() -> void:
+	var was: float = Progress.hour
+	Progress.hour = 19.25
+	var d: Dictionary = JSON.parse_string(JSON.stringify(Progress.to_dict()))
+	Progress.hour = 3.0
+	Progress.from_dict(d)
+	assert_float(Progress.hour).is_equal_approx(19.25, EPS)
+	Progress.hour = was
+
+
+func test_glow_skips_the_light_and_masks_are_kept_up_to_date() -> void:
+	var area: Area = Area.new()
+	area.time = Area.TimeMode.FIXED
+	area.atmosphere = load("res://content/atmospheres/night.tres")
+	var layer: DepthLayer = DepthLayer.new()
+	layer.name = "-300"
+	area.add_child(layer)
+	var lamp: LampGlow = LampGlow.new()
+	layer.add_child(lamp)
+	var window: Sprite2D = Sprite2D.new()
+	var wm: ShaderMaterial = ShaderMaterial.new()
+	wm.shader = load("res://fx/depth.gdshader")
+	wm.set_shader_parameter(&"masked", true)
+	window.material = wm
+	layer.add_child(window)
+	for n: Node in [layer, lamp, window]:
+		n.owner = area  # as in a saved area (find_children looks at owned nodes)
+	add_child(area)
+	auto_free(area)
+	assert_bool(lamp.is_in_group(Area.GLOW)).is_true()
+	var gm: ShaderMaterial = area._glow_mats[layer][0]
+	assert_bool(gm.get_shader_parameter(&"lit")).is_false()  # glow: haze only
+	assert_float(gm.get_shader_parameter(&"amount")).is_greater(0.0)
+	assert_bool(area._masked.has(window)).is_true()
+	assert_float(area._masked[window]).is_equal(-300.0)
+	assert_bool(wm.get_shader_parameter(&"lit")).is_true()
+	assert_float(wm.get_shader_parameter(&"glow")).is_equal_approx(1.0, EPS)
+	assert_float(area.glow_now()).is_equal_approx(1.0, EPS)
+	assert_float(LampGlow.dot_radius(0.0, 100.0, 10.0, 1.0)).is_equal(5.0)
+	assert_float(LampGlow.dot_radius(50.0, 100.0, 10.0, 0.5)).is_equal(1.25)
+	assert_float(LampGlow.dot_radius(120.0, 100.0, 10.0, 1.0)).is_equal(0.0)

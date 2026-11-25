@@ -1471,3 +1471,19 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** open `areas/town.tscn`, drag `day`, `dusk`, `night` from `content/atmospheres/` onto the root's atmosphere (editor) and F6 to see it in game. Tune the presets in the Workshop's Atmospheres section; open areas update live. If `game/play.tscn` was open in the editor, reload it from disk (Bullets and Fx got the glow group).
 
 **Next:** L2 (the clock and time settings).
+
+## L2: the clock and time settings (2026-11-24). Stop for Chris.
+
+- **The day cycle:** `content/day_cycle.tres` (`DayCycleDef`): keyframes (`DayKey`: an hour and an atmosphere). Now: night 4:30 → **dawn** 6:00 (new preset) → day 9:00 → day 16:00 → dusk 18:30 → night 21:00. `look_at(t)` mixes the two keys around `t` (`AtmosphereDef.mix`, every field lerped), wrapping past midnight. `preview_hour` is what the editor shows.
+- **The clock:** `WorldTime` (`game/world_time.gd`). **Not an autoload:** the open editor rewrote `project.godot` and dropped the autoload line, so it's a static class the area you're in steps once a frame (`WorldTime.tick` in `Area._process`). So it stops while paused and outside areas (playground). The hour is `Progress.hour` (saved and loaded; a new game starts at 9:00). Speed: **`Tune.day_minutes`** (default 24: one game hour per real minute; 0 stops it).
+- **`Area.time`** (`TimeMode`): **live** (default) follows the clock; **held** takes the clock (`WorldTime.hold`) until you leave, so it resumes from the same time; **fixed** uses the area's own atmosphere. In live / held areas the cycle sets colours, light and sky, and the area's atmosphere keeps only its **two strengths** (so upper-atmosphere stays hazy). The editor shows live / held areas at the cycle's `preview_hour`.
+- **Glow:** `AtmosphereDef.glow` (0–1; dawn 0.3, day 0, dusk 0.6, night 1), blended with time like the rest. Per object: the **`glow` group** (Node → Groups) skips the light step; in a depth layer it keeps the haze (its own haze-only material). **Painted glow masks:** give a sprite its own `ShaderMaterial` with `fx/depth.gdshader`, turn on `masked`, set `glow_mask` (white = glows): the area keeps its look current, the mask's white parts skip the light and brighten by `glow × glow_boost`.
+- **Example:** `LampGlow` (`areas/pieces/lamp_glow.gd`): a halftone halo whose dots grow with the area's `glow_now()`; nothing by day, full at night. Not placed in any area (rail is likely open in your editor); add one as a child of a layer.
+- **Scrub:** `[` and `]` an hour back / on (debug HUD, any time in game); F1's readout shows the time and "(held)".
+- **Checked:** rail rendered in game at 6:30, 12:00, 19:00 and 0:00 (live, with a LampGlow): day neutral, dusk warm, night blue, lines black, the lamp's dots grow into the night.
+- **Your scene edits** (rail, town, wave now use `dusk.tres`; `project.godot` window mode) are left uncommitted. With `time` live those areas follow the clock; set `time` to fixed to see `dusk` itself. My render run went through rail, so your save may now point at rail.
+- Tests: `around` (keys, wrap both ways), `look_at` at a key / halfway / past midnight / past 24, the game's cycle, `mix`, the clock's maths, held pauses and leaving resumes, live / fixed areas and a clock move redrawing, save and load of the hour, glow nodes haze-only and masks kept current, the lamp's dot maths. **180 of 181 pass** (the old world editor one).
+
+**To try:** open rail, F6, F1 for the readout; press `]` a few times through dusk into night (or set `Tune.day_minutes` to 2 in Remote to watch it run). Set rail's `time` to held, note the time, travel out and back. In the editor, change `content/day_cycle.tres` → `preview_hour` and watch open areas follow. Drop a LampGlow into rail.
+
+**Next:** L3 (light sources: PointLight2D with the custom light, terrain shadows).

@@ -105,7 +105,7 @@ func test_shader_has_the_haze_and_the_light() -> void:
 	var names: Array = (load("res://fx/depth.gdshader") as Shader).get_shader_uniform_list().map(
 		func(u: Dictionary) -> String: return u.name)
 	assert_array(names).contains_exactly_in_any_order(["color", "amount", "lit", "tint", "brightness",
-		"saturation", "shadow", "line_lum", "line_sat"])
+		"saturation", "shadow", "line_lum", "line_sat", "glow", "masked", "glow_mask", "glow_boost"])
 
 
 func test_backdrop_depth_from_name() -> void:
@@ -136,6 +136,7 @@ func test_backdrop_sky_through_its_look() -> void:
 
 func test_area_tints_the_backdrop_and_zones_reach_it() -> void:
 	var area: Area = Area.new()
+	area.time = Area.TimeMode.FIXED  # its own atmosphere, not the clock's
 	var b: Backdrop = Backdrop.new()
 	b.name = Backdrop.NAME
 	area.add_child(b)

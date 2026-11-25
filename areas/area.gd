@@ -31,6 +31,8 @@ const OUTLINE_PX: float = 3.0
 @export var show_hud: bool = true
 ## The air: its layers fade toward the background colour behind and the foreground colour in
 ## front. Empty: a subtle default. Changes show on the layers in the editor straight away.
+## With `time` live or held, the day cycle (content/day_cycle.tres) sets the colours, light and
+## sky; only this atmosphere's two strengths are kept.
 @export var atmosphere: AtmosphereDef:
 	set(v):
 		if atmosphere != null and atmosphere.changed.is_connected(apply_air):
@@ -39,6 +41,13 @@ const OUTLINE_PX: float = 3.0
 		if atmosphere != null and Engine.is_editor_hint():
 			atmosphere.changed.connect(apply_air)
 		apply_air()
+## Live: follows the world clock as you play. Held (towns): the time you arrived; the clock pauses
+## while you're here. Fixed: `atmosphere` as it is, whatever the time. The editor shows live and
+## held areas at the cycle's preview hour.
+@export var time: TimeMode = TimeMode.LIVE:
+	set(v):
+		time = v
+		apply_air()
 ## Music while in this room (`content/music/*.tres`). Empty: the general game music.
 @export var music: MusicDef
 ## What the room allows. Normal: everything. Peaceful: no primaries or specials (every heavy is
@@ -46,6 +55,9 @@ const OUTLINE_PX: float = 3.0
 @export var category: Category = Category.NORMAL
 
 enum Category { NORMAL, PEACEFUL }
+enum TimeMode { LIVE, HELD, FIXED }
+## The clock moves this many hours before the look is redrawn.
+const TIME_STEP: float = 0.01
 
 ## Every solid polygon (StaticBody2D collision and solid AreaShapes), in world space.
 var solids: Solids = Solids.new()
@@ -62,8 +74,14 @@ var _air_mats: Dictionary = {}  ## layer (DepthLayer, Parallax2D or Backdrop) �
 ## The play layer's light (depth 0: the light step, no haze), on every play root (play_roots()).
 var _play_mat: ShaderMaterial
 var _play_roots: Dictionary = {}  ## CanvasItem → true
-## Nodes in this group skip the light step, with their children (shots, effects, lamps: L2's glow).
-const GLOW: StringName = &"glow"
+## Nodes in this group skip the light step, with their children (shots, effects, lamps). In a
+## depth layer they keep its haze.
+const GLOW: StringName = AtmosphereDef.GLOW
+var _glow_mats: Dictionary = {}  ## depth layer → [haze-only ShaderMaterial, Array of its glow nodes]
+var _masked: Dictionary = {}  ## item with a glow mask (AtmosphereDef.is_masked) → its depth
+var _time_air: AtmosphereDef  ## the day cycle's look at _time_hour (live and held areas)
+var _time_hour: float = -1.0
+var _glow_now: float = 0.0
 ## Editor only: draws the room's bounds over everything (not saved: it has no owner).
 var _bounds: Node2D
 
@@ -74,8 +92,13 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_process(false)
 		_add_bounds()
+		var cyc: DayCycleDef = DayCycleDef.main()
+		if cyc != null and not cyc.changed.is_connected(apply_air):
+			cyc.changed.connect(apply_air)
 		apply_air()
 		return
+	if time == TimeMode.HELD:
+		WorldTime.hold(self)
 	process_priority = 1000  # after the camera has moved this frame
 	for body: Node in find_children("*", "StaticBody2D"):
 		for shape: Node in body.find_children("*", "CollisionPolygon2D"):
@@ -168,10 +191,17 @@ func view_rect() -> Rect2:
 	return Rect2(a, inv * vp - a)
 
 
+func _exit_tree() -> void:
+	if not Engine.is_editor_hint():
+		WorldTime.release(self)
+
+
 func _process(delta: float) -> void:
+	WorldTime.tick(delta)
+	_follow_time()
+	_ease_air(delta)
 	if _layers.is_empty():
 		return
-	_ease_air(delta)
 	var r: Rect2 = view_rect()
 	var center: Vector2 = r.get_center()
 	var cam: Camera2D = get_viewport().get_camera_2d()
@@ -202,6 +232,20 @@ func _ease_air(delta: float) -> void:
 	show_air(_air_zone.atmosphere if _air_zone != null else air(), _air_k)
 
 
+## Live and held areas: when the clock has moved on, the look is redrawn at the new hour.
+func _follow_time() -> void:
+	if time == TimeMode.FIXED or _time_air == null:
+		return
+	if absf(angle_difference(WorldTime.hour() * TAU / 24.0, _time_hour * TAU / 24.0)) * 24.0 / TAU >= TIME_STEP:
+		_time_air = null
+		_air_drawn = [null, -1.0]
+
+
+## How bright glow things are now (the look's glow, with a zone's blend): LampGlow reads it.
+func glow_now() -> float:
+	return _glow_now
+
+
 ## Every tinted layer shows `w` of the way from this area's air to `to`.
 func show_air(to: AtmosphereDef, w: float) -> void:
 	for layer: Node in _air_mats:
@@ -214,15 +258,39 @@ func show_air(to: AtmosphereDef, w: float) -> void:
 			b.set_sky(mid)
 	if _play_mat != null:
 		AtmosphereDef.set_look(_play_mat, AtmosphereDef.blend(air(), to, 0.0, w))
+	for layer: Node in _glow_mats:
+		AtmosphereDef.set_look(_glow_mats[layer][0], AtmosphereDef.blend(air(), to, depth_of(layer), w), true)
+	for item: Node in _masked:
+		if is_instance_valid(item):
+			AtmosphereDef.set_look((item as CanvasItem).material, AtmosphereDef.blend(air(), to, _masked[item], w))
+	_glow_now = float(AtmosphereDef.blend(air(), to, 0.0, w).glow)
 
 
-## The atmosphere in use: the area's, else a subtle default.
+## The atmosphere in use: live and held areas, the day cycle's look at the hour (keeping this
+## area's strengths); fixed (or no cycle), the area's own, else a subtle default.
 func air() -> AtmosphereDef:
+	if time != TimeMode.FIXED:
+		var t: AtmosphereDef = _time_look()
+		if t != null:
+			return t
 	if atmosphere != null:
 		return atmosphere
 	if _default_air == null:
 		_default_air = AtmosphereDef.new()
 	return _default_air
+
+
+func _time_look() -> AtmosphereDef:
+	if _time_air == null:
+		var cyc: DayCycleDef = DayCycleDef.main()
+		if cyc == null:
+			return null
+		_time_hour = cyc.preview_hour if Engine.is_editor_hint() else WorldTime.hour()
+		_time_air = cyc.look_at(_time_hour)
+		if _time_air != null and atmosphere != null:
+			_time_air.background_strength = atmosphere.background_strength
+			_time_air.foreground_strength = atmosphere.foreground_strength
+	return _time_air
 
 
 ## Tints every depth layer (DepthLayers, hand-made Parallax2Ds and the Backdrop) by the
@@ -231,10 +299,17 @@ func air() -> AtmosphereDef:
 func apply_air() -> void:
 	if not is_inside_tree():
 		return
+	_time_air = null
 	for layer: Node in _air_mats:
 		if is_instance_valid(layer):
 			_tint(layer, null)
 	_air_mats.clear()
+	for layer: Node in _glow_mats:
+		for g: Node in _glow_mats[layer][1]:
+			if is_instance_valid(g):
+				AtmosphereDef.tint(g, null)
+	_glow_mats.clear()
+	_masked.clear()
 	for root: Node in _play_roots:
 		if is_instance_valid(root):
 			light_tree(root, null, true)
@@ -248,6 +323,18 @@ func apply_air() -> void:
 		var m: ShaderMaterial = AtmosphereDef.material(air().look(d))
 		_tint(layer, m)
 		_air_mats[layer] = m
+		var glows: Array[CanvasItem] = glow_nodes(layer)
+		if not glows.is_empty():
+			var gm: ShaderMaterial = AtmosphereDef.material(air().look(d))
+			AtmosphereDef.set_look(gm, air().look(d), true)
+			for g: CanvasItem in glows:
+				AtmosphereDef.tint(g, gm)
+			_glow_mats[layer] = [gm, glows]
+	for n: Node in find_children("*", "CanvasItem", true, false):
+		if AtmosphereDef.is_masked(n):
+			_masked[n] = _depth_above(n)
+			AtmosphereDef.set_look((n as CanvasItem).material, air().look(_masked[n]))
+	_glow_now = air().glow
 	_play_mat = AtmosphereDef.material(air().look(0.0))
 	for root: CanvasItem in play_roots(self):
 		light_tree(root, _play_mat, true)
@@ -272,6 +359,27 @@ static func play_roots(n: Node) -> Array[CanvasItem]:
 		else:
 			out.append_array(play_roots(c))
 	return out
+
+
+## The topmost glow nodes under `n` (not inside another glow node).
+static func glow_nodes(n: Node) -> Array[CanvasItem]:
+	var out: Array[CanvasItem] = []
+	for c: Node in n.get_children():
+		if c is CanvasItem and c.is_in_group(GLOW):
+			out.append(c)
+		else:
+			out.append_array(glow_nodes(c))
+	return out
+
+
+## The depth of the nearest layer above `n` (0: none, the play layer).
+static func _depth_above(n: Node) -> float:
+	var p: Node = n.get_parent()
+	while p != null and not p is Area:
+		if p is DepthLayer or p is Parallax2D:
+			return depth_of(p)
+		p = p.get_parent()
+	return 0.0
 
 
 static func _holds_apart(n: Node) -> bool:

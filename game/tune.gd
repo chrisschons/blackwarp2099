@@ -21,6 +21,10 @@ extends Node
 ## Face the mouse even when playing with keys.
 @export var always_face_mouse: bool = false
 
+@export_group("Time")
+## One full day (24 hours) every this many real minutes (0: the clock stands still).
+@export_range(0, 120, 0.5, "suffix:min") var day_minutes: float = 24.0
+
 @export_group("Camera")
 @export_range(0, 300, 1) var look_ahead: float = 80.0
 ## Fraction of the way to the target per 60 fps frame.

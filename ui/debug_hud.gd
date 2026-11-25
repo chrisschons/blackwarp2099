@@ -25,6 +25,8 @@ func _process(_delta: float) -> void:
 	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
 		c.player.hp, c.player.max_hp, "   (god)" if Tune.god else "", Progress.level, Progress.ink,
 		Progress.ink_to_next(Progress.level), Progress.scrap]
+	text += "\ntime %02d:%02d%s   ([ ]: an hour back / on)" % [int(WorldTime.hour()), int(fmod(WorldTime.hour(), 1.0) * 60.0),
+		"   (held)" if WorldTime.held() else ""]
 	var room: Area = Area.current(c)
 	var waves: Array[Node] = room.find_children("*", "WaveSpawner", true, false) if room != null else []
 	if not waves.is_empty():  # (a stand-in until the wave HUD, W2)
@@ -45,6 +47,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_stress()
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
 		Run.surge = 1.0
+	if k != null and k.pressed and k.keycode == KEY_BRACKETLEFT:  # the clock an hour back / on
+		WorldTime.set_hour(WorldTime.hour() - 1.0)
+	if k != null and k.pressed and k.keycode == KEY_BRACKETRIGHT:
+		WorldTime.set_hour(WorldTime.hour() + 1.0)
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F1:
 		visible = not visible
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4:

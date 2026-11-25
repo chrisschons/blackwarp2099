@@ -10,6 +10,8 @@ signal leveled(level: int)
 const PATH: String = "user://progress.json"
 const VERSION: int = 1
 const START_WEAPONS: Array[String] = ["crystals", "shards"]
+## A new game starts in the morning.
+const START_HOUR: float = 9.0
 
 var level: int = 1
 var ink: int = 0
@@ -26,6 +28,8 @@ var visited: Array[String] = []
 var flags: Dictionary = {}
 ## Area id → the keys of enemies there that stay dead.
 var cleared: Dictionary = {}
+## The world clock's hour, 0–24 (WorldTime runs it).
+var hour: float = START_HOUR
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH
 
@@ -81,6 +85,7 @@ func reset() -> void:
 	visited = []
 	flags = {}
 	cleared = {}
+	hour = START_HOUR
 	changed.emit()
 
 
@@ -120,6 +125,7 @@ func to_dict() -> Dictionary:
 		"visited": visited,
 		"flags": flags,
 		"cleared": cleared,
+		"hour": hour,
 	}
 
 
@@ -133,6 +139,7 @@ func from_dict(d: Dictionary) -> void:
 	room = str(d.get("room", ""))
 	at = str(d.get("at", ""))
 	visited = _strings(d.get("visited", []))
+	hour = fposmod(float(d.get("hour", START_HOUR)), 24.0)
 	flags = d.get("flags", {}) if d.get("flags") is Dictionary else {}
 	cleared = {}
 	var c: Variant = d.get("cleared", {})
