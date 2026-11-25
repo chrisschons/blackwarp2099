@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/effects/drip-splash.tres" id="3_s"]
+
+[sub_resource type="Curve" id="Curve_size"]
+_data = [Vector2(0, 0.2), 0.0, 2.6666667, 1, 1, Vector2(0.3, 1), 2.6666667, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.85, 1), 0.0, -6.666667, 1, 1, Vector2(1, 0), -6.666667, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_drip"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+rate = 6.0
+from = 4
+from_edge = true
+edge_facing = 90.0
+edge_tolerance = 40.0
+aim = 1
+angle = 1.5708
+arc = 0.0
+life = 2.2
+life_plus = 0.6
+size = 3.0
+size_plus = 1.5
+size_over = SubResource("Curve_size")
+hang = 0.5
+hang_plus = 0.9
+gravity = 800.0
+particle = 1
+drip_stretch = 3.0
+drip_full_at = 400.0
+outline = 1.0
+collide = true
+bounces = 0
+rest_time = 0.05
+on_land = ExtResource("3_s")
+on_land_max = 6
+
+[resource]
+script = ExtResource("2_d")
+name = "Drips (from down-facing edges; for an AmbientEffect)"
+color = Color(0.62, 0.78, 0.85, 1)
+loop = true
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_drip")])

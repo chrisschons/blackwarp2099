@@ -1600,3 +1600,21 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** wave or town: bomb a wall or the floor (any blast weapon), shoot walls with a primary (chips), then `]` to night and do it again. In the Workshop's Effects: `debris` with Ground on (bounces, `rest_speed`, `rest_time`); `dust-puff` (its halftone `size` and `strength`, the alpha curve).
 
 **Next:** P3 (scenery emitters: AmbientEffect, polygon and edge emitters, glints).
+
+## P3: scenery emitters and polygon shapes (2026-11-25). Stop for Chris.
+
+- **`AmbientEffect`** (`areas/pieces/ambient_effect.gd`): place it anywhere (a depth layer, the play layer, a moving thing) and it loops an effect in place. Its particles live and draw in its own space, so they move and parallax with it and take its layer's light and haze. An unlit effect joins the glow group. Settings: `effect`, `playing`, `cap`, `sleep_off_screen` + `margin` (no stepping or emitting while its shape is off screen), `shape` (a Polygon2D; default the first Polygon2D child, hidden while playing, so it shows in the editor as a guide), `from_solids`, `hit_solids` (colliding layers hit the area's solids: play layer only; off for depth layers). `on_land_max` counts per second here. ActiveWhen works as is.
+- **Fx refactor for sharing:** `Fx.emit_into`, `Fx.rate_count`, `Fx.step_particle`, `Fx.draw_group` are static now; Fx and AmbientEffect both use them (no copies).
+- **Polygon emitters** (`From = Polygon`, `EmitShape` in `game/emit_shape.gd`): inside (triangles picked by area, a uniform point) or on edges (`from_edge`: picked by length) with a facing filter (`edge_facing` in degrees, 90 = down; `edge_tolerance`). **`Aim.NORMAL`** (out of the edge) and **`Aim.ALONG`**. With **`from_solids`**, the area's solid outlines in view are the shape (looked up 4× a second).
+- **`hang` / `hang_plus`:** a particle stays still (growing) before it moves: drips gathering.
+- **`GLINT` particle:** a baked 4-point star whose size pulses in and out over its life.
+- **DRIP takes `outline`** now (an ink edge under it), so drips read on the art.
+- **Content:** `drips.tres` (down-facing edges, a hang, then gravity, ink-edged DRIPs, lit, a `drip-splash` on landing), `drip-splash.tres`, `sequin-glints.tres` (glints inside a polygon, glowing).
+- **In rail:** `Layers/-300/Drips` (a hand-drawn shape along the bottom of the -300 rock: parallaxes, lit); `Layers/0 play/Drips_solids` (`from_solids`: drips under every rock with solids, splashing where they land on solids); `Pieces/Npc_sequins` at (260, 520) near the start, with `Sequins` glinting on a `Dress` polygon. NPCs are a drawn placeholder with no rig, so the glints sit on the NPC (they move with it), not on a rig part. **This commit includes your uncommitted rail edits** (the three rocks with collision polygons in the play layer); the solids drips use them.
+- **Checked** (a scripted windowed run in rail): emitters off screen report asleep and don't step; the solid rocks' drips hang and fall with their ink edges; the -300 drips run while their rock is near the view; glints show as stars on the NPC. Drips started out too faint (1.6 px, no edge), so they're now 3 px with an ink edge at 6 a second; tune in the lab or on the node. I didn't take a hitch-log baseline for "off-screen costs nothing" (the sleep test covers the logic; the F1 readout and `reports/hitches.log` will show it in play).
+- **Found (not from this):** `lamp_light.gd:51` logs `Parameter "t" is null` (`texture_remove_from_texture_atlas`) once in windowed runs of rail.
+- Tests (`tests/test_emitters.gd`, 10): inside sampling uniform by area (an L), edge sampling by length, the facing filter, outward normals for both windings, `Aim.NORMAL` points out, `in_rect`, `awake`, an off-screen AmbientEffect doesn't step (and does once sleep is off), particles live in the parent's space, hang then fall. Full run: **231 of 233**; the same two failing.
+
+**To try:** rail: watch under the rocks near x 4700–5000 (drips from solids) and the -300 rock near x 2000 (parallax drips); `]` to night (they dim). The Sequins NPC is next to the start. In the inspector, pick the `Drips` node to change its shape or the effect's `rate`, `hang`, `size`.
+
+**Next:** P4 (wind).

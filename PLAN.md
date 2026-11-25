@@ -9,7 +9,7 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 | 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | done |
 | 4 | `plans/backdrop-atmosphere.md`: the backdrop gets the atmosphere (depth from its name, default -1000) | done |
 | 5 | `plans/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock, L1b overlays and gradient light, L3 light sources, L4 day and night town) | done (L5 underground later) |
-| 6 | `plans/particles.md`: P1 sparks (streaks, bounce, embers, effect shader warm-up), P2 debris and dust (shards, settling, lit effects), P3 scenery emitters (AmbientEffect, polygon and edge emitters, glints), P4 wind, P5 dust clouds and a smoke column | P1–P2 done, P3 next |
+| 6 | `plans/particles.md`: P1 sparks (streaks, bounce, embers, effect shader warm-up), P2 debris and dust (shards, settling, lit effects), P3 scenery emitters (AmbientEffect, polygon and edge emitters, glints), P4 wind, P5 dust clouds and a smoke column | P1–P3 done, P4 next |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.

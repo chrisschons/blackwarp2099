@@ -6,10 +6,10 @@ extends Resource
 ## (base + up to plus); "scales" says which part an effect's `power` multiplies.
 
 enum Kind { EMITTER, SHAPE, RIBBON, FEEL, SHADER }
-enum Aim { DIR, FIXED, OUT }
-enum From { POINT, CIRCLE, LINE, BOX }
+enum Aim { DIR, FIXED, OUT, NORMAL, ALONG }
+enum From { POINT, CIRCLE, LINE, BOX, POLYGON }
 enum Scales { NONE, PLUS, ALL }
-enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK, SHARD }
+enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK, SHARD, GLINT }
 enum Turn { ALONG, SPIN }
 enum Shape { RING, DISC }
 
@@ -42,9 +42,16 @@ enum Shape { RING, DISC }
 @export var rate_range: Vector2 = Vector2(0, 600)
 @export var from: From = From.POINT
 @export_range(0, 1000, 1) var from_radius: float = 0.0
-## Circle: only on its edge.
+## Circle or polygon: only on its edge. Polygon: the shape is an AmbientEffect's Polygon2D (or the
+## area's solids); its emitters only.
 @export var from_edge: bool = false
+## Polygon edges: only those whose outward normal is within `edge_tolerance` of this (degrees: 0
+## right, 90 down, -90 up; 180 tolerance: every edge).
+@export_range(-180, 180, 1, "suffix:°") var edge_facing: float = 90.0
+@export_range(0, 180, 1, "suffix:°") var edge_tolerance: float = 180.0
 @export var from_size: Vector2 = Vector2.ZERO
+## Aim: Dir (the caller's), Fixed (`angle`), Out (from a circle's middle), Normal (out of a polygon
+## edge), Along (a polygon edge).
 @export var aim: Aim = Aim.DIR
 @export_range(-6.2832, 6.2832, 0.01) var angle: float = 0.0
 ## Spread round the aim (6.28: all round).
@@ -61,6 +68,9 @@ enum Shape { RING, DISC }
 @export var size_scales: Scales = Scales.NONE
 @export var size_over: Curve
 @export_range(0, 200, 0.5) var grow: float = 0.0
+## Hangs still this long before it moves (a drip gathering), up to `hang_plus` more.
+@export_range(0, 10, 0.05, "suffix:s") var hang: float = 0.0
+@export_range(0, 10, 0.05, "suffix:s") var hang_plus: float = 0.0
 @export_range(0, 30, 0.1) var drag: float = 0.0
 @export_range(-3000, 3000, 10) var gravity: float = 0.0
 @export var drift: Vector2 = Vector2.ZERO
@@ -155,8 +165,8 @@ func _validate_property(property: Dictionary) -> void:
 
 const _members: Dictionary = {
 	"Emitter": ["burst", "count_share", "rate", "rate_by_speed", "rate_max", "rate_range", "from", "from_radius", "from_edge",
-		"from_size", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
-		"size", "size_plus", "size_scales", "size_over", "grow", "drag", "gravity", "drift", "jitter", "flow_strength",
+		"from_size", "edge_facing", "edge_tolerance", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
+		"size", "size_plus", "size_scales", "size_over", "grow", "hang", "hang_plus", "drag", "gravity", "drift", "jitter", "flow_strength",
 		"flow_scale", "flow_speed", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
 		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
 		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],

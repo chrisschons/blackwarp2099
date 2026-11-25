@@ -27,6 +27,8 @@ static var DOT: Texture2D = _make_dot(64)
 ## A white stroke tapering from a point (tail, left) to a round head (right): streaks draw as it,
 ## stretched and turned, so they batch like DOT.
 static var STREAK: Texture2D = _make_streak(128, 32)
+## A 4-point star (two crossed tapered strokes and a bright middle): glints and sequins.
+static var GLINT: Texture2D = _make_glint(64)
 ## Jagged white pieces with an ink edge (debris), one picked per shard particle.
 static var SHARDS: Array[Texture2D] = _make_shards(6, 48)
 ## A settled particle turns to ink over the first half of this, then fades out over the second.
@@ -69,14 +71,14 @@ const SHADER_PARAMS: Dictionary = { "edgeColor": "edge_color" }
 func _ready() -> void:
 	_under_node = Node2D.new()
 	_under_node.z_index = -1  # under the shots
-	_under_node.draw.connect(func() -> void: _draw_group(_under_node, _under))
+	_under_node.draw.connect(func() -> void: draw_group(_under_node, _under))
 	add_child(_under_node)
 	_lit_under_node = Node2D.new()
 	_lit_under_node.z_index = -1
-	_lit_under_node.draw.connect(func() -> void: _draw_group(_lit_under_node, _lit_under))
+	_lit_under_node.draw.connect(func() -> void: draw_group(_lit_under_node, _lit_under))
 	add_child(_lit_under_node)
 	_lit_node = Node2D.new()
-	_lit_node.draw.connect(func() -> void: _draw_group(_lit_node, _lit))
+	_lit_node.draw.connect(func() -> void: draw_group(_lit_node, _lit))
 	add_child(_lit_node)
 	_screen = CanvasLayer.new()
 	_screen.layer = 2  # over the world and the halftone, under Surge and the HUD
@@ -218,7 +220,7 @@ func _own_layer(inst: Dictionary) -> void:
 		return
 	inst.own = { "parts": [], "shapes": [], "ribbons": [] }
 	var drawer: Node2D = Node2D.new()
-	drawer.draw.connect(func() -> void: _draw_group(drawer, inst.own))
+	drawer.draw.connect(func() -> void: draw_group(drawer, inst.own))
 	var top: Node2D = drawer
 	var mats: Array[Dictionary] = []
 	var group_mat: ShaderMaterial = null
@@ -275,7 +277,7 @@ static func share(count: int, part: float, roll: float) -> int:
 	return int(x) + (1 if roll < x - floorf(x) else 0)
 
 
-func _spread(base: float, plus: float, scales: EffectLayer.Scales, power: float) -> float:
+static func _spread(base: float, plus: float, scales: EffectLayer.Scales, power: float) -> float:
 	var all: float = power if scales == EffectLayer.Scales.ALL else 1.0
 	var part: float = power if scales != EffectLayer.Scales.NONE else 1.0
 	return base * all + (randf() * plus * part if plus > 0.0 else 0.0)
@@ -316,7 +318,12 @@ func _fire(inst: Dictionary, L: EffectLayer) -> void:
 
 
 func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
-	var g: Dictionary = _group(inst)
+	emit_into(_group(inst), inst, L, n)
+
+
+## Adds n of layer L's particles to group g (`parts`), for the playing instance `inst` (at, dir,
+## color, power, set; `shapes`: an EmitShape per polygon layer). Static: AmbientEffect emits the same.
+static func emit_into(g: Dictionary, inst: Dictionary, L: EffectLayer, n: int) -> void:
 	var power: float = inst.power
 	var set_: Dictionary = inst.set
 	var aim: float = 0.0 if L.aim == EffectLayer.Aim.FIXED else (inst.dir as Vector2).angle()
@@ -336,6 +343,17 @@ func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
 				p += Vector2.from_angle(aim + PI / 2.0) * (randf() - 0.5) * L.from_size.x
 			EffectLayer.From.BOX:
 				p += Vector2((randf() - 0.5) * L.from_size.x, (randf() - 0.5) * L.from_size.y)
+			EffectLayer.From.POLYGON:  # (the shape is in the emitter's own space)
+				var at: Dictionary = EmitShape.sample((inst.get("shapes", {}) as Dictionary).get(L, {}), L.from_edge,
+					randf(), randf(), randf())
+				if at.is_empty():  # (no shape, or no edges facing that way)
+					return
+				p = at.p
+				var off: float = (randf() - 0.5) * L.arc if L.arc < TAU else 0.0
+				if L.aim == EffectLayer.Aim.NORMAL and at.has("n"):
+					a = (at.n as Vector2).angle() + L.angle + off
+				elif L.aim == EffectLayer.Aim.ALONG and at.has("t"):
+					a = (at.t as Vector2).angle() + L.angle + off
 		if L.jitter > 0.0:
 			p += Vector2(randf() - 0.5, randf() - 0.5) * 2.0 * L.jitter
 		var q: Dictionary = { "p": p, "v": Vector2.from_angle(a) * sp, "r": r, "life": life,
@@ -349,6 +367,10 @@ func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
 			q.pts = pts
 		if L.particle == EffectLayer.Particle.SHARD:
 			q.shard = randi() % SHARDS.size()
+		if L.particle == EffectLayer.Particle.GLINT:
+			q.rot = randf() * TAU
+		if L.hang > 0.0 or L.hang_plus > 0.0:
+			q.hang = L.hang + randf() * L.hang_plus
 		if L.on_land != null:  # (one counter per layer per play: on_land_max)
 			var lands: Dictionary = inst.get_or_add("lands", {})
 			q.land = lands.get_or_add(L, { "left": L.on_land_max })
@@ -420,14 +442,8 @@ func _physics_process(delta: float) -> void:
 				inst.fired[i] = true
 			if L.kind == EffectLayer.Kind.EMITTER and (L.rate > 0.0 or L.rate_by_speed) and inst.t >= L.at \
 					and not inst.stopped and (def.loop or inst.t < L.at + L.duration):
-				var r: float = L.rate
-				if L.rate_by_speed:
-					var k: float = clampf((inst.speed - L.rate_range.x) / maxf(1.0, L.rate_range.y - L.rate_range.x), 0.0, 1.0)
-					r = lerpf(L.rate, L.rate_max, k)
-				inst.acc[i] += r * delta
-				var n: int = int(inst.acc[i])
+				var n: int = rate_count(inst, i, L, delta)
 				if n > 0:
-					inst.acc[i] -= n
 					_emit(inst, L, n)
 		inst.t += delta
 		inst.over = inst.stopped or (not def.loop and inst.t >= _length(def) and not (inst.fired as Array).has(false))
@@ -484,6 +500,19 @@ func _step_owned(delta: float) -> void:
 	_owned = _owned.filter(func(i: Dictionary) -> bool: return not i.get("done", false))
 
 
+## How many of a rated layer's particles are due this step (its `rate`, or by the host's speed);
+## the fractions carry over in inst.acc[i].
+static func rate_count(inst: Dictionary, i: int, L: EffectLayer, delta: float) -> int:
+	var r: float = L.rate
+	if L.rate_by_speed:
+		var k: float = clampf((inst.speed - L.rate_range.x) / maxf(1.0, L.rate_range.y - L.rate_range.x), 0.0, 1.0)
+		r = lerpf(L.rate, L.rate_max, k)
+	inst.acc[i] += r * delta
+	var n: int = int(inst.acc[i])
+	inst.acc[i] -= n
+	return n
+
+
 static func _length(def: EffectDef) -> float:
 	var end: float = 0.0
 	for L: EffectLayer in def.layers:
@@ -527,6 +556,11 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 	if q.rest:
 		if q.has("rest_age"):
 			q.rest_age += delta
+		return
+	if q.get("hang", 0.0) > 0.0:  # gathering: still, growing
+		q.hang -= delta
+		if q.grow != 0.0:
+			q.r += q.grow * delta
 		return
 	var v: Vector2 = q.v
 	if L.gravity != 0.0:
@@ -645,6 +679,22 @@ static func _make_streak(w: int, h: int) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+static func _make_glint(px: int) -> Texture2D:
+	var img: Image = Image.create(px, px, true, Image.FORMAT_RGBA8)
+	var mid: float = (px - 1) / 2.0
+	for y: int in px:
+		for x: int in px:
+			var dx: float = absf(x - mid) / mid
+			var dy: float = absf(y - mid) / mid
+			# each arm: thin, tapering to a point at the edge; plus a small round core
+			var arm: float = maxf(clampf((1.0 - dy) * px * 0.06 - dx * mid, 0.0, 1.0),
+				clampf((1.0 - dx) * px * 0.06 - dy * mid, 0.0, 1.0))
+			var core: float = clampf(px * 0.09 - Vector2(x - mid, y - mid).length(), 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, maxf(arm, core)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 ## `count` jagged pieces, `px` square: 4–6 corners at uneven angles and radii, white with an ink
 ## edge (so a tint leaves the edge dark). Seeded, so they're the same every run.
 static func _make_shards(count: int, px: int) -> Array[Texture2D]:
@@ -686,7 +736,7 @@ static func _curve(c: Curve, u: float) -> float:
 
 
 func _draw() -> void:
-	_draw_group(self, _over)
+	draw_group(self, _over)
 
 
 ## A streak along `angle`, its head at p: half as wide as `size`'s diameter, `length` long behind.
@@ -695,7 +745,7 @@ static func streak(n: CanvasItem, p: Vector2, angle: float, length: float, size:
 	n.draw_texture_rect(STREAK, Rect2(-length, -size, length + size, size * 2.0), false, c)
 
 
-func _draw_group(n: CanvasItem, g: Dictionary) -> void:
+static func draw_group(n: CanvasItem, g: Dictionary) -> void:
 	for r: Dictionary in g.ribbons:
 		_draw_ribbon(n, r)
 	for s: Dictionary in g.shapes:
@@ -750,7 +800,7 @@ func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 	n.draw_set_transform(Vector2.ZERO)
 
 
-func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c: Color) -> void:
+static func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c: Color) -> void:
 	var p: Vector2 = q.p
 	var v: Vector2 = q.v
 	match L.particle:
@@ -758,6 +808,12 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 			if v.length_squared() > 1.0:
 				q.rot = v.angle()
 			streak(n, p, q.rot, streak_length(v.length(), L.streak, size), size, c)
+			n.draw_set_transform(Vector2.ZERO)
+		EffectLayer.Particle.GLINT:  # a star whose size pulses in and out over its life
+			var u: float = clampf(1.0 - q.life / q.max, 0.0, 1.0)
+			var k: float = sin(PI * u)
+			n.draw_set_transform(p, q.rot)
+			n.draw_texture_rect(GLINT, Rect2(-size * k, -size * k, size * k * 2.0, size * k * 2.0), false, c)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.SHARD:  # `size` is half its width
 			n.draw_set_transform(p, q.rot)
@@ -773,7 +829,9 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.DRIP:  # stretched along its way, more the faster it goes
 			var k: float = 1.0 + L.drip_stretch * minf(1.0, v.length() / L.drip_full_at)
-			n.draw_set_transform(p, v.angle(), Vector2(k, 1.0 / sqrt(k)))
+			n.draw_set_transform(p, v.angle() if v.length_squared() > 1.0 else PI / 2.0, Vector2(k, 1.0 / sqrt(k)))
+			if L.outline > 0.0:  # an ink edge under it
+				dot(n, Vector2.ZERO, size + L.outline, Color(INK, c.a))
 			dot(n, Vector2.ZERO, size, c)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.SPLAT:
@@ -792,7 +850,7 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 
 
 ## A tapering strip through where the host has been.
-func _draw_ribbon(n: CanvasItem, r: Dictionary) -> void:
+static func _draw_ribbon(n: CanvasItem, r: Dictionary) -> void:
 	var L: EffectLayer = r.L
 	var pts: Array = r.pts
 	if pts.size() < 2:
