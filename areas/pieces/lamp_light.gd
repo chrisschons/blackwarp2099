@@ -4,7 +4,7 @@ extends PointLight2D
 ## A lamp's light (plans/light.md L3): a real PointLight2D drawn by the depth shader's light():
 ## banded with halftone fringes, rims on edges facing it, lines black (or colour-hold / bleed).
 ## It lights the play layer and near layers only (light mask LAMP_MASK), follows the time's glow
-## (off by day) unless `always_on`, and casts hatched terrain shadows while playing. A LampGlow
+## (off by day) unless `always_on`, and casts halftone terrain shadows while playing. A LampGlow
 ## child is its visible source. The area's Lamps (areas/lamps.gd) passes these settings to the
 ## shader; the light's energy only says which lamp it is.
 
@@ -32,8 +32,13 @@ enum LineMode { BLACK, HOLD, BLEED }
 ## `hold`), or bleed (the light spills over them).
 @export var line_mode: LineMode = LineMode.BLACK
 @export_range(0, 1, 0.05) var hold: float = 0.4
-## Terrain casts hatched shadows from this lamp (while playing).
+## Terrain casts halftone shadows from this lamp (while playing).
 @export var shadows: bool = true
+enum ShadowPattern { DOTS, LINES }
+@export var shadow_pattern: ShadowPattern = ShadowPattern.DOTS
+## The shadow's dot grid (or line spacing), screen pixels.
+@export_range(3, 40, 0.5) var shadow_dot_size: float = 10.0
+@export var shadow_ink: Color = Color(0.04, 0.03, 0.08, 1.0)
 ## Give it a LampGlow halo as its source (made when there isn't one).
 @export var halo: bool = true
 

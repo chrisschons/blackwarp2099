@@ -616,3 +616,11 @@ func test_lamps_fill_the_table() -> void:
 	assert_float(bands[1]).is_equal(3.0)
 	var strength: PackedFloat32Array = area._play_mat.get_shader_parameter(&"lamp_strength")
 	assert_float(strength[0]).is_equal_approx(a.strength, EPS)  # night: glow 1
+
+
+func test_shadow_closeness_by_corner() -> void:
+	var q: PackedVector2Array = [Vector2(100, 0), Vector2(100, 10), Vector2(400, 40), Vector2(400, 0)]
+	var c: PackedColorArray = Lamps.closeness(q, Vector2.ZERO, 400.0)
+	assert_float(c[0].a).is_equal_approx(0.75, EPS)  # 100 of 400 away
+	assert_float(c[3].a).is_equal(0.0)  # at the reach
+	assert_float(c[2].a).is_equal(0.0)  # past it

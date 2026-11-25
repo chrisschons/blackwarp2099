@@ -7,7 +7,7 @@ extends Node
 ## it. It marks those layers' things with LampLight.LAMP_MASK so lamps light only them (not far
 ## mountains), skipping glow nodes and things with a material of their own. While playing, solid
 ## terrain gets LightOccluder2Ds (lamps cut off behind it) and each lamp with `shadows` gets hatched
-## shadow shapes behind the play layer, thinning out with distance and following the lamp's
+## shadow shapes (halftone dots) behind the play layer, shrinking with distance and following the lamp's
 ## brightness. More than 8 lamps share the 8th row.
 
 const ROWS: int = 8
@@ -216,8 +216,9 @@ func _build_hatch(l: LampLight, at: Vector2, old: ShaderMaterial) -> void:
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = load("res://fx/hatch.gdshader")
 	var reach: float = l.radius * l.global_scale.x
-	m.set_shader_parameter(&"light_pos", at)
-	m.set_shader_parameter(&"radius", reach)
+	m.set_shader_parameter(&"pattern", int(l.shadow_pattern))
+	m.set_shader_parameter(&"spacing", l.shadow_dot_size)
+	m.set_shader_parameter(&"ink", l.shadow_ink)
 	var inv: Transform2D = _shadows.global_transform.affine_inverse()
 	for poly: PackedVector2Array in _solids:
 		if not near(poly, at, reach):
@@ -225,6 +226,7 @@ func _build_hatch(l: LampLight, at: Vector2, old: ShaderMaterial) -> void:
 		for q: PackedVector2Array in shadow_quads(poly, at, reach):
 			var p: Polygon2D = Polygon2D.new()
 			p.polygon = inv * q
+			p.vertex_colors = closeness(q, at, reach)
 			p.material = m
 			_shadows.add_child(p)
 	_hatch[l] = [m, at]
@@ -238,6 +240,15 @@ static func shadow_quads(poly: PackedVector2Array, light: Vector2, reach: float)
 		var a: Vector2 = poly[i]
 		var b: Vector2 = poly[(i + 1) % poly.size()]
 		out.append(PackedVector2Array([a, b, b + (b - light).normalized() * reach, a + (a - light).normalized() * reach]))
+	return out
+
+
+## Each corner's closeness to the light, 1 − distance / reach (0 past it), as white with that alpha:
+## the shadow shader's dot size.
+static func closeness(q: PackedVector2Array, light: Vector2, reach: float) -> PackedColorArray:
+	var out: PackedColorArray = []
+	for v: Vector2 in q:
+		out.append(Color(1, 1, 1, maxf(0.0, 1.0 - v.distance_to(light) / reach)))
 	return out
 
 
