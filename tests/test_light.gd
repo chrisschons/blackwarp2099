@@ -624,6 +624,10 @@ func test_shadow_closeness_by_corner() -> void:
 	assert_float(c[0].a).is_equal_approx(0.75, EPS)  # 100 of 400 away
 	assert_float(c[3].a).is_equal(0.0)  # at the reach
 	assert_float(c[2].a).is_equal(0.0)  # past it
+	assert_float(c[0].r).is_equal(1.0)  # the shadow starts at the edge's corners
+	assert_float(c[1].r).is_equal(1.0)
+	assert_float(c[2].r).is_equal(0.0)  # and ends at the far ones
+	assert_float(c[3].r).is_equal(0.0)
 
 
 # ---------------- L4: the day and night town ----------------

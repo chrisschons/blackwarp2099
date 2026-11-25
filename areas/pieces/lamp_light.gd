@@ -37,7 +37,9 @@ enum LineMode { BLACK, HOLD, BLEED }
 enum ShadowPattern { DOTS, LINES }
 @export var shadow_pattern: ShadowPattern = ShadowPattern.DOTS
 ## The shadow's dot grid (or line spacing), screen pixels.
-@export_range(3, 40, 0.5) var shadow_dot_size: float = 10.0
+@export_range(3, 40, 0.5) var shadow_dot_size: float = 12.0
+## How fast the shadow falls off from solid (behind the terrain) to nothing (its far end); 1: evenly.
+@export_range(0.5, 6, 0.1) var shadow_contrast: float = 2.5
 @export var shadow_ink: Color = Color(0.04, 0.03, 0.08, 1.0)
 ## Give it a LampGlow halo as its source (made when there isn't one).
 @export var halo: bool = true

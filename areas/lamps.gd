@@ -181,45 +181,45 @@ func _build_occluders() -> void:
 		holder.add_child(o)
 
 
-## Rebuilds a lamp's hatch shapes when it's new or has moved; sets every lamp's hatch brightness.
+## Rebuilds a lamp's shadow shapes when it's new or has moved; sets every lamp's shadow brightness.
+## The shapes live under the area itself, in world space like the terrain (not inside a depth
+## layer, which is scaled about the camera), drawn just behind the play layer.
 func _update_hatch(glow: float) -> void:
 	if _shadows == null:
 		_shadows = Node2D.new()
 		_shadows.name = "_Shadows"
 		_shadows.add_to_group(AtmosphereDef.GLOW)
-		var play: Node = null
 		for n: Node in area.find_children("*", "DepthLayer", true, false):
 			if is_zero_approx(Area.depth_of(n)):
-				play = n
+				_shadows.z_index = (n as Node2D).z_index - 1
 				break
-		if play != null:
-			play.add_child(_shadows, false, Node.INTERNAL_MODE_FRONT)  # drawn before the terrain
-		else:
-			_shadows.z_index = -1
-			area.add_child(_shadows, false, Node.INTERNAL_MODE_FRONT)
+		area.add_child(_shadows, false, Node.INTERNAL_MODE_FRONT)
 	for l: LampLight in _lamps:
 		if not l.shadows:
 			continue
 		var at: Vector2 = l.global_position
 		var h: Array = _hatch.get(l, [])
 		if h.is_empty() or (h[1] as Vector2).distance_to(at) > 1.0:
-			_build_hatch(l, at, h[0] if not h.is_empty() else null)
+			_build_hatch(l, at)
 			h = _hatch[l]
 		(h[0] as ShaderMaterial).set_shader_parameter(&"strength", clampf(brightness(l, glow), 0.0, 1.0))
 
 
-func _build_hatch(l: LampLight, at: Vector2, old: ShaderMaterial) -> void:
-	if old != null:
-		for c: Node in _shadows.get_children():
-			if c is Polygon2D and (c as Polygon2D).material == old:
-				c.queue_free()
+func _build_hatch(l: LampLight, at: Vector2) -> void:
+	var old: Array = _hatch.get(l, [])
+	if not old.is_empty():
+		for p: Polygon2D in old[2]:
+			if is_instance_valid(p):
+				p.queue_free()
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = load("res://fx/hatch.gdshader")
-	var reach: float = l.radius * l.global_scale.x
+	var reach: float = l.radius * absf(l.global_scale.x)
 	m.set_shader_parameter(&"pattern", int(l.shadow_pattern))
 	m.set_shader_parameter(&"spacing", l.shadow_dot_size)
 	m.set_shader_parameter(&"ink", l.shadow_ink)
+	m.set_shader_parameter(&"contrast", l.shadow_contrast)
 	var inv: Transform2D = _shadows.global_transform.affine_inverse()
+	var polys: Array[Polygon2D] = []
 	for poly: PackedVector2Array in _solids:
 		if not near(poly, at, reach):
 			continue
@@ -229,7 +229,8 @@ func _build_hatch(l: LampLight, at: Vector2, old: ShaderMaterial) -> void:
 			p.vertex_colors = closeness(q, at, reach)
 			p.material = m
 			_shadows.add_child(p)
-	_hatch[l] = [m, at]
+			polys.append(p)
+	_hatch[l] = [m, at, polys]
 
 
 ## The shadow of polygon `poly` from a light at `light`, out to `reach`: one quad per edge, from the
@@ -243,12 +244,12 @@ static func shadow_quads(poly: PackedVector2Array, light: Vector2, reach: float)
 	return out
 
 
-## Each corner's closeness to the light, 1 − distance / reach (0 past it), as white with that alpha:
-## the shadow shader's dot size.
+## A shadow quad's corners for the shadow shader: red 1 at the terrain edge (the quad's first two
+## corners) and 0 at the far end; alpha = closeness to the light, 1 − distance / reach (0 past it).
 static func closeness(q: PackedVector2Array, light: Vector2, reach: float) -> PackedColorArray:
 	var out: PackedColorArray = []
-	for v: Vector2 in q:
-		out.append(Color(1, 1, 1, maxf(0.0, 1.0 - v.distance_to(light) / reach)))
+	for i: int in q.size():
+		out.append(Color(1.0 if i < 2 else 0.0, 0, 0, maxf(0.0, 1.0 - q[i].distance_to(light) / reach)))
 	return out
 
 
