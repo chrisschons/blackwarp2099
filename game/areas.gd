@@ -18,7 +18,7 @@ const PROMPT_OUT: float = 0.1
 const PLAYGROUND: String = "res://tools/playground/playground.tscn"
 
 var world: WorldDef
-## Something you can use right now: { kind: "door" / "edge" / "npc" / "thing", node, label }.
+## Something you can use right now: { kind: "door" / "edge" / "npc" / "thing" / "use", node, label }.
 var focus: Dictionary = {}
 ## Use has a target this frame (an exit, NPC or thing in reach, or the talk box open).
 var can_use: bool = false
@@ -184,6 +184,11 @@ func _find_focus(room: Area, p: Player) -> Dictionary:
 		if d < Npc.RANGE and d < best_d:
 			best_d = d
 			best = { "kind": "npc", "node": n, "label": "Talk" }
+	for n: Node in room.get_tree().get_nodes_in_group(&"usable"):  # rest spots (anything with use_range / prompt / use)
+		var d: float = (n as Node2D).global_position.distance_to(p.position)
+		if d < float(n.call(&"use_range")) and d < best_d:
+			best_d = d
+			best = { "kind": "use", "node": n, "label": str(n.call(&"prompt")) }
 	if Combat.current != null:
 		for t: Thing in Combat.current.things:
 			var d: float = t.global_position.distance_to(p.position)
@@ -201,6 +206,8 @@ func _use(f: Dictionary) -> void:
 		(f.node as Npc).talk()
 	elif f.kind == "thing":
 		(f.node as Thing).use()
+	elif f.kind == "use":
+		f.node.call(&"use")
 
 
 # ---------------- the prompt bubble ("E  Go"), a fixed size on screen ----------------

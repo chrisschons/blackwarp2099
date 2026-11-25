@@ -624,3 +624,104 @@ func test_shadow_closeness_by_corner() -> void:
 	assert_float(c[0].a).is_equal_approx(0.75, EPS)  # 100 of 400 away
 	assert_float(c[3].a).is_equal(0.0)  # at the reach
 	assert_float(c[2].a).is_equal(0.0)  # past it
+
+
+# ---------------- L4: the day and night town ----------------
+
+func test_active_when_windows() -> void:
+	var night: Vector2 = ActiveWhen.window(ActiveWhen.When.NIGHT)
+	assert_bool(ActiveWhen.inside(22.0, night)).is_true()
+	assert_bool(ActiveWhen.inside(2.0, night)).is_true()  # past midnight
+	assert_bool(ActiveWhen.inside(6.9, night)).is_true()
+	assert_bool(ActiveWhen.inside(7.0, night)).is_false()  # the window's end isn't in it
+	assert_bool(ActiveWhen.inside(12.0, night)).is_false()
+	assert_bool(ActiveWhen.inside(21.0, night)).is_true()  # its start is
+	var day: Vector2 = ActiveWhen.window(ActiveWhen.When.DAY)
+	assert_bool(ActiveWhen.inside(12.0, day)).is_true()
+	assert_bool(ActiveWhen.inside(19.0, day)).is_false()
+	assert_bool(ActiveWhen.inside(19.0, ActiveWhen.window(ActiveWhen.When.DUSK))).is_true()
+	assert_bool(ActiveWhen.inside(30.0, day)).is_false()  # 30 h is 6 h
+	var hours: Vector2 = ActiveWhen.window(ActiveWhen.When.HOURS, 22.0, 4.0)
+	assert_bool(ActiveWhen.inside(23.0, hours)).is_true()
+	assert_bool(ActiveWhen.inside(3.0, hours)).is_true()
+	assert_bool(ActiveWhen.inside(5.0, hours)).is_false()
+	assert_bool(ActiveWhen.inside(5.0, ActiveWhen.window(ActiveWhen.When.ALWAYS))).is_true()
+
+
+func _held_area_with_npcs() -> Array:
+	var area: Area = Area.new()
+	area.time = Area.TimeMode.HELD
+	var night_npc: Npc = Npc.new()
+	var nw: ActiveWhen = ActiveWhen.new()
+	night_npc.add_child(nw)
+	var day_npc: Npc = Npc.new()
+	var dw: ActiveWhen = ActiveWhen.new()
+	dw.when = ActiveWhen.When.NOT_NIGHT
+	day_npc.add_child(dw)
+	area.add_child(night_npc)
+	area.add_child(day_npc)
+	return [area, night_npc, day_npc]
+
+
+func test_a_held_areas_nodes_follow_its_entry_time() -> void:
+	var was: float = Progress.hour
+	Progress.hour = 22.0
+	var a: Array = _held_area_with_npcs()
+	add_child(a[0])
+	auto_free(a[0])
+	var night_npc: Npc = a[1]
+	var day_npc: Npc = a[2]
+	assert_bool(night_npc.visible).is_true()
+	assert_bool(night_npc.is_in_group(&"npc")).is_true()
+	assert_bool(day_npc.visible).is_false()  # shut by night
+	assert_bool(day_npc.is_in_group(&"npc")).is_false()  # can't be talked to
+	assert_int(day_npc.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
+	WorldTime.step(3600.0)  # held: the clock doesn't move, nothing changes
+	assert_bool(day_npc.visible).is_false()
+	Progress.hour = 12.0
+	var b: Array = _held_area_with_npcs()
+	add_child(b[0])
+	auto_free(b[0])
+	assert_bool((b[1] as Npc).visible).is_false()
+	assert_bool((b[2] as Npc).visible).is_true()
+	assert_bool((b[2] as Npc).is_in_group(&"npc")).is_true()
+	Progress.hour = was
+
+
+func test_a_locked_door_stays_drawn() -> void:
+	var was: float = Progress.hour
+	Progress.hour = 23.0
+	var area: Area = Area.new()
+	var door: Exit = Exit.new()
+	var w: ActiveWhen = ActiveWhen.new()
+	w.when = ActiveWhen.When.NOT_NIGHT
+	w.hide = false
+	door.add_child(w)
+	area.add_child(door)
+	add_child(area)
+	auto_free(area)
+	assert_bool(door.visible).is_true()
+	assert_bool(door.is_in_group(&"exit")).is_false()  # can't be used
+	w.set_active(true, true)
+	assert_bool(door.is_in_group(&"exit")).is_true()
+	Progress.hour = was
+
+
+func test_rest_and_night_rules() -> void:
+	assert_float(RestSpot.wake_at(12.0)).is_equal(RestSpot.NIGHT)  # by day: rest until night
+	assert_float(RestSpot.wake_at(19.0)).is_equal(RestSpot.MORNING)  # dusk: until morning
+	assert_float(RestSpot.wake_at(2.0)).is_equal(RestSpot.MORNING)
+	assert_int(TimeRules.category_for(true, true, true)).is_equal(Area.Category.NORMAL)  # a peaceful town at night: fight
+	assert_int(TimeRules.category_for(true, true, false)).is_equal(Area.Category.PEACEFUL)
+	assert_int(TimeRules.category_for(true, false, true)).is_equal(Area.Category.PEACEFUL)
+	assert_int(TimeRules.category_for(false, true, false)).is_equal(Area.Category.NORMAL)
+
+
+func test_the_town_has_its_night() -> void:
+	var town: PackedScene = load("res://areas/town.tscn")
+	var st: SceneState = town.get_state()
+	var names: PackedStringArray = []
+	for i: int in st.get_node_count():
+		names.append(st.get_node_name(i))
+	for n: String in ["TimeRules", "Npc_night_watch", "Rest_inn", "Entrance_inn", "Prowler0", "Lamp0", "Window0", "ClosedSign"]:
+		assert_bool(names.has(n)).override_failure_message("town has no " + n).is_true()

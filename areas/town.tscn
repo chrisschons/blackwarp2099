@@ -14,6 +14,14 @@
 [ext_resource type="Texture2D" uid="uid://cs4ybr0g4obx1" path="res://img/npc/npc-heavy-momma.png" id="12_npchm"]
 [ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="13_npcwa"]
 
+[ext_resource type="Script" path="res://areas/pieces/active_when.gd" id="aw"]
+[ext_resource type="Script" path="res://areas/pieces/time_rules.gd" id="tr"]
+[ext_resource type="Script" path="res://areas/pieces/rest_spot.gd" id="rs"]
+[ext_resource type="Script" path="res://areas/pieces/lamp_light.gd" id="ll"]
+[ext_resource type="Script" path="res://game/enemy.gd" id="en"]
+[ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="crawler"]
+[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="drifter"]
+[ext_resource type="Resource" path="res://content/music/ravine.tres" id="ravine"]
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_jttre")
 
@@ -248,6 +256,167 @@ color = Color(0.22745098, 0.2, 0.32156864, 1)
 polygon = PackedVector2Array(4720, 580, 4920, 436, 5120, 580)
 script = ExtResource("5_jttre")
 
+
+[node name="Window0" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(120, 680, 190, 680, 190, 770, 120, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window0"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window1" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(290, 680, 360, 680, 360, 770, 290, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window1"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window2" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(640, 680, 710, 680, 710, 770, 640, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window2"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window3" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(810, 680, 880, 680, 880, 770, 810, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window3"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window4" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(1160, 680, 1230, 680, 1230, 770, 1160, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window4"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window5" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(1330, 680, 1400, 680, 1400, 770, 1330, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window5"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window6" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(1680, 680, 1750, 680, 1750, 770, 1680, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window6"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window7" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(1850, 680, 1920, 680, 1920, 770, 1850, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window7"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window8" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(2200, 680, 2270, 680, 2270, 770, 2200, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window8"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window9" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(2370, 680, 2440, 680, 2440, 770, 2370, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window9"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window10" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(2720, 680, 2790, 680, 2790, 770, 2720, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window10"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window11" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(2890, 680, 2960, 680, 2960, 770, 2890, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window11"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window12" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(3240, 680, 3310, 680, 3310, 770, 3240, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window12"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window13" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(3410, 680, 3480, 680, 3480, 770, 3410, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window13"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window14" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(3760, 680, 3830, 680, 3830, 770, 3760, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window14"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window15" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(3930, 680, 4000, 680, 4000, 770, 3930, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window15"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window16" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(4280, 680, 4350, 680, 4350, 770, 4280, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window16"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window17" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(4450, 680, 4520, 680, 4520, 770, 4450, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window17"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window18" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(4800, 680, 4870, 680, 4870, 770, 4800, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window18"]
+script = ExtResource("aw")
+when = 4
+
+[node name="Window19" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+color = Color(1, 0.8, 0.45, 1)
+polygon = PackedVector2Array(4970, 680, 5040, 680, 5040, 770, 4970, 770)
+
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window19"]
+script = ExtResource("aw")
+when = 4
+
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197
 script = ExtResource("4_gh4m8")
@@ -473,6 +642,35 @@ color = Color(0.06666667, 0.05490196, 0.101960786, 1)
 polygon = PackedVector2Array(4800, 900, 4824, 900, 4824, 1200, 4800, 1200)
 script = ExtResource("5_jttre")
 
+
+[node name="Lamp0" type="PointLight2D" parent="Layers/200"]
+position = Vector2(252, 890)
+script = ExtResource("ll")
+
+[node name="Lamp1" type="PointLight2D" parent="Layers/200"]
+position = Vector2(972, 890)
+script = ExtResource("ll")
+
+[node name="Lamp2" type="PointLight2D" parent="Layers/200"]
+position = Vector2(1692, 890)
+script = ExtResource("ll")
+
+[node name="Lamp3" type="PointLight2D" parent="Layers/200"]
+position = Vector2(2412, 890)
+script = ExtResource("ll")
+
+[node name="Lamp4" type="PointLight2D" parent="Layers/200"]
+position = Vector2(3132, 890)
+script = ExtResource("ll")
+
+[node name="Lamp5" type="PointLight2D" parent="Layers/200"]
+position = Vector2(3852, 890)
+script = ExtResource("ll")
+
+[node name="Lamp6" type="PointLight2D" parent="Layers/200"]
+position = Vector2(4572, 890)
+script = ExtResource("ll")
+
 [node name="600" type="Node2D" parent="Layers" unique_id=141837405]
 z_index = 201
 script = ExtResource("4_gh4m8")
@@ -519,6 +717,10 @@ script = ExtResource("5_jttre")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
+[node name="TimeRules" type="Node" parent="Pieces"]
+script = ExtResource("tr")
+night_music = ExtResource("ravine")
+
 [node name="Npc_merchant" type="Node2D" parent="Pieces" unique_id=288652860]
 position = Vector2(900, 960)
 script = ExtResource("6_2hqb2")
@@ -527,6 +729,10 @@ title = "Merchant"
 color = Color(0.9098039, 0.6901961, 0.2901961, 1)
 lines = PackedStringArray("Everything\'s for sale. Most of it is also for sale elsewhere.", "Come back when you have money. Or don\'t. I\'m here either way.")
 portrait = ExtResource("11_npcme")
+
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_merchant"]
+script = ExtResource("aw")
+when = 5
 
 [node name="Npc_heavy_momma" type="Node2D" parent="Pieces" unique_id=277818587]
 position = Vector2(1900, 960)
@@ -537,6 +743,10 @@ color = Color(1, 0.43529412, 0.6117647, 1)
 lines = PackedStringArray("You look hungry. Everyone looks hungry.", "The soup is the same as yesterday. It was fine yesterday.")
 portrait = ExtResource("12_npchm")
 portrait_align = "bottom_left"
+
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_heavy_momma"]
+script = ExtResource("aw")
+when = 5
 
 [node name="Npc_wanda" type="Node2D" parent="Pieces" unique_id=1430486474]
 position = Vector2(3700, 960)
@@ -556,6 +766,11 @@ at = &"from-town"
 door = true
 label = "Go in"
 
+[node name="ActiveWhen" type="Node" parent="Pieces/Exit_room"]
+script = ExtResource("aw")
+when = 5
+hide = false
+
 [node name="Entrance_from_room" type="Node2D" parent="Pieces" unique_id=1882902504]
 position = Vector2(3000, 960)
 script = ExtResource("8_16p6i")
@@ -573,6 +788,63 @@ to = &"wave"
 at = &"from-town"
 size = Vector2(20, 400)
 
+
+[node name="ClosedSign" type="Label" parent="Pieces"]
+offset_left = 2950.0
+offset_top = 820.0
+offset_right = 3050.0
+offset_bottom = 846.0
+text = "Closed"
+
+[node name="ActiveWhen" type="Node" parent="Pieces/ClosedSign"]
+script = ExtResource("aw")
+
+[node name="Npc_night_watch" type="Node2D" parent="Pieces"]
+position = Vector2(2300, 960)
+script = ExtResource("6_2hqb2")
+id = &"night_watch"
+title = "Night Watch"
+color = Color(0.6, 0.72, 1, 1)
+lines = PackedStringArray("Shops are shut. Go home, or go somewhere.", "Things walk the street after dark. Keep your weapon out.")
+
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_night_watch"]
+script = ExtResource("aw")
+
+[node name="Entrance_inn" type="Node2D" parent="Pieces"]
+position = Vector2(1280, 960)
+script = ExtResource("8_16p6i")
+id = &"inn"
+
+[node name="Rest_inn" type="Node2D" parent="Pieces"]
+position = Vector2(1180, 1000)
+script = ExtResource("rs")
+at = &"inn"
+
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+
+[node name="Prowler0" type="Node2D" parent="Enemies"]
+position = Vector2(1700, 950)
+script = ExtResource("en")
+def = ExtResource("crawler")
+
+[node name="ActiveWhen" type="Node" parent="Enemies/Prowler0"]
+script = ExtResource("aw")
+
+[node name="Prowler1" type="Node2D" parent="Enemies"]
+position = Vector2(2600, 780)
+script = ExtResource("en")
+def = ExtResource("drifter")
+
+[node name="ActiveWhen" type="Node" parent="Enemies/Prowler1"]
+script = ExtResource("aw")
+
+[node name="Prowler2" type="Node2D" parent="Enemies"]
+position = Vector2(3500, 950)
+script = ExtResource("en")
+def = ExtResource("crawler")
+
+[node name="ActiveWhen" type="Node" parent="Enemies/Prowler2"]
+script = ExtResource("aw")
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("9_gerar")]
