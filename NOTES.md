@@ -1654,3 +1654,18 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail near x 2000: the smoke column (watch it lean and pulse with the gusts), then `]` to night. Wave or town: a big blast weapon against a wall for the dust cloud. Tune in the Workshop's Effects: `smoke-column` (rate, sway, blur and threshold, posterize levels).
 
 **Next:** the particles plan is done. Not in it (later plans): shader-only scenery (rain, fog, waterfalls), occlusion, the verlet core (vines, cloth, ropes, which can read `Area.wind_at`), grass, water, speed lines, painted masks.
+
+## SW1: the water's surface and look (2026-11-25). Stop for Chris.
+
+- **`SpringRow`** (`game/spring_row.gd`): the surface as columns with a height and a velocity. A step springs each back to rest (`stiffness`), damps it, then spreads to the neighbours `passes` times. Ends have nothing beyond them, so waves bounce back. Steps a window of columns (`step(from, to)`), with `is_calm`, `settle`, `energy`, `height_at_column`.
+- **`Water`** piece (`areas/pieces/water.gd`, `@tool`): surface `left`, `right`, `surface_y`, and `depth` below it. Springs at a fixed 60 steps a second (physics is 120). Only the columns in view ± 640 px step, and none while they're calm (then they're set exactly to rest). `height_at(x)`, `surface_at(x)`, `covers(x)`, `Water.at(tree, x)`; `poke(x, strength)` is the debug push (SW2's `disturb` replaces it). Draws at rest in the editor.
+- **The look** (`fx/water.gdshader`): the body is one triangle strip from the surface down; surface → deep colour in `bands` bands with halftone fringes, a foam band under the surface, what's behind seen bent (clearer near the surface), and the black ink line (`Area.OUTLINE_PX` wide). It takes the play layer's look through `Area.track_look`, on the water's own colour only (what shows through was already lit). The body and line are internal children, so nothing is saved into the scene and the area's light leaves the shader alone.
+- **Defaults tuned** away from the plan's: stiffness 0.006, damping 0.003, spread 0.2, **passes 2** (the plan's 4 passes at 0.2 flattened a poke into a 3 px swell within half a second). A wave now travels ~240 px/s and is still clear after 2 s.
+- **In rail:** `Layers/0 play/Water`, x 0–7200, **surface y 800** (840 left the rocks' bases above it), depth 200, `deep_at` 110 (only ~100 px of water is on screen), absolute z 10 so it draws over the player and the play layer's rocks.
+- **F9** pokes the water under the player (shift+F9 pulls it up).
+- **Checked** (a scripted windowed run in rail): bands, halftone and the rocks bent through by day; dark blue at 23:00; a poke makes a wave that travels off both ways. Cost is in the noise (process time ~7–8 ms with waves, water off or calm). A 300-column step is ~0.18 ms.
+- Tests (`tests/test_water.gd`, 8): still water stays flat; a poke reaches both neighbours alike on the next step; damping drains the energy; a wave bounces off an end (a short row keeps its energy where a long one lets it go); calm only when every column rests; a window steps only its columns; height between columns is their blend (and `Water.height_at`); the idle wobble is 0 without amplitude. Full run: **250 of 252**; the same two failing.
+
+**To try:** rail, fly down to the water and press F9 a few times (move along and press again to watch waves meet and bounce). `]` to night. On `Layers/0 play/Water`: `surface_y`, colours, `bands`, `halftone_size`, `refraction`, `clear`, and the springs (`spread` for speed, `damping` for how long they last).
+
+**Next:** SW2 (things make waves and splashes).

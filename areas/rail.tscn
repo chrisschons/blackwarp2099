@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://content/effects/motes.tres" id="24_motes"]
 [ext_resource type="Resource" path="res://content/effects/smoke-column.tres" id="26_smoke"]
 [ext_resource type="Script" path="res://areas/pieces/active_when.gd" id="25_aw"]
+[ext_resource type="Script" path="res://areas/pieces/water.gd" id="27_water"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
@@ -257,6 +258,15 @@ polygon = PackedVector2Array(130.4, -261.5, 125.70001, -269, 66.399994, -232.1, 
 script = ExtResource("20_amb")
 effect = ExtResource("21_drips")
 from_solids = true
+
+[node name="Water" type="Node2D" parent="Layers/0 play"]
+z_as_relative = false
+z_index = 10
+script = ExtResource("27_water")
+right = 7200.0
+surface_y = 800.0
+depth = 200.0
+deep_at = 110.0
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200

@@ -6,6 +6,8 @@ extends Label
 
 const STRESS: int = 2000
 const SPARK_STRESS: int = 500
+## F9 pokes the water under the player this hard (shift+F9 pulls it up).
+const WATER_POKE: float = 12.0
 
 
 ## Start hidden (F1 shows it).
@@ -56,6 +58,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var c: Combat = Combat.current
 		c.fx.play(EffectDef.find(&"sparks"), { "at": c.player.position, "dir": Vector2.UP,
 			"color": Color("#ffcf6a"), "count": SPARK_STRESS, "power": 2.0 })
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F9 and Combat.current != null:
+		var at: Vector2 = Combat.current.player.position  # poke the water under the player
+		var w: Water = Water.at(get_tree(), at.x)
+		if w != null:
+			w.poke(w.to_local(at).x, WATER_POKE * (-1.0 if k.shift_pressed else 1.0))
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
 		Run.surge = 1.0
 	if k != null and k.pressed and k.keycode == KEY_BRACKETLEFT:  # the clock an hour back / on

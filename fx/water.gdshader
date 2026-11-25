@@ -1,0 +1,73 @@
+// A body of water (plans/water.md SW1, areas/pieces/water.gd). The mesh's UV.y is how far below
+// the surface a pixel is (world px). The water darkens from the surface colour to the deep colour
+// in `bands` bands with halftone fringes between them, shows what's behind it bent (more clearly
+// near the surface), and has a lighter band just under the surface line. Its layer's look (same
+// uniform names as fx/depth.gdshader, fed by Area.track_look) lights and hazes the water's own
+// colour only: what shows through was already drawn lit.
+shader_type canvas_item;
+render_mode unshaded;
+#include "res://fx/fx_common.gdshaderinc"
+#include "res://fx/light.gdshaderinc"
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
+
+uniform vec4 surface_color : source_color = vec4(0.42, 0.66, 0.70, 1.0);
+uniform vec4 deep_color : source_color = vec4(0.07, 0.13, 0.22, 1.0);
+uniform float deep_at = 240.0;      // px below the surface where it's fully deep
+uniform float bands = 3.0;
+uniform float band_edge = 0.4;      // share of each band that's a halftone fringe
+uniform float halftone_size = 6.0;  // screen px
+uniform float clear = 0.55;         // how much of what's behind shows at the surface
+uniform float clear_deep = 0.08;    // and in the deep
+uniform float refraction = 6.0;     // screen px
+uniform float refraction_scale = 60.0;
+uniform float refraction_speed = 0.6;
+uniform vec4 foam_color : source_color = vec4(0.78, 0.92, 0.90, 1.0);
+uniform float foam_width = 5.0;     // px
+
+// The layer's look (as in fx/depth.gdshader).
+uniform bool lit = false;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform bool use_light_tex = false;
+uniform sampler2D light_tex : filter_linear, repeat_disable;
+uniform float brightness = 1.0;
+uniform float saturation = 1.0;
+uniform float shadow = 0.0;
+uniform vec4 shadow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec2 line_lum = vec2(0.05, 0.25);
+uniform vec2 line_sat = vec2(0.10, 0.30);
+uniform vec4 color : source_color = vec4(0.76, 0.8, 0.85, 1.0);
+uniform float amount : hint_range(0.0, 1.0) = 0.0;
+uniform bool use_haze_tex = false;
+uniform sampler2D haze_tex : filter_linear, repeat_disable;
+
+varying vec2 world;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+void fragment() {
+	float d = max(UV.y, 0.0);
+	float r = dot_r(FRAGCOORD.xy, halftone_size);
+	float b = banded(1.0 - clamp(d / deep_at, 0.0, 1.0), max(bands, 1.0), band_edge, r);
+	vec3 water = mix(deep_color.rgb, surface_color.rgb, b);
+	float foam = step(d, foam_width * (0.75 + 0.5 * r));
+	water = mix(water, foam_color.rgb, foam);
+	float y = clamp(SCREEN_UV.y, 0.0, 1.0);
+	if (lit) {
+		vec3 t = tint.rgb;
+		if (use_light_tex) {
+			t *= texture(light_tex, vec2(y, 0.5)).rgb;
+		}
+		water = light_step(water, t, brightness, saturation, shadow, shadow_color.rgb);
+	}
+	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(y, 0.5)).rgb : color.rgb;
+	water = mix(water, hz, amount);
+	// What's behind, bent: still at the surface line, full strength a little way down.
+	vec2 q = world / refraction_scale;
+	vec2 off = vec2(vnoise(q + time * refraction_speed), vnoise(q + 31.7 - time * refraction_speed)) - 0.5;
+	vec2 uv = SCREEN_UV + off * 2.0 * refraction * SCREEN_PIXEL_SIZE * smoothstep(0.0, 16.0, d);
+	vec3 behind = textureLod(screen_texture, uv, 0.0).rgb;
+	float see = mix(clear_deep, clear, b) * (1.0 - foam);
+	COLOR = vec4(mix(water, behind * mix(vec3(1.0), water * 1.4, 0.35), see), 1.0);
+}
