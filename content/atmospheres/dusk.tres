@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AtmosphereDef" format=3]
+
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+background = Color(0.8509804, 0.6431373, 0.56078434, 1)
+background_strength = 60
+foreground = Color(0.101960786, 0.05882353, 0.10980392, 1)
+foreground_strength = 35
+light_tint = Color(1, 0.6431373, 0.5411765, 1)
+light_brightness = 0.85
+light_saturation = 0.9
+light_shadow = 0.25
+sky_top = Color(0.23137255, 0.16470589, 0.3529412, 1)
+sky_horizon = Color(0.9411765, 0.627451, 0.4392157, 1)

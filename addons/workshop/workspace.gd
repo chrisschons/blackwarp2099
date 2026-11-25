@@ -16,6 +16,7 @@ const COMING: Dictionary = {
 	&"relics": "Plain fields for now: the inspector beside this.",
 	&"waves": "WS4: enemies get a \"Send to wave\".",
 	&"things": "Plain fields for now: the inspector beside this.",
+	&"atmospheres": "A time-of-day preset (haze, light, sky). Drag it onto an area's atmosphere to try it; edits show live in open areas.",
 }
 
 var path: String = ""

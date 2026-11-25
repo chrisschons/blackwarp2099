@@ -88,3 +88,107 @@ func test_zoom_keeps_the_point_under_the_cursor() -> void:
 	var uv: Vector2 = (at - r.position) / r.size
 	assert_float(uv.x).is_equal_approx(0.25, 0.0001)
 	assert_float(uv.y).is_equal_approx(0.25, 0.0001)
+
+
+# ---------------- L1: the light step in areas ----------------
+
+const DEPTHS: Array[float] = [-1000.0, -300.0, 0.0, 200.0, 600.0]
+
+
+func _old_shade(c: Color, l: Dictionary) -> Color:  # the haze alone (before L1)
+	return Color(c.lerp(l.color as Color, float(l.amount)), c.a)
+
+
+func test_neutral_light_equals_the_old_look_at_every_depth() -> void:
+	var a: AtmosphereDef = AtmosphereDef.new()
+	for d: float in DEPTHS:
+		var l: Dictionary = a.look(d)
+		assert_bool(AtmosphereDef.neutral(l)).is_true()
+		for c: Color in [Color.BLACK, Color.WHITE, NAVY, Color(0.8, 0.3, 0.1, 0.5)]:
+			assert_that(AtmosphereDef.shade(c, l)).is_equal(_old_shade(c, l))
+		var m: ShaderMaterial = AtmosphereDef.material(l)
+		assert_bool(m.get_shader_parameter(&"lit")).is_false()
+
+
+func test_night_darkens_a_fill_but_not_a_line() -> void:
+	var night: AtmosphereDef = load("res://content/atmospheres/night.tres")
+	var l: Dictionary = night.look(0.0)  # the play layer: light only, no haze
+	assert_bool(AtmosphereDef.neutral(l)).is_false()
+	var fill: Color = Color(0.85, 0.55, 0.25)
+	assert_float(AtmosphereDef.shade(fill, l).get_luminance()).is_less(fill.get_luminance())
+	_same(AtmosphereDef.shade(Color.BLACK, l), Color.BLACK)
+	_same(AtmosphereDef.shade(Color(0.02, 0.02, 0.02), l), Color(0.02, 0.02, 0.02))
+	assert_bool(AtmosphereDef.material(l).get_shader_parameter(&"lit")).is_true()
+
+
+func test_blend_halfway_between_day_and_night() -> void:
+	var day: AtmosphereDef = load("res://content/atmospheres/day.tres")
+	var night: AtmosphereDef = load("res://content/atmospheres/night.tres")
+	var m: Dictionary = AtmosphereDef.blend(day, night, -300.0, 0.5)
+	assert_float(m.brightness).is_equal_approx(lerpf(day.light_brightness, night.light_brightness, 0.5), EPS)
+	assert_float(m.shadow).is_equal_approx(lerpf(day.light_shadow, night.light_shadow, 0.5), EPS)
+	assert_float(m.saturation).is_equal_approx(lerpf(day.light_saturation, night.light_saturation, 0.5), EPS)
+	_same(m.tint, day.light_tint.lerp(night.light_tint, 0.5))
+
+
+func test_presets_load() -> void:
+	for p: String in ["day", "dusk", "night"]:
+		var a: AtmosphereDef = load("res://content/atmospheres/%s.tres" % p)
+		assert_object(a).is_not_null()
+		assert_float(a.sky_top.a).is_equal(1.0)
+	assert_bool(AtmosphereDef.neutral((load("res://content/atmospheres/day.tres") as AtmosphereDef).look(0.0))).is_true()
+
+
+func test_sky_gradient_reaches_the_backdrop() -> void:
+	var area: Area = Area.new()
+	var b: Backdrop = Backdrop.new()
+	b.name = Backdrop.NAME
+	b.color = Color(0.1, 0.1, 0.1)
+	area.add_child(b)
+	b.owner = area
+	add_child(area)
+	auto_free(area)
+	assert_that(b.sky_colors()).is_equal([b.color, b.color])  # default air: no sky set
+	var night: AtmosphereDef = load("res://content/atmospheres/night.tres")
+	area.atmosphere = night
+	assert_that(b.sky_colors()).is_equal([night.sky_top, night.sky_horizon])
+	area.show_air(load("res://content/atmospheres/day.tres"), 0.5)  # a zone halfway in
+	var day: AtmosphereDef = load("res://content/atmospheres/day.tres")
+	_same(b.sky_colors()[0], night.sky_top.lerp(day.sky_top, 0.5))
+
+
+func test_play_layer_gets_the_light_and_glow_and_own_materials_dont() -> void:
+	var area: Area = Area.new()
+	var layers: Node2D = Node2D.new()
+	area.add_child(layers)
+	var back: DepthLayer = DepthLayer.new()
+	back.name = "-300"
+	layers.add_child(back)
+	var play: DepthLayer = DepthLayer.new()
+	play.name = "0 play"
+	layers.add_child(play)
+	var kit: Node2D = Node2D.new()
+	area.add_child(kit)
+	var player: Node2D = Node2D.new()
+	kit.add_child(player)
+	var blob: Sprite2D = Sprite2D.new()
+	blob.material = CanvasItemMaterial.new()
+	player.add_child(blob)
+	var shots: Node2D = Node2D.new()
+	shots.add_to_group(Area.GLOW)
+	kit.add_child(shots)
+	var hud: CanvasLayer = CanvasLayer.new()
+	kit.add_child(hud)
+	var roots: Array[CanvasItem] = Area.play_roots(area)
+	assert_bool(roots.has(play)).is_true()
+	assert_bool(roots.has(player)).is_true()
+	assert_bool(roots.has(back)).is_false()
+	assert_bool(roots.has(shots)).is_false()
+	assert_bool(roots.has(kit)).is_false()  # it holds a glow node and a CanvasLayer: searched inside
+	assert_int(roots.size()).is_equal(2)
+	area.atmosphere = load("res://content/atmospheres/night.tres")
+	add_child(area)
+	auto_free(area)
+	assert_bool(area._play_roots.has(player)).is_true()
+	assert_bool(area._play_mat.get_shader_parameter(&"lit")).is_true()
+	assert_float(area._play_mat.get_shader_parameter(&"amount")).is_equal(0.0)

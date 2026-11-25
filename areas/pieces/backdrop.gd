@@ -15,8 +15,7 @@ const DEFAULT_DEPTH: float = -1000.0
 @export var color: Color = Color("#05040a"):
 	set(v):
 		color = v
-		if _fill != null:
-			_fill.color = v
+		_paint()
 @export var texture: Texture2D:
 	set(v):
 		texture = v
@@ -25,7 +24,9 @@ const DEFAULT_DEPTH: float = -1000.0
 ## How much spare picture there is to pan across (0.2: 20%).
 @export_range(0, 2, 0.05) var scroll: float = 0.2
 
-var _fill: ColorRect
+var _fill: TextureRect  ## the sky: a vertical gradient (one colour when the air sets no sky)
+var _grad: Gradient
+var _sky: Array[Color] = []  ## [top, horizon] from the area's air; empty: `color`
 var _pic: Sprite2D
 var _mat: ShaderMaterial
 
@@ -66,11 +67,43 @@ func tint(m: ShaderMaterial) -> void:
 	_pic.material = m
 
 
+## The sky from top to bottom of the screen (the area's AtmosphereDef.sky); empty: `color`.
+func set_sky(colors: Array[Color]) -> void:
+	_sky = colors
+	_paint()
+
+
+## The two colours the sky shows now: top, horizon.
+func sky_colors() -> Array[Color]:
+	if _sky.size() == 2:
+		return _sky
+	var both: Array[Color] = [color, color]
+	return both
+
+
+func _paint() -> void:
+	if _grad == null:
+		return
+	var c: Array[Color] = sky_colors()
+	_grad.colors = PackedColorArray([c[0], c[1]])
+
+
 func _build() -> void:
 	if _fill != null:
 		return
-	_fill = ColorRect.new()
-	_fill.color = color
+	_grad = Gradient.new()
+	_grad.offsets = PackedFloat32Array([0.0, 1.0])
+	var tex: GradientTexture2D = GradientTexture2D.new()
+	tex.gradient = _grad
+	tex.width = 4
+	tex.height = 256
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	_paint()
+	_fill = TextureRect.new()
+	_fill.texture = tex
+	_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fill.stretch_mode = TextureRect.STRETCH_SCALE
 	_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fill, false, INTERNAL_MODE_FRONT)

@@ -1457,3 +1457,17 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** light 3–4 real pieces, including one with dark fills (Merchant's fur, a dark rock). Note where the key breaks (Line mask + the two threshold Vector2s) and which bands / edge / rim numbers look right; tune the dusk and night presets and **Save**, L1 copies them.
 
 **Next:** L1 (the light step and presets in areas), with the numbers you settle on here.
+
+## L1: the light step and presets in areas (2026-11-24). Stop for Chris.
+
+- **`fx/depth.gdshader`:** the light step before the haze (`light_step` from `fx/light.gdshaderinc`, weighted by 1 − line key). A `lit` flag is off when the light is neutral, so the old look is untouched bit for bit.
+- **`AtmosphereDef`:** a **Light** group (`light_tint`, `light_brightness`, `light_saturation`, `light_shadow`), the **Line key** (`line_lum`, `line_sat`) and a **Sky** gradient (`sky_top`, `sky_horizon`; alpha 0 = the backdrop's own colour). `look()` carries the light (the same at every depth), `blend()` lerps every field, so zones blend light and sky too. `shade()` is the GDScript twin (light, then haze).
+- **Presets:** `content/atmospheres/day.tres`, `dusk.tres`, `night.tres` with your bench numbers (dusk tint #ffa48a, 0.85 / 0.9 / 0.25; night tint #7f8fd6, 1.05 / 1.0 / 0.53), plus haze colours and a sky each. They're in a new **Atmospheres** section of the Workshop (inspector editing).
+- **Backdrop:** its flat fill is now a vertical gradient (`set_sky`); without a sky in the air it's the backdrop's `color` as before.
+- **The play layer** gets its own depth-0 material (light step, haze 0). **What was needed:** characters and pieces aren't under the `0 play` layer, so `Area.play_roots()` finds the play-layer branches: depth-0 layers plus every CanvasItem branch with no depth layer, CanvasLayer or glow node inside (in the town: `0 play`, `Pieces`, `Enemies`, the player, the camera). `Area.light_tree()` gives the root the material and the rest use-parent, but **skips anything with its own material** (the player's metablob, shader effects) and nodes in the **`glow` group**: `Bullets` and `Fx` in `game/play.tscn` are now `glow` (shots and effects are their own light; L2's glow builds on this). Things spawned later (enemies, pickups) join through `SceneTree.node_added` (checked deferred, so a material set in `_ready` is respected). HUD and the halftone overlay are CanvasLayers: untouched.
+- **Checked:** the town rendered in game under each preset: night darkens and blues the fills, black lines stay black, the player and the door frame take the light, the HUD doesn't.
+- Tests: neutral light equals the old look at every depth (and the material isn't lit); night darkens a fill but not a keyed black; `blend()` halfway between day and night; presets load; the sky reaches the backdrop and a zone blends it; `play_roots` picks the right branches and skips glow / own materials / CanvasLayers. **166 of 167 pass**; the one failure is the old `test_world_editor.gd:97` (world editor colour), not from this.
+
+**To try:** open `areas/town.tscn`, drag `day`, `dusk`, `night` from `content/atmospheres/` onto the root's atmosphere (editor) and F6 to see it in game. Tune the presets in the Workshop's Atmospheres section; open areas update live. If `game/play.tscn` was open in the editor, reload it from disk (Bullets and Fx got the glow group).
+
+**Next:** L2 (the clock and time settings).

@@ -59,6 +59,11 @@ var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
 var _default_air: AtmosphereDef
 var _air_queued: bool = false
 var _air_mats: Dictionary = {}  ## layer (DepthLayer, Parallax2D or Backdrop) → its ShaderMaterial
+## The play layer's light (depth 0: the light step, no haze), on every play root (play_roots()).
+var _play_mat: ShaderMaterial
+var _play_roots: Dictionary = {}  ## CanvasItem → true
+## Nodes in this group skip the light step, with their children (shots, effects, lamps: L2's glow).
+const GLOW: StringName = &"glow"
 ## Editor only: draws the room's bounds over everything (not saved: it has no owner).
 var _bounds: Node2D
 
@@ -79,6 +84,7 @@ func _ready() -> void:
 	_build_collision()
 	solids.bake(size)
 	apply_air()
+	get_tree().node_added.connect(_on_node_added)
 	for n: Node in find_children("*", "DepthLayer"):
 		var l: DepthLayer = n
 		_layers.append(l)
@@ -200,6 +206,14 @@ func _ease_air(delta: float) -> void:
 func show_air(to: AtmosphereDef, w: float) -> void:
 	for layer: Node in _air_mats:
 		AtmosphereDef.set_look(_air_mats[layer], AtmosphereDef.blend(air(), to, depth_of(layer), w))
+		if layer is Backdrop:
+			var b: Backdrop = layer
+			var sa: Array[Color] = air().sky(b.color)
+			var sb: Array[Color] = to.sky(b.color)
+			var mid: Array[Color] = [sa[0].lerp(sb[0], w), sa[1].lerp(sb[1], w)]
+			b.set_sky(mid)
+	if _play_mat != null:
+		AtmosphereDef.set_look(_play_mat, AtmosphereDef.blend(air(), to, 0.0, w))
 
 
 ## The atmosphere in use: the area's, else a subtle default.
@@ -212,8 +226,8 @@ func air() -> AtmosphereDef:
 
 
 ## Tints every depth layer (DepthLayers, hand-made Parallax2Ds and the Backdrop) by the
-## atmosphere. The play layer (depth 0) is left as drawn. Runs in the editor too, whenever the air
-## or a layer's name changes.
+## atmosphere, gives the backdrop its sky, and lights the play layer (depth 0: the light step, no
+## haze; see play_roots()). Runs in the editor too, whenever the air or a layer's name changes.
 func apply_air() -> void:
 	if not is_inside_tree():
 		return
@@ -221,14 +235,85 @@ func apply_air() -> void:
 		if is_instance_valid(layer):
 			_tint(layer, null)
 	_air_mats.clear()
+	for root: Node in _play_roots:
+		if is_instance_valid(root):
+			light_tree(root, null, true)
+	_play_roots.clear()
 	for layer: Node in find_children("*", "DepthLayer") + find_children("*", "Parallax2D") + find_children("*", "Backdrop"):
 		var d: float = depth_of(layer)
+		if layer is Backdrop:
+			(layer as Backdrop).set_sky(air().sky((layer as Backdrop).color))
 		if d == 0.0:
 			continue
 		var m: ShaderMaterial = AtmosphereDef.material(air().look(d))
 		_tint(layer, m)
 		_air_mats[layer] = m
+	_play_mat = AtmosphereDef.material(air().look(0.0))
+	for root: CanvasItem in play_roots(self):
+		light_tree(root, _play_mat, true)
+		_play_roots[root] = true
 	_air_drawn = [null, -1.0]
+
+
+## The play layer's top items under `n`: depth-0 layers, and every other CanvasItem branch that
+## holds no depth layer, CanvasLayer (HUD, backdrop, overlays) or glow node; branches that do hold
+## one are searched inside instead. Depth layers off 0, CanvasLayers and glow nodes are left out.
+static func play_roots(n: Node) -> Array[CanvasItem]:
+	var out: Array[CanvasItem] = []
+	for c: Node in n.get_children():
+		if c is CanvasLayer or c.is_in_group(GLOW):
+			continue
+		if c is DepthLayer or c is Parallax2D:
+			if depth_of(c) == 0.0:
+				out.append(c)
+			continue
+		if c is CanvasItem and not _holds_apart(c):
+			out.append(c)
+		else:
+			out.append_array(play_roots(c))
+	return out
+
+
+static func _holds_apart(n: Node) -> bool:
+	for c: Node in n.get_children():
+		if c is DepthLayer or c is Parallax2D or c is CanvasLayer or c.is_in_group(GLOW) or _holds_apart(c):
+			return true
+	return false
+
+
+## Draws `item` and its children with `m` (null: as their own again): the root takes the material,
+## the rest use their parent's. Items with a material of their own (and their children) and glow
+## nodes keep theirs. Through the RenderingServer, so nothing is saved into the scene.
+static func light_tree(item: CanvasItem, m: ShaderMaterial, root: bool) -> void:
+	if item.is_in_group(GLOW) or item.material != null:
+		return
+	if root:
+		RenderingServer.canvas_item_set_material(item.get_canvas_item(), m.get_rid() if m != null else RID())
+	else:
+		RenderingServer.canvas_item_set_use_parent_material(item.get_canvas_item(), m != null or item.use_parent_material)
+	for c: Node in item.get_children():
+		if c is CanvasItem:
+			light_tree(c, m, false)
+
+
+## Things added while playing (enemies, pickups, a player's parts) join the play layer's light when
+## they land under a play root (checked after their _ready, so a material they set is respected).
+func _on_node_added(n: Node) -> void:
+	if _play_mat != null and n is CanvasItem:
+		_adopt.call_deferred(n)
+
+
+func _adopt(n: Node) -> void:
+	if not is_instance_valid(n) or not n.is_inside_tree() or _play_roots.has(n):
+		return
+	var p: Node = n.get_parent()
+	while p != null and p is CanvasItem:
+		if p.is_in_group(GLOW) or (p as CanvasItem).material != null:
+			return
+		if _play_roots.has(p):
+			light_tree(n as CanvasItem, _play_mat, false)
+			return
+		p = p.get_parent()
 
 
 ## apply_air() once at the end of this frame (many changes in a row, like a layer filling up).

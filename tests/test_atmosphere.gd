@@ -101,10 +101,11 @@ func test_changing_a_field_tells_the_area() -> void:  # what makes the editor up
 	assert_int(hits[0]).is_equal(2)
 
 
-func test_shader_has_just_colour_and_amount() -> void:
+func test_shader_has_the_haze_and_the_light() -> void:
 	var names: Array = (load("res://fx/depth.gdshader") as Shader).get_shader_uniform_list().map(
 		func(u: Dictionary) -> String: return u.name)
-	assert_array(names).contains_exactly_in_any_order(["color", "amount"])
+	assert_array(names).contains_exactly_in_any_order(["color", "amount", "lit", "tint", "brightness",
+		"saturation", "shadow", "line_lum", "line_sat"])
 
 
 func test_backdrop_depth_from_name() -> void:
