@@ -14,6 +14,7 @@
 
 [sub_resource type="Resource" id="Resource_drme2"]
 script = ExtResource("2_s8tto")
+background = Color(0.972549, 0.42352942, 0.6117647, 1)
 
 [node name="wave" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).

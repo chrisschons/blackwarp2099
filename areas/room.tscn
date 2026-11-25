@@ -1,16 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5kbms8flnubk"]
 
-[ext_resource type="Script" path="res://areas/area.gd" id="1_6e114"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_iljwc"]
-[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_3jffu"]
-[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_emang"]
-[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_u3qu0"]
-[ext_resource type="Script" path="res://areas/pieces/exit.gd" id="6_lr8vy"]
-[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="7_m7fgs"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="8_5sad2"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_6e114"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_iljwc"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_3jffu"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_emang"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_u3qu0"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="6_lr8vy"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="7_m7fgs"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_5sad2"]
 
 [sub_resource type="Resource" id="Resource_mawxg"]
 script = ExtResource("2_iljwc")
+background_strength = 0
 
 [node name="room" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -19,9 +20,10 @@ To make a room (a one-screen interior): turn on lock_camera, set size to one scr
 script = ExtResource("1_6e114")
 id = &"room"
 title = "Room"
-size = Vector2(960, 540)
+size = Vector2(1000, 600)
 lock_camera = true
 atmosphere = SubResource("Resource_mawxg")
+category = 1
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 script = ExtResource("3_3jffu")

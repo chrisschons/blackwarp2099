@@ -107,12 +107,18 @@ static func town() -> Area:
 	_row(a, -600.0, 400, Vector2(140, 520), 560, FAR)
 	_row(a, 200.0, 240, Vector2(24, 300), 900, DARK)  # lamp posts, close together
 	_row(a, 600.0, 700, Vector2(260, 360), 1000, DARK)  # big dark shapes along the bottom
-	AreaTools.add_npc(a, &"keeper", Vector2(900, 960), "Keeper", Color("#ffd447"),
-		PackedStringArray(["Welcome to town.", "The door past the lamps leads inside."]))
-	AreaTools.add_npc(a, &"walker", Vector2(1900, 960), "Walker", Color("#8fd3ff"),
-		PackedStringArray(["I walk this street all day.", "Mind the posts."]))
-	AreaTools.add_npc(a, &"big", Vector2(3700, 960), "Big One", Color("#ff8f6b"),
-		PackedStringArray(["...", "Hm."]), "big")
+	AreaTools.add_npc(a, &"merchant", Vector2(900, 960), "Merchant", Color("#e8b04a"),
+		PackedStringArray(["Everything's for sale. Most of it is also for sale elsewhere.",
+			"Come back when you have money. Or don't. I'm here either way."]),
+		load("res://img/npc/npc-merchant.png") as Texture2D, "center")
+	AreaTools.add_npc(a, &"heavy_momma", Vector2(1900, 960), "Heavy Momma", Color("#ff6f9c"),
+		PackedStringArray(["You look hungry. Everyone looks hungry.",
+			"The soup is the same as yesterday. It was fine yesterday."]),
+		load("res://img/npc/npc-heavy-momma.png") as Texture2D, "bottom_left")
+	AreaTools.add_npc(a, &"wanda", Vector2(3700, 960), "Wanda", Color("#7fd6c8"),
+		PackedStringArray(["I'm waiting for something. I forget what.",
+			"If it comes by, tell it I left."]),
+		load("res://img/npc/npc-wanda.png") as Texture2D, "bottom_right")
 	_door(a, &"from-room", Vector2(3000, 1000), &"room", &"from-town", "Go in")
 	_edge(a, &"from-wave", false, 800.0, &"wave", &"from-town")
 	return a

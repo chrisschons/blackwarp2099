@@ -1,6 +1,7 @@
 // A backdrop: a vertical colour gradient with a halftone gradient over it. The dots grow from
 // dot_min at `from` to dot_max at `to` (fractions of the rect's height). Dots sit in world space,
-// so they move with the room. For a ColorRect.
+// so they move with the room; with screen_space on they sit in the rect's own space instead (still
+// on screen, as on the talk screen). For a ColorRect.
 shader_type canvas_item;
 
 uniform vec4 top_color : source_color = vec4(0.11, 0.11, 0.16, 1.0);
@@ -14,11 +15,13 @@ uniform float dot_min : hint_range(0.0, 0.75, 0.01) = 0.0;
 uniform float dot_max : hint_range(0.0, 0.75, 0.01) = 0.6;
 uniform float from : hint_range(0.0, 1.0, 0.01) = 0.1;
 uniform float to : hint_range(0.0, 1.0, 0.01) = 1.0;
+// On: dots in the rect's local space (they don't move with the camera). Off: world space.
+uniform bool screen_space = false;
 
 varying vec2 world;
 
 void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+	world = screen_space ? VERTEX : (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
 void fragment() {

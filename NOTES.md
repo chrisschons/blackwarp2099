@@ -666,9 +666,12 @@ T4.1 art, T4.2 rigs (the player and midboss use them), T4.3 the effects engine (
 **What changed**
 
 - **NPCs** (`Npc`, a room piece; the JS scenes' `npcs`): drawn as the JS placeholder (a body and a head in their colour). Within 70 the prompt says "Talk". All 37 came across.
-- **The talk box** (`ui/talk_box.gd`, port of ui/dialog.js):
-  - Placeholder portraits of you and them, each on the side of the screen they stood on, sliding in; you a little dimmer; `build: big` for the barkeep.
-  - Their name and one line in a box at the bottom, with the pink shadow on their side.
+- **The talk box** (`ui/talk_box.gd`; redone 2026-11-24 as a full talk screen):
+  - A halftone backdrop over the whole screen (`fx/halftone_gradient.gdshader` with `screen_space` on, so the dots stay still). Its colours, dot size and the bar's alpha are exports on `TalkBox`.
+  - Only the NPC's drawing (`Npc.portrait`), full screen height × `portrait_scale` (default 1), aspect kept, placed by `portrait_align`: `center`, `bottom_left` or `bottom_right` (bottom edge on the screen bottom). No player portrait. No portrait: just the name and line over the backdrop.
+  - On open the drawing fades in and settles from 1.08× to 1× round its anchor (bottom centre / left / right), eased out over 0.35 s; the backdrop and bar fade in with it.
+  - A full-width, 0.7-alpha black bar along the bottom, over the drawing, as tall as the text plus padding. The name (18) is centred above the line (26), with the ▸ hint.
+  - Town's NPCs are now Merchant (centre), Heavy Momma (bottom left) and Wanda (bottom right), drawn from `img/npc/` (imported with mipmaps). `Npc.build` is gone (`ThingDef.build` stays, but the talk box ignores it).
   - E shows the next line, past the last it closes; Escape closes.
   - The world holds still while it's open, and talking sets `talked:<room>:<id>` in Progress's flags.
 - **Things** (`ThingDef` in `content/things/`, made by `tools/import.tscn -- things` from the JS entities with template ambient, scenery, hazard or npc; placed as a `Thing`; port of things.js):

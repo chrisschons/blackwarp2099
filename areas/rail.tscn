@@ -5,16 +5,29 @@
 [ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_cdi6w"]
 [ext_resource type="Texture2D" uid="uid://du0m5h183xnpe" path="res://img/backdrops/art8.png" id="4_j8s6q"]
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_k7clw"]
-[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_dvhgo"]
+[ext_resource type="Texture2D" uid="uid://cm71sgg7bwupj" path="res://img/terrain/rock-float-skull.png" id="6_cdi6w"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_gejbu"]
-[ext_resource type="Texture2D" uid="uid://kjtlq7fti1v8" path="res://img/bg-terrain-test.png" id="7_cdi6w"]
+[ext_resource type="Texture2D" uid="uid://24gxohnc8dr6" path="res://img/terrain/big-bg-head-2.png" id="7_0guks"]
+[ext_resource type="Texture2D" uid="uid://cmmn0xw8tbwvp" path="res://img/terrain/rock-float-5.png" id="7_5xxuy"]
+[ext_resource type="Texture2D" uid="uid://dbhk0kwylypst" path="res://img/terrain/rock-land.png" id="7_k7clw"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_tcy1h"]
+[ext_resource type="Texture2D" uid="uid://dkvjytl4n515w" path="res://img/terrain/rock-float-2.png" id="8_4qjlo"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_g3u03"]
+[ext_resource type="Texture2D" uid="uid://eu7i6p2auc6r" path="res://img/terrain/big-bg-arm.png" id="9_3ipv8"]
+[ext_resource type="Texture2D" uid="uid://b2d72oyid2g02" path="res://img/terrain/rock-float-1.png" id="10_iss36"]
+[ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="10_umtto"]
+[ext_resource type="Texture2D" uid="uid://b4g4f1fo0pp5x" path="res://img/terrain/big-bg-sword.png" id="11_bpjjo"]
+[ext_resource type="Texture2D" uid="uid://djn24e8i6cnmd" path="res://img/terrain/rock-float-3.png" id="11_ofj5t"]
+[ext_resource type="Texture2D" uid="uid://x0bnljiu6gdp" path="res://img/terrain/rock-float-4.png" id="12_0guks"]
+[ext_resource type="Texture2D" uid="uid://bj14pe3451scf" path="res://img/terrain/rock-float-7.png" id="13_3ipv8"]
+[ext_resource type="Texture2D" uid="uid://c3mu2wi48pa1l" path="res://img/terrain/rock-float-8.png" id="14_umtto"]
+[ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="15_bpjjo"]
+[ext_resource type="Texture2D" uid="uid://bqlub7ggahcyt" path="res://img/terrain/rock-float-10.png" id="16_7x3me"]
 
 [sub_resource type="Resource" id="Resource_ekxrd"]
 script = ExtResource("2_j8s6q")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
-background_strength = 100
+background_strength = 50
 
 [node name="rail" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -40,487 +53,164 @@ scroll = 0.15
 z_index = -200
 script = ExtResource("4_k7clw")
 
-[node name="BgTerrainTest" type="Sprite2D" parent="Layers/-1000 backdrop" unique_id=1132539036]
-position = Vector2(2924.414, 527)
-scale = Vector2(0.78515625, 0.78515625)
-texture = ExtResource("7_cdi6w")
+[node name="BigBgArm2" type="Sprite2D" parent="Layers/-1000 backdrop" unique_id=41932671]
+position = Vector2(6251, 364)
+rotation = -3.13161
+scale = Vector2(0.6179487, 0.6179487)
+texture = ExtResource("9_3ipv8")
+
+[node name="RockFloatSkull" type="Sprite2D" parent="Layers/-1000 backdrop" unique_id=1831788925]
+position = Vector2(1748, 360.00003)
+scale = Vector2(0.95518, 0.95518)
+texture = ExtResource("6_cdi6w")
+
+[node name="-900" type="Node2D" parent="Layers" unique_id=974506445]
+z_index = -199
+script = ExtResource("4_k7clw")
+
+[node name="BigBgSword2" type="Sprite2D" parent="Layers/-900" unique_id=829684798]
+position = Vector2(4127, 233)
+scale = Vector2(0.90788895, 0.90788895)
+texture = ExtResource("11_bpjjo")
+
+[node name="-700" type="Node2D" parent="Layers" unique_id=1964201575]
+z_index = -199
+script = ExtResource("4_k7clw")
+
+[node name="BigBgHead2" type="Sprite2D" parent="Layers/-700" unique_id=1797048220]
+position = Vector2(3273.3757, 398)
+scale = Vector2(0.5994171, 0.5994171)
+texture = ExtResource("7_0guks")
 
 [node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
 z_index = -199
 script = ExtResource("4_k7clw")
 
-[node name="Shape6" type="Polygon2D" parent="Layers/-600" unique_id=1425088465]
-color = Color(0.2901961, 0.26666668, 0.4, 1)
-polygon = PackedVector2Array(3600, 480, 3760, 480, 3760, 900, 3600, 900)
-script = ExtResource("5_dvhgo")
+[node name="RockFloatSkull" type="Sprite2D" parent="Layers/-600" unique_id=1800205104]
+position = Vector2(4695, 665)
+rotation = 3.144017
+scale = Vector2(1.1407003, 1.1407003)
+texture = ExtResource("6_cdi6w")
 
-[node name="Shape7" type="Polygon2D" parent="Layers/-600" unique_id=1745705452]
-color = Color(0.2901961, 0.26666668, 0.4, 1)
-polygon = PackedVector2Array(4200, 480, 4360, 480, 4360, 900, 4200, 900)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat6" type="Sprite2D" parent="Layers/-600" unique_id=1393270581]
+position = Vector2(1051, 437)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("7_5xxuy")
 
-[node name="Shape12" type="Polygon2D" parent="Layers/-600" unique_id=1927708239]
-color = Color(0.2901961, 0.26666668, 0.4, 1)
-polygon = PackedVector2Array(7200, 480, 7360, 480, 7360, 900, 7200, 900)
-script = ExtResource("5_dvhgo")
+[node name="BigBgArm" type="Sprite2D" parent="Layers/-600" unique_id=233321294]
+position = Vector2(5917.0005, 304)
+scale = Vector2(0.7294868, 0.7294868)
+texture = ExtResource("9_3ipv8")
 
-[node name="BgTerrainTest" type="Sprite2D" parent="Layers/-600" unique_id=674069519]
-position = Vector2(2843, 417)
-texture = ExtResource("7_cdi6w")
+[node name="BigBgHead1" type="Sprite2D" parent="Layers/-600" unique_id=1397756633]
+position = Vector2(3251.376, 389.99997)
+scale = Vector2(0.5994171, 0.5994171)
+texture = ExtResource("10_umtto")
+
+[node name="-450" type="Node2D" parent="Layers" unique_id=269962837]
+z_index = -198
+script = ExtResource("4_k7clw")
+
+[node name="RockFloat2" type="Sprite2D" parent="Layers/-450" unique_id=1580426657]
+position = Vector2(1982, 835)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("8_4qjlo")
+
+[node name="RockFloat3" type="Sprite2D" parent="Layers/-450" unique_id=645330245]
+position = Vector2(1736.2927, 805.58514)
+scale = Vector2(0.3798314, 0.38280788)
+texture = ExtResource("8_4qjlo")
 
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
 script = ExtResource("4_k7clw")
 
-[node name="Shape0" type="Polygon2D" parent="Layers/-300" unique_id=1227730364]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(0, 600, 60, 600, 60, 900, 0, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape1" type="Polygon2D" parent="Layers/-300" unique_id=1417957102]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(400, 600, 460, 600, 460, 900, 400, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape2" type="Polygon2D" parent="Layers/-300" unique_id=1560639559]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(800, 600, 860, 600, 860, 900, 800, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape3" type="Polygon2D" parent="Layers/-300" unique_id=821540067]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(1200, 600, 1260, 600, 1260, 900, 1200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape4" type="Polygon2D" parent="Layers/-300" unique_id=1758973276]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(1600, 600, 1660, 600, 1660, 900, 1600, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape5" type="Polygon2D" parent="Layers/-300" unique_id=94077784]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(2000, 600, 2060, 600, 2060, 900, 2000, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape6" type="Polygon2D" parent="Layers/-300" unique_id=1197129842]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(2400, 600, 2460, 600, 2460, 900, 2400, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape7" type="Polygon2D" parent="Layers/-300" unique_id=1703603425]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(2800, 600, 2860, 600, 2860, 900, 2800, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape8" type="Polygon2D" parent="Layers/-300" unique_id=1474510524]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(3200, 600, 3260, 600, 3260, 900, 3200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape10" type="Polygon2D" parent="Layers/-300" unique_id=1598513563]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(4000, 600, 4060, 600, 4060, 900, 4000, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape11" type="Polygon2D" parent="Layers/-300" unique_id=726842063]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(4400, 600, 4460, 600, 4460, 900, 4400, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape12" type="Polygon2D" parent="Layers/-300" unique_id=1300642671]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(4800, 600, 4860, 600, 4860, 900, 4800, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape13" type="Polygon2D" parent="Layers/-300" unique_id=1806641947]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(5200, 600, 5260, 600, 5260, 900, 5200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape14" type="Polygon2D" parent="Layers/-300" unique_id=1593558847]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(5600, 600, 5660, 600, 5660, 900, 5600, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape15" type="Polygon2D" parent="Layers/-300" unique_id=533525172]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6000, 600, 6060, 600, 6060, 900, 6000, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape16" type="Polygon2D" parent="Layers/-300" unique_id=741920604]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6400, 600, 6460, 600, 6460, 900, 6400, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape17" type="Polygon2D" parent="Layers/-300" unique_id=1615731342]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6800, 600, 6860, 600, 6860, 900, 6800, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape18" type="Polygon2D" parent="Layers/-300" unique_id=1675775888]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(7200, 600, 7260, 600, 7260, 900, 7200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="BgTerrainTest" type="Sprite2D" parent="Layers/-300" unique_id=796797352]
-position = Vector2(4529, 417)
-texture = ExtResource("7_cdi6w")
+[node name="RockFloat2" type="Sprite2D" parent="Layers/-300" unique_id=807440788]
+position = Vector2(1982, 835)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("8_4qjlo")
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197
 script = ExtResource("4_k7clw")
-
-[node name="Shape0" type="Polygon2D" parent="Layers/-100" unique_id=303441471]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(0, 740, 30, 740, 30, 900, 0, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape1" type="Polygon2D" parent="Layers/-100" unique_id=1120407546]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(300, 740, 330, 740, 330, 900, 300, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape2" type="Polygon2D" parent="Layers/-100" unique_id=2144701653]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(600, 740, 630, 740, 630, 900, 600, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape3" type="Polygon2D" parent="Layers/-100" unique_id=930829725]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(900, 740, 930, 740, 930, 900, 900, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape4" type="Polygon2D" parent="Layers/-100" unique_id=1511076138]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(1200, 740, 1230, 740, 1230, 900, 1200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape5" type="Polygon2D" parent="Layers/-100" unique_id=323191195]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(1500, 740, 1530, 740, 1530, 900, 1500, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape6" type="Polygon2D" parent="Layers/-100" unique_id=2002213451]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(1800, 740, 1830, 740, 1830, 900, 1800, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape7" type="Polygon2D" parent="Layers/-100" unique_id=1187150180]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(2100, 740, 2130, 740, 2130, 900, 2100, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape8" type="Polygon2D" parent="Layers/-100" unique_id=1674930284]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(2400, 740, 2430, 740, 2430, 900, 2400, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape9" type="Polygon2D" parent="Layers/-100" unique_id=303581740]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(2700, 740, 2730, 740, 2730, 900, 2700, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape10" type="Polygon2D" parent="Layers/-100" unique_id=50995290]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(3000, 740, 3030, 740, 3030, 900, 3000, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape11" type="Polygon2D" parent="Layers/-100" unique_id=123804651]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(3300, 740, 3330, 740, 3330, 900, 3300, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape12" type="Polygon2D" parent="Layers/-100" unique_id=193786983]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(3600, 740, 3630, 740, 3630, 900, 3600, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape13" type="Polygon2D" parent="Layers/-100" unique_id=506655825]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(3900, 740, 3930, 740, 3930, 900, 3900, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape14" type="Polygon2D" parent="Layers/-100" unique_id=1749526541]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(4200, 740, 4230, 740, 4230, 900, 4200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape15" type="Polygon2D" parent="Layers/-100" unique_id=2110663378]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(4500, 740, 4530, 740, 4530, 900, 4500, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape16" type="Polygon2D" parent="Layers/-100" unique_id=1215680974]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(4800, 740, 4830, 740, 4830, 900, 4800, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape17" type="Polygon2D" parent="Layers/-100" unique_id=414909010]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(5100, 740, 5130, 740, 5130, 900, 5100, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape18" type="Polygon2D" parent="Layers/-100" unique_id=240188927]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(5400, 740, 5430, 740, 5430, 900, 5400, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape19" type="Polygon2D" parent="Layers/-100" unique_id=1295986600]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(5700, 740, 5730, 740, 5730, 900, 5700, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape20" type="Polygon2D" parent="Layers/-100" unique_id=1885313174]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6000, 740, 6030, 740, 6030, 900, 6000, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape21" type="Polygon2D" parent="Layers/-100" unique_id=307568580]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6300, 740, 6330, 740, 6330, 900, 6300, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape22" type="Polygon2D" parent="Layers/-100" unique_id=448081545]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6600, 740, 6630, 740, 6630, 900, 6600, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape23" type="Polygon2D" parent="Layers/-100" unique_id=1936041278]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(6900, 740, 6930, 740, 6930, 900, 6900, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape24" type="Polygon2D" parent="Layers/-100" unique_id=1328084619]
-color = Color(0.22745098, 0.2, 0.32156864, 1)
-polygon = PackedVector2Array(7200, 740, 7230, 740, 7230, 900, 7200, 900)
-script = ExtResource("5_dvhgo")
-
-[node name="BgTerrainTest" type="Sprite2D" parent="Layers/-100" unique_id=1130408012]
-position = Vector2(5747, 417)
-texture = ExtResource("7_cdi6w")
 
 [node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
 z_index = -60
 script = ExtResource("4_k7clw")
 true_depth = true
 
-[node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=382165584]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(0, 700, 7200, 700, 7200, 730, 0, 730)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
+[node name="RockLand" type="Sprite2D" parent="Layers/0 play" unique_id=257883400]
+position = Vector2(4309.22, 717.25)
+scale = Vector2(0.68616146, 0.68616146)
+texture = ExtResource("7_k7clw")
 
-[node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=244148026]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(280, 730, 320, 730, 320, 900, 280, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
+[node name="RockLand2" type="Sprite2D" parent="Layers/0 play" unique_id=200053497]
+position = Vector2(6899, 782)
+scale = Vector2(0.68616146, 0.68616146)
+texture = ExtResource("7_k7clw")
 
-[node name="Shape2" type="Polygon2D" parent="Layers/0 play" unique_id=971215339]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(880, 730, 920, 730, 920, 900, 880, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
+[node name="RockLand3" type="Sprite2D" parent="Layers/0 play" unique_id=1259139913]
+position = Vector2(500, 731)
+scale = Vector2(0.68616146, 0.68616146)
+texture = ExtResource("7_k7clw")
 
-[node name="Shape3" type="Polygon2D" parent="Layers/0 play" unique_id=1042623149]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(1480, 730, 1520, 730, 1520, 900, 1480, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape4" type="Polygon2D" parent="Layers/0 play" unique_id=914010155]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(2080, 730, 2120, 730, 2120, 900, 2080, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape5" type="Polygon2D" parent="Layers/0 play" unique_id=1786063605]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(2680, 730, 2720, 730, 2720, 900, 2680, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape6" type="Polygon2D" parent="Layers/0 play" unique_id=992167994]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(3280, 730, 3320, 730, 3320, 900, 3280, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape7" type="Polygon2D" parent="Layers/0 play" unique_id=1909671864]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(3880, 730, 3920, 730, 3920, 900, 3880, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape8" type="Polygon2D" parent="Layers/0 play" unique_id=976101911]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(4480, 730, 4520, 730, 4520, 900, 4480, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape9" type="Polygon2D" parent="Layers/0 play" unique_id=1866233501]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(5080, 730, 5120, 730, 5120, 900, 5080, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape10" type="Polygon2D" parent="Layers/0 play" unique_id=51121712]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(5680, 730, 5720, 730, 5720, 900, 5680, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape11" type="Polygon2D" parent="Layers/0 play" unique_id=1609175015]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(6280, 730, 6320, 730, 6320, 900, 6280, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
-
-[node name="Shape12" type="Polygon2D" parent="Layers/0 play" unique_id=1575585423]
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(6880, 730, 6920, 730, 6920, 900, 6880, 900)
-script = ExtResource("5_dvhgo")
-solid = true
-outlined = true
+[node name="RockLand4" type="Sprite2D" parent="Layers/0 play" unique_id=1247842667]
+position = Vector2(2495, 726.99994)
+scale = Vector2(0.68616146, 0.68616146)
+texture = ExtResource("7_k7clw")
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_k7clw")
 
-[node name="Shape0" type="Polygon2D" parent="Layers/200" unique_id=1343024412]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(0, 760, 40, 760, 40, 960, 0, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape1" type="Polygon2D" parent="Layers/200" unique_id=1951451786]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(500, 760, 540, 760, 540, 960, 500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape2" type="Polygon2D" parent="Layers/200" unique_id=394945292]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(1000, 760, 1040, 760, 1040, 960, 1000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape3" type="Polygon2D" parent="Layers/200" unique_id=1480258964]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(1500, 760, 1540, 760, 1540, 960, 1500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape4" type="Polygon2D" parent="Layers/200" unique_id=1887188313]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(2000, 760, 2040, 760, 2040, 960, 2000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape5" type="Polygon2D" parent="Layers/200" unique_id=80467527]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(2500, 760, 2540, 760, 2540, 960, 2500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape6" type="Polygon2D" parent="Layers/200" unique_id=1206109541]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(3000, 760, 3040, 760, 3040, 960, 3000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape7" type="Polygon2D" parent="Layers/200" unique_id=1445460960]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(3500, 760, 3540, 760, 3540, 960, 3500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape8" type="Polygon2D" parent="Layers/200" unique_id=300075693]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(4000, 760, 4040, 760, 4040, 960, 4000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape9" type="Polygon2D" parent="Layers/200" unique_id=39477142]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(4500, 760, 4540, 760, 4540, 960, 4500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape10" type="Polygon2D" parent="Layers/200" unique_id=1447805644]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(5000, 760, 5040, 760, 5040, 960, 5000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape11" type="Polygon2D" parent="Layers/200" unique_id=700351026]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(5500, 760, 5540, 760, 5540, 960, 5500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape12" type="Polygon2D" parent="Layers/200" unique_id=1888507996]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(6000, 760, 6040, 760, 6040, 960, 6000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape13" type="Polygon2D" parent="Layers/200" unique_id=378540990]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(6500, 760, 6540, 760, 6540, 960, 6500, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape14" type="Polygon2D" parent="Layers/200" unique_id=426209067]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(7000, 760, 7040, 760, 7040, 960, 7000, 960)
-script = ExtResource("5_dvhgo")
-
-[node name="Shape15" type="Polygon2D" parent="Layers/200" unique_id=73439526]
-color = Color(0.16470589, 0.14117648, 0.2509804, 1)
-polygon = PackedVector2Array(7500, 760, 7540, 760, 7540, 960, 7500, 960)
-script = ExtResource("5_dvhgo")
+[node name="RockFloatSkull" type="Sprite2D" parent="Layers/200" unique_id=1629165920]
+position = Vector2(5251.0005, 44)
+scale = Vector2(0.95518, 0.95518)
+texture = ExtResource("6_cdi6w")
 
 [node name="600" type="Node2D" parent="Layers" unique_id=141837405]
 z_index = 201
 script = ExtResource("4_k7clw")
 
-[node name="Shape0" type="Polygon2D" parent="Layers/600" unique_id=568095329]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(0, 650, 140, 650, 140, 1150, 0, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat1" type="Sprite2D" parent="Layers" unique_id=1478969640]
+position = Vector2(2241, 404)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("10_iss36")
 
-[node name="Shape1" type="Polygon2D" parent="Layers/600" unique_id=1670447220]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(1400, 650, 1540, 650, 1540, 1150, 1400, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat3" type="Sprite2D" parent="Layers" unique_id=1348709069]
+position = Vector2(1427, 884)
+scale = Vector2(0.8037261, 0.81002444)
+texture = ExtResource("11_ofj5t")
 
-[node name="Shape2" type="Polygon2D" parent="Layers/600" unique_id=943379698]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(2800, 650, 2940, 650, 2940, 1150, 2800, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat4" type="Sprite2D" parent="Layers" unique_id=921483458]
+position = Vector2(1134.0001, 372.00003)
+scale = Vector2(0.72537905, 0.7310634)
+texture = ExtResource("12_0guks")
 
-[node name="Shape3" type="Polygon2D" parent="Layers/600" unique_id=886049270]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(4200, 650, 4340, 650, 4340, 1150, 4200, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat5" type="Sprite2D" parent="Layers" unique_id=1770787433]
+position = Vector2(2424, 189)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("7_5xxuy")
 
-[node name="Shape4" type="Polygon2D" parent="Layers/600" unique_id=1288954983]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(5600, 650, 5740, 650, 5740, 1150, 5600, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat7" type="Sprite2D" parent="Layers" unique_id=865462922]
+position = Vector2(1572, 706)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("13_3ipv8")
 
-[node name="Shape5" type="Polygon2D" parent="Layers/600" unique_id=1539305998]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(7000, 650, 7140, 650, 7140, 1150, 7000, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat8" type="Sprite2D" parent="Layers" unique_id=1766016981]
+position = Vector2(1366.9999, 589)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("14_umtto")
 
-[node name="Shape6" type="Polygon2D" parent="Layers/600" unique_id=1877950122]
-color = Color(0.06666667, 0.05490196, 0.101960786, 1)
-polygon = PackedVector2Array(8400, 650, 8540, 650, 8540, 1150, 8400, 1150)
-script = ExtResource("5_dvhgo")
+[node name="RockFloat9" type="Sprite2D" parent="Layers" unique_id=1552027783]
+position = Vector2(1157, 773)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("15_bpjjo")
 
-[node name="BgTerrainTest" type="Sprite2D" parent="Layers/600" unique_id=1088936551]
-position = Vector2(1958, 417)
-texture = ExtResource("7_cdi6w")
+[node name="RockFloat10" type="Sprite2D" parent="Layers" unique_id=1098270864]
+position = Vector2(2496, 368)
+scale = Vector2(0.5421164, 0.54636467)
+texture = ExtResource("16_7x3me")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
@@ -535,11 +225,11 @@ id = &"from-upper-atmosphere"
 face = -1
 
 [node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=745504912]
-position = Vector2(7180, 400)
+position = Vector2(7100, 0)
 script = ExtResource("7_tcy1h")
 to = &"upper-atmosphere"
 at = &"from-rail"
-size = Vector2(20, 400)
+size = Vector2(100, 900)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

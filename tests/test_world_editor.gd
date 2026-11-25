@@ -141,3 +141,18 @@ func test_category_survives_save() -> void:
 	again.set_category(&"calm-room", Area.Category.PEACEFUL)  # no change: not dirty
 	assert_bool(again.dirty.has(&"calm-room")).is_false()
 	again.free_rooms()
+
+
+func test_resize_snaps_and_keeps_contents() -> void:  # the map's resize handles
+	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	m.load_all()
+	m.new_room(&"west-room", Vector2(0, 0))
+	m.add_exit(&"west-room")
+	var before: Vector2 = m.exits(&"west-room")[0].position
+	m.resize(&"west-room", Vector2(3149, 1251))
+	assert_that(m.room(&"west-room").size).is_equal(Vector2(3100, 1300))
+	assert_that(m.exits(&"west-room")[0].position).is_equal(before)  # nothing inside moves
+	m.resize(&"west-room", Vector2(40, 40))
+	assert_that(m.room(&"west-room").size).is_equal(Vector2(200, 200))
+	assert_bool(m.dirty.has(&"west-room")).is_true()
+	m.free_rooms()

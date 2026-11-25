@@ -243,6 +243,24 @@ func set_room(id: StringName, title: String, size: Vector2, view: float) -> void
 	dirty[id] = true
 
 
+## The step the map's resize handles snap a room's size to (room units).
+const SIZE_SNAP: float = 100.0
+
+
+## A room's size snapped to SIZE_SNAP (never under 200 × 200).
+static func snap_size(size: Vector2) -> Vector2:
+	return (size / SIZE_SNAP).round() * SIZE_SNAP
+
+
+## Resize from the map's handles: only the bounds (`size`) change; nothing inside the scene moves.
+func resize(id: StringName, size: Vector2) -> void:
+	var s: Vector2 = snap_size(size).max(Vector2(200, 200))
+	if room(id).size == s:
+		return
+	room(id).size = s
+	dirty[id] = true
+
+
 ## What the room allows (Area.Category): Normal, or Peaceful (no shooting or specials, no spawns).
 func category_of(id: StringName) -> Area.Category:
 	return room(id).category

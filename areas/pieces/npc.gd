@@ -15,8 +15,12 @@ const RANGE: float = 70.0
 		color = v
 		queue_redraw()
 @export var lines: PackedStringArray = ["..."]
-## The talk box portrait: human or big (the barkeep).
-@export_enum("human", "big") var build: String = "human"
+## Their drawing on the talk screen (none: just the name and line over the backdrop).
+@export var portrait: Texture2D
+## Where the drawing sits: centred, or on the bottom-left / bottom-right corner.
+@export_enum("center", "bottom_left", "bottom_right") var portrait_align: String = "center"
+## The drawing's height as a share of the screen height (over 1 overflows the top).
+@export_range(0.1, 2.0, 0.01) var portrait_scale: float = 1.0
 
 
 func _enter_tree() -> void:
@@ -24,8 +28,8 @@ func _enter_tree() -> void:
 
 
 func talk() -> void:
-	Areas.talk({ "id": String(id), "name": title, "color": color, "lines": lines, "build": build,
-		"at": global_position })
+	Areas.talk({ "id": String(id), "name": title, "color": color, "lines": lines, "portrait": portrait,
+		"portrait_align": portrait_align, "portrait_scale": portrait_scale, "at": global_position })
 
 
 func _draw() -> void:

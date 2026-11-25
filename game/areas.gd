@@ -50,7 +50,8 @@ func _ready() -> void:
 	add_child(_talk)
 
 
-## Open the talk box: who = { id, name, color, lines, build, at }. Remembers that you talked
+## Open the talk box: who = { id, name, color, lines, at, and
+## optionally portrait, portrait_align, portrait_scale }. Remembers that you talked
 ## ("talked:<room>:<id>" in Progress.flags).
 func talk(who: Dictionary) -> void:
 	var p: Player = _player()

@@ -10,6 +10,9 @@
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_a0awo"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="8_16p6i"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="9_gerar"]
+[ext_resource type="Texture2D" uid="uid://dfjqcnuy4god5" path="res://img/npc/npc-merchant.png" id="11_npcme"]
+[ext_resource type="Texture2D" uid="uid://cs4ybr0g4obx1" path="res://img/npc/npc-heavy-momma.png" id="12_npchm"]
+[ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="13_npcwa"]
 
 [sub_resource type="Resource" id="Resource_b7hyd"]
 script = ExtResource("2_w4a6w")
@@ -23,6 +26,7 @@ id = &"town"
 title = "Town"
 size = Vector2(4800, 1200)
 atmosphere = SubResource("Resource_b7hyd")
+category = 1
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 layer = -10
@@ -515,29 +519,34 @@ script = ExtResource("5_jttre")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Npc_keeper" type="Node2D" parent="Pieces" unique_id=288652860]
+[node name="Npc_merchant" type="Node2D" parent="Pieces" unique_id=288652860]
 position = Vector2(900, 960)
 script = ExtResource("6_2hqb2")
-id = &"keeper"
-title = "Keeper"
-lines = PackedStringArray("Welcome to town.", "The door past the lamps leads inside.")
+id = &"merchant"
+title = "Merchant"
+color = Color(0.9098039, 0.6901961, 0.2901961, 1)
+lines = PackedStringArray("Everything's for sale. Most of it is also for sale elsewhere.", "Come back when you have money. Or don't. I'm here either way.")
+portrait = ExtResource("11_npcme")
 
-[node name="Npc_walker" type="Node2D" parent="Pieces" unique_id=277818587]
+[node name="Npc_heavy_momma" type="Node2D" parent="Pieces" unique_id=277818587]
 position = Vector2(1900, 960)
 script = ExtResource("6_2hqb2")
-id = &"walker"
-title = "Walker"
-color = Color(0.56078434, 0.827451, 1, 1)
-lines = PackedStringArray("I walk this street all day.", "Mind the posts.")
+id = &"heavy_momma"
+title = "Heavy Momma"
+color = Color(1, 0.43529412, 0.6117647, 1)
+lines = PackedStringArray("You look hungry. Everyone looks hungry.", "The soup is the same as yesterday. It was fine yesterday.")
+portrait = ExtResource("12_npchm")
+portrait_align = "bottom_left"
 
-[node name="Npc_big" type="Node2D" parent="Pieces" unique_id=1430486474]
+[node name="Npc_wanda" type="Node2D" parent="Pieces" unique_id=1430486474]
 position = Vector2(3700, 960)
 script = ExtResource("6_2hqb2")
-id = &"big"
-title = "Big One"
-color = Color(1, 0.56078434, 0.41960785, 1)
-lines = PackedStringArray("...", "Hm.")
-build = "big"
+id = &"wanda"
+title = "Wanda"
+color = Color(0.49803922, 0.8392157, 0.78431374, 1)
+lines = PackedStringArray("I'm waiting for something. I forget what.", "If it comes by, tell it I left.")
+portrait = ExtResource("13_npcwa")
+portrait_align = "bottom_right"
 
 [node name="Exit_room" type="Node2D" parent="Pieces" unique_id=1538180582]
 position = Vector2(2960, 860)

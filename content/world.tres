@@ -10,7 +10,7 @@ positions = {
 &"room": Vector2(1812, 140),
 &"town": Vector2(1512, 0),
 &"upper-atmosphere": Vector2(800, 0),
-&"wave": Vector2(1240, 0)
+&"wave": Vector2(1244, 41)
 }
 start = &"rail"
 links = Array[Dictionary]([{

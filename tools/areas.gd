@@ -126,7 +126,7 @@ static func add_zoom_zone(room: Area, box: Rect2, view: float, air: AtmosphereDe
 
 
 static func add_npc(room: Area, id: StringName, pos: Vector2, title: String, color: Color,
-		lines: PackedStringArray, build: String = "human") -> Npc:
+		lines: PackedStringArray, portrait: Texture2D = null, portrait_align: String = "center") -> Npc:
 	var n: Npc = Npc.new()
 	n.name = "Npc_" + _node_name(String(id))
 	n.id = id
@@ -134,7 +134,8 @@ static func add_npc(room: Area, id: StringName, pos: Vector2, title: String, col
 	n.title = title
 	n.color = color
 	n.lines = lines
-	n.build = build
+	n.portrait = portrait
+	n.portrait_align = portrait_align
 	room.get_node("Pieces").add_child(n)
 	return n
 

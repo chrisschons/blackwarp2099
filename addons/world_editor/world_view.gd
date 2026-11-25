@@ -41,6 +41,9 @@ func _ready() -> void:
 	_map.moved.connect(func(id: StringName, pos: Vector2) -> void:
 		model.move(id, pos)
 		_changed(false))
+	_map.room_resized.connect(func(id: StringName, to: Vector2) -> void:
+		model.resize(id, to)
+		_changed())
 	_map.open_requested.connect(_open)
 	_map.pieces_changed.connect(func(_id: StringName) -> void: _changed())
 
@@ -127,7 +130,9 @@ func _build_side() -> void:
 		_side.remove_child(c)
 		c.queue_free()
 	var id: StringName = _map.selection
-	if id == &"" or not model.rooms.has(id):
+	if _map.group.size() > 1:
+		_build_group()
+	elif id == &"" or not model.rooms.has(id):
 		_build_world()
 	else:
 		_build_room(id)
@@ -135,7 +140,7 @@ func _build_side() -> void:
 
 func _build_world() -> void:
 	_heading("World")
-	_note("%d areas, %d exits. Click an area to edit it; drag to move it; double-click to open it." % [model.ids().size(), model.links().size()])
+	_note("%d areas, %d exits. Click an area to edit it; drag to move it; double-click to open it. Shift-click to select several. Drag a selected area's right / bottom edge to resize it (snaps to 100)." % [model.ids().size(), model.links().size()])
 	_heading("New area")
 	var id_edit: LineEdit = LineEdit.new()
 	id_edit.placeholder_text = "id, e.g. upper-mines"
@@ -158,6 +163,17 @@ func _build_world() -> void:
 	make.pressed.connect(create)
 	id_edit.text_submitted.connect(func(_t: String) -> void: create.call())
 	_side.add_child(make)
+
+
+## Several rooms shift-clicked: which, and how to move them.
+func _build_group() -> void:
+	_heading("%d areas selected" % _map.group.size())
+	for g: StringName in _map.group:
+		var l: Label = Label.new()
+		l.text = String(g) + ("  •" if model.dirty.has(g) else "")
+		l.modulate = Color.WHITE if g == _map.selection else DIM
+		_side.add_child(l)
+	_note("Drag any of them to move them all. Shift-click one to drop it; click one to edit just it.")
 
 
 func _build_room(id: StringName) -> void:

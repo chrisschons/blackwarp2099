@@ -7,12 +7,17 @@ extends Control
 ## entrances (teal dots); a door or an entrance away from the edge is joined to where its curve
 ## meets the box by a dotted line, square to that side.
 ##   drag a room          move it          click: select it      double-click: open its scene
+##   shift-click rooms    select several (shift-click again drops one); drag any of them: all move
+##   drag the selected room's right / bottom edge or corner   resize it, snapped to 100 (only its
+##                         bounds change on Save; nothing in the scene moves)
 ##   drag a door / entrance  move it (an edge exit slides along its edge; a two-way door's
 ##                         arrival point comes with it)          Delete: remove the selected one
 ##   scroll / pinch        zoom             two-finger scroll, middle-drag, Space-drag: pan
 
 signal selected(id: StringName)  ## &"" when nothing is
 signal moved(id: StringName, pos: Vector2)
+## A room's bounds were dragged to a new size (already snapped).
+signal room_resized(id: StringName, size: Vector2)
 signal open_requested(id: StringName)
 ## A door, edge exit or entrance was moved, removed or picked (the panel shows the change).
 signal pieces_changed(id: StringName)
@@ -20,6 +25,8 @@ signal pieces_changed(id: StringName)
 const BG: Color = Color("#121019")
 const GRID: Color = Color(1, 1, 1, 0.035)
 const CREAM: Color = Color("#ece4d0")
+## Whatever is selected: rooms' borders, resize handles, the picked door or entrance.
+const SELECT: Color = Color("#2f9bff")
 const LINK: Color = Color("#35e0c0")
 const LINK_ONE_WAY: Color = Color("#ffd447")
 const LINK_BROKEN: Color = Color("#ff5a3d")
@@ -31,15 +38,30 @@ const PEACEFUL: Color = Color("#9fe0a8")
 ## An end farther than this (screen px) from its box's edge gets a dotted line out to it.
 const DOT_MIN: float = 3.0
 const LABEL_SIZE: int = 13
+## How far outside a box's right / bottom edge (screen px) its resize handle reaches.
+const HANDLE_REACH: float = 14.0
+const HANDLE: float = 12.0  ## a handle's square (screen px)
 const Router = preload("res://addons/world_editor/link_router.gd")  ## LinkRouter (preloaded: works before the class cache knows it)
 
 var model: WorldModel
-var selection: StringName = &""
+## The room the panel edits (the last one clicked). Set from outside, it becomes the only one
+## selected unless it's already in `group`.
+var selection: StringName = &"":
+	set(v):
+		selection = v
+		if not group.has(v):
+			group.clear()
+			if v != &"":
+				group.append(v)
+## Every selected room, `selection` included (more than one after shift-clicks).
+var group: Array[StringName] = []
 var zoom: float = 0.35
 var pan: Vector2 = Vector2.ZERO  ## screen position of map (0, 0)
 ## The selected door / edge exit / entrance: { id, kind: "exit" or "entrance", i }, or empty.
 var piece: Dictionary = {}
-var _drag: Dictionary = {}  ## { id, kind ("room", "exit", "entrance"), i, grab, start, moved }
+## { id, kind ("room", "exit", "entrance", "resize"), i, grab, start, moved }; a room drag
+## also has grabs { id: offset } for each room moving, a resize edges and from (its old size).
+var _drag: Dictionary = {}
 var _panning: bool = false
 var _space: bool = false
 var _route_key: Array = []  ## what _routes were computed from (boxes, name tabs, links)
@@ -115,6 +137,21 @@ func _dot_radius() -> float:
 	return clampf(3.0 * zoom / 0.35, 2.0, 5.0)
 
 
+## Which of the selected room's resize handles is under a screen point: (1, 0) its right edge,
+## (0, 1) its bottom, (1, 1) the corner; (0, 0) none. They sit just outside the box, so an edge
+## exit along the inside of the edge still gets the click.
+func handle_at(screen: Vector2) -> Vector2:
+	if selection == &"" or not model.rooms.has(selection) or group.size() > 1:
+		return Vector2.ZERO
+	var r: Rect2 = model.map_rect(selection)
+	var box: Rect2 = Rect2(to_screen(r.position), r.size * zoom)
+	var right: bool = screen.x >= box.end.x - 1.0 and screen.x <= box.end.x + HANDLE_REACH \
+		and screen.y >= box.position.y and screen.y <= box.end.y + HANDLE_REACH
+	var bottom: bool = screen.y >= box.end.y - 1.0 and screen.y <= box.end.y + HANDLE_REACH \
+		and screen.x >= box.position.x and screen.x <= box.end.x + HANDLE_REACH
+	return Vector2(1.0 if right else 0.0, 1.0 if bottom else 0.0)
+
+
 func room_at(screen: Vector2) -> StringName:
 	var p: Vector2 = to_map(screen)
 	var ids: Array[StringName] = model.ids()
@@ -147,10 +184,33 @@ func _gui_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				grab_focus()
+				var edges: Vector2 = handle_at(mb.position)
+				if edges != Vector2.ZERO:  # the selected room's edge or corner: resize it
+					_drag = { "id": selection, "kind": "resize", "edges": edges, "from": model.room(selection).size,
+						"grab": to_map(mb.position), "start": mb.position, "moved": false }
+					accept_event()
+					return
+				if mb.shift_pressed:  # add a room to the selection, or drop it from it
+					var sid: StringName = room_at(mb.position)
+					if sid != &"":
+						_toggle(sid)
+						if group.has(sid):
+							_start_room_drag(sid, mb.position, false)
+					accept_event()
+					return
 				var hit: Dictionary = piece_at(mb.position)
 				var id: StringName = hit.id if not hit.is_empty() else room_at(mb.position)
 				if mb.double_click and id != &"":
 					open_requested.emit(id)
+					return
+				if hit.is_empty() and id != &"" and group.size() > 1 and group.has(id):
+					# one of several selected: drag them all (a click without a drag selects just it)
+					if id != selection:
+						selection = id
+						selected.emit(id)
+					_start_room_drag(id, mb.position, true)
+					queue_redraw()
+					accept_event()
 					return
 				_select(id)
 				piece = hit
@@ -160,15 +220,23 @@ func _gui_input(event: InputEvent) -> void:
 						"grab": _room_point(id, mb.position) - at }
 					pieces_changed.emit(id)
 				elif id != &"":
-					_drag = { "id": id, "kind": "room", "grab": to_map(mb.position) - model.map_rect(id).position, "start": mb.position, "moved": false }
+					_start_room_drag(id, mb.position, false)
 				queue_redraw()
 			elif not _drag.is_empty():
-				if _drag.moved:
-					if _drag.kind == "room":
-						moved.emit(_drag.id, model.map_rect(_drag.id).position)
-					else:
-						pieces_changed.emit(_drag.id)
+				var d: Dictionary = _drag
 				_drag = {}
+				if d.moved:
+					if d.kind == "room":
+						for g: StringName in d.grabs:
+							moved.emit(g, model.map_rect(g).position)
+					elif d.kind == "resize":
+						var to: Vector2 = model.room(d.id).size
+						model.room(d.id).size = d.from  # the model makes the change (and marks it)
+						room_resized.emit(d.id, to)
+					else:
+						pieces_changed.emit(d.id)
+				elif d.kind == "room" and d.get("collapse", false):
+					_select(d.id)
 			accept_event()
 		return
 	var mm: InputEventMouseMotion = event as InputEventMouseMotion
@@ -176,10 +244,19 @@ func _gui_input(event: InputEvent) -> void:
 		if _panning:
 			pan += mm.relative
 			queue_redraw()
-		elif not _drag.is_empty() and (_drag.moved or mm.position.distance_to(_drag.start) > 4.0):
+		elif _drag.is_empty():
+			var e: Vector2 = handle_at(mm.position)
+			mouse_default_cursor_shape = CURSOR_FDIAGSIZE if e == Vector2.ONE else CURSOR_HSIZE if e.x > 0.0 \
+				else CURSOR_VSIZE if e.y > 0.0 else CURSOR_ARROW
+		elif _drag.moved or mm.position.distance_to(_drag.start) > 4.0:
 			_drag.moved = true
 			if _drag.kind == "room":
-				model.world.positions[_drag.id] = (to_map(mm.position) - _drag.grab).round()
+				var at: Vector2 = to_map(mm.position)
+				for g: StringName in _drag.grabs:
+					model.world.positions[g] = (at - _drag.grabs[g]).round()
+			elif _drag.kind == "resize":
+				var grown: Vector2 = (to_map(mm.position) - _drag.grab) / WorldModel.K * _drag.edges
+				model.room(_drag.id).size = WorldModel.snap_size(_drag.from + grown).max(Vector2(200, 200))
 			elif _drag.kind == "exit":
 				model.move_exit(_drag.id, _drag.i, _room_point(_drag.id, mm.position) - _drag.grab)
 			else:
@@ -233,11 +310,40 @@ func _zoom_at(at: Vector2, by: float) -> void:
 
 
 func _select(id: StringName) -> void:
-	if id != selection:
+	var was: int = group.size()
+	group.clear()
+	if id != &"":
+		group.append(id)
+	if id != selection or was > 1:
 		piece = {}
 		selection = id
 		selected.emit(id)
 	queue_redraw()
+
+
+## Shift-click: a room joins the selection (and is the one the panel edits) or leaves it.
+func _toggle(id: StringName) -> void:
+	piece = {}
+	if group.is_empty() and selection != &"":
+		group.append(selection)
+	if group.has(id):
+		group.erase(id)
+		selection = group[-1] if not group.is_empty() else &""
+	else:
+		group.append(id)
+		selection = id
+	selected.emit(selection)
+	queue_redraw()
+
+
+## Start dragging the room under the mouse and every other selected room with it. `collapse`:
+## a click that doesn't drag then selects only this room.
+func _start_room_drag(id: StringName, at: Vector2, collapse: bool) -> void:
+	var grabs: Dictionary = {}
+	var moving: Array = group.duplicate() if group.has(id) else [id]
+	for g: StringName in moving:
+		grabs[g] = to_map(at) - model.map_rect(g).position
+	_drag = { "id": id, "kind": "room", "grabs": grabs, "start": at, "moved": false, "collapse": collapse }
 
 
 # ---------------- drawing ----------------
@@ -248,12 +354,36 @@ func _draw() -> void:
 		return
 	_draw_grid()
 	var ids: Array[StringName] = model.ids()
+	for g: StringName in group:  # the selected ones on top, the one being edited topmost
+		if ids.has(g) and g != selection:
+			ids.erase(g)
+			ids.append(g)
 	if ids.has(selection):
 		ids.erase(selection)
-		ids.append(selection)  # on top
+		ids.append(selection)
 	for id: StringName in ids:
 		_draw_room(id)
 	_draw_links()
+	_draw_handles()
+
+
+## The selected room's resize handles: its right and bottom edge midpoints and the corner, and
+## while resizing, the new size.
+func _draw_handles() -> void:
+	if selection == &"" or not model.rooms.has(selection) or group.size() > 1:
+		return
+	var r: Rect2 = model.map_rect(selection)
+	var box: Rect2 = Rect2(to_screen(r.position), r.size * zoom)
+	var hs: Vector2 = Vector2(HANDLE, HANDLE)
+	var out: float = 4.0  # nudged outward, over the hit zone outside the edge
+	for c: Vector2 in [Vector2(box.end.x + out, box.get_center().y), Vector2(box.get_center().x, box.end.y + out), box.end + Vector2(out, out)]:
+		var h: Rect2 = Rect2(c - hs / 2.0, hs)
+		draw_rect(h, SELECT)
+		draw_rect(h, BG, false, 1.5)
+	if not _drag.is_empty() and _drag.kind == "resize" and _drag.moved:
+		var s: Vector2 = model.room(selection).size
+		draw_string(get_theme_default_font(), box.end + Vector2(10, 18), "%d × %d" % [s.x, s.y],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, SELECT)
 
 
 func _draw_grid() -> void:
@@ -276,9 +406,9 @@ func _draw_room(id: StringName) -> void:
 	var c: Color = model.color_of(id)
 	var fill: Color = c.lightened(0.12)
 	draw_rect(box, fill)
-	var sel: bool = id == selection
+	var sel: bool = id == selection or group.has(id)
 	_draw_pieces(id, box)
-	draw_rect(box, CREAM if sel else c.lightened(0.4), false, 2.0 if sel else 1.0)
+	draw_rect(box, SELECT if sel else c.lightened(0.4), false, 3.0 if sel else 1.0)
 	if model.category_of(id) == Area.Category.PEACEFUL and box.size.x > 10.0 and box.size.y > 10.0:
 		draw_rect(box.grow(-3.0), PEACEFUL, false, 2.0)
 	var font: Font = get_theme_default_font()
@@ -290,7 +420,7 @@ func _draw_room(id: StringName) -> void:
 		draw_string(font, box.position + Vector2(6, fs + 3), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
 	else:  # too narrow: above the box, on a dark tab
 		draw_rect(tab, Color(BG, 0.85))
-		draw_string(font, box.position + Vector2(4, -4), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, CREAM if sel else c.lightened(0.6))
+		draw_string(font, box.position + Vector2(4, -4), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, SELECT if sel else c.lightened(0.6))
 
 
 func _label_text(id: StringName) -> String:
@@ -319,12 +449,12 @@ func _draw_pieces(id: StringName, _box: Rect2) -> void:
 		else:
 			draw_rect(r, Color(EDGE_EXIT, 0.75))
 		if _is_piece(id, "exit", i):
-			draw_rect(r.grow(3.0), CREAM, false, 2.0)
+			draw_rect(r.grow(3.0), SELECT, false, 2.0)
 	for i: int in model.entrances(id).size():
 		var p: Vector2 = entrance_screen(id, i)
 		draw_circle(p, _dot_radius(), ENTRANCE)
 		if _is_piece(id, "entrance", i):
-			draw_arc(p, _dot_radius() + 4.0, 0.0, TAU, 20, CREAM, 2.0)
+			draw_arc(p, _dot_radius() + 4.0, 0.0, TAU, 20, SELECT, 2.0)
 
 
 func _is_piece(id: StringName, kind: String, i: int) -> bool:
