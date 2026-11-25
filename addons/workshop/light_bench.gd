@@ -21,6 +21,10 @@ var _time: HSlider
 var _time_label: Label
 var _view: OptionButton
 var _light_uv: Vector2 = Vector2(0.5, 0.4)
+var _box: Control
+var _zoom: float = 1.0  ## 1: the picture fits the box
+var _pan: Vector2 = Vector2.ZERO  ## the picture's centre off the box's centre, box pixels
+var _zoom_label: Label
 
 
 func _ready() -> void:
@@ -56,6 +60,10 @@ func fill_toolbar(bar: HBoxContainer) -> void:
 	_view.selected = clampi(int(_opt("light_view", 0)), 0, VIEWS.size() - 1)
 	_view.item_selected.connect(func(i: int) -> void: _put("light_view", i))
 	bar.add_child(_view)
+	_button(bar, "Fit", "", _fit, "Fit the picture to the view (wheel zooms, right or middle drag pans)")
+	_button(bar, "1:1", "", _actual, "One picture pixel per screen pixel")
+	_zoom_label = _label("")
+	bar.add_child(_zoom_label)
 	super(bar)
 
 
@@ -87,6 +95,7 @@ func _build() -> void:
 	row.add_child(_time_label)
 
 	var box: Control = Control.new()
+	_box = box
 	box.custom_minimum_size = Vector2(0, 360)
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.clip_contents = true
@@ -98,9 +107,8 @@ func _build() -> void:
 	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(_back)
 	_pic = TextureRect.new()
-	_pic.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_pic.stretch_mode = TextureRect.STRETCH_SCALE  # placed by _process at _drawn()
 	_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
@@ -135,13 +143,62 @@ static func fit_rect(box: Vector2, tex: Vector2) -> Rect2:
 	return Rect2((box - size) * 0.5, size)
 
 
+## The fitted rect scaled by `zoom` about its centre, then moved by `pan`.
+static func zoom_rect(fit: Rect2, zoom: float, pan: Vector2) -> Rect2:
+	var size: Vector2 = fit.size * zoom
+	return Rect2(fit.get_center() + pan - size * 0.5, size)
+
+
+## The pan that keeps the picture point under `at` still when the zoom goes from `zoom` to `to`.
+static func pan_for_zoom(fit: Rect2, zoom: float, pan: Vector2, to: float, at: Vector2) -> Vector2:
+	var r: Rect2 = zoom_rect(fit, zoom, pan)
+	var uv: Vector2 = (at - r.position) / r.size
+	var size: Vector2 = fit.size * to
+	return at - uv * size + size * 0.5 - fit.get_center()
+
+
+func _fit_rect() -> Rect2:
+	return fit_rect(_box.size, _pic.texture.get_size() if _pic.texture != null else Vector2.ZERO)
+
+
 func _drawn() -> Rect2:
-	return fit_rect(_pic.size, _pic.texture.get_size() if _pic.texture != null else Vector2.ZERO)
+	return zoom_rect(_fit_rect(), _zoom, _pan)
 
 
-## Left press or drag moves the light; the release remembers where.
+func _zoom_to(to: float, at: Vector2) -> void:
+	to = clampf(to, 0.25, 32.0)
+	_pan = pan_for_zoom(_fit_rect(), _zoom, _pan, to, at)
+	_zoom = to
+
+
+func _fit() -> void:
+	_zoom = 1.0
+	_pan = Vector2.ZERO
+
+
+func _actual() -> void:
+	var f: Rect2 = _fit_rect()
+	if _pic.texture != null and f.size.x > 0.0:
+		_zoom_to(_pic.texture.get_size().x / f.size.x, _box.size * 0.5)
+
+
+## Wheel zooms about the cursor; right or middle drag pans; left press or drag moves the light
+## (the release remembers where).
 func _on_input(e: InputEvent) -> void:
 	var mb: InputEventMouseButton = e as InputEventMouseButton
+	if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom_to(_zoom * (1.15 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15), mb.position)
+		return
+	var mm: InputEventMouseMotion = e as InputEventMouseMotion
+	if mm != null and (mm.button_mask & (MOUSE_BUTTON_MASK_RIGHT | MOUSE_BUTTON_MASK_MIDDLE)) != 0:
+		_pan += mm.relative
+		return
+	if e is InputEventMagnifyGesture:
+		_zoom_to(_zoom * (e as InputEventMagnifyGesture).factor, (e as InputEventMagnifyGesture).position)
+		return
+	if e is InputEventPanGesture:
+		_pan -= (e as InputEventPanGesture).delta * 8.0
+		return
 	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
 		_put("light_uv", [_light_uv.x, _light_uv.y])
 		return
@@ -175,6 +232,11 @@ func _process(_delta: float) -> void:
 	_def.set_on(_mat, t)
 	_mat.set_shader_parameter(&"view", _view.selected if _view != null else 0)
 	_mat.set_shader_parameter(&"light_uv", _light_uv)
+	var r: Rect2 = _drawn()
+	_pic.position = r.position
+	_pic.size = r.size
+	if _zoom_label != null and _pic.texture != null:
+		_zoom_label.text = "%d%%" % roundi(100.0 * r.size.x / _pic.texture.get_size().x)
 	(_pic.get_meta(&"marks") as Control).queue_redraw()
 
 

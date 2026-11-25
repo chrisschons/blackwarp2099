@@ -75,3 +75,16 @@ func test_fit_rect_keeps_aspect_centred() -> void:
 	var bench: Script = load("res://addons/workshop/light_bench.gd")
 	var r: Rect2 = bench.call("fit_rect", Vector2(400, 200), Vector2(100, 100))
 	assert_that(r).is_equal(Rect2(Vector2(100, 0), Vector2(200, 200)))
+
+
+func test_zoom_keeps_the_point_under_the_cursor() -> void:
+	var bench: Script = load("res://addons/workshop/light_bench.gd")
+	var fit: Rect2 = Rect2(Vector2(100, 0), Vector2(200, 200))
+	assert_that(bench.call("zoom_rect", fit, 1.0, Vector2.ZERO)).is_equal(fit)
+	assert_that(bench.call("zoom_rect", fit, 2.0, Vector2.ZERO)).is_equal(Rect2(Vector2(0, -100), Vector2(400, 400)))
+	var at: Vector2 = Vector2(150, 50)  # a quarter in from the fitted picture's top left
+	var pan: Vector2 = bench.call("pan_for_zoom", fit, 1.0, Vector2.ZERO, 4.0, at)
+	var r: Rect2 = bench.call("zoom_rect", fit, 4.0, pan)
+	var uv: Vector2 = (at - r.position) / r.size
+	assert_float(uv.x).is_equal_approx(0.25, 0.0001)
+	assert_float(uv.y).is_equal_approx(0.25, 0.0001)
