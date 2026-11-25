@@ -76,6 +76,13 @@ func _process(delta: float) -> void:
 		restart()
 
 
+## The preview's wind (as an area's: direction in degrees, px/s, gusts 0–1; gusts 300 px big).
+func set_wind(direction: float, strength: float, gust: float) -> void:
+	wind = {} if strength <= 0.0 else { "direction": direction, "strength": strength, "gust": gust,
+		"scale": 300.0, "speed": 200.0 }
+	queue_redraw()
+
+
 func _make_ground() -> void:
 	solids = null
 	if not ground:
@@ -87,6 +94,16 @@ func _make_ground() -> void:
 
 
 func _draw() -> void:
+	if not wind.is_empty():  # an arrow up in the corner: which way, and how hard (its length)
+		var from: Vector2 = center + Vector2(-230.0, -110.0)
+		var w: Vector2 = Area.wind_from(wind, from, _since) * 0.15
+		var tip: Vector2 = from + w
+		var col: Color = Color(0.6, 0.85, 1.0, 0.9)
+		draw_line(from, tip, col, 2.0)
+		if w.length() > 4.0:
+			var back: Vector2 = -w.normalized() * 7.0
+			draw_line(tip, tip + back.rotated(0.5), col, 2.0)
+			draw_line(tip, tip + back.rotated(-0.5), col, 2.0)
 	if ground:
 		var y: float = center.y + GROUND_DROP
 		draw_line(Vector2(center.x - 4000.0, y), Vector2(center.x + 4000.0, y), Color(0.55, 0.5, 0.45, 0.9), 1.5)

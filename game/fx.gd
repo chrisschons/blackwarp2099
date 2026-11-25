@@ -55,6 +55,8 @@ var _lit_node: Node2D
 var _lit_under_node: Node2D
 var _area: Area
 var _landed: Array[Dictionary] = []  ## landing effects to play after this step
+## The area's wind (Area.wind()); the effect lab sets its own.
+var wind: Dictionary = {}
 var _screen: CanvasLayer
 var _flash: ColorRect
 var _flash_t: float = 0.0
@@ -415,6 +417,10 @@ func _physics_process(delta: float) -> void:
 		_area = Area.current(self)
 		if _area != null and solids == null:
 			solids = _area.solids
+	if _area != null:  # (it can be changed while playing)
+		wind = _area.wind()
+		if not wind.is_empty():
+			wind.t = Area.wind_clock()
 	var lm: ShaderMaterial = _lit_material()
 	if _lit_node.material != lm:  # (the area can make a new one)
 		_lit_node.material = lm
@@ -523,7 +529,7 @@ static func _length(def: EffectDef) -> float:
 
 func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 	for q: Dictionary in g.parts:
-		step_particle(q, q.L, delta, _t, solids, _landed)
+		step_particle(q, q.L, delta, _t, solids, _landed, wind)
 	if g.parts.size() > cap:  # the oldest go first
 		g.parts = g.parts.slice(g.parts.size() - cap)
 	g.parts = g.parts.filter(func(q: Dictionary) -> bool: return q.life > 0.0)
@@ -549,9 +555,10 @@ func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 
 ## One particle's step: forces, ghosts, moving (and hitting `solids` if its layer collides), growing,
 ## turning. Static, so other emitters can step particles the same way.
-## Landings (for `on_land`) are added to `landed` as { def, at, dir }.
+## Landings (for `on_land`) are added to `landed` as { def, at, dir }. `wind`: the area's wind
+## (Area.wind()), plus `xf` (this space → the world) and `inv` (its inverse) when not in world space.
 static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float, solids: Solids,
-		landed: Array[Dictionary]) -> void:
+		landed: Array[Dictionary], wind: Dictionary = {}) -> void:
 	q.life -= delta
 	if q.rest:
 		if q.has("rest_age"):
@@ -582,7 +589,7 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 				tr.resize(L.ghosts)
 			q.trail = tr
 	var from: Vector2 = q.p
-	var to: Vector2 = from + (v + L.drift) * delta
+	var to: Vector2 = from + (v + L.drift + wind_push(from, L.wind, t, wind)) * delta
 	if L.collide and solids != null:
 		to = _collide(q, L, from, to, solids, landed)
 	q.p = to
@@ -590,6 +597,18 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 		q.r += q.grow * delta
 	if q.spin != 0.0:
 		q.rot += q.spin * delta
+
+
+## The wind's push on a particle at p (in its own space) for a layer taking `share` of it.
+static func wind_push(p: Vector2, share: float, t: float, wind: Dictionary) -> Vector2:
+	if share <= 0.0 or wind.is_empty():
+		return Vector2.ZERO
+	t = wind.get("t", t)  # (one clock for every effect, so a gust is in the same place for all)
+	if not wind.has("xf"):
+		return Area.wind_from(wind, p, t) * share
+	var xf: Transform2D = wind.xf
+	var inv: Transform2D = wind.inv
+	return inv.basis_xform(Area.wind_from(wind, xf * p, t)) * share
 
 
 ## Moves along from → to in steps of a solid cell; at the first solid point it bounces (or, its

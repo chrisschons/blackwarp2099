@@ -31,6 +31,7 @@ size_over = SubResource("Curve_size")
 hang = 0.5
 hang_plus = 0.9
 gravity = 800.0
+wind = 0.3
 particle = 1
 drip_stretch = 3.0
 drip_full_at = 400.0

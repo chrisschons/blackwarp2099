@@ -74,6 +74,9 @@ enum Shape { RING, DISC }
 @export_range(0, 30, 0.1) var drag: float = 0.0
 @export_range(-3000, 3000, 10) var gravity: float = 0.0
 @export var drift: Vector2 = Vector2.ZERO
+## How much the area's wind moves it (0: sparks and shards; 0.3 drips; 1 dust and smoke), added
+## like `drift`.
+@export_range(0, 2, 0.05) var wind: float = 0.0
 @export_range(0, 50, 0.5) var jitter: float = 0.0
 ## Drifts along a slowly changing field (smoke in moving air).
 @export_range(0, 500, 1) var flow_strength: float = 0.0
@@ -166,7 +169,7 @@ func _validate_property(property: Dictionary) -> void:
 const _members: Dictionary = {
 	"Emitter": ["burst", "count_share", "rate", "rate_by_speed", "rate_max", "rate_range", "from", "from_radius", "from_edge",
 		"from_size", "edge_facing", "edge_tolerance", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
-		"size", "size_plus", "size_scales", "size_over", "grow", "hang", "hang_plus", "drag", "gravity", "drift", "jitter", "flow_strength",
+		"size", "size_plus", "size_scales", "size_over", "grow", "hang", "hang_plus", "drag", "gravity", "drift", "wind", "jitter", "flow_strength",
 		"flow_scale", "flow_speed", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
 		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
 		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],

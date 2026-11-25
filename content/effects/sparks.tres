@@ -55,6 +55,7 @@ size = 0.7
 size_plus = 0.5
 drag = 2.5
 gravity = -30.0
+wind = 0.5
 flow_strength = 140.0
 flow_scale = 0.02
 flow_speed = 0.6

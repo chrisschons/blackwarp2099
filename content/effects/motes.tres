@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 0), 0.0, 5.0, 1, 1, Vector2(0.2, 1), 5.0, 0.0, 1, 1, Vector2(0.75, 1), 0.0, -4.0, 1, 1, Vector2(1, 0), -4.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Resource" id="Resource_motes"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+rate = 14.0
+from = 4
+speed = 4.0
+speed_plus = 10.0
+life = 3.0
+life_plus = 2.5
+size = 0.7
+size_plus = 0.9
+drag = 1.2
+flow_strength = 18.0
+flow_scale = 0.012
+flow_speed = 0.3
+wind = 1.0
+
+[resource]
+script = ExtResource("2_d")
+name = "Dust motes (in a sunbeam; for an AmbientEffect)"
+color = Color(1, 0.95, 0.8, 1)
+loop = true
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_motes")])

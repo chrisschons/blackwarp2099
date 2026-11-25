@@ -25,6 +25,7 @@ size_scales = 1
 grow = 18.0
 drag = 3.0
 gravity = -25.0
+wind = 1.0
 flow_strength = 40.0
 flow_scale = 0.03
 flow_speed = 0.4

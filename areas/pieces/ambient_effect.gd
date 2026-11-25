@@ -136,8 +136,13 @@ func _physics_process(delta: float) -> void:
 				var n: int = Fx.rate_count(_inst, i, L, delta)
 				if n > 0:
 					Fx.emit_into(_g, _inst, L, n)
+	var w: Dictionary = _area.wind() if _area != null else {}
+	if not w.is_empty():  # (its particles are in its own space; the wind is the world's)
+		w.xf = global_transform
+		w.inv = global_transform.affine_inverse()
+		w.t = Area.wind_clock()
 	for q: Dictionary in _g.parts:
-		Fx.step_particle(q, q.L, delta, _t, _solids, _landed)
+		Fx.step_particle(q, q.L, delta, _t, _solids, _landed, w)
 	if _g.parts.size() > cap:
 		_g.parts = _g.parts.slice(_g.parts.size() - cap)
 	_g.parts = _g.parts.filter(func(q: Dictionary) -> bool: return q.life > 0.0)

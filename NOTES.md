@@ -1618,3 +1618,17 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail: watch under the rocks near x 4700–5000 (drips from solids) and the -300 rock near x 2000 (parallax drips); `]` to night (they dim). The Sequins NPC is next to the start. In the inspector, pick the `Drips` node to change its shape or the effect's `rate`, `hang`, `size`.
 
 **Next:** P4 (wind).
+
+## P4: wind (2026-11-25). Stop for Chris.
+
+- **Wind per area** (`Area`, export group **Wind**): `wind_direction` (degrees, 0 = right), `wind_strength` (px/s), `gust_strength` (0–1), `gust_scale` (px), `gust_speed` (px/s). **`Area.wind_at(p, t, …)`** is a plain static function: the base wind × (1 ± gusts), with gusts from noise over position and time, moving downwind at `gust_speed`. `Area.wind_clock()` is the one clock everything reads it by, so a gust is in the same place for every effect. Grass, cloth and vines can read `wind_at` later.
+- **Effects take it:** `EffectLayer.wind` (0–1, more allowed) adds that share of the wind like `drift`. Fx passes the area's wind; AmbientEffect turns it into its own space (a scaled or parallaxed emitter is pushed by the same world wind).
+- **Shares set:** drips 0.3, dust-puff 1, embers (sparks, spark-spray) 0.5; sparks, shards and grit 0.
+- **Effect lab:** Wind °, Wind px/s and Gusts settings; an arrow at the top left of the preview shows the wind there (its length follows the gusts).
+- **Content:** `motes.tres` (tiny lit DOTs inside a polygon, on the flow field, `wind` 1). In rail: wind 45 px/s to the right, gusts 0.8, 500 px across, travelling 240 px/s. A `Motes` AmbientEffect in `-100` near the start (x ~620) with a slanted `Sunbeam` shape, by day only (ActiveWhen).
+- **Checked** (a scripted run in rail at 12:00): the motes' mean drift follows the wind where they are, slowing to ~18 px/s as a calm patch passes and back up to ~50 px/s with the next gust (a little behind the wind at the emitter, since the gust travels through them).
+- Tests (`tests/test_wind.gd`, 7): no gusts is the base wind everywhere; with gusts, near points alike and far ones different; gusts travel downwind at `gust_speed`; `wind` 0 ignores it; `wind` 1 adds the whole wind (0.3 adds 0.3); a 2× emitter is pushed half as far in its own space. Full run: **237 of 239**; the same two failing.
+
+**To try:** rail by day next to the start: the motes in the sunbeam drift right in pulses; the drips under the rocks lean a little. On the rail root (inspector → Wind): try strength 0 (still), or gust strength 1 with a small scale (gusty). The beam's shape is `Layers/-100/Motes/Sunbeam` (hidden while playing). At 45 px/s many motes drift out of the beam before they fade: lower the wind or the motes' `life` if that's too much.
+
+**Next:** P5 (dust clouds and a smoke column).

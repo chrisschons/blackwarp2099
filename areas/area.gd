@@ -54,6 +54,18 @@ const OUTLINE_PX: float = 3.0
 ## fine) and no enemies (placed ones don't appear, waves don't run). Set in the World tab.
 @export var category: Category = Category.NORMAL
 
+@export_group("Wind")
+## Which way the wind blows (degrees: 0 right, 90 down, -90 up) and how hard (px/s). Effects take
+## it by their layers' `wind`; later grass, cloth and vines read `wind_at`.
+@export_range(-180, 180, 1, "suffix:°") var wind_direction: float = 0.0
+@export_range(0, 1000, 1, "suffix:px/s") var wind_strength: float = 0.0
+## Gusts on top: how much they add or take away (0: steady wind), how big one is in the world, and
+## how fast they travel across the area (downwind).
+@export_range(0, 1, 0.01) var gust_strength: float = 0.0
+@export_range(20, 5000, 10, "suffix:px") var gust_scale: float = 600.0
+@export_range(0, 2000, 10, "suffix:px/s") var gust_speed: float = 200.0
+@export_group("")
+
 enum Category { NORMAL, PEACEFUL }
 enum TimeMode { LIVE, HELD, FIXED }
 ## The clock moves this many hours before the look is redrawn.
@@ -466,6 +478,40 @@ static func spawns_allowed(c: Category) -> bool:
 static func peaceful(node: Node) -> bool:
 	var r: Area = current(node)
 	return r != null and r.category == Category.PEACEFUL
+
+
+## The wind at world point p at time t (px/s): the base wind, × (1 ± gusts) from noise over
+## position and time, so a gust is a patch of stronger (or calmer) air moving downwind at
+## `gust_speed`. Plain and static so anything can read it (effects now; grass and cloth later).
+static func wind_at(p: Vector2, t: float, direction: float, strength: float, gust: float, scale: float,
+		speed: float) -> Vector2:
+	var dir: Vector2 = Vector2.from_angle(deg_to_rad(direction))
+	if gust <= 0.0:
+		return dir * strength
+	var along: float = (p.dot(dir) - t * speed) / maxf(1.0, scale)
+	var across: float = p.dot(dir.orthogonal()) / maxf(1.0, scale) * 0.5
+	var n: float = Rig._noise(along, across + 17.3) * 2.0 - 1.0  # (-1 to 1)
+	return dir * strength * maxf(0.0, 1.0 + gust * n)
+
+
+## The time gusts move by (seconds; one clock for everything that reads the wind).
+static func wind_clock() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## This area's wind settings, for effects (empty when there's no wind).
+func wind() -> Dictionary:
+	if wind_strength <= 0.0:
+		return {}
+	return { "direction": wind_direction, "strength": wind_strength, "gust": gust_strength, "scale": gust_scale,
+		"speed": gust_speed }
+
+
+## The wind settings as a dictionary (see wind()) at p, t.
+static func wind_from(w: Dictionary, p: Vector2, t: float) -> Vector2:
+	if w.is_empty():
+		return Vector2.ZERO
+	return wind_at(p, t, w.direction, w.strength, w.gust, w.scale, w.speed)
 
 
 ## The play layer's light material (lit effects draw with it); null before the light is set up.
