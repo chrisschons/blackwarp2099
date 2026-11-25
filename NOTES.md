@@ -1443,3 +1443,17 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** open each area, select the root, change the atmosphere's background colour or strength: the sky and picture follow. Rename `-1000 sky` to `-500 sky` and watch it lighten.
 
 **Next:** your call.
+
+## L0: the Light bench (2026-11-24). Stop for Chris.
+
+- **Where:** Workshop → **Light** → `bench`. A picture from `img/` large (Picture… to pick any PNG); drag on it to move the light (yellow dot, faint ring = radius); the **Time** slider runs day (0) → dusk (1) → night (2). View: **Lit / As drawn / Line mask / Light only**. Everything else is in the inspector: the key thresholds, the three times (`LightStep`: tint, brightness, saturation, shadow), and the light (colour, strength, radius, rim width, line distance, bands 1–3, halftone edge and dot size, line treatment black / colour-hold / bleed, hold).
+- **`light()` or not:** the maths runs in the bench shader's `fragment()` (`fx/light_bench.gdshader`), not a canvas `light()` with a `PointLight2D`: a Workshop panel is editor UI, and a lit canvas there means a SubViewport. The maths is plain functions in **`fx/light.gdshaderinc`** (`line_key`, `light_step`, `banded`, `rim_outline`, `rim_lines`, `dot_r`) so L1's depth shader and L3's `light()` include the same file.
+- **The light:** linear falloff to the radius, cut into bands (1/n … 1), the outer `edge` share of each band a halftone fringe (screen-space dots). Rims: the picture's alpha edge facing the light (`rim_width`), and the fill just past a keyed line toward the light (`line_dist`); a rim pixel is one band brighter than its band. Fill colour = light step + original colour × light colour × strength × band, so the lamp brings a night fill back toward its drawn colour.
+- **Line key restored** from `ea85651` as `AtmosphereDef.line_key` (+ `LINE_LUM` 0.05–0.25, `LINE_SAT` 0.10–0.30). The atmosphere's lift / line-recolour controls stay out.
+- **New:** `defs/light_step.gd` (`LightStep`, with `shade` / `lit` / `blend`, twins of the shader), `defs/light_bench_def.gd` (`LightBenchDef`, bench only), `content/light/bench.tres`, `addons/workshop/light_bench.gd`, a "light" icon. No game code changed.
+- **First look** (a scripted render of the Merchant, `dusk`, `rock-float-1`, `wreck-a`): the key separates lines cleanly on the Merchant; **solid black fills (her fur, hair) key as line** and so skip the light, as the rule says. Painting rule if that's unwanted: give big dark areas a little colour (saturation over 0.30).
+- Tests: `test_light` (black keyed, navy / white not, a fill at saturation 0.30 untouched; neutral step leaves colours alone; a keyed pixel skips the step; blend and day/dusk/night; shader uniforms; the bench's fit). Light, workshop and atmosphere suites pass.
+
+**To try:** light 3–4 real pieces, including one with dark fills (Merchant's fur, a dark rock). Note where the key breaks (Line mask + the two threshold Vector2s) and which bands / edge / rim numbers look right; tune the dusk and night presets and **Save**, L1 copies them.
+
+**Next:** L1 (the light step and presets in areas), with the numbers you settle on here.

@@ -8,6 +8,7 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 | 2 | `plans/atmosphere.md`: depth from layer names, the four-control atmosphere | done |
 | 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | done |
 | 4 | `plans/backdrop-atmosphere.md`: the backdrop gets the atmosphere (depth from its name, default -1000) | done |
+| 5 | `plans/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock, L3 light sources, L4 day and night town; L5 underground later) | next |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.
 

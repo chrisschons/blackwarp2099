@@ -66,6 +66,21 @@ static func shade(c: Color, l: Dictionary) -> Color:
 	return Color(c.lerp(to, float(l.amount)), c.a)
 
 
+# ---------------- the line key (fx/light.gdshaderinc's line_key) ----------------
+
+## The key's default thresholds: luminance, then saturation (max − min channel).
+const LINE_LUM: Vector2 = Vector2(0.05, 0.25)
+const LINE_SAT: Vector2 = Vector2(0.10, 0.30)
+
+
+## How much `c` reads as an inked line: dark (luminance under lum.x..lum.y) and colourless
+## (saturation under sat.x..sat.y), soft between. 1 is line, 0 is fill.
+static func line_key(c: Color, lum: Vector2 = LINE_LUM, sat: Vector2 = LINE_SAT) -> float:
+	var l: float = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+	var s: float = maxf(c.r, maxf(c.g, c.b)) - minf(c.r, minf(c.g, c.b))
+	return (1.0 - smoothstep(lum.x, lum.y, l)) * (1.0 - smoothstep(sat.x, sat.y, s))
+
+
 # ---------------- putting it on a layer ----------------
 
 ## A depth material showing look `l`.
