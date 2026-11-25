@@ -39,6 +39,16 @@ func push(i: int, dv: float) -> void:
 		v[i] += dv
 
 
+## A soft bump: the columns within `half` columns of c (fractional) get dv, all of it at c and
+## fading to nothing at the edge (a cosine).
+func push_bump(c: float, half: float, dv: float) -> void:
+	var r: float = maxf(half, 0.5)
+	for i: int in range(ceili(c - r), floori(c + r) + 1):
+		var d: float = absf(i - c) / r
+		if d < 1.0:
+			push(i, dv * (0.5 + 0.5 * cos(PI * d)))
+
+
 ## One step of the columns from..to-1 (to < 0: to the end). Columns outside the window don't move
 ## and aren't pulled; the window's edges act like ends.
 func step(from: int = 0, to: int = -1) -> void:

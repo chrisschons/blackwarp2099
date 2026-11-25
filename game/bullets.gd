@@ -143,6 +143,7 @@ func _step(delta: float) -> void:
 	var combat: Combat = Combat.current
 	var view: Rect2 = _view_rect().grow(OFFSCREEN)
 	var solids: Solids = _room.solids if _room != null else null
+	var waters: Array[Water] = _room.waters if _room != null else ([] as Array[Water])
 	var hash: Dictionary = _enemy_hash(combat)
 	var i: int = 0
 	while i < _pos.size():
@@ -198,6 +199,9 @@ func _step(delta: float) -> void:
 				i += 1
 				continue
 			_end(i, combat, true)
+			continue
+		if not waters.is_empty() and _in_water(i, p, waters):  # shots stop at the surface
+			_end(i, combat, false)
 			continue
 		if _enemy[i] == 1:
 			if _hit_player(i, p, combat):
@@ -382,6 +386,17 @@ func _ricocheted(i: int, p: Vector2) -> void:
 	if _hit[i] != null:
 		_hit[i] = []
 	Combat.current.fx.sparks(p, _color[i], 2, 0.3)
+
+
+## Under a water's surface: that water gets a small splash and a push (a blast's own splash
+## comes with its blast, Combat.explode).
+func _in_water(i: int, p: Vector2, waters: Array[Water]) -> bool:
+	for w: Water in waters:
+		if w.is_below(p):
+			if _def[i].blast_radius <= 0.0:
+				w.shot_hit(p, _vel[i])
+			return true
+	return false
 
 
 ## It's done: a blast if it has one (and its split), else sparks if it hit a wall.

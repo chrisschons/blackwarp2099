@@ -133,6 +133,8 @@ enum Shape { RING, DISC }
 @export var radius_over: Curve
 @export_range(0, 100, 0.5) var width: float = 4.0
 @export var width_over: Curve
+## Squashes it top to bottom (0: round; 0.8: a flat ellipse, like a ring on a water surface).
+@export_range(0, 0.95, 0.05) var flatten: float = 0.0
 ## Follows its host.
 @export var follow: bool = false
 

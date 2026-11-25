@@ -1669,3 +1669,29 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail, fly down to the water and press F9 a few times (move along and press again to watch waves meet and bounce). `]` to night. On `Layers/0 play/Water`: `surface_y`, colours, `bands`, `halftone_size`, `refraction`, `clear`, and the springs (`spread` for speed, `damping` for how long they last).
 
 **Next:** SW2 (things make waves and splashes).
+
+## SW2: things make waves and splashes (2026-11-25). Stop for Chris.
+
+- **`Water.disturb(x, width, strength)`:** a soft cosine bump of pushes, most under x, capped at `MAX_PUSH`. `SpringRow.push_bump` does the work. F9 now pokes through it.
+- **The area knows its water:** `Area.waters` (each Water adds itself) and `Area.water_at(x)`. Water answers `surface_global(x)`, `is_below(p)`, `spans(x)`.
+- **Bodies** (the player and live enemies, watched by the Water itself from their positions):
+  - **Crossing** the surface: a push by vertical speed (`crossing_push`, down going in, up coming out, bigger bodies harder) and a splash sized by speed (`splash_power`; none under 60 px/s).
+  - **Wake** within 90 px under the surface: pushes behind them and small drops.
+  - **Skimming** within `skim_height` (50 px) above it, faster than `skim_speed` (200 px/s): spray, a downwash push and a skim loop whose volume follows how close and fast you are.
+  - A jump of more than 240 px in one step (a spawn, a door) doesn't splash.
+- **Shots** stop under the surface (`Bullets._in_water`) with a small splash and a push. A blast shot blows there instead, and **`Combat.explode`** gives any blast within its radius of the surface a big push and a big splash (`Water.blast`, `blast_push` 10).
+- **Particles:** Fx particles that `collide` stop at the surface, with a tiny push each and a tiny splash for the first 6 per step. **Shards sink** (slowing to 45 px/s, inked after 0.5 s, then fading). Sparks and drips end there. (AmbientEffects don't meet the water yet, so rail's drips still fall through it. That's SW4.)
+- **Content:** `splash.tres` (inked drip droplets and a few blobs; `splash()` passes the count by power), `splash-ring.tres` (a ring squashed flat with the new shape-layer **`flatten`**), `spray.tres` (mist and drops, wind 0.5), `wake.tres`. All lit.
+- **Sound:** `water_splash` (3 variants), `water_splash_big` (2), `water_skim` (a loop), from new recipes in `tools/sfx_gen.py`.
+- **Not in:** heavy pickups. Pickups here are small magnet drops with no weight, so there's nothing heavy to splash.
+- **Shots fired under the water stop at once.** That's simple and matches the plan, but SW3 may want shots fired underwater to travel.
+- **Checked** (a scripted run in rail at 12:00):
+  - A 900 px/s dive: a splash with a flat ring, the player seen through the water, waves off both ways.
+  - Skimming at 700 px/s: a spray trail behind.
+  - Six shots down: small splashes.
+  - A radius-90 blast at the surface: a splash column and a deep wave rolling off along the rail, and its debris sinking as ink.
+- Tests (`tests/test_water.gd`, 5 new, 13 in all): disturb is most under x and fades to 0 at the bump's edge (capped); a crossing's push follows the vertical speed's sign and size; skim is true only just above the surface; in test_area, a shot through the surface is stopped while a level one flies on; a shard sinks below the surface and fades as ink (one splash), a spark ends there. Full run: **255 of 257**; the same two failing.
+
+**To try:** rail: dive in and out fast, then skim along just above the water with boost. Shoot down into it, and throw a bomb (or a big heavy) at the surface. On `Layers/0 play/Water` → Splashes: `skim_height`, `skim_speed`, `cross_push`, `blast_push`. The effects are in the Workshop's Effects as `splash`, `splash-ring`, `spray`, `wake`.
+
+**Next:** SW3 (being in the water).

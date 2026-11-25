@@ -73,6 +73,8 @@ const TIME_STEP: float = 0.01
 
 ## Every solid polygon (StaticBody2D collision and solid AreaShapes), in world space.
 var solids: Solids = Solids.new()
+## Its bodies of water (each Water adds itself while it's in the area). See water_at.
+var waters: Array[Water] = []
 var _layers: Array[DepthLayer] = []
 var _outlined: Dictionary = {}  ## DepthLayer → Array[AreaShape] with outlines
 ## The air: a zone's eases in over AIR_EASE seconds while the player is inside it.
@@ -526,6 +528,14 @@ func track_look(m: ShaderMaterial, item: Node) -> void:
 
 func untrack_look(m: ShaderMaterial) -> void:
 	_looks.erase(m)
+
+
+## The water whose surface spans global x, or null (shots, blasts and particles ask this).
+func water_at(gx: float) -> Water:
+	for w: Water in waters:
+		if w.spans(gx):
+			return w
+	return null
 
 
 ## The play layer's light material (lit effects draw with it); null before the light is set up.

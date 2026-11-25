@@ -309,6 +309,20 @@ SOUNDS = {
     "red_bee": S([{"wave": "saw", "f0": 62, "dur": 0.8, "vib": 0.03, "vib_rate": 5, "am": 0.3, "am_rate": 15, "lp": 500},
                   {"wave": "square", "f0": 93, "dur": 0.8, "duty": 0.4, "am": 0.4, "am_rate": 15, "lp": 380, "gain": 0.5}],
                  vol=-12, pitch=(1.0, 1.0), voices=1, pos=False, loop=True),
+    # WATER (plans/water.md SW2): a wet slap with a falling bloop; a heavy one with a low thump and a
+    # long hiss of falling drops; a skim loop of airy spray.
+    "water_splash": S([{"wave": "noise", "f0": 14000, "dur": 0.16, "decay": 2.4, "lp": 3500, "lp1": 900, "hp": 250},
+                       {"wave": "sine", "f0": 900, "f1": 320, "curve": 0.6, "dur": 0.07, "decay": 2.0, "gain": 0.35},
+                       {"wave": "noise", "f0": 16000, "dur": 0.3, "delay": 0.06, "attack": 0.03, "decay": 2.0, "lp": 6000, "hp": 2000, "am": 0.6, "am_rate": 37, "gain": 0.35}],
+                      vol=-13, pitch=(0.85, 1.15), voices=4, gap=0.05, variants=3),
+    "water_splash_big": S([{"wave": "noise", "f0": 12000, "dur": 0.3, "decay": 2.0, "lp": 2500, "lp1": 500, "hp": 80},
+                           {"wave": "sine", "f0": 110, "f1": 45, "dur": 0.25, "decay": 1.6, "gain": 0.6},
+                           {"wave": "sine", "f0": 600, "f1": 200, "curve": 0.6, "dur": 0.12, "decay": 2.0, "gain": 0.3},
+                           {"wave": "noise", "f0": 16000, "dur": 0.8, "delay": 0.12, "attack": 0.08, "decay": 1.6, "lp": 7000, "hp": 1800, "am": 0.5, "am_rate": 29, "gain": 0.45}],
+                          vol=-9, pitch=(0.9, 1.08), voices=2, gap=0.1, variants=2),
+    "water_skim": S([{"wave": "noise", "f0": 16000, "dur": 0.8, "lp": 5000, "hp": 1500, "am": 0.35, "am_rate": 19, "gain": 0.7},
+                     {"wave": "noise", "f0": 9000, "dur": 0.8, "lp": 1200, "hp": 300, "am": 0.3, "am_rate": 7, "gain": 0.4}],
+                    vol=-16, pitch=(1.0, 1.0), voices=1, loop=True),
 }
 
 

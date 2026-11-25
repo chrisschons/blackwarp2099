@@ -111,6 +111,31 @@ const CALM: float = 0.05
 		ink_color = v
 		_redraw()
 
+@export_group("Splashes")
+## Flying this close above the surface (px, under the body's bottom) leaves a spray trail.
+@export_range(0, 300, 1, "suffix:px") var skim_height: float = 50.0
+## and this fast along it.
+@export_range(0, 2000, 10, "suffix:px/s") var skim_speed: float = 200.0
+## How hard crossing the surface pushes it, per px/s of vertical speed.
+@export_range(0, 0.1, 0.001) var cross_push: float = 0.02
+## How hard a blast pushes the surface (at its centre, for a radius-60 blast).
+@export_range(0, 60, 0.5) var blast_push: float = 10.0
+
+## The most any one push gives a column (px per step).
+const MAX_PUSH: float = 20.0
+## The wake: only this close under the surface, only this fast, this hard; an effect this often.
+const WAKE_DEPTH: float = 90.0
+const WAKE_SPEED: float = 60.0
+const WAKE_PUSH: float = 0.35
+const WAKE_GAP: float = 0.07
+## The skim: this hard (pushes down, like downwash) at full skim; spray this often.
+const SKIM_PUSH: float = 0.5
+const SPRAY_GAP: float = 0.035
+## A body that moved further than this in a step jumped (a spawn, a door): no splash.
+const JUMP: float = 240.0
+## Particles hitting the water: this many play an effect per step (the rest just push).
+const DROP_FX_MAX: int = 6
+
 var springs: SpringRow = SpringRow.new()
 var _mat: ShaderMaterial
 var _body: Node2D
@@ -124,6 +149,10 @@ var _uvs: PackedVector2Array = PackedVector2Array()
 var _cols: PackedColorArray = PackedColorArray()
 var _idx: PackedInt32Array = PackedInt32Array()
 var _top: PackedVector2Array = PackedVector2Array()
+## Bodies near it: instance id → { prev, under, wake, spray } (crossings, wakes and skims).
+var _bodies: Dictionary = {}
+var _drops: int = 0  ## particle splashes played this step
+var _skim: float = 0.0  ## the player's skim this step (0..1), for the skim loop
 
 
 func _ready() -> void:
@@ -148,11 +177,16 @@ func _ready() -> void:
 	_area = Area.current(self)
 	if _area != null:
 		_area.track_look(_mat, self)
+		if not _area.waters.has(self):
+			_area.waters.append(self)
 
 
 func _exit_tree() -> void:
 	if _area != null and _mat != null:
 		_area.untrack_look(_mat)
+		_area.waters.erase(self)
+	if not Engine.is_editor_hint() and _skim > 0.0:
+		Sfx.hold(str(get_instance_id()), &"water_skim", false)
 
 
 func columns() -> int:
@@ -193,12 +227,102 @@ func covers(x: float) -> bool:
 
 
 ## Pushes the surface down at x (own space; negative strength pulls it up): a debug poke.
-## SW2's disturb() replaces this with a soft, sized push.
 func poke(x: float, strength: float) -> void:
-	var c: int = roundi((x - left) / column_step())
-	springs.push(c, strength)
-	springs.push(c - 1, strength * 0.5)
-	springs.push(c + 1, strength * 0.5)
+	disturb(x, 24.0, strength)
+
+
+## Pushes the columns under x (own space) by `strength` (px per step; positive: down), most at x
+## and fading out over a soft bump `width` px wide. Everything that makes waves calls this.
+func disturb(x: float, width: float, strength: float) -> void:
+	var s: float = column_step()
+	springs.push_bump((x - left) / s, maxf(width * 0.5 / s, 1.0), clampf(strength, -MAX_PUSH, MAX_PUSH))
+
+
+## How hard crossing the surface at vertical speed vy (px/s, down positive) pushes it: with the
+## speed's sign (going in pushes down, coming out pulls up), bigger bodies harder, capped.
+static func crossing_push(vy: float, radius: float, k: float = 0.02) -> float:
+	return clampf(vy * k * clampf(radius / 16.0, 0.5, 2.0), -MAX_PUSH, MAX_PUSH)
+
+
+## How big a crossing's splash is (an effect's power; 0: none), by vertical speed and size.
+static func splash_power(speed: float, radius: float) -> float:
+	if speed < 60.0:
+		return 0.0
+	return clampf(speed / 500.0 * clampf(radius / 16.0, 0.6, 1.6), 0.2, 2.0)
+
+
+## True when y is above the surface `surface`, no more than `height` above it (y down).
+static func skims(y: float, surface: float, height: float) -> bool:
+	return y <= surface and y >= surface - height
+
+
+## Own-space x of global x.
+func local_x(gx: float) -> float:
+	var xf: Transform2D = global_transform if is_inside_tree() else transform
+	return (xf.affine_inverse() * Vector2(gx, 0.0)).x
+
+
+## True when the surface spans global x.
+func spans(gx: float) -> bool:
+	return covers(local_x(gx))
+
+
+## The surface's global y at global x (NAN off the water).
+func surface_global(gx: float) -> float:
+	var x: float = local_x(gx)
+	if not covers(x):
+		return NAN
+	var xf: Transform2D = global_transform if is_inside_tree() else transform
+	return (xf * Vector2(x, surface_at(x))).y
+
+
+## True when global p is under the surface.
+func is_below(p: Vector2) -> bool:
+	var s: float = surface_global(p.x)
+	return not is_nan(s) and p.y > s
+
+
+## A splash at global `at` on the surface: droplets, a ring, a sound. Power 1: a body diving in.
+func splash(at: Vector2, power: float, sound: bool = true) -> void:
+	var c: Combat = Combat.current
+	if c == null or power <= 0.0:
+		return
+	c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": power,
+		"count": roundi(6.0 + 12.0 * minf(power, 2.0)) })
+	c.fx.play(EffectDef.find(&"splash-ring"), { "at": at, "power": power, "radius": 10.0 + 22.0 * power })
+	if sound:
+		Sfx.play(&"water_splash_big" if power >= 1.2 else &"water_splash", at, clampf(1.3 - power * 0.25, 0.7, 1.3))
+
+
+## A shot crossing the surface at global p with velocity v: stopped by the caller; a small splash
+## and a push.
+func shot_hit(p: Vector2, v: Vector2) -> void:
+	var s: float = surface_global(p.x)
+	if is_nan(s):
+		return
+	disturb(local_x(p.x), 16.0, clampf(v.y * 0.004, -2.0, 3.0))
+	splash(Vector2(p.x, s), 0.3)
+
+
+## A blast at global p (radius r): if it reaches the surface, a big push and a big splash.
+func blast(p: Vector2, r: float) -> void:
+	var s: float = surface_global(p.x)
+	if is_nan(s) or absf(p.y - s) > r:
+		return
+	var k: float = 1.0 - absf(p.y - s) / r
+	disturb(local_x(p.x), r * 2.0, blast_push * k * clampf(r / 60.0, 0.5, 2.5))
+	splash(Vector2(p.x, s), clampf(r / 45.0, 0.8, 3.0) * (0.4 + 0.6 * k))
+
+
+## A particle (spark, shard, drip) reaching the surface at global `at` with velocity v: a tiny push,
+## and a tiny splash for the first few each step.
+func particle_hit(at: Vector2, v: Vector2) -> void:
+	disturb(local_x(at.x), 10.0, clampf(v.y * 0.002, 0.1, 1.0))
+	if _drops < DROP_FX_MAX:
+		_drops += 1
+		var c: Combat = Combat.current
+		if c != null:
+			c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": 0.12, "count": 3 })
 
 
 ## The water whose surface covers global x, or null.
@@ -224,6 +348,8 @@ func _view_columns(pad: float) -> Vector2i:
 
 
 func _physics_process(delta: float) -> void:
+	_drops = 0
+	_watch(delta)
 	_acc = minf(_acc + delta, STEP * 4.0)
 	if _acc < STEP:
 		return
@@ -235,6 +361,76 @@ func _physics_process(delta: float) -> void:
 	while _acc >= STEP:
 		_acc -= STEP
 		springs.step(w.x, w.y)
+
+
+## The player and the enemies: crossing the surface (a push by their vertical speed and a
+## splash), a wake while just under it, and a spray trail while skimming just above it.
+func _watch(delta: float) -> void:
+	var c: Combat = Combat.current
+	if c == null:
+		return
+	var seen: Dictionary = {}
+	var skim: float = 0.0
+	var skim_at: Vector2 = Vector2.ZERO
+	if c.player != null and not c.player.dead:
+		skim = _watch_one(c.player, c.player.radius(), delta, seen)
+		skim_at = c.player.global_position
+	for e: Enemy in c.enemies:
+		if e.alive():
+			_watch_one(e, e.def.radius, delta, seen)
+	_bodies = seen
+	if skim > 0.0 or _skim > 0.0:
+		var key: String = str(get_instance_id())
+		Sfx.hold(key, &"water_skim", skim > 0.0, skim_at)
+		Sfx.hold_gain(key, 0.3 + 0.7 * skim)
+	_skim = skim
+
+
+## One body (radius r): returns how much it's skimming (0..1).
+func _watch_one(n: Node2D, r: float, delta: float, seen: Dictionary) -> float:
+	var p: Vector2 = n.global_position
+	var s: float = surface_global(p.x)
+	if is_nan(s):
+		return 0.0
+	var id: int = n.get_instance_id()
+	var b: Dictionary = _bodies.get(id, { "prev": p, "under": p.y > s, "wake": 0.0, "spray": 0.0 })
+	seen[id] = b
+	var moved: Vector2 = p - (b.prev as Vector2)
+	b.prev = p
+	var under: bool = p.y > s
+	if moved.length() > JUMP:  # it jumped there: no splash
+		b.under = under
+		return 0.0
+	var v: Vector2 = moved / maxf(delta, 0.0001)
+	var x: float = local_x(p.x)
+	var side: float = signf(v.x) if v.x != 0.0 else 1.0
+	if under != b.under:
+		b.under = under
+		disturb(x, r * 2.5, crossing_push(v.y, r, cross_push))
+		splash(Vector2(p.x, s), splash_power(absf(v.y), r))
+		return 0.0
+	if under:
+		var near: float = 1.0 - clampf((p.y - s) / WAKE_DEPTH, 0.0, 1.0)
+		if near > 0.0 and absf(v.x) > WAKE_SPEED:
+			var k: float = near * minf(absf(v.x) / 600.0, 1.0)
+			disturb(x - side * r, r * 2.0, WAKE_PUSH * k * delta * 60.0)
+			b.wake -= delta
+			if b.wake <= 0.0:
+				b.wake = WAKE_GAP
+				Combat.current.fx.play(EffectDef.find(&"wake"),
+					{ "at": Vector2(p.x - side * r, s), "dir": Vector2(-side, -0.6), "power": k })
+		return 0.0
+	var reach: float = skim_height + r
+	if not skims(p.y, s, reach) or absf(v.x) < skim_speed:
+		return 0.0
+	var skim: float = (1.0 - (s - p.y) / reach) * minf(absf(v.x) / (skim_speed * 3.0), 1.0)
+	disturb(x, 48.0, SKIM_PUSH * skim * delta * 60.0)
+	b.spray -= delta
+	if b.spray <= 0.0:
+		b.spray = SPRAY_GAP
+		Combat.current.fx.play(EffectDef.find(&"spray"),
+			{ "at": Vector2(p.x - side * r * 0.5, s), "dir": Vector2(-side * 0.5, -1.0), "power": 0.4 + skim })
+	return skim
 
 
 func _process(delta: float) -> void:

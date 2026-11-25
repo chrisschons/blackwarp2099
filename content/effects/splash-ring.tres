@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_r"]
+_data = [Vector2(0, 0.3), 0.0, 1.4, 1, 1, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_w"]
+_data = [Vector2(0, 1), 0.0, -0.7, 1, 1, Vector2(1, 0.3), -0.7, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_ring"]
+script = ExtResource("1_l")
+kind = 1
+alpha_over = SubResource("Curve_a")
+life = 0.5
+radius = 30.0
+radius_over = SubResource("Curve_r")
+width = 3.0
+width_over = SubResource("Curve_w")
+flatten = 0.8
+
+[resource]
+script = ExtResource("2_d")
+name = "Splash ring (a flattened ring on the water's surface; pass radius)"
+color = Color(0.8, 0.93, 0.92, 0.9)
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_ring")])

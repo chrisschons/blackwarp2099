@@ -337,6 +337,10 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
 	terrain_hit(p, radius * 0.75, clampf(radius / 60.0, 0.6, 2.0), true)
+	var room: Area = Area.current(self)
+	var w: Water = room.water_at(p.x) if room != null else null
+	if w != null:  # at or near a water surface: a big push and a big splash
+		w.blast(p, radius)
 	if Tune.blast_shake:
 		add_shake(radius / 16.0)
 

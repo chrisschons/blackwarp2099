@@ -33,6 +33,10 @@ static var GLINT: Texture2D = _make_glint(64)
 static var SHARDS: Array[Texture2D] = _make_shards(6, 48)
 ## A settled particle turns to ink over the first half of this, then fades out over the second.
 const SETTLE_FADE: float = 0.6
+## Shards that fall into water sink at this speed (px/s), turning to ink after SINK_HOLD seconds
+## and fading over SETTLE_FADE.
+const SINK_SPEED: float = 45.0
+const SINK_HOLD: float = 0.5
 ## A warm-up draw's alpha: drawn (so the shader compiles at load), too faint to see.
 const WARM_ALPHA: float = 0.004
 
@@ -57,6 +61,8 @@ var _area: Area
 var _landed: Array[Dictionary] = []  ## landing effects to play after this step
 ## The area's wind (Area.wind()); the effect lab sets its own.
 var wind: Dictionary = {}
+## The area's bodies of water (Area.waters): particles that `collide` stop at their surface.
+var waters: Array[Water] = []
 var _screen: CanvasLayer
 var _flash: ColorRect
 var _flash_t: float = 0.0
@@ -459,6 +465,8 @@ func _physics_process(delta: float) -> void:
 		_area = Area.current(self)
 		if _area != null and solids == null:
 			solids = _area.solids
+		if _area != null:
+			waters = _area.waters
 	if _area != null:  # (it can be changed while playing)
 		wind = _area.wind()
 		if not wind.is_empty():
@@ -505,7 +513,10 @@ func _physics_process(delta: float) -> void:
 		var landed: Array[Dictionary] = _landed
 		_landed = []
 		for e: Dictionary in landed:
-			play(e.def, { "at": e.at, "dir": e.dir })
+			if e.has("water"):  # reached a water surface
+				(e.water as Water).particle_hit(e.at, e.v)
+			else:
+				play(e.def, { "at": e.at, "dir": e.dir })
 	if _flash.visible:
 		_flash_t += delta
 		_flash.color.a = _flash_alpha * maxf(0.0, 1.0 - _flash_t / _flash_time)
@@ -571,7 +582,7 @@ static func _length(def: EffectDef) -> float:
 
 func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 	for q: Dictionary in g.parts:
-		step_particle(q, q.L, delta, _t, solids, _landed, wind)
+		step_particle(q, q.L, delta, _t, solids, _landed, wind, waters)
 	if g.parts.size() > cap:  # the oldest go first
 		g.parts = g.parts.slice(g.parts.size() - cap)
 	g.parts = g.parts.filter(func(q: Dictionary) -> bool: return q.life > 0.0)
@@ -599,9 +610,14 @@ func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 ## turning. Static, so other emitters can step particles the same way.
 ## Landings (for `on_land`) are added to `landed` as { def, at, dir }. `wind`: the area's wind
 ## (Area.wind()), plus `xf` (this space → the world) and `inv` (its inverse) when not in world space.
+## `waters` (world space only): colliding particles stop at their surface, adding { water, at, v }
+## to `landed`; shards sink, the rest end there.
 static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float, solids: Solids,
-		landed: Array[Dictionary], wind: Dictionary = {}) -> void:
+		landed: Array[Dictionary], wind: Dictionary = {}, waters: Array[Water] = []) -> void:
 	q.life -= delta
+	if q.has("sink_age"):
+		_sink(q, delta)
+		return
 	if q.rest:
 		if q.has("rest_age"):
 			q.rest_age += delta
@@ -640,6 +656,8 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 		q.wave_was = off
 	if L.collide and solids != null:
 		to = _collide(q, L, from, to, solids, landed)
+	if L.collide and not waters.is_empty() and not q.rest and not q.has("wet"):
+		to = _water_contact(q, L, to, waters, landed)
 	q.p = to
 	if q.grow != 0.0:
 		q.r += q.grow * delta
@@ -689,6 +707,38 @@ static func _collide(q: Dictionary, L: EffectLayer, from: Vector2, to: Vector2, 
 			return last
 		last = p
 	return to
+
+
+## A colliding particle at `to` under a water surface: noted in `landed` for a splash and a push;
+## a shard starts sinking (slowed), anything else ends. Returns where it is.
+static func _water_contact(q: Dictionary, L: EffectLayer, to: Vector2, waters: Array[Water],
+		landed: Array[Dictionary]) -> Vector2:
+	for w: Water in waters:
+		var s: float = w.surface_global(to.x)
+		if is_nan(s) or to.y <= s:
+			continue
+		q.wet = true
+		landed.append({ "water": w, "at": Vector2(to.x, s), "v": q.v })
+		if L.particle == EffectLayer.Particle.SHARD:
+			q.frozen_u = clampf(1.0 - q.life / q.max, 0.0, 1.0)
+			q.sink_age = 0.0
+			q.life = SINK_HOLD + SETTLE_FADE
+			q.v = (q.v as Vector2) * 0.2
+		else:
+			q.life = 0.0
+		return to
+	return to
+
+
+## A sinking shard: slows to SINK_SPEED downward, turning gently; its look comes from sink_age.
+static func _sink(q: Dictionary, delta: float) -> void:
+	q.sink_age += delta
+	var v: Vector2 = q.v
+	var k: float = exp(-delta * 3.0)
+	v = Vector2(v.x * k, lerpf(SINK_SPEED, v.y, k))
+	q.v = v
+	q.p = (q.p as Vector2) + v * delta
+	q.rot += q.spin * 0.3 * delta
 
 
 ## Stops it where it is. With `rest_time`: its curves hold where they are, it lies there that long,
@@ -826,10 +876,16 @@ static func draw_group(n: CanvasItem, g: Dictionary) -> void:
 		var rad: float = maxf(0.0, s.radius * _curve(L.radius_over, u))
 		var c: Color = s.color
 		c.a *= maxf(0.0, L.alpha * _curve(L.alpha_over, u))
+		var at: Vector2 = s.at
+		if L.flatten > 0.0:  # squashed: drawn round about its centre, scaled down in y
+			n.draw_set_transform(at, 0.0, Vector2(1.0, 1.0 - L.flatten))
+			at = Vector2.ZERO
 		if L.shape == EffectLayer.Shape.DISC:
-			n.draw_circle(s.at, rad, c)
+			n.draw_circle(at, rad, c)
 		elif rad > 0.0:
-			n.draw_arc(s.at, rad, 0.0, TAU, 48, c, maxf(0.5, L.width * _curve(L.width_over, u)))
+			n.draw_arc(at, rad, 0.0, TAU, 48, c, maxf(0.5, L.width * _curve(L.width_over, u)))
+		if L.flatten > 0.0:
+			n.draw_set_transform(Vector2.ZERO)
 	for q: Dictionary in g.parts:  # streaks' ink underlays first, so no spark's ink covers another's core
 		var L: EffectLayer = q.L
 		if L.particle != EffectLayer.Particle.STREAK or L.outline <= 0.0:
@@ -849,8 +905,8 @@ static func draw_group(n: CanvasItem, g: Dictionary) -> void:
 		var u: float = q.frozen_u if q.has("frozen_u") else clampf(1.0 - q.life / q.max, 0.0, 1.0)
 		var alpha: float = L.alpha * _curve(L.alpha_over, u)
 		var ink: float = 0.0
-		if q.has("rest_age"):
-			var look: Vector2 = settle_look(q.rest_age, L.rest_time)
+		if q.has("rest_age") or q.has("sink_age"):
+			var look: Vector2 = settle_look(q.rest_age, L.rest_time) if q.has("rest_age") else settle_look(q.sink_age, SINK_HOLD)
 			ink = look.x
 			alpha *= look.y
 		var size: float = q.r * _curve(L.size_over, u)
