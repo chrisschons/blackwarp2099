@@ -1566,3 +1566,21 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 
 **Next:** your call (L5 underground is "later" in the plan).
 - **Shadow contrast** (2026-11-25): solid right behind the terrain, falling off fast to nothing at the far end. The shadow shapes' vertex colours now carry where the shadow starts (red: 1 at the terrain edge, 0 at the far end) as well as closeness to the lamp (alpha); coverage = start^`shadow_contrast` (new per lamp, default 2.5), a bit more near the lamp; full dots are 1.5 cells wide so they merge into solid; default dot size 12. **Also fixed:** shadow shapes now live under the area in world space (they were inside the play layer, which is scaled about the camera on the first frame, so a lamp's first shadow could land in the wrong place), and a lamp's old shapes are freed explicitly when it moves.
+
+## P1: sparks that look like sparks (2026-11-25). Stop for Chris.
+
+- **`STREAK` particle:** a tapered stroke along its velocity, `streak` seconds of travel long (at least its size), half-width = size, so it shrinks to a teardrop dot as it slows. Drawn as a baked texture (`Fx.STREAK`, made at startup like `DOT`), stretched and turned: textured quads, no polygons.
+- **Ink underlay:** a streak with `outline` > 0 gets a longer, wider ink streak under it. All underlays draw before any core, so one spark's ink never covers another's core.
+- **Collisions** (any particle kind): `collide`, `bounce`, `friction`, `bounces`. Uses `area.solids` (Fx finds it at its first step); the step is tested in cell-sized pieces; the normal comes from the new `Solids.normal_at`. Out of bounces, it stops where it is and lives out its life. The particle step is now a static `Fx.step_particle` (P3's AmbientEffect will reuse it).
+- **Tint:** new `tint` (0–1): the caller's colour tints `colors` (white becomes the caller's colour, ink stays ink), so ice and weapon-coloured sparks keep their colour on top of the white → yellow → orange → ink gradient.
+- **Embers needed one new setting:** the caller's `count` replaced *every* emitter layer's burst, so 14 sparks meant 14 embers. New **`count_share`** (default 1): a layer takes count × share; the fractional part rounds at random.
+- **Shader warm-up:** `Fx` draws the group shader, refract, both screen shaders and the streak texture once at load (1 px, alpha 0.004) and loads `sparks.tres`.
+- **Content:** `sparks.tres` uses streaks with ink underlays, 1 bounce, and the white → yellow → orange → ink gradient (tint 0.5), plus an ember layer (a quarter of the count, long-lived, on the flow field, rising slightly, ending on ink). `spark-spray.tres` uses streaks, 2 bounces and an ink end; embers by host speed replace the ghosts. Callers are unchanged.
+- **Effect lab:** a **Ground** checkbox: a floor 90 px under the effect that colliding particles bounce off.
+- **Debug:** **F6** in game plays 500 sparks at the player (shown in the F1 readout).
+- **Checked** (a scripted windowed run on a cream ground): streaks read well with the ink edge. A 500-spark burst (~630 particles with embers) costs a few ms over the frame baseline (~24 ms vs ~21 ms in that window), with no spike. The only slow frames left were the window starting up; they show up with no sparks too. I couldn't check the hitch log's first-hit `fx` entries in a real fight: play a bit and look at `reports/hitches.log`.
+- Tests (`tests/test_particles.gd`, 9): streak length and its minimum, a floor bounce (bounce / 1 − friction), leaving a surface unchanged, the floor normal, a hit bouncing back up, out of bounces it stops and stays, collide off passes through, `count_share`. Full run: **216 of 218**; the same two failing as before (world editor, afterimage).
+
+**To try:** playground or rail: shoot walls and enemies (bullets' sparks now streak and bounce off the floor); F1 then F6 for the stress burst; in the Workshop's Effects, open `sparks` with Ground on and tune `streak`, `bounce`, `bounces`, `tint`.
+
+**Next:** P2 (dirt and debris: shards, settling, lit effects).

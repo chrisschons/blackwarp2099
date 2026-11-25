@@ -1,9 +1,11 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
+## F6: the spark stress test (500 sparks at once).
 ## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
 ## (level 1, no ink or scrap). The keys work while it's hidden.
 
 const STRESS: int = 2000
+const SPARK_STRESS: int = 500
 
 
 ## Start hidden (F1 shows it).
@@ -22,9 +24,9 @@ func _process(_delta: float) -> void:
 	if c == null:
 		return
 	var alive: int = c.enemies.filter(func(e: Enemy) -> bool: return e.alive()).size()
-	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF1: hide   F2: fire %d bullets   F3: halftone" % [
+	text = "%d fps   bullets %d   enemies %d\nbullets: step %.1f ms, draw %.1f ms\nF1: hide   F2: fire %d bullets   F3: halftone   F6: %d sparks" % [
 		Engine.get_frames_per_second(), c.bullets.count(), alive,
-		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS]
+		c.bullets.step_usec / 1000.0, c.bullets.draw_usec / 1000.0, STRESS, SPARK_STRESS]
 	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
 		c.player.hp, c.player.max_hp, "   (god)" if Tune.god else "", Progress.level, Progress.ink,
 		Progress.ink_to_next(Progress.level), Progress.scrap]
@@ -50,6 +52,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var k: InputEventKey = event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F2:
 		_stress()
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F6 and Combat.current != null:
+		var c: Combat = Combat.current
+		c.fx.play(EffectDef.find(&"sparks"), { "at": c.player.position, "dir": Vector2.UP,
+			"color": Color("#ffcf6a"), "count": SPARK_STRESS, "power": 2.0 })
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
 		Run.surge = 1.0
 	if k != null and k.pressed and k.keycode == KEY_BRACKETLEFT:  # the clock an hour back / on

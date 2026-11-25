@@ -8,8 +8,8 @@ _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, 
 point_count = 3
 
 [sub_resource type="Gradient" id="Gradient_bk16s"]
-offsets = PackedFloat32Array(0, 0.3, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 0.83137256, 0.2784314, 1, 1, 0.3529412, 0.23921569, 1)
+offsets = PackedFloat32Array(0, 0.3, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.83137256, 0.2784314, 1, 1, 0.3529412, 0.23921569, 1, 0.043137256, 0.039215688, 0.07058824, 1)
 
 [sub_resource type="Resource" id="Resource_cgutc"]
 script = ExtResource("1_qp2ss")
@@ -28,11 +28,13 @@ size_plus = 1.8
 drag = 2.0
 gravity = 700.0
 colors = SubResource("Gradient_bk16s")
-particle = 1
-drip_stretch = 4.0
-drip_full_at = 350.0
-ghosts = 3
-ghost_gap = 0.012
+particle = 4
+streak = 0.03
+outline = 1.0
+collide = true
+bounce = 0.35
+friction = 0.4
+bounces = 2
 
 [sub_resource type="Curve" id="Curve_14ot4"]
 _data = [Vector2(0, 0.8), 0.0, -0.8000001, 1, 1, Vector2(1, 0), -0.8000001, 0.0, 1, 1]
@@ -52,9 +54,38 @@ life = 0.22
 width = 5.0
 width_over = SubResource("Curve_cmwni")
 
+[sub_resource type="Curve" id="Curve_ember_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.85, 1), 0.0, -6.666667, 1, 1, Vector2(1, 0), -6.666667, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_ember"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.75, 0.3, 1, 1, 0.35, 0.12, 1, 0.043137256, 0.039215688, 0.07058824, 1)
+
+[sub_resource type="Resource" id="Resource_ember"]
+script = ExtResource("1_qp2ss")
+alpha_over = SubResource("Curve_ember_a")
+rate_by_speed = true
+rate_max = 14.0
+rate_range = Vector2(120, 650)
+angle = 3.1416
+arc = 1.6
+speed = 30.0
+speed_plus = 70.0
+life = 0.7
+life_plus = 0.8
+size = 0.7
+size_plus = 0.5
+drag = 2.5
+gravity = -30.0
+flow_strength = 140.0
+flow_scale = 0.02
+flow_speed = 0.6
+colors = SubResource("Gradient_ember")
+
 [resource]
 script = ExtResource("2_b2qao")
 name = "Spark spray (starter)"
 color = Color(1, 0.83137256, 0.2784314, 1)
 loop = true
-layers = Array[ExtResource("1_qp2ss")]([SubResource("Resource_cgutc"), SubResource("Resource_sjhqk")])
+layers = Array[ExtResource("1_qp2ss")]([SubResource("Resource_cgutc"), SubResource("Resource_ember"), SubResource("Resource_sjhqk")])

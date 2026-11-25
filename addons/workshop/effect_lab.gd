@@ -84,6 +84,14 @@ func _build_preview() -> void:
 	pause.text = "Pause"
 	pause.toggled.connect(func(on: bool) -> void: _fx.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT)
 	bar.add_child(pause)
+	var ground: CheckBox = CheckBox.new()
+	ground.text = "Ground"
+	ground.tooltip_text = "A floor under the effect: particles with collide on bounce off it"
+	ground.button_pressed = _opt("ground", false)
+	ground.toggled.connect(func(on: bool) -> void:
+		_put("ground", on)
+		_fx.set(&"ground", on))
+	bar.add_child(ground)
 	_button(bar, "Restart", "reload", func() -> void: _fx.call(&"restart"))
 	_button(bar, "Effect", "effects", func() -> void:
 		_selected = -1
@@ -102,6 +110,7 @@ func _build_preview() -> void:
 	_camera.make_current()
 	_fx = FX_PREVIEW.new()
 	_viewport.add_child(_fx)
+	_fx.set(&"ground", _opt("ground", false))
 	_set_backdrop()
 
 

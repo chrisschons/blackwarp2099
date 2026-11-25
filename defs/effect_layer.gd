@@ -9,7 +9,7 @@ enum Kind { EMITTER, SHAPE, RIBBON, FEEL, SHADER }
 enum Aim { DIR, FIXED, OUT }
 enum From { POINT, CIRCLE, LINE, BOX }
 enum Scales { NONE, PLUS, ALL }
-enum Particle { CIRCLE, DRIP, SPLAT, SPRITE }
+enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK }
 enum Turn { ALONG, SPIN }
 enum Shape { RING, DISC }
 
@@ -31,6 +31,9 @@ enum Shape { RING, DISC }
 @export_group("Emitter")
 ## Particles at once (the caller's `count` replaces it).
 @export_range(0, 500, 1) var burst: int = 0
+## How much of the caller's `count` this layer takes (embers: a few per spark burst). Fractions
+## round at random, so 0.25 of 2 is one particle half the time.
+@export_range(0, 4, 0.05) var count_share: float = 1.0
 ## Particles a second; with `rate_by_speed`, from `rate` at host speed `rate_range.x` to `rate_max`
 ## at `rate_range.y`.
 @export_range(0, 1000, 1) var rate: float = 0.0
@@ -68,6 +71,9 @@ enum Shape { RING, DISC }
 @export_range(0, 5, 0.05) var flow_speed: float = 0.0
 ## Colour over its life (otherwise `color` / the effect's).
 @export var colors: Gradient
+## How much the caller's colour tints `colors` (0: none; 1: white in the gradient becomes the
+## caller's colour, ink stays ink).
+@export_range(0, 1, 0.05) var tint: float = 0.0
 @export var particle: Particle = Particle.CIRCLE
 ## Drip: stretched along its way, fully at `drip_full_at` speed.
 @export_range(0, 10, 0.1) var drip_stretch: float = 2.0
@@ -75,6 +81,9 @@ enum Shape { RING, DISC }
 ## Splat: a jagged blob of `splat_points`, each dipping up to `splat_rough`.
 @export_range(3, 24, 1) var splat_points: int = 7
 @export_range(0, 1, 0.05) var splat_rough: float = 0.5
+## Streak: a tapered stroke along its way, this many seconds of travel long (at least its size).
+## With `outline`, a longer, wider ink streak goes under it.
+@export_range(0, 0.2, 0.001, "suffix:s") var streak: float = 0.03
 @export var texture: Texture2D
 @export var turn: Turn = Turn.ALONG
 @export_range(0, 30, 0.5) var spin: float = 6.0
@@ -82,6 +91,12 @@ enum Shape { RING, DISC }
 @export_range(0, 10, 1) var ghosts: int = 0
 @export_range(0, 0.2, 0.001, "suffix:s") var ghost_gap: float = 0.03
 @export_range(0, 10, 0.5) var outline: float = 0.0
+## Hits the area's solids: keeps `bounce` of its speed off the surface and `1 - friction` along
+## it; after `bounces` hits it stops where it is (and lives out its life).
+@export var collide: bool = false
+@export_range(0, 1, 0.05) var bounce: float = 0.4
+@export_range(0, 1, 0.05) var friction: float = 0.3
+@export_range(0, 10, 1) var bounces: int = 1
 
 @export_group("Shape")
 @export var shape: Shape = Shape.RING
@@ -130,11 +145,12 @@ func _validate_property(property: Dictionary) -> void:
 
 
 const _members: Dictionary = {
-	"Emitter": ["burst", "rate", "rate_by_speed", "rate_max", "rate_range", "from", "from_radius", "from_edge",
+	"Emitter": ["burst", "count_share", "rate", "rate_by_speed", "rate_max", "rate_range", "from", "from_radius", "from_edge",
 		"from_size", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
 		"size", "size_plus", "size_scales", "size_over", "grow", "drag", "gravity", "drift", "jitter", "flow_strength",
-		"flow_scale", "flow_speed", "colors", "particle", "drip_stretch", "drip_full_at", "splat_points", "splat_rough",
-		"texture", "turn", "spin", "ghosts", "ghost_gap", "outline"],
+		"flow_scale", "flow_speed", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
+		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
+		"friction", "bounces"],
 	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
 	"Feel": ["shake", "hitstop", "punch", "feel_scales", "flash_time", "flash_color", "flash_alpha"],
 	"Shader": ["on_screen", "shader", "params"],

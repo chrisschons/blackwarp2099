@@ -12,6 +12,14 @@ var moving: bool = false
 var host_speed: float = 400.0
 var period: float = 1.5
 var running: bool = true
+## A floor under the effect, for tuning bounces (particles that `collide` hit it).
+var ground: bool = false:
+	set(v):
+		ground = v
+		_make_ground()
+		queue_redraw()
+## How far under the centre the ground is.
+const GROUND_DROP: float = 90.0
 
 var _host: Node2D
 var _inst: Dictionary = {}
@@ -23,6 +31,8 @@ func _ready() -> void:
 	# Fx isn't @tool, so the editor never runs its static initialisers: DOT stays null.
 	if Fx.DOT == null:
 		Fx.DOT = Fx._make_dot(64)
+	if Fx.STREAK == null:
+		Fx.STREAK = Fx._make_streak(128, 32)
 	super()
 	_host = Node2D.new()
 	add_child(_host)
@@ -38,6 +48,7 @@ func restart() -> void:
 		_inst.stopped = true
 	_inst = {}
 	_since = 0.0
+	_make_ground()
 	if def == null or _host == null:
 		return
 	var a: Dictionary = args.duplicate()
@@ -59,3 +70,20 @@ func _process(delta: float) -> void:
 	_since += delta
 	if _inst.is_empty() or (not def.loop and _since >= period):
 		restart()
+
+
+func _make_ground() -> void:
+	solids = null
+	if not ground:
+		return
+	solids = Solids.new()
+	var y: float = center.y + GROUND_DROP
+	solids.add(PackedVector2Array([Vector2(center.x - 4000.0, y), Vector2(center.x + 4000.0, y),
+		Vector2(center.x + 4000.0, y + 4000.0), Vector2(center.x - 4000.0, y + 4000.0)]))
+
+
+func _draw() -> void:
+	if ground:
+		var y: float = center.y + GROUND_DROP
+		draw_line(Vector2(center.x - 4000.0, y), Vector2(center.x + 4000.0, y), Color(0.55, 0.5, 0.45, 0.9), 1.5)
+	super()

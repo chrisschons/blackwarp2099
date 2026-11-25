@@ -24,6 +24,16 @@ const CAP_UNDER: int = 900
 ## builds a polygon per call and cost ~50 ms a frame with a few hundred particles; textured
 ## quads batch into one draw.
 static var DOT: Texture2D = _make_dot(64)
+## A white stroke tapering from a point (tail, left) to a round head (right): streaks draw as it,
+## stretched and turned, so they batch like DOT.
+static var STREAK: Texture2D = _make_streak(128, 32)
+## A warm-up draw's alpha: drawn (so the shader compiles at load), too faint to see.
+const WARM_ALPHA: float = 0.004
+
+## The area's solids, for particles that `collide` (found at the first step; the effect lab sets
+## its own ground).
+var solids: Solids
+var _solids_looked: bool = false
 
 ## A camera zoom kick (the camera reads it), dying away.
 var punch: float = 0.0
@@ -58,6 +68,54 @@ func _ready() -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.visible = false
 	_screen.add_child(_flash)
+	_warm_shaders.call_deferred()
+
+
+## Draws each effect shader once, nearly invisible and a pixel big, so none compiles mid-fight
+## (the first effect with its own shader was a hitch; the same idea as Afterimage._warm).
+func _warm_shaders() -> void:
+	if not is_inside_tree():
+		return
+	var held: Array[Node] = []
+	var at: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * (get_viewport().get_visible_rect().size / 2.0)
+	var drawer: Node2D = Node2D.new()
+	drawer.draw.connect(func() -> void: dot(drawer, at, 0.5, Color(1, 1, 1, WARM_ALPHA)))
+	var plain: Node2D = Node2D.new()  # the streak texture's first use, unshaded
+	plain.draw.connect(func() -> void:
+		streak(plain, at, 0.0, 1.0, 0.5, Color(1, 1, 1, WARM_ALPHA))
+		plain.draw_set_transform(Vector2.ZERO))
+	add_child(plain)
+	held.append(plain)
+	EffectDef.find(&"sparks")  # (loaded now, not at the first hit)
+	var g: CanvasGroup = CanvasGroup.new()
+	var gm: ShaderMaterial = ShaderMaterial.new()
+	gm.shader = GROUP_SHADER
+	g.material = gm
+	g.fit_margin = 1.0
+	g.clear_margin = 1.0
+	g.add_child(drawer)
+	add_child(g)
+	held.append(g)
+	var refr: Node2D = Node2D.new()
+	var rm: ShaderMaterial = ShaderMaterial.new()
+	rm.shader = REFRACT_SHADER
+	refr.material = rm
+	refr.draw.connect(func() -> void: dot(refr, at, 0.5, Color(1, 1, 1, WARM_ALPHA)))
+	add_child(refr)
+	held.append(refr)
+	for k: StringName in SCREEN_SHADERS:
+		var r: ColorRect = ColorRect.new()
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.size = Vector2.ONE
+		var m: ShaderMaterial = ShaderMaterial.new()
+		m.shader = SCREEN_SHADERS[k]
+		r.material = m
+		_screen.add_child(r)
+		held.append(r)
+	for i: int in 3:  # a few frames, so they're surely drawn
+		await get_tree().process_frame
+	for n: Node in held:
+		n.queue_free()
 
 
 # ---------------- the old calls, now presets (as in the JS: ink() and sparks() play effects) ----------------
@@ -179,6 +237,12 @@ static func _param_name(stage: String, key: String) -> String:
 	return "%s_%s" % [stage, k]
 
 
+## A layer's part of the caller's count: count × share, the fraction rounded up when roll < it.
+static func share(count: int, part: float, roll: float) -> int:
+	var x: float = count * part
+	return int(x) + (1 if roll < x - floorf(x) else 0)
+
+
 func _spread(base: float, plus: float, scales: EffectLayer.Scales, power: float) -> float:
 	var all: float = power if scales == EffectLayer.Scales.ALL else 1.0
 	var part: float = power if scales != EffectLayer.Scales.NONE else 1.0
@@ -188,7 +252,7 @@ func _spread(base: float, plus: float, scales: EffectLayer.Scales, power: float)
 func _fire(inst: Dictionary, L: EffectLayer) -> void:
 	match L.kind:
 		EffectLayer.Kind.EMITTER:
-			var n: int = inst.count if inst.count >= 0 else L.burst
+			var n: int = share(inst.count, L.count_share, randf()) if inst.count >= 0 else L.burst
 			if n > 0:
 				_emit(inst, L, n)
 		EffectLayer.Kind.SHAPE:
@@ -244,7 +308,7 @@ func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
 			p += Vector2(randf() - 0.5, randf() - 0.5) * 2.0 * L.jitter
 		var q: Dictionary = { "p": p, "v": Vector2.from_angle(a) * sp, "r": r, "life": life,
 			"max": L.curves_over if L.curves_over > 0.0 else life, "grow": set_.get("grow", L.grow),
-			"color": L.color if L.has_color else inst.color, "L": L, "rot": 0.0, "spin": 0.0 }
+			"color": L.color if L.has_color else inst.color, "L": L, "rot": a, "spin": 0.0, "hits": 0, "rest": false }
 		if L.particle == EffectLayer.Particle.SPLAT:  # a jagged blob: its own spikes and dips, and a turn
 			q.rot = randf() * TAU
 			var pts: PackedFloat32Array = []
@@ -286,6 +350,11 @@ static func _gone(h: Node2D) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
+	if not _solids_looked and not Engine.is_editor_hint():
+		_solids_looked = true
+		var area: Area = Area.current(self)
+		if area != null and solids == null:
+			solids = area.solids
 	for inst: Dictionary in _live:
 		var def: EffectDef = inst.def
 		var h: Node2D = inst.host
@@ -374,32 +443,7 @@ static func _length(def: EffectDef) -> float:
 
 func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 	for q: Dictionary in g.parts:
-		var L: EffectLayer = q.L
-		q.life -= delta
-		var v: Vector2 = q.v
-		if L.gravity != 0.0:
-			v.y += L.gravity * delta
-		if L.flow_strength > 0.0:  # drift along a slowly changing field
-			var p: Vector2 = q.p
-			var a: float = Rig._noise(p.x * L.flow_scale + _t * L.flow_speed, p.y * L.flow_scale) * TAU * 2.0
-			v += Vector2.from_angle(a) * L.flow_strength * delta
-		if L.drag > 0.0:
-			v *= exp(-delta * L.drag)
-		q.v = v
-		if q.has("trail"):
-			q.gap -= delta
-			if q.gap <= 0.0:
-				q.gap = L.ghost_gap
-				var tr: PackedVector2Array = q.trail
-				tr.insert(0, q.p)
-				if tr.size() > L.ghosts:
-					tr.resize(L.ghosts)
-				q.trail = tr
-		q.p += (v + L.drift) * delta
-		if q.grow != 0.0:
-			q.r += q.grow * delta
-		if q.spin != 0.0:
-			q.rot += q.spin * delta
+		step_particle(q, q.L, delta, _t, solids)
 	if g.parts.size() > cap:  # the oldest go first
 		g.parts = g.parts.slice(g.parts.size() - cap)
 	g.parts = g.parts.filter(func(q: Dictionary) -> bool: return q.life > 0.0)
@@ -423,6 +467,78 @@ func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 	g.ribbons = g.ribbons.filter(func(r: Dictionary) -> bool: return not r.pts.is_empty() or not r.inst.get("over", false))
 
 
+## One particle's step: forces, ghosts, moving (and hitting `solids` if its layer collides), growing,
+## turning. Static, so other emitters can step particles the same way.
+static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float, solids: Solids) -> void:
+	q.life -= delta
+	if q.rest:
+		return
+	var v: Vector2 = q.v
+	if L.gravity != 0.0:
+		v.y += L.gravity * delta
+	if L.flow_strength > 0.0:  # drift along a slowly changing field
+		var fp: Vector2 = q.p
+		var a: float = Rig._noise(fp.x * L.flow_scale + t * L.flow_speed, fp.y * L.flow_scale) * TAU * 2.0
+		v += Vector2.from_angle(a) * L.flow_strength * delta
+	if L.drag > 0.0:
+		v *= exp(-delta * L.drag)
+	q.v = v
+	if q.has("trail"):
+		q.gap -= delta
+		if q.gap <= 0.0:
+			q.gap = L.ghost_gap
+			var tr: PackedVector2Array = q.trail
+			tr.insert(0, q.p)
+			if tr.size() > L.ghosts:
+				tr.resize(L.ghosts)
+			q.trail = tr
+	var from: Vector2 = q.p
+	var to: Vector2 = from + (v + L.drift) * delta
+	if L.collide and solids != null:
+		to = _collide(q, L, from, to, solids)
+	q.p = to
+	if q.grow != 0.0:
+		q.r += q.grow * delta
+	if q.spin != 0.0:
+		q.rot += q.spin * delta
+
+
+## Moves along from → to in steps of a solid cell; at the first solid point it bounces (or, its
+## bounces used up, stops) at the last clear point. Returns where it ends up.
+static func _collide(q: Dictionary, L: EffectLayer, from: Vector2, to: Vector2, solids: Solids) -> Vector2:
+	var n_steps: int = clampi(ceili(from.distance_to(to) / Solids.CELL), 1, 6)
+	var last: Vector2 = from
+	for i: int in n_steps:
+		var p: Vector2 = from.lerp(to, float(i + 1) / n_steps)
+		if solids.has_point_fast(p):
+			q.hits += 1
+			if q.hits > L.bounces:
+				q.v = Vector2.ZERO
+				q.rest = true
+			else:
+				var v: Vector2 = q.v
+				q.v = bounce_velocity(v, solids.normal_at(p, 48.0, -v.normalized()), L.bounce, L.friction)
+			return last
+		last = p
+	return to
+
+
+## The velocity off a surface with outward normal n: `bounce` of the speed into it comes back out,
+## `1 - friction` of the speed along it is kept.
+static func bounce_velocity(v: Vector2, n: Vector2, bounce: float, friction: float) -> Vector2:
+	var into: float = v.dot(n)
+	if into >= 0.0:  # (already leaving)
+		return v
+	var vn: Vector2 = n * into
+	var vt: Vector2 = v - vn
+	return -vn * bounce + vt * (1.0 - friction)
+
+
+## A streak's length: `streak` seconds of travel, at least its size.
+static func streak_length(speed: float, streak: float, size: float) -> float:
+	return maxf(size, speed * streak)
+
+
 # ---------------- drawing ----------------
 
 static func _make_dot(px: int) -> Texture2D:
@@ -432,6 +548,20 @@ static func _make_dot(px: int) -> Texture2D:
 		for x: int in px:
 			var d: float = Vector2(x - mid, y - mid).length()
 			img.set_pixel(x, y, Color(1, 1, 1, clampf(px / 2.0 - d, 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+static func _make_streak(w: int, h: int) -> Texture2D:
+	var img: Image = Image.create(w, h, true, Image.FORMAT_RGBA8)
+	var mid: float = (h - 1) / 2.0
+	var cap: float = h / 2.0 / w  # (the head's round end, as a share of the length)
+	for x: int in w:
+		var u: float = (x + 0.5) / w
+		var k: float = pow(u / (1.0 - cap), 0.7) if u < 1.0 - cap else sqrt(maxf(0.0, 1.0 - pow((u - 1.0 + cap) / cap, 2.0)))
+		var half: float = k * h / 2.0
+		for y: int in h:
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(half - absf(y - mid), 0.0, 1.0)))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -449,6 +579,12 @@ func _draw() -> void:
 	_draw_group(self, _over)
 
 
+## A streak along `angle`, its head at p: half as wide as `size`'s diameter, `length` long behind.
+static func streak(n: CanvasItem, p: Vector2, angle: float, length: float, size: float, c: Color) -> void:
+	n.draw_set_transform(p, angle)
+	n.draw_texture_rect(STREAK, Rect2(-length, -size, length + size, size * 2.0), false, c)
+
+
 func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 	for r: Dictionary in g.ribbons:
 		_draw_ribbon(n, r)
@@ -462,6 +598,20 @@ func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 			n.draw_circle(s.at, rad, c)
 		elif rad > 0.0:
 			n.draw_arc(s.at, rad, 0.0, TAU, 48, c, maxf(0.5, L.width * _curve(L.width_over, u)))
+	for q: Dictionary in g.parts:  # streaks' ink underlays first, so no spark's ink covers another's core
+		var L: EffectLayer = q.L
+		if L.particle != EffectLayer.Particle.STREAK or L.outline <= 0.0:
+			continue
+		var u: float = clampf(1.0 - q.life / q.max, 0.0, 1.0)
+		var alpha: float = minf(1.0, L.alpha * _curve(L.alpha_over, u))
+		var size: float = q.r * _curve(L.size_over, u)
+		if alpha <= 0.0 or size <= 0.0:
+			continue
+		var o: float = L.outline
+		var v: Vector2 = q.v
+		streak(n, q.p + Vector2.from_angle(q.rot) * o * 0.5, q.rot, streak_length(v.length(), L.streak, size) + o * 1.5,
+			size + o, Color(INK, alpha))
+	n.draw_set_transform(Vector2.ZERO)
 	for q: Dictionary in g.parts:
 		var L: EffectLayer = q.L
 		var u: float = clampf(1.0 - q.life / q.max, 0.0, 1.0)
@@ -470,6 +620,9 @@ func _draw_group(n: CanvasItem, g: Dictionary) -> void:
 		if alpha <= 0.0 or size <= 0.0:
 			continue
 		var c: Color = L.colors.sample(u) if L.colors != null else q.color
+		if L.tint > 0.0 and L.colors != null:  # white → the caller's colour, ink stays ink
+			var col: Color = q.color
+			c = c.lerp(Color(c.r * col.r, c.g * col.g, c.b * col.b, c.a), L.tint)
 		if q.has("trail"):  # ghosts: furthest back first, each fainter and smaller
 			var tr: PackedVector2Array = q.trail
 			for i: int in range(tr.size() - 1, -1, -1):
@@ -484,6 +637,11 @@ func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: float, c
 	var p: Vector2 = q.p
 	var v: Vector2 = q.v
 	match L.particle:
+		EffectLayer.Particle.STREAK:  # along its way (its last way once it stops); a dot as it slows
+			if v.length_squared() > 1.0:
+				q.rot = v.angle()
+			streak(n, p, q.rot, streak_length(v.length(), L.streak, size), size, c)
+			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.SPRITE:  # a picture: `size` is half its width
 			if L.texture == null:
 				return

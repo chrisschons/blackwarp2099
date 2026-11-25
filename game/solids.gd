@@ -1,3 +1,4 @@
+@tool
 class_name Solids
 extends RefCounted
 ## The room's solid shapes as world-space polygons, for code that doesn't use physics bodies
@@ -35,8 +36,11 @@ func bake(size: Vector2) -> void:
 					_grid[y * _cols + x] = 1
 
 
-## Fast, to the nearest cell. Outside the room counts as clear.
+## Fast, to the nearest cell. Outside the room counts as clear. Not baked (the effect lab's
+## ground): the exact test.
 func has_point_fast(p: Vector2) -> bool:
+	if _cols == 0:
+		return has_point(p)
 	var x: int = int(p.x / CELL)
 	var y: int = int(p.y / CELL)
 	if p.x < 0.0 or p.y < 0.0 or x >= _cols or y >= _rows:
@@ -84,6 +88,14 @@ func edge_point(at: Dictionary) -> Dictionary:
 	if Geometry2D.is_point_in_polygon(p + n * 2.0, poly):
 		n = -n
 	return { "point": p, "normal": n }
+
+
+## The outward normal of the outline nearest p (within max_d); `fallback` if none is near.
+func normal_at(p: Vector2, max_d: float = 48.0, fallback: Vector2 = Vector2.UP) -> Vector2:
+	var at: Dictionary = nearest_edge(p, max_d)
+	if at.is_empty():
+		return fallback
+	return edge_point(at).normal
 
 
 ## Which way round the outline (+1 or -1) heads along `dir` (the facing) from here.
