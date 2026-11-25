@@ -107,7 +107,8 @@ func test_shader_has_the_haze_and_the_light() -> void:
 	assert_array(names).contains_exactly_in_any_order(["color", "amount", "use_haze_tex", "haze_tex",
 		"lit", "tint", "use_light_tex", "light_tex", "brightness", "saturation", "shadow", "shadow_color",
 		"line_lum", "line_sat", "sun_strength", "sun_dir", "sun_color", "sun_rim", "glow", "masked",
-		"glow_mask", "glow_boost", "screen_band"])
+		"glow_mask", "glow_boost", "screen_band", "lamp_strength", "lamp_bands", "lamp_edge", "lamp_dot",
+		"lamp_rim", "lamp_line_dist", "lamp_line_mode", "lamp_hold"])
 
 
 func test_backdrop_depth_from_name() -> void:

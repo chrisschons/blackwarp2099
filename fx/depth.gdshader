@@ -37,11 +37,30 @@ uniform float glow_boost = 1.0;
 // bench maps its picture box here).
 uniform vec2 screen_band = vec2(0.0, 1.0);
 
+// Lamps (LampLight, plans/light.md L3): PointLight2Ds whose energy (1–8) picks a row of these, set
+// each frame by the area's Lamps. The light's texture alpha is its falloff (1 at the lamp, 0 at its
+// radius). Banded with halftone fringes, rims facing the lamp, line treatment per lamp.
+uniform float lamp_strength[8];
+uniform float lamp_bands[8];
+uniform float lamp_edge[8];
+uniform float lamp_dot[8];
+uniform float lamp_rim[8];
+uniform float lamp_line_dist[8];
+uniform int lamp_line_mode[8]; // 0 black, 1 colour-hold, 2 bleed
+uniform float lamp_hold[8];
+
+varying vec3 drawn; // the colour as drawn (before the time of day): a lamp brings it back
+varying float drawn_key; // its line key (glow-mask parts count as line: lamps skip them too)
+varying vec2 texel; // TEXTURE_PIXEL_SIZE (the Compatibility renderer has none in light())
+
 void fragment() {
 	float y = clamp((SCREEN_UV.y - screen_band.x) / screen_band.y, 0.0, 1.0);
 	float m = masked ? texture(glow_mask, UV).r : 0.0;
 	vec3 c0 = COLOR.rgb;
-	float key = (lit || sun_strength > 0.0) ? max(line_key(c0, line_lum, line_sat), m) : 0.0;
+	float key = max(line_key(c0, line_lum, line_sat), m);
+	drawn = c0;
+	drawn_key = key;
+	texel = TEXTURE_PIXEL_SIZE;
 	if (lit) {
 		vec3 t = tint.rgb;
 		if (use_light_tex) {
@@ -64,4 +83,35 @@ void fragment() {
 	COLOR.rgb += COLOR.rgb * m * glow * glow_boost;
 	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(y, 0.5)).rgb : color.rgb;
 	COLOR.rgb = mix(COLOR.rgb, hz, amount);
+}
+
+void light() {
+	int s = clamp(int(LIGHT_ENERGY + 0.5) - 1, 0, 7);
+	float f = LIGHT_COLOR.a;
+	float n = max(lamp_bands[s], 1.0);
+	float L = banded(f, n, lamp_edge[s], dot_r(FRAGCOORD.xy, max(lamp_dot[s], 1.0)));
+	vec2 to = LIGHT_POSITION.xy - LIGHT_VERTEX.xy;
+	float d = length(to);
+	if (f > 0.0 && d > 0.5) {
+		vec2 dir = to / d * texel;
+		float clear = 0.0;
+		float behind = 0.0;
+		for (int i = 1; i <= 4; i++) {
+			clear = max(clear, 1.0 - texture(TEXTURE, UV + dir * lamp_rim[s] * float(i) * 0.25).a);
+			vec4 t = texture(TEXTURE, UV + dir * lamp_line_dist[s] * float(i) * 0.25);
+			behind = max(behind, line_key(t.rgb, line_lum, line_sat) * t.a);
+		}
+		float rim = max(texture(TEXTURE, UV).a * clear, behind);
+		float up = min(1.0, ceil(min(f, 1.0) * n) / n + 1.0 / n);
+		L = max(L, up * smoothstep(0.35, 0.65, rim));
+	}
+	float k = lamp_strength[s] * L;
+	vec3 lc = LIGHT_COLOR.rgb;
+	vec3 add = drawn * lc * k * (1.0 - drawn_key);
+	if (lamp_line_mode[s] == 1) {
+		add += (lc * lamp_hold[s] - COLOR.rgb) * drawn_key * min(L, 1.0);
+	} else if (lamp_line_mode[s] == 2) {
+		add += lc * k * 0.6 * drawn_key;
+	}
+	LIGHT = vec4(add, 1.0);
 }

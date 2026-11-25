@@ -1505,3 +1505,19 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** reopen rail; in the editor set `content/day_cycle.tres` → `preview_hour` to 19 and 7 (or F6 and `[` `]`). Tune dusk in the Workshop: Light → bench → Time of day, Base from area → rail, then Save overlay.
 
 **Next:** L3 (light sources).
+
+## L3: light sources (2026-11-24). Stop for Chris.
+
+- **`LampLight`** (`areas/pieces/lamp_light.gd`): a real `PointLight2D` drawn by a new **`light()` in `fx/depth.gdshader`**: bands (1–3) with halftone fringes, rims on edges facing the lamp (outline and past lines), line treatment black / colour-hold / bleed. Settings on the lamp: radius, strength, bands, edge, dot size, rim width, line distance, line mode, hold, `shadows`, `halo`, `always_on`. Its falloff is its texture's alpha (shared radial texture; `radius` sets the scale).
+- **Per-lamp settings in the Compatibility renderer:** `light()` has no per-light uniforms, so the area's **`Lamps`** (`areas/lamps.gd`, made by the first lamp) writes an 8-row table onto the lamp-lit materials each frame, and each lamp's **energy (1–8) says which row** it uses. More than 8 lamps share row 8.
+- **What lamps light:** the play layer and layers within 300 of it (light mask bit 2, `LAMP_MASK`), not far layers, glow nodes or things with their own material. A lamp brings back the colour **as drawn** (before the time of day), tinted by its colour, so at night it reads as light on the form.
+- **Time:** a lamp's strength follows the time's glow (off by day, full at night) unless `always_on`. Its **LampGlow halo** is the source (made automatically; skips the light, as a glow node).
+- **Terrain shadows** (while playing): `LightOccluder2D`s from the area's solid collision polygons cut the lamps off behind terrain, and each lamp with `shadows` gets **hatched shadow shapes** (`fx/hatch.gdshader`, diagonal world-space lines that thin out with distance and fade with the lamp) behind the play layer. Rail's play layer is sprite art with no solids, so **rail casts no shadows**; wave, town and room do.
+- **Limits (Compatibility):** `max_lights_per_object` **8**, `max_renderable_lights` 32, 2D shadow atlas 2048. Lamps also stop at 8 rows (above). Many small lights should be LampGlow dots, not real lights.
+- **Found:** the Compatibility renderer has no `TEXTURE_PIXEL_SIZE` in `light()` (the shader failed to compile); it's passed from `fragment()` in a varying, with the as-drawn colour and its line key.
+- **Checked:** a scripted test (a sprite through the depth shader with one lamp) brightens under the lamp; wave at midnight with a lamp over a ledge: near pillars lit, the ledge's shadow wedge dark, hatching at the edges. The default halo was too big; it's now small (≤ 48 px, 5 px dots). Not placed in any area (rail / town are yours to place in).
+- Tests: band edges at the right distances (2 and 3 bands, a halftone fringe), rims facing the lamp lit / past the rim width / facing away not, line treatments (black leaves a keyed line unchanged), shadow shapes (behind a box in shadow, in front and off to the side not), brightness by glow and `always_on`, Lamps' table (rows by energy, far layers left out). All L3 tests pass. Full run: **201 of 203**; failing: the old world editor one, and the other session's new `test_afterimage` (`test_warm_up_ghost_is_faint_and_then_hidden`, a value equal to its limit), not from this.
+
+**To try:** at night (`[` `]`), add a **LampLight** (Add Node → LampLight) as a child of `0 play` (or a layer within ±300) next to some art in rail, and next to a ledge in wave or town for a hatched shadow; F6. Try bands 1–3, line mode, `always_on`.
+
+**Next:** L4 (the day and night town).

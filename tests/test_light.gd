@@ -516,3 +516,103 @@ func test_sun_rims_by_depth() -> void:
 	assert_float(a.look(-100.0).sun_strength).is_equal(0.0)
 	a.sun_rims = AtmosphereDef.SunRims.ALL
 	assert_float(a.look(-1000.0).sun_strength).is_equal(1.0)
+
+
+# ---------------- L3: light sources ----------------
+
+func test_lamp_bands_at_the_right_distances() -> void:
+	# 2 bands, hard edges: full inside half the radius, half out to the radius, nothing beyond
+	assert_float(LampLight.banded(LampLight.falloff(10.0, 100.0), 2.0, 0.0, 0.5)).is_equal(1.0)
+	assert_float(LampLight.banded(LampLight.falloff(49.0, 100.0), 2.0, 0.0, 0.5)).is_equal(1.0)
+	assert_float(LampLight.banded(LampLight.falloff(51.0, 100.0), 2.0, 0.0, 0.5)).is_equal(0.5)
+	assert_float(LampLight.banded(LampLight.falloff(99.0, 100.0), 2.0, 0.0, 0.5)).is_equal(0.5)
+	assert_float(LampLight.banded(LampLight.falloff(101.0, 100.0), 2.0, 0.0, 0.5)).is_equal(0.0)
+	# 3 bands: edges at a third and two thirds of the radius
+	assert_float(LampLight.banded(LampLight.falloff(30.0, 90.0), 3.0, 0.0, 0.5)).is_equal_approx(2.0 / 3.0, EPS)
+	assert_float(LampLight.banded(LampLight.falloff(65.0, 90.0), 3.0, 0.0, 0.5)).is_equal_approx(1.0 / 3.0, EPS)
+	# a halftone fringe: just inside a band's outer edge, the dot's centre is in, its corner out
+	var f: float = LampLight.falloff(49.0, 100.0)  # the inner band's outer edge, in its fringe
+	assert_float(LampLight.banded(f, 2.0, 0.5, 0.0)).is_equal(1.0)
+	assert_float(LampLight.banded(f, 2.0, 0.5, 0.99)).is_equal(0.5)
+
+
+func test_lamp_rims_face_the_lamp() -> void:
+	var img: Image = Image.create(20, 20, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(5, 5, 10, 10), Color(0.8, 0.5, 0.3, 1.0))
+	var lamp: Vector2 = Vector2(-50, 10)  # to the left
+	var to_lamp: Vector2 = (lamp - Vector2(5, 10)).normalized()
+	assert_float(AtmosphereDef.sun_rim_at(img, Vector2i(5, 10), to_lamp, 3.0)).is_equal(1.0)  # facing it, within the rim width
+	assert_float(AtmosphereDef.sun_rim_at(img, Vector2i(9, 10), to_lamp, 3.0)).is_equal(0.0)  # 4 px in: past the rim width
+	assert_float(AtmosphereDef.sun_rim_at(img, Vector2i(14, 10), (lamp - Vector2(14, 10)).normalized(), 3.0)).is_equal(0.0)  # facing away
+
+
+func test_lamp_line_treatment() -> void:
+	var lc: Color = Color(1.0, 0.8, 0.5)
+	var ink: Color = Color(0.02, 0.02, 0.02)
+	var k: float = AtmosphereDef.line_key(ink)
+	var none: Color = LampLight.added(ink, k, lc, 1.0, 1.0, LampLight.LineMode.BLACK, 0.4, ink)
+	_same(none, Color(0, 0, 0, 0))  # black: a keyed line gets nothing
+	var fill: Color = Color(0.6, 0.4, 0.3)
+	var lit: Color = LampLight.added(fill, AtmosphereDef.line_key(fill), lc, 1.0, 1.0, LampLight.LineMode.BLACK, 0.4, fill)
+	_same(lit, Color(fill.r * lc.r, fill.g * lc.g, fill.b * lc.b, 0.0))  # a fill brought back in the lamp's colour
+	var bleed: Color = LampLight.added(ink, k, lc, 1.0, 1.0, LampLight.LineMode.BLEED, 0.4, ink)
+	assert_float(bleed.r).is_greater(0.0)
+	var held: Color = LampLight.added(ink, k, lc, 1.0, 1.0, LampLight.LineMode.HOLD, 0.4, ink)
+	_same(Color(ink.r + held.r, ink.g + held.g, ink.b + held.b), Color(lc.r * 0.4, lc.g * 0.4, lc.b * 0.4))  # takes the lamp's colour, darkened
+
+
+func test_shadow_shapes() -> void:
+	var box: PackedVector2Array = [Vector2(100, -10), Vector2(120, -10), Vector2(120, 10), Vector2(100, 10)]
+	var light: Vector2 = Vector2.ZERO
+	assert_bool(Lamps.in_shadow(Vector2(200, 0), box, light, 400.0)).is_true()  # behind the box
+	assert_bool(Lamps.in_shadow(Vector2(50, 0), box, light, 400.0)).is_false()  # between the lamp and the box
+	assert_bool(Lamps.in_shadow(Vector2(200, 100), box, light, 400.0)).is_false()  # off to the side
+	assert_int(Lamps.shadow_quads(box, light, 400.0).size()).is_equal(4)
+	assert_bool(Lamps.near(box, light, 150.0)).is_true()
+	assert_bool(Lamps.near(box, light, 50.0)).is_false()
+
+
+func test_lamp_brightness_follows_glow() -> void:
+	var l: LampLight = auto_free(LampLight.new())
+	l.strength = 0.8
+	assert_float(Lamps.brightness(l, 0.0)).is_equal(0.0)  # by day: off
+	assert_float(Lamps.brightness(l, 1.0)).is_equal_approx(0.8, EPS)
+	l.always_on = true
+	assert_float(Lamps.brightness(l, 0.0)).is_equal_approx(0.8, EPS)
+
+
+func test_lamps_fill_the_table() -> void:
+	var area: Area = Area.new()
+	area.time = Area.TimeMode.FIXED
+	area.atmosphere = load("res://content/atmospheres/night.tres")
+	var play: DepthLayer = DepthLayer.new()
+	play.name = "0 play"
+	area.add_child(play)
+	var far: DepthLayer = DepthLayer.new()
+	far.name = "-1000"
+	area.add_child(far)
+	var a: LampLight = LampLight.new()
+	a.halo = false
+	var b: LampLight = LampLight.new()
+	b.halo = false
+	b.bands = 3
+	play.add_child(a)
+	play.add_child(b)
+	for n: Node in [play, far, a, b]:
+		n.owner = area
+	add_child(area)
+	auto_free(area)
+	await await_idle_frame()
+	var lamps: Lamps = area.get_node_or_null(Lamps.NAME)
+	assert_object(lamps).is_not_null()
+	lamps._process(1.0)
+	assert_float(a.energy).is_equal(1.0)  # row 1
+	assert_float(b.energy).is_equal(2.0)  # row 2
+	var mats: Array[ShaderMaterial] = lamps.lit_materials()
+	assert_bool(mats.has(area._play_mat)).is_true()
+	assert_bool(mats.has(area._air_mats[far])).is_false()  # far layers aren't lamp-lit
+	var bands: PackedFloat32Array = area._play_mat.get_shader_parameter(&"lamp_bands")
+	assert_float(bands[1]).is_equal(3.0)
+	var strength: PackedFloat32Array = area._play_mat.get_shader_parameter(&"lamp_strength")
+	assert_float(strength[0]).is_equal_approx(a.strength, EPS)  # night: glow 1
