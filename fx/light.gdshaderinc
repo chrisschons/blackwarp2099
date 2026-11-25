@@ -13,11 +13,12 @@ float line_key(vec3 c, vec2 lum_k, vec2 sat_k) {
 }
 
 // The light step: multiply by the tint, then brightness, saturation, and shadow depth (the darker
-// a colour, the more it deepens). Neutral (white, 1, 1, 0) returns c.
-vec3 light_step(vec3 c, vec3 tint, float brightness, float saturation, float shadow) {
+// a colour, the more it deepens toward shadow_col; black: it just darkens). Neutral (white, 1, 1,
+// 0) returns c.
+vec3 light_step(vec3 c, vec3 tint, float brightness, float saturation, float shadow, vec3 shadow_col) {
 	vec3 o = c * tint * brightness;
 	o = mix(vec3(dot(o, LUMA)), o, saturation);
-	o *= 1.0 - shadow * (1.0 - dot(c, LUMA));
+	o = mix(o, shadow_col, shadow * (1.0 - dot(c, LUMA)));
 	return max(o, vec3(0.0));
 }
 
@@ -39,23 +40,8 @@ float banded(float f, float n, float edge, float r) {
 	return (r < t ? k : k - 1.0) / n;
 }
 
-// The picture's own edge facing the light: opaque here, clear toward the light within `width`
-// pixels. dir: the unit direction to the light times TEXTURE_PIXEL_SIZE.
-float rim_outline(sampler2D tex, vec2 uv, vec2 dir, float width) {
-	float clear = 0.0;
-	for (int i = 1; i <= 4; i++) {
-		clear = max(clear, 1.0 - texture(tex, uv + dir * width * float(i) * 0.25).a);
-	}
-	return texture(tex, uv).a * clear;
-}
-
-// The fill just inside a line that faces the light: a keyed line toward the light within `dist`
-// pixels.
-float rim_lines(sampler2D tex, vec2 uv, vec2 dir, float dist, vec2 lum_k, vec2 sat_k) {
-	float k = 0.0;
-	for (int i = 1; i <= 4; i++) {
-		vec4 s = texture(tex, uv + dir * dist * float(i) * 0.25);
-		k = max(k, line_key(s.rgb, lum_k, sat_k) * s.a);
-	}
-	return k;
-}
+// Rims (the picture's own edge facing a light, and the fill just past a line toward it) read the
+// picture at 4 points toward the light. Passing TEXTURE into a function isn't supported by the
+// Compatibility renderer, so each shader samples inline and combines with these:
+// rim_outline = alpha here × max over the samples of (1 − alpha there);
+// rim_lines = max over the samples of line_key(there) × alpha there.

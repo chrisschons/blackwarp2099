@@ -1487,3 +1487,21 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** open rail, F6, F1 for the readout; press `]` a few times through dusk into night (or set `Tune.day_minutes` to 2 in Remote to watch it run). Set rail's `time` to held, note the time, travel out and back. In the editor, change `content/day_cycle.tres` → `preview_hour` and watch open areas follow. Drop a LampGlow into rail.
 
 **Next:** L3 (light sources: PointLight2D with the custom light, terrain shadows).
+
+## L1b: base, dusk and night overlays; gradient light, a low sun, coloured shadows (2026-11-24). Stop for Chris.
+
+- **Day is the area's own atmosphere.** `content/day_cycle.tres` keys are now either the area's base (`atmosphere` empty) or an **overlay** on it (`DayKey.weight`, `mirror_sun`): night 4:30 → dawn 6:00 (dusk, sun mirrored) → base 9:00 → base 16:00 → dusk 18:30 → night 21:00. `DayCycleDef.look_at(t, base)`; between two base keys it returns the area's atmosphere itself, so noon is exactly the area as painted. L2's "keep only the strengths" is gone.
+- **Overlays** (`AtmosphereDef.overlay`): the overlay's light, sun, shadow colour, glow and sky replace the base's by weight; `haze_pull` pulls the base's haze colours toward the overlay's; `haze_scale` scales the base's strengths (dusk 0.5, night 0.9).
+- **Gradient light:** `light_gradient` (screen height, top to bottom, × `light_tint`), `light_from_sky` (built from `sky_top` / new `sky_middle` / `sky_horizon`), optional `background_gradient` for the haze. `mix` samples gradients at 17 points; the depth shader reads a small baked `GradientTexture1D` per look (`screen_band` maps the height; the bench maps its box).
+- **Sun:** `sun_direction` (degrees the light travels), `sun_color`, `sun_strength`, `sun_rim`, and **`sun_rims`** (play / near / all; default **near**, within 300 of the play layer). Rims on the picture's outline and past lines facing the sun. Far, finely hatched art got noisy rims, hence near. **Cost** (uncapped fps on rail at 19:00, 1920×1117, this Mac): all 105, near 110, play 110, no sun 112. GPU timing isn't available in Compatibility (reads 0). You prefer no rim lines for now; left as is to adjust later.
+- **Coloured shadows:** `shadow_color` (alpha: how much; 0: black, the old step). Lines skip it.
+- **Found and fixed:** passing `TEXTURE` into an include function (`rim_outline(TEXTURE, …)`) isn't supported by the Compatibility shader compiler (`custom_samplers` errors). Both the depth shader and the L0 bench shader now sample inline, so **the L0 bench's point-light rims probably never worked before**; they should now.
+- **Presets:** `dusk.tres` (purple → pink → orange gradient, purple shadows, warm sun from the left, glow 0.6) and `night.tres` (navy gradient, Chris's night numbers, glow 1). **`day.tres` and `dawn.tres` deleted** (rm worked; nothing references them, a test checks).
+- **Areas:** rail's base is its old atmosphere from git (pink `#ed8ae0`-ish background, strength 50); town: the default atmosphere; wave: it had `night.tres`, restored to its committed base (pink background). upper_atmosphere and room unchanged.
+- **Light bench:** a **Time of day** mode: the game's depth shader on the picture with `overlay(base, overlay, weight, mirror)` at a chosen depth, over the overlay's sky; Weight / Mirror sun / Depth in the row; drag to point the sun (arrow); **Base from area** copies an area's atmosphere; **Save overlay** writes dusk / night back to their files. Gradients edit in the inspector (expand Overlay).
+- **Checked:** rail rendered at 7:00, 12:00, 19:00: noon is rail as painted; 19:00 purple above, pink and peach lower, shadows purple-tinted; 7:00 the same light with rims on the other side.
+- Tests: base key unchanged; overlay weight 0 / 1, haze_pull, haze_scale; base → dusk halfway; dawn's sun mirrored; gradient samples, light_from_sky, gradient mix; shadow colour vs the old step and lines; sun rim maths and strength 0; sun_rims by depth; no day/dawn references. **188 of 189 pass** (the old world editor one).
+
+**To try:** reopen rail; in the editor set `content/day_cycle.tres` → `preview_hour` to 19 and 7 (or F6 and `[` `]`). Tune dusk in the Workshop: Light → bench → Time of day, Base from area → rail, then Save overlay.
+
+**Next:** L3 (light sources).

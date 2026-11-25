@@ -31,8 +31,8 @@ const OUTLINE_PX: float = 3.0
 @export var show_hud: bool = true
 ## The air: its layers fade toward the background colour behind and the foreground colour in
 ## front. Empty: a subtle default. Changes show on the layers in the editor straight away.
-## With `time` live or held, the day cycle (content/day_cycle.tres) sets the colours, light and
-## sky; only this atmosphere's two strengths are kept.
+## This is the area's **day**: with `time` live or held, the day cycle (content/day_cycle.tres)
+## lays dusk and night over it as the hours pass.
 @export var atmosphere: AtmosphereDef:
 	set(v):
 		if atmosphere != null and atmosphere.changed.is_connected(apply_air):
@@ -248,31 +248,34 @@ func glow_now() -> float:
 
 ## Every tinted layer shows `w` of the way from this area's air to `to`.
 func show_air(to: AtmosphereDef, w: float) -> void:
+	var now: AtmosphereDef = air() if w <= 0.0 else (to if w >= 1.0 else AtmosphereDef.mix(air(), to, w))
 	for layer: Node in _air_mats:
-		AtmosphereDef.set_look(_air_mats[layer], AtmosphereDef.blend(air(), to, depth_of(layer), w))
+		AtmosphereDef.set_look(_air_mats[layer], now.look(depth_of(layer)))
 		if layer is Backdrop:
-			var b: Backdrop = layer
-			var sa: Array[Color] = air().sky(b.color)
-			var sb: Array[Color] = to.sky(b.color)
-			var mid: Array[Color] = [sa[0].lerp(sb[0], w), sa[1].lerp(sb[1], w)]
-			b.set_sky(mid)
+			(layer as Backdrop).set_sky(now.sky((layer as Backdrop).color))
 	if _play_mat != null:
-		AtmosphereDef.set_look(_play_mat, AtmosphereDef.blend(air(), to, 0.0, w))
+		AtmosphereDef.set_look(_play_mat, now.look(0.0))
 	for layer: Node in _glow_mats:
-		AtmosphereDef.set_look(_glow_mats[layer][0], AtmosphereDef.blend(air(), to, depth_of(layer), w), true)
+		AtmosphereDef.set_look(_glow_mats[layer][0], now.look(depth_of(layer)), true)
 	for item: Node in _masked:
 		if is_instance_valid(item):
-			AtmosphereDef.set_look((item as CanvasItem).material, AtmosphereDef.blend(air(), to, _masked[item], w))
-	_glow_now = float(AtmosphereDef.blend(air(), to, 0.0, w).glow)
+			AtmosphereDef.set_look((item as CanvasItem).material, now.look(_masked[item]))
+	_glow_now = now.glow
 
 
-## The atmosphere in use: live and held areas, the day cycle's look at the hour (keeping this
-## area's strengths); fixed (or no cycle), the area's own, else a subtle default.
+## The atmosphere in use: live and held areas, the day cycle's look at the hour on this area's own
+## atmosphere (its day; dusk and night are overlays on it); fixed (or no cycle), the area's own,
+## else a subtle default.
 func air() -> AtmosphereDef:
 	if time != TimeMode.FIXED:
 		var t: AtmosphereDef = _time_look()
 		if t != null:
 			return t
+	return _own_air()
+
+
+## The area's own atmosphere (its day), else a subtle default.
+func _own_air() -> AtmosphereDef:
 	if atmosphere != null:
 		return atmosphere
 	if _default_air == null:
@@ -286,10 +289,7 @@ func _time_look() -> AtmosphereDef:
 		if cyc == null:
 			return null
 		_time_hour = cyc.preview_hour if Engine.is_editor_hint() else WorldTime.hour()
-		_time_air = cyc.look_at(_time_hour)
-		if _time_air != null and atmosphere != null:
-			_time_air.background_strength = atmosphere.background_strength
-			_time_air.foreground_strength = atmosphere.foreground_strength
+		_time_air = cyc.look_at(_time_hour, _own_air())
 	return _time_air
 
 

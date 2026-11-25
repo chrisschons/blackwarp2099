@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dk4xy8jhwg1s3"]
 
 [ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_8mgha"]
-[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_w4a6w"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_jttre"]
 [ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_wje11"]
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_gh4m8"]
 [ext_resource type="Texture2D" uid="uid://2m2nwctl1wgu" path="res://img/backdrops/art12.png" id="4_w4a6w"]
@@ -14,8 +14,8 @@
 [ext_resource type="Texture2D" uid="uid://cs4ybr0g4obx1" path="res://img/npc/npc-heavy-momma.png" id="12_npchm"]
 [ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="13_npcwa"]
 
-[sub_resource type="Resource" id="Resource_b7hyd"]
-script = ExtResource("2_w4a6w")
+[sub_resource type="Resource" id="Resource_day"]
+script = ExtResource("2_jttre")
 
 [node name="town" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -25,7 +25,7 @@ script = ExtResource("1_8mgha")
 id = &"town"
 title = "Town"
 size = Vector2(4800, 1200)
-atmosphere = SubResource("Resource_b7hyd")
+atmosphere = SubResource("Resource_day")
 category = 1
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
@@ -525,7 +525,7 @@ script = ExtResource("6_2hqb2")
 id = &"merchant"
 title = "Merchant"
 color = Color(0.9098039, 0.6901961, 0.2901961, 1)
-lines = PackedStringArray("Everything's for sale. Most of it is also for sale elsewhere.", "Come back when you have money. Or don't. I'm here either way.")
+lines = PackedStringArray("Everything\'s for sale. Most of it is also for sale elsewhere.", "Come back when you have money. Or don\'t. I\'m here either way.")
 portrait = ExtResource("11_npcme")
 
 [node name="Npc_heavy_momma" type="Node2D" parent="Pieces" unique_id=277818587]
@@ -544,7 +544,7 @@ script = ExtResource("6_2hqb2")
 id = &"wanda"
 title = "Wanda"
 color = Color(0.49803922, 0.8392157, 0.78431374, 1)
-lines = PackedStringArray("I'm waiting for something. I forget what.", "If it comes by, tell it I left.")
+lines = PackedStringArray("I\'m waiting for something. I forget what.", "If it comes by, tell it I left.")
 portrait = ExtResource("13_npcwa")
 portrait_align = "bottom_right"
 

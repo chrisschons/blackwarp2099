@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ud1xivj2er8y"]
 
 [ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_kdtkm"]
-[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_j8s6q"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_0guks"]
 [ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_cdi6w"]
 [ext_resource type="Texture2D" uid="uid://du0m5h183xnpe" path="res://img/backdrops/art8.png" id="4_j8s6q"]
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_k7clw"]
@@ -24,8 +24,8 @@
 [ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="15_bpjjo"]
 [ext_resource type="Texture2D" uid="uid://bqlub7ggahcyt" path="res://img/terrain/rock-float-10.png" id="16_7x3me"]
 
-[sub_resource type="Resource" id="Resource_ekxrd"]
-script = ExtResource("2_j8s6q")
+[sub_resource type="Resource" id="Resource_day"]
+script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
 
@@ -38,7 +38,7 @@ id = &"rail"
 title = "Rail"
 size = Vector2(7200, 900)
 view = 750.0
-atmosphere = SubResource("Resource_ekxrd")
+atmosphere = SubResource("Resource_day")
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 layer = -10

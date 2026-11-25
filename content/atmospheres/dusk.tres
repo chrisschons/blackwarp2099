@@ -1,16 +1,29 @@
-[gd_resource type="Resource" script_class="AtmosphereDef" format=3 uid="uid://b0c3d71ncfrxe"]
+[gd_resource type="Resource" script_class="AtmosphereDef" format=3]
 
-[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="1"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="1"]
+
+[sub_resource type="Gradient" id="light"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.42, 0.3, 0.62, 1, 0.95, 0.62, 0.72, 1, 1, 0.72, 0.48, 1)
 
 [resource]
 script = ExtResource("1")
-background = Color(0.8627451, 0.21568628, 0.44313726, 1)
+background = Color(0.75, 0.42, 0.55, 1)
+background_strength = 60
 foreground = Color(0.101960786, 0.05882353, 0.10980392, 1)
 foreground_strength = 35
-light_tint = Color(1, 0.6431373, 0.5411765, 1)
-light_brightness = 0.85
-light_saturation = 0.9
-light_shadow = 0.25
-sky_top = Color(0.23137255, 0.16470589, 0.3529412, 1)
-sky_horizon = Color(0.9411765, 0.627451, 0.4392157, 1)
+light_gradient = SubResource("light")
+light_brightness = 1.1
+light_saturation = 1.05
+light_shadow = 0.35
+shadow_color = Color(0.25, 0.16, 0.42, 1)
 glow = 0.6
+sun_direction = 12.0
+sun_color = Color(1, 0.69, 0.44, 1)
+sun_strength = 0.8
+sun_rim = 4.0
+haze_pull = 0.4
+haze_scale = 0.5
+sky_top = Color(0.16, 0.1, 0.27, 1)
+sky_middle = Color(0.69, 0.31, 0.48, 1)
+sky_horizon = Color(0.98, 0.6, 0.35, 1)

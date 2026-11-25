@@ -1,9 +1,10 @@
 @tool
 class_name DayCycleDef
 extends Resource
-## The day cycle (plans/light.md L2): keyframes (an atmosphere at an hour, 0–24) and the look at
-## any time between them, the blend of the two around it (wrapping past midnight). Live and held
-## areas look like this at WorldTime's hour; the editor shows `preview_hour`.
+## The day cycle (plans/light.md L2, L1b): keyframes at hours (0–24), each the area's own
+## atmosphere (its day) or an overlay on it (dusk, night; dawn is dusk with the sun mirrored), and
+## the look at any time between them, the blend of the two around it (wrapping past midnight). Live
+## and held areas look like this at WorldTime's hour; the editor shows `preview_hour`.
 
 const PATH: String = "res://content/day_cycle.tres"
 
@@ -48,15 +49,19 @@ static func around(hours: Array[float], t: float) -> Array:
 	return [i, j, clampf(fposmod(t - hours[i], 24.0) / span, 0.0, 1.0)]
 
 
-## The look at hour `t` (a new AtmosphereDef). No keys: null.
-func look_at(t: float) -> AtmosphereDef:
+## The look at hour `t` on an area's `base` atmosphere (its day; null: the default): the keys
+## around `t` (each base itself, or an overlay on it), blended. Between two base keys: `base`
+## itself. No keys: `base`.
+func look_at(t: float, base: AtmosphereDef = null) -> AtmosphereDef:
+	if base == null:
+		base = AtmosphereDef.new()
 	var usable: Array[DayKey] = []
 	var hours: Array[float] = []
 	for k: DayKey in keys:
-		if k != null and k.atmosphere != null:
+		if k != null:
 			usable.append(k)
 			hours.append(k.hour)
 	var a: Array = around(hours, t)
 	if a[0] < 0:
-		return null
-	return AtmosphereDef.mix(usable[a[0]].atmosphere, usable[a[1]].atmosphere, a[2])
+		return base
+	return AtmosphereDef.mix(usable[a[0]].look_on(base), usable[a[1]].look_on(base), a[2])

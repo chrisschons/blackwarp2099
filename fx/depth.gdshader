@@ -1,30 +1,67 @@
-// Depth tint (AtmosphereDef.look): the light step (the time of day, weighted by 1 − line key so
-// lines stay as drawn), then the haze: a layer off the play layer mixes toward its atmosphere
-// colour by `amount`. `lit` off (neutral light): no light step at all. Alpha stays. Children draw
-// with their parent's material.
-// As a glow mask (`masked` on, on one object's own material): the mask's white parts skip the light
-// and brighten by glow × glow_boost (`glow` follows the time of day).
+// Depth tint (AtmosphereDef.look), in order:
+// 1. the light step (the time of day: tint × the light gradient at this height on screen, then
+//    brightness, saturation and shadow toward shadow_color), weighted by 1 − line key so lines
+//    stay as drawn. `lit` off (neutral light): skipped.
+// 2. the sun: a rim on edges facing the sun (the picture's outline and the fill just past a line),
+//    in sun_color. sun_strength 0: skipped.
+// 3. glow (a glow mask's white parts brighten by glow × glow_boost).
+// 4. the haze: a layer off the play layer mixes toward its atmosphere colour (or the background
+//    gradient at its height) by `amount`.
+// Alpha stays. Children draw with their parent's material. As a glow mask (`masked` on, on one
+// object's own material), the mask's white parts skip the light and the sun.
 shader_type canvas_item;
 #include "res://fx/light.gdshaderinc"
 uniform vec4 color : source_color = vec4(0.76, 0.8, 0.85, 1.0);
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
+uniform bool use_haze_tex = false;
+uniform sampler2D haze_tex : filter_linear, repeat_disable;
 uniform bool lit = false;
 uniform vec4 tint : source_color = vec4(1.0);
+uniform bool use_light_tex = false;
+uniform sampler2D light_tex : filter_linear, repeat_disable;
 uniform float brightness = 1.0;
 uniform float saturation = 1.0;
 uniform float shadow = 0.0;
+uniform vec4 shadow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec2 line_lum = vec2(0.05, 0.25);
 uniform vec2 line_sat = vec2(0.10, 0.30);
+uniform float sun_strength = 0.0;
+uniform vec2 sun_dir = vec2(-1.0, 0.0); // toward the sun (unit)
+uniform vec4 sun_color : source_color = vec4(1.0, 0.69, 0.44, 1.0);
+uniform float sun_rim = 4.0; // picture pixels
 uniform float glow = 0.0;
 uniform bool masked = false;
 uniform sampler2D glow_mask : hint_default_black, filter_linear;
 uniform float glow_boost = 1.0;
+// Which part of the screen counts as top (x) to bottom (x + y) for the gradients (the Workshop
+// bench maps its picture box here).
+uniform vec2 screen_band = vec2(0.0, 1.0);
+
 void fragment() {
+	float y = clamp((SCREEN_UV.y - screen_band.x) / screen_band.y, 0.0, 1.0);
 	float m = masked ? texture(glow_mask, UV).r : 0.0;
+	vec3 c0 = COLOR.rgb;
+	float key = (lit || sun_strength > 0.0) ? max(line_key(c0, line_lum, line_sat), m) : 0.0;
 	if (lit) {
-		float key = max(line_key(COLOR.rgb, line_lum, line_sat), m);
-		COLOR.rgb = mix(light_step(COLOR.rgb, tint.rgb, brightness, saturation, shadow), COLOR.rgb, key);
+		vec3 t = tint.rgb;
+		if (use_light_tex) {
+			t *= texture(light_tex, vec2(y, 0.5)).rgb;
+		}
+		COLOR.rgb = mix(light_step(c0, t, brightness, saturation, shadow, shadow_color.rgb), c0, key);
+	}
+	if (sun_strength > 0.0) {
+		vec2 dir = normalize(sun_dir) * TEXTURE_PIXEL_SIZE * sun_rim * 0.25;
+		float clear = 0.0;
+		float behind = 0.0;
+		for (int i = 1; i <= 4; i++) {
+			vec4 s = texture(TEXTURE, UV + dir * float(i));
+			clear = max(clear, 1.0 - s.a);
+			behind = max(behind, line_key(s.rgb, line_lum, line_sat) * s.a);
+		}
+		float rim = max(texture(TEXTURE, UV).a * clear, behind);
+		COLOR.rgb += c0 * sun_color.rgb * sun_strength * smoothstep(0.35, 0.65, rim) * (1.0 - key);
 	}
 	COLOR.rgb += COLOR.rgb * m * glow * glow_boost;
-	COLOR.rgb = mix(COLOR.rgb, color.rgb, amount);
+	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(y, 0.5)).rgb : color.rgb;
+	COLOR.rgb = mix(COLOR.rgb, hz, amount);
 }

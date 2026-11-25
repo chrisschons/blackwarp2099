@@ -40,13 +40,19 @@ void fragment() {
 		L = banded(f, bands, edge, r);
 		if (f > 0.0 && d > 0.5) {
 			vec2 dir = to / d * TEXTURE_PIXEL_SIZE;
-			float rim = max(rim_outline(TEXTURE, UV, dir, rim_width),
-				rim_lines(TEXTURE, UV, dir, line_dist, line_lum, line_sat));
+			float clear = 0.0;
+			float behind = 0.0;
+			for (int i = 1; i <= 4; i++) {
+				clear = max(clear, 1.0 - texture(TEXTURE, UV + dir * rim_width * float(i) * 0.25).a);
+				vec4 s = texture(TEXTURE, UV + dir * line_dist * float(i) * 0.25);
+				behind = max(behind, line_key(s.rgb, line_lum, line_sat) * s.a);
+			}
+			float rim = max(c.a * clear, behind);
 			float up = min(1.0, ceil(min(f, 1.0) * bands) / bands + 1.0 / bands);
 			L = max(L, up * smoothstep(0.35, 0.65, rim));
 		}
 	}
-	vec3 stepped = light_step(c.rgb, tint.rgb, brightness, saturation, shadow);
+	vec3 stepped = light_step(c.rgb, tint.rgb, brightness, saturation, shadow, vec3(0.0));
 	vec3 fill = stepped + c.rgb * light_color.rgb * strength * L;
 	vec3 line = c.rgb;
 	if (line_mode == 1) {

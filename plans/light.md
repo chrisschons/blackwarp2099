@@ -1,6 +1,6 @@
 # Plan: light and time of day (faux lighting, day/night cycle)
 
-Order: after `plans/backdrop-atmosphere.md` (done). Five milestones (L0–L4), plus L5 later. Decided 2026-11-24. The ideas behind this are in the project doc "claude/effects brainstorm", section 5; this file is the part being built.
+Order: after `plans/backdrop-atmosphere.md` (done). Milestones L0–L4 with L1b added after L2, plus L5 later. Decided 2026-11-24. The ideas behind this are in the project doc "claude/effects brainstorm", section 5; this file is the part being built.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone.
 
@@ -13,6 +13,8 @@ Order: after `plans/backdrop-atmosphere.md` (done). Five milestones (L0–L4), p
 - **Banded light, not smooth falloff:** 2–3 tones, halftone dots where one band meets the next.
 - **The clock pauses in `held` areas (towns).** It resumes from the same time when you leave, so the look on the way out matches the way in.
 - **Depth-driven looks (L5) are for the underworld only,** not the overworld.
+- **Day is the area's own atmosphere (decided 2026-11-24).** Dusk and night are overlays on top of it; dawn is dusk with the sun mirrored. See L1b.
+- **Dusk is a gradient, not one colour,** and gets its colour mainly from light, not haze (L1b).
 
 ## The line key (from git history)
 
@@ -78,6 +80,64 @@ The key: a pixel counts as line when it's both dark and grey (`line_lum` 0.05–
 **Tests:** `look_at` at a keyframe equals that preset, halfway between two equals their blend, wraps past 24; `held` pauses the clock and resumes it at the same time on leaving; `fixed` ignores the clock; the clock survives save and load.
 
 **Done when:** in a `live` area the look moves smoothly through the day; a `held` town keeps its arrival time and the clock hasn't moved when you leave. **Stop for review.**
+
+---
+
+## L1b: base, dusk and night overlays; gradient light, a low sun, coloured shadows
+
+Order: **after L2 (done), before L3.** Decided 2026-11-24, after trying L0–L2.
+
+**Why:** dusk looks foggy. Two causes: the light is one colour (`light_tint`) multiplied over everything, and most of the colour comes from the haze, which *mixes* toward `background` (hot pink at strength 60). Mixing lifts the darks and flattens contrast: fog. Real dusk is a gradient (dark purple at the top, pinks in the middle, orange toward the bottom), with warm lit sides against cool shadows. And day doesn't need its own preset at all: **day is the area's own atmosphere, as painted.**
+
+### Decisions
+
+- **Day = base.** An area's `atmosphere` is its daytime look, with neutral light. What you see in the editor at `time = fixed` is what day looks like in that area.
+- **Dusk and night are overlays** that blend *on top of* the area's base, not full replacements for it. **The cycle: base → dusk → night → dawn → base.**
+- **Dawn = dusk in reverse,** with the sun mirrored to the other side. It can get its own preset later if it should differ (cooler, pinker, misty); not now.
+- **Shared by default:** one dusk and one night for the game. An area can override either (a desert's dusk, a Warp-touched night).
+- **Light gradient by screen height** (`SCREEN_UV.y`), matching the sky, which is fixed to the screen. A per-area switch to world height (pinned to a horizon line) is for later, if tall overworld areas need it.
+- **Colour comes mainly from light at dusk, not haze.** Overlays scale the area's haze strengths down.
+
+### The work
+
+- **Overlays, not full looks:**
+  - `DayKey`: `atmosphere` null (or a new `base` flag) means **the area's own atmosphere**. Add `mirror_sun` (dawn uses dusk with the sun flipped) and `weight` (0–1, how much of the overlay at this key; default 1).
+  - `DayCycleDef.look_at(t, base)`: blends the keys around `t` as now, where a base key is `base` itself and an overlay key is `base` blended toward the overlay by its weight. Replaces L2's "keep only the area's two strengths".
+  - What an overlay carries (fields on `AtmosphereDef`, used when it's an overlay): the light (below), its haze colours with a **`haze_pull`** (0–1: how far it pulls the area's haze colours toward its own at full weight) and a **`haze_scale`** (multiplies the area's haze strengths; dusk about 0.5).
+  - The cycle becomes: night 4:30 → dawn 6:00 (dusk, `mirror_sun`) → base 9:00 → base 16:00 → dusk 18:30 → night 21:00. Keep the hours in the cycle file as now.
+  - **`content/atmospheres/day.tres` and `dawn.tres` go.** Nothing should reference them afterwards (check areas and tests). Deleting is off by default in this repo's shell: move them to `_archive/` if they can't be deleted, and say so in `NOTES.md`.
+  - **Areas:** rail, town and wave currently have `dusk.tres` as their own atmosphere (uncommitted scene edits). Their base should be a day look: give each a base atmosphere (copy the area's previous one from git, or a neutral one) and say which in `NOTES.md`. Close each scene in the editor before editing its `.tscn` on disk.
+- **Gradient light:**
+  - `AtmosphereDef.light_gradient` (a `Gradient`, top of the screen to the bottom), multiplied like `light_tint` today. `light_tint` stays as an overall multiplier (white by default). Empty gradient: white.
+  - **`light_from_sky`** (0–1): how much the gradient is built from the sky (`sky_top`, a middle colour, `sky_horizon`), so the land is lit by the sky above it. Add **`sky_middle`** (alpha 0: halfway between top and horizon).
+  - **Haze as a gradient too:** an optional `background_gradient`; empty means `background` as now. Far layers take the colour at their height on screen.
+  - **Blending gradients:** `AtmosphereDef.mix` samples both gradients at the same N points (16 is plenty) and lerps them into a new `Gradient`. The depth shader reads a small baked `GradientTexture1D` per look, rebuilt only when the look changes (the clock moves in steps, `TIME_STEP`).
+  - Dusk: dark purple at the top, pinks in the middle, orange toward the bottom. Night: navy to slightly lighter navy. Tune in the Light bench (add the gradient there).
+- **A low sun:**
+  - `sun_direction` (degrees, the direction light travels), `sun_color`, `sun_strength` (0: no sun). `mirror_sun` on a key flips its x.
+  - In the depth shader: **rims facing the sun** with `rim_outline` and `rim_lines` from `fx/light.gdshaderinc`, a constant direction, no falloff. The rim takes `sun_color`.
+  - **Cost:** `rim_lines` reads neighbouring pixels. Measure it on rail with every layer lit; if it's heavy, add `sun_rims: play layer only / near layers / all` and say what you picked.
+- **Coloured shadows:**
+  - `light_shadow` deepens darks toward a **`shadow_color`** instead of black (alpha 0: black, as now). Dusk: a cool purple. Lines still skip it (line key).
+- **Light bench:** gradient editor for the light and haze, `light_from_sky`, sun direction and colour (an arrow you drag), shadow colour, a "mirror sun" toggle, and the base / overlay / weight preview, so dusk can be tuned against a real base.
+
+### Tests
+
+- A base key returns the area's atmosphere unchanged (light neutral).
+- An overlay at weight 0 equals base; at weight 1 its light replaces base's; `haze_pull` 0 keeps base's haze colours, 1 takes the overlay's; `haze_scale` 0.5 halves the strengths.
+- `look_at` between base and dusk is the blend of the two; dawn equals dusk with the sun's x flipped.
+- Gradient: sampled top / middle / bottom colours; `light_from_sky` 1 equals the sky's colours; `mix` of two gradients halfway equals the halfway colours at each sample point.
+- `shadow_color` alpha 0 equals the old shadow step; a keyed line skips the shadow colour.
+- Sun rim maths: a pixel on an edge facing the sun is lit, one facing away isn't; strength 0 changes nothing.
+- No references to `day.tres` or `dawn.tres` remain.
+
+### Done when
+
+Rail at 19:00 reads as dusk (dark purple above, pink and orange lower down, warm rims on the sun side, purple shadows), not fog; rail at 7:00 looks like the same light from the other side; at noon each area looks exactly like its own atmosphere. **Stop for review.**
+
+### Not in this (on purpose)
+
+A separate dawn preset, world-height gradients, shadows cast by the sun (L3 builds terrain shadows for point lights; the sun can use them later).
 
 ---
 

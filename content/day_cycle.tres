@@ -2,8 +2,6 @@
 
 [ext_resource type="Script" path="res://defs/day_cycle_def.gd" id="1"]
 [ext_resource type="Script" path="res://defs/day_key.gd" id="2"]
-[ext_resource type="Resource" path="res://content/atmospheres/dawn.tres" id="3"]
-[ext_resource type="Resource" path="res://content/atmospheres/day.tres" id="4"]
 [ext_resource type="Resource" path="res://content/atmospheres/dusk.tres" id="5"]
 [ext_resource type="Resource" path="res://content/atmospheres/night.tres" id="6"]
 
@@ -15,17 +13,16 @@ atmosphere = ExtResource("6")
 [sub_resource type="Resource" id="k2"]
 script = ExtResource("2")
 hour = 6.0
-atmosphere = ExtResource("3")
+atmosphere = ExtResource("5")
+mirror_sun = true
 
 [sub_resource type="Resource" id="k3"]
 script = ExtResource("2")
 hour = 9.0
-atmosphere = ExtResource("4")
 
 [sub_resource type="Resource" id="k4"]
 script = ExtResource("2")
 hour = 16.0
-atmosphere = ExtResource("4")
 
 [sub_resource type="Resource" id="k5"]
 script = ExtResource("2")

@@ -1,9 +1,9 @@
 @tool
 class_name LightBenchDef
 extends Resource
-## The Workshop Light bench's settings (plans/light.md L0): the line key's thresholds, the three
-## times of day, and one point light. Bench only; nothing in the game reads it. L1 copies the
-## numbers that work into AtmosphereDef and the presets.
+## The Workshop Light bench's settings (plans/light.md L0, L1b): the line key's thresholds, the
+## three point-light times of day, one point light, and the time-of-day preview (an overlay on a
+## base atmosphere). Bench only; nothing in the game reads it.
 
 enum LineMode { BLACK, HOLD, BLEED }
 
@@ -37,6 +37,26 @@ enum LineMode { BLACK, HOLD, BLEED }
 ## by `hold`), or bleed (the light spills over them).
 @export var line_mode: LineMode = LineMode.BLACK
 @export_range(0, 1, 0.05) var hold: float = 0.4
+
+
+@export_group("Time of day")
+## The area's own atmosphere (its day). "Base from area" in the toolbar copies one in. Empty: the
+## default atmosphere.
+@export var base: AtmosphereDef
+## The overlay being tuned (dusk, night): edits go to its file; "Save overlay" writes it.
+@export var overlay: AtmosphereDef = load("res://content/atmospheres/dusk.tres")
+## How much of the overlay (as a day-cycle key's weight).
+@export_range(0, 1, 0.01) var weight: float = 1.0
+## The overlay's sun from the other side (dawn).
+@export var mirror_sun: bool = false
+## The depth the picture is shown at: 0 the play layer, negative behind (haze), positive in front.
+@export_range(-1000, 1000, 10) var depth: float = 0.0
+
+
+## The time-of-day look: `overlay` on `base` by `weight` (mirrored for dawn).
+func time_look() -> AtmosphereDef:
+	var b: AtmosphereDef = base if base != null else AtmosphereDef.new()
+	return AtmosphereDef.overlay(b, overlay, weight, mirror_sun) if overlay != null else b
 
 
 ## The light step at `t`: 0 day, 1 dusk, 2 night, blended between.

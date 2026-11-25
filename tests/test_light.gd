@@ -121,22 +121,22 @@ func test_night_darkens_a_fill_but_not_a_line() -> void:
 	assert_bool(AtmosphereDef.material(l).get_shader_parameter(&"lit")).is_true()
 
 
-func test_blend_halfway_between_day_and_night() -> void:
-	var day: AtmosphereDef = load("res://content/atmospheres/day.tres")
+func test_blend_halfway_between_base_and_night() -> void:
+	var base: AtmosphereDef = AtmosphereDef.new()
 	var night: AtmosphereDef = load("res://content/atmospheres/night.tres")
-	var m: Dictionary = AtmosphereDef.blend(day, night, -300.0, 0.5)
-	assert_float(m.brightness).is_equal_approx(lerpf(day.light_brightness, night.light_brightness, 0.5), EPS)
-	assert_float(m.shadow).is_equal_approx(lerpf(day.light_shadow, night.light_shadow, 0.5), EPS)
-	assert_float(m.saturation).is_equal_approx(lerpf(day.light_saturation, night.light_saturation, 0.5), EPS)
-	_same(m.tint, day.light_tint.lerp(night.light_tint, 0.5))
+	var m: Dictionary = AtmosphereDef.blend(base, night, -300.0, 0.5)
+	assert_float(m.brightness).is_equal_approx(lerpf(base.light_brightness, night.light_brightness, 0.5), EPS)
+	assert_float(m.shadow).is_equal_approx(lerpf(base.light_shadow, night.light_shadow, 0.5), EPS)
+	assert_float(m.saturation).is_equal_approx(lerpf(base.light_saturation, night.light_saturation, 0.5), EPS)
+	_same(m.tint, base.light_tint.lerp(night.light_tint, 0.5))
 
 
 func test_presets_load() -> void:
-	for p: String in ["day", "dusk", "night"]:
+	for p: String in ["dusk", "night"]:
 		var a: AtmosphereDef = load("res://content/atmospheres/%s.tres" % p)
 		assert_object(a).is_not_null()
 		assert_float(a.sky_top.a).is_equal(1.0)
-	assert_bool(AtmosphereDef.neutral((load("res://content/atmospheres/day.tres") as AtmosphereDef).look(0.0))).is_true()
+		assert_object(a.light_gradient).is_not_null()
 
 
 func test_sky_gradient_reaches_the_backdrop() -> void:
@@ -149,13 +149,13 @@ func test_sky_gradient_reaches_the_backdrop() -> void:
 	b.owner = area
 	add_child(area)
 	auto_free(area)
-	assert_that(b.sky_colors()).is_equal([b.color, b.color])  # default air: no sky set
+	assert_that(b.sky_colors()).is_equal([b.color, b.color, b.color])  # default air: no sky set
 	var night: AtmosphereDef = load("res://content/atmospheres/night.tres")
 	area.atmosphere = night
-	assert_that(b.sky_colors()).is_equal([night.sky_top, night.sky_horizon])
-	area.show_air(load("res://content/atmospheres/day.tres"), 0.5)  # a zone halfway in
-	var day: AtmosphereDef = load("res://content/atmospheres/day.tres")
-	_same(b.sky_colors()[0], night.sky_top.lerp(day.sky_top, 0.5))
+	for i: int in 3:
+		_same(b.sky_colors()[i], [night.sky_top, night.sky_middle, night.sky_horizon][i])
+	area.show_air(AtmosphereDef.new(), 0.5)  # a zone without a sky, halfway in: halfway to the backdrop's colour
+	_same(b.sky_colors()[0], b.color.lerp(night.sky_top, 0.5))
 
 
 func test_play_layer_gets_the_light_and_glow_and_own_materials_dont() -> void:
@@ -238,11 +238,10 @@ func test_the_games_cycle_loads() -> void:
 	var c: DayCycleDef = DayCycleDef.main()
 	assert_object(c).is_not_null()
 	assert_int(c.keys.size()).is_greater_equal(4)
-	var day: AtmosphereDef = load("res://content/atmospheres/day.tres")
-	var noon: AtmosphereDef = c.look_at(12.0)
-	assert_that(noon.light_tint).is_equal(day.light_tint)
-	assert_float(c.look_at(0.0).glow).is_greater(0.9)  # night: lamps on
-	assert_float(noon.glow).is_equal(0.0)
+	var base: AtmosphereDef = AtmosphereDef.new()
+	assert_object(c.look_at(12.0, base)).is_same(base)  # between two base keys: the area's own, unchanged
+	assert_bool(AtmosphereDef.neutral(c.look_at(12.0, base).look(0.0))).is_true()
+	assert_float(c.look_at(0.0, base).glow).is_greater(0.9)  # night: lamps on
 
 
 func test_mix_lerps_every_field() -> void:
@@ -293,12 +292,11 @@ func test_area_time_live_held_fixed() -> void:
 	auto_free(area)
 	assert_float(area.air().light_brightness).is_equal(0.2)  # fixed: its own, whatever the time
 	area.time = Area.TimeMode.LIVE
-	var night: AtmosphereDef = DayCycleDef.main().look_at(0.0)
-	assert_float(area.air().light_brightness).is_equal_approx(night.light_brightness, EPS)
-	assert_int(area.air().background_strength).is_equal(90)  # its strengths stay
-	Progress.hour = 12.0  # the clock moves on: the next frame redraws at noon
+	assert_float(area.air().light_brightness).is_equal_approx(DayCycleDef.main().look_at(0.0, own).light_brightness, EPS)
+	assert_int(area.air().background_strength).is_equal(roundi(90 * (load("res://content/atmospheres/night.tres") as AtmosphereDef).haze_scale))
+	Progress.hour = 12.0  # the clock moves on: the next frame redraws at noon, the area's own day
 	area._follow_time()
-	assert_float(area.air().light_brightness).is_equal_approx(DayCycleDef.main().look_at(12.0).light_brightness, EPS)
+	assert_object(area.air()).is_same(own)
 	area.queue_free()
 	await await_idle_frame()
 	var held: Area = Area.new()
@@ -352,3 +350,169 @@ func test_glow_skips_the_light_and_masks_are_kept_up_to_date() -> void:
 	assert_float(LampGlow.dot_radius(0.0, 100.0, 10.0, 1.0)).is_equal(5.0)
 	assert_float(LampGlow.dot_radius(50.0, 100.0, 10.0, 0.5)).is_equal(1.25)
 	assert_float(LampGlow.dot_radius(120.0, 100.0, 10.0, 1.0)).is_equal(0.0)
+
+
+# ---------------- L1b: base, overlays, gradient light, sun, coloured shadows ----------------
+
+func _base() -> AtmosphereDef:
+	var b: AtmosphereDef = AtmosphereDef.new()
+	b.background = Color(0.9, 0.5, 0.8)
+	b.background_strength = 60
+	b.foreground_strength = 30
+	return b
+
+
+func _overlay() -> AtmosphereDef:
+	var o: AtmosphereDef = AtmosphereDef.new()
+	o.light_brightness = 0.5
+	o.light_tint = Color(1.0, 0.6, 0.5)
+	o.sun_strength = 1.0
+	o.sun_direction = 20.0
+	o.background = Color(0.1, 0.1, 0.3)
+	return o
+
+
+func _grad(cols: Array[Color]) -> Gradient:
+	var g: Gradient = Gradient.new()
+	var offs: PackedFloat32Array = []
+	for i: int in cols.size():
+		offs.append(float(i) / float(cols.size() - 1))
+	g.offsets = offs
+	g.colors = PackedColorArray(cols)
+	return g
+
+
+func test_overlay_weight_light_and_haze() -> void:
+	var base: AtmosphereDef = _base()
+	var o: AtmosphereDef = _overlay()
+	var w0: AtmosphereDef = AtmosphereDef.overlay(base, o, 0.0)
+	assert_float(w0.light_brightness).is_equal(1.0)  # weight 0: the base
+	_same(w0.background, base.background)
+	assert_float(w0.sun_strength).is_equal(0.0)
+	var w1: AtmosphereDef = AtmosphereDef.overlay(base, o, 1.0)
+	assert_float(w1.light_brightness).is_equal(0.5)  # weight 1: the overlay's light
+	_same(w1.light_tint, o.light_tint)
+	assert_float(w1.sun_strength).is_equal(1.0)
+	_same(w1.background, base.background)  # haze_pull 0: the base's haze colours
+	assert_int(w1.background_strength).is_equal(60)  # haze_scale 1
+	o.haze_pull = 1.0
+	o.haze_scale = 0.5
+	var pulled: AtmosphereDef = AtmosphereDef.overlay(base, o, 1.0)
+	_same(pulled.background, o.background)  # haze_pull 1: the overlay's
+	assert_int(pulled.background_strength).is_equal(30)  # haze_scale 0.5 halves
+	assert_int(pulled.foreground_strength).is_equal(15)
+	var half: AtmosphereDef = AtmosphereDef.overlay(base, o, 0.5)
+	assert_float(half.light_brightness).is_equal_approx(0.75, EPS)
+	assert_int(half.background_strength).is_equal(45)
+
+
+func test_look_at_base_to_dusk_and_dawn_mirrors_the_sun() -> void:
+	var base: AtmosphereDef = _base()
+	var dusk: AtmosphereDef = _overlay()
+	var c: DayCycleDef = DayCycleDef.new()
+	c.keys = [DayKey.make(6.0, dusk, 1.0, true), DayKey.make(9.0, null), DayKey.make(16.0, null),
+		DayKey.make(18.0, dusk)] as Array[DayKey]
+	var mid: AtmosphereDef = c.look_at(17.0, base)  # halfway base → dusk
+	assert_float(mid.light_brightness).is_equal_approx(0.75, EPS)
+	assert_float(mid.sun_strength).is_equal_approx(0.5, EPS)
+	var at_dusk: AtmosphereDef = c.look_at(18.0, base)
+	var at_dawn: AtmosphereDef = c.look_at(6.0, base)
+	assert_float(at_dawn.light_brightness).is_equal_approx(at_dusk.light_brightness, EPS)
+	assert_float(at_dawn.sun_vector().x).is_equal_approx(-at_dusk.sun_vector().x, EPS)  # the sun from the other side
+	assert_float(at_dawn.sun_vector().y).is_equal_approx(at_dusk.sun_vector().y, EPS)
+	assert_float(AtmosphereDef.mirrored(15.0)).is_equal_approx(165.0, EPS)
+
+
+func test_light_gradient_samples_and_light_from_sky() -> void:
+	var a: AtmosphereDef = AtmosphereDef.new()
+	a.light_gradient = _grad([Color.RED, Color.GREEN, Color.BLUE])
+	var g: Gradient = a.light_baked()
+	_same(g.sample(0.0), Color.RED)
+	_same(g.sample(0.5), Color.GREEN)
+	_same(g.sample(1.0), Color.BLUE)
+	var l: Dictionary = a.look(0.0)
+	assert_bool(AtmosphereDef.neutral(l)).is_false()
+	_same(AtmosphereDef.shade(Color.WHITE, l, 0.0), Color.RED)  # white lit by the top of the gradient
+	_same(AtmosphereDef.shade(Color.WHITE, l, 1.0), Color.BLUE)
+	var s: AtmosphereDef = AtmosphereDef.new()
+	s.sky_top = Color(0.2, 0.1, 0.4)
+	s.sky_middle = Color(0.9, 0.5, 0.6)
+	s.sky_horizon = Color(1.0, 0.6, 0.3)
+	s.light_from_sky = 1.0
+	var sg: Gradient = s.light_baked()
+	_same(sg.sample(0.0), s.sky_top)
+	_same(sg.sample(0.5), s.sky_middle)
+	_same(sg.sample(1.0), s.sky_horizon)
+	assert_object(AtmosphereDef.new().light_baked()).is_null()  # no gradient, no sky: neutral
+
+
+func test_mixing_gradients_halfway() -> void:
+	var a: AtmosphereDef = AtmosphereDef.new()
+	var b: AtmosphereDef = AtmosphereDef.new()
+	a.light_gradient = _grad([Color.RED, Color.BLUE])
+	b.light_gradient = _grad([Color.BLUE, Color.WHITE])
+	var m: AtmosphereDef = AtmosphereDef.mix(a, b, 0.5)
+	for y: float in [0.0, 0.25, 0.5, 1.0]:
+		_same(m.light_gradient.sample(y), a.light_gradient.sample(y).lerp(b.light_gradient.sample(y), 0.5))
+	var flat: AtmosphereDef = AtmosphereDef.mix(AtmosphereDef.new(), b, 0.5)  # no gradient counts as white
+	_same(flat.light_gradient.sample(0.0), Color.WHITE.lerp(Color.BLUE, 0.5))
+	a.background_gradient = _grad([Color.BLACK, Color.WHITE])
+	var hz: Dictionary = AtmosphereDef.mix(a, b, 0.5).look(-1000.0)
+	_same((hz.haze_grad as Gradient).sample(0.0), Color.BLACK.lerp(b.background, 0.5))
+
+
+func test_shadow_colour() -> void:
+	var c: Color = Color(0.3, 0.5, 0.2)
+	var plain: LightStep = LightStep.make(Color.WHITE, 1.0, 1.0, 0.6)
+	var dark: Color = c * (1.0 - 0.6 * (1.0 - (c.r * 0.299 + c.g * 0.587 + c.b * 0.114)))
+	_same(plain.shade(c), Color(dark, c.a))  # alpha 0: the old shadow step, toward black
+	var purple: LightStep = LightStep.make(Color.WHITE, 1.0, 1.0, 0.6, Color(0.3, 0.1, 0.5, 1.0))
+	assert_float(purple.shade(c).b).is_greater(plain.shade(c).b)  # deepens toward purple, not black
+	_same(purple.lit(Color.BLACK, AtmosphereDef.LINE_LUM, AtmosphereDef.LINE_SAT), Color.BLACK)  # lines skip it
+
+
+func test_sun_rim_maths() -> void:
+	var img: Image = Image.create(20, 20, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(5, 5, 10, 10), Color(0.8, 0.5, 0.3, 1.0))  # an opaque square
+	var to_sun: Vector2 = Vector2.LEFT  # the sun on the left, light travelling right
+	assert_float(AtmosphereDef.sun_rim_at(img, Vector2i(5, 10), to_sun, 3.0)).is_equal(1.0)  # the left edge: lit
+	assert_float(AtmosphereDef.sun_rim_at(img, Vector2i(14, 10), to_sun, 3.0)).is_equal(0.0)  # the right edge: facing away
+	assert_float(AtmosphereDef.sun_rim_at(img, Vector2i(10, 10), to_sun, 3.0)).is_equal(0.0)  # inside
+	var a: AtmosphereDef = AtmosphereDef.new()
+	a.sun_direction = 0.0
+	assert_that(a.look(0.0).sun_dir).is_equal(Vector2.LEFT)  # the shader gets the way to the sun
+	var m: ShaderMaterial = AtmosphereDef.material(a.look(0.0))  # strength 0: no sun on the material
+	assert_float(m.get_shader_parameter(&"sun_strength")).is_equal(0.0)
+	_same(AtmosphereDef.shade(Color(0.4, 0.6, 0.2), a.look(0.0)), Color(0.4, 0.6, 0.2))
+
+
+func test_day_and_dawn_presets_are_gone() -> void:
+	for p: String in ["res://content/atmospheres/day.tres", "res://content/atmospheres/dawn.tres"]:
+		assert_bool(FileAccess.file_exists(p)).override_failure_message(p + " still exists").is_false()
+	var hits: Array[String] = []
+	for dir: String in ["res://areas", "res://content", "res://tests", "res://defs", "res://game"]:
+		_find_refs(dir, hits)
+	assert_array(hits).is_empty()
+
+
+func _find_refs(dir: String, hits: Array[String]) -> void:
+	for f: String in DirAccess.get_files_at(dir):
+		if f.get_extension() in ["tres", "tscn", "gd"] and f != "test_light.gd":
+			var text: String = FileAccess.get_file_as_string(dir.path_join(f))
+			if text.contains("atmospheres/day.tres") or text.contains("atmospheres/dawn.tres"):
+				hits.append(dir.path_join(f))
+	for d: String in DirAccess.get_directories_at(dir):
+		_find_refs(dir.path_join(d), hits)
+
+
+func test_sun_rims_by_depth() -> void:
+	var a: AtmosphereDef = AtmosphereDef.new()
+	a.sun_strength = 1.0
+	assert_float(a.look(0.0).sun_strength).is_equal(1.0)
+	assert_float(a.look(-300.0).sun_strength).is_equal(1.0)  # near (the default)
+	assert_float(a.look(-1000.0).sun_strength).is_equal(0.0)  # far: no rims
+	a.sun_rims = AtmosphereDef.SunRims.PLAY
+	assert_float(a.look(-100.0).sun_strength).is_equal(0.0)
+	a.sun_rims = AtmosphereDef.SunRims.ALL
+	assert_float(a.look(-1000.0).sun_strength).is_equal(1.0)

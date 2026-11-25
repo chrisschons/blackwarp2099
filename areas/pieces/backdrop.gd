@@ -26,7 +26,7 @@ const DEFAULT_DEPTH: float = -1000.0
 
 var _fill: TextureRect  ## the sky: a vertical gradient (one colour when the air sets no sky)
 var _grad: Gradient
-var _sky: Array[Color] = []  ## [top, horizon] from the area's air; empty: `color`
+var _sky: Array[Color] = []  ## [top, middle, horizon] from the area's air; empty: `color`
 var _pic: Sprite2D
 var _mat: ShaderMaterial
 
@@ -73,26 +73,26 @@ func set_sky(colors: Array[Color]) -> void:
 	_paint()
 
 
-## The two colours the sky shows now: top, horizon.
+## The three colours the sky shows now: top, middle, horizon.
 func sky_colors() -> Array[Color]:
-	if _sky.size() == 2:
+	if _sky.size() == 3:
 		return _sky
-	var both: Array[Color] = [color, color]
-	return both
+	var all: Array[Color] = [color, color, color]
+	return all
 
 
 func _paint() -> void:
 	if _grad == null:
 		return
 	var c: Array[Color] = sky_colors()
-	_grad.colors = PackedColorArray([c[0], c[1]])
+	_grad.colors = PackedColorArray([c[0], c[1], c[2]])
 
 
 func _build() -> void:
 	if _fill != null:
 		return
 	_grad = Gradient.new()
-	_grad.offsets = PackedFloat32Array([0.0, 1.0])
+	_grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	var tex: GradientTexture2D = GradientTexture2D.new()
 	tex.gradient = _grad
 	tex.width = 4
