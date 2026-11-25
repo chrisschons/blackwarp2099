@@ -25,9 +25,9 @@ enum LineMode { BLACK, HOLD, BLEED }
 ## Halftone dot size, screen pixels.
 @export_range(2, 24, 0.5) var dot_size: float = 6.0
 ## Rim on the picture's own edge facing the lamp (picture pixels; 0: off).
-@export_range(0, 40, 0.5) var rim_width: float = 5.0
+@export_range(0, 40, 0.5) var rim_width: float = 0.0
 ## How far toward the lamp to look for a line; the fill just past it is lit (0: off).
-@export_range(0, 40, 0.5) var line_dist: float = 4.0
+@export_range(0, 40, 0.5) var line_dist: float = 0.0
 ## Lines under this lamp: black (as drawn), colour-hold (they take the lamp's colour, darkened by
 ## `hold`), or bleed (the light spills over them).
 @export var line_mode: LineMode = LineMode.BLACK
