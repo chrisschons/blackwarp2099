@@ -523,7 +523,7 @@ func _watch_one(n: Node2D, r: float, delta: float, seen: Dictionary) -> float:
 			if b.wake <= 0.0:
 				b.wake = WAKE_GAP
 				Combat.current.fx.play(EffectDef.find(&"wake"),
-					{ "at": Vector2(p.x - side * r, s), "dir": Vector2(-side, -0.6), "power": k })
+					{ "at": Vector2(p.x - side * r, s - 2.0), "dir": Vector2(-side * 0.3, -1.0), "power": k })
 		return 0.0
 	var reach: float = skim_height + r
 	if not skims(p.y, s, reach) or absf(v.x) < skim_speed:
@@ -534,7 +534,7 @@ func _watch_one(n: Node2D, r: float, delta: float, seen: Dictionary) -> float:
 	if b.spray <= 0.0:
 		b.spray = SPRAY_GAP
 		Combat.current.fx.play(EffectDef.find(&"spray"),
-			{ "at": Vector2(p.x - side * r * 0.5, s), "dir": Vector2(-side * 0.5, -1.0), "power": 0.4 + skim })
+			{ "at": Vector2(p.x - side * r * 0.5, s - 2.0), "dir": Vector2(-side * 0.2, -1.0), "power": 0.4 + skim })
 	return skim
 
 

@@ -11,16 +11,16 @@ point_count = 3
 script = ExtResource("1_l")
 alpha_over = SubResource("Curve_a")
 burst = 3
-arc = 1.2
-speed = 30.0
-speed_plus = 60.0
-speed_scales = 2
-life = 0.3
-life_plus = 0.2
+arc = 0.6
+speed = 70.0
+speed_plus = 50.0
+speed_scales = 0
+life = 0.14
+life_plus = 0.06
 size = 1.5
 size_plus = 1.2
-gravity = 300.0
-drag = 2.0
+gravity = 500.0
+drag = 0.0
 
 [resource]
 script = ExtResource("2_d")
