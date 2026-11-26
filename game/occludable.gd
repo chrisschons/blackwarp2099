@@ -16,10 +16,14 @@ var rect: Rect2 = Rect2()
 var z: int = 0
 ## 0–1: eased toward 1 while covered, 0 when not.
 var amount: float = 0.0
+## 0–1: the same, for occluders that outline (OUTLINE, BOTH): the outline's strength.
+var outline_amount: float = 0.0
 ## The occluders covering it this step (kept between steps; leaving one while behind another
 ## keeps it covered).
 var covering: Array[Occluder] = []
-var _sources: Array[CanvasItem] = []
+var _sources: Array[Node2D] = []
+## Its outline over covering art (made the first time it's covered, kept after).
+var outline: OcclusionOutline
 var _since_collect: int = 1000
 
 ## Sources are looked for again this often (steps): rigs can be added after it.
@@ -57,10 +61,10 @@ func refresh() -> void:
 	if _since_collect > RECOLLECT or _sources.is_empty():
 		_since_collect = 0
 		_sources.clear()
-		_collect(b)
+		Afterimage.collect(b, _sources)
 	z = Occlusion.effective_z(b)
 	var first: bool = true
-	for s: CanvasItem in _sources:
+	for s: Node2D in _sources:
 		if not is_instance_valid(s) or not s.is_visible_in_tree():
 			continue
 		var r: Rect2 = Occlusion.screen_rect(s)
@@ -70,10 +74,17 @@ func refresh() -> void:
 		first = false
 
 
-func _collect(n: Node) -> void:
-	if n is Sprite2D or n is Polygon2D:
-		_sources.append(n as CanvasItem)
-	for c: Node in n.get_children():
-		if c is Afterimage:  # (its ghosts trail behind: not the body)
-			continue
-		_collect(c)
+## The drawings it's made of (for the outline's copies).
+func sources() -> Array[Node2D]:
+	return _sources
+
+
+## How bright the outline flashes now (0–1): the body's hit flash, or an enemy's tell.
+func boost() -> float:
+	var b: Node = get_parent()
+	var f: Variant = b.get(&"flash")
+	var k: float = clampf(float(f) * 4.0, 0.0, 1.0) if f is float else 0.0
+	var tell: Variant = b.get(&"tell")
+	if tell is float and float(tell) > 0.0:
+		k = maxf(k, 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.025))
+	return k

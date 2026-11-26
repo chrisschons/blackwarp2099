@@ -150,6 +150,13 @@ func _spawn() -> void:
 
 ## The ghost's j-th child, made (or remade) to match the source's type.
 func _slot(g: Node2D, j: int, src: Node2D) -> Node2D:
+	return slot(g, j, src)
+
+
+## g's j-th child, made (or remade) to match src's type (Sprite2D / Polygon2D), using g's material
+## (`use_parent`) or drawn plain.
+## Shared with OcclusionOutline.
+static func slot(g: Node2D, j: int, src: Node2D, use_parent: bool = true) -> Node2D:
 	var want_poly: bool = src is Polygon2D
 	if j < g.get_child_count():
 		var have: Node2D = g.get_child(j) as Node2D
@@ -158,13 +165,19 @@ func _slot(g: Node2D, j: int, src: Node2D) -> Node2D:
 		g.remove_child(have)
 		have.free()
 	var made: Node2D = Polygon2D.new() if want_poly else Sprite2D.new()
-	made.use_parent_material = true
+	made.use_parent_material = use_parent
 	g.add_child(made)
 	g.move_child(made, j)
 	return made
 
 
 func _copy(src: Node2D, dst: Node2D) -> bool:
+	return copy_drawing(src, dst, flat)
+
+
+## Makes dst draw what src draws, where src is (dst's parent at the world's origin). `flat`: a
+## Polygon2D's own colour is left out (one tint). False when src isn't drawn (dst is hidden).
+static func copy_drawing(src: Node2D, dst: Node2D, flat: bool) -> bool:
 	if not is_instance_valid(src) or not src.is_visible_in_tree():
 		dst.visible = false
 		return false
@@ -206,16 +219,18 @@ func _copy(src: Node2D, dst: Node2D) -> bool:
 func _collect_sources() -> void:
 	_sources.clear()
 	if get_parent() != null:
-		_collect(get_parent())
+		collect(get_parent(), _sources)
 
 
-func _collect(node: Node) -> void:
+## Every Sprite2D / Polygon2D under node into `into`, skipping Afterimages and occlusion outlines
+## (copies, not the body). Shared with Occludable.
+static func collect(node: Node, into: Array[Node2D]) -> void:
 	for c in node.get_children():
-		if c == self:
+		if c is Afterimage or c is OcclusionOutline:
 			continue
 		if c is Sprite2D or c is Polygon2D:
-			_sources.append(c as Node2D)
-		_collect(c)
+			into.append(c as Node2D)
+		collect(c, into)
 
 
 func _make_material() -> ShaderMaterial:

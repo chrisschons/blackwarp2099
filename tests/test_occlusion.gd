@@ -152,3 +152,69 @@ func test_base_over_changes_the_targets() -> void:
 	assert_int(p._occluder.targets.size()).is_equal(2)
 	p.base_over = false
 	assert_int(p._occluder.targets.size()).is_equal(1)
+
+
+# ---------------- OC2: the outline ----------------
+
+func test_screen_point_maps_to_texture_uv_through_a_turned_scaled_sprite() -> void:
+	var s: Sprite2D = auto_free(Sprite2D.new())
+	s.texture = ImageTexture.create_from_image(_block_image())  # 60 × 50, centred
+	s.position = Vector2(400, 300)
+	s.rotation = 0.6
+	s.scale = Vector2(2.0, 1.5)
+	s.offset = Vector2(5, -3)
+	add_child(s)
+	var xf: Transform2D = Occlusion.sprite_screen_to_pixel(s)
+	var canvas: Transform2D = s.get_global_transform_with_canvas()
+	for local: Vector2 in [Vector2(-25, -28), Vector2(35, 22), Vector2(5, -3)]:  # top left, bottom right, middle
+		var uv: Vector2 = Occlusion.screen_to_uv(canvas * local, xf, Vector2(60, 50))
+		var want: Vector2 = (local - Vector2(-25, -28)) / Vector2(60, 50)
+		assert_vector(uv).is_equal_approx(want, Vector2(0.001, 0.001))
+
+
+func test_flipped_sprite_maps_mirrored() -> void:
+	var s: Sprite2D = auto_free(Sprite2D.new())
+	s.texture = ImageTexture.create_from_image(_block_image())
+	s.flip_h = true
+	add_child(s)
+	var uv: Vector2 = Occlusion.screen_to_uv(s.get_global_transform_with_canvas() * Vector2(-30, -25),
+		Occlusion.sprite_screen_to_pixel(s), Vector2(60, 50))
+	assert_vector(uv).is_equal_approx(Vector2(1, 0), Vector2(0.001, 0.001))
+
+
+func test_mask_takes_at_most_two_occluders() -> void:
+	var c: Occludable = _character(Vector2(1500, 300))
+	for i: int in 4:
+		_occluder_sprite(Vector2(1500 + i * 4, 300), 10)
+	var m: Occlusion = auto_free(Occlusion.new())
+	_step(m)
+	assert_int(c.covering.size()).is_equal(4)
+	var slots: Array[Dictionary] = []
+	Occlusion.mask_slots(c, slots)
+	assert_int(slots.size()).is_equal(2)
+
+
+func test_outline_copies_follow_their_sources_and_hide_at_zero() -> void:
+	var m: Occlusion = auto_free(Occlusion.new())
+	add_child(m)
+	_occluder_sprite(Vector2(1800, 300), 10)
+	var c: Occludable = _character(Vector2(1800, 300))
+	_step(m, 3)
+	assert_object(c.outline).is_not_null()
+	assert_bool(c.outline.visible).is_true()
+	var src: Sprite2D = c.sources()[0] as Sprite2D
+	var copy: Sprite2D = c.outline.get_child(0) as Sprite2D
+	assert_vector(copy.global_position).is_equal_approx(src.global_position, Vector2(0.01, 0.01))
+	(c.get_parent() as Node2D).position += Vector2(3, 2)
+	_step(m)
+	assert_vector(copy.global_position).is_equal_approx(src.global_position, Vector2(0.01, 0.01))
+	(c.get_parent() as Node2D).position = Vector2(4000, 4000)
+	_step(m, 12)
+	assert_bool(c.outline.visible).is_false()
+
+
+func test_every_outline_shares_one_shader() -> void:
+	var a: OcclusionOutline = auto_free(OcclusionOutline.new())
+	var b: OcclusionOutline = auto_free(OcclusionOutline.new())
+	assert_object(a.mat.shader).is_same(b.mat.shader)
+	assert_object(a.mat).is_not_same(b.mat)

@@ -1936,3 +1936,18 @@ Started on Chris's go-ahead ("do plan/wisps, followed by occlusion"), which I to
 **To try:** the playground, tick **Fly**, F1 for the debug view, fly behind the rock, the pillar, the vines (nothing) and through the two canopies.
 
 **Next:** OC2 (the outline pass).
+
+## OC2: the outline pass (2026-11-26). `plans/occlusion.md`.
+
+- **`OcclusionOutline`** (`game/occlusion_outline.gd`): a `CanvasGroup` per character, made the first time it's behind `OUTLINE` / `BOTH` art and kept (hidden) after. `top_level`, absolute z `CANVAS_ITEM_Z_MAX - 10` (over every front layer). Each step while showing, it copies the character's drawings (transform, texture, frame, region, flips, polygons, visibility).
+- **Shared copying:** Afterimage's collecting and copying are now statics (`Afterimage.collect`, `copy_drawing`, `slot`), used by Afterimage, `Occludable` and the outline. Collecting skips Afterimages and outlines.
+- **`fx/occlude_outline.gdshader`** (one Shader for every outline, each with its own material; drawn once at load so it doesn't compile mid-game): traces the group's silhouette (a line `line_px` inside the edge, an ink rim `rim_px` outside it, an optional faint fill, 0 by default), so there are no lines between rig parts. **Masked** by up to two covering occluder textures (screen → UV fed by the manager, only the drawn part of the texture; no texture: their screen rect), × the ease. Widths are base-resolution pixels × the window's stretch, so they look the same at any window size. `boost` brightens it toward white on a hit (`flash`) and pulses with an enemy's `tell`.
+- **The manager:** `outline_amount` per character eases toward "covered by something that outlines" (FADE pieces don't outline). The mask uses the 2 covering targets nearest the character's centre (`Occlusion.mask_slots`). The GDScript twin of the shader's mapping is `Occlusion.screen_to_uv`.
+- **Colours and widths in `Tune`** (*Occlusion* group): player `#ece4d0` (paper) with an ink rim, enemies `#ff5a3d`, NPCs paper at 0.75 width; line 2 px, rim 1.5 px. 2 px is a guess at the rigs' own line width at the default zoom, not measured; I haven't tried day/night presets either. Both are for Chris to check.
+- **Cost:** 8 dummies behind the rock: +0.35 ms a frame (2.89 → 3.24 ms, M1, vsync off; that includes the dummies themselves).
+- Tests (`tests/test_occlusion.gd`, now 16): a screen point maps to the right UV through a turned, scaled, offset sprite, and mirrored when flipped; the mask takes at most 2 occluders; the copies follow their sources and hide at amount 0; every outline shares one Shader. Checked with a render: the player half behind the rock shows a paper outline with an ink rim over the rock only.
+- **Seen while checking:** a Surge (filled by auto-fire hitting the drifter) washes the screen paper-coloured; the outline needs its OC4 colour swap there.
+
+**To try:** the playground, **Fly**, go half behind the rock and the pillar; let the drifter hide behind the rock and shoot it (the outline flashes); the NPC behind the pillar (thinner). Try `Tune` > Occlusion colours and widths, and day and night.
+
+**Next:** OC3 (the halftone cut).

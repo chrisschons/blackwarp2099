@@ -13,7 +13,7 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 | 7 | `plans/water.md`: spring water along the bottom of rail (SW1 surface and look, SW2 waves and splashes, SW3 being in the water, SW4 chop, floaters, bubbles, lamp reflections; **SW5 calmer water**: break the floater loop, chop as a look, stiffer springs, one interaction scale, limits, calm and goo presets) | done |
 | 8 | `plans/wisps.md`: wispy swirls around an object, no halftone (WS1 Taken: dark Ink tendrils with a bright rim, traced outline, WISP particle; WS2 Spirit: additive flame tongues on ribbons) | done |
 | 9 | `plans/terrain.md`: layered terrain pieces (TR1 one scene with back, base and front parts, base behind or over the player, an `occlude` setting for later; TR2 editor hints and collision from the sprite) | done (occlusion effect later) |
-| 10 | `plans/occlusion.md`: characters behind front art (OC1 detection and the fade, OC2 the outline pass masked by the occluder, OC3 the halftone cut, OC4 Surge, talk, two players, tuning) | OC1 done |
+| 10 | `plans/occlusion.md`: characters behind front art (OC1 detection and the fade, OC2 the outline pass masked by the occluder, OC3 the halftone cut, OC4 Surge, talk, two players, tuning) | OC1–OC2 done |
 | 11 | `plans/rain.md`: weather, starting with rain (RN1 rain shader and bench, RN2 depth bands, gusts and sheets, RN3 weather over time: light, build, heavy, ease off, RN4 splashes, water and sound, RN5 tuning and other rains; clouds and lightning later) | drafted; needs Chris's OK on the decisions |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 

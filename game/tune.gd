@@ -26,6 +26,13 @@ extends Node
 @export_range(0.01, 1, 0.01, "suffix:s") var occlude_ease: float = 0.15
 ## FADE occluders fade to this alpha while the player is behind them.
 @export_range(0, 1, 0.05) var occlude_fade_alpha: float = 0.35
+## The outline round a character behind OUTLINE / BOTH art, by kind (NPCs are drawn thinner).
+@export var occlude_player_color: Color = Color("#ece4d0")
+@export var occlude_enemy_color: Color = Color("#ff5a3d")
+@export var occlude_npc_color: Color = Color("#ece4d0")
+## Its width and the ink band just outside it, in base-resolution screen pixels.
+@export_range(0.5, 8, 0.25, "suffix:px") var occlude_line_px: float = 2.0
+@export_range(0, 8, 0.25, "suffix:px") var occlude_rim_px: float = 1.5
 
 @export_group("Water")
 ## In water (plans/water.md SW3): top speed is this share of normal.

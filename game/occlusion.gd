@@ -15,6 +15,7 @@ const ALPHA_MIN: float = 0.5
 
 var _debug_layer: CanvasLayer
 var _debug: Node2D
+var _slots: Array[Dictionary] = []  ## (reused) the mask shapes for the character being fed
 
 
 func _ready() -> void:
@@ -24,6 +25,23 @@ func _ready() -> void:
 	_debug = Node2D.new()
 	_debug.draw.connect(_draw_debug)
 	_debug_layer.add_child(_debug)
+	_warm.call_deferred()
+
+
+## Draws one outline (at amount 0: nothing shows) for a few frames, so its shader compiles at load,
+## not the first time something goes behind a rock.
+func _warm() -> void:
+	if not is_inside_tree():
+		return
+	var o: OcclusionOutline = OcclusionOutline.new()
+	var p: Polygon2D = Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2.ZERO, Vector2(2, 0), Vector2(0, 2)])
+	o.add_child(p)
+	o.visible = true
+	add_child(o)
+	for i: int in 3:
+		await get_tree().process_frame
+	o.queue_free()
 
 
 func _physics_process(delta: float) -> void:
@@ -47,6 +65,8 @@ func step(delta: float, view: Rect2) -> void:
 				if o.on_screen and covers(o, c):
 					c.covering.append(o)
 		c.amount = ease_amount(c.amount, not c.covering.is_empty(), delta, Tune.occlude_ease)
+		c.outline_amount = ease_amount(c.outline_amount, outlined(c), delta, Tune.occlude_ease)
+		_update_outline(c)
 		if c.kind == Occludable.Kind.PLAYER:
 			for o: Occluder in c.covering:
 				o.player_behind = true
@@ -54,6 +74,105 @@ func step(delta: float, view: Rect2) -> void:
 		o.amount_for_player = ease_amount(o.amount_for_player, o.player_behind, delta, Tune.occlude_ease)
 		if o.mode == Occluder.Mode.FADE:
 			o.apply_fade(Tune.occlude_fade_alpha)
+
+
+## Is c covered by an occluder that outlines (OUTLINE, BOTH)?
+static func outlined(c: Occludable) -> bool:
+	for o: Occluder in c.covering:
+		if o.mode == Occluder.Mode.OUTLINE or o.mode == Occluder.Mode.BOTH:
+			return true
+	return false
+
+
+## The outline of c: made the first time it shows, copies of c's drawings synced and the shader
+## fed while its amount is above 0, hidden at 0.
+func _update_outline(c: Occludable) -> void:
+	if c.outline_amount <= 0.0 or c.rect.size == Vector2.ZERO:
+		if c.outline != null:
+			c.outline.visible = false
+		return
+	if c.outline == null:
+		c.outline = OcclusionOutline.new()
+		c.add_child(c.outline)
+	var ol: OcclusionOutline = c.outline
+	mask_slots(c, _slots)
+	if not _slots.is_empty():  # (none: keep last step's mask while it fades out)
+		feed_mask(ol.mat, _slots)
+	ol.sync(c.sources())
+	ol.visible = true
+	var m: ShaderMaterial = ol.mat
+	var vp: Viewport = c.get_viewport()
+	m.set_shader_parameter(&"amount", c.outline_amount)
+	m.set_shader_parameter(&"view_size", vp.get_visible_rect().size)
+	m.set_shader_parameter(&"px_scale", vp.get_final_transform().get_scale().x)
+	m.set_shader_parameter(&"boost", c.boost())
+	var look: Dictionary = outline_look(c.kind)
+	m.set_shader_parameter(&"outline_color", look.color)
+	m.set_shader_parameter(&"rim_color", look.rim)
+	m.set_shader_parameter(&"line_px", look.line)
+	m.set_shader_parameter(&"rim_px", look.rim_px)
+
+
+## The outline's colours and widths for a kind of character (from Tune).
+static func outline_look(kind: Occludable.Kind) -> Dictionary:
+	match kind:
+		Occludable.Kind.ENEMY:
+			return { "color": Tune.occlude_enemy_color, "rim": Fx.INK, "line": Tune.occlude_line_px, "rim_px": Tune.occlude_rim_px }
+		Occludable.Kind.NPC:
+			return { "color": Tune.occlude_npc_color, "rim": Fx.INK, "line": Tune.occlude_line_px * 0.75, "rim_px": Tune.occlude_rim_px * 0.75 }
+	return { "color": Tune.occlude_player_color, "rim": Fx.INK, "line": Tune.occlude_line_px, "rim_px": Tune.occlude_rim_px }
+
+
+## Up to 2 shapes (occluder targets that outline and overlap c), nearest to c's centre first, into
+## `into` (cleared first).
+static func mask_slots(c: Occludable, into: Array[Dictionary]) -> void:
+	into.clear()
+	var mid: Vector2 = c.rect.get_center()
+	for o: Occluder in c.covering:
+		if o.mode != Occluder.Mode.OUTLINE and o.mode != Occluder.Mode.BOTH:
+			continue
+		for sh: Dictionary in o.shapes:
+			if not sh.on or int(sh.z) <= c.z or not (sh.bounds as Rect2).intersects(c.rect):
+				continue
+			into.append(sh)
+	if into.size() > 2:
+		into.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return (a.bounds as Rect2).get_center().distance_squared_to(mid) < (b.bounds as Rect2).get_center().distance_squared_to(mid))
+		into.resize(2)
+
+
+## Feeds an outline material its mask: each slot's texture, screen → UV mapping and drawn part, or
+## its screen rect when it has no texture.
+static func feed_mask(m: ShaderMaterial, slots: Array[Dictionary]) -> void:
+	m.set_shader_parameter(&"occ_count", slots.size())
+	for k: int in slots.size():
+		var sh: Dictionary = slots[k]
+		var tex: Texture2D = sh.get("tex")
+		var rect_only: bool = sh.bitmap == null or tex == null
+		m.set_shader_parameter(StringName("occ_rect_only_%d" % k), rect_only)
+		if rect_only:
+			var b: Rect2 = sh.bounds
+			m.set_shader_parameter(StringName("occ_rect_%d" % k), Vector4(b.position.x, b.position.y, b.size.x, b.size.y))
+			continue
+		var size: Vector2 = tex.get_size()
+		var to_uv: Transform2D = uv_transform(sh.xf, size)
+		var src: Rect2i = sh.src
+		m.set_shader_parameter(StringName("occ_tex_%d" % k), tex)
+		m.set_shader_parameter(StringName("occ_x_%d" % k), to_uv.x)
+		m.set_shader_parameter(StringName("occ_y_%d" % k), to_uv.y)
+		m.set_shader_parameter(StringName("occ_o_%d" % k), to_uv.origin)
+		m.set_shader_parameter(StringName("occ_uv_%d" % k), Vector4(src.position.x / size.x, src.position.y / size.y,
+			src.size.x / size.x, src.size.y / size.y))
+
+
+## Screen → texture UV, from screen → texture pixels and the texture's size.
+static func uv_transform(screen_to_px: Transform2D, tex_size: Vector2) -> Transform2D:
+	return Transform2D(Vector2(1.0 / tex_size.x, 0.0), Vector2(0.0, 1.0 / tex_size.y), Vector2.ZERO) * screen_to_px
+
+
+## A screen point's texture UV (the GDScript twin of the shader's mapping).
+static func screen_to_uv(p: Vector2, screen_to_px: Transform2D, tex_size: Vector2) -> Vector2:
+	return uv_transform(screen_to_px, tex_size) * p
 
 
 ## Eases 0–1 toward 1 (on) or 0 over `time` seconds.
@@ -105,7 +224,7 @@ static func covered(char_rect: Rect2, xf: Transform2D, bitmap: BitMap, src: Rect
 ## any of it is on screen.
 static func refresh_occluder(o: Occluder, view: Rect2) -> void:
 	while o.shapes.size() < o.targets.size():
-		o.shapes.append({ "on": false, "xf": Transform2D.IDENTITY, "bounds": Rect2(), "bitmap": null, "src": Rect2i(), "z": 0 })
+		o.shapes.append({ "on": false, "xf": Transform2D.IDENTITY, "bounds": Rect2(), "bitmap": null, "tex": null, "src": Rect2i(), "z": 0 })
 	if o.shapes.size() > o.targets.size():
 		o.shapes.resize(o.targets.size())
 	o.on_screen = false
@@ -118,10 +237,12 @@ static func refresh_occluder(o: Occluder, view: Rect2) -> void:
 		sh.bounds = screen_rect(t)
 		sh.z = effective_z(t)
 		sh.bitmap = null
+		sh.tex = null
 		if t is Sprite2D and (t as Sprite2D).texture != null:
 			var s: Sprite2D = t
 			sh.xf = sprite_screen_to_pixel(s)
 			sh.bitmap = bitmap_for(s.texture)
+			sh.tex = s.texture
 			sh.src = HostOutline.source_rect(s)
 		if view.intersects(sh.bounds):
 			o.on_screen = true
