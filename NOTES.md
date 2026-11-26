@@ -1964,3 +1964,18 @@ Started on Chris's go-ahead ("do plan/wisps, followed by occlusion"), which I to
 **To try:** the playground, **Fly**, behind the rock (dots and outline) and the high sprite top left (dots only, on the front layer). Tune `occlude_dot` and the rock's `occlude_radius`.
 
 **Next:** OC4 (Surge, full-screen UI, two players, area changes, tuning, tagging pieces, how-to).
+
+## OC4: edge cases and tuning (2026-11-26). `plans/occlusion.md`.
+
+- **Surge:** while the wash shows, the outline's colours swap toward its palette (`Occlusion.surge_color`: light colours toward ink, ink toward paper, by the wash's `_look`). I picked swapping over turning it off: a render during OC2 showed the wash goes paper-coloured, where a paper outline would vanish. Check it with a Surge behind the rock.
+- **Talk, pause, death screen, changing areas:** they all pause the tree. The manager keeps running while paused (`PROCESS_MODE_ALWAYS`), finds nothing covered, and lets every outline, fade and cut ease out; they ease back in when play resumes.
+- **Two players:** nothing assumes one. Each player within an occluder's radius gets its own hole (up to 2), each character its own outline.
+- **Areas changing:** outlines are children of their character's `Occludable` and go with it; `Occluder.all` / `Occludable.all` drop nodes leaving the tree; alpha bitmaps stay cached by texture.
+- **Tuning:** all in `Tune` > *Occlusion*, each with a line on what it does: `occlude_ease` 0.15 s, `occlude_fade_alpha` 0.35, `occlude_dot` 10 px, colours by kind, `occlude_line_px` 2, `occlude_rim_px` 1.5. The radius stays per piece (`occlude_radius`, 120). These are first picks; I haven't played them.
+- **Tagged:** `areas/terrain/float_rock_001` and `float_rock_005` (the pieces with `Front` art) → `OUTLINE`; rail's rocks use them. `float_rock_002` has no front (left `NONE`). Nothing else in the areas is a TerrainPiece yet. **If either scene is open in the editor, reload it from disk before saving** (edited on disk).
+- **How-to** at the top of `areas/pieces/occluder.gd`: which mode for which art, and when to add an Occluder by hand.
+- Tests (`tests/test_occlusion.gd`, now 23): Surge colours at 0 and 1; two players give two holes; a paused world eases everything out; characters coming and going leave no outline nodes behind. Full run: 317 cases, 7 failures, none from this plan: `test_light` (town night), `test_afterimage` (warm-up), `test_world_editor` (side panel) and `test_sfx` (game music) were already failing; `test_terrain_piece` float_rock_001 (`CollisionPolygon2D` moved under `Base` in the last commit before this plan); `test_waves` starter wave (`content/waves/starter.tres` has uncommitted edits).
+
+**To try:** rail: fly behind the top-right rock's bone (outline). Playground: a Surge behind the rock; talk to the NPC while behind something (everything eases out). Then tune in `Tune` > Occlusion.
+
+**Next:** occlusion plan done.

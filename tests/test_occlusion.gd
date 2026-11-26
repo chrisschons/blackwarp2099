@@ -268,3 +268,56 @@ func test_halftone_target_gets_its_own_cut_material_and_none_does_not() -> void:
 	plain.add_child(po)
 	add_child(plain)
 	assert_object(plain.material).is_null()
+
+
+# ---------------- OC4 ----------------
+
+func test_surge_swaps_the_outline_colours() -> void:
+	var paper: Color = Tune.occlude_player_color
+	assert_object(Occlusion.surge_color(paper, 0.0)).is_equal(paper)
+	var c: Color = Occlusion.surge_color(paper, 1.0)
+	assert_float(c.get_luminance()).is_less(0.1)  # paper → ink
+	var rim: Color = Occlusion.surge_color(Fx.INK, 1.0)
+	assert_float(rim.get_luminance()).is_greater(0.8)  # ink → paper
+
+
+func test_two_players_give_two_holes() -> void:
+	var m: Occlusion = auto_free(Occlusion.new())
+	var s: Sprite2D = _occluder_sprite(Vector2(2400, 300), 10)
+	(s.get_child(0) as Occluder).mode = Occluder.Mode.HALFTONE
+	(s.get_child(0) as Occluder)._prepare()
+	_character(Vector2(2395, 300))
+	_character(Vector2(2410, 300))
+	_step(m, 12)
+	var holes: PackedVector4Array = (s.material as ShaderMaterial).get_shader_parameter(&"occ_holes")
+	assert_float(holes[0].w).is_greater(0.0)
+	assert_float(holes[1].w).is_greater(0.0)
+	assert_bool(holes[0].x == holes[1].x).is_false()
+
+
+func test_paused_world_eases_everything_out() -> void:
+	var m: Occlusion = auto_free(Occlusion.new())
+	_occluder_sprite(Vector2(2700, 300), 10)
+	var c: Occludable = _character(Vector2(2700, 300))
+	_step(m, 12)
+	assert_float(c.outline_amount).is_equal(1.0)
+	for i: int in 12:
+		m.step(1.0 / 60.0, Rect2(-5000, -5000, 10000, 10000), true)
+	assert_float(c.outline_amount).is_equal(0.0)
+	assert_float(c.amount).is_equal(0.0)
+
+
+func test_leaving_and_coming_back_keeps_one_outline() -> void:
+	var m: Occlusion = auto_free(Occlusion.new())
+	_occluder_sprite(Vector2(3000, 300), 10)
+	for round_: int in 3:
+		var c: Occludable = _character(Vector2(3000, 300))
+		_step(m, 3)
+		assert_object(c.outline).is_not_null()
+		var body: Node = c.get_parent()
+		remove_child(body)
+		body.free()
+	var count: int = 0
+	for n: Node in find_children("*", "OcclusionOutline", true, false):
+		count += 1
+	assert_int(count).is_equal(0)

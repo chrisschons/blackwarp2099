@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cwojic0y3h0ol" path="res://img/terrain/bone-1.png" id="4_bone1"]
 
 [node name="float_rock_001" unique_id=250367205 instance=ExtResource("1_tp")]
+occlude = 1
 
 [node name="Back" parent="." index="0" unique_id=1023523098]
 position = Vector2(-170, 380)

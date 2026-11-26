@@ -5,7 +5,10 @@ extends Node
 ## on-screen Occluder's targets drawn above it; covered when one of a 3 × 3 grid of points in the
 ## overlap is opaque in the target's texture. Each character's `amount` eases toward covered
 ## (Tune.occlude_ease); each occluder's `amount_for_player` toward "a player is behind it" (the fade
-## and, later, the halftone follow that). F1 (the debug readout) also shows the quads and rects.
+## and the halftone follow that). F1 (the debug readout) also shows the quads and rects.
+## While the tree is paused (talk, pause, death screen, changing areas) it keeps running and eases
+## every outline and cut out: nothing shows through art while the world sits behind a screen.
+## During a Surge the outline's colours swap toward the ink wash's (paper ↔ ink).
 
 ## Draw the occluders' quads and the characters' rects (red while covered). Follows F1.
 static var show_debug: bool = false
@@ -16,10 +19,13 @@ const ALPHA_MIN: float = 0.5
 var _debug_layer: CanvasLayer
 var _debug: Node2D
 var _slots: Array[Dictionary] = []
+## The Surge wash now (0–1): the outline's colours swap toward its palette.
+var surge_look: float = 0.0
 var _holes: PackedVector4Array = PackedVector4Array([Vector4.ZERO, Vector4.ZERO])  ## (reused) the mask shapes for the character being fed
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS  # (eases out while a screen pauses the world)
 	_debug_layer = CanvasLayer.new()
 	_debug_layer.layer = 6
 	add_child(_debug_layer)
@@ -46,7 +52,9 @@ func _warm() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	step(delta, get_viewport().get_visible_rect())
+	var surge: Surge = Combat.current.surge if Combat.current != null else null
+	surge_look = surge._look if surge != null else 0.0
+	step(delta, get_viewport().get_visible_rect(), get_tree().paused)
 	_debug.visible = show_debug
 	if show_debug:
 		_debug.queue_redraw()
@@ -54,14 +62,14 @@ func _physics_process(delta: float) -> void:
 
 ## One step: refresh every occluder's screen shapes and every character's rect, find what covers
 ## what, ease the amounts, apply fades.
-func step(delta: float, view: Rect2) -> void:
+func step(delta: float, view: Rect2, veiled: bool = false) -> void:
 	for o: Occluder in Occluder.all:
 		refresh_occluder(o, view)
 		o.player_behind = false
 	for c: Occludable in Occludable.all:
 		c.refresh()
 		c.covering.clear()
-		if c.rect.size != Vector2.ZERO and view.intersects(c.rect):
+		if not veiled and c.rect.size != Vector2.ZERO and view.intersects(c.rect):
 			for o: Occluder in Occluder.all:
 				if o.on_screen and covers(o, c):
 					c.covering.append(o)
@@ -159,10 +167,18 @@ func _update_outline(c: Occludable) -> void:
 	m.set_shader_parameter(&"px_scale", vp.get_final_transform().get_scale().x)
 	m.set_shader_parameter(&"boost", c.boost())
 	var look: Dictionary = outline_look(c.kind)
-	m.set_shader_parameter(&"outline_color", look.color)
-	m.set_shader_parameter(&"rim_color", look.rim)
+	m.set_shader_parameter(&"outline_color", surge_color(look.color, surge_look))
+	m.set_shader_parameter(&"rim_color", surge_color(look.rim, surge_look))
 	m.set_shader_parameter(&"line_px", look.line)
 	m.set_shader_parameter(&"rim_px", look.rim_px)
+
+
+## A colour during a Surge wash at `look` (0–1): light colours go toward ink, dark toward paper,
+## so the outline still reads over the paper-coloured wash.
+static func surge_color(c: Color, look: float) -> Color:
+	var paper: Color = Color("#ece4d0")
+	var to: Color = Fx.INK if c.get_luminance() > 0.5 else paper
+	return Color(c.lerp(to, clampf(look, 0.0, 1.0)), c.a)
 
 
 ## The outline's colours and widths for a kind of character (from Tune).

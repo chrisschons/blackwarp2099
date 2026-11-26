@@ -9,6 +9,7 @@
 load_path = "res://.godot/imported/rock-float-9.png-b240e888d7e38a7510738daedc0ced83.ctex"
 
 [node name="TerrainPiece" unique_id=1490943056 instance=ExtResource("1_2yb6b")]
+occlude = 1
 
 [node name="Back" parent="." index="0" unique_id=1023523098]
 position = Vector2(276, -222)

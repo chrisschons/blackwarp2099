@@ -9,6 +9,18 @@ extends Node
 ##   HALFTONE: its fill breaks into dots round the player (OC3). BOTH: both.
 ##   FADE: it fades while the player is behind it (canopies, things that hide on entry).
 ##   NONE: nothing (see-through art: vines, lattices). No Occluder is made for NONE.
+##
+## Which mode for which art:
+##   - Solid front art a character can be fully behind (a rock's front, a pillar, an overhang):
+##     OUTLINE. Characters stay readable; the art stays whole.
+##   - Big solid art the player spends time behind (a huge rock, a wall): BOTH, or HALFTONE when the
+##     outline isn't wanted. The fill breaks into dots round the player only (not enemies, so a
+##     crowd doesn't turn it into a sieve). `radius` sets the hole.
+##   - A canopy, a roof, something you go into: FADE.
+##   - See-through art (vines, grass, lattices, thin bones): NONE.
+## When to add one by hand: front art that isn't a TerrainPiece (a plain Sprite2D on a front layer):
+## add an Occluder node under the sprite and pick the mode. A TerrainPiece makes its own from its
+## `occlude` setting. Only Sprite2D targets are traced by alpha; other drawings count by their rect.
 
 enum Mode { NONE, OUTLINE, HALFTONE, BOTH, FADE }
 
