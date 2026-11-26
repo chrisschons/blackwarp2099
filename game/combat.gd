@@ -17,6 +17,8 @@ static var current: Combat
 @export var relics: RelicRunner
 ## The Surge meter and the Surge itself. Made at start if not set.
 @export var surge: Surge
+## Who's hidden behind front art (plans/occlusion.md). Made at start if not set.
+@export var occlusion: Occlusion
 
 ## Screen shake in world units. Decays 40 per second. Add to it with add_shake (capped).
 var shake: float = 0.0
@@ -51,6 +53,10 @@ func _ready() -> void:
 		surge = Surge.new()
 		surge.name = "Surge"
 		add_child(surge)
+	if occlusion == null:
+		occlusion = Occlusion.new()
+		occlusion.name = "Occlusion"
+		add_child(occlusion)
 	Progress.leveled.connect(_on_leveled)
 
 

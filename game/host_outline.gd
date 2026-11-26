@@ -59,7 +59,7 @@ static func _sprites_in(n: Node, into: Array[Sprite2D]) -> void:
 ## A sprite's traced outline in its own space (its centring, offset, frame and flips applied).
 static func sprite_polygons(s: Sprite2D) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	var src: Rect2i = _source_rect(s)
+	var src: Rect2i = source_rect(s)
 	var rect: Rect2 = s.get_rect()
 	if src.size.x <= 0 or src.size.y <= 0:
 		return out
@@ -74,7 +74,7 @@ static func sprite_polygons(s: Sprite2D) -> Array[PackedVector2Array]:
 	return out
 
 
-static func _source_rect(s: Sprite2D) -> Rect2i:
+static func source_rect(s: Sprite2D) -> Rect2i:
 	var full: Vector2i = Vector2i(s.texture.get_size())
 	var r: Rect2i = Rect2i(Vector2i.ZERO, full)
 	if s.region_enabled:

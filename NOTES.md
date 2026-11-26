@@ -1919,3 +1919,20 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** the playground: Wanda to the left of the player, at rest and moving. Workshop > effects > `spirit` with a wearer, dragged about. Things to tune: `orbit_outline` on (with a bigger `width` it may hide the corners), fewer or more `tongues`, `drift` for more flame and less swirl.
 
 **Next:** the wisps plan is done. Then `plans/occlusion.md`.
+
+## OC1: occlusion detection and the fade (2026-11-26). `plans/occlusion.md`.
+
+Started on Chris's go-ahead ("do plan/wisps, followed by occlusion"), which I took as the OK the plan asked for on the masked outline (OC2).
+
+- **`Occluder`** (`areas/pieces/occluder.gd`): `mode` (`NONE / OUTLINE / HALFTONE / BOTH / FADE`, the enum moved here; `TerrainPiece.Occlude` is now a const alias, saved values unchanged) and `radius`. `targets` default to its parent when that's a Sprite2D, so any front-layer sprite can get one by hand. Registers in `Occluder.all` in game, only when not `NONE`.
+- **TerrainPiece:** `occlude != NONE` adds an internal `Occluder` at runtime (never saved) targeting `Front`, plus `Base` when `base_over` (kept in step when `base_over` changes). `NONE`: no node.
+- **`Occludable`** (`game/occludable.gd`), added by `Player`, `Enemy` and `Thing` in `_ready`: `kind` (player, enemy, NPC), its screen rect (union of the visible Sprite2D/Polygon2D under it, skipping the Afterimage ghosts; sources re-collected every 30 steps so late rigs count), its effective z, `amount` and the `covering` set.
+- **`Occlusion`** (`game/occlusion.gd`), made by `Combat` like Surge. Each physics step: occluder targets' screen quads (from `get_global_transform_with_canvas`, so scaled layers work) and a per-texture alpha `BitMap` (alpha ≥ 0.5, cached); for each on-screen character, the occluders whose target is drawn above it (effective z) and overlaps it, covered when one of a 3 × 3 grid of points in the overlap is opaque (`Occlusion.covered()`, static). `amount` eases over `Tune.occlude_ease` (0.15 s); each occluder's `amount_for_player` eases too, so leaving one of two overlapping canopies fades it back while the other stays faded. Shape dictionaries are reused between steps.
+- **`FADE`:** targets' alpha goes to `Tune.occlude_fade_alpha` (0.35) × their own alpha, by the player amount.
+- **Debug:** F1 (the readout toggle) also draws the occluder quads (yellow while a player is behind) with mode and name, and each character's rect (red while covered).
+- **Playground spot** (down right of the player): a rock (`OUTLINE`), two overlapping canopies (`FADE`), a thin pillar (`OUTLINE`), vines (`NONE`), a sprite on the `200 rocks` layer with a hand-added `Occluder`, a drifter and the test NPC. The playground player is pinned in place, so the overlay has a new **Fly** checkbox that frees it.
+- Tests (`tests/test_occlusion.gd`, 11): `covered()` over the opaque middle, not over the transparent border, not off the quad, through a rotated transform, with only part of the character behind; the ease takes about 0.15 s and returns to 0; leaving one of two occluders stays covered; an occluder below the character never counts; fade follows the player; `NONE` adds no Occluder; `base_over` changes the targets. Checked with a render: player behind the rock and the NPC behind the pillar show as covered, the vines don't, the canopy fades.
+
+**To try:** the playground, tick **Fly**, F1 for the debug view, fly behind the rock, the pillar, the vines (nothing) and through the two canopies.
+
+**Next:** OC2 (the outline pass).

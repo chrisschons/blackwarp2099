@@ -239,6 +239,14 @@ func _build_overlay() -> void:
 	path.toggled.connect(func(on: bool) -> void: trajectory.visible = on)
 	box.add_child(path)
 
+	var fly: CheckBox = CheckBox.new()
+	fly.text = "Fly"
+	fly.tooltip_text = "Free the player to fly about (the occlusion spot is down to the right); off: it stays where it is."
+	fly.toggled.connect(func(on: bool) -> void:
+		player.fixed = not on
+		player._fixed_at = player.position)
+	box.add_child(fly)
+
 	var click: OptionButton = OptionButton.new()
 	for item: Dictionary in _click_items:
 		click.add_item(item.label)

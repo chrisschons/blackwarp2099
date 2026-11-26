@@ -52,6 +52,7 @@ var afterimage: Afterimage
 
 func _ready() -> void:
 	_fixed_at = position
+	add_child(Occludable.make(Occludable.Kind.PLAYER))
 	afterimage = Afterimage.new()
 	afterimage.flat = Tune.afterimage_flat  # before add_child: _ready builds the shader from it
 	add_child(afterimage)

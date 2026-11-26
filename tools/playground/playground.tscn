@@ -22,6 +22,16 @@
 [ext_resource type="Script" path="res://areas/pieces/aura.gd" id="aura"]
 [ext_resource type="Resource" path="res://content/effects/spirit.tres" id="spirit"]
 [ext_resource type="Texture2D" path="res://img/npc/npc-wanda.png" id="wanda"]
+[ext_resource type="PackedScene" path="res://areas/terrain/terrain_piece_template.tscn" id="terrain_piece"]
+[ext_resource type="Texture2D" path="res://img/terrain/rock-float-1.png" id="occ_rock"]
+[ext_resource type="Texture2D" path="res://img/sprites/decor/island-a.png" id="occ_canopy"]
+[ext_resource type="Texture2D" path="res://img/terrain/bone-1.png" id="occ_pillar"]
+[ext_resource type="Texture2D" path="res://img/terrain/big-bg-arm.png" id="occ_vines"]
+[ext_resource type="Texture2D" path="res://img/sprites/decor/rock-a.png" id="occ_front"]
+[ext_resource type="Script" path="res://areas/pieces/occluder.gd" id="occluder"]
+[ext_resource type="Script" path="res://game/thing.gd" id="thing"]
+[ext_resource type="Resource" path="res://content/things/test-npc.tres" id="test_npc"]
+[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="drifter"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
@@ -105,6 +115,14 @@ polygon = PackedVector2Array(2850, 1300, 3030, 1300, 3030, 2000, 2850, 2000)
 z_index = 200
 script = ExtResource("depth_layer")
 
+[node name="FrontRock" type="Sprite2D" parent="200 rocks"]
+position = Vector2(1900, 960)
+scale = Vector2(0.22, 0.22)
+texture = ExtResource("occ_front")
+
+[node name="Occluder" type="Node" parent="200 rocks/FrontRock"]
+script = ExtResource("occluder")
+
 [node name="Block0" type="Polygon2D" parent="200 rocks"]
 color = Color(0.05, 0.04, 0.08, 1)
 polygon = PackedVector2Array(300, 1700, 420, 1700, 420, 2000, 300, 2000)
@@ -123,6 +141,58 @@ polygon = PackedVector2Array(2400, 1700, 2520, 1700, 2520, 2000, 2400, 2000)
 
 [node name="Trajectory" type="Node2D" parent="."]
 script = ExtResource("trajectory")
+
+[node name="OcclusionSpot" type="Node2D" parent="."]
+
+[node name="Rock" parent="OcclusionSpot" instance=ExtResource("terrain_piece")]
+position = Vector2(2050, 1080)
+occlude = 1
+
+[node name="Front" parent="OcclusionSpot/Rock" index="2"]
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("occ_rock")
+
+[node name="Canopy" parent="OcclusionSpot" instance=ExtResource("terrain_piece")]
+position = Vector2(2420, 1000)
+occlude = 4
+
+[node name="Front" parent="OcclusionSpot/Canopy" index="2"]
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("occ_canopy")
+
+[node name="Canopy2" parent="OcclusionSpot" instance=ExtResource("terrain_piece")]
+position = Vector2(2560, 1080)
+occlude = 4
+
+[node name="Front" parent="OcclusionSpot/Canopy2" index="2"]
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("occ_canopy")
+flip_h = true
+
+[node name="Pillar" parent="OcclusionSpot" instance=ExtResource("terrain_piece")]
+position = Vector2(2260, 1120)
+occlude = 1
+
+[node name="Front" parent="OcclusionSpot/Pillar" index="2"]
+scale = Vector2(0.1, 0.33)
+texture = ExtResource("occ_pillar")
+
+[node name="Vines" parent="OcclusionSpot" instance=ExtResource("terrain_piece")]
+position = Vector2(1840, 1180)
+
+[node name="Front" parent="OcclusionSpot/Vines" index="2"]
+scale = Vector2(0.14, 0.14)
+texture = ExtResource("occ_vines")
+
+[node name="Drifter" type="Node2D" parent="OcclusionSpot"]
+position = Vector2(2080, 1060)
+script = ExtResource("enemy")
+def = ExtResource("drifter")
+
+[node name="Npc" type="Node2D" parent="OcclusionSpot"]
+position = Vector2(2250, 1100)
+script = ExtResource("thing")
+def = ExtResource("test_npc")
 
 [node name="Spirit" type="Node2D" parent="."]
 position = Vector2(1240, 860)

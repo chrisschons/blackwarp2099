@@ -14,7 +14,8 @@ extends StaticBody2D
 ## Draw order is relative z inside the piece, so it works on whichever layer it sits in. Keep
 ## solid pieces on a depth-0 layer: scaled layers move the drawing but not the body.
 
-enum Occlude { NONE, OUTLINE, HALFTONE, BOTH, FADE }
+## (The modes live on Occluder; this name stays for old code.)
+const Occlude = Occluder.Mode
 
 ## z offsets relative to the piece's layer. On the play layer (z -60): Back -70 (over the play
 ## layer's other shapes, under the -100 layer at -199), Base -60 (behind the player at 0),
@@ -33,10 +34,10 @@ const PARTS: Array[StringName] = [&"Back", &"Base", &"Front"]
 		if is_node_ready():
 			_apply()
 
-## How the parts that hide the player (`Front`, and `Base` when `base_over`) show the player
-## behind them. Stored only; a later occlusion plan reads it. Leave `NONE` for see-through art
-## (vines, lattices); `FADE` is for things that hide on entry.
-@export var occlude: Occlude = Occlude.NONE
+## How the parts that hide characters (`Front`, and `Base` when `base_over`) show them behind
+## (Occluder: OUTLINE, HALFTONE, BOTH, FADE). Leave `NONE` for see-through art (vines, lattices);
+## `FADE` is for things that hide on entry. In game, anything but NONE adds an Occluder.
+@export var occlude: Occluder.Mode = Occluder.Mode.NONE
 ## Radius of the halftone cut-out, in screen pixels (used by `HALFTONE` and `BOTH`).
 @export var occlude_radius: float = 120.0
 
@@ -55,6 +56,7 @@ const PARTS: Array[StringName] = [&"Back", &"Base", &"Front"]
 const HINT_COLORS: Dictionary = { &"Back": Color(0.4, 0.7, 1.0), &"Base": Color(0.4, 1.0, 0.5), &"Front": Color(1.0, 0.65, 0.3) }
 
 var _hint: _Hint
+var _occluder: Occluder
 var _selected: bool = false
 
 
@@ -196,6 +198,13 @@ func _ready() -> void:
 		add_child(_hint, false, Node.INTERNAL_MODE_BACK)  # (no owner: never saved)
 	else:
 		set_process(false)
+		if occlude != Occluder.Mode.NONE:
+			_occluder = Occluder.new()
+			_occluder.name = "Occluder"
+			_occluder.mode = occlude
+			_occluder.radius = occlude_radius
+			_occluder.targets = occluding_parts()
+			add_child(_occluder, false, Node.INTERNAL_MODE_BACK)  # (made in game, never saved)
 
 
 func _apply() -> void:
@@ -204,7 +213,19 @@ func _apply() -> void:
 		if n != null:
 			n.z_as_relative = true
 			n.z_index = z_for(p, base_over)
+	if _occluder != null:
+		_occluder.targets = occluding_parts()
 	update_configuration_warnings()
+
+
+## The parts that draw over characters: `Front`, and `Base` when `base_over` (those with art).
+func occluding_parts() -> Array[CanvasItem]:
+	var out: Array[CanvasItem] = []
+	for p: StringName in ([&"Front", &"Base"] if base_over else [&"Front"]):
+		var s: Sprite2D = get_node_or_null(NodePath(p)) as Sprite2D
+		if s != null and s.texture != null:
+			out.append(s)
+	return out
 
 
 ## The depth of the layer this piece sits in, or NAN when it isn't under one.

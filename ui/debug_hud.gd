@@ -71,6 +71,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		WorldTime.set_hour(WorldTime.hour() + 1.0)
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F1:
 		visible = not visible
+		Occlusion.show_debug = visible  # (the occluders' quads and the characters' rects too)
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F4:
 		Progress.reset()
 		Progress.save_file()

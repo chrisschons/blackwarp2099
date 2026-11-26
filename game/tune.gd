@@ -21,6 +21,12 @@ extends Node
 ## Face the mouse even when playing with keys.
 @export var always_face_mouse: bool = false
 
+@export_group("Occlusion")
+## Characters behind front art: the outline, fade and halftone ease in and out over this long.
+@export_range(0.01, 1, 0.01, "suffix:s") var occlude_ease: float = 0.15
+## FADE occluders fade to this alpha while the player is behind them.
+@export_range(0, 1, 0.05) var occlude_fade_alpha: float = 0.35
+
 @export_group("Water")
 ## In water (plans/water.md SW3): top speed is this share of normal.
 @export_range(0.1, 1, 0.01) var water_drag: float = 0.55

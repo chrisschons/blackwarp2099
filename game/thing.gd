@@ -29,6 +29,7 @@ func _ready() -> void:
 		_enter(def.start, true)
 	if Combat.current != null:
 		Combat.current.things.append(self)
+	add_child(Occludable.make(Occludable.Kind.NPC))
 
 
 func _exit_tree() -> void:

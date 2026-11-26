@@ -74,6 +74,7 @@ func _ready() -> void:
 	if Combat.current != null:
 		Combat.current.enemies.append(self)
 	_wear_aura.call_deferred()
+	add_child(Occludable.make(Occludable.Kind.ENEMY))
 
 
 func _exit_tree() -> void:
