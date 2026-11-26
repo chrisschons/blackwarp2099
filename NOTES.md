@@ -1979,3 +1979,10 @@ Started on Chris's go-ahead ("do plan/wisps, followed by occlusion"), which I to
 **To try:** rail: fly behind the top-right rock's bone (outline). Playground: a Surge behind the rock; talk to the NPC while behind something (everything eases out). Then tune in `Tune` > Occlusion.
 
 **Next:** occlusion plan done.
+
+## Demos in rail (2026-11-26)
+
+The wisps and occlusion examples were only in the playground; now they're in `areas/rail.tscn` too, every node named `Demo_…` so they're easy to find and delete:
+- **Near the start (x 600–950):** `Pieces/Demo_spirit` (Wanda wearing `spirit`, wandering, still 3 s in every 8) and `Enemies/Demo_taken_drifter` (wearing `taken`; shoot it, it comes back still wearing it).
+- **Occlusion row (x 3300–4300, between the rock at 3142 and the land rock):** on `0 play`: `Demo_occlusion_rock_BOTH` (dots and outline), `Demo_occlusion_pillar_OUTLINE`, two overlapping `Demo_occlusion_canopy…_FADE`, `Demo_occlusion_vines_NONE`; on the `200` layer: `Demo_occlusion_front_HALFTONE` (a hand-added Occluder on a front layer, with parallax); a drifter (`Enemies/Demo_occlusion_drifter`) by the rock and the test NPC (`Pieces/Demo_occlusion_npc`) behind the pillar. Plus the existing `float_Rock_001` (now OUTLINE: fly behind its bone).
+- Checked with renders of both spots (lit by rail's own light) and a headless load (no errors).
