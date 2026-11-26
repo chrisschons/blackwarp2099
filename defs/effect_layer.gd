@@ -112,6 +112,8 @@ enum Shape { RING, DISC }
 @export_range(0, 10, 1) var ghosts: int = 0
 @export_range(0, 0.2, 0.001, "suffix:s") var ghost_gap: float = 0.03
 @export_range(0, 10, 0.5) var outline: float = 0.0
+## Lives only under water (bubbles): ends with a tiny ring where it reaches the surface.
+@export var in_water: bool = false
 ## Hits the area's solids: keeps `bounce` of its speed off the surface and `1 - friction` along
 ## it; after `bounces` hits it stops where it is (and lives out its life).
 @export var collide: bool = false

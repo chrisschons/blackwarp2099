@@ -19,6 +19,8 @@ var flash: float = 0.0
 var wobble: float = 0.0
 ## Seconds until it comes back; > 0 while dead.
 var dead: float = 0.0
+var _room: Area
+var _wet: float = 0.0  ## how far under water it is (0..1)
 var home: Vector2
 ## Its own clock (hover path, wing flaps); starts random.
 var clock: float = 0.0
@@ -274,6 +276,7 @@ func _physics_process(delta: float) -> void:
 			rig.hit()
 		_was_flash = flash
 	var brain: EnemyBrain = def.brain
+	var before: Vector2 = position
 	if hunts:
 		home = home.move_toward(hunt_home(home, combat.player.position, HUNT_LEASH), HUNT_SPEED * delta)
 		if brain == null:  # nothing to steer it (the heavy dummy): it glides in itself
@@ -288,7 +291,22 @@ func _physics_process(delta: float) -> void:
 		var room: Area = Area.current(self)
 		if room != null:
 			position = room.solids.push_out(position, def.radius)
+	_in_water(before)
 	queue_redraw()
+
+
+## Water (plans/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface
+## (just the moving: shots and timers keep their pace), and are tinted toward the water.
+func _in_water(before: Vector2) -> void:
+	if _room == null:
+		_room = Area.current(self)
+	var wet: float = Water.submerged_in(_room, position, Tune.water_blend)
+	if wet > 0.0 and not def.swims:
+		position = before + (position - before) * lerpf(1.0, Tune.water_drag, wet)
+	if wet != _wet:
+		_wet = wet
+		var w: Water = _room.water_at(position.x) if wet > 0.0 else null
+		modulate = Color.WHITE.lerp(w.under_tint, wet) if w != null else Color.WHITE
 
 
 ## Where a hunter's home wants to be: unchanged within `leash` of the player, else pulled in to

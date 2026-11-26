@@ -235,3 +235,73 @@ func test_a_shard_sinks_and_fades_and_a_spark_ends() -> void:
 	assert_float(s.life).is_less_equal(0.0)  # hissed out
 	assert_int(landed.size()).is_equal(2)
 	w.queue_free()
+
+
+# ---- SW3: being in the water ----
+
+func test_in_water_top_speed_is_drag_of_normal() -> void:
+	var normal: Vector2 = Vector2(380.0, 0.0)
+	var t: Vector2 = Water.water_target(normal, 1.0, 0.55, 0.0)
+	assert_float(t.x).is_equal_approx(380.0 * 0.55, EPS)
+	assert_float(Water.water_target(normal, 1.0, 0.55, 70.0).x).is_equal_approx(380.0 * 0.55, EPS)
+	assert_float(Water.water_boost(1.5, 0.4, 1.0)).is_equal_approx(1.2, EPS)  # boost damped
+	assert_float(Water.water_boost(1.5, 0.4, 0.0)).is_equal_approx(1.5, EPS)
+
+
+func test_above_the_blend_zone_is_normal() -> void:
+	assert_float(Water.submerged(500.0 - 12.0, 500.0, 24.0)).is_equal(0.0)  # the zone's top
+	assert_float(Water.submerged(300.0, 500.0, 24.0)).is_equal(0.0)
+	assert_float(Water.submerged(600.0, 500.0, 24.0)).is_equal(1.0)
+	var normal: Vector2 = Vector2(200.0, -100.0)
+	assert_vector(Water.water_target(normal, 0.0, 0.55, 70.0)).is_equal(normal)
+
+
+func test_at_rest_under_water_it_drifts_up() -> void:
+	var t: Vector2 = Water.water_target(Vector2.ZERO, 1.0, 0.55, 70.0)
+	assert_float(t.y).is_equal_approx(-70.0, EPS)
+	assert_float(t.x).is_equal(0.0)
+
+
+func test_the_surface_blend_is_smooth() -> void:
+	assert_float(Water.submerged(500.0, 500.0, 24.0)).is_equal_approx(0.5, EPS)  # halfway: at the surface
+	assert_float(Water.submerged(506.0, 500.0, 24.0)).is_equal_approx(0.75, EPS)
+	var t: Vector2 = Water.water_target(Vector2(400.0, 0.0), 0.5, 0.5, 60.0)
+	assert_float(t.x).is_equal_approx(300.0, EPS)  # halfway between 400 and 200
+	assert_float(t.y).is_equal_approx(-30.0, EPS)
+	var last: float = 0.0
+	for i: int in 49:  # no jumps through the zone
+		var k: float = Water.submerged(488.0 + i * 0.5, 500.0, 24.0)
+		assert_float(k - last).is_less_equal(0.03)
+		last = k
+
+
+func test_muffle_cutoff_opens_and_closes() -> void:
+	assert_float(Sfx.muffle_cutoff(0.0)).is_equal_approx(20000.0, 0.01)
+	assert_float(Sfx.muffle_cutoff(1.0)).is_equal_approx(Sfx.MUFFLE_HZ, 0.01)
+	assert_float(Sfx.muffle_cutoff(0.5)).is_less(20000.0)
+
+
+func test_a_bubble_pops_at_the_surface() -> void:
+	var w: Water = Water.new()
+	w.idle_wave = 0.0
+	w.right = 400.0
+	w.surface_y = 100.0
+	add_child(w)
+	var waters: Array[Water] = [w]
+	var L: EffectLayer = EffectLayer.new()
+	L.in_water = true
+	L.gravity = -200.0
+	var q: Dictionary = { "p": Vector2(50, 140), "v": Vector2(0, -60), "life": 5.0, "max": 5.0, "rest": false,
+		"r": 2.0, "grow": 0.0, "spin": 0.0, "rot": 0.0, "hits": 0 }
+	var landed: Array[Dictionary] = []
+	Fx.step_particle(q, L, 0.05, 0.0, null, landed, {}, waters)
+	assert_float(q.life).is_greater(0.0)  # still under
+	for i: int in 100:
+		if q.life <= 0.0:
+			break
+		Fx.step_particle(q, L, 0.05, 0.0, null, landed, {}, waters)
+	assert_float(q.life).is_less_equal(0.0)
+	assert_int(landed.size()).is_equal(1)
+	assert_object(landed[0].pop).is_same(w)
+	assert_float((landed[0].at as Vector2).y).is_equal_approx(100.0, EPS)
+	w.queue_free()

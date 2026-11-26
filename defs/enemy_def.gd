@@ -39,6 +39,9 @@ enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET,
 ## Chance it drops a relic (elites).
 @export_range(0, 1, 0.01) var relic_chance: float = 0.0
 
+## Moves freely in water (plans/water.md SW3); off: water slows it like the player.
+@export var swims: bool = false
+
 @export_group("Brain")
 ## What it does. None: stands still.
 @export var brain: EnemyBrain

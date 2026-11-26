@@ -21,6 +21,18 @@ extends Node
 ## Face the mouse even when playing with keys.
 @export var always_face_mouse: bool = false
 
+@export_group("Water")
+## In water (plans/water.md SW3): top speed is this share of normal.
+@export_range(0.1, 1, 0.01) var water_drag: float = 0.55
+## A gentle push back up toward the surface (px/s at full depth).
+@export_range(0, 400, 5, "suffix:px/s") var water_lift: float = 70.0
+## Boost in water keeps this share of its extra speed.
+@export_range(0, 1, 0.05) var water_boost: float = 0.4
+## How fast movement catches up with the stick in water (lower: floatier).
+@export_range(0.5, 40, 0.5) var water_accel: float = 6.0
+## The change from air to water happens across this many px, centred on the surface.
+@export_range(0, 120, 1, "suffix:px") var water_blend: float = 24.0
+
 @export_group("Time")
 ## One full day (24 hours) every this many real minutes (0: the clock stands still).
 @export_range(0, 120, 0.5, "suffix:min") var day_minutes: float = 24.0

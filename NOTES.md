@@ -1695,3 +1695,32 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail: dive in and out fast, then skim along just above the water with boost. Shoot down into it, and throw a bomb (or a big heavy) at the surface. On `Layers/0 play/Water` → Splashes: `skim_height`, `skim_speed`, `cross_push`, `blast_push`. The effects are in the Workshop's Effects as `splash`, `splash-ring`, `spray`, `wake`.
 
 **Next:** SW3 (being in the water).
+
+## SW3: being in the water (2026-11-26). Stop for Chris.
+
+- **Tune → Water:**
+  - `water_drag` 0.55: top speed in water is that share of normal.
+  - `water_lift` 70 px/s: a push back up.
+  - `water_boost` 0.4: boost keeps that share of its extra, so 1.5× becomes 1.2×.
+  - `water_accel` 6: in water, movement eases toward the stick instead of snapping, so you carry speed in when you dive.
+  - `water_blend` 24 px: the change from air to water, centred on the surface.
+- **The rules are static and tested:** `Water.submerged(y, surface, blend)` (0 above the zone, 1 below it, straight through it), `Water.water_target` (drag and lift scaled by it), `Water.water_boost`, `Water.submerged_in(area, p, blend)`.
+- **Player:** slowed and lifted in water. It floats up to just above the surface (the top of the blend zone) and rests there.
+- **Enemies:** non-swimmers move only `water_drag` as far under water. Only their movement is slowed; their shots and timers keep their pace. A new **`EnemyDef.swims`** flag (off by default) lets swimmers ignore it.
+- **Look:**
+  - The player and enemies are tinted toward the water's new **`under_tint`**, by how far under they are.
+  - **Bubbles** (`bubbles.tres`) trail the player from 3/4 under. They rise, sway, and pop at the surface as a tiny flat ring, through a new particle flag **`EffectLayer.in_water`** (the particle ends where it leaves the water).
+  - New **`clear_deep`** on the water (0.35): how much shows through in the deep. It was a fixed 0.08 in the shader, which hid the player 70 px down in rail.
+- **Sound:** **`Sfx.muffle(k)`** puts a low-pass on the SFX and Music buses, from 20 kHz down to 650 Hz fully under. It's added to the buses the first time, and it opens again on death or on leaving the area.
+  - **It follows the player, not the camera's centre** as the plan said: rail's camera stops at the area's bottom and its centre never goes under the surface.
+- **Checked** (a scripted run in rail, 12:00, surface at 800):
+  - Dropped at y 880 with no input: it rises at 67 px/s and settles at y 788 (the top of the blend zone).
+  - Holding right near the surface: 264 px/s, against 380 in the air.
+  - The muffle goes on at 650 Hz under water and off in the air.
+  - Bubbles and the tinted player read through the water.
+  - I didn't check enemies in the water by eye (rail has none placed).
+- Tests (`tests/test_water.gd`, 6 new, 19 in all): top speed in water is `water_drag` of normal (and boost damped); above the blend zone it's normal; at rest under water it drifts up; halfway through the zone gives halfway values with no jumps; the muffle's cutoff runs 20 kHz → 650 Hz; a bubble pops at the surface. Full run: **261 of 263**; the same two failing.
+
+**To try:** rail: dive in and swim about (with and without boost), let go under water and float up, come out slowly and fast. Listen for the muffle. Lure an enemy in after you. Tune it in Scene → Remote → Tune (Water group), and on the water: `under_tint`, `clear_deep`.
+
+**Next:** SW4 (chop, floaters, bubbles from below, drips into the water, lamp reflections).

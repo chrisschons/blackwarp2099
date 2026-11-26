@@ -35,6 +35,11 @@ var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
 var _dash: float = 0.0  ## seconds left of a dash (a heavy's: the ram, the uppercut's hop)
 var _dash_velocity: Vector2
+var _room: Area
+var _wet: float = 0.0  ## how far under water it is (0..1), last step
+var _bubbles: Dictionary = {}  ## the bubble trail's effect while under water
+## Bubbles trail it from this far under (0..1).
+const BUBBLES_FROM: float = 0.75
 ## Dash ghosts while boosting or dashing (game/afterimage.gd).
 var afterimage: Afterimage
 
@@ -97,6 +102,7 @@ func take_damage(amount: int) -> bool:
 		dead = true
 		visual.visible = false
 		afterimage.emitting = false
+		_water_look(0.0)
 		Events.player_died.emit()
 		return true
 	return false
@@ -137,12 +143,20 @@ func _physics_process(delta: float) -> void:
 		slow = minf(slow, heavy.def().block_slow)
 	if primary != null:
 		slow = minf(slow, primary.speed())
-	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * (Tune.boost if boosting else 1.0) * slow
+	var wet: float = Water.submerged_in(_area(), position, Tune.water_blend)
+	var boost_k: float = Water.water_boost(Tune.boost, Tune.water_boost, wet) if boosting else 1.0
+	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * boost_k * slow
+	if wet > 0.0:  # in water: slower, lifted toward the surface, floatier
+		target = Water.water_target(target, wet, Tune.water_drag, Tune.water_lift)
 
+	var was: Vector2 = velocity
 	if Tune.accel <= 0.0:
 		velocity = target
 	else:
 		velocity += (target - velocity) * (1.0 - exp(-Tune.accel * delta))
+	if wet > 0.0:
+		velocity = was.lerp(velocity, lerpf(1.0, 1.0 - exp(-Tune.water_accel * delta), wet))
+	_water_look(wet)
 	if _dash > 0.0:  # a dash overrides movement while it lasts
 		_dash -= delta
 		velocity = _dash_velocity
@@ -156,6 +170,34 @@ func _physics_process(delta: float) -> void:
 		flame.visible = boosting
 	_update_rigs()
 	afterimage.emitting = Tune.afterimage and (boosting or _dash > 0.0)
+
+
+func _exit_tree() -> void:
+	if _wet > 0.0:  # (leaving the area under water: the sound opens up again)
+		Sfx.muffle(0.0)
+
+
+## The area it's in (cached), for its water.
+func _area() -> Area:
+	if _room == null or not is_instance_valid(_room):
+		_room = Area.current(self)
+	return _room
+
+
+## Under water (`wet` 0..1): tinted toward the water's under_tint, bubbles while well under, and
+## the sound muffled.
+func _water_look(wet: float) -> void:
+	if wet == _wet:
+		return
+	_wet = wet
+	var w: Water = _area().water_at(position.x) if wet > 0.0 and _area() != null else null
+	visual.modulate = Color.WHITE.lerp(w.under_tint, wet) if w != null else Color.WHITE
+	Sfx.muffle(wet)
+	if wet >= BUBBLES_FROM and _bubbles.is_empty() and Combat.current != null:
+		_bubbles = Combat.current.fx.play(EffectDef.find(&"bubbles"), { "host": self })
+	elif wet < BUBBLES_FROM * 0.7 and not _bubbles.is_empty():
+		_bubbles.stopped = true
+		_bubbles = {}
 
 
 ## Moves the player at `vel` for `time` seconds, overriding movement (heavies: the ram, the

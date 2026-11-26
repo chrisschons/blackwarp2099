@@ -37,6 +37,8 @@ const SETTLE_FADE: float = 0.6
 ## and fading over SETTLE_FADE.
 const SINK_SPEED: float = 45.0
 const SINK_HOLD: float = 0.5
+## A bubble popping at a water surface leaves a ring this wide.
+const POP_RING: float = 5.0
 ## A warm-up draw's alpha: drawn (so the shader compiles at load), too faint to see.
 const WARM_ALPHA: float = 0.004
 
@@ -515,6 +517,8 @@ func _physics_process(delta: float) -> void:
 		for e: Dictionary in landed:
 			if e.has("water"):  # reached a water surface
 				(e.water as Water).particle_hit(e.at, e.v)
+			elif e.has("pop"):  # a bubble reached the surface
+				play(EffectDef.find(&"splash-ring"), { "at": e.at, "radius": POP_RING, "power": 0.2 })
 			else:
 				play(e.def, { "at": e.at, "dir": e.dir })
 	if _flash.visible:
@@ -658,6 +662,8 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 		to = _collide(q, L, from, to, solids, landed)
 	if L.collide and not waters.is_empty() and not q.rest and not q.has("wet"):
 		to = _water_contact(q, L, to, waters, landed)
+	if L.in_water and not waters.is_empty():
+		_pop_at_surface(q, to, waters, landed)
 	q.p = to
 	if q.grow != 0.0:
 		q.r += q.grow * delta
@@ -728,6 +734,21 @@ static func _water_contact(q: Dictionary, L: EffectLayer, to: Vector2, waters: A
 			q.life = 0.0
 		return to
 	return to
+
+
+## An under-water-only particle (a bubble) that's no longer under any water ends; over a water,
+## it pops: { pop, at } on the surface goes into `landed`.
+static func _pop_at_surface(q: Dictionary, to: Vector2, waters: Array[Water], landed: Array[Dictionary]) -> void:
+	for w: Water in waters:
+		var s: float = w.surface_global(to.x)
+		if is_nan(s):
+			continue
+		if to.y > s:
+			return
+		q.life = 0.0
+		landed.append({ "pop": w, "at": Vector2(to.x, s) })
+		return
+	q.life = 0.0
 
 
 ## A sinking shard: slows to SINK_SPEED downward, turning gently; its look comes from sink_age.

@@ -98,6 +98,11 @@ const CALM: float = 0.05
 	set(v):
 		clear = v
 		_look()
+## and in the deep (keep some, so what's under water stays readable).
+@export_range(0, 1, 0.01) var clear_deep: float = 0.35:
+	set(v):
+		clear_deep = v
+		_look()
 @export var foam_color: Color = Color("#c8ebe6"):
 	set(v):
 		foam_color = v
@@ -110,6 +115,9 @@ const CALM: float = 0.05
 	set(v):
 		ink_color = v
 		_redraw()
+
+## Things under the surface are tinted toward this (the player, enemies; at full depth).
+@export var under_tint: Color = Color("#a3cdd6")
 
 @export_group("Splashes")
 ## Flying this close above the surface (px, under the body's bottom) leaves a spray trail.
@@ -254,6 +262,33 @@ static func splash_power(speed: float, radius: float) -> float:
 ## True when y is above the surface `surface`, no more than `height` above it (y down).
 static func skims(y: float, surface: float, height: float) -> bool:
 	return y <= surface and y >= surface - height
+
+
+## How far into the water y is, 0..1: 0 above the blend zone, 1 below it, straight through it
+## (the zone is `blend` px tall, centred on the surface `s`; y down).
+static func submerged(y: float, s: float, blend: float) -> float:
+	if blend <= 0.0:
+		return 1.0 if y > s else 0.0
+	return clampf((y - s) / blend + 0.5, 0.0, 1.0)
+
+
+## submerged() for global p in `area`'s water (0 with no water there).
+static func submerged_in(area: Area, p: Vector2, blend: float) -> float:
+	if area == null or area.waters.is_empty():
+		return 0.0
+	var w: Water = area.water_at(p.x)
+	return submerged(p.y, w.surface_global(p.x), blend) if w != null else 0.0
+
+
+## A mover's wanted velocity `target` at submersion k: slowed to `drag` of it and pushed up by
+## `lift` px/s, both scaled by k (out of the water: target as is).
+static func water_target(target: Vector2, k: float, drag: float, lift: float) -> Vector2:
+	return target * lerpf(1.0, drag, k) + Vector2(0.0, -lift * k)
+
+
+## Boost's speed factor at submersion k: water keeps `share` of its extra.
+static func water_boost(boost: float, share: float, k: float) -> float:
+	return lerpf(boost, 1.0 + (boost - 1.0) * share, k)
 
 
 ## Own-space x of global x.
@@ -464,6 +499,7 @@ func _look() -> void:
 	_mat.set_shader_parameter(&"halftone_size", halftone_size)
 	_mat.set_shader_parameter(&"refraction", refraction)
 	_mat.set_shader_parameter(&"clear", clear)
+	_mat.set_shader_parameter(&"clear_deep", clear_deep)
 	_mat.set_shader_parameter(&"foam_color", foam_color)
 	_mat.set_shader_parameter(&"foam_width", foam_width)
 	_redraw()

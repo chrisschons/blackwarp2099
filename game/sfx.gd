@@ -369,6 +369,46 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+# ---------------- under water ----------------
+
+## Fully under water, the SFX and music buses are cut above this (plans/water.md SW3).
+const MUFFLE_HZ: float = 650.0
+const MUFFLE_NAME: String = "WaterMuffle"
+var _muffle: float = 0.0
+
+
+## Under water: a low-pass on the SFX and music buses, 0 (off) to 1 (fully under).
+func muffle(k: float) -> void:
+	k = clampf(k, 0.0, 1.0)
+	if absf(k - _muffle) < 0.01 and (k > 0.0) == (_muffle > 0.0):
+		return
+	_muffle = k
+	for bus: StringName in [&"SFX", &"Music"]:
+		var i: int = AudioServer.get_bus_index(bus)
+		if i < 0:
+			continue
+		var at: int = _muffle_effect(i)
+		var e: AudioEffectLowPassFilter = AudioServer.get_bus_effect(i, at)
+		e.cutoff_hz = muffle_cutoff(k)
+		AudioServer.set_bus_effect_enabled(i, at, k > 0.0)
+
+
+## The low-pass cutoff at muffle k: 20 kHz (open) down to MUFFLE_HZ, evenly by pitch.
+static func muffle_cutoff(k: float) -> float:
+	return 20000.0 * pow(MUFFLE_HZ / 20000.0, clampf(k, 0.0, 1.0))
+
+
+## The bus's muffle filter (added the first time).
+func _muffle_effect(bus: int) -> int:
+	for j: int in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, j).resource_name == MUFFLE_NAME:
+			return j
+	var e: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	e.resource_name = MUFFLE_NAME
+	AudioServer.add_bus_effect(bus, e)
+	return AudioServer.get_bus_effect_count(bus) - 1
+
+
 # ---------------- volume ----------------
 
 func set_volume(bus: StringName, v: float) -> void:
