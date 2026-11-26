@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Resource" id="Resource_b"]
+script = ExtResource("1_l")
+alpha = 0.9
+burst = 26
+from = 1
+from_radius = 22.0
+from_size = Vector2(0, 0)
+arc = 6.2832
+speed = 30.0
+speed_plus = 110.0
+speed_scales = 2
+life = 1.2
+life_plus = 1.2
+size = 2.0
+size_plus = 4.0
+size_scales = 1
+drag = 2.0
+gravity = -220.0
+wave_amplitude = 3.0
+wave_frequency = 1.3
+in_water = true
+
+[resource]
+script = ExtResource("2_d")
+name = "Bubble burst (a blast under water)"
+color = Color(0.86, 0.96, 0.98, 1)
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_b")])

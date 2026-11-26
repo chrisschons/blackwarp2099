@@ -129,6 +129,11 @@ const CALM: float = 0.05
 ## How hard a blast pushes the surface (at its centre, for a radius-60 blast).
 @export_range(0, 60, 0.5) var blast_push: float = 10.0
 
+## Shots under water slow by this much a second (and are spent below 50 px/s); falling ones
+## (bombs) sink toward sink_speed instead of falling.
+@export_range(0, 10, 0.1) var shot_drag: float = 1.4
+@export_range(0, 600, 5, "suffix:px/s") var sink_speed: float = 110.0
+
 ## The most any one push gives a column (px per step).
 const MAX_PUSH: float = 20.0
 ## The wake: only this close under the surface, only this fast, this hard; an effect this often.
@@ -329,20 +334,30 @@ func splash(at: Vector2, power: float, sound: bool = true) -> void:
 		Sfx.play(&"water_splash_big" if power >= 1.2 else &"water_splash", at, clampf(1.3 - power * 0.25, 0.7, 1.3))
 
 
-## A shot crossing the surface at global p with velocity v: stopped by the caller; a small splash
-## and a push.
-func shot_hit(p: Vector2, v: Vector2) -> void:
+## A shot crossing the surface (either way) at global p with velocity v: a splash and a push
+## (`big`: a bomb or other falling shot, a bigger one).
+func shot_cross(p: Vector2, v: Vector2, big: bool) -> void:
 	var s: float = surface_global(p.x)
 	if is_nan(s):
 		return
-	disturb(local_x(p.x), 16.0, clampf(v.y * 0.004, -2.0, 3.0))
-	splash(Vector2(p.x, s), 0.3)
+	if big:
+		disturb(local_x(p.x), 40.0, clampf(v.y * 0.01, -4.0, 8.0))
+		splash(Vector2(p.x, s), 0.9)
+	else:
+		disturb(local_x(p.x), 16.0, clampf(v.y * 0.004, -2.0, 3.0))
+		splash(Vector2(p.x, s), 0.3)
 
 
-## A blast at global p (radius r): if it reaches the surface, a big push and a big splash.
+## A blast at global p (radius r): deep under water, a burst of bubbles; reaching the surface, a
+## big push and a big splash.
 func blast(p: Vector2, r: float) -> void:
 	var s: float = surface_global(p.x)
-	if is_nan(s) or absf(p.y - s) > r:
+	if is_nan(s) or p.y < s - r:
+		return
+	var c: Combat = Combat.current
+	if p.y > s and c != null:
+		c.fx.play(EffectDef.find(&"bubble-burst"), { "at": p, "power": clampf(r / 80.0, 0.6, 2.0) })
+	if p.y > s + r:
 		return
 	var k: float = 1.0 - absf(p.y - s) / r
 	disturb(local_x(p.x), r * 2.0, blast_push * k * clampf(r / 60.0, 0.5, 2.5))

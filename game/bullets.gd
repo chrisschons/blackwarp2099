@@ -52,6 +52,18 @@ var _grind: PackedFloat32Array = []  ## its bore damage every 0.1 s
 var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
 var _room: Area
+var _wet: PackedFloat32Array = []  ## -1: out of water; else seconds to its next bubbles
+var _bubbles_left: int = 0  ## bubble puffs still allowed this step
+## _water_step's answers.
+const WATER_DRY: int = 0
+const WATER_IN: int = 1
+const WATER_GONE: int = 2
+## Under water: a shot slower than this (px/s) is spent; bubbles every this many seconds (falling
+## shots and blasts more often), at most this many puffs a step.
+const WATER_STOP: float = 50.0
+const WATER_BUBBLES: float = 0.12
+const WATER_BUBBLES_BIG: float = 0.05
+const WATER_BUBBLES_MAX: int = 8
 var _mm: MultiMesh
 var _buf: PackedFloat32Array = []
 var _custom: int = 0  ## bullets with a `look` polygon (drawn in _draw)
@@ -119,6 +131,7 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_ricochet.append(rico)
 	_trail.append(PackedVector2Array() if def.tail_length > 0 else null)
 	_smoke_t.append(0.0)
+	_wet.append(-1.0 if _room == null or _room.water_at(at.x) == null or not _room.water_at(at.x).is_below(at) else 0.0)
 	_bore.append(null)
 	_bore_len.append(over.get("bore_time", def.bore_time))
 	var grind: float = over.get("bore_grind", def.bore_grind)
@@ -141,6 +154,7 @@ func _physics_process(_delta: float) -> void:
 
 func _step(delta: float) -> void:
 	var combat: Combat = Combat.current
+	_bubbles_left = WATER_BUBBLES_MAX
 	var view: Rect2 = _view_rect().grow(OFFSCREEN)
 	var solids: Solids = _room.solids if _room != null else null
 	var waters: Array[Water] = _room.waters if _room != null else ([] as Array[Water])
@@ -161,7 +175,7 @@ func _step(delta: float) -> void:
 			_steer(i, def0, delta, combat)
 		var v: Vector2 = _vel[i]
 		var g: float = _gravity[i]
-		if g > 0.0:
+		if g > 0.0 and _wet[i] < 0.0:  # (under water it sinks at the water's pace instead)
 			v.y += g * delta
 			_vel[i] = v
 		if _back[i] > 0.0 and _age[i] > _back[i] and _boomerang(i, delta, combat):
@@ -184,6 +198,13 @@ func _step(delta: float) -> void:
 		else:
 			p = _pos[i] + v * f * delta
 			_pos[i] = p
+		if not waters.is_empty():  # in water: slowed, bombs sink; off screen there it just goes
+			var gone: int = _water_step(i, p, delta, waters, combat)
+			if gone == WATER_GONE or (gone == WATER_IN and not view.has_point(p)):
+				_remove(i)
+				continue
+			if gone == WATER_IN:
+				life = _life[i]
 		if life <= 0.0 or (_screen[i] == 1 and not view.has_point(p)):
 			_end(i, combat, false)
 			continue
@@ -199,9 +220,6 @@ func _step(delta: float) -> void:
 				i += 1
 				continue
 			_end(i, combat, true)
-			continue
-		if not waters.is_empty() and _in_water(i, p, waters):  # shots stop at the surface
-			_end(i, combat, false)
 			continue
 		if _enemy[i] == 1:
 			if _hit_player(i, p, combat):
@@ -388,15 +406,49 @@ func _ricocheted(i: int, p: Vector2) -> void:
 	Combat.current.fx.sparks(p, _color[i], 2, 0.3)
 
 
-## Under a water's surface: that water gets a small splash and a push (a blast's own splash
-## comes with its blast, Combat.explode).
-func _in_water(i: int, p: Vector2, waters: Array[Water]) -> bool:
-	for w: Water in waters:
-		if w.is_below(p):
-			if _def[i].blast_radius <= 0.0:
-				w.shot_hit(p, _vel[i])
-			return true
-	return false
+## Water (plans/water.md): a shot crossing the surface splashes; under it, it's slowed by
+## `Water.shot_drag`, a falling one (a bomb) sinks toward `Water.sink_speed`, it trails bubbles,
+## and a blast's life stops running out (it blows only when it hits something). Returns WATER_DRY,
+## WATER_IN, or WATER_GONE (slowed to a stop: the caller removes it, no blast).
+func _water_step(i: int, p: Vector2, delta: float, waters: Array[Water], combat: Combat) -> int:
+	var w: Water = null
+	var over: Water = null
+	for ww: Water in waters:
+		var s: float = ww.surface_global(p.x)
+		if is_nan(s):
+			continue
+		over = ww
+		if p.y > s:
+			w = ww
+		break
+	var def: ProjectileDef = _def[i]
+	var big: bool = def.blast_radius > 0.0 or _gravity[i] > 0.0
+	if (w != null) != (_wet[i] >= 0.0):  # through the surface, either way
+		_wet[i] = 0.0 if w != null else -1.0
+		if over != null:
+			over.shot_cross(p, _vel[i], big)
+	if w == null:
+		return WATER_DRY
+	var v: Vector2 = _vel[i]
+	var k: float = exp(-delta * w.shot_drag)
+	if _gravity[i] > 0.0:
+		v = Vector2(v.x * k, lerpf(w.sink_speed, v.y, k * k))
+	else:
+		v *= k
+		if v.length() < WATER_STOP:
+			if combat != null:
+				combat.fx.play(EffectDef.find(&"bubble-trail"), { "at": p })
+			return WATER_GONE
+	_vel[i] = v
+	if def.blast_radius > 0.0:
+		_life[i] = maxf(_life[i], delta * 2.0)
+	_wet[i] -= delta
+	if _wet[i] <= 0.0:
+		_wet[i] = WATER_BUBBLES_BIG if big else WATER_BUBBLES
+		if combat != null and _bubbles_left > 0:
+			_bubbles_left -= 1
+			combat.fx.play(EffectDef.find(&"bubble-trail"), { "at": p, "count": 2 if big else 1 })
+	return WATER_IN
 
 
 ## It's done: a blast if it has one (and its split), else sparks if it hit a wall.
@@ -564,7 +616,7 @@ func _remove(i: int) -> void:
 	_wave[i] = _wave[last]; _back[i] = _back[last]; _returned[i] = _returned[last]
 	_charges[i] = _charges[last]; _curl[i] = _curl[last]; _darted[i] = _darted[last]; _stick[i] = _stick[last]
 	_scale[i] = _scale[last]; _dir[i] = _dir[last]; _ricochet[i] = _ricochet[last]
-	_trail[i] = _trail[last]; _smoke_t[i] = _smoke_t[last]
+	_trail[i] = _trail[last]; _smoke_t[i] = _smoke_t[last]; _wet[i] = _wet[last]
 	_bore[i] = _bore[last]; _bore_len[i] = _bore_len[last]; _grind[i] = _grind[last]
 	_resize(last)
 
@@ -576,7 +628,7 @@ func _resize(n: int) -> void:
 	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
-	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n)
+	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n); _wet.resize(n)
 	_bore.resize(n); _bore_len.resize(n); _grind.resize(n)
 
 

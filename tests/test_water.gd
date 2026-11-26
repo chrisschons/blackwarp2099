@@ -163,40 +163,77 @@ func test_skim_only_just_above_the_surface() -> void:
 	assert_bool(Water.skims(520.0, 500.0, 50.0)).is_false()  # in the water
 
 
-func test_a_shot_under_the_surface_is_stopped() -> void:
-	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
+## (A clear column of air in the test area with water put in at its middle.)
+func _wet_area(runner: GdUnitSceneRunner) -> Array:
 	var bullets: Bullets = runner.find_child("Bullets")
 	var room: Area = bullets._room
-	var at: Vector2 = Vector2(-1, -1)  # a clear column of air
+	var at: Vector2 = Vector2(-1, -1)
 	for y: int in range(100, int(room.size.y) - 100, 20):
-		for x: int in range(100, int(room.size.x) - 100, 20):
+		for x: int in range(200, int(room.size.x) - 200, 20):
 			var clear: bool = true
-			for dy: int in range(-40, 41, 4):
-				if room.solids.has_point_fast(Vector2(x, y + dy)):
-					clear = false
+			for dy: int in range(-60, 261, 4):
+				for dx: int in [-120, 0, 120]:
+					if room.solids.has_point_fast(Vector2(x + dx, y + dy)):
+						clear = false
+				if not clear:
 					break
 			if clear:
 				at = Vector2(x, y)
 				break
 		if at.x >= 0.0:
 			break
-	assert_float(at.x).is_greater_equal(0.0)
 	var w: Water = Water.new()
 	w.idle_wave = 0.0
 	w.right = room.size.x
 	w.surface_y = at.y
 	room.add_child(w)
-	assert_object(room.water_at(at.x)).is_same(w)
+	return [bullets, room, at, w]
+
+
+func test_shots_go_on_under_water_slowed() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
+	var got: Array = _wet_area(runner)
+	var bullets: Bullets = got[0]
+	var room: Area = got[1]
+	var at: Vector2 = got[2]
+	assert_float(at.x).is_greater_equal(0.0)
+	assert_object(room.water_at(at.x)).is_same(got[3])
 	var shot: ProjectileDef = ProjectileDef.new()
 	shot.life = 5.0
 	bullets.clear()
-	bullets.add(shot, at - Vector2(0, 30), Vector2(0, 300))  # above, heading down
-	bullets.add(shot, at - Vector2(0, 30), Vector2(300, 0))  # above, flying level
+	bullets.add(shot, at - Vector2(0, 20), Vector2(0, 400))  # from the air, heading down
+	bullets.add(shot, at + Vector2(0, 40), Vector2(400, 0))  # fired under water
+	for k: int in 4:
+		bullets._step(0.05)
+	assert_int(bullets.count()).is_equal(2)  # both still going
+	for k: int in bullets.count():
+		assert_float(bullets._wet[k]).is_greater_equal(0.0)
+		assert_float(bullets._vel[k].length()).is_less(400.0)  # slowed
+	for k: int in 60:  # in the end they're spent, with no blast
+		bullets._step(0.05)
+	assert_int(bullets.count()).is_equal(0)
+
+
+func test_a_bomb_sinks_and_never_blows_without_a_hit() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
+	var got: Array = _wet_area(runner)
+	var bullets: Bullets = got[0]
+	var at: Vector2 = got[2]
+	var w: Water = got[3]
+	var bomb: WeaponDef = load("res://content/weapons/bomb.tres")
+	bullets.clear()
+	bullets.add(bomb.on_fire[0], at - Vector2(0, 10), Vector2(200, 300), bomb.full_charge)
+	for k: int in 20:  # 1 s
+		bullets._step(0.05)
+	assert_int(bullets.count()).is_equal(1)  # one bomb: not blown (no bomblets)
+	assert_float(bullets._vel[0].y).is_equal_approx(w.sink_speed, 15.0)  # sinking at the water's pace
+	assert_float(absf(bullets._vel[0].x)).is_less(60.0)
+	bullets._life[0] = 0.001
 	bullets._step(0.05)
-	assert_int(bullets.count()).is_equal(2)  # not there yet
-	bullets._step(0.1)
-	assert_int(bullets.count()).is_equal(1)  # through the surface: stopped
-	assert_float(bullets._vel[0].y).is_equal(0.0)
+	assert_int(bullets.count()).is_equal(1)  # its life running out doesn't blow it under water
+	bullets._pos[0] = Vector2(at.x, at.y + 100000.0)  # gone below the view
+	bullets._step(0.05)
+	assert_int(bullets.count()).is_equal(0)  # just gone: no blast, no bomblets
 
 
 func test_a_shard_sinks_and_fades_and_a_spark_ends() -> void:

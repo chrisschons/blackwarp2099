@@ -1724,3 +1724,32 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail: dive in and swim about (with and without boost), let go under water and float up, come out slowly and fast. Listen for the muffle. Lure an enemy in after you. Tune it in Scene → Remote → Tune (Water group), and on the water: `under_tint`, `clear_deep`.
 
 **Next:** SW4 (chop, floaters, bubbles from below, drips into the water, lamp reflections).
+
+## Playtest notes: spring water (2026-11-25)
+
+- **Overall:** a fun effect; keep it.
+- **Feel:** reads more like **jelly than water** (still fun). To make it more watery later: less `spread`, more `damping`, higher `stiffness`, smaller pushes per disturbance.
+- **Bombs** should **sink into the water with a bubble trail** after the surface, not stop there. **The player** should trail bubbles under water too.
+- **Bug:** the player makes **splashes at the surface even when far below it.** Splashes and surface pushes should only come from crossing the surface or being close to it.
+- **Where it's going:** an ocean would be shallow and not need much interaction; the likelier use is a **thicker, non-water element** (goo, tar, Ink, a Warp substance), where the jelly feel helps. Keep the `Water` piece general: colours, feel and splash effects per piece.
+- **Style note (2026-11-26):** not everything needs halftone. Halftone is a tool, not a default; `plans/wisps.md` tests effects without it, and brush-like effects come next.
+
+
+## SW3b: shooting and bombs under water (2026-11-26). Chris's ask after SW3.
+
+- **Shots no longer stop at the surface.** Crossing it either way splashes and pushes the water (`Water.shot_cross`). A bomb or other falling shot makes a bigger splash.
+- **Under water** (`Bullets._water_step`, a new per-shot `_wet`):
+  - Shots slow by `Water.shot_drag` (1.4 a second) and are spent below 50 px/s, with a puff of bubbles and no blast.
+  - Falling shots (bombs) stop falling and sink toward `Water.sink_speed` (110 px/s).
+  - Everything trails bubbles (`bubble-trail.tres`; bombs more often; at most 8 puffs a step).
+  - Primaries, specials, bombs and enemy shots all work this way. Shots fired under water start out wet.
+- **Bombs under water blow only when they hit something** (an enemy, a wall). Their life stops running out under water, and one that leaves the view there is simply removed: no blast, no bomblets.
+- **Blasts under water** throw a burst of bubbles (`bubble-burst.tres`). Within their radius of the surface they still make the big splash and push.
+- **Checked** (a scripted run in rail): crystals fired under water travel on and slow down. A bomb dropped in splashes big, slows from ~430 to the 110 px/s sink speed, trails bubbles and leaves the screen without blowing.
+- Tests: the old "shot stops at the surface" test is now two:
+  - Shots from the air and fired under water both go on, slowed, and are spent with no blast.
+  - A full-charge bomb in water sinks at the water's pace, doesn't blow when its life runs out, and leaves the view with no bomblets.
+  
+  Full run: **262 of 264**; the same two failing.
+
+**To try:** rail: dive in and shoot (primary and special), throw a bomb into the water from above and from under it, and bomb an enemy or a rock under water. Tune `shot_drag` and `sink_speed` on the water (Splashes group).
