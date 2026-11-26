@@ -17,32 +17,37 @@
 [ext_resource type="Texture2D" uid="uid://b2d72oyid2g02" path="res://img/terrain/rock-float-1.png" id="10_iss36"]
 [ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="10_umtto"]
 [ext_resource type="Texture2D" uid="uid://b4g4f1fo0pp5x" path="res://img/terrain/big-bg-sword.png" id="11_bpjjo"]
-[ext_resource type="Texture2D" uid="uid://djn24e8i6cnmd" path="res://img/terrain/rock-float-3.png" id="11_ofj5t"]
 [ext_resource type="Texture2D" uid="uid://x0bnljiu6gdp" path="res://img/terrain/rock-float-4.png" id="12_0guks"]
 [ext_resource type="Texture2D" uid="uid://bj14pe3451scf" path="res://img/terrain/rock-float-7.png" id="13_3ipv8"]
 [ext_resource type="Script" uid="uid://qapyydbafspf" path="res://areas/pieces/lamp_light.gd" id="14_3ipv8"]
 [ext_resource type="Texture2D" uid="uid://c3mu2wi48pa1l" path="res://img/terrain/rock-float-8.png" id="14_umtto"]
 [ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="15_bpjjo"]
 [ext_resource type="Texture2D" uid="uid://bqlub7ggahcyt" path="res://img/terrain/rock-float-10.png" id="16_7x3me"]
-[ext_resource type="Script" path="res://areas/pieces/ambient_effect.gd" id="20_amb"]
-[ext_resource type="Resource" path="res://content/effects/drips.tres" id="21_drips"]
-[ext_resource type="Resource" path="res://content/effects/sequin-glints.tres" id="22_glint"]
-[ext_resource type="Script" path="res://areas/pieces/npc.gd" id="23_npc"]
-[ext_resource type="Resource" path="res://content/effects/motes.tres" id="24_motes"]
-[ext_resource type="Resource" path="res://content/effects/smoke-column.tres" id="26_smoke"]
-[ext_resource type="Script" path="res://areas/pieces/active_when.gd" id="25_aw"]
-[ext_resource type="Script" path="res://areas/pieces/water.gd" id="27_water"]
+[ext_resource type="Script" uid="uid://b8ql38mkt40mg" path="res://areas/pieces/ambient_effect.gd" id="20_amb"]
+[ext_resource type="Resource" uid="uid://bnb5tvpvsv41c" path="res://content/effects/drips.tres" id="21_drips"]
+[ext_resource type="Resource" uid="uid://b6bdgvfsmt6w5" path="res://content/effects/sequin-glints.tres" id="22_glint"]
+[ext_resource type="Script" uid="uid://cs340ebhsly0r" path="res://areas/pieces/npc.gd" id="23_npc"]
+[ext_resource type="Resource" uid="uid://cdy4codci8rk0" path="res://content/effects/motes.tres" id="24_motes"]
+[ext_resource type="Script" uid="uid://c0dlq5waqx2i8" path="res://areas/pieces/active_when.gd" id="25_aw"]
+[ext_resource type="Resource" uid="uid://dbw7r3oka4k7n" path="res://content/effects/smoke-column.tres" id="26_smoke"]
+[ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="27_water"]
+[ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/float_rock_001.tscn" id="32_fvnig"]
+[ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/float_rock_002.tscn" id="33_m52kc"]
+[ext_resource type="Script" path="res://areas/pieces/floater.gd" id="40_floater"]
+[ext_resource type="Texture2D" path="res://img/terrain/bone-1.png" id="41_bone1"]
+[ext_resource type="Texture2D" path="res://img/terrain/bone-2.png" id="42_bone2"]
+[ext_resource type="Resource" path="res://content/effects/bubbles-rising.tres" id="43_bubbles"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
 
-[sub_resource type="Gradient" id="Gradient_3ipv8"]
+[sub_resource type="Gradient" id="Gradient_qhlfj"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_umtto"]
-gradient = SubResource("Gradient_3ipv8")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_mq05x"]
+gradient = SubResource("Gradient_qhlfj")
 width = 256
 height = 256
 fill = 1
@@ -56,13 +61,13 @@ To make a room (a one-screen interior): turn on lock_camera, set size to one scr
 script = ExtResource("1_kdtkm")
 id = &"rail"
 title = "Rail"
+size = Vector2(7200, 900)
+view = 750.0
+atmosphere = SubResource("Resource_day")
 wind_strength = 45.0
 gust_strength = 0.8
 gust_scale = 500.0
 gust_speed = 240.0
-size = Vector2(7200, 900)
-view = 750.0
-atmosphere = SubResource("Resource_day")
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 layer = -10
@@ -117,7 +122,7 @@ scale = Vector2(1.1407003, 1.1407003)
 texture = ExtResource("6_cdi6w")
 
 [node name="RockFloat6" type="Sprite2D" parent="Layers/-600" unique_id=1393270581]
-position = Vector2(1051, 437)
+position = Vector2(555, 38.00003)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("7_5xxuy")
 
@@ -130,6 +135,11 @@ texture = ExtResource("9_3ipv8")
 position = Vector2(3251.376, 389.99997)
 scale = Vector2(0.5994171, 0.5994171)
 texture = ExtResource("10_umtto")
+
+[node name="RockLand5" type="Sprite2D" parent="Layers/-600" unique_id=1674137392]
+position = Vector2(1057, 645.00006)
+scale = Vector2(0.86645234, 0.86645234)
+texture = ExtResource("7_k7clw")
 
 [node name="-450" type="Node2D" parent="Layers" unique_id=269962837]
 z_index = -198
@@ -149,22 +159,34 @@ texture = ExtResource("8_4qjlo")
 z_index = -198
 script = ExtResource("4_k7clw")
 
+[node name="RockFloat11" type="Sprite2D" parent="Layers/-300" unique_id=1772649635]
+position = Vector2(1724.0001, 955.9999)
+rotation = 2.8552663
+scale = Vector2(0.72537905, 0.7310634)
+texture = ExtResource("12_0guks")
+
+[node name="RockFloat12" type="Sprite2D" parent="Layers/-300" unique_id=497089674]
+position = Vector2(2077.9998, 988.99994)
+rotation = 2.8552663
+scale = Vector2(1.1086906, 0.84464484)
+texture = ExtResource("12_0guks")
+
 [node name="RockFloat2" type="Sprite2D" parent="Layers/-300" unique_id=807440788]
-position = Vector2(1981, 874.00006)
+position = Vector2(2386, 681)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("8_4qjlo")
 
-[node name="Drips" type="Node2D" parent="Layers/-300"]
+[node name="Drips" type="Node2D" parent="Layers/-300" unique_id=289287597]
 position = Vector2(1981, 874)
 script = ExtResource("20_amb")
 effect = ExtResource("21_drips")
 hit_solids = false
 
-[node name="Shape" type="Polygon2D" parent="Layers/-300/Drips"]
+[node name="Shape" type="Polygon2D" parent="Layers/-300/Drips" unique_id=397963580]
 color = Color(0.3, 0.8, 1, 0.35)
 polygon = PackedVector2Array(-111.7, 64.6, -84, 75, -56.4, 85.4, -28.7, 95.2, -1.1, 95.2, 26.6, 88.6, 54.2, 79.4, 81.8, 57.5, 109.5, 40, 109.5, 26, 81.8, 43.5, 54.2, 65.4, 26.6, 74.6, -1.1, 81.2, -28.7, 81.2, -56.4, 71.4, -84, 61, -111.7, 50.6)
 
-[node name="Smoke" type="Node2D" parent="Layers/-300"]
+[node name="Smoke" type="Node2D" parent="Layers/-300" unique_id=1037068870]
 position = Vector2(2045, 790)
 script = ExtResource("20_amb")
 effect = ExtResource("26_smoke")
@@ -175,17 +197,18 @@ margin = 500.0
 z_index = -197
 script = ExtResource("4_k7clw")
 
-[node name="Motes" type="Node2D" parent="Layers/-100"]
+[node name="Motes" type="Node2D" parent="Layers/-100" unique_id=1821491074]
 position = Vector2(620, 320)
 script = ExtResource("20_amb")
 effect = ExtResource("24_motes")
 cap = 120
 
-[node name="Sunbeam" type="Polygon2D" parent="Layers/-100/Motes"]
+[node name="Sunbeam" type="Polygon2D" parent="Layers/-100/Motes" unique_id=729621648]
 color = Color(1, 0.95, 0.7, 0.25)
 polygon = PackedVector2Array(-70, -300, 50, -300, 190, 340, 10, 340)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-100/Motes"]
+[node name="ActiveWhen" type="Node" parent="Layers/-100/Motes" unique_id=1301379039]
+process_mode = 1
 script = ExtResource("25_aw")
 when = 1
 
@@ -193,6 +216,14 @@ when = 1
 z_index = -60
 script = ExtResource("4_k7clw")
 true_depth = true
+
+[node name="float_Rock_001" parent="Layers/0 play" unique_id=1269832603 instance=ExtResource("32_fvnig")]
+position = Vector2(1936, -52)
+scale = Vector2(0.80428535, 0.80428535)
+
+[node name="float_rock_002" parent="Layers/0 play" unique_id=956804066 instance=ExtResource("33_m52kc")]
+position = Vector2(1183, 207)
+scale = Vector2(0.7640067, 0.7640067)
 
 [node name="RockLand" type="Sprite2D" parent="Layers/0 play" unique_id=257883400]
 position = Vector2(4309.22, 717.25)
@@ -224,7 +255,7 @@ scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("10_iss36")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Layers/0 play/StaticBody2D" unique_id=292969428]
-position = Vector2(5191, 503.00006)
+position = Vector2(5189, 503)
 scale = Vector2(0.5421164, 0.54636467)
 polygon = PackedVector2Array(130.4, -261.5, 125.70001, -269, 66.399994, -232.1, 34.700012, -236.5, 25.100006, -236.5, -22.199997, -176.3, -31.699997, -186.5, -41.899994, -186.5, -99.8, -150.7, -143.7, -162.5, -152.6, -162.5, -172.2, -139.8, -223.7, -132.5, -230.4, -132.5, -249.4, -111.5, -257.7, -111.5, -249.4, -57.600006, -259.9, -50.5, -267, -50.5, -267, -31.200012, -261, 21.5, -261, 25.799988, -215.7, 86.600006, -208, 180.29999, -208, 187.09998, -149, 294.09998, -149, 303.5, -117.5, 303.5, -110.5, 279.3, -94, 293.09998, -94, 300.7, -50.800003, 295.7, -15, 329.5, -2.7000122, 329.5, 21.600006, 277.90002, 19.899994, 297.5, 39, 297.5, 51.100006, 264.3, 108.399994, 246.5, 116.5, 246.5, 130.70001, 197.09998, 161.4, 187.5, 168.79999, 187.5, 204.79999, 125.20001, 220.29999, 117.5, 229.5, 117.5, 228, 88, 228, 82.20001, 196.5, 52.700012, 200.1, 39.5, 215.5, 37.5, 224.79999, 37.5, 237, -60.899994, 258, -81.2, 258, -93, 214.1, -131.5, 189, -180, 189, -186.3, 173.9, -190.1, 157.5, -159.8, 142.79999, -155.8, 102.29999, -176.5, 93.70001, -194.9, 121.20001, -207.5, 126.29999, -207.5, 131.70001, -218.8, 121.20001, -232.2, 139, -255.5, 131, -261.5)
 
@@ -254,19 +285,86 @@ position = Vector2(5191, 503.00006)
 scale = Vector2(0.5421164, 0.54636467)
 polygon = PackedVector2Array(130.4, -261.5, 125.70001, -269, 66.399994, -232.1, 34.700012, -236.5, 25.100006, -236.5, -22.199997, -176.3, -31.699997, -186.5, -41.899994, -186.5, -99.8, -150.7, -143.7, -162.5, -152.6, -162.5, -172.2, -139.8, -223.7, -132.5, -230.4, -132.5, -249.4, -111.5, -257.7, -111.5, -249.4, -57.600006, -259.9, -50.5, -267, -50.5, -267, -31.200012, -261, 21.5, -261, 25.799988, -215.7, 86.600006, -208, 180.29999, -208, 187.09998, -149, 294.09998, -149, 303.5, -117.5, 303.5, -110.5, 279.3, -94, 293.09998, -94, 300.7, -50.800003, 295.7, -15, 329.5, -2.7000122, 329.5, 21.600006, 277.90002, 19.899994, 297.5, 39, 297.5, 51.100006, 264.3, 108.399994, 246.5, 116.5, 246.5, 130.70001, 197.09998, 161.4, 187.5, 168.79999, 187.5, 204.79999, 125.20001, 220.29999, 117.5, 229.5, 117.5, 228, 88, 228, 82.20001, 196.5, 52.700012, 200.1, 39.5, 215.5, 37.5, 224.79999, 37.5, 237, -60.899994, 258, -81.2, 258, -93, 214.1, -131.5, 189, -180, 189, -186.3, 173.9, -190.1, 157.5, -159.8, 142.79999, -155.8, 102.29999, -176.5, 93.70001, -194.9, 121.20001, -207.5, 126.29999, -207.5, 131.70001, -218.8, 121.20001, -232.2, 139, -255.5, 131, -261.5)
 
-[node name="Drips_solids" type="Node2D" parent="Layers/0 play"]
+[node name="Drips_solids" type="Node2D" parent="Layers/0 play" unique_id=97742010]
 script = ExtResource("20_amb")
 effect = ExtResource("21_drips")
 from_solids = true
 
-[node name="Water" type="Node2D" parent="Layers/0 play"]
-z_as_relative = false
+[node name="Water" type="Node2D" parent="Layers/0 play" unique_id=974791412]
 z_index = 10
+z_as_relative = false
 script = ExtResource("27_water")
 right = 7200.0
 surface_y = 800.0
-depth = 200.0
-deep_at = 110.0
+depth = 100.0
+spacing = 12.0
+stiffness = 0.013
+damping = 0.057
+spread = 0.093
+deep_at = 55.0
+bands = 6
+halftone_size = 8.5
+refraction = 18.5
+clear = 0.47
+foam_width = 6.0
+skim_height = 10.0
+
+[node name="Bone_floating" type="Sprite2D" parent="Layers/0 play"]
+position = Vector2(1800, 808)
+rotation = -1.5708
+scale = Vector2(0.16, 0.16)
+texture = ExtResource("41_bone1")
+flip_h = false
+script = ExtResource("40_floater")
+draft = 8.0
+width = 170.0
+lean = -90.0
+
+[node name="Bone_floating2" type="Sprite2D" parent="Layers/0 play"]
+position = Vector2(3350, 808)
+rotation = -1.3963
+scale = Vector2(0.07, 0.07)
+texture = ExtResource("42_bone2")
+flip_h = true
+script = ExtResource("40_floater")
+draft = 8.0
+width = 110.0
+lean = -80.0
+
+[node name="Bone_floating3" type="Sprite2D" parent="Layers/0 play"]
+position = Vector2(5650, 808)
+rotation = -1.7453
+scale = Vector2(0.09, 0.09)
+texture = ExtResource("41_bone1")
+flip_h = true
+script = ExtResource("40_floater")
+draft = 8.0
+width = 100.0
+lean = -100.0
+
+[node name="Bubbles_below" type="Node2D" parent="Layers/0 play"]
+script = ExtResource("20_amb")
+effect = ExtResource("43_bubbles")
+cap = 40
+
+[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below"]
+polygon = PackedVector2Array(1180, 870, 1240, 870, 1240, 895, 1180, 895)
+
+[node name="Bubbles_below2" type="Node2D" parent="Layers/0 play"]
+script = ExtResource("20_amb")
+effect = ExtResource("43_bubbles")
+cap = 40
+
+[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below2"]
+polygon = PackedVector2Array(3900, 870, 3980, 870, 3980, 895, 3900, 895)
+
+[node name="Bubbles_below3" type="Node2D" parent="Layers/0 play"]
+script = ExtResource("20_amb")
+effect = ExtResource("43_bubbles")
+cap = 40
+
+[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below3"]
+polygon = PackedVector2Array(6150, 870, 6200, 870, 6200, 895, 6150, 895)
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
@@ -282,7 +380,7 @@ position = Vector2(6658, 598)
 scale = Vector2(1.228126, 1.0437499)
 color = Color(0.8627451, 0.95686275, 0.29803923, 1)
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_umtto")
+texture = SubResource("GradientTexture2D_mq05x")
 texture_scale = 2.5
 script = ExtResource("14_3ipv8")
 dot_size = 2.5
@@ -292,47 +390,42 @@ metadata/_custom_type_script = "uid://qapyydbafspf"
 z_index = 201
 script = ExtResource("4_k7clw")
 
-[node name="RockFloat2" type="Sprite2D" parent="Layers" unique_id=1585254327]
+[node name="RockFloat2" type="Sprite2D" parent="Layers/600" unique_id=1585254327]
 position = Vector2(752, 128.00003)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("10_iss36")
 
-[node name="RockFloat6" type="Sprite2D" parent="Layers" unique_id=600048199]
+[node name="RockFloat6" type="Sprite2D" parent="Layers/600" unique_id=600048199]
 position = Vector2(3770, 238)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("10_iss36")
 
-[node name="RockFloat3" type="Sprite2D" parent="Layers" unique_id=1348709069]
-position = Vector2(1427, 884)
-scale = Vector2(0.8037261, 0.81002444)
-texture = ExtResource("11_ofj5t")
-
-[node name="RockFloat4" type="Sprite2D" parent="Layers" unique_id=921483458]
-position = Vector2(1134.0001, 372.00003)
+[node name="RockFloat4" type="Sprite2D" parent="Layers/600" unique_id=921483458]
+position = Vector2(1476, 690.00006)
 scale = Vector2(0.72537905, 0.7310634)
 texture = ExtResource("12_0guks")
 
-[node name="RockFloat5" type="Sprite2D" parent="Layers" unique_id=1770787433]
+[node name="RockFloat5" type="Sprite2D" parent="Layers/600" unique_id=1770787433]
 position = Vector2(2424, 189)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("7_5xxuy")
 
-[node name="RockFloat7" type="Sprite2D" parent="Layers" unique_id=865462922]
-position = Vector2(1572, 706)
+[node name="RockFloat7" type="Sprite2D" parent="Layers/600" unique_id=865462922]
+position = Vector2(1691.9999, 546)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("13_3ipv8")
 
-[node name="RockFloat8" type="Sprite2D" parent="Layers" unique_id=1766016981]
-position = Vector2(1366.9999, 589)
+[node name="RockFloat8" type="Sprite2D" parent="Layers/600" unique_id=1766016981]
+position = Vector2(1299, 720.00006)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("14_umtto")
 
-[node name="RockFloat9" type="Sprite2D" parent="Layers" unique_id=1552027783]
-position = Vector2(1157, 773)
+[node name="RockFloat9" type="Sprite2D" parent="Layers/600" unique_id=1552027783]
+position = Vector2(838, 741)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("15_bpjjo")
 
-[node name="RockFloat10" type="Sprite2D" parent="Layers" unique_id=1098270864]
+[node name="RockFloat10" type="Sprite2D" parent="Layers/600" unique_id=1098270864]
 position = Vector2(2496, 368)
 scale = Vector2(0.5421164, 0.54636467)
 texture = ExtResource("16_7x3me")
@@ -356,7 +449,7 @@ to = &"upper-atmosphere"
 at = &"from-rail"
 size = Vector2(100, 900)
 
-[node name="Npc_sequins" type="Node2D" parent="Pieces"]
+[node name="Npc_sequins" type="Node2D" parent="Pieces" unique_id=1619664911]
 position = Vector2(260, 520)
 script = ExtResource("23_npc")
 id = &"sequins"
@@ -364,12 +457,12 @@ title = "Sequins"
 color = Color(0.85, 0.3, 0.6, 1)
 lines = PackedStringArray("Don\'t mind the sparkle. It doesn\'t mind you either.")
 
-[node name="Sequins" type="Node2D" parent="Pieces/Npc_sequins"]
+[node name="Sequins" type="Node2D" parent="Pieces/Npc_sequins" unique_id=967072097]
 script = ExtResource("20_amb")
 effect = ExtResource("22_glint")
 cap = 40
 
-[node name="Dress" type="Polygon2D" parent="Pieces/Npc_sequins/Sequins"]
+[node name="Dress" type="Polygon2D" parent="Pieces/Npc_sequins/Sequins" unique_id=750665622]
 color = Color(1, 0.9, 0.5, 0.3)
 polygon = PackedVector2Array(-6, -3, 6, -3, 8, 12, -8, 12)
 

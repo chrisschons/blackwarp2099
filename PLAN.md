@@ -11,6 +11,8 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 | 5 | `plans/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock, L1b overlays and gradient light, L3 light sources, L4 day and night town) | done (L5 underground later) |
 | 6 | `plans/particles.md`: P1 sparks (streaks, bounce, embers, effect shader warm-up), P2 debris and dust (shards, settling, lit effects), P3 scenery emitters (AmbientEffect, polygon and edge emitters, glints), P4 wind, P5 dust clouds and a smoke column | done |
 | 7 | `plans/water.md`: spring water along the bottom of rail (SW1 surface and look, SW2 waves and splashes, SW3 being in the water, SW4 chop, floaters, bubbles, lamp reflections) | done |
+| 8 | `plans/wisps.md`: wispy swirls around an object, no halftone (WS1 Taken: dark Ink tendrils with a bright rim, traced outline, WISP particle; WS2 Spirit: additive flame tongues on ribbons) | next |
+| 9 | `plans/terrain.md`: layered terrain pieces (TR1 one scene with back, base and front parts, base behind or over the player, an `occlude` setting for later; TR2 editor hints and collision from the sprite) | ready (independent; can go before water SW4 or wisps) |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.

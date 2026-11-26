@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_drlpj")
-look = PackedVector2Array(10, 0, -5, 5, -8, 0, -5, -5)
+look = PackedVector2Array(25, -1.5, 12, 2, -5, 5, -18.5, 0, -5, -5)
 color = Color(0.76862746, 0.34509805, 0.18431373, 1)
 speed = 620.0
 life = 1.6

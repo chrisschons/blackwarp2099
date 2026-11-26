@@ -29,30 +29,11 @@ drag = 2.0
 gravity = 700.0
 colors = SubResource("Gradient_bk16s")
 particle = 4
-streak = 0.03
 outline = 1.0
 collide = true
 bounce = 0.35
 friction = 0.4
 bounces = 2
-
-[sub_resource type="Curve" id="Curve_14ot4"]
-_data = [Vector2(0, 0.8), 0.0, -0.8000001, 1, 1, Vector2(1, 0), -0.8000001, 0.0, 1, 1]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_cmwni"]
-_data = [Vector2(0, 1), 0.0, -1.0, 1, 1, Vector2(1, 0), -1.0, 0.0, 1, 1]
-point_count = 2
-
-[sub_resource type="Resource" id="Resource_sjhqk"]
-script = ExtResource("1_qp2ss")
-kind = 2
-has_color = true
-color = Color(1, 0.83137256, 0.2784314, 1)
-alpha_over = SubResource("Curve_14ot4")
-life = 0.22
-width = 5.0
-width_over = SubResource("Curve_cmwni")
 
 [sub_resource type="Curve" id="Curve_ember_a"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.85, 1), 0.0, -6.666667, 1, 1, Vector2(1, 0), -6.666667, 0.0, 1, 1]
@@ -83,6 +64,24 @@ flow_strength = 140.0
 flow_scale = 0.02
 flow_speed = 0.6
 colors = SubResource("Gradient_ember")
+
+[sub_resource type="Curve" id="Curve_14ot4"]
+_data = [Vector2(0, 0.8), 0.0, -0.8000001, 1, 1, Vector2(1, 0), -0.8000001, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_cmwni"]
+_data = [Vector2(0, 1), 0.0, -1.0, 1, 1, Vector2(1, 0), -1.0, 0.0, 1, 1]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_sjhqk"]
+script = ExtResource("1_qp2ss")
+kind = 2
+has_color = true
+color = Color(1, 0.83137256, 0.2784314, 1)
+alpha_over = SubResource("Curve_14ot4")
+life = 0.22
+width = 5.0
+width_over = SubResource("Curve_cmwni")
 
 [resource]
 script = ExtResource("2_b2qao")

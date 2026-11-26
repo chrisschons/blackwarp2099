@@ -35,7 +35,7 @@ extends Node
 
 @export_group("Time")
 ## One full day (24 hours) every this many real minutes (0: the clock stands still).
-@export_range(0, 120, 0.5, "suffix:min") var day_minutes: float = 24.0
+@export_range(0, 120, 0.5, "suffix:min") var day_minutes: float = 2.0
 
 @export_group("Camera")
 @export_range(0, 300, 1) var look_ahead: float = 80.0

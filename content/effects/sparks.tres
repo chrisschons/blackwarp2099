@@ -27,12 +27,8 @@ gravity = 600.0
 colors = SubResource("Gradient_spark")
 tint = 0.5
 particle = 4
-streak = 0.03
 outline = 1.0
 collide = true
-bounce = 0.4
-friction = 0.3
-bounces = 1
 
 [sub_resource type="Curve" id="Curve_ember_a"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.85, 1), 0.0, -6.666667, 1, 1, Vector2(1, 0), -6.666667, 0.0, 1, 1]

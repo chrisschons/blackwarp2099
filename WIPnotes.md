@@ -50,3 +50,13 @@ scene depth
 -we ditch sky/inked/atmosphere, whatever we had before. all we need is foreground depth color (darker color if needed) and background depth color (light atmospheric color), then maybe an influence/strength slider for each, 1-100, almost percentage based, so bg depth 100 means any sprites at maybe -1000, are 100% color, everything in between can be liner for now, ramp in future.
 - we dont need sky bench, this should all be easily accessible in scenes. it can still be called atmosphere, im sure it will evolve.
 - no pattern fills or advanced features needed yet. something like a halftone gradient overlay would be per sprite/object, not universal atmosphere
+
+
+
+testing notes:
+- ink still tracks crazy sometimes
+- terrain. player behind play sprites
+- polygon collision for all terrain, need prefab terrain library instead of droping sprites in levels
+- chris - draw some more interesting vector shapes, clouds, bursts, etc
+- chris - draw effects vectors - fire lightning, ink splats,
+- figure out how to experiment with noise/gradient/halftones, more texture (cloudy)

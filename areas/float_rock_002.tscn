@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://mi6ca7ld42bb"]
+
+[ext_resource type="Texture2D" uid="uid://b2d72oyid2g02" path="res://img/terrain/rock-float-1.png" id="1_6ppsi"]
+
+[node name="float_rock_002" type="StaticBody2D" unique_id=956804066]
+
+[node name="RockFloat1" type="Sprite2D" parent="." unique_id=1341604204]
+position = Vector2(-5, 0.5)
+texture = ExtResource("1_6ppsi")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1724602719]
+position = Vector2(-745, -972.5)
+polygon = PackedVector2Array(629, 836, 771, 823, 956, 854, 945, 998, 906, 1145, 853, 1166, 729, 1246, 584, 1231, 547, 1131, 508, 1000, 506, 871)

@@ -10,7 +10,6 @@ speed = 400.0
 lift = 160.0
 gravity = 900.0
 life = 2.2
-bounces = 1
 radius = 7.0
 blast_radius = 110.0
 blast_damage = 8.0

@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://bnb5tvpvsv41c"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
-[ext_resource type="Resource" path="res://content/effects/drip-splash.tres" id="3_s"]
-
-[sub_resource type="Curve" id="Curve_size"]
-_data = [Vector2(0, 0.2), 0.0, 2.6666667, 1, 1, Vector2(0.3, 1), 2.6666667, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
-point_count = 3
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
+[ext_resource type="Resource" uid="uid://7r4eh4e28qme" path="res://content/effects/drip-splash.tres" id="3_s"]
 
 [sub_resource type="Curve" id="Curve_a"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.85, 1), 0.0, -6.666667, 1, 1, Vector2(1, 0), -6.666667, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_size"]
+_data = [Vector2(0, 0.2), 0.0, 2.6666667, 1, 1, Vector2(0.3, 1), 2.6666667, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
 point_count = 3
 
 [sub_resource type="Resource" id="Resource_drip"]
@@ -18,7 +18,6 @@ alpha_over = SubResource("Curve_a")
 rate = 6.0
 from = 4
 from_edge = true
-edge_facing = 90.0
 edge_tolerance = 40.0
 aim = 1
 angle = 1.5708
