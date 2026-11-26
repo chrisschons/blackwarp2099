@@ -1753,3 +1753,38 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
   Full run: **262 of 264**; the same two failing.
 
 **To try:** rail: dive in and shoot (primary and special), throw a bomb into the water from above and from under it, and bomb an enemy or a rock under water. Tune `shot_drag` and `sink_speed` on the water (Splashes group).
+
+## SW4: life on the water (2026-11-26). Stop for Chris. (Last water milestone.)
+
+- **Wind chop** (`Water` → Life: `chop` 4 px, `chop_length` 120 px): waves about `chop` px high per 100 px/s of the area's wind (`Water.chop_amount`), travelling downwind.
+  - The wind is sampled along the surface every 8 columns with `Area.wind_at`, so gusts roughen it where they pass, on the same clock as the smoke, motes and drips.
+  - The push is scaled by the water's damping, so the height holds whatever damping you pick.
+  - While there's wind, the water keeps stepping (it's never calm). That costs ~70 µs a step for the chop, plus the step itself.
+  - In rail (45 px/s, gusts 0.8, your damping 0.057): 1–1.6 px at most.
+- **`Floater`** piece (`areas/pieces/floater.gd`, a Sprite2D):
+  - It rides the surface under it with a spring (`draft`, `bob`, `bob_damp`).
+  - It tilts with the slope across its `width`, plus a fixed `lean`.
+  - It slides down waves, drifts with `wind_share` of the wind, and stops at the water's ends.
+  - The player shoves it. Blasts near the surface throw it (`Water.blast` → `kick`), and it rings the water when it bobs hard.
+  - `Floater.pose(water, x, half, draft)` is the tested rule.
+- **Bubbles from below:** `bubbles-rising.tres` (an `in_water` emitter) on AmbientEffects with a box under the surface; they pop as tiny rings.
+  - **AmbientEffects in world space** (on the play layer at the origin) now pass the area's waters to their particles. Pops and water hits come back through their landings.
+- **Drips meet the water** through the same path: rail's `Drips_solids` drips that reach the water end in a tiny splash, a ring and a push. Every particle hitting the water now gets a tiny ring too. The -300 layer's drips are parallaxed, so they stay out of it.
+- **Lamp reflections** (`reflections`, on): under each lit lamp (`Lamps.brightness`, so only at night unless `always_on`) within 1.2× its radius above the surface, 8 rows of broken dashes in its colour, drawn added.
+  - The dashes ripple with the surface and break and re-form over time, widest and brightest at the top.
+  - They use the lamp's on-screen position, so a parallaxed lamp (rail's is in `200`) reflects where you see it.
+- **In rail:**
+  - Three floating ribcages (`Bone_floating`, `2`, `3` at x ~1800, 3350, 5650; bone-1 / bone-2 on their sides).
+  - Three bubble spots (`Bubbles_below`, `2`, `3` near x 1210, 3940, 6175).
+  - The lamp near x 6650 reflects at night.
+- **Checked** (a scripted run in rail):
+  - The floaters sit on the surface at their lean.
+  - The chop measured as above.
+  - Bubbles rise from the spots.
+  - At 23:00 the lamp's reflection shows as broken yellow dashes under it.
+  - I didn't watch a drip land in the water by eye. The path is the same `step_particle` water hit the tests cover.
+- Tests (`tests/test_water.gd`, 2 new, 22 in all): a floater's height and tilt follow the surface and its slope (and ride up on a bump); chop is 0 with no wind, scales with it, and is bigger somewhere with strong gusts. The bubble pop test is from SW3. Full run: **264 of 266**; the same two failing.
+
+**To try:** rail by day: watch the water move with the gusts, push a ribcage along with the player, bomb near one. `]` to night near x 6650 for the lamp on the water. On the water: `chop`, `chop_length`, `reflections`; on a bone: `draft`, `bob`, `lean`, `wind_share`.
+
+**Next:** the water plan is done. PLAN.md has wisps and terrain next.

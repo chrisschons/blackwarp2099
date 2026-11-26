@@ -134,6 +134,20 @@ const CALM: float = 0.05
 @export_range(0, 10, 0.1) var shot_drag: float = 1.4
 @export_range(0, 600, 5, "suffix:px/s") var sink_speed: float = 110.0
 
+@export_group("Life")
+## Wind chop: waves about this high (px) per 100 px/s of the area's wind (so gusts roughen it),
+## travelling downwind, this long. 0: none.
+@export_range(0, 20, 0.1, "suffix:px") var chop: float = 4.0
+@export_range(20, 1000, 5, "suffix:px") var chop_length: float = 120.0
+## Lit lamps above the surface shimmer on it (a broken, rippling streak under each).
+@export var reflections: bool = true
+
+## Chop: the wind is sampled every this many columns.
+const CHOP_SAMPLE: int = 8
+## Lamp reflections: within this many of a lamp's radius above the surface; rows of dashes.
+const REFLECT_REACH: float = 1.2
+const REFLECT_ROWS: int = 8
+
 ## The most any one push gives a column (px per step).
 const MAX_PUSH: float = 20.0
 ## The wake: only this close under the surface, only this fast, this hard; an effect this often.
@@ -166,6 +180,11 @@ var _top: PackedVector2Array = PackedVector2Array()
 var _bodies: Dictionary = {}
 var _drops: int = 0  ## particle splashes played this step
 var _skim: float = 0.0  ## the player's skim this step (0..1), for the skim loop
+## Floaters riding it (each adds itself); blasts kick them.
+var floaters: Array[Floater] = []
+var _glints: Node2D  ## lamp reflections (drawn added, over the body)
+var _lamps: Array = []  ## lamps that can reflect in it: [LampLight, ...]
+var _lamps_t: float = 0.0
 
 
 func _ready() -> void:
@@ -178,6 +197,12 @@ func _ready() -> void:
 	_body.material = _mat
 	_body.draw.connect(_draw_body)
 	add_child(_body, false, INTERNAL_MODE_FRONT)
+	_glints = Node2D.new()
+	var add: CanvasItemMaterial = CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glints.material = add
+	_glints.draw.connect(_draw_glints)
+	add_child(_glints, false, INTERNAL_MODE_FRONT)
 	_ink = Node2D.new()
 	_ink.draw.connect(_draw_ink)
 	add_child(_ink, false, INTERNAL_MODE_FRONT)
@@ -357,6 +382,10 @@ func blast(p: Vector2, r: float) -> void:
 	var c: Combat = Combat.current
 	if p.y > s and c != null:
 		c.fx.play(EffectDef.find(&"bubble-burst"), { "at": p, "power": clampf(r / 80.0, 0.6, 2.0) })
+	for f: Floater in floaters:  # floaters nearby get thrown
+		var d: Vector2 = f.global_position - p
+		if d.length() < r * 1.5:
+			f.kick((d.normalized() if d != Vector2.ZERO else Vector2.UP) * 320.0 * (1.0 - d.length() / (r * 1.5)))
 	if p.y > s + r:
 		return
 	var k: float = 1.0 - absf(p.y - s) / r
@@ -373,6 +402,7 @@ func particle_hit(at: Vector2, v: Vector2) -> void:
 		var c: Combat = Combat.current
 		if c != null:
 			c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": 0.12, "count": 3 })
+			c.fx.play(EffectDef.find(&"splash-ring"), { "at": at, "radius": 7.0, "power": 0.2 })
 
 
 ## The water whose surface covers global x, or null.
@@ -404,13 +434,38 @@ func _physics_process(delta: float) -> void:
 	if _acc < STEP:
 		return
 	var w: Vector2i = _view_columns(MARGIN)
-	if springs.is_calm(CALM, w.x, w.y):
+	var wind: Dictionary = _area.wind() if _area != null and chop > 0.0 else {}
+	if wind.is_empty() and springs.is_calm(CALM, w.x, w.y):
 		springs.settle(w.x, w.y)
 		_acc = 0.0
 		return
 	while _acc >= STEP:
 		_acc -= STEP
+		if not wind.is_empty():
+			_chop(w, wind)
 		springs.step(w.x, w.y)
+
+
+## The chop's wave height (px) for a wind of `wind_speed` px/s (0 with no wind; stronger gusts,
+## more).
+static func chop_amount(wind_speed: float, chop_px: float) -> float:
+	return chop_px * maxf(wind_speed, 0.0) / 100.0
+
+
+## Wind chop on columns w.x..w.y-1: a travelling push downwind, as strong as the wind where it is.
+func _chop(w: Vector2i, wind: Dictionary) -> void:
+	var s: float = column_step()
+	var k: float = TAU / chop_length
+	var t: float = Area.wind_clock()
+	var dirx: float = signf(cos(deg_to_rad(float(wind.direction))))
+	var xf: Transform2D = global_transform
+	var amt: float = 0.0
+	var d: float = maxf(damping, 0.005)  # (the push that holds a wave this high against the damping)
+	for i: int in range(w.x, w.y):
+		var x: float = left + i * s
+		if (i - w.x) % CHOP_SAMPLE == 0:
+			amt = chop_amount(Area.wind_from(wind, xf * Vector2(x, surface_y), t).length(), chop) * d
+		springs.v[i] += amt * (sin(x * k - t * 2.2 * dirx) + 0.5 * sin(x * k * 2.3 - t * 3.1 * dirx + 1.7))
 
 
 ## The player and the enemies: crossing the surface (a push by their vertical speed and a
@@ -487,6 +542,50 @@ func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter(&"time", _t)
 	_redraw()
+	if reflections and _area != null:
+		_lamps_t -= delta
+		if _lamps_t <= 0.0:  # (lamps can come and go; look again now and then)
+			_lamps_t = 2.0
+			_lamps = Lamps.of(_area)._lamps.duplicate()
+		_glints.queue_redraw()
+
+
+## Lamp reflections: under each lit lamp above the surface, rows of broken dashes that ripple,
+## brightest and widest at the top, in the lamp's colour.
+func _draw_glints() -> void:
+	if not reflections or _area == null or _lamps.is_empty():
+		return
+	var glow: float = _area.glow_now()
+	for l: LampLight in _lamps:
+		if not is_instance_valid(l):
+			continue
+		var b: float = Lamps.brightness(l, glow)
+		if b < 0.05:
+			continue
+		var lp: Vector2 = to_local(l.global_position)
+		if not covers(lp.x):
+			continue
+		var above: float = surface_at(lp.x) - lp.y
+		var reach: float = l.radius * REFLECT_REACH
+		if above < 0.0 or above > reach:
+			continue
+		var near: float = 1.0 - 0.6 * above / reach
+		var half: float = 18.0 + l.radius * 0.18 * near
+		for r: int in REFLECT_ROWS:
+			var u: float = float(r) / REFLECT_ROWS
+			var y0: float = 4.0 + r * 5.0
+			var hw: float = half * (1.0 - 0.55 * u)
+			var wob: float = sin(_t * 2.1 + r * 1.3) * 3.0
+			var c: Color = Color(l.color, minf(1.0, b) * 0.95 * near * (1.0 - 0.8 * u))
+			var x: float = lp.x - hw
+			var seg: int = 0
+			while x < lp.x + hw:
+				var on: float = sin(seg * 1.7 + _t * 3.0 + r * 2.1) + sin(seg * 0.63 - _t * 1.4 + r)
+				if on > 0.2:
+					var y: float = surface_at(x) + y0
+					_glints.draw_line(Vector2(x + wob, y), Vector2(x + wob + 5.0, y), c, 3.0)
+				x += 6.0
+				seg += 1
 
 
 func _rebuild() -> void:

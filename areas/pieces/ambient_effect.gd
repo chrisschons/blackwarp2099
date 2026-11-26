@@ -163,12 +163,23 @@ func _physics_process(delta: float) -> void:
 		w.xf = global_transform
 		w.inv = global_transform.affine_inverse()
 		w.t = Area.wind_clock()
+	# Water: only in world space (an emitter on the play layer at the origin), where its points are
+	# the water's.
+	var waters: Array[Water] = _area.waters if _area != null and global_transform.is_equal_approx(Transform2D.IDENTITY) \
+		else ([] as Array[Water])
 	for q: Dictionary in _g.parts:
-		Fx.step_particle(q, q.L, delta, _t, _solids, _landed, w)
+		Fx.step_particle(q, q.L, delta, _t, _solids, _landed, w, waters)
 	if _g.parts.size() > cap:
 		_g.parts = _g.parts.slice(_g.parts.size() - cap)
 	_g.parts = _g.parts.filter(func(q: Dictionary) -> bool: return q.life > 0.0)
 	for e: Dictionary in _landed:  # landing effects: their emitters, here, in this space
+		if e.has("water"):  # a drip reaching the water: a tiny splash, a ring, a push
+			(e.water as Water).particle_hit(e.at, e.v)
+			continue
+		if e.has("pop"):  # a bubble reaching the surface
+			if Combat.current != null:
+				Combat.current.fx.play(EffectDef.find(&"splash-ring"), { "at": e.at, "radius": Fx.POP_RING, "power": 0.2 })
+			continue
 		var sub: Dictionary = { "def": e.def, "at": e.at, "dir": e.dir, "color": (e.def as EffectDef).color,
 			"power": 1.0, "set": {}, "count": -1 }
 		for L: EffectLayer in (e.def as EffectDef).layers:

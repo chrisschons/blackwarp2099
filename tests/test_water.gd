@@ -342,3 +342,33 @@ func test_a_bubble_pops_at_the_surface() -> void:
 	assert_object(landed[0].pop).is_same(w)
 	assert_float((landed[0].at as Vector2).y).is_equal_approx(100.0, EPS)
 	w.queue_free()
+
+
+# ---- SW4: life on the water ----
+
+func test_a_floater_rides_the_surface_and_its_slope() -> void:
+	var w: Water = _water(400.0)
+	w.surface_y = 100.0
+	var flat: Vector2 = Floater.pose(w, 200.0, 24.0, 4.0)
+	assert_float(flat.x).is_equal_approx(104.0, EPS)  # on the surface, its draft under
+	assert_float(flat.y).is_equal_approx(0.0, EPS)
+	for i: int in w.columns():  # a slope: 1 px down for every column (8 px) to the right
+		w.springs.h[i] = float(i)
+	var on: Vector2 = Floater.pose(w, 200.0, 24.0, 4.0)
+	assert_float(on.x).is_equal_approx(w.surface_at(200.0) + 4.0, EPS)
+	assert_float(on.y).is_equal_approx(atan(1.0 / 8.0), 0.001)  # tilted down to the right
+	for i: int in w.columns():  # a bump: up, so it rides higher
+		w.springs.h[i] = -10.0
+	assert_float(Floater.pose(w, 200.0, 24.0, 4.0).x).is_equal_approx(94.0, EPS)
+
+
+func test_chop_follows_the_wind_and_its_gusts() -> void:
+	assert_float(Water.chop_amount(0.0, 0.3)).is_equal(0.0)  # no wind: still
+	assert_float(Water.chop_amount(90.0, 4.0)).is_equal_approx(3.6, EPS)
+	var steady: float = 0.0
+	var gusty: float = 0.0
+	for i: int in 200:
+		var p: Vector2 = Vector2(i * 37.0, 800.0)
+		steady = maxf(steady, Water.chop_amount(Area.wind_at(p, 3.0, 0.0, 45.0, 0.0, 500.0, 240.0).length(), 0.3))
+		gusty = maxf(gusty, Water.chop_amount(Area.wind_at(p, 3.0, 0.0, 45.0, 1.0, 500.0, 240.0).length(), 0.3))
+	assert_float(gusty).is_greater(steady * 1.3)  # strong gusts: bigger chop somewhere
