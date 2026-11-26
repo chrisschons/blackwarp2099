@@ -73,3 +73,54 @@ func test_float_rock_001_has_all_three_parts() -> void:
 	assert_int(_z(p, ^"Back")).is_equal(TerrainPiece.BACK)
 	assert_int(_z(p, ^"Front")).is_equal(TerrainPiece.FRONT)
 	assert_bool((p.get_node(^"CollisionPolygon2D") as CollisionPolygon2D).polygon.is_empty()).is_false()
+
+
+## TR2: a filled square inside a transparent border traces to (about) that square.
+func test_trace_of_a_square_is_the_square() -> void:
+	var img: Image = Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(16, 16, 32, 32), Color.WHITE)
+	var poly: PackedVector2Array = TerrainPiece.trace(img, 0.5, 0, 1.0)
+	assert_int(poly.size()).is_greater_equal(4)
+	var r: Rect2 = Rect2(poly[0], Vector2.ZERO)
+	for p: Vector2 in poly:
+		r = r.expand(p)
+	assert_vector(r.position).is_equal_approx(Vector2(16, 16), Vector2(2, 2))
+	assert_vector(r.end).is_equal_approx(Vector2(48, 48), Vector2(2, 2))
+
+
+func test_trace_grows_and_ignores_empty_images() -> void:
+	var img: Image = Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	assert_bool(TerrainPiece.trace(img).is_empty()).is_true()
+	img.fill_rect(Rect2i(16, 16, 32, 32), Color.WHITE)
+	var poly: PackedVector2Array = TerrainPiece.trace(img, 0.5, 4, 1.0)
+	var r: Rect2 = Rect2(poly[0], Vector2.ZERO)
+	for p: Vector2 in poly:
+		r = r.expand(p)
+	assert_float(r.size.x).is_greater(34.0)
+
+
+## Traced into a piece: the polygon lands round the Base sprite, in the collision node's space.
+func test_trace_collision_follows_the_base_transform() -> void:
+	var img: Image = Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(16, 16, 32, 32), Color.WHITE)
+	var p: TerrainPiece = auto_free(_piece([&"Base"]))
+	var base: Sprite2D = p.get_node(^"Base")
+	base.texture = ImageTexture.create_from_image(img)
+	base.position = Vector2(100, 0)
+	var col: CollisionPolygon2D = CollisionPolygon2D.new()
+	col.name = &"CollisionPolygon2D"
+	col.position = Vector2(-10, -10)
+	p.add_child(col)
+	add_child(p)
+	p.trace_grow = 0
+	p.trace_detail = 1.0
+	p.trace_collision()
+	var r: Rect2 = Rect2(col.polygon[0], Vector2.ZERO)
+	for v: Vector2 in col.polygon:
+		r = r.expand(v)
+	# Square spans -16..16 about the centred sprite at (100, 0); the polygon node sits at (-10, -10).
+	assert_vector(r.position).is_equal_approx(Vector2(94, -6), Vector2(2, 2))
+	assert_vector(r.end).is_equal_approx(Vector2(126, 26), Vector2(2, 2))

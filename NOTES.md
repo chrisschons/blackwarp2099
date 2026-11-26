@@ -1877,3 +1877,14 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail, the rock at the top right (`float_Rock_001`): fly behind the bone sticking out to the right (it covers you), past the bone at lower left (you're over it), and bump the rock. Open `areas/terrain/float_rock_001.tscn` and tick `base_over`: the rock draws over the player. Move the bones where they suit the art.
 
 **Next:** TR2 (part hints in the editor, trace collision from the sprite, how-to).
+
+## TR2: authoring comfort (2026-11-26). `plans/terrain.md`.
+
+- **Part hints:** while a TerrainPiece (or one of its parts) is selected in the editor, each part with art gets an outline and its name: Back blue, Base green, Front orange. Drawn by an internal child at the top z (never saved, not made in game).
+- **Trace collision:** inspector group *Trace collision* with a **Trace collision from Base** button. It traces `Base`'s opaque pixels (`BitMap.create_from_image_alpha` + `grow_mask` + `opaque_to_polygons`, largest outline kept) into the `CollisionPolygon2D`, following Base's position, rotation, scale, region and flips and the polygon node's own transform. Undoable (Ctrl+Z). Knobs: `trace_alpha` (0.5), `trace_grow` (2 px), `trace_detail` (6 px; higher = fewer points). Written fresh (WS1's tracer doesn't exist yet); `TerrainPiece.trace(img, …)` is static so wisps can reuse it.
+- **How-to** at the top of `terrain_piece.gd` (added in TR1, updated for the button and hints).
+- Tests: a filled square in a transparent border traces to the square (±2 px); growing widens it, an empty image gives nothing; a trace into a piece lands round the Base sprite in the polygon node's space. 9 in the suite.
+
+**To try:** make a new rock: right-click `areas/pieces/terrain_piece.tscn` > New Inherited Scene, save it as `areas/terrain/rock_float_05.tscn`, drag `img/terrain/rock-float-5.png` onto `Base`, select the root, press *Trace collision from Base*, nudge points, done. Select `float_rock_001` to see the three outlines. If the button or the outlines do nothing, say so: they rely on the editor registering `EditorInterface` as an engine singleton, which the headless tests can't check.
+
+**Next:** terrain plan done. The occlusion effect (reads `occlude`, `occlude_radius`) is a later plan.
