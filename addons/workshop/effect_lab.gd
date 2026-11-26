@@ -15,6 +15,9 @@ const ROW: float = 24.0
 const LABEL_W: float = 150.0
 const EDGE: float = 6.0
 const GAME_VIEW: float = 540.0  ## world units the game shows top to bottom
+## Sprites the preview's host can wear.
+const WEARERS: Array[String] = ["res://img/sprites/pon.png", "res://img/npc/npc-wanda.png",
+	"res://img/npc/npc-merchant.png", "res://img/sprites/drill-bulb.png", "res://img/sprites/test-bossman/body.png"]
 
 var _def: EffectDef
 var _viewport: SubViewport
@@ -92,12 +95,23 @@ func _build_preview() -> void:
 		_put("ground", on)
 		_fx.set(&"ground", on))
 	bar.add_child(ground)
+	var wear: OptionButton = OptionButton.new()
+	wear.tooltip_text = "A sprite the host wears (effects emitting from the host's outline use it). Drag in the preview to move the host."
+	wear.add_item("No wearer")
+	for w: String in WEARERS:
+		wear.add_item(w.get_file().get_basename())
+	wear.select(maxi(0, WEARERS.find(str(_opt("wearer", ""))) + 1))
+	wear.item_selected.connect(func(i: int) -> void:
+		_put("wearer", WEARERS[i - 1] if i > 0 else "")
+		_set_wearer())
+	bar.add_child(wear)
 	_button(bar, "Restart", "reload", func() -> void: _fx.call(&"restart"))
 	_button(bar, "Effect", "effects", func() -> void:
 		_selected = -1
 		view.call(&"inspect", _def, path.get_file()), "Show the whole effect in the inspector")
 	var box: SubViewportContainer = SubViewportContainer.new()
 	box.stretch = true
+	box.gui_input.connect(_on_preview_input)
 	box.custom_minimum_size = Vector2(320, 300)
 	add_child(box)
 	_viewport = SubViewport.new()
@@ -111,7 +125,35 @@ func _build_preview() -> void:
 	_fx = FX_PREVIEW.new()
 	_viewport.add_child(_fx)
 	_fx.set(&"ground", _opt("ground", false))
+	_set_wearer()
 	_set_backdrop()
+
+
+func _set_wearer() -> void:
+	var p: String = str(_opt("wearer", ""))
+	_fx.set(&"wearer", load(p) as Texture2D if p != "" and ResourceLoader.exists(p) else null)
+	_fx.call(&"restart")
+
+
+## Holding the left button in the preview drags the host (to judge the trailing by hand).
+func _on_preview_input(event: InputEvent) -> void:
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.pressed:
+			_fx.set(&"drag_to", _to_world(mb.position))
+			var d: EffectDef = _fx.get(&"def")
+			if d != null and not d.loop:
+				_fx.call(&"restart")
+		else:
+			_fx.set(&"drag_to", null)
+		return
+	var mm: InputEventMouseMotion = event as InputEventMouseMotion
+	if mm != null and _fx.get(&"drag_to") != null:
+		_fx.set(&"drag_to", _to_world(mm.position))
+
+
+func _to_world(at: Vector2) -> Vector2:
+	return _viewport.get_canvas_transform().affine_inverse() * at
 
 
 func _set_backdrop() -> void:

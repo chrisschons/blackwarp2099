@@ -29,6 +29,9 @@ static var DOT: Texture2D = _make_dot(64)
 static var STREAK: Texture2D = _make_streak(128, 32)
 ## A 4-point star (two crossed tapered strokes and a bright middle): glints and sequins.
 static var GLINT: Texture2D = _make_glint(64)
+## A soft teardrop curving a little toward its tail (left) from a round head (right), its edges
+## feathered (so a metaball cut melts them into tendrils): wisps draw as it, like STREAK.
+static var WISP: Texture2D = _make_wisp(128, 48)
 ## Jagged white pieces with an ink edge (debris), one picked per shard particle.
 static var SHARDS: Array[Texture2D] = _make_shards(6, 48)
 ## A settled particle turns to ink over the first half of this, then fades out over the second.
@@ -113,6 +116,7 @@ func _warm_shaders() -> void:
 	var plain: Node2D = Node2D.new()  # the streak texture's first use, unshaded
 	plain.draw.connect(func() -> void:
 		streak(plain, at, 0.0, 1.0, 0.5, Color(1, 1, 1, WARM_ALPHA))
+		streak(plain, at, 0.0, 1.0, 0.5, Color(1, 1, 1, WARM_ALPHA), WISP)
 		for tex: Texture2D in SHARDS:
 			plain.draw_texture_rect(tex, Rect2(Vector2.ZERO, Vector2.ONE), false, Color(1, 1, 1, WARM_ALPHA))
 		plain.draw_set_transform(Vector2.ZERO))
@@ -186,6 +190,7 @@ func play(def: EffectDef, args: Dictionary = {}) -> Dictionary:
 	for L: EffectLayer in def.layers:
 		inst.fired.append(false)
 		inst.acc.append(0.0)
+	_outline_shapes(inst)
 	_own_layer(inst)
 	for i: int in def.layers.size():
 		var L: EffectLayer = def.layers[i]
@@ -201,6 +206,27 @@ func play(def: EffectDef, args: Dictionary = {}) -> Dictionary:
 	if more:
 		_live.append(inst)
 	return inst
+
+
+## Layers emitting from the host's outline get its silhouette (HostOutline, in the host's space,
+## one EmitShape per layer for its edge facing) and the host's transform (`xf`, kept up to date).
+static func _outline_shapes(inst: Dictionary) -> void:
+	var host: Node2D = inst.host
+	if host == null:
+		return
+	var polys: Array[PackedVector2Array] = []
+	var traced: bool = false
+	for L: EffectLayer in (inst.def as EffectDef).layers:
+		if L.kind != EffectLayer.Kind.EMITTER or L.from != EffectLayer.From.OUTLINE:
+			continue
+		if not traced:
+			polys = HostOutline.of(host)
+			traced = true
+		if polys.is_empty():
+			return
+		var shapes: Dictionary = inst.get_or_add("shapes", {})
+		shapes[L] = EmitShape.build(polys, L.edge_facing, L.edge_tolerance)
+		inst.xf = host.global_transform
 
 
 func _group(inst: Dictionary) -> Dictionary:
@@ -389,13 +415,25 @@ static func emit_into(g: Dictionary, inst: Dictionary, L: EffectLayer, n: int) -
 				p += Vector2.from_angle(aim + PI / 2.0) * (randf() - 0.5) * L.from_size.x
 			EffectLayer.From.BOX:
 				p += Vector2((randf() - 0.5) * L.from_size.x, (randf() - 0.5) * L.from_size.y)
-			EffectLayer.From.POLYGON:  # (the shape is in the emitter's own space)
+			EffectLayer.From.POLYGON, EffectLayer.From.OUTLINE:  # (the shape is in the emitter's own space)
 				var at: Dictionary = EmitShape.sample((inst.get("shapes", {}) as Dictionary).get(L, {}), L.from_edge,
 					randf(), randf(), randf())
-				if at.is_empty():  # (no shape, or no edges facing that way)
-					return
-				p = at.p
 				var off: float = (randf() - 0.5) * L.arc if L.arc < TAU else 0.0
+				if at.is_empty() and L.from == EffectLayer.From.OUTLINE:  # (no outline: a circle round it)
+					var fa: float = randf() * TAU
+					at = { "p": Vector2.from_angle(fa) * L.from_radius * (1.0 if L.from_edge else sqrt(randf())),
+						"n": Vector2.from_angle(fa), "t": Vector2.from_angle(fa + PI / 2.0) }
+					p = inst.at + at.p
+				elif at.is_empty():  # (no shape, or no edges facing that way)
+					return
+				elif L.from == EffectLayer.From.OUTLINE:  # the host's space → the world
+					var xf: Transform2D = inst.get("xf", Transform2D(0.0, inst.at))
+					p = xf * (at.p as Vector2)
+					for k: String in ["n", "t"]:
+						if at.has(k):
+							at[k] = xf.basis_xform(at[k]).normalized()
+				else:
+					p = at.p
 				if L.aim == EffectLayer.Aim.NORMAL and at.has("n"):
 					a = (at.n as Vector2).angle() + L.angle + off
 				elif L.aim == EffectLayer.Aim.ALONG and at.has("t"):
@@ -493,6 +531,8 @@ func _physics_process(delta: float) -> void:
 						inst.dir = v.normalized()
 				inst.prev = now
 				inst.at = now
+				if inst.has("xf"):
+					inst.xf = h.global_transform
 		for i: int in def.layers.size():
 			var L: EffectLayer = def.layers[i]
 			if not inst.fired[i] and inst.t >= L.at and not inst.stopped:
@@ -822,6 +862,25 @@ static func _make_streak(w: int, h: int) -> Texture2D:
 	return ImageTexture.create_from_image(img)
 
 
+## The wisp: along x from a pointed tail (left) to a round head (right), its middle line bending
+## (a quarter of its height) toward the tail; alpha falls off softly across it.
+static func _make_wisp(w: int, h: int) -> Texture2D:
+	var img: Image = Image.create(w, h, true, Image.FORMAT_RGBA8)
+	var mid: float = (h - 1) / 2.0
+	var cap: float = h * 0.4 / w  # (the head's round end, as a share of the length)
+	for x: int in w:
+		var u: float = (x + 0.5) / w
+		var k: float = pow(u / (1.0 - cap), 1.4) if u < 1.0 - cap else sqrt(maxf(0.0, 1.0 - pow((u - 1.0 + cap) / cap, 2.0)))
+		var half: float = k * h * 0.4
+		var bend: float = pow(1.0 - u, 2.0) * h * 0.25
+		for y: int in h:
+			var d: float = absf(y - mid - bend)
+			var a: float = 1.0 - smoothstep(half * 0.35, half + 1.0, d) if half > 0.0 else 0.0
+			img.set_pixel(x, y, Color(1, 1, 1, a * clampf(u * 4.0, 0.0, 1.0)))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 static func _make_glint(px: int) -> Texture2D:
 	var img: Image = Image.create(px, px, true, Image.FORMAT_RGBA8)
 	var mid: float = (px - 1) / 2.0
@@ -883,9 +942,30 @@ func _draw() -> void:
 
 
 ## A streak along `angle`, its head at p: half as wide as `size`'s diameter, `length` long behind.
-static func streak(n: CanvasItem, p: Vector2, angle: float, length: float, size: float, c: Color) -> void:
+## (`tex`: another stroke texture drawn the same way: WISP.)
+static func streak(n: CanvasItem, p: Vector2, angle: float, length: float, size: float, c: Color,
+		tex: Texture2D = null) -> void:
 	n.draw_set_transform(p, angle)
-	n.draw_texture_rect(STREAK, Rect2(-length, -size, length + size, size * 2.0), false, c)
+	n.draw_texture_rect(tex if tex != null else STREAK, Rect2(-length, -size, length + size, size * 2.0), false, c)
+
+
+## The texture a particle is drawn as (one textured quad each, so they batch); null for those
+## drawn as polygons (splats).
+static func particle_texture(L: EffectLayer, q: Dictionary = {}) -> Texture2D:
+	match L.particle:
+		EffectLayer.Particle.STREAK:
+			return STREAK
+		EffectLayer.Particle.WISP:
+			return WISP
+		EffectLayer.Particle.GLINT:
+			return GLINT
+		EffectLayer.Particle.SHARD:
+			return SHARDS[q.get("shard", 0)]
+		EffectLayer.Particle.SPRITE:
+			return L.texture
+		EffectLayer.Particle.SPLAT:
+			return null
+	return DOT
 
 
 static func draw_group(n: CanvasItem, g: Dictionary) -> void:
@@ -957,6 +1037,11 @@ static func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: f
 			if v.length_squared() > 1.0:
 				q.rot = v.angle()
 			streak(n, p, q.rot, streak_length(v.length(), L.streak, size), size, c)
+			n.draw_set_transform(Vector2.ZERO)
+		EffectLayer.Particle.WISP:  # a soft teardrop along its way, never shorter than twice its size
+			if v.length_squared() > 1.0:
+				q.rot = v.angle()
+			streak(n, p, q.rot, streak_length(v.length(), L.streak, size * 2.0), size, c, WISP)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.GLINT:  # a star whose size pulses in and out over its life
 			var u: float = clampf(1.0 - q.life / q.max, 0.0, 1.0)

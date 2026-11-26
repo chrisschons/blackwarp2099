@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" uid="uid://bh6rc0u78qfq3" path="res://behaviours/enemies/hover.gd" id="1_8uafx"]
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="2_54ujq"]
+[ext_resource type="Resource" path="res://content/effects/taken.tres" id="3_taken"]
+
+[sub_resource type="Resource" id="Resource_h4jbr"]
+script = ExtResource("1_8uafx")
+
+[resource]
+script = ExtResource("2_54ujq")
+name = "Taken drifter"
+color = Color(0.62, 0.66, 0.78, 1)
+look = 2
+aura = ExtResource("3_taken")
+hp = 8.0
+radius = 14.0
+respawn = 3.0
+ink = 4
+scrap = 1
+brain = SubResource("Resource_h4jbr")

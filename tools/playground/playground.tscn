@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
+[ext_resource type="Script" path="res://game/enemy.gd" id="enemy"]
+[ext_resource type="Resource" path="res://content/enemies/taken-drifter.tres" id="taken_drifter"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
@@ -119,6 +121,11 @@ polygon = PackedVector2Array(2400, 1700, 2520, 1700, 2520, 2000, 2400, 2000)
 script = ExtResource("trajectory")
 
 [node name="Enemies" type="Node2D" parent="."]
+
+[node name="TakenDrifter" type="Node2D" parent="Enemies"]
+position = Vector2(1760, 900)
+script = ExtResource("enemy")
+def = ExtResource("taken_drifter")
 
 [node name="Player" type="CharacterBody2D" parent="."]
 position = Vector2(1500, 1000)

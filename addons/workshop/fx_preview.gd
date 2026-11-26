@@ -20,11 +20,23 @@ var ground: bool = false:
 		queue_redraw()
 ## How far under the centre the ground is.
 const GROUND_DROP: float = 90.0
+## A picture the host wears (so effects emitting from the host's outline have one), or null.
+var wearer: Texture2D:
+	set(v):
+		wearer = v
+		if _sprite != null:
+			_sprite.texture = v
+			_sprite.scale = Vector2.ONE * (WEARER_HEIGHT / maxf(1.0, v.get_size().y) if v != null else 1.0)
+## The wearer is scaled to this height (world px).
+const WEARER_HEIGHT: float = 70.0
+## Where the mouse holds the host (null: not held); it follows that point instead of circling.
+var drag_to: Variant = null
 
 var _host: Node2D
 var _inst: Dictionary = {}
 var _since: float = 0.0
 var _a: float = 0.0
+var _sprite: Sprite2D
 
 
 func _ready() -> void:
@@ -35,11 +47,17 @@ func _ready() -> void:
 		Fx.STREAK = Fx._make_streak(128, 32)
 	if Fx.GLINT == null:
 		Fx.GLINT = Fx._make_glint(64)
+	if Fx.WISP == null:
+		Fx.WISP = Fx._make_wisp(128, 48)
 	if Fx.SHARDS.is_empty():
 		Fx.SHARDS = Fx._make_shards(6, 48)
 	super()
 	_host = Node2D.new()
+	_host.show_behind_parent = true  # (the wearer under the effect)
 	add_child(_host)
+	_sprite = Sprite2D.new()
+	_host.add_child(_sprite)
+	wearer = wearer
 
 
 ## Seconds since the effect last started (the timeline's playhead).
@@ -57,7 +75,7 @@ func restart() -> void:
 		return
 	var a: Dictionary = args.duplicate()
 	a["at"] = center
-	if moving or def.loop:
+	if moving or def.loop or drag_to != null:
 		a["host"] = _host
 	_inst = play(def, a)
 
@@ -66,7 +84,9 @@ func _process(delta: float) -> void:
 	if not running or _host == null:
 		return
 	var radius: float = 110.0
-	if moving:
+	if drag_to != null:  # held: eases after the mouse (so a quick flick still reads as speed)
+		_host.position = _host.position.lerp(drag_to, 1.0 - exp(-delta * 30.0))
+	elif moving:
 		_a += delta * host_speed / radius
 		_host.position = center + Vector2.from_angle(_a) * radius
 	else:

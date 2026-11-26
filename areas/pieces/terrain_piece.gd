@@ -61,18 +61,9 @@ var _selected: bool = false
 ## The largest opaque outline of `img`, in image pixels: alpha over `alpha` counts, grown by `grow`
 ## pixels, simplified by `detail`. Empty when nothing is opaque.
 static func trace(img: Image, alpha: float = 0.5, grow: int = 2, detail: float = 6.0) -> PackedVector2Array:
-	var im: Image = img
-	if im.is_compressed():
-		im = img.duplicate() as Image
-		im.decompress()
-	var bm: BitMap = BitMap.new()
-	bm.create_from_image_alpha(im, alpha)
-	var rect: Rect2i = Rect2i(Vector2i.ZERO, bm.get_size())
-	if grow > 0:
-		bm.grow_mask(grow, rect)
 	var best: PackedVector2Array = PackedVector2Array()
 	var best_area: float = 0.0
-	for poly: PackedVector2Array in bm.opaque_to_polygons(rect, detail):
+	for poly: PackedVector2Array in HostOutline.trace(img, grow, detail, alpha):
 		var a: float = absf(_area(poly))
 		if a > best_area:
 			best_area = a

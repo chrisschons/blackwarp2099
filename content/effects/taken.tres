@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_tkn01"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_tkn02"]
+
+[sub_resource type="Curve" id="Curve_tksize"]
+_data = [Vector2(0, 0.55), 0.0, 2.2, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), -1.4, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_tkwisp"]
+script = ExtResource("1_tkn01")
+has_color = true
+color = Color(0.043, 0.039, 0.071, 1)
+rate = 80.0
+rate_by_speed = true
+rate_max = 220.0
+rate_range = Vector2(0, 420)
+from = 5
+from_radius = 16.0
+from_edge = true
+aim = 3
+arc = 0.7
+speed = 70.0
+speed_plus = 50.0
+life = 0.3
+life_plus = 0.25
+size = 3.5
+size_plus = 2.5
+size_over = SubResource("Curve_tksize")
+drag = 1.8
+drift = Vector2(0, -26)
+jitter = 1.5
+flow_strength = 260.0
+flow_scale = 0.022
+flow_speed = 0.9
+particle = 7
+streak = 0.35
+
+[sub_resource type="Resource" id="Resource_tkmeta"]
+script = ExtResource("1_tkn01")
+kind = 4
+shader = &"metaball"
+params = {
+"blur": 2.5,
+"threshold": 0.3
+}
+
+[sub_resource type="Resource" id="Resource_tkrim"]
+script = ExtResource("1_tkn01")
+kind = 4
+shader = &"outline"
+params = {
+"color": "#dde8ff",
+"inside": true,
+"width": 2.5
+}
+
+[resource]
+script = ExtResource("2_tkn02")
+name = "Taken"
+color = Color(0.043, 0.039, 0.071, 1)
+loop = true
+layers = Array[ExtResource("1_tkn01")]([SubResource("Resource_tkwisp"), SubResource("Resource_tkmeta"), SubResource("Resource_tkrim")])

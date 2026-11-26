@@ -45,6 +45,8 @@ uniform float posterize_ink = 0.0;
 uniform bool use_outline = false;
 uniform float outline_width = 3.0;
 uniform vec4 outline_color : source_color = vec4(0.043, 0.039, 0.071, 1.0);
+// Inside: the line is the shape's own edge (a rim lit on dark ink), not a ring round it.
+uniform bool outline_inside = false;
 // The layer's look (as in fx/depth.gdshader).
 uniform bool lit = false;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -95,14 +97,26 @@ void fragment() {
 	vec3 col = c.rgb / max(c.a, 0.0001);
 	float a = c.a;
 	float ring = 0.0;
+	float rim = 0.0;
 	float kept = 1.0;  // what fog, bleed and dissolve took away here
 	if (use_metaball) {  // blobs that melt together: cut the blur off hard at a level
 		float cut = smoothstep(threshold - 0.04, threshold + 0.04, c.a);
-		if (use_outline) {  // the outline: just outside the cut
+		if (use_outline && outline_inside) {  // the rim: just inside the cut
+			float band = outline_width * 0.03;
+			rim = cut * (1.0 - smoothstep(threshold + band, threshold + band + 0.04, c.a));
+		} else if (use_outline) {  // the outline: just outside the cut
 			float band = outline_width * 0.03;
 			ring = smoothstep(threshold - band - 0.04, threshold - band, c.a) * (1.0 - cut);
 		}
 		a = cut;
+	} else if (use_outline && outline_inside) {  // the rim: where the neighbours thin out
+		float far = 1.0;
+		for (int i = 0; i < 16; i++) {
+			float t = float(i) * 0.3927;
+			vec2 d = vec2(cos(t), sin(t)) * SCREEN_PIXEL_SIZE * outline_width;
+			far = min(far, textureLod(screen_texture, uv + d, 0.0).a);
+		}
+		rim = smoothstep(0.3, 0.6, a) * (1.0 - smoothstep(0.3, 0.6, far));
 	} else if (use_outline) {  // a line round everything, from the neighbours
 		float near = 0.0;
 		for (int i = 0; i < 16; i++) {
@@ -200,6 +214,7 @@ void fragment() {
 	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(y, 0.5)).rgb : color.rgb;
 	col = mix(col, hz, amount);
 	ink = mix(ink, hz, amount);
+	col = mix(col, ink, rim);
 	vec3 out_rgb = col * a + ink * ring * (1.0 - a);
 	float out_a = a + ring * (1.0 - a);
 	COLOR = vec4(out_rgb, out_a);

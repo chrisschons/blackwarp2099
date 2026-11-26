@@ -11,6 +11,9 @@ enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET,
 @export var look: Look = Look.DUMMY
 ## A rig scene drawn instead of its look (the midboss: test_bossman).
 @export var rig: PackedScene
+## An effect it wears while alive (looping, on it as host: the Taken wisps). Played again when it
+## comes back.
+@export var aura: EffectDef
 
 @export_group("Body")
 @export_range(0, 2000, 0.5, "or_greater") var hp: float = 1.0

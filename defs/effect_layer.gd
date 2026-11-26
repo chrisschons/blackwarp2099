@@ -7,9 +7,9 @@ extends Resource
 
 enum Kind { EMITTER, SHAPE, RIBBON, FEEL, SHADER }
 enum Aim { DIR, FIXED, OUT, NORMAL, ALONG }
-enum From { POINT, CIRCLE, LINE, BOX, POLYGON }
+enum From { POINT, CIRCLE, LINE, BOX, POLYGON, OUTLINE }
 enum Scales { NONE, PLUS, ALL }
-enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK, SHARD, GLINT }
+enum Particle { CIRCLE, DRIP, SPLAT, SPRITE, STREAK, SHARD, GLINT, WISP }
 enum Turn { ALONG, SPIN }
 enum Shape { RING, DISC }
 
@@ -43,7 +43,8 @@ enum Shape { RING, DISC }
 @export var from: From = From.POINT
 @export_range(0, 1000, 1) var from_radius: float = 0.0
 ## Circle or polygon: only on its edge. Polygon: the shape is an AmbientEffect's Polygon2D (or the
-## area's solids); its emitters only.
+## area's solids); its emitters only. Outline: the host's silhouette (HostOutline: an "Outline"
+## Polygon2D child, else its sprites traced, else its own outline(), else a circle of `from_radius`).
 @export var from_edge: bool = false
 ## Polygon edges: only those whose outward normal is within `edge_tolerance` of this (degrees: 0
 ## right, 90 down, -90 up; 180 tolerance: every edge).
@@ -102,6 +103,7 @@ enum Shape { RING, DISC }
 @export_range(3, 24, 1) var splat_points: int = 7
 @export_range(0, 1, 0.05) var splat_rough: float = 0.5
 ## Streak: a tapered stroke along its way, this many seconds of travel long (at least its size).
+## Wisp: a soft, slightly curved teardrop drawn the same way (at least twice its size long).
 ## With `outline`, a longer, wider ink streak goes under it.
 @export_range(0, 0.2, 0.001, "suffix:s") var streak: float = 0.03
 ## Sprite: the picture. Shard: one of a few jagged ink-edged pieces baked at startup (Fx.SHARDS).

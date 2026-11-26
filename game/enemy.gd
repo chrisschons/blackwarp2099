@@ -47,6 +47,7 @@ var part_radius: PackedFloat32Array = []
 ## Its rig, if its def has one (drawn instead of its look).
 var rig: Rig
 var _was_flash: float = 0.0
+var _aura: Dictionary = {}
 var _was_tell: float = 0.0
 
 ## A hunter's home stays this close to the player (under every brain's sight), moving at HUNT_SPEED.
@@ -72,6 +73,7 @@ func _ready() -> void:
 		add_child(rig)
 	if Combat.current != null:
 		Combat.current.enemies.append(self)
+	_wear_aura.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -215,6 +217,22 @@ func die() -> void:
 	visible = false
 
 
+## Its silhouette for effects that emit from it (HostOutline): its body circle (a rig's sprites are
+## traced instead).
+func outline() -> Array[PackedVector2Array]:
+	return [HostOutline.circle(def.radius if def != null else 10.0)]
+
+
+## Plays its def's aura on it (Fx stops it when it dies; _spawn plays it again).
+func _wear_aura() -> void:
+	var combat: Combat = Combat.current
+	if def == null or def.aura == null or combat == null or combat.fx == null or not alive() or not is_inside_tree():
+		return
+	if not _aura.is_empty() and not _aura.get("stopped", true):
+		return
+	_aura = combat.fx.play(def.aura, { "host": self, "color": def.color })
+
+
 ## Was this `once` enemy killed before (in its room, by its node name)?
 static func cleared(e: Enemy) -> bool:
 	var room: Area = Area.current(e)
@@ -246,6 +264,8 @@ func _spawn() -> void:
 	part_radius = []
 	fire = float(def.brain.get("every")) if def.brain != null and def.brain.get("every") != null else 0.0
 	visible = true
+	if is_inside_tree() and not _aura.is_empty():  # (came back: wears it again)
+		_wear_aura.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
