@@ -108,7 +108,8 @@ func test_shader_has_the_haze_and_the_light() -> void:
 		"lit", "tint", "use_light_tex", "light_tex", "brightness", "saturation", "shadow", "shadow_color",
 		"line_lum", "line_sat", "sun_strength", "sun_dir", "sun_color", "sun_rim", "glow", "masked",
 		"glow_mask", "glow_boost", "screen_band", "lamp_strength", "lamp_bands", "lamp_edge", "lamp_dot",
-		"lamp_rim", "lamp_line_dist", "lamp_line_mode", "lamp_hold"])
+		"lamp_rim", "lamp_line_dist", "lamp_line_mode", "lamp_hold", "grid_origin", "grid_scale",
+		"occ_on", "occ_holes", "occ_dot", "occ_angle"])
 
 
 func test_backdrop_depth_from_name() -> void:

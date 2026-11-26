@@ -53,6 +53,14 @@ uniform float lamp_hold[8];
 uniform vec2 grid_origin = vec2(0.0);
 uniform float grid_scale = 1.0;
 
+// Occlusion's halftone cut (plans/occlusion.md OC3), off unless an Occluder turns it on: up to two
+// holes (x, y, radius in framebuffer pixels, amount) where the fill breaks into dots shrinking
+// toward the centre, on a grid `occ_dot` framebuffer pixels apart at `occ_angle`.
+uniform bool occ_on = false;
+uniform vec4 occ_holes[2];
+uniform float occ_dot = 10.0;
+uniform float occ_angle = 0.7854;
+
 varying vec3 drawn; // the colour as drawn (before the time of day): a lamp brings it back
 varying float drawn_key; // its line key (glow-mask parts count as line: lamps skip them too)
 varying vec2 texel; // TEXTURE_PIXEL_SIZE (the Compatibility renderer has none in light())
@@ -92,6 +100,29 @@ void fragment() {
 	COLOR.rgb += COLOR.rgb * m * glow * glow_boost;
 	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(y, 0.5)).rgb : color.rgb;
 	COLOR.rgb = mix(COLOR.rgb, hz, amount);
+	if (occ_on) {
+		vec2 p = SCREEN_UV / SCREEN_PIXEL_SIZE;
+		float ca = cos(occ_angle);
+		float sa = sin(occ_angle);
+		vec2 g = mat2(vec2(ca, -sa), vec2(sa, ca)) * p / occ_dot;
+		float d = length(fract(g) - 0.5);
+		float aa = max(fwidth(d), 0.001);
+		float keep = 1.0;
+		for (int i = 0; i < 2; i++) {
+			vec4 h = occ_holes[i];
+			if (h.w <= 0.0 || h.z <= 0.0) {
+				continue;
+			}
+			float t = distance(p, h.xy) / h.z;
+			if (t >= 1.0) {
+				continue;
+			}
+			float r = 0.72 * smoothstep(0.0, 1.0, t);  // 0.72: a dot that fills its cell
+			float k = 1.0 - smoothstep(r - aa, r + aa, d);
+			keep = min(keep, mix(1.0, k, h.w));
+		}
+		COLOR.a *= keep;
+	}
 }
 
 void light() {

@@ -19,8 +19,12 @@ static var all: Array[Occluder] = []
 ## The halftone cut's radius, in base-resolution screen pixels (HALFTONE, BOTH).
 @export var radius: float = 120.0
 
-## The drawings that hide characters.
-var targets: Array[CanvasItem] = []
+## The drawings that hide characters. HALFTONE and BOTH give each its own depth material.
+var targets: Array[CanvasItem] = []:
+	set(v):
+		targets = v
+		if is_node_ready() and not Engine.is_editor_hint():
+			_prepare()
 ## How much a player is behind it (0–1, eased by the manager): the fade and the halftone follow it.
 var amount_for_player: float = 0.0
 ## Set by the manager each step: some player has it in its covering set.
@@ -36,6 +40,33 @@ func _ready() -> void:
 		return
 	if targets.is_empty() and get_parent() is Sprite2D:
 		targets = [get_parent() as CanvasItem]
+	_prepare()
+
+
+func cuts() -> bool:
+	return mode == Mode.HALFTONE or mode == Mode.BOTH
+
+
+## HALFTONE / BOTH: each target draws with its own copy of the depth material (masked, so the area
+## keeps its layer look and light on it) with the cut switched on.
+func _prepare() -> void:
+	if not cuts():
+		return
+	var area: Area = Area.current(self)
+	for t: CanvasItem in targets:
+		if not is_instance_valid(t):
+			continue
+		var m: ShaderMaterial = t.material as ShaderMaterial
+		if m == null or m.shader == null or m.shader.resource_path != "res://fx/depth.gdshader":
+			m = AtmosphereDef.material({ "color": Color.WHITE, "amount": 0.0 })
+			t.material = m
+		elif not m.get_shader_parameter(&"occ_on"):  # (its own copy: a material can be shared)
+			m = m.duplicate() as ShaderMaterial
+			t.material = m
+		m.set_shader_parameter(&"masked", true)
+		m.set_shader_parameter(&"occ_on", true)
+		if area != null:
+			area.keep_look(t)
 
 
 func _enter_tree() -> void:

@@ -218,3 +218,53 @@ func test_every_outline_shares_one_shader() -> void:
 	var b: OcclusionOutline = auto_free(OcclusionOutline.new())
 	assert_object(a.mat.shader).is_same(b.mat.shader)
 	assert_object(a.mat).is_not_same(b.mat)
+
+
+# ---------------- OC3: the halftone cut ----------------
+
+func test_halftone_keeps_all_outside_none_at_the_centre_more_further_out() -> void:
+	var c: Vector2 = Vector2(500, 400)
+	for a: float in [0.0, 1.0, 2.0, 3.0, 4.0, 5.0]:
+		assert_bool(Occlusion.halftone_keep(c + Vector2.from_angle(a) * 130.0, c, 120.0, 10.0, 0.7854)).is_true()
+	assert_bool(Occlusion.halftone_keep(c, c, 120.0, 10.0, 0.7854)).is_false()
+	var last: float = -1.0
+	for ring: int in [20, 50, 80, 110]:
+		var kept: int = 0
+		for i: int in 400:
+			var p: Vector2 = c + Vector2.from_angle(i * 0.0157 * 4.0) * (ring + (i % 7))
+			if Occlusion.halftone_keep(p, c, 120.0, 10.0, 0.7854):
+				kept += 1
+		var share: float = kept / 400.0
+		assert_float(share).is_greater_equal(last)
+		last = share
+	assert_float(last).is_greater(0.6)
+
+
+func test_hole_radius_follows_the_stretch() -> void:
+	var fin: Transform2D = Transform2D(0.0, Vector2(1.5, 1.5), 0.0, Vector2(10, 0))
+	var h: Vector3 = Occlusion.to_framebuffer(Vector2(100, 200), 120.0, fin)
+	assert_float(h.z).is_equal_approx(180.0, 0.001)
+	assert_float(h.x).is_equal_approx(160.0, 0.001)
+	assert_float(h.y).is_equal_approx(300.0, 0.001)
+
+
+func test_halftone_target_gets_its_own_cut_material_and_none_does_not() -> void:
+	var shared: ShaderMaterial = AtmosphereDef.material({ "color": Color(0.3, 0.4, 0.5), "amount": 0.4 })
+	var cut: Sprite2D = auto_free(Sprite2D.new())
+	cut.material = shared
+	var o: Occluder = Occluder.new()
+	o.mode = Occluder.Mode.HALFTONE
+	cut.add_child(o)
+	add_child(cut)
+	var m: ShaderMaterial = cut.material
+	assert_object(m).is_not_same(shared)
+	assert_bool(m.get_shader_parameter(&"occ_on")).is_true()
+	assert_bool(AtmosphereDef.is_masked(cut)).is_true()
+	assert_float(m.get_shader_parameter(&"amount")).is_equal_approx(0.4, 0.001)  # (the layer's look kept)
+	assert_bool(shared.get_shader_parameter(&"occ_on") == true).is_false()
+	var plain: Sprite2D = auto_free(Sprite2D.new())
+	var po: Occluder = Occluder.new()
+	po.mode = Occluder.Mode.OUTLINE
+	plain.add_child(po)
+	add_child(plain)
+	assert_object(plain.material).is_null()

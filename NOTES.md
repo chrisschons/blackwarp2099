@@ -1951,3 +1951,16 @@ Started on Chris's go-ahead ("do plan/wisps, followed by occlusion"), which I to
 **To try:** the playground, **Fly**, go half behind the rock and the pillar; let the drifter hide behind the rock and shoot it (the outline flashes); the NPC behind the pillar (thinner). Try `Tune` > Occlusion colours and widths, and day and night.
 
 **Next:** OC3 (the halftone cut).
+
+## OC3: the halftone cut (2026-11-26). `plans/occlusion.md`.
+
+- **`fx/depth.gdshader`** gets an occlusion block, off by default (`occ_on`): `occ_holes[2]` (x, y, radius in framebuffer pixels, amount), `occ_dot`, `occ_angle` (45°). Inside a hole the drawing (fill and lines alike) is kept only inside dots on a turned grid, shrinking to nothing at the centre (`fwidth` anti-aliasing), × the amount. Uses `SCREEN_UV / SCREEN_PIXEL_SIZE` for the pixel, so it's right whichever way the framebuffer is flipped.
+- **`HALFTONE` / `BOTH` occluders** give each target its own copy of the depth material (a new one, or a duplicate of the one it had) with `masked` on, so `Area` keeps its layer look and light up to date (new `Area.keep_look(item)` for items made after `apply_air`). Targets changing (`base_over`) get theirs too. `NONE`, `OUTLINE` and `FADE` targets keep the shared layer material. **Not done:** these own materials don't get the area's lamp uniforms (plans/light.md L3), so lamps don't light a halftoned rock. Fine for now; say if it shows.
+- **The manager** feeds up to 2 holes per cutting occluder, one per player whose centre is within `radius` of it, at the occluder's eased player amount, in framebuffer pixels (base-resolution point and `radius` through the viewport's final stretch, `Occlusion.to_framebuffer`); `occ_dot` = `Tune.occlude_dot` (10 px) × the stretch, so it's the same size at any window size and zoom. GDScript twin: `Occlusion.halftone_keep`.
+- **Playground:** the rock is now `BOTH`; the sprite on the `200 rocks` layer is `HALFTONE` (a hand-added Occluder on a scaled layer).
+- **`test_atmosphere`'s shader test** now lists the uniforms the depth shader really has (it was already failing: `grid_origin` and `grid_scale` were missing; the `occ_*` ones are added).
+- Tests (`tests/test_occlusion.gd`, now 19): `halftone_keep` keeps all outside the radius, nothing at the centre, more further out; the hole's radius and centre follow the stretch; a `HALFTONE` target gets its own cut material (not the shared one, look kept, registered as masked), an `OUTLINE` one doesn't. Checked with a render: behind the rock the fill breaks into dots shrinking toward the player, with the outline in the hole.
+
+**To try:** the playground, **Fly**, behind the rock (dots and outline) and the high sprite top left (dots only, on the front layer). Tune `occlude_dot` and the rock's `occlude_radius`.
+
+**Next:** OC4 (Surge, full-screen UI, two players, area changes, tuning, tagging pieces, how-to).

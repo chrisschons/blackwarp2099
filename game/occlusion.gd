@@ -15,7 +15,8 @@ const ALPHA_MIN: float = 0.5
 
 var _debug_layer: CanvasLayer
 var _debug: Node2D
-var _slots: Array[Dictionary] = []  ## (reused) the mask shapes for the character being fed
+var _slots: Array[Dictionary] = []
+var _holes: PackedVector4Array = PackedVector4Array([Vector4.ZERO, Vector4.ZERO])  ## (reused) the mask shapes for the character being fed
 
 
 func _ready() -> void:
@@ -74,6 +75,57 @@ func step(delta: float, view: Rect2) -> void:
 		o.amount_for_player = ease_amount(o.amount_for_player, o.player_behind, delta, Tune.occlude_ease)
 		if o.mode == Occluder.Mode.FADE:
 			o.apply_fade(Tune.occlude_fade_alpha)
+		elif o.cuts():
+			_feed_holes(o)
+
+
+## HALFTONE / BOTH: up to 2 holes, one per player near it, at its eased player amount.
+func _feed_holes(o: Occluder) -> void:
+	var vp: Viewport = get_viewport() if is_inside_tree() else null
+	var fin: Transform2D = vp.get_final_transform() if vp != null else Transform2D.IDENTITY
+	var scale: float = fin.get_scale().x
+	_holes.fill(Vector4.ZERO)
+	var n: int = 0
+	if o.amount_for_player > 0.0:
+		for c: Occludable in Occludable.all:
+			if n >= 2 or c.kind != Occludable.Kind.PLAYER or c.rect.size == Vector2.ZERO:
+				continue
+			if not _near(o, c.rect.get_center(), o.radius):
+				continue
+			var h: Vector3 = to_framebuffer(c.rect.get_center(), o.radius, fin)
+			_holes[n] = Vector4(h.x, h.y, h.z, o.amount_for_player)
+			n += 1
+	for t: CanvasItem in o.targets:
+		var m: ShaderMaterial = t.material as ShaderMaterial if is_instance_valid(t) else null
+		if m == null:
+			continue
+		m.set_shader_parameter(&"occ_holes", _holes)
+		m.set_shader_parameter(&"occ_dot", Tune.occlude_dot * scale)
+
+
+static func _near(o: Occluder, p: Vector2, r: float) -> bool:
+	for sh: Dictionary in o.shapes:
+		if sh.on and (sh.bounds as Rect2).grow(r).has_point(p):
+			return true
+	return false
+
+
+## A base-resolution screen point and radius in framebuffer pixels (x, y, radius), through the
+## window's stretch.
+static func to_framebuffer(p: Vector2, radius: float, final_xf: Transform2D) -> Vector3:
+	var q: Vector2 = final_xf * p
+	return Vector3(q.x, q.y, radius * final_xf.get_scale().x)
+
+
+## The halftone cut's twin (fx/depth.gdshader's occ block): is framebuffer pixel `px` kept with a
+## full-strength hole at `centre`?
+static func halftone_keep(px: Vector2, centre: Vector2, radius: float, spacing: float, angle: float) -> bool:
+	var t: float = px.distance_to(centre) / radius
+	if t >= 1.0:
+		return true
+	var g: Vector2 = Vector2(cos(angle) * px.x + sin(angle) * px.y, -sin(angle) * px.x + cos(angle) * px.y) / spacing
+	var d: float = (Vector2(g.x - floorf(g.x), g.y - floorf(g.y)) - Vector2(0.5, 0.5)).length()
+	return d < 0.72 * smoothstep(0.0, 1.0, t)
 
 
 ## Is c covered by an occluder that outlines (OUTLINE, BOTH)?

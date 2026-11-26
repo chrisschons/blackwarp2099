@@ -26,6 +26,8 @@ extends Node
 @export_range(0.01, 1, 0.01, "suffix:s") var occlude_ease: float = 0.15
 ## FADE occluders fade to this alpha while the player is behind them.
 @export_range(0, 1, 0.05) var occlude_fade_alpha: float = 0.35
+## HALFTONE / BOTH: the dot spacing of the cut, in base-resolution screen pixels.
+@export_range(3, 40, 0.5, "suffix:px") var occlude_dot: float = 10.0
 ## The outline round a character behind OUTLINE / BOTH art, by kind (NPCs are drawn thinner).
 @export var occlude_player_color: Color = Color("#ece4d0")
 @export var occlude_enemy_color: Color = Color("#ff5a3d")

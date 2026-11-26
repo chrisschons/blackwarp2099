@@ -281,6 +281,15 @@ func show_air(to: AtmosphereDef, w: float) -> void:
 	_glow_now = now.glow
 
 
+## `item` (with its own depth material, `masked` on) keeps its layer's look and light from now on
+## (apply_air finds such items itself; this is for ones made after it ran).
+func keep_look(item: CanvasItem) -> void:
+	if _masked.has(item) or not AtmosphereDef.is_masked(item):
+		return
+	_masked[item] = _depth_above(item)
+	AtmosphereDef.set_look(item.material, air().look(_masked[item]))
+
+
 ## The atmosphere in use: live and held areas, the day cycle's look at the hour on this area's own
 ## atmosphere (its day; dusk and night are overlays on it); fixed (or no cycle), the area's own,
 ## else a subtle default.

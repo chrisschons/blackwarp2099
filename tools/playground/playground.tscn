@@ -122,6 +122,7 @@ texture = ExtResource("occ_front")
 
 [node name="Occluder" type="Node" parent="200 rocks/FrontRock"]
 script = ExtResource("occluder")
+mode = 2
 
 [node name="Block0" type="Polygon2D" parent="200 rocks"]
 color = Color(0.05, 0.04, 0.08, 1)
@@ -146,7 +147,7 @@ script = ExtResource("trajectory")
 
 [node name="Rock" parent="OcclusionSpot" instance=ExtResource("terrain_piece")]
 position = Vector2(2050, 1080)
-occlude = 1
+occlude = 3
 
 [node name="Front" parent="OcclusionSpot/Rock" index="2"]
 scale = Vector2(0.5, 0.5)
