@@ -140,8 +140,15 @@ const CROSS_BAND: float = 4.0
 static var _calm: WaterFeelDef
 ## A body that moved further than this in a step jumped (a spawn, a door): no splash.
 const JUMP: float = 240.0
-## Particles hitting the water: this many play an effect per step (the rest just push).
-const DROP_FX_MAX: int = 6
+## How many water effects may play: splashes (droplets, ring and sound), bubbles (trails, bursts,
+## pops) and drops (particles and drips meeting the surface), each up to `_BURST` at once and
+## refilled at `_RATE` a second. Past that they're skipped; the waves still get every push.
+const SPLASH_RATE: float = 8.0
+const SPLASH_BURST: float = 4.0
+const BUBBLE_RATE: float = 14.0
+const BUBBLE_BURST: float = 6.0
+const DROP_RATE: float = 8.0
+const DROP_BURST: float = 3.0
 
 var springs: SpringRow = SpringRow.new()
 var _mat: ShaderMaterial
@@ -158,7 +165,9 @@ var _idx: PackedInt32Array = PackedInt32Array()
 var _top: PackedVector2Array = PackedVector2Array()
 ## Bodies near it: instance id → { prev, under, wake, spray } (crossings, wakes and skims).
 var _bodies: Dictionary = {}
-var _drops: int = 0  ## particle splashes played this step
+var splash_fx: FxBudget = FxBudget.new(SPLASH_RATE, SPLASH_BURST)
+var bubble_fx: FxBudget = FxBudget.new(BUBBLE_RATE, BUBBLE_BURST)
+var drop_fx: FxBudget = FxBudget.new(DROP_RATE, DROP_BURST)
 var _skim: float = 0.0  ## the player's skim this step (0..1), for the skim loop
 ## Floaters riding it (each adds itself); blasts kick them.
 var floaters: Array[Floater] = []
@@ -376,7 +385,7 @@ func is_below(p: Vector2) -> bool:
 ## A splash at global `at` on the surface: droplets, a ring, a sound. Power 1: a body diving in.
 func splash(at: Vector2, power: float, sound: bool = true) -> void:
 	var c: Combat = Combat.current
-	if c == null or power <= 0.0:
+	if c == null or power <= 0.0 or not splash_fx.take():
 		return
 	c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": power,
 		"count": roundi(6.0 + 12.0 * minf(power, 2.0)) })
@@ -406,7 +415,7 @@ func blast(p: Vector2, r: float) -> void:
 	if is_nan(s) or p.y < s - r:
 		return
 	var c: Combat = Combat.current
-	if p.y > s and c != null:
+	if p.y > s and c != null and bubble_fx.take(3.0):
 		c.fx.play(EffectDef.find(&"bubble-burst"), { "at": p, "power": clampf(r / 80.0, 0.6, 2.0) })
 	for f: Floater in floaters:  # floaters nearby get thrown
 		var d: Vector2 = f.global_position - p
@@ -424,12 +433,25 @@ func blast(p: Vector2, r: float) -> void:
 func particle_hit(at: Vector2, v: Vector2) -> void:
 	if f().small_push > 0.0:
 		disturb(local_x(at.x), 10.0, clampf(v.y * 0.002, 0.1, 1.0) * f().small_push)
-	if _drops < DROP_FX_MAX:
-		_drops += 1
+	if drop_fx.take():
 		var c: Combat = Combat.current
 		if c != null:
 			c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": 0.12, "count": 3 })
 			c.fx.play(EffectDef.find(&"splash-ring"), { "at": at, "radius": 7.0, "power": 0.2 })
+
+
+## A puff of `count` bubbles at global `at` (a shot or bomb under water), within the budget.
+func bubbles(at: Vector2, count: int = 1) -> void:
+	var c: Combat = Combat.current
+	if c != null and bubble_fx.take():
+		c.fx.play(EffectDef.find(&"bubble-trail"), { "at": at, "count": count })
+
+
+## A bubble reaching the surface at global `at`: a tiny ring, within the budget (else it just goes).
+func pop(at: Vector2) -> void:
+	var c: Combat = Combat.current
+	if c != null and bubble_fx.take(0.5):
+		c.fx.play(EffectDef.find(&"splash-ring"), { "at": at, "radius": Fx.POP_RING, "power": 0.2 })
 
 
 ## The water whose surface covers global x, or null.
@@ -455,7 +477,9 @@ func _view_columns(pad: float) -> Vector2i:
 
 
 func _physics_process(delta: float) -> void:
-	_drops = 0
+	splash_fx.refill(delta)
+	bubble_fx.refill(delta)
+	drop_fx.refill(delta)
 	_watch(delta)
 	_acc = minf(_acc + delta, STEP * 4.0)
 	if _acc < STEP:

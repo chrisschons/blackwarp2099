@@ -534,3 +534,30 @@ func test_splashes_only_when_crossing() -> void:
 	assert_int(w.splashes).is_equal(1)
 	body.queue_free()
 	w.queue_free()
+
+
+# ---- effect budget ----
+
+func test_fx_budget_limits_bursts_and_refills() -> void:
+	var b: FxBudget = FxBudget.new(8.0, 4.0)
+	var played: int = 0
+	for i: int in 50:  # a volley all at once: only the burst plays
+		if b.take():
+			played += 1
+	assert_int(played).is_equal(4)
+	b.refill(0.25)  # a quarter second: two more
+	assert_bool(b.take()).is_true()
+	assert_bool(b.take()).is_true()
+	assert_bool(b.take()).is_false()
+	b.refill(100.0)  # never past the burst
+	assert_float(b.tokens).is_equal(4.0)
+	assert_bool(b.take(0.5)).is_true()  # (pops cost half)
+	assert_float(b.tokens).is_equal_approx(3.5, EPS)
+
+
+func test_water_effects_draw_on_their_budgets() -> void:
+	var w: Water = _water(400.0)
+	for i: int in 100:  # a flood of drops: the waves get every push, the effects stop at the budget
+		w.particle_hit(Vector2(200.0, 0.0), Vector2(0.0, 300.0))
+	assert_float(w.drop_fx.tokens).is_less(1.0)
+	assert_float(w.springs.v[25]).is_greater(0.0)

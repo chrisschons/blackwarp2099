@@ -1835,3 +1835,25 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
   - Full run: **271 of 273**; the same two failing.
 
 **To try:** rail: dive, skim, shoot and bomb the water. It should be small and quick. Bomb next to a ribcage and watch it settle. Then on `Layers/0 play/Water` set `feel` to `goo.tres` for the jelly. Tune the presets in the Workshop's Water list or by opening them; `interaction` is the one knob for "how much does stuff move it".
+
+## Water effect budget (2026-11-26). Chris's ask after SW5.
+
+- **Problem:** a few bombs blowing near the water flooded Fx with splashes, bubble bursts, pops and particle splashes.
+  - Measured: three volleys of 6 full-charge bombs onto rail's water took the game to ~46 fps, 49 frames over 25 ms (worst 68 ms), ~800 live particles.
+- **`FxBudget`** (`game/fx_budget.gd`): a token bucket, up to `burst` at once, refilled at `rate` a second. Each Water has three:
+
+  | budget | covers | rate / burst |
+  |---|---|---|
+  | `splash_fx` | splashes: droplets, ring, sound | 8 / 4 |
+  | `bubble_fx` | bubble trails, blast bursts (cost 3), pops (cost 0.5) | 14 / 6 |
+  | `drop_fx` | particles and drips meeting the surface | 8 / 3 |
+
+  Past the budget an effect is skipped. The waves still get every push.
+- Everything water-related now goes through the water:
+  - Bullets' bubble trails: `Water.bubbles` (the old 8-a-step cap is gone).
+  - Bubble pops from Fx and AmbientEffects: `Water.pop`.
+  - Particle splashes: the old 6-a-step cap became `drop_fx`.
+- **Measured after:** the same volleys hold 60 fps (300 frames in 5.0 s, worst 16 ms), with live particles peaking at 349.
+- Tests: the budget gives only its burst to a flood, refills at its rate, never past the burst, and a pop costs half. A flood of particle hits on the water spends `drop_fx` but still pushes the waves. Full run: **273 of 275**; the same two failing. One run also failed `test_legendaries`, which passes alone and in two more full runs.
+
+**To try:** rail: drop a handful of bombs into the water together; there's still a splash for each of the first few and bubbles, without the slowdown. The rates are constants at the top of `areas/pieces/water.gd` (`SPLASH_RATE` …).

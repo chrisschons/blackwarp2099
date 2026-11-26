@@ -177,8 +177,7 @@ func _physics_process(delta: float) -> void:
 			(e.water as Water).particle_hit(e.at, e.v)
 			continue
 		if e.has("pop"):  # a bubble reaching the surface
-			if Combat.current != null:
-				Combat.current.fx.play(EffectDef.find(&"splash-ring"), { "at": e.at, "radius": Fx.POP_RING, "power": 0.2 })
+			(e.pop as Water).pop(e.at)
 			continue
 		var sub: Dictionary = { "def": e.def, "at": e.at, "dir": e.dir, "color": (e.def as EffectDef).color,
 			"power": 1.0, "set": {}, "count": -1 }

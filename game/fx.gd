@@ -518,7 +518,7 @@ func _physics_process(delta: float) -> void:
 			if e.has("water"):  # reached a water surface
 				(e.water as Water).particle_hit(e.at, e.v)
 			elif e.has("pop"):  # a bubble reached the surface
-				play(EffectDef.find(&"splash-ring"), { "at": e.at, "radius": POP_RING, "power": 0.2 })
+				(e.pop as Water).pop(e.at)
 			else:
 				play(e.def, { "at": e.at, "dir": e.dir })
 	if _flash.visible:

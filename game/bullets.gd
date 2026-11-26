@@ -53,17 +53,15 @@ var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
 var _room: Area
 var _wet: PackedFloat32Array = []  ## -1: out of water; else seconds to its next bubbles
-var _bubbles_left: int = 0  ## bubble puffs still allowed this step
 ## _water_step's answers.
 const WATER_DRY: int = 0
 const WATER_IN: int = 1
 const WATER_GONE: int = 2
 ## Under water: a shot slower than this (px/s) is spent; bubbles every this many seconds (falling
-## shots and blasts more often), at most this many puffs a step.
+## shots and blasts more often; the water's budget has the last word).
 const WATER_STOP: float = 50.0
 const WATER_BUBBLES: float = 0.12
 const WATER_BUBBLES_BIG: float = 0.05
-const WATER_BUBBLES_MAX: int = 8
 var _mm: MultiMesh
 var _buf: PackedFloat32Array = []
 var _custom: int = 0  ## bullets with a `look` polygon (drawn in _draw)
@@ -154,7 +152,6 @@ func _physics_process(_delta: float) -> void:
 
 func _step(delta: float) -> void:
 	var combat: Combat = Combat.current
-	_bubbles_left = WATER_BUBBLES_MAX
 	var view: Rect2 = _view_rect().grow(OFFSCREEN)
 	var solids: Solids = _room.solids if _room != null else null
 	var waters: Array[Water] = _room.waters if _room != null else ([] as Array[Water])
@@ -410,7 +407,7 @@ func _ricocheted(i: int, p: Vector2) -> void:
 ## `Water.shot_drag`, a falling one (a bomb) sinks toward `Water.sink_speed`, it trails bubbles,
 ## and a blast's life stops running out (it blows only when it hits something). Returns WATER_DRY,
 ## WATER_IN, or WATER_GONE (slowed to a stop: the caller removes it, no blast).
-func _water_step(i: int, p: Vector2, delta: float, waters: Array[Water], combat: Combat) -> int:
+func _water_step(i: int, p: Vector2, delta: float, waters: Array[Water], _combat: Combat) -> int:
 	var w: Water = null
 	var over: Water = null
 	for ww: Water in waters:
@@ -436,8 +433,7 @@ func _water_step(i: int, p: Vector2, delta: float, waters: Array[Water], combat:
 	else:
 		v *= k
 		if v.length() < WATER_STOP:
-			if combat != null:
-				combat.fx.play(EffectDef.find(&"bubble-trail"), { "at": p })
+			w.bubbles(p)
 			return WATER_GONE
 	_vel[i] = v
 	if def.blast_radius > 0.0:
@@ -445,9 +441,7 @@ func _water_step(i: int, p: Vector2, delta: float, waters: Array[Water], combat:
 	_wet[i] -= delta
 	if _wet[i] <= 0.0:
 		_wet[i] = WATER_BUBBLES_BIG if big else WATER_BUBBLES
-		if combat != null and _bubbles_left > 0:
-			_bubbles_left -= 1
-			combat.fx.play(EffectDef.find(&"bubble-trail"), { "at": p, "count": 2 if big else 1 })
+		w.bubbles(p, 2 if big else 1)
 	return WATER_IN
 
 
@@ -464,9 +458,11 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 	if mine:  # settles, arms, and blows (its own blast) when something comes close
 		combat.zones.add({ "kind": &"mine", "at": p, "arm": def.on_blow.arm, "reach": def.on_blow.reach,
 			"life": def.on_blow.life, "blast_r": def.blast_radius,
-			"blast_d": def.blast_damage * Combat.damage_scale(), "color": def.color, "source": source })
+			"blast_d": def.blast_damage * Combat.damage_scale(), "color": def.color, "source": source,
+			"dust": def.blast_dust })
 	elif def.blast_radius > 0.0:
-		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source)
+		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source,
+			def.blast_dust)
 		if split != null:  # a full charge: it splits as it blows
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
@@ -488,7 +484,7 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 			add(def.split_into, p, Vector2.from_angle(a) * def.split_speed, null, source, false,
 				1.0 if k % 2 == 0 else -1.0)
 	if def.ground_run != null:
-		combat.ground_run(p, dir, def.ground_run, charges, def.color, source)
+		combat.ground_run(p, dir, def.ground_run, charges, def.color, source, def.blast_dust)
 
 
 ## An enemy shot touching the player hurts them (radius × 0.7 + the player's, like the JS).
