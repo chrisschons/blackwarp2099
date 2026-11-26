@@ -48,10 +48,19 @@ uniform float lamp_rim[8];
 uniform float lamp_line_dist[8];
 uniform int lamp_line_mode[8]; // 0 black, 1 colour-hold, 2 bleed
 uniform float lamp_hold[8];
+// The lamp fringes' dot grid sits in the layer's own space (layer = (canvas − grid_origin) /
+// grid_scale, fed each frame by the area's Lamps), so it stays put as the camera moves.
+uniform vec2 grid_origin = vec2(0.0);
+uniform float grid_scale = 1.0;
 
 varying vec3 drawn; // the colour as drawn (before the time of day): a lamp brings it back
 varying float drawn_key; // its line key (glow-mask parts count as line: lamps skip them too)
 varying vec2 texel; // TEXTURE_PIXEL_SIZE (the Compatibility renderer has none in light())
+varying vec2 grid; // where this is in its layer (for the lamp fringes' dots)
+
+void vertex() {
+	grid = ((MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - grid_origin) / grid_scale;
+}
 
 void fragment() {
 	float y = clamp((SCREEN_UV.y - screen_band.x) / screen_band.y, 0.0, 1.0);
@@ -89,7 +98,7 @@ void light() {
 	int s = clamp(int(LIGHT_ENERGY + 0.5) - 1, 0, 7);
 	float f = LIGHT_COLOR.a;
 	float n = max(lamp_bands[s], 1.0);
-	float L = banded(f, n, lamp_edge[s], dot_r(FRAGCOORD.xy, max(lamp_dot[s], 1.0)));
+	float L = banded(f, n, lamp_edge[s], dot_r(grid, max(lamp_dot[s], 1.0)));
 	vec2 to = LIGHT_POSITION.xy - LIGHT_VERTEX.xy;
 	float d = length(to);
 	if (f > 0.0 && d > 0.5) {

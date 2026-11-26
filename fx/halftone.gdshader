@@ -4,17 +4,19 @@
 shader_type canvas_item;
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
-// Dot grid spacing, in pixels of a 720-high view, so it looks the same at any window size or
-// display scale. (The JS measured it in the canvas's own pixels.)
+// Dot grid spacing, in world pixels: the grid sits in the world (fed each frame by
+// fx/screen_halftone.gd), so it stays put as the camera moves.
 uniform float size : hint_range(2.0, 40.0, 0.5) = 7.0;
+uniform vec2 shift = vec2(0.0);  // where the world's (0, 0) is on screen
+uniform float zoom = 1.0;
+uniform vec2 view_size = vec2(1280.0, 720.0);
 uniform float strength : hint_range(0.0, 1.0, 0.01) = 0.55;
 // The grid's turn, in degrees.
 uniform float angle : hint_range(0.0, 90.0, 1.0) = 45.0;
 
 void fragment() {
 	vec4 c = textureLod(screen_texture, SCREEN_UV, 0.0);
-	float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
-	vec2 px = SCREEN_UV * vec2(720.0 * aspect, 720.0);
+	vec2 px = (SCREEN_UV * view_size - shift) / zoom;
 	float a = radians(angle);
 	vec2 turned = mat2(vec2(cos(a), -sin(a)), vec2(sin(a), cos(a))) * px / size;
 	float d = length(fract(turned) - 0.5);

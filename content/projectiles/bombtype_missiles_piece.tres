@@ -11,3 +11,4 @@ damage = 2.0
 radius = 4.0
 knock = 60.0
 home_rate = 7.0
+blast_dust = false

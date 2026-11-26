@@ -13,3 +13,4 @@ bounces = 2
 radius = 4.0
 blast_radius = 55.0
 blast_damage = 4.0
+blast_dust = false

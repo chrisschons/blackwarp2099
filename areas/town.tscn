@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dk4xy8jhwg1s3"]
 
 [ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_8mgha"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_jttre"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_jttre"]
 [ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_wje11"]
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_gh4m8"]
 [ext_resource type="Texture2D" uid="uid://2m2nwctl1wgu" path="res://img/backdrops/art12.png" id="4_w4a6w"]
@@ -13,17 +13,27 @@
 [ext_resource type="Texture2D" uid="uid://dfjqcnuy4god5" path="res://img/npc/npc-merchant.png" id="11_npcme"]
 [ext_resource type="Texture2D" uid="uid://cs4ybr0g4obx1" path="res://img/npc/npc-heavy-momma.png" id="12_npchm"]
 [ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="13_npcwa"]
-
-[ext_resource type="Script" path="res://areas/pieces/active_when.gd" id="aw"]
-[ext_resource type="Script" path="res://areas/pieces/time_rules.gd" id="tr"]
-[ext_resource type="Script" path="res://areas/pieces/rest_spot.gd" id="rs"]
-[ext_resource type="Script" path="res://areas/pieces/lamp_light.gd" id="ll"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="en"]
-[ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="crawler"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="drifter"]
+[ext_resource type="Script" uid="uid://c0dlq5waqx2i8" path="res://areas/pieces/active_when.gd" id="aw"]
+[ext_resource type="Resource" uid="uid://d1gd8v4ijsmot" path="res://content/enemies/crawler.tres" id="crawler"]
+[ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="drifter"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="en"]
+[ext_resource type="Script" uid="uid://qapyydbafspf" path="res://areas/pieces/lamp_light.gd" id="ll"]
 [ext_resource type="Resource" path="res://content/music/ravine.tres" id="ravine"]
+[ext_resource type="Script" uid="uid://bar22y3676ofn" path="res://areas/pieces/time_rules.gd" id="tr"]
+
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_jttre")
+
+[sub_resource type="Gradient" id="Gradient_acoy1"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_4wwck"]
+gradient = SubResource("Gradient_acoy1")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="town" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -256,164 +266,183 @@ color = Color(0.22745098, 0.2, 0.32156864, 1)
 polygon = PackedVector2Array(4720, 580, 4920, 436, 5120, 580)
 script = ExtResource("5_jttre")
 
-
-[node name="Window0" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window0" type="Polygon2D" parent="Layers/-300" unique_id=1865205888 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(120, 680, 190, 680, 190, 770, 120, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window0"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window0" unique_id=272589296]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window1" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window1" type="Polygon2D" parent="Layers/-300" unique_id=1139984829 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(290, 680, 360, 680, 360, 770, 290, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window1"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window1" unique_id=1113364357]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window2" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window2" type="Polygon2D" parent="Layers/-300" unique_id=232448128 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(640, 680, 710, 680, 710, 770, 640, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window2"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window2" unique_id=1026094246]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window3" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window3" type="Polygon2D" parent="Layers/-300" unique_id=1710137712 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(810, 680, 880, 680, 880, 770, 810, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window3"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window3" unique_id=1605384372]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window4" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window4" type="Polygon2D" parent="Layers/-300" unique_id=1143484450 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(1160, 680, 1230, 680, 1230, 770, 1160, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window4"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window4" unique_id=1758928974]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window5" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window5" type="Polygon2D" parent="Layers/-300" unique_id=1182891932 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(1330, 680, 1400, 680, 1400, 770, 1330, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window5"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window5" unique_id=1194034084]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window6" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window6" type="Polygon2D" parent="Layers/-300" unique_id=625022327 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(1680, 680, 1750, 680, 1750, 770, 1680, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window6"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window6" unique_id=157380613]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window7" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window7" type="Polygon2D" parent="Layers/-300" unique_id=28728468 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(1850, 680, 1920, 680, 1920, 770, 1850, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window7"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window7" unique_id=17348767]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window8" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window8" type="Polygon2D" parent="Layers/-300" unique_id=1912842805 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(2200, 680, 2270, 680, 2270, 770, 2200, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window8"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window8" unique_id=1261314145]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window9" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window9" type="Polygon2D" parent="Layers/-300" unique_id=1245041335 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(2370, 680, 2440, 680, 2440, 770, 2370, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window9"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window9" unique_id=1942879223]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window10" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window10" type="Polygon2D" parent="Layers/-300" unique_id=1427154306 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(2720, 680, 2790, 680, 2790, 770, 2720, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window10"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window10" unique_id=1170910212]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window11" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window11" type="Polygon2D" parent="Layers/-300" unique_id=714692767 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(2890, 680, 2960, 680, 2960, 770, 2890, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window11"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window11" unique_id=471661268]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window12" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window12" type="Polygon2D" parent="Layers/-300" unique_id=100283290 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(3240, 680, 3310, 680, 3310, 770, 3240, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window12"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window12" unique_id=673136444]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window13" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window13" type="Polygon2D" parent="Layers/-300" unique_id=493746134 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(3410, 680, 3480, 680, 3480, 770, 3410, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window13"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window13" unique_id=41565378]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window14" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window14" type="Polygon2D" parent="Layers/-300" unique_id=1613721691 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(3760, 680, 3830, 680, 3830, 770, 3760, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window14"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window14" unique_id=631002340]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window15" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window15" type="Polygon2D" parent="Layers/-300" unique_id=1501356197 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(3930, 680, 4000, 680, 4000, 770, 3930, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window15"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window15" unique_id=1877171286]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window16" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window16" type="Polygon2D" parent="Layers/-300" unique_id=552639141 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(4280, 680, 4350, 680, 4350, 770, 4280, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window16"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window16" unique_id=956751902]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window17" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window17" type="Polygon2D" parent="Layers/-300" unique_id=1319020063 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(4450, 680, 4520, 680, 4520, 770, 4450, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window17"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window17" unique_id=1367243613]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window18" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window18" type="Polygon2D" parent="Layers/-300" unique_id=1133414884 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(4800, 680, 4870, 680, 4870, 770, 4800, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window18"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window18" unique_id=755222074]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
-[node name="Window19" type="Polygon2D" parent="Layers/-300" groups=["glow"]]
+[node name="Window19" type="Polygon2D" parent="Layers/-300" unique_id=738134176 groups=["glow"]]
 color = Color(1, 0.8, 0.45, 1)
 polygon = PackedVector2Array(4970, 680, 5040, 680, 5040, 770, 4970, 770)
 
-[node name="ActiveWhen" type="Node" parent="Layers/-300/Window19"]
+[node name="ActiveWhen" type="Node" parent="Layers/-300/Window19" unique_id=2038755238]
+process_mode = 1
 script = ExtResource("aw")
 when = 4
 
@@ -642,33 +671,59 @@ color = Color(0.06666667, 0.05490196, 0.101960786, 1)
 polygon = PackedVector2Array(4800, 900, 4824, 900, 4824, 1200, 4800, 1200)
 script = ExtResource("5_jttre")
 
-
-[node name="Lamp0" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp0" type="PointLight2D" parent="Layers/200" unique_id=1286739843]
 position = Vector2(252, 890)
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
-[node name="Lamp1" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp1" type="PointLight2D" parent="Layers/200" unique_id=1060327226]
 position = Vector2(972, 890)
+energy = 2.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
-[node name="Lamp2" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp2" type="PointLight2D" parent="Layers/200" unique_id=1432075544]
 position = Vector2(1692, 890)
+energy = 3.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
-[node name="Lamp3" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp3" type="PointLight2D" parent="Layers/200" unique_id=2073697352]
 position = Vector2(2412, 890)
+energy = 4.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
-[node name="Lamp4" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp4" type="PointLight2D" parent="Layers/200" unique_id=154339830]
 position = Vector2(3132, 890)
+energy = 5.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
-[node name="Lamp5" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp5" type="PointLight2D" parent="Layers/200" unique_id=1097804072]
 position = Vector2(3852, 890)
+energy = 6.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
-[node name="Lamp6" type="PointLight2D" parent="Layers/200"]
+[node name="Lamp6" type="PointLight2D" parent="Layers/200" unique_id=1014964226]
 position = Vector2(4572, 890)
+energy = 7.0
+range_item_cull_mask = 2
+texture = SubResource("GradientTexture2D_4wwck")
+texture_scale = 2.5
 script = ExtResource("ll")
 
 [node name="600" type="Node2D" parent="Layers" unique_id=141837405]
@@ -717,7 +772,7 @@ script = ExtResource("5_jttre")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="TimeRules" type="Node" parent="Pieces"]
+[node name="TimeRules" type="Node" parent="Pieces" unique_id=1812037186]
 script = ExtResource("tr")
 night_music = ExtResource("ravine")
 
@@ -730,7 +785,8 @@ color = Color(0.9098039, 0.6901961, 0.2901961, 1)
 lines = PackedStringArray("Everything\'s for sale. Most of it is also for sale elsewhere.", "Come back when you have money. Or don\'t. I\'m here either way.")
 portrait = ExtResource("11_npcme")
 
-[node name="ActiveWhen" type="Node" parent="Pieces/Npc_merchant"]
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_merchant" unique_id=517161767]
+process_mode = 1
 script = ExtResource("aw")
 when = 5
 
@@ -744,7 +800,8 @@ lines = PackedStringArray("You look hungry. Everyone looks hungry.", "The soup i
 portrait = ExtResource("12_npchm")
 portrait_align = "bottom_left"
 
-[node name="ActiveWhen" type="Node" parent="Pieces/Npc_heavy_momma"]
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_heavy_momma" unique_id=1190910969]
+process_mode = 1
 script = ExtResource("aw")
 when = 5
 
@@ -766,7 +823,8 @@ at = &"from-town"
 door = true
 label = "Go in"
 
-[node name="ActiveWhen" type="Node" parent="Pieces/Exit_room"]
+[node name="ActiveWhen" type="Node" parent="Pieces/Exit_room" unique_id=786688713]
+process_mode = 1
 script = ExtResource("aw")
 when = 5
 hide = false
@@ -788,18 +846,18 @@ to = &"wave"
 at = &"from-town"
 size = Vector2(20, 400)
 
-
-[node name="ClosedSign" type="Label" parent="Pieces"]
+[node name="ClosedSign" type="Label" parent="Pieces" unique_id=1840801977]
 offset_left = 2950.0
 offset_top = 820.0
 offset_right = 3050.0
 offset_bottom = 846.0
 text = "Closed"
 
-[node name="ActiveWhen" type="Node" parent="Pieces/ClosedSign"]
+[node name="ActiveWhen" type="Node" parent="Pieces/ClosedSign" unique_id=430839442]
+process_mode = 1
 script = ExtResource("aw")
 
-[node name="Npc_night_watch" type="Node2D" parent="Pieces"]
+[node name="Npc_night_watch" type="Node2D" parent="Pieces" unique_id=1166607608]
 position = Vector2(2300, 960)
 script = ExtResource("6_2hqb2")
 id = &"night_watch"
@@ -807,44 +865,57 @@ title = "Night Watch"
 color = Color(0.6, 0.72, 1, 1)
 lines = PackedStringArray("Shops are shut. Go home, or go somewhere.", "Things walk the street after dark. Keep your weapon out.")
 
-[node name="ActiveWhen" type="Node" parent="Pieces/Npc_night_watch"]
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_night_watch" unique_id=1346960960]
+process_mode = 1
 script = ExtResource("aw")
 
-[node name="Entrance_inn" type="Node2D" parent="Pieces"]
+[node name="Entrance_inn" type="Node2D" parent="Pieces" unique_id=1996973305]
 position = Vector2(1280, 960)
 script = ExtResource("8_16p6i")
 id = &"inn"
 
-[node name="Rest_inn" type="Node2D" parent="Pieces"]
-position = Vector2(1180, 1000)
-script = ExtResource("rs")
-at = &"inn"
+[node name="Npc_curse" type="Node2D" parent="Pieces" unique_id=1495910521]
+position = Vector2(1161, 954)
+script = ExtResource("6_2hqb2")
+id = &"curse"
+title = "Stranger"
+color = Color(0.55, 0.4, 0.65, 1)
+lines = PackedStringArray("What a horrible night for a curse...")
+then_hour = 21.5
+then_at = &"inn"
+
+[node name="ActiveWhen" type="Node" parent="Pieces/Npc_curse" unique_id=1806266771]
+process_mode = 1
+script = ExtResource("aw")
+when = 6
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 
-
-[node name="Prowler0" type="Node2D" parent="Enemies"]
+[node name="Prowler0" type="Node2D" parent="Enemies" unique_id=2081020565]
 position = Vector2(1700, 950)
 script = ExtResource("en")
 def = ExtResource("crawler")
 
-[node name="ActiveWhen" type="Node" parent="Enemies/Prowler0"]
+[node name="ActiveWhen" type="Node" parent="Enemies/Prowler0" unique_id=194976080]
+process_mode = 1
 script = ExtResource("aw")
 
-[node name="Prowler1" type="Node2D" parent="Enemies"]
+[node name="Prowler1" type="Node2D" parent="Enemies" unique_id=177844770]
 position = Vector2(2600, 780)
 script = ExtResource("en")
 def = ExtResource("drifter")
 
-[node name="ActiveWhen" type="Node" parent="Enemies/Prowler1"]
+[node name="ActiveWhen" type="Node" parent="Enemies/Prowler1" unique_id=1972350142]
+process_mode = 1
 script = ExtResource("aw")
 
-[node name="Prowler2" type="Node2D" parent="Enemies"]
+[node name="Prowler2" type="Node2D" parent="Enemies" unique_id=731454784]
 position = Vector2(3500, 950)
 script = ExtResource("en")
 def = ExtResource("crawler")
 
-[node name="ActiveWhen" type="Node" parent="Enemies/Prowler2"]
+[node name="ActiveWhen" type="Node" parent="Enemies/Prowler2" unique_id=2031672238]
+process_mode = 1
 script = ExtResource("aw")
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("9_gerar")]

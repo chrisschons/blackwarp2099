@@ -115,3 +115,6 @@ extends Resource
 ## Blows up when it ends or touches an enemy. 0: no blast.
 @export_range(0, 400, 1, "or_greater", "suffix:px") var blast_radius: float = 0.0
 @export_range(0, 100, 0.1, "or_greater") var blast_damage: float = 0.0
+## A blast near terrain also throws dust: the halftone puff and, when big, the boiling (metaball)
+## cloud. Off for bombs.
+@export var blast_dust: bool = true

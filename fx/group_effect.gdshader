@@ -36,6 +36,9 @@ uniform bool use_halftone = false;
 uniform float halftone_size = 7.0;
 uniform float halftone_strength = 0.55;
 uniform bool halftone_cut = false;
+// Cut: how far (in dot spacings) every dot grows past its own size, so the outline's dots reach
+// over it more (0–0.25). Dots are always drawn whole, never sliced by the outline.
+uniform float halftone_bleed = 0.12;
 uniform bool use_posterize = false;
 uniform float posterize_levels = 4.0;
 uniform float posterize_ink = 0.0;
@@ -74,19 +77,25 @@ vec4 sample_blur(vec2 uv, float r, vec2 px) {
 	return sum / n;
 }
 
+// The wobble (displace) at world point w, in uv.
+vec2 displace_at(vec2 w) {
+	vec2 q = w / displace_scale;
+	vec2 off = vec2(vnoise(q + time * displace_speed), vnoise(q + 31.7 - time * displace_speed)) - 0.5;
+	return off * 2.0 * displace_amount * zoom / view_size;
+}
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	vec2 w = world_at(uv);
 	if (use_displace) {  // wobbling edges
-		vec2 q = w / displace_scale;
-		vec2 off = vec2(vnoise(q + time * displace_speed), vnoise(q + 31.7 - time * displace_speed)) - 0.5;
-		uv += off * 2.0 * displace_amount * zoom / view_size;
+		uv += displace_at(w);
 	}
 	float r = use_metaball ? blur * zoom : (use_fog ? fog_soft * zoom : 0.0);
 	vec4 c = sample_blur(uv, r, SCREEN_PIXEL_SIZE);
 	vec3 col = c.rgb / max(c.a, 0.0001);
 	float a = c.a;
 	float ring = 0.0;
+	float kept = 1.0;  // what fog, bleed and dissolve took away here
 	if (use_metaball) {  // blobs that melt together: cut the blur off hard at a level
 		float cut = smoothstep(threshold - 0.04, threshold + 0.04, c.a);
 		if (use_outline) {  // the outline: just outside the cut
@@ -106,12 +115,16 @@ void fragment() {
 	if (use_fog) {  // drifting cloud
 		vec2 q = w / fog_scale;
 		float n = fbm(q + vec2(time * fog_speed, time * fog_speed * 0.4)) * fbm(q * 0.5 - time * fog_speed * 0.3 + 9.0) * 2.4;
-		a *= clamp(n * fog_density, 0.0, 1.0);
+		float f = clamp(n * fog_density, 0.0, 1.0);
+		a *= f;
+		kept *= f;
 	}
 	if (use_bleed) {  // a stain seeping in
 		float n = fbm(w / bleed_scale);
 		float reach = bleed_progress * 1.15 - 0.05;
-		a *= 1.0 - smoothstep(reach - bleed_edge, reach + bleed_edge, n);
+		float f = 1.0 - smoothstep(reach - bleed_edge, reach + bleed_edge, n);
+		a *= f;
+		kept *= f;
 	}
 	if (use_dissolve) {  // eaten away, a bright rim burning through
 		float n = fbm(w / dissolve_scale);
@@ -119,17 +132,53 @@ void fragment() {
 		float keep = step(gone, n);
 		col = mix(col, dissolve_color.rgb, keep * (1.0 - step(gone + dissolve_edge, n)));
 		a *= keep;
+		kept *= keep;
 	}
 	if (use_halftone) {  // newspaper dots (cut: the drawing itself becomes dots)
-		vec2 g = mat2(vec2(0.7071, -0.7071), vec2(0.7071, 0.7071)) * w / halftone_size;
+		mat2 rot = mat2(vec2(0.7071, -0.7071), vec2(0.7071, 0.7071));
+		vec2 g = rot * w / halftone_size;
 		float d = length(fract(g) - 0.5);
 		if (halftone_cut) {
-			// The dots' size follows the drawing's opacity; after a metaball cut, the blurred field
-			// (so a blob is big dots in the middle, shrinking to small ones at its edge).
-			float field = use_metaball ? clamp((c.a - threshold * 0.5) / (1.0 - threshold * 0.5), 0.0, 1.0) : a;
-			float rr = sqrt(field) * 0.75;
-			float keep_dot = 1.0 - smoothstep(rr - 0.06, rr + 0.06, d);
-			a = (use_metaball ? keep_dot * step(threshold * 0.5, c.a) : keep_dot * mix(1.0, a, 1.0 - halftone_strength));
+			// The drawing itself becomes dots. Each dot takes its size and colour from the drawing
+			// at its own centre and is drawn whole, so the outline is made of dots reaching over
+			// it (as in print) and none are sliced flat. Size follows the drawing's opacity; after
+			// a metaball cut, the blurred field (big dots in the middle, smaller toward the edge).
+			// Dots reach at most 0.75 + bleed spacings, so the 4 nearest centres are all that can
+			// cover this pixel.
+			mat2 back = transpose(rot);
+			vec2 base = floor(g - 0.5) + 0.5;
+			float bleed = clamp(halftone_bleed, 0.0, 0.25);
+			float best = 0.0;
+			vec3 best_col = col;
+			for (int j = 0; j < 2; j++) {
+				for (int i = 0; i < 2; i++) {
+					vec2 cg = base + vec2(float(i), float(j));
+					float dd = length(g - cg);
+					if (dd > 0.75 + bleed + 0.06) {
+						continue;
+					}
+					vec2 cw = back * cg * halftone_size;
+					vec2 cuv = (cw * zoom + shift) / view_size;
+					if (use_displace) {
+						cuv += displace_at(cw);
+					}
+					vec4 sc = sample_blur(cuv, r, SCREEN_PIXEL_SIZE);
+					float field = use_metaball ? clamp((sc.a - threshold * 0.5) / (1.0 - threshold * 0.5), 0.0, 1.0) : sc.a;
+					bool there = use_metaball ? sc.a >= threshold * 0.5 : field > 0.02;
+					if (!there) {
+						continue;
+					}
+					float rr = sqrt(field) * 0.75 + bleed;
+					float cover = 1.0 - smoothstep(rr - 0.06, rr + 0.06, dd);
+					cover *= use_metaball ? 1.0 : mix(1.0, sc.a, 1.0 - halftone_strength);
+					if (cover > best) {
+						best = cover;
+						best_col = sc.rgb / max(sc.a, 0.0001);
+					}
+				}
+			}
+			a = best * kept;
+			col = best_col;
 		} else {
 			float dark = 1.0 - dot(col, vec3(0.299, 0.587, 0.114));
 			col *= 1.0 - halftone_strength * (1.0 - smoothstep(dark * 0.6 - 0.06, dark * 0.6 + 0.06, d));

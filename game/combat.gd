@@ -118,7 +118,8 @@ func after(seconds: float, fn: Callable) -> void:
 
 ## A run of explosions crawling along the terrain from `at` the way `dir` points (the Quake;
 ## actions/blast.js crawlRun). Longer with more charges.
-func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: Color, source: HitSource) -> void:
+func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: Color, source: HitSource,
+		dust: bool = true) -> void:
 	var room: Area = Area.current(self)
 	if room == null:
 		return
@@ -152,7 +153,8 @@ func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: C
 				if Tune.blast_shake:
 					add_shake(0.6)
 			else:
-				explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source)
+				explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source,
+					dust)
 				fx.sparks(p, color, 5, 0.5))
 
 
@@ -323,7 +325,7 @@ func shatter(e: Enemy) -> void:
 
 
 ## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.
-func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null) -> void:
+func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null, dust: bool = true) -> void:
 	for e: Enemy in enemies:
 		if not e.alive():
 			continue
@@ -336,7 +338,7 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
-	terrain_hit(p, radius * 0.75, clampf(radius / 60.0, 0.6, 2.0), true)
+	terrain_hit(p, radius * 0.75, clampf(radius / 60.0, 0.6, 2.0), dust)
 	var room: Area = Area.current(self)
 	var w: Water = room.water_at(p.x) if room != null else null
 	if w != null:  # at or near a water surface: a big push and a big splash

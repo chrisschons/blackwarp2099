@@ -20,3 +20,4 @@ radius = 7.0
 on_blow = SubResource("Resource_5obpk")
 blast_radius = 110.0
 blast_damage = 8.0
+blast_dust = false

@@ -52,14 +52,17 @@ func _ready() -> void:
 
 ## Open the talk box: who = { id, name, color, lines, at, and
 ## optionally portrait, portrait_align, portrait_scale }. Remembers that you talked
-## ("talked:<room>:<id>" in Progress.flags).
-func talk(who: Dictionary) -> void:
+## ("talked:<room>:<id>" in Progress.flags). `after` runs once when the box closes (after the
+## unpause).
+func talk(who: Dictionary, after: Callable = Callable()) -> void:
 	var p: Player = _player()
 	var room: Area = Area.current(p) if p != null else null
 	if room != null:
 		Progress.flags["talked:%s:%s" % [room.id, who.id]] = true
 	var side: StringName = &"right" if p == null or (who.at as Vector2).x >= p.position.x else &"left"
 	get_tree().paused = true
+	if after.is_valid():
+		_talk.closed.connect(func() -> void: after.call_deferred(), CONNECT_ONE_SHOT)
 	_talk.start(who, side)
 
 

@@ -19,3 +19,4 @@ split_speed = 440.0
 split_arc = 6.283185307179586
 blast_radius = 110.0
 blast_damage = 8.0
+blast_dust = false

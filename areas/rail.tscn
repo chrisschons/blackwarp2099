@@ -33,22 +33,22 @@
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="27_water"]
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/float_rock_001.tscn" id="32_fvnig"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/float_rock_002.tscn" id="33_m52kc"]
-[ext_resource type="Script" path="res://areas/pieces/floater.gd" id="40_floater"]
-[ext_resource type="Resource" path="res://content/water/calm.tres" id="44_calm"]
-[ext_resource type="Texture2D" path="res://img/terrain/bone-1.png" id="41_bone1"]
-[ext_resource type="Texture2D" path="res://img/terrain/bone-2.png" id="42_bone2"]
+[ext_resource type="Script" uid="uid://bhb1e5sf5vrat" path="res://areas/pieces/floater.gd" id="40_floater"]
+[ext_resource type="Texture2D" uid="uid://cwojic0y3h0ol" path="res://img/terrain/bone-1.png" id="41_bone1"]
+[ext_resource type="Texture2D" uid="uid://ctwhxruer75a5" path="res://img/terrain/bone-2.png" id="42_bone2"]
 [ext_resource type="Resource" path="res://content/effects/bubbles-rising.tres" id="43_bubbles"]
+[ext_resource type="Resource" path="res://content/water/calm.tres" id="44_calm"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
 
-[sub_resource type="Gradient" id="Gradient_qhlfj"]
+[sub_resource type="Gradient" id="Gradient_su6fw"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_mq05x"]
-gradient = SubResource("Gradient_qhlfj")
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_of17g"]
+gradient = SubResource("Gradient_su6fw")
 width = 256
 height = 256
 fill = 1
@@ -226,6 +226,11 @@ scale = Vector2(0.80428535, 0.80428535)
 position = Vector2(1183, 207)
 scale = Vector2(0.7640067, 0.7640067)
 
+[node name="float_rock_003" parent="Layers/0 play" unique_id=1596370444 instance=ExtResource("33_m52kc")]
+position = Vector2(1177.0001, 994.00006)
+rotation = 2.7783482
+scale = Vector2(0.7640067, 0.7640067)
+
 [node name="RockLand" type="Sprite2D" parent="Layers/0 play" unique_id=257883400]
 position = Vector2(4309.22, 717.25)
 scale = Vector2(0.68616146, 0.68616146)
@@ -295,11 +300,11 @@ from_solids = true
 z_index = 10
 z_as_relative = false
 script = ExtResource("27_water")
-feel = ExtResource("44_calm")
 right = 7200.0
 surface_y = 800.0
 depth = 100.0
 spacing = 12.0
+feel = ExtResource("44_calm")
 deep_at = 55.0
 bands = 6
 halftone_size = 8.5
@@ -308,18 +313,17 @@ clear = 0.47
 foam_width = 6.0
 skim_height = 10.0
 
-[node name="Bone_floating" type="Sprite2D" parent="Layers/0 play"]
+[node name="Bone_floating" type="Sprite2D" parent="Layers/0 play" unique_id=250043281]
 position = Vector2(1800, 808)
 rotation = -1.5708
 scale = Vector2(0.16, 0.16)
 texture = ExtResource("41_bone1")
-flip_h = false
 script = ExtResource("40_floater")
 draft = 8.0
 width = 170.0
 lean = -90.0
 
-[node name="Bone_floating2" type="Sprite2D" parent="Layers/0 play"]
+[node name="Bone_floating2" type="Sprite2D" parent="Layers/0 play" unique_id=518275215]
 position = Vector2(3350, 808)
 rotation = -1.3963
 scale = Vector2(0.07, 0.07)
@@ -330,7 +334,7 @@ draft = 8.0
 width = 110.0
 lean = -80.0
 
-[node name="Bone_floating3" type="Sprite2D" parent="Layers/0 play"]
+[node name="Bone_floating3" type="Sprite2D" parent="Layers/0 play" unique_id=257468051]
 position = Vector2(5650, 808)
 rotation = -1.7453
 scale = Vector2(0.09, 0.09)
@@ -341,28 +345,28 @@ draft = 8.0
 width = 100.0
 lean = -100.0
 
-[node name="Bubbles_below" type="Node2D" parent="Layers/0 play"]
+[node name="Bubbles_below" type="Node2D" parent="Layers/0 play" unique_id=284092407]
 script = ExtResource("20_amb")
 effect = ExtResource("43_bubbles")
 cap = 40
 
-[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below"]
+[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below" unique_id=1820156110]
 polygon = PackedVector2Array(1180, 870, 1240, 870, 1240, 895, 1180, 895)
 
-[node name="Bubbles_below2" type="Node2D" parent="Layers/0 play"]
+[node name="Bubbles_below2" type="Node2D" parent="Layers/0 play" unique_id=1245517744]
 script = ExtResource("20_amb")
 effect = ExtResource("43_bubbles")
 cap = 40
 
-[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below2"]
+[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below2" unique_id=2036110833]
 polygon = PackedVector2Array(3900, 870, 3980, 870, 3980, 895, 3900, 895)
 
-[node name="Bubbles_below3" type="Node2D" parent="Layers/0 play"]
+[node name="Bubbles_below3" type="Node2D" parent="Layers/0 play" unique_id=777136732]
 script = ExtResource("20_amb")
 effect = ExtResource("43_bubbles")
 cap = 40
 
-[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below3"]
+[node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below3" unique_id=1167121636]
 polygon = PackedVector2Array(6150, 870, 6200, 870, 6200, 895, 6150, 895)
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
@@ -379,7 +383,7 @@ position = Vector2(6658, 598)
 scale = Vector2(1.228126, 1.0437499)
 color = Color(0.8627451, 0.95686275, 0.29803923, 1)
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_mq05x")
+texture = SubResource("GradientTexture2D_of17g")
 texture_scale = 2.5
 script = ExtResource("14_3ipv8")
 dot_size = 2.5

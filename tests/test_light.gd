@@ -569,6 +569,13 @@ func test_shadow_shapes() -> void:
 	assert_bool(Lamps.in_shadow(Vector2(50, 0), box, light, 400.0)).is_false()  # between the lamp and the box
 	assert_bool(Lamps.in_shadow(Vector2(200, 100), box, light, 400.0)).is_false()  # off to the side
 	assert_int(Lamps.shadow_quads(box, light, 400.0).size()).is_equal(4)
+	var faces: Array[PackedVector2Array] = Lamps.shadow_faces(box, light, 400.0)
+	assert_int(faces.size()).is_equal(3)  # the far edge and the two sides; not the edge facing the lamp
+	for q: PackedVector2Array in faces:
+		assert_bool(q[0].x > 100.0 or q[1].x > 100.0).is_true()
+	var flipped: PackedVector2Array = box.duplicate()
+	flipped.reverse()
+	assert_int(Lamps.shadow_faces(flipped, light, 400.0).size()).is_equal(3)  # either winding
 	assert_bool(Lamps.near(box, light, 150.0)).is_true()
 	assert_bool(Lamps.near(box, light, 50.0)).is_false()
 

@@ -21,6 +21,11 @@ const RANGE: float = 70.0
 @export_enum("center", "bottom_left", "bottom_right") var portrait_align: String = "center"
 ## The drawing's height as a share of the screen height (over 1 overflows the top).
 @export_range(0.1, 2.0, 0.01) var portrait_scale: float = 1.0
+## When the talk box closes, the clock jumps to this hour and the area is entered again through
+## the usual fade (so everything set by the time is fresh), as a RestSpot does. -1: nothing.
+@export_range(-1, 24, 0.25, "suffix:h") var then_hour: float = -1.0
+## The entrance you come back at after `then_hour` (empty: the area's first).
+@export var then_at: StringName
 
 
 func _enter_tree() -> void:
@@ -29,7 +34,17 @@ func _enter_tree() -> void:
 
 func talk() -> void:
 	Areas.talk({ "id": String(id), "name": title, "color": color, "lines": lines, "portrait": portrait,
-		"portrait_align": portrait_align, "portrait_scale": portrait_scale, "at": global_position })
+		"portrait_align": portrait_align, "portrait_scale": portrait_scale, "at": global_position },
+		_then if then_hour >= 0.0 else Callable())
+
+
+## After talking: the clock jumps to then_hour and the area is entered again.
+func _then() -> void:
+	var a: Area = Area.current(self)
+	if a == null:
+		return
+	WorldTime.set_hour(then_hour)
+	Areas.go(a.id, then_at)
 
 
 func _draw() -> void:

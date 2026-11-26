@@ -22,7 +22,7 @@ enum LineMode { BLACK, HOLD, BLEED }
 @export_range(1, 3, 1) var bands: int = 2
 ## The share of each band that is halftone fringe into the next (0: hard edges).
 @export_range(0, 1, 0.05) var edge: float = 0.35
-## Halftone dot size, screen pixels.
+## Halftone dot size, in pixels of the layer the light falls on (the dots stay put as the camera moves).
 @export_range(2, 24, 0.5) var dot_size: float = 6.0
 ## Rim on the picture's own edge facing the lamp (picture pixels; 0: off).
 @export_range(0, 40, 0.5) var rim_width: float = 0.0
@@ -36,15 +36,24 @@ enum LineMode { BLACK, HOLD, BLEED }
 @export var shadows: bool = true
 enum ShadowPattern { DOTS, LINES }
 @export var shadow_pattern: ShadowPattern = ShadowPattern.DOTS
-## The shadow's dot grid (or line spacing), screen pixels.
+## The shadow's dot grid (or line spacing), world pixels (the dots stay put in the world).
 @export_range(3, 40, 0.5) var shadow_dot_size: float = 12.0
 ## How fast the shadow falls off from solid (behind the terrain) to nothing (its far end); 1: evenly.
 @export_range(0.5, 6, 0.1) var shadow_contrast: float = 2.5
+## How far the shadow's edges fade, world pixels: the dots shrink toward the edge and a little
+## past it, so the shadow blends into the space around it. 0: a hard edge of full-size dots.
+@export_range(0, 120, 1) var shadow_soft: float = 28.0
 @export var shadow_ink: Color = Color(0.04, 0.03, 0.08, 1.0)
 ## Give it a LampGlow halo as its source (made when there isn't one).
 @export var halo: bool = true
+## Circle around its placed position (while playing; 0: still): the circle's x and y radius.
+@export var sway: Vector2 = Vector2.ZERO
+## Seconds per lap.
+@export_range(0.5, 30, 0.1, "suffix:s") var sway_period: float = 4.0
 
-static var _tex: GradientTexture2D
+static var _tex: ImageTexture
+var _home: Vector2
+var _t: float = 0.0
 
 
 func _ready() -> void:
@@ -55,6 +64,8 @@ func _ready() -> void:
 	shadow_color = Color(0, 0, 0, 0)
 	blend_mode = BLEND_MODE_ADD
 	_shape()
+	_home = position
+	set_process(sway != Vector2.ZERO and not Engine.is_editor_hint())
 	if halo and find_children("*", "LampGlow", false, false).is_empty():
 		var g: LampGlow = LampGlow.new()
 		g.color = color
@@ -66,23 +77,33 @@ func _ready() -> void:
 		(func() -> void: if is_instance_valid(a): Lamps.of(a)).call_deferred()  # (the area may still be setting up)
 
 
+func _process(delta: float) -> void:
+	_t += delta
+	position = _home + swayed(sway, sway_period, _t)
+
+
+## The sway offset at time `t`: round a circle (an ellipse when x and y differ), once per period.
+static func swayed(amp: Vector2, period: float, t: float) -> Vector2:
+	var w: float = TAU / maxf(period, 0.01)
+	return Vector2(amp.x * cos(w * t), amp.y * sin(w * t))
+
+
 func _shape() -> void:
 	texture_scale = radius * 2.0 / float(TEXTURE_SIZE)
 
 
 ## The shared falloff: white, alpha 1 at the centre down to 0 at the edge, linear.
-static func falloff_texture() -> GradientTexture2D:
+## Baked into an ImageTexture at once: a GradientTexture2D only makes its GPU texture on a deferred
+## update, and handing it to the light before then errors in the Compatibility renderer.
+static func falloff_texture() -> ImageTexture:
 	if _tex == null:
-		var g: Gradient = Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 1.0])
-		g.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0)])
-		_tex = GradientTexture2D.new()
-		_tex.gradient = g
-		_tex.fill = GradientTexture2D.FILL_RADIAL
-		_tex.fill_from = Vector2(0.5, 0.5)
-		_tex.fill_to = Vector2(1.0, 0.5)
-		_tex.width = TEXTURE_SIZE
-		_tex.height = TEXTURE_SIZE
+		var img: Image = Image.create(TEXTURE_SIZE, TEXTURE_SIZE, false, Image.FORMAT_RGBA8)
+		var half: float = TEXTURE_SIZE * 0.5
+		for y: int in TEXTURE_SIZE:
+			for x: int in TEXTURE_SIZE:
+				var d: float = Vector2(x + 0.5 - half, y + 0.5 - half).length() / half
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0.0, 1.0)))
+		_tex = ImageTexture.create_from_image(img)
 	return _tex
 
 

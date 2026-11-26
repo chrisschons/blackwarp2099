@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
 [ext_resource type="Script" uid="uid://bo7br2wlbljvi" path="res://game/fx.gd" id="fx"]
 [ext_resource type="Shader" uid="uid://crf3yy8m81por" path="res://fx/halftone.gdshader" id="halftone_shader"]
+[ext_resource type="Script" path="res://fx/screen_halftone.gd" id="screen_halftone"]
 [ext_resource type="Script" uid="uid://b68lxykvs15b0" path="res://game/heavy_slot.gd" id="heavy_slot"]
 [ext_resource type="Script" uid="uid://bnpa4msiuv4mh" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Shader" uid="uid://cv6r2u6y37fh1" path="res://fx/metablob.gdshader" id="metablob_shader"]
@@ -117,6 +118,7 @@ visible = false
 
 [node name="Dots" type="ColorRect" parent="Halftone" unique_id=899120022]
 material = SubResource("halftone_mat")
+script = ExtResource("screen_halftone")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

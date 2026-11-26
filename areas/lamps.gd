@@ -19,7 +19,8 @@ var _lamps: Array[LampLight] = []
 var _since: float = REFRESH
 var _marked: Dictionary = {}  ## CanvasItem roots whose things carry the lamp mask
 var _shadows: Node2D
-var _hatch: Dictionary = {}  ## LampLight → [ShaderMaterial, position it was built at]
+var _hatch: Dictionary = {}  ## LampLight → [ShaderMaterial, position it was built at, its CanvasGroup]
+var _mask_mat: ShaderMaterial
 var _solids: Array[PackedVector2Array] = []
 
 
@@ -128,6 +129,7 @@ func _process(delta: float) -> void:
 		var e: float = float(mini(i, ROWS - 1) + 1)
 		if not is_equal_approx(_lamps[i].energy, e):
 			_lamps[i].energy = e
+	_feed_grids()
 	for m: ShaderMaterial in lit_materials():
 		m.set_shader_parameter(&"lamp_strength", strength)
 		m.set_shader_parameter(&"lamp_bands", bands)
@@ -158,6 +160,28 @@ func lit_materials() -> Array[ShaderMaterial]:
 		if is_instance_valid(item):
 			out.append((item as CanvasItem).material)
 	return out
+
+
+## Each lit material's layer transform (canvas → layer), so the lamp fringes' dots sit in the
+## layer and stay put as the camera moves (layers are scaled about the camera each frame).
+func _feed_grids() -> void:
+	if area._play_mat != null:
+		_feed_grid(area._play_mat, null)
+	for layer: Node in area._air_mats:
+		if is_instance_valid(layer) and absf(Area.depth_of(layer)) <= AtmosphereDef.NEAR_DEPTH:
+			_feed_grid(area._air_mats[layer], layer)
+	for item: Node in area._masked:
+		if is_instance_valid(item):
+			var layer: Node = item.get_parent()
+			while layer != null and layer != area and not layer is DepthLayer:
+				layer = layer.get_parent()
+			_feed_grid((item as CanvasItem).material, layer if layer is DepthLayer else null)
+
+
+static func _feed_grid(m: ShaderMaterial, layer: Node) -> void:
+	var t: Transform2D = (layer as Node2D).global_transform if layer is Node2D else Transform2D.IDENTITY
+	m.set_shader_parameter(&"grid_origin", t.origin)
+	m.set_shader_parameter(&"grid_scale", maxf(t.x.length(), 0.0001))
 
 
 # ---------------- shadows ----------------
@@ -203,14 +227,16 @@ func _update_hatch(glow: float) -> void:
 			_build_hatch(l, at)
 			h = _hatch[l]
 		(h[0] as ShaderMaterial).set_shader_parameter(&"strength", clampf(brightness(l, glow), 0.0, 1.0))
+		Fx.feed_group(h[0] as ShaderMaterial, get_viewport(), 0.0)  # the dots stay put in the world
 
 
 func _build_hatch(l: LampLight, at: Vector2) -> void:
 	var old: Array = _hatch.get(l, [])
-	if not old.is_empty():
-		for p: Polygon2D in old[2]:
-			if is_instance_valid(p):
-				p.queue_free()
+	if not old.is_empty() and is_instance_valid(old[2]):
+		(old[2] as Node).queue_free()
+	if _mask_mat == null:
+		_mask_mat = ShaderMaterial.new()
+		_mask_mat.shader = load("res://fx/hatch_mask.gdshader")
 	var m: ShaderMaterial = ShaderMaterial.new()
 	m.shader = load("res://fx/hatch.gdshader")
 	var reach: float = l.radius * absf(l.global_scale.x)
@@ -218,19 +244,33 @@ func _build_hatch(l: LampLight, at: Vector2) -> void:
 	m.set_shader_parameter(&"spacing", l.shadow_dot_size)
 	m.set_shader_parameter(&"ink", l.shadow_ink)
 	m.set_shader_parameter(&"contrast", l.shadow_contrast)
-	var inv: Transform2D = _shadows.global_transform.affine_inverse()
-	var polys: Array[Polygon2D] = []
+	m.set_shader_parameter(&"soft", l.shadow_soft)
+	# The shapes draw a mask into the group; the group's shader prints it as whole dots, which
+	# can reach past the shapes (the margin leaves room for them).
+	var group: CanvasGroup = CanvasGroup.new()
+	group.material = m
+	group.fit_margin = (l.shadow_dot_size * 1.5 + l.shadow_soft) * 2.0  # (world px; generous for zoom)
+	group.clear_margin = group.fit_margin
+	_shadows.add_child(group)
+	var inv: Transform2D = group.global_transform.affine_inverse()
 	for poly: PackedVector2Array in _solids:
 		if not near(poly, at, reach):
 			continue
-		for q: PackedVector2Array in shadow_quads(poly, at, reach):
+		var solid: Polygon2D = Polygon2D.new()  # the terrain itself, so the dots meet it
+		solid.polygon = inv * poly
+		var vc: PackedColorArray = []
+		for v: Vector2 in poly:
+			vc.append(Color(1.0, 0.0, 1.0, maxf(0.0, 1.0 - v.distance_to(at) / reach)))
+		solid.vertex_colors = vc
+		solid.material = _mask_mat
+		group.add_child(solid)
+		for q: PackedVector2Array in shadow_faces(poly, at, reach):
 			var p: Polygon2D = Polygon2D.new()
 			p.polygon = inv * q
 			p.vertex_colors = closeness(q, at, reach)
-			p.material = m
-			_shadows.add_child(p)
-			polys.append(p)
-	_hatch[l] = [m, at, polys]
+			p.material = _mask_mat
+			group.add_child(p)
+	_hatch[l] = [m, at, group]
 
 
 ## The shadow of polygon `poly` from a light at `light`, out to `reach`: one quad per edge, from the
@@ -241,6 +281,25 @@ static func shadow_quads(poly: PackedVector2Array, light: Vector2, reach: float)
 		var a: Vector2 = poly[i]
 		var b: Vector2 = poly[(i + 1) % poly.size()]
 		out.append(PackedVector2Array([a, b, b + (b - light).normalized() * reach, a + (a - light).normalized() * reach]))
+	return out
+
+
+## The shadow quads that are drawn: only the edges facing away from the light, where the shadow
+## leaves the terrain (together they cover all of the shadow outside the polygon). Each point gets
+## one start value, from the terrain it's just behind (the quads of the edges facing the light
+## cover the polygon itself and overlap these with other values).
+static func shadow_faces(poly: PackedVector2Array, light: Vector2, reach: float) -> Array[PackedVector2Array]:
+	var area2: float = 0.0
+	for i: int in poly.size():
+		area2 += poly[i].cross(poly[(i + 1) % poly.size()])
+	var out: Array[PackedVector2Array] = []
+	var quads: Array[PackedVector2Array] = shadow_quads(poly, light, reach)
+	for i: int in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		var outward: Vector2 = Vector2(b.y - a.y, a.x - b.x) * signf(area2)
+		if outward.dot((a + b) * 0.5 - light) > 0.0:
+			out.append(quads[i])
 	return out
 
 
