@@ -1857,3 +1857,23 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 - Tests: the budget gives only its burst to a flood, refills at its rate, never past the burst, and a pop costs half. A flood of particle hits on the water spends `drop_fx` but still pushes the waves. Full run: **273 of 275**; the same two failing. One run also failed `test_legendaries`, which passes alone and in two more full runs.
 
 **To try:** rail: drop a handful of bombs into the water together; there's still a splash for each of the first few and bubbles, without the slowdown. The rates are constants at the top of `areas/pieces/water.gd` (`SPLASH_RATE` …).
+
+## TR1: the TerrainPiece (2026-11-26). `plans/terrain.md`.
+
+- **`TerrainPiece`** (`areas/pieces/terrain_piece.gd`, `@tool`, a `StaticBody2D`): one scene per terrain object with optional `Back`, `Base`, `Front` sprites and the collision. Starting scene: `areas/pieces/terrain_piece.tscn`; terrain objects are inherited scenes of it in `areas/terrain/`.
+- **z offsets, relative to the piece's layer** (checked against `sort_layers` and the play kit, kept as planned):
+
+  | part | offset | on `0 play` (-60) | sits |
+  |---|---|---|---|
+  | `BACK` | -10 | -70 | over the nearest behind layer (-200 + n, so -193 in rail), under the play layer's other shapes |
+  | `BASE` | 0 | -60 | behind fx (-1), the player and shots (0), enemies (-1..+1) |
+  | `FRONT` | 120 | +60 | over all of those (the player rig's parts stay well under +60), under the first front layer (200) |
+
+- **`base_over`** puts `Base` at `FRONT`, live in the editor. **`occlude`** (`NONE / OUTLINE / HALFTONE / BOTH / FADE`) and **`occlude_radius`** (default 120 px) are stored only.
+- **Warnings:** no `Base` and no `Front`; collision on a piece under a layer whose depth isn't 0.
+- **Rocks converted:** `float_rock_001` and `002` moved to `areas/terrain/` as inherited TerrainPieces (same uids; rail and terrain-editing updated to the new paths). `float_rock_001` got a test `Back` (bone-2, small, lower left) and `Front` (bone-1, sticking out upper right). The three rail rocks under `0 play` load as TerrainPieces.
+- Tests (`tests/test_terrain_piece.gd`, 6): the three offsets and the `base_over` swap; a Base-only piece applies; Back < Base < fx/player < enemies < Front < 200 on the play layer; toggling `base_over` changes only Base; `float_rock_001` has all three parts. Full run: 5 failures in other suites (`test_light` town night, `test_afterimage`, `test_world_editor` side panel, `test_atmosphere` shader, `test_sfx` game music); the same 5 fail with this change stashed.
+
+**To try:** rail, the rock at the top right (`float_Rock_001`): fly behind the bone sticking out to the right (it covers you), past the bone at lower left (you're over it), and bump the rock. Open `areas/terrain/float_rock_001.tscn` and tick `base_over`: the rock draws over the player. Move the bones where they suit the art.
+
+**Next:** TR2 (part hints in the editor, trace collision from the sprite, how-to).

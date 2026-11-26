@@ -7,8 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://c3mu2wi48pa1l" path="res://img/terrain/rock-float-8.png" id="5_yge2f"]
 [ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="6_checv"]
 [ext_resource type="Texture2D" uid="uid://bqlub7ggahcyt" path="res://img/terrain/rock-float-10.png" id="7_bopmm"]
-[ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/float_rock_001.tscn" id="8_md5ux"]
-[ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/float_rock_002.tscn" id="9_06lrh"]
+[ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/terrain/float_rock_001.tscn" id="8_md5ux"]
+[ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="9_06lrh"]
 
 [node name="TerrainEditing" type="Node2D" unique_id=697358808]
 

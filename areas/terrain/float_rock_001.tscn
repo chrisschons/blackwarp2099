@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://cprty5ilbrbfg"]
+
+[ext_resource type="PackedScene" path="res://areas/pieces/terrain_piece.tscn" id="1_tp"]
+[ext_resource type="Texture2D" uid="uid://x0bnljiu6gdp" path="res://img/terrain/rock-float-4.png" id="2_r3qw4"]
+[ext_resource type="Texture2D" uid="uid://ctwhxruer75a5" path="res://img/terrain/bone-2.png" id="3_bone2"]
+[ext_resource type="Texture2D" uid="uid://cwojic0y3h0ol" path="res://img/terrain/bone-1.png" id="4_bone1"]
+
+[node name="float_rock_001" instance=ExtResource("1_tp")]
+
+[node name="Back" parent="." index="0"]
+position = Vector2(-170, 380)
+rotation = -0.5
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("3_bone2")
+
+[node name="Base" parent="." index="1"]
+position = Vector2(10, 274)
+texture = ExtResource("2_r3qw4")
+
+[node name="Front" parent="." index="2"]
+position = Vector2(230, 140)
+rotation = 0.6
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("4_bone1")
+
+[node name="CollisionPolygon2D" parent="." index="3"]
+position = Vector2(-738, -826)
+polygon = PackedVector2Array(753, 857.1, 791, 834.1, 838, 882.1, 854, 1040, 906, 1145, 939, 1243.1, 923, 1287.1, 898, 1358.1, 824, 1364.1, 711, 1280.1, 576, 1232.1, 578, 1153.1, 560, 1052.1, 562, 889.1, 611, 846.1, 657, 822.1, 719, 824.1)
