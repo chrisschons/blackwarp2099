@@ -23,6 +23,7 @@ const WORKSPACES: Dictionary = {
 	&"enemies": preload("res://addons/workshop/enemy_lab.gd"),
 	&"rigs": preload("res://addons/workshop/rig_lab.gd"),
 	&"light": preload("res://addons/workshop/light_bench.gd"),
+	&"weather": preload("res://addons/workshop/rain_bench.gd"),
 }
 ## Kinds whose workspace drives Demo (the toolbar's Demo button and status dot).
 const DEMO_KINDS: Array[StringName] = [&"weapons", &"enemies", &"effects"]

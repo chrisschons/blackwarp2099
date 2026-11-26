@@ -1986,3 +1986,21 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 - **Near the start (x 600–950):** `Pieces/Demo_spirit` (Wanda wearing `spirit`, wandering, still 3 s in every 8) and `Enemies/Demo_taken_drifter` (wearing `taken`; shoot it, it comes back still wearing it).
 - **Occlusion row (x 3300–4300, between the rock at 3142 and the land rock):** on `0 play`: `Demo_occlusion_rock_BOTH` (dots and outline), `Demo_occlusion_pillar_OUTLINE`, two overlapping `Demo_occlusion_canopy…_FADE`, `Demo_occlusion_vines_NONE`; on the `200` layer: `Demo_occlusion_front_HALFTONE` (a hand-added Occluder on a front layer, with parallax); a drifter (`Enemies/Demo_occlusion_drifter`) by the rock and the test NPC (`Pieces/Demo_occlusion_npc`) behind the pillar. Plus the existing `float_Rock_001` (now OUTLINE: fly behind its bone).
 - Checked with renders of both spots (lit by rail's own light) and a headless load (no errors).
+
+## RN1: the rain shader and the bench (2026-11-26). `plans/rain.md`.
+
+- **`fx/rain.gdshader`:** streaks in a sheared hash grid in world space (cells 9 × 90 px, one drop per cell at most). Each column falls at its own speed (0.85–1.15 ×), each drop has its own spot, length (±30%) and brightness; a dash tapers at both ends and is fullest toward the head; ink core with a paper-coloured edge; thinner than a pixel gets fainter, not thinner. Uniforms: `density`, `fall`, `fall_speed`, `shutter`, `thickness`, `slant`, `shear`, `center`, `parallax`, `ink`, `edge`, `edge_width`, `opacity`, `pattern_seed`, `cell`.
+- **`WeatherDef`** (`defs/weather_def.gd`; `content/weather/steady-rain.tres` has the defaults): drop size = `rain` ^ `size_curve`; fall speed (500 → 1400 px/s), thickness, opacity and drift (1 → 0.5: fine drops take more of the wind) go from fine to big with size; density = `density_max` × `rain` ^ `density_curve`; streak length = speed × `shutter` (1/30 s; 1/40 looked too short in rail). Splash rate (RN4) and haze add (RN3) are there already.
+- **`RainLook`** (`game/rain_look.gd`, static): `rain` → every setting, and the slant: atan(wind across × drift ÷ fall speed). So the lean is never a setting; with rail's 45 px/s wind it's only 1–4°, more in drizzle than a downpour.
+- **`Rain`** (`areas/pieces/rain.gd`): a quad covering the view, one band at the play layer. `intensity` (for testing until RN3), `def`, `cell`, `pattern_seed`. Reads the area's wind at the view's centre once a frame. Stays in the world: `shear` follows the camera (`Rain.follow_shear`), and `fall` is added up each frame (so changing the intensity doesn't scramble the drops) and wraps after a whole number of pattern periods (no jump).
+- **Rail:** a `Rain` node (z 150: over the play layer and the player, under the `200` layer), intensity 0.
+- **Debug keys:** `-` / `=` step the rain by 0.1 (debug builds); F1 shows it and the settings.
+- **Workshop:** a **Weather** section; opening a weather gives the **Rain bench**: rain and wind sliders (strength, direction, gusts), a backdrop picker (light sky, dark sky, rail's art), "Wind from area", and the readout of what `RainLook` gives.
+- Tests (`tests/test_rain.gd`, 9): dry gives no rain; density, size, speed, thickness and length grow with `rain`; length = speed × shutter; no wind no slant; leans downwind; drizzle slants more than a downpour; the play-layer band point is the world point; a drop's column stays put as the camera moves; `fall` wraps by whole pattern periods. Checked with renders of rail at 0.15 (faint short dashes) and 0.85 (dense long streaks).
+- **Not measured:** the band's cost and the hitch baseline need a real play session (F1 for fps with the rain at 1 and at 0).
+
+**To try:** rail, F1, `=` up to 1 and `-` back down; fly around (the rain should stay in the world). The Workshop's Weather > steady-rain: the curves in the inspector, try the dark sky and rail's art, push the wind up to see the lean.
+
+**Decisions to confirm (from the plan):** one `rain` number drives everything; weather is the world's and exposure the area's; rain makes the wind; three depth bands; ink streaks with a paper edge, no halftone by default.
+
+**Next:** RN2 (three depth bands, the wind row from `wind_at`, sheets, the storm's wind).

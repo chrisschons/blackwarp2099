@@ -2,7 +2,8 @@ extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
 ## F6: the spark stress test (500 sparks at once).
 ## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
-## (level 1, no ink or scrap). The keys work while it's hidden.
+## (level 1, no ink or scrap). - and =: the area's rain a step softer / harder (debug builds).
+## The keys work while it's hidden.
 
 const STRESS: int = 2000
 const SPARK_STRESS: int = 500
@@ -34,6 +35,10 @@ func _process(_delta: float) -> void:
 		Progress.ink_to_next(Progress.level), Progress.scrap]
 	text += "\ntime %02d:%02d%s   ([ ]: an hour back / on)" % [int(WorldTime.hour()), int(fmod(WorldTime.hour(), 1.0) * 60.0),
 		"   (held)" if WorldTime.held() else ""]
+	var rain: Rain = Rain.first(get_tree())
+	if rain != null:
+		text += "\nrain %.2f   (- =: softer / harder)%s" % [rain.intensity,
+			"\n" + RainLook.describe(rain.look) if rain.intensity > 0.0 and not rain.look.is_empty() else ""]
 	if HitchLog.count > 0:
 		text += "\nhitches %d   last: %s" % [HitchLog.count, HitchLog.last.substr(0, 160)]
 	var room: Area = Area.current(c)
@@ -65,6 +70,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			w.poke(w.to_local(at).x, WATER_POKE * (-1.0 if k.shift_pressed else 1.0))
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
 		Run.surge = 1.0
+	if k != null and k.pressed and OS.is_debug_build() and k.keycode in [KEY_MINUS, KEY_EQUAL]:  # the rain
+		Rain.nudge(get_tree(), Rain.NUDGE * (1.0 if k.keycode == KEY_EQUAL else -1.0))
 	if k != null and k.pressed and k.keycode == KEY_BRACKETLEFT:  # the clock an hour back / on
 		WorldTime.set_hour(WorldTime.hour() - 1.0)
 	if k != null and k.pressed and k.keycode == KEY_BRACKETRIGHT:

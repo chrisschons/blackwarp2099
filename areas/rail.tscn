@@ -54,6 +54,7 @@
 [ext_resource type="Script" path="res://areas/pieces/aura.gd" id="62_aura"]
 [ext_resource type="Resource" path="res://content/effects/spirit.tres" id="63_spirit"]
 [ext_resource type="Texture2D" path="res://img/npc/npc-wanda.png" id="64_wanda"]
+[ext_resource type="Script" path="res://areas/pieces/rain.gd" id="rain_rn1"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
@@ -557,3 +558,7 @@ script = ExtResource("58_enemy")
 def = ExtResource("59_drifter")
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_g3u03")]
+
+[node name="Rain" type="Node2D" parent="."]
+z_index = 150
+script = ExtResource("rain_rn1")
