@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://b4g0h3dl6wnx8"]
+
+[ext_resource type="PackedScene" uid="uid://boye4x3kgqocn" path="res://areas/terrain/terrain_piece_template.tscn" id="1_2yb6b"]
+[ext_resource type="Texture2D" uid="uid://djn24e8i6cnmd" path="res://img/terrain/rock-float-3.png" id="2_s17na"]
+[ext_resource type="Texture2D" uid="uid://cmmn0xw8tbwvp" path="res://img/terrain/rock-float-5.png" id="3_qn6mn"]
+[ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="4_5ahke"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_2yb6b"]
+load_path = "res://.godot/imported/rock-float-9.png-b240e888d7e38a7510738daedc0ced83.ctex"
+
+[node name="TerrainPiece" unique_id=1490943056 instance=ExtResource("1_2yb6b")]
+
+[node name="Back" parent="." index="0" unique_id=1023523098]
+position = Vector2(276, -222)
+texture = ExtResource("2_s17na")
+
+[node name="Base" parent="." index="1" unique_id=579270660]
+texture = ExtResource("3_qn6mn")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Base" index="0" unique_id=870737103]
+polygon = PackedVector2Array(-72, -185, 116, -199, 288, -169, 283, -134, 202, -46, 152, -39, 141, 134, 138, 156, 130, 234, 75, 294, 7, 310, -8, 166, -27, 24, -51, 3, -73, -113)
+
+[node name="Front" parent="." index="2" unique_id=1398560128]
+position = Vector2(-211, -86)
+scale = Vector2(1.0774013, 1.0774013)
+texture = ExtResource("4_5ahke")
+
+[node name="Front2" type="Sprite2D" parent="." index="3" unique_id=839897401]
+z_index = 120
+position = Vector2(143.99998, 274)
+scale = Vector2(0.86764795, 0.867648)
+texture = ExtResource("4_5ahke")
+
+[node name="Front3" type="Sprite2D" parent="." index="4" unique_id=712209209]
+z_index = 120
+position = Vector2(394.00003, -272)
+scale = Vector2(1.3417186, 1.3417187)
+texture = SubResource("CompressedTexture2D_2yb6b")

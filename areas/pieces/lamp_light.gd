@@ -77,6 +77,13 @@ func _ready() -> void:
 		(func() -> void: if is_instance_valid(a): Lamps.of(a)).call_deferred()  # (the area may still be setting up)
 
 
+## The texture is made in _ready, so it's never saved in the scene: a saved copy (a stale or empty
+## texture) is what the renderer frees when _ready swaps it, and that errors on load.
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "texture":
+		property.usage &= ~PROPERTY_USAGE_STORAGE
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	position = _home + swayed(sway, sway_period, _t)

@@ -31,29 +31,19 @@
 [ext_resource type="Script" uid="uid://c0dlq5waqx2i8" path="res://areas/pieces/active_when.gd" id="25_aw"]
 [ext_resource type="Resource" uid="uid://dbw7r3oka4k7n" path="res://content/effects/smoke-column.tres" id="26_smoke"]
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="27_water"]
+[ext_resource type="PackedScene" uid="uid://b4g0h3dl6wnx8" path="res://areas/terrain/float_rock_005.tscn" id="29_of17g"]
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/terrain/float_rock_001.tscn" id="32_fvnig"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="33_m52kc"]
 [ext_resource type="Script" uid="uid://bhb1e5sf5vrat" path="res://areas/pieces/floater.gd" id="40_floater"]
 [ext_resource type="Texture2D" uid="uid://cwojic0y3h0ol" path="res://img/terrain/bone-1.png" id="41_bone1"]
 [ext_resource type="Texture2D" uid="uid://ctwhxruer75a5" path="res://img/terrain/bone-2.png" id="42_bone2"]
-[ext_resource type="Resource" path="res://content/effects/bubbles-rising.tres" id="43_bubbles"]
+[ext_resource type="Resource" uid="uid://dtqrpbvopvn76" path="res://content/effects/bubbles-rising.tres" id="43_bubbles"]
 [ext_resource type="Resource" path="res://content/water/calm.tres" id="44_calm"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
-
-[sub_resource type="Gradient" id="Gradient_su6fw"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_of17g"]
-gradient = SubResource("Gradient_su6fw")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
 
 [node name="rail" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -219,11 +209,11 @@ script = ExtResource("4_k7clw")
 true_depth = true
 
 [node name="float_Rock_001" parent="Layers/0 play" unique_id=1269832603 instance=ExtResource("32_fvnig")]
-position = Vector2(1936, -52)
+position = Vector2(2022, 44.000004)
 scale = Vector2(0.80428535, 0.80428535)
 
 [node name="float_rock_002" parent="Layers/0 play" unique_id=956804066 instance=ExtResource("33_m52kc")]
-position = Vector2(1183, 207)
+position = Vector2(3142, 526)
 scale = Vector2(0.7640067, 0.7640067)
 
 [node name="float_rock_003" parent="Layers/0 play" unique_id=1596370444 instance=ExtResource("33_m52kc")]
@@ -369,6 +359,10 @@ cap = 40
 [node name="Shape" type="Polygon2D" parent="Layers/0 play/Bubbles_below3" unique_id=1167121636]
 polygon = PackedVector2Array(6150, 870, 6200, 870, 6200, 895, 6150, 895)
 
+[node name="TerrainPiece" parent="Layers/0 play" unique_id=1490943056 instance=ExtResource("29_of17g")]
+position = Vector2(1275, 374.99994)
+scale = Vector2(0.75785625, 0.75785625)
+
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_k7clw")
@@ -383,7 +377,6 @@ position = Vector2(6658, 598)
 scale = Vector2(1.228126, 1.0437499)
 color = Color(0.8627451, 0.95686275, 0.29803923, 1)
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_of17g")
 texture_scale = 2.5
 script = ExtResource("14_3ipv8")
 dot_size = 2.5

@@ -24,17 +24,6 @@
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_jttre")
 
-[sub_resource type="Gradient" id="Gradient_acoy1"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_4wwck"]
-gradient = SubResource("Gradient_acoy1")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
 [node name="town" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
@@ -674,7 +663,6 @@ script = ExtResource("5_jttre")
 [node name="Lamp0" type="PointLight2D" parent="Layers/200" unique_id=1286739843]
 position = Vector2(252, 890)
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 
@@ -682,7 +670,6 @@ script = ExtResource("ll")
 position = Vector2(972, 890)
 energy = 2.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 
@@ -690,7 +677,6 @@ script = ExtResource("ll")
 position = Vector2(1692, 890)
 energy = 3.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 
@@ -698,7 +684,6 @@ script = ExtResource("ll")
 position = Vector2(2412, 890)
 energy = 4.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 
@@ -706,7 +691,6 @@ script = ExtResource("ll")
 position = Vector2(3132, 890)
 energy = 5.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 
@@ -714,7 +698,6 @@ script = ExtResource("ll")
 position = Vector2(3852, 890)
 energy = 6.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 
@@ -722,7 +705,6 @@ script = ExtResource("ll")
 position = Vector2(4572, 890)
 energy = 7.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_4wwck")
 texture_scale = 2.5
 script = ExtResource("ll")
 

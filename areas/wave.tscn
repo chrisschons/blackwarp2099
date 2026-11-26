@@ -17,17 +17,6 @@
 script = ExtResource("2_s8tto")
 background = Color(0.972549, 0.42352942, 0.6117647, 1)
 
-[sub_resource type="Gradient" id="Gradient_7wt06"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_34wkw"]
-gradient = SubResource("Gradient_7wt06")
-width = 256
-height = 256
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
 [node name="wave" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
@@ -153,7 +142,6 @@ outlined = true
 [node name="LampLight" type="PointLight2D" parent="Layers/0 play" unique_id=2135388690]
 position = Vector2(1274, 859)
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_34wkw")
 texture_scale = 2.5
 script = ExtResource("7_7wt06")
 sway = Vector2(110, 140)
@@ -164,7 +152,6 @@ metadata/_custom_type_script = "uid://qapyydbafspf"
 position = Vector2(652, 830)
 energy = 2.0
 range_item_cull_mask = 2
-texture = SubResource("GradientTexture2D_34wkw")
 texture_scale = 2.5
 script = ExtResource("7_7wt06")
 sway = Vector2(90, 120)

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://boye4x3kgqocn"]
+
+[ext_resource type="Script" uid="uid://dc22gq3kheqk6" path="res://areas/pieces/terrain_piece.gd" id="1_tp"]
+
+[node name="TerrainPiece" type="StaticBody2D" unique_id=1490943056]
+script = ExtResource("1_tp")
+
+[node name="Back" type="Sprite2D" parent="." unique_id=1023523098]
+z_index = -10
+
+[node name="Base" type="Sprite2D" parent="." unique_id=579270660]
+
+[node name="Front" type="Sprite2D" parent="." unique_id=1398560128]
+z_index = 120
