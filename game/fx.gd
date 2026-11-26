@@ -62,6 +62,11 @@ var _lit: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
 var _lit_under: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
 var _lit_node: Node2D
 var _lit_under_node: Node2D
+## Added effects (EffectDef.blend ADD): drawn with additive blending, glowing.
+var _add: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
+var _add_under: Dictionary = { "parts": [], "shapes": [], "ribbons": [] }
+var _add_node: Node2D
+var _add_under_node: Node2D
 var _area: Area
 var _landed: Array[Dictionary] = []  ## landing effects to play after this step
 ## The area's wind (Area.wind()); the effect lab sets its own.
@@ -93,6 +98,17 @@ func _ready() -> void:
 	_lit_node = Node2D.new()
 	_lit_node.draw.connect(func() -> void: draw_group(_lit_node, _lit))
 	add_child(_lit_node)
+	var add_mat: CanvasItemMaterial = CanvasItemMaterial.new()
+	add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_add_under_node = Node2D.new()
+	_add_under_node.z_index = -1
+	_add_under_node.material = add_mat
+	_add_under_node.draw.connect(func() -> void: draw_group(_add_under_node, _add_under))
+	add_child(_add_under_node)
+	_add_node = Node2D.new()
+	_add_node.material = add_mat
+	_add_node.draw.connect(func() -> void: draw_group(_add_node, _add))
+	add_child(_add_node)
 	_screen = CanvasLayer.new()
 	_screen.layer = 2  # over the world and the halftone, under Surge and the HUD
 	add_child(_screen)
@@ -217,22 +233,30 @@ static func _outline_shapes(inst: Dictionary) -> void:
 	var polys: Array[PackedVector2Array] = []
 	var traced: bool = false
 	for L: EffectLayer in (inst.def as EffectDef).layers:
-		if L.kind != EffectLayer.Kind.EMITTER or L.from != EffectLayer.From.OUTLINE:
+		var emits: bool = L.kind == EffectLayer.Kind.EMITTER and L.from == EffectLayer.From.OUTLINE
+		var orbits: bool = L.kind == EffectLayer.Kind.RIBBON and L.tongues > 0 and L.orbit_outline
+		if not emits and not orbits:
 			continue
 		if not traced:
 			polys = HostOutline.of(host)
 			traced = true
 		if polys.is_empty():
 			return
+		inst.xf = host.global_transform
+		if orbits:  # (every edge: the tongues go all the way round)
+			if not inst.has("orbit"):
+				inst.orbit = EmitShape.build(polys)
+			continue
 		var shapes: Dictionary = inst.get_or_add("shapes", {})
 		shapes[L] = EmitShape.build(polys, L.edge_facing, L.edge_tolerance)
-		inst.xf = host.global_transform
 
 
 func _group(inst: Dictionary) -> Dictionary:
 	if inst.has("own"):
 		return inst.own
 	var def: EffectDef = inst.def
+	if def.blend == EffectDef.Blend.ADD:
+		return _add_under if def.under else _add
 	if def.lit:
 		return _lit_under if def.under else _lit
 	return _under if def.under else _over
@@ -366,7 +390,12 @@ func _fire(inst: Dictionary, L: EffectLayer) -> void:
 				"radius": inst.radius if inst.radius >= 0.0 else L.radius, "color": L.color if L.has_color else inst.color,
 				"host": inst.host if L.follow else null })
 		EffectLayer.Kind.RIBBON:
-			_group(inst).ribbons.append({ "inst": inst, "L": L, "pts": [], "color": L.color if L.has_color else inst.color })
+			var col: Color = L.color if L.has_color else inst.color
+			if L.tongues <= 0:
+				_group(inst).ribbons.append(new_ribbon(inst, L, col))
+			for k: int in L.tongues:  # spread round, each a little faster or slower, its own wander
+				_group(inst).ribbons.append(new_ribbon(inst, L, col, { "phase": (k + randf() * 0.3) / L.tongues,
+					"seed": randf() * 100.0, "speed_k": 1.0 + L.orbit_noise * (randf() - 0.5) * 0.6 }))
 		EffectLayer.Kind.FEEL:
 			var k: float = inst.power if L.feel_scales else 1.0
 			# In the editor (the Workshop's @tool previews) there's no fight and no Tune autoload.
@@ -550,6 +579,8 @@ func _physics_process(delta: float) -> void:
 	_step_group(_under, delta, CAP_UNDER)
 	_step_group(_lit, delta, CAP_OVER)
 	_step_group(_lit_under, delta, CAP_UNDER)
+	_step_group(_add, delta, CAP_OVER)
+	_step_group(_add_under, delta, CAP_UNDER)
 	_step_owned(delta)
 	if not _landed.is_empty():
 		var landed: Array[Dictionary] = _landed
@@ -575,6 +606,8 @@ func _physics_process(delta: float) -> void:
 	_under_node.queue_redraw()
 	_lit_node.queue_redraw()
 	_lit_under_node.queue_redraw()
+	_add_node.queue_redraw()
+	_add_under_node.queue_redraw()
 
 
 ## Effects with their own shaders: step their particles, feed their shaders, free them when done.
@@ -639,15 +672,74 @@ func _step_group(g: Dictionary, delta: float, cap: int) -> void:
 			s.at = (s.host as Node2D).global_position
 	g.shapes = g.shapes.filter(func(s: Dictionary) -> bool: return s.t < s.life)
 	for r: Dictionary in g.ribbons:
-		var inst: Dictionary = r.inst
-		for p: Dictionary in r.pts:
-			p.t += delta
-		var last: Variant = r.pts[0] if not r.pts.is_empty() else null
-		if not inst.stopped and (last == null or (last.p as Vector2).distance_to(inst.at) > 2.0):
-			r.pts.insert(0, { "p": inst.at, "t": 0.0 })
-		while not r.pts.is_empty() and r.pts[r.pts.size() - 1].t > (r.L as EffectLayer).life:
-			r.pts.pop_back()
-	g.ribbons = g.ribbons.filter(func(r: Dictionary) -> bool: return not r.pts.is_empty() or not r.inst.get("over", false))
+		step_ribbon(r, delta)
+	g.ribbons = g.ribbons.filter(func(r: Dictionary) -> bool: return not (r.p as PackedVector2Array).is_empty() or not r.inst.get("over", false))
+
+
+## A ribbon of layer L for the playing instance `inst`: its trail is `p` (where each point was
+## left, newest first) and `born` (when, on its own clock `now`); a point's place now is p + drift ×
+## its age (worked out when drawn, so stepping doesn't touch every point). `tongue`: it follows a
+## tongue's point (tongue_point) instead of the host.
+static func new_ribbon(inst: Dictionary, L: EffectLayer, col: Color, tongue: Dictionary = {}) -> Dictionary:
+	var r: Dictionary = { "inst": inst, "L": L, "p": PackedVector2Array(), "born": PackedFloat32Array(),
+		"now": 0.0, "color": col }
+	if not tongue.is_empty():
+		r.tongue = tongue
+	return r
+
+
+## One step of a ribbon: a new point where its head is (once it has moved far enough: 2 px, a
+## tongue 0.4 of its width), points older than its life dropped.
+static func step_ribbon(r: Dictionary, delta: float) -> void:
+	var inst: Dictionary = r.inst
+	var L: EffectLayer = r.L
+	r.now += delta
+	var now: float = r.now
+	var pp: PackedVector2Array = r.p
+	var born: PackedFloat32Array = r.born
+	var head: Vector2 = inst.at
+	var gap: float = 2.0
+	if r.has("tongue"):
+		head = tongue_point(inst.at, inst.get("xf"), inst.get("orbit", {}), L, r.tongue, inst.t)
+		gap = maxf(2.0, L.width * 0.4)
+	if not inst.stopped and (pp.is_empty() or (pp[0] + L.drift * (now - born[0])).distance_to(head) > gap):
+		pp.insert(0, head)
+		born.insert(0, now)
+	var keep: int = born.size()
+	while keep > 0 and now - born[keep - 1] > L.life:
+		keep -= 1
+	if keep < born.size():
+		pp.resize(keep)
+		born.resize(keep)
+	r.p = pp  # (packed arrays are copied on write)
+	r.born = born
+
+
+## Where a tongue's point is at time t: circling `at` (or, with `orbit_outline` and an outline,
+## going round the outline `orbit` in the host's space, `xf` → the world) at `orbit_radius` out,
+## its place and distance wandering by `orbit_noise`. Never further out than
+## orbit_radius × (1 + orbit_noise / 2).
+static func tongue_point(at: Vector2, xf: Variant, orbit: Dictionary, L: EffectLayer, tg: Dictionary, t: float) -> Vector2:
+	var seed: float = tg.seed
+	var turn: float = tg.phase + L.orbit_speed * float(tg.speed_k) * t + L.orbit_noise * (wander(t * 0.9, seed) - 0.5) * 0.5
+	var out: float = L.orbit_radius * (1.0 + L.orbit_noise * (wander(t * 1.3, seed + 17.0) - 0.5))
+	if L.orbit_outline and xf != null and not EmitShape.is_empty(orbit, true):
+		var cum: PackedFloat32Array = orbit.edge_cum
+		var dist: float = fposmod(turn, 1.0) * cum[cum.size() - 1]
+		var i: int = EmitShape.pick(cum, dist)
+		var e: Dictionary = orbit.edges[i]
+		var a: Vector2 = e.a
+		var b: Vector2 = e.b
+		var len: float = a.distance_to(b)
+		var p: Vector2 = a.lerp(b, clampf((dist - (cum[i] - len)) / maxf(len, 0.0001), 0.0, 1.0))
+		var x: Transform2D = xf
+		return x * p + x.basis_xform(e.n).normalized() * out
+	return at + Vector2.from_angle(turn * TAU) * out
+
+
+## A smooth wander in 0–1 (two slow waves; `seed` gives each its own).
+static func wander(t: float, seed: float) -> float:
+	return 0.5 + 0.25 * (sin(t * 1.7 + seed) + sin(t * 2.9 + seed * 1.3))
 
 
 ## One particle's step: forces, ghosts, moving (and hitting `solids` if its layer collides), growing,
@@ -1083,23 +1175,83 @@ static func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: f
 				n.draw_circle(p, size, Color(0, 0, 0, c.a), false, L.outline)
 
 
-## A tapering strip through where the host has been.
+## A tapering strip through where the host (or a tongue) has been, and its lighter core over it:
+## one triangle array per ribbon (no polygons to triangulate, so tight curls still draw).
 static func _draw_ribbon(n: CanvasItem, r: Dictionary) -> void:
-	var L: EffectLayer = r.L
-	var pts: Array = r.pts
-	if pts.size() < 2:
+	var strip: Dictionary = ribbon_strip(r)
+	if strip.is_empty():
 		return
-	var side: Callable = func(i: int) -> Vector2:
-		var a: Vector2 = pts[maxi(0, i - 1)].p
-		var b: Vector2 = pts[mini(pts.size() - 1, i + 1)].p
-		var w: float = L.width / 2.0 * _curve(L.width_over, minf(1.0, pts[i].t / L.life))
-		return (b - a).normalized().orthogonal() * w
-	var s0: Vector2 = side.call(0)
-	for i: int in pts.size() - 1:
-		var a: Vector2 = pts[i].p
-		var b: Vector2 = pts[i + 1].p
-		var s1: Vector2 = side.call(i + 1)
-		var c: Color = r.color
-		c.a *= maxf(0.0, L.alpha * _curve(L.alpha_over, minf(1.0, (pts[i].t + pts[i + 1].t) / 2.0 / L.life)))
-		n.draw_colored_polygon([a + s0, b + s1, b - s1, a - s0], c)
-		s0 = s1
+	RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), strip.indices, strip.points, strip.colors)
+
+
+## A ribbon's triangles: { points, colors, indices, half (each strip's half-widths) }. Two points
+## (left, right) per trail point, coloured by `colors` (head to tail) or its colour, faded by
+## `alpha_over`; with `core`, a narrower strip in `core_color` after (so over) it. Empty when it has
+## fewer than two points. (Every number per point is worked out once for both strips: this runs
+## for every ribbon every step.)
+static func ribbon_strip(r: Dictionary) -> Dictionary:
+	var L: EffectLayer = r.L
+	var pp: PackedVector2Array = r.p
+	var born: PackedFloat32Array = r.born
+	var n: int = pp.size()
+	if n < 2:
+		return {}
+	var now: float = r.now
+	var life: float = maxf(L.life, 0.0001)
+	var at: PackedVector2Array = PackedVector2Array()
+	at.resize(n)
+	var u: PackedFloat32Array = PackedFloat32Array()
+	u.resize(n)
+	for i: int in n:
+		var age: float = now - born[i]
+		at[i] = pp[i] + L.drift * age
+		u[i] = minf(1.0, age / life)
+	var passes: int = 2 if L.core > 0.0 else 1
+	var points: PackedVector2Array = PackedVector2Array()
+	points.resize(n * 2 * passes)
+	var colors: PackedColorArray = PackedColorArray()
+	colors.resize(n * 2 * passes)
+	var half: PackedFloat32Array = PackedFloat32Array()
+	half.resize(n)
+	var half_core: PackedFloat32Array = PackedFloat32Array()
+	half_core.resize(n if passes == 2 else 0)
+	var base: Color = r.color
+	for i: int in n:
+		var side: Vector2 = (at[mini(n - 1, i + 1)] - at[maxi(0, i - 1)]).normalized().orthogonal()
+		var w: float = L.width * 0.5 * (L.width_over.sample(u[i]) if L.width_over != null else 1.0)
+		var fade: float = maxf(0.0, L.alpha * (L.alpha_over.sample(u[i]) if L.alpha_over != null else 1.0))
+		var c: Color = L.colors.sample(u[i]) if L.colors != null else base
+		c.a *= fade
+		var k: int = i * 2
+		points[k] = at[i] + side * w
+		points[k + 1] = at[i] - side * w
+		colors[k] = c
+		colors[k + 1] = c
+		half[i] = w
+		if passes == 2:
+			var wc: float = w * L.core
+			var cc: Color = L.core_color
+			cc.a *= fade
+			k += n * 2
+			points[k] = at[i] + side * wc
+			points[k + 1] = at[i] - side * wc
+			colors[k] = cc
+			colors[k + 1] = cc
+			half_core[i] = wc
+	var indices: PackedInt32Array = PackedInt32Array()
+	indices.resize((n - 1) * 6 * passes)
+	var j: int = 0
+	for pass_: int in passes:
+		for i: int in n - 1:
+			var k: int = pass_ * n * 2 + i * 2
+			indices[j] = k
+			indices[j + 1] = k + 1
+			indices[j + 2] = k + 2
+			indices[j + 3] = k + 1
+			indices[j + 4] = k + 3
+			indices[j + 5] = k + 2
+			j += 6
+	var halves: Array[PackedFloat32Array] = [half]
+	if passes == 2:
+		halves.append(half_core)
+	return { "points": points, "colors": colors, "indices": indices, "half": halves }

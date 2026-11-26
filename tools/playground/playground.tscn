@@ -18,6 +18,10 @@
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
 [ext_resource type="Script" path="res://game/enemy.gd" id="enemy"]
 [ext_resource type="Resource" path="res://content/enemies/taken-drifter.tres" id="taken_drifter"]
+[ext_resource type="Script" path="res://tools/playground/wanderer.gd" id="wanderer"]
+[ext_resource type="Script" path="res://areas/pieces/aura.gd" id="aura"]
+[ext_resource type="Resource" path="res://content/effects/spirit.tres" id="spirit"]
+[ext_resource type="Texture2D" path="res://img/npc/npc-wanda.png" id="wanda"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
 radius = 6.0
@@ -119,6 +123,18 @@ polygon = PackedVector2Array(2400, 1700, 2520, 1700, 2520, 2000, 2400, 2000)
 
 [node name="Trajectory" type="Node2D" parent="."]
 script = ExtResource("trajectory")
+
+[node name="Spirit" type="Node2D" parent="."]
+position = Vector2(1240, 860)
+script = ExtResource("wanderer")
+
+[node name="Sprite" type="Sprite2D" parent="Spirit"]
+scale = Vector2(0.042, 0.042)
+texture = ExtResource("wanda")
+
+[node name="Aura" type="Node" parent="Spirit"]
+script = ExtResource("aura")
+effect = ExtResource("spirit")
 
 [node name="Enemies" type="Node2D" parent="."]
 

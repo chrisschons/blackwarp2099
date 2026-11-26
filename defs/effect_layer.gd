@@ -90,7 +90,7 @@ enum Shape { RING, DISC }
 @export_range(0, 200, 0.5, "suffix:px") var wave_amplitude: float = 0.0
 @export_range(0, 200, 0.5, "suffix:px/s") var wave_grow: float = 0.0
 @export_range(0, 10, 0.05, "suffix:Hz") var wave_frequency: float = 0.5
-## Colour over its life (otherwise `color` / the effect's).
+## Colour over its life (otherwise `color` / the effect's). A ribbon: head (0) to tail (1).
 @export var colors: Gradient
 ## How much the caller's colour tints `colors` (0: none; 1: white in the gradient becomes the
 ## caller's colour, ink stays ink).
@@ -142,6 +142,23 @@ enum Shape { RING, DISC }
 ## Follows its host.
 @export var follow: bool = false
 
+@export_group("Ribbon")
+## 0: one ribbon behind the host. More: this many tongues, each a point circling the host (or its
+## outline) that drags its own ribbon; the points' trails stay in the world, so moving streams them.
+@export_range(0, 16, 1) var tongues: int = 0
+## How far out the tongues circle (or, with `orbit_outline`, how far past the outline).
+@export_range(0, 400, 0.5, "suffix:px") var orbit_radius: float = 20.0
+## Round the host's outline (HostOutline) instead of a circle.
+@export var orbit_outline: bool = false
+## Turns a second (negative: the other way); each tongue's speed differs a little.
+@export_range(-5, 5, 0.05) var orbit_speed: float = 0.5
+## How much each tongue's speed and distance wander (0: steady; 1: its distance swings by half the
+## radius, its place by a quarter turn).
+@export_range(0, 1, 0.05) var orbit_noise: float = 0.4
+## A lighter core over the ribbon, this share of its width (0: none), in `core_color`.
+@export_range(0, 1, 0.05) var core: float = 0.0
+@export var core_color: Color = Color.WHITE
+
 @export_group("Feel")
 @export_range(0, 30, 0.5) var shake: float = 0.0
 @export_range(0, 0.5, 0.005, "suffix:s") var hitstop: float = 0.0
@@ -162,7 +179,7 @@ enum Shape { RING, DISC }
 
 
 func _validate_property(property: Dictionary) -> void:
-	var groups: Dictionary = { "Emitter": Kind.EMITTER, "Shape": Kind.SHAPE, "Feel": Kind.FEEL, "Shader": Kind.SHADER }
+	var groups: Dictionary = { "Emitter": Kind.EMITTER, "Shape": Kind.SHAPE, "Ribbon": Kind.RIBBON, "Feel": Kind.FEEL, "Shader": Kind.SHADER }
 	var owner_group: String = ""
 	if groups.has(property.name):
 		owner_group = property.name
@@ -170,10 +187,10 @@ func _validate_property(property: Dictionary) -> void:
 		for g: String in _members:
 			if (_members[g] as Array).has(property.name):
 				owner_group = g
-	if owner_group == "" or owner_group == "Ribbon":
+	if owner_group == "":
 		return
 	var show: bool = kind == groups[owner_group] or (kind == Kind.RIBBON
-		and property.name in ["width", "width_over", "Shape", "life"])
+		and property.name in ["width", "width_over", "Shape", "life", "colors", "drift"])
 	if not show:
 		var is_group: bool = property.usage & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP) != 0
 		property.usage = PROPERTY_USAGE_NONE if is_group else PROPERTY_USAGE_NO_EDITOR
@@ -187,6 +204,7 @@ const _members: Dictionary = {
 		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
 		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],
 	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
+	"Ribbon": ["tongues", "orbit_radius", "orbit_outline", "orbit_speed", "orbit_noise", "core", "core_color"],
 	"Feel": ["shake", "hitstop", "punch", "feel_scales", "flash_time", "flash_color", "flash_alpha"],
 	"Shader": ["on_screen", "shader", "params"],
 }

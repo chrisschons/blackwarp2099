@@ -1904,3 +1904,18 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** the playground: the Taken drifter right of the player; shoot it and watch it come back still wearing it. Workshop > effects > `taken`: pick *pon* as the wearer, drag the host about. Try `lit` on in the inspector (plan: note which reads better), the outline layer's `inside` off (a ring outside instead), and `posterize` with 2 levels.
 
 **Next:** WS2 (Spirit: additive blend, ribbon tongues).
+
+## WS2: the Spirit effect (2026-11-26). `plans/wisps.md`.
+
+- **Additive blending:** `EffectDef.blend` (`Mix` / `Add`). Added effects draw in their own nodes (`Fx._add_node`, `_add_under_node`) with a `CanvasItemMaterial` set to add; nothing else changes. Not lit; an added effect with its own shader layers still goes through its CanvasGroup unblended (not needed yet).
+- **Ribbon tongues** (new *Ribbon* group on a ribbon layer): `tongues` (0: the old ribbon behind the host), `orbit_radius`, `orbit_outline` (round the host's traced outline instead of a circle), `orbit_speed` (turns/s), `orbit_noise` (each tongue's speed, place and distance wander; never further than radius × (1 + noise/2)). Each tongue is a point circling the host dragging its own ribbon; the trail stays in the world. Ribbon points take the layer's **`drift`** (flames rise).
+- **Ribbon looks:** colour head to tail from `colors`; **`core`** (share of the width) in **`core_color`**, a narrower strip drawn over it.
+- **Ribbons rebuilt for cost:** the first Spirit cost 1.2 ms per host (8 Spirits: 10.9 ms a frame; `ribbon_strip` alone 4.5 ms for 48 ribbons). Now a ribbon's trail is packed arrays of where and when each point was left (no per-point updates when stepping; drift worked out when drawn), both strips are built in one pass, the whole ribbon goes out as one `canvas_item_add_triangle_array` (no polygon triangulation, so tight curls draw), and tongues leave a point every 0.4 × width instead of every 2 px. 8 Spirits: **2.4 ms** a frame (1.1 with none). Old single ribbons go through the same path.
+- **`content/effects/spirit.tres`:** additive, looping, unlit. 6 cyan-to-violet tongues (circle, radius 30, noise 0.6, rising 60 px/s, life 0.42 s, a pale core) and wisps (WISP, additive) rising off the outline's upper edges between them, more when moving. The outline orbit looked jagged round pon (the tongues follow the traced corners), so it's a circle for now.
+- **`Aura`** (`areas/pieces/aura.gd`): a node that plays a looping effect on its parent. In the playground: **`Spirit`** (Wanda, small) wearing `spirit`, wandering a figure eight with 3 s still in every 8 (`tools/playground/wanderer.gd`).
+- **Tracing big textures:** textures over 256 px are traced at 256 and scaled back (Wanda is 1944 × 2160).
+- Tests (`tests/test_wisps.gd`, now 16): a tongue stays within its orbit (circle and outline); tongue trails stay in the world when the host moves; added effects draw with add and others don't; the core is narrower and drawn after the ribbon.
+
+**To try:** the playground: Wanda to the left of the player, at rest and moving. Workshop > effects > `spirit` with a wearer, dragged about. Things to tune: `orbit_outline` on (with a bigger `width` it may hide the corners), fewer or more `tongues`, `drift` for more flame and less swirl.
+
+**Next:** the wisps plan is done. Then `plans/occlusion.md`.

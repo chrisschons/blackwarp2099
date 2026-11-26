@@ -17,6 +17,9 @@ const ALPHA_MIN: float = 0.1
 ## SIMPLIFY pixels.
 const GROW: int = 2
 const SIMPLIFY: float = 1.5
+## Textures bigger than this (either side) are traced at this size and scaled back (an NPC
+## painted at 2000 px would otherwise take a while; the outline doesn't need that detail).
+const TRACE_MAX: int = 256
 
 static var _traced: Dictionary = {}  ## "<texture id>|<rect>" → Array[PackedVector2Array] (texture px)
 
@@ -93,7 +96,13 @@ static func texture_polygons(tex: Texture2D, src: Rect2i = Rect2i()) -> Array[Pa
 			img.decompress()  # (get_image gives a copy)
 		if src.size != Vector2i.ZERO:
 			img = img.get_region(src)
-		out = trace(img, GROW, SIMPLIFY)
+		var k: float = minf(1.0, float(TRACE_MAX) / maxi(img.get_width(), img.get_height()))
+		if k < 1.0:
+			if img.get_format() != Image.FORMAT_RGBA8:
+				img.convert(Image.FORMAT_RGBA8)
+			img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)), Image.INTERPOLATE_BILINEAR)
+		for poly: PackedVector2Array in trace(img, GROW, SIMPLIFY):
+			out.append(Transform2D.IDENTITY.scaled(Vector2.ONE / k) * poly if k < 1.0 else poly)
 	_traced[key] = out
 	return out
 
