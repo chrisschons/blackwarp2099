@@ -12,6 +12,9 @@ var stiffness: float = 0.02
 var damping: float = 0.02
 var spread: float = 0.2
 var passes: int = 4
+## Limits: no column further than max_h from rest or faster than max_v (0: no limit).
+var max_h: float = 0.0
+var max_v: float = 0.0
 var _l: PackedFloat32Array = PackedFloat32Array()  ## scratch: what each column gives its neighbours
 var _r: PackedFloat32Array = PackedFloat32Array()
 
@@ -36,7 +39,7 @@ func resize(columns: int) -> void:
 ## Adds `dv` to column i's velocity (positive: pushed down). Out of range does nothing.
 func push(i: int, dv: float) -> void:
 	if i >= 0 and i < v.size():
-		v[i] += dv
+		v[i] = _cap(v[i] + dv, max_v)
 
 
 ## A soft bump: the columns within `half` columns of c (fractional) get dv, all of it at c and
@@ -71,6 +74,14 @@ func step(from: int = 0, to: int = -1) -> void:
 			if i < b - 1:
 				v[i + 1] += _r[i]
 				h[i + 1] += _r[i]
+	if max_h > 0.0 or max_v > 0.0:
+		for i: int in range(a, b):
+			h[i] = _cap(h[i], max_h)
+			v[i] = _cap(v[i], max_v)
+
+
+static func _cap(x: float, m: float) -> float:
+	return clampf(x, -m, m) if m > 0.0 else x
 
 
 ## True when every column from..to-1 is within `eps` of rest and nearly still.

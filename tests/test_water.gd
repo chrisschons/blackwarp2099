@@ -126,8 +126,18 @@ func _water(width: float) -> Water:
 	var w: Water = auto_free(Water.new())
 	w.idle_wave = 0.0
 	w.right = width
+	w.feel = _full()
 	w.springs.resize(Water.columns_for(width, 8.0))
 	return w
+
+
+## A feel that pushes at full strength with no limits (the pushes' own maths).
+func _full() -> WaterFeelDef:
+	var fe: WaterFeelDef = WaterFeelDef.new()
+	fe.interaction = 1.0
+	fe.max_height = 0.0
+	fe.max_speed = 0.0
+	return fe
 
 
 func test_disturb_pushes_most_under_x_and_fades() -> void:
@@ -372,3 +382,155 @@ func test_chop_follows_the_wind_and_its_gusts() -> void:
 		steady = maxf(steady, Water.chop_amount(Area.wind_at(p, 3.0, 0.0, 45.0, 0.0, 500.0, 240.0).length(), 0.3))
 		gusty = maxf(gusty, Water.chop_amount(Area.wind_at(p, 3.0, 0.0, 45.0, 1.0, 500.0, 240.0).length(), 0.3))
 	assert_float(gusty).is_greater(steady * 1.3)  # strong gusts: bigger chop somewhere
+
+
+
+# ---- SW5: calmer, subtler water ----
+
+func _pond(feel_path: String = "res://content/water/calm.tres") -> Water:
+	var w: Water = Water.new()
+	w.idle_wave = 0.0
+	w.right = 800.0
+	w.surface_y = 100.0
+	w.feel = load(feel_path)
+	add_child(w)
+	w.set_physics_process(false)  # (the tests step it)
+	w.set_process(false)
+	return w
+
+
+func _boat(w: Water, x: float) -> Floater:
+	var f: Floater = Floater.new()
+	f.width = 60.0
+	f.draft = 4.0
+	add_child(f)
+	f.set_physics_process(false)
+	f.global_position = Vector2(x, Floater.pose(w, x, 30.0, 4.0).x)
+	f.ride_on(w)
+	return f
+
+
+func test_a_kicked_floater_settles_instead_of_running_away() -> void:
+	var w: Water = _pond("res://content/water/goo.tres")  # (the worst case: the jelly)
+	var f: Floater = _boat(w, 400.0)
+	f.kick(Vector2(0.0, -250.0))
+	var peaks: Array[float] = []
+	var last: float = 0.0
+	var rising: bool = true
+	for i: int in 360:  # 6 s, the water stepping too
+		w.springs.step()
+		f.step(1.0 / 60.0)
+		var off: float = absf(f.global_position.y - f._ride)  # its bob on the surface it rides
+		if off < last and rising:
+			peaks.append(last)
+		rising = off >= last
+		last = off
+	for k: int in range(1, peaks.size()):
+		assert_float(peaks[k]).is_less(peaks[k - 1])  # each bob smaller than the last
+	assert_float(absf(f.global_position.y - Floater.pose(w, f.global_position.x, 30.0, 4.0).x)).is_less(1.0)  # back at rest
+	w.queue_free()
+	f.queue_free()
+
+
+func test_a_floater_never_pushes_the_water_itself() -> void:
+	var w: Water = _pond()
+	var f: Floater = _boat(w, 400.0)
+	var rest: Vector2 = f.global_position
+	for i: int in 300:  # on still water it stays put
+		f.step(1.0 / 60.0)
+	assert_float(f.global_position.distance_to(rest)).is_less(0.01)
+	f.global_position.y -= 20.0  # dropped from above: it bobs, the water stays still
+	for i: int in 300:
+		f.step(1.0 / 60.0)
+	assert_float(w.springs.energy()).is_equal(0.0)
+	f.kick(Vector2(0.0, 5000.0))  # however hard it's hit, it stays within its cap
+	w.springs.settle()
+	for i: int in 120:
+		f.step(1.0 / 60.0)
+		assert_float(absf(f.global_position.y - f._ride)).is_less_equal(f.max_bob + 0.001)
+		assert_float(absf(f.vel.y)).is_less_equal(f.max_bob_speed + 0.001)
+	w.queue_free()
+	f.queue_free()
+
+
+func test_calm_water_settles_within_two_seconds_of_a_poke() -> void:
+	var w: Water = _pond()
+	w.disturb(400.0, 24.0, 12.0)
+	assert_bool(w.springs.is_calm(Water.CALM)).is_false()
+	for i: int in 120:
+		w.springs.step()
+	assert_bool(w.springs.is_calm(Water.CALM)).is_true()
+	w.queue_free()
+
+
+func test_interaction_scales_every_push() -> void:
+	var w: Water = _water(400.0)
+	w.feel.interaction = 0.0
+	w.disturb(200.0, 64.0, 5.0)
+	assert_float(w.springs.energy()).is_equal(0.0)  # 0: nothing moves it
+	w.feel.interaction = 0.5
+	w.disturb(200.0, 64.0, 5.0)
+	assert_float(w.springs.v[25]).is_equal_approx(2.5, EPS)  # 0.5: half
+
+
+func test_no_column_passes_max_height() -> void:
+	var r: SpringRow = SpringRow.new(60)
+	r.stiffness = 0.006
+	r.damping = 0.0
+	r.spread = 0.2
+	r.passes = 2
+	r.max_h = 12.0
+	r.max_v = 3.0
+	for k: int in 200:
+		r.push_bump(30.0, 6.0, 50.0 if k % 2 == 0 else -50.0)
+		r.push(randi() % 60, 80.0)
+		r.step()
+		for i: int in 60:
+			assert_float(absf(r.h[i])).is_less_equal(12.0)
+			assert_float(absf(r.v[i])).is_less_equal(3.0)
+
+
+func test_chop_is_drawn_only() -> void:
+	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
+	var got: Array = _wet_area(runner)
+	var room: Area = got[1]
+	var w: Water = got[3]
+	w.feel = load("res://content/water/calm.tres")
+	room.wind_strength = 200.0
+	room.gust_strength = 0.5
+	await runner.simulate_frames(30)
+	assert_float(w.springs.energy()).is_equal(0.0)  # the springs never moved
+	var most: float = 0.0
+	var at: Vector2 = got[2]
+	for i: int in 40:
+		most = maxf(most, absf(w.height_at(w.local_x(at.x) + i * 10.0)))
+	assert_float(most).is_greater(0.3)  # but the drawn surface ripples
+
+
+func test_splashes_only_when_crossing() -> void:
+	var w: Water = _pond()
+	var body: Node2D = Node2D.new()
+	add_child(body)
+	var seen: Dictionary = {}
+	body.global_position = Vector2(100.0, 300.0)  # well below the surface (100)
+	for i: int in 120:  # swimming fast along the bottom (300 px/s)
+		body.global_position.x += 5.0
+		seen = {}
+		w._watch_one(body, 16.0, 1.0 / 60.0, seen)
+		w._bodies = seen
+	assert_int(w.splashes).is_equal(0)
+	assert_float(w.springs.energy()).is_equal(0.0)  # no wake from down there
+	for i: int in 40:  # up and out through the surface
+		body.global_position.y -= 8.0
+		seen = {}
+		w._watch_one(body, 16.0, 1.0 / 60.0, seen)
+		w._bodies = seen
+	assert_int(w.splashes).is_equal(1)
+	for i: int in 60:  # resting on the surface while it laps up and down 3 px: no more splashes
+		body.global_position.y = 100.0 + 3.0 * sin(i * 0.5)
+		seen = {}
+		w._watch_one(body, 16.0, 1.0 / 60.0, seen)
+		w._bodies = seen
+	assert_int(w.splashes).is_equal(1)
+	body.queue_free()
+	w.queue_free()

@@ -42,24 +42,11 @@ const CALM: float = 0.05
 	set(v):
 		spacing = v
 		_rebuild()
-## How hard each column springs back to rest.
-@export_range(0, 0.5, 0.001) var stiffness: float = 0.006:
+## How it moves and how much things move it (springs, pushes, limits, chop): content/water/
+## calm.tres (subtle water; also what it does with none) or goo.tres (the jelly).
+@export var feel: WaterFeelDef:
 	set(v):
-		stiffness = v
-		_tune()
-## How fast waves die out.
-@export_range(0, 0.5, 0.001) var damping: float = 0.003:
-	set(v):
-		damping = v
-		_tune()
-## How much each column pulls its neighbours (how fast waves travel; keep under 0.5).
-@export_range(0, 0.49, 0.001) var spread: float = 0.2:
-	set(v):
-		spread = v
-		_tune()
-@export_range(1, 12, 1) var passes: int = 2:
-	set(v):
-		passes = v
+		feel = v
 		_tune()
 ## A small travelling wobble on top, so still water isn't dead flat (px; 0: flat).
 @export_range(0, 20, 0.1, "suffix:px") var idle_wave: float = 1.5
@@ -124,21 +111,12 @@ const CALM: float = 0.05
 @export_range(0, 300, 1, "suffix:px") var skim_height: float = 50.0
 ## and this fast along it.
 @export_range(0, 2000, 10, "suffix:px/s") var skim_speed: float = 200.0
-## How hard crossing the surface pushes it, per px/s of vertical speed.
-@export_range(0, 0.1, 0.001) var cross_push: float = 0.02
-## How hard a blast pushes the surface (at its centre, for a radius-60 blast).
-@export_range(0, 60, 0.5) var blast_push: float = 10.0
-
 ## Shots under water slow by this much a second (and are spent below 50 px/s); falling ones
 ## (bombs) sink toward sink_speed instead of falling.
 @export_range(0, 10, 0.1) var shot_drag: float = 1.4
 @export_range(0, 600, 5, "suffix:px/s") var sink_speed: float = 110.0
 
 @export_group("Life")
-## Wind chop: waves about this high (px) per 100 px/s of the area's wind (so gusts roughen it),
-## travelling downwind, this long. 0: none.
-@export_range(0, 20, 0.1, "suffix:px") var chop: float = 4.0
-@export_range(20, 1000, 5, "suffix:px") var chop_length: float = 120.0
 ## Lit lamps above the surface shimmer on it (a broken, rippling streak under each).
 @export var reflections: bool = true
 
@@ -150,14 +128,16 @@ const REFLECT_ROWS: int = 8
 
 ## The most any one push gives a column (px per step).
 const MAX_PUSH: float = 20.0
-## The wake: only this close under the surface, only this fast, this hard; an effect this often.
-const WAKE_DEPTH: float = 90.0
+## The wake: only within this many px under the surface past a body's radius, only this fast.
+const WAKE_BAND: float = 16.0
 const WAKE_SPEED: float = 60.0
-const WAKE_PUSH: float = 0.35
-const WAKE_GAP: float = 0.07
-## The skim: this hard (pushes down, like downwash) at full skim; spray this often.
-const SKIM_PUSH: float = 0.5
+## Spray while skimming, this often.
 const SPRAY_GAP: float = 0.035
+## A body counts as in (or out) only this far past the surface, so waves lapping at something
+## resting on it don't splash again and again.
+const CROSS_BAND: float = 4.0
+## The feel with none picked: calm.
+static var _calm: WaterFeelDef
 ## A body that moved further than this in a step jumped (a spawn, a door): no splash.
 const JUMP: float = 240.0
 ## Particles hitting the water: this many play an effect per step (the rest just push).
@@ -185,6 +165,11 @@ var floaters: Array[Floater] = []
 var _glints: Node2D  ## lamp reflections (drawn added, over the body)
 var _lamps: Array = []  ## lamps that can reflect in it: [LampLight, ...]
 var _lamps_t: float = 0.0
+## The chop's height (px) every CHOP_SAMPLE columns, refreshed around the view each frame.
+var _chop_amp: PackedFloat32Array = PackedFloat32Array()
+var _chop_dir: float = 1.0
+## (Tests.) Splashes from bodies crossing the surface.
+var splashes: int = 0
 
 
 func _ready() -> void:
@@ -248,10 +233,37 @@ static func idle_at(x: float, t: float, amplitude: float, length: float, speed: 
 	return amplitude * (0.6 * sin(x * k - t * speed) + 0.4 * sin(x * k * 2.3 + t * speed * 1.7))
 
 
+## The feel in use (calm when none is picked).
+func f() -> WaterFeelDef:
+	if feel != null:
+		return feel
+	if _calm == null:
+		_calm = WaterFeelDef.new()
+	return _calm
+
+
 ## The surface's offset from rest at x (own space, y down): the springs, blended between the two
-## nearest columns, plus the idle wobble.
+## nearest columns, plus the drawn-only idle wobble and wind chop.
 func height_at(x: float) -> float:
-	return springs.height_at_column((x - left) / column_step()) + idle_at(x, _t, idle_wave, idle_length, idle_speed)
+	return springs.height_at_column((x - left) / column_step()) + _look_at(x)
+
+
+## The drawn-only part of the surface at x: the idle wobble and the wind chop.
+func _look_at(x: float) -> float:
+	var y: float = idle_at(x, _t, idle_wave, idle_length, idle_speed)
+	if not _chop_amp.is_empty():
+		var c: float = (x - left) / column_step() / CHOP_SAMPLE
+		var i: int = clampi(floori(c), 0, _chop_amp.size() - 1)
+		var amp: float = lerpf(_chop_amp[i], _chop_amp[mini(i + 1, _chop_amp.size() - 1)], c - i)
+		if amp > 0.0:
+			y += chop_wave(x, _t, amp, f().chop_length, _chop_dir)
+	return y
+
+
+## The chop's drawn wave at x, time t: about `amp` px high, travelling the way dirx says (±1).
+static func chop_wave(x: float, t: float, amp: float, length: float, dirx: float) -> float:
+	var k: float = TAU / maxf(length, 1.0)
+	return amp * (sin(x * k - t * 2.2 * dirx) + 0.5 * sin(x * k * 2.3 - t * 3.1 * dirx + 1.7)) / 1.5
 
 
 ## The surface's y at x (own space).
@@ -273,7 +285,10 @@ func poke(x: float, strength: float) -> void:
 ## and fading out over a soft bump `width` px wide. Everything that makes waves calls this.
 func disturb(x: float, width: float, strength: float) -> void:
 	var s: float = column_step()
-	springs.push_bump((x - left) / s, maxf(width * 0.5 / s, 1.0), clampf(strength, -MAX_PUSH, MAX_PUSH))
+	var k: float = f().interaction
+	if k <= 0.0:
+		return
+	springs.push_bump((x - left) / s, maxf(width * 0.5 / s, 1.0), clampf(strength, -MAX_PUSH, MAX_PUSH) * k)
 
 
 ## How hard crossing the surface at vertical speed vy (px/s, down positive) pushes it: with the
@@ -287,6 +302,17 @@ static func splash_power(speed: float, radius: float) -> float:
 	if speed < 60.0:
 		return 0.0
 	return clampf(speed / 500.0 * clampf(radius / 16.0, 0.6, 1.6), 0.2, 2.0)
+
+
+## Whether a body at y is in the water, given whether it was (surface s): it has to get
+## CROSS_BAND past the surface to change.
+static func crossed(was_under: bool, y: float, s: float) -> bool:
+	return y > s - CROSS_BAND if was_under else y > s + CROSS_BAND
+
+
+## True when a body (radius r) at y is just under the surface s: close enough to leave a wake.
+static func wakes(y: float, s: float, r: float) -> bool:
+	return y > s and y - s < r + WAKE_BAND
 
 
 ## True when y is above the surface `surface`, no more than `height` above it (y down).
@@ -389,14 +415,15 @@ func blast(p: Vector2, r: float) -> void:
 	if p.y > s + r:
 		return
 	var k: float = 1.0 - absf(p.y - s) / r
-	disturb(local_x(p.x), r * 2.0, blast_push * k * clampf(r / 60.0, 0.5, 2.5))
+	disturb(local_x(p.x), r * 2.0, f().blast_push * k * clampf(r / 60.0, 0.5, 2.5))
 	splash(Vector2(p.x, s), clampf(r / 45.0, 0.8, 3.0) * (0.4 + 0.6 * k))
 
 
 ## A particle (spark, shard, drip) reaching the surface at global `at` with velocity v: a tiny push,
 ## and a tiny splash for the first few each step.
 func particle_hit(at: Vector2, v: Vector2) -> void:
-	disturb(local_x(at.x), 10.0, clampf(v.y * 0.002, 0.1, 1.0))
+	if f().small_push > 0.0:
+		disturb(local_x(at.x), 10.0, clampf(v.y * 0.002, 0.1, 1.0) * f().small_push)
 	if _drops < DROP_FX_MAX:
 		_drops += 1
 		var c: Combat = Combat.current
@@ -433,16 +460,14 @@ func _physics_process(delta: float) -> void:
 	_acc = minf(_acc + delta, STEP * 4.0)
 	if _acc < STEP:
 		return
+	_tune()  # (the feel can be changed while playing)
 	var w: Vector2i = _view_columns(MARGIN)
-	var wind: Dictionary = _area.wind() if _area != null and chop > 0.0 else {}
-	if wind.is_empty() and springs.is_calm(CALM, w.x, w.y):
+	if springs.is_calm(CALM, w.x, w.y):
 		springs.settle(w.x, w.y)
 		_acc = 0.0
 		return
 	while _acc >= STEP:
 		_acc -= STEP
-		if not wind.is_empty():
-			_chop(w, wind)
 		springs.step(w.x, w.y)
 
 
@@ -452,20 +477,24 @@ static func chop_amount(wind_speed: float, chop_px: float) -> float:
 	return chop_px * maxf(wind_speed, 0.0) / 100.0
 
 
-## Wind chop on columns w.x..w.y-1: a travelling push downwind, as strong as the wind where it is.
-func _chop(w: Vector2i, wind: Dictionary) -> void:
-	var s: float = column_step()
-	var k: float = TAU / chop_length
+## The chop's height around the view (w: columns), from the wind where each sample is. Drawn
+## only: it never touches the springs.
+func _update_chop(w: Vector2i) -> void:
+	var wind: Dictionary = _area.wind() if _area != null and f().chop > 0.0 else {}
+	if wind.is_empty():
+		_chop_amp = PackedFloat32Array()
+		return
+	var n: int = columns() / CHOP_SAMPLE + 2
+	if _chop_amp.size() != n:
+		_chop_amp.resize(n)
+		_chop_amp.fill(0.0)
+	_chop_dir = signf(cos(deg_to_rad(float(wind.direction))))
+	var s: float = column_step() * CHOP_SAMPLE
 	var t: float = Area.wind_clock()
-	var dirx: float = signf(cos(deg_to_rad(float(wind.direction))))
 	var xf: Transform2D = global_transform
-	var amt: float = 0.0
-	var d: float = maxf(damping, 0.005)  # (the push that holds a wave this high against the damping)
-	for i: int in range(w.x, w.y):
-		var x: float = left + i * s
-		if (i - w.x) % CHOP_SAMPLE == 0:
-			amt = chop_amount(Area.wind_from(wind, xf * Vector2(x, surface_y), t).length(), chop) * d
-		springs.v[i] += amt * (sin(x * k - t * 2.2 * dirx) + 0.5 * sin(x * k * 2.3 - t * 3.1 * dirx + 1.7))
+	for j: int in range(maxi(w.x / CHOP_SAMPLE, 0), mini(w.y / CHOP_SAMPLE + 2, n)):
+		var x: float = left + j * s
+		_chop_amp[j] = chop_amount(Area.wind_from(wind, xf * Vector2(x, surface_y), t).length(), f().chop)
 
 
 ## The player and the enemies: crossing the surface (a push by their vertical speed and a
@@ -502,38 +531,39 @@ func _watch_one(n: Node2D, r: float, delta: float, seen: Dictionary) -> float:
 	seen[id] = b
 	var moved: Vector2 = p - (b.prev as Vector2)
 	b.prev = p
-	var under: bool = p.y > s
+	var under: bool = crossed(b.under, p.y, s)
 	if moved.length() > JUMP:  # it jumped there: no splash
 		b.under = under
 		return 0.0
 	var v: Vector2 = moved / maxf(delta, 0.0001)
 	var x: float = local_x(p.x)
 	var side: float = signf(v.x) if v.x != 0.0 else 1.0
+	var c: Combat = Combat.current
 	if under != b.under:
 		b.under = under
-		disturb(x, r * 2.5, crossing_push(v.y, r, cross_push))
+		disturb(x, r * 2.5, crossing_push(v.y, r, f().cross_push))
+		splashes += 1
 		splash(Vector2(p.x, s), splash_power(absf(v.y), r))
 		return 0.0
-	if under:
-		var near: float = 1.0 - clampf((p.y - s) / WAKE_DEPTH, 0.0, 1.0)
-		if near > 0.0 and absf(v.x) > WAKE_SPEED:
-			var k: float = near * minf(absf(v.x) / 600.0, 1.0)
-			disturb(x - side * r, r * 2.0, WAKE_PUSH * k * delta * 60.0)
-			b.wake -= delta
-			if b.wake <= 0.0:
-				b.wake = WAKE_GAP
-				Combat.current.fx.play(EffectDef.find(&"wake"),
+	if under:  # a wake, only just under the surface, now and then
+		b.wake -= delta
+		if wakes(p.y, s, r) and absf(v.x) > WAKE_SPEED and b.wake <= 0.0:
+			b.wake = f().wake_gap
+			var k: float = (1.0 - (p.y - s) / (r + WAKE_BAND)) * minf(absf(v.x) / 600.0, 1.0)
+			disturb(x - side * r, r * 2.0, f().wake_push * k)
+			if c != null:
+				c.fx.play(EffectDef.find(&"wake"),
 					{ "at": Vector2(p.x - side * r, s - 2.0), "dir": Vector2(-side * 0.3, -1.0), "power": k })
 		return 0.0
 	var reach: float = skim_height + r
 	if not skims(p.y, s, reach) or absf(v.x) < skim_speed:
 		return 0.0
 	var skim: float = (1.0 - (s - p.y) / reach) * minf(absf(v.x) / (skim_speed * 3.0), 1.0)
-	disturb(x, 48.0, SKIM_PUSH * skim * delta * 60.0)
+	disturb(x, 48.0, f().skim_push * skim * delta * 60.0)
 	b.spray -= delta
-	if b.spray <= 0.0:
+	if b.spray <= 0.0 and c != null:
 		b.spray = SPRAY_GAP
-		Combat.current.fx.play(EffectDef.find(&"spray"),
+		c.fx.play(EffectDef.find(&"spray"),
 			{ "at": Vector2(p.x - side * r * 0.5, s - 2.0), "dir": Vector2(-side * 0.6, -1.0), "power": 0.4 + skim })
 	return skim
 
@@ -541,6 +571,7 @@ func _watch_one(n: Node2D, r: float, delta: float, seen: Dictionary) -> float:
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter(&"time", _t)
+	_update_chop(_view_columns(spacing * CHOP_SAMPLE * 2.0))
 	_redraw()
 	if reflections and _area != null:
 		_lamps_t -= delta
@@ -597,10 +628,13 @@ func _rebuild() -> void:
 
 
 func _tune() -> void:
-	springs.stiffness = stiffness
-	springs.damping = damping
-	springs.spread = spread
-	springs.passes = passes
+	var fe: WaterFeelDef = f()
+	springs.stiffness = fe.stiffness
+	springs.damping = fe.damping
+	springs.spread = fe.spread
+	springs.passes = fe.passes
+	springs.max_h = fe.max_height
+	springs.max_v = fe.max_speed
 
 
 func _look() -> void:
@@ -633,7 +667,7 @@ func _surface_points(w: Vector2i) -> void:
 	for k: int in m:
 		var i: int = w.x + k
 		var x: float = left + i * s
-		_top[k] = Vector2(x, surface_y + springs.h[i] + idle_at(x, _t, idle_wave, idle_length, idle_speed))
+		_top[k] = Vector2(x, surface_y + springs.h[i] + _look_at(x))
 
 
 func _draw_body() -> void:

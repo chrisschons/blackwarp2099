@@ -1,6 +1,6 @@
 # Plan: spring water along the bottom of rail
 
-Order: after `plans/particles.md` (P1–P5 done). Four milestones (SW1–SW4). Decided 2026-11-25. The idea is in the project doc "claude/effects brainstorm", section 3 ("Water surfaces: spring columns"); this file is the part being built. (SW, not W: W2–W4 are the wave room in `PLAN.md`.)
+Order: after `plans/particles.md` (P1–P5 done). Five milestones (SW1–SW4, then SW5 after playing them). Decided 2026-11-25. The idea is in the project doc "claude/effects brainstorm", section 3 ("Water surfaces: spring columns"); this file is the part being built. (SW, not W: W2–W4 are the wave room in `PLAN.md`.)
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. Close `areas/rail.tscn` in the editor before editing it on disk.
 
@@ -90,6 +90,61 @@ Order: after `plans/particles.md` (P1–P5 done). Four milestones (SW1–SW4). D
 **Tests:** a floater's height and tilt follow `height_at` and the slope; chop is 0 with no wind and grows with the gust strength; a bubble that reaches the surface pops (ring) and goes.
 
 **Done when:** rail's water is never quite still (chop and gusts), wreckage bobs and rides the waves, bubbles rise in a few spots, drips ring the surface, and at night lamps shimmer on it. **Stop for review.**
+
+---
+
+## SW5: calmer, subtler water (and a goo setting for the jelly)
+
+Order: after SW4 (done). Decided 2026-11-26, after playing SW1–SW4.
+
+**Why:** it all works, but the water feels like **jelly** and moves far too much. Worst: **a floater starts bouncing and never stops, getting bigger and bigger.** The water should be **subtle and less interactive overall.** The jelly feel is still worth keeping as a setting for a thicker element later (goo, tar, Ink; see the playtest notes in `NOTES.md`).
+
+### Why the floater runs away (from the code)
+
+- **It feeds its own motion back into the water.** `Floater._physics_process` ends with: when `|vel.y| > 40`, `_water.disturb(…, vel.y * 0.003 * delta * 60)`, every frame. That pushes the water the same way the floater is moving, the surface it follows moves further, it bobs harder, pushes harder: a loop that grows without limit.
+- **Its bob is underdamped:** `bob` 40 with `bob_damp` 3. Critical damping is `2 × sqrt(bob)` ≈ 12.6, so it overshoots and rings for a long time even on still water.
+- **It follows the surface's height at every instant**, so every small wave shakes it.
+
+### Why the water is jelly-like and busy
+
+- **The defaults are very soft:** `stiffness` 0.006 and `damping` 0.003 (rail overrides them to 0.013 / 0.057 / spread 0.093). Low stiffness gives slow, big, rubbery waves; damping that low lets them ring a long time.
+- **Wind chop pumps energy in:** `_chop` adds to the springs' **velocity** every step with a steady travelling sine, which keeps adding energy (and can build up) instead of just showing small waves.
+- **Many things push, often:** crossings, wake every frame while moving, skim spray, shots, blasts, particles, drips, floaters. Each push is clamped (`MAX_PUSH`), but there's no overall limit and no overall scale.
+
+### The work (potential edits; try in this order and stop when it feels right)
+
+1. **Break the floater loop (the bug):**
+   - Remove the continuous "bobbing hard rings the water" push. A floater only pushes the water once, when something **hits** it (`kick`), not from its own bobbing.
+   - **Critically damp its bob** by default: `bob_damp` at least `2 × sqrt(bob)` (or express it as a damping ratio, 1.0 = no overshoot, and derive `bob_damp`).
+   - **Follow a smoothed surface:** the average height under its width, eased over a short time (e.g. 0.15 s), not the instant height at one point.
+   - **Cap it:** a maximum bob distance from the surface and a maximum vertical speed, so nothing can ever grow past them.
+2. **Chop and idle waves are a look, not a force:** add them to the drawn height (like `idle_wave` already is, through `idle_at`), and never into the springs' velocity. Then wind can't build energy up. Keep chop small by default.
+3. **Stiffer, better damped springs by default:** move the defaults toward rail's numbers or past them (e.g. `stiffness` 0.02–0.04, `damping` 0.05–0.1, `spread` 0.05–0.1, `passes` 1–2), so waves are smaller, quicker and die out within about a second. Tune in rail; write the final numbers in `NOTES.md`.
+4. **One overall `interaction` scale** (0–1) on the `Water` piece, multiplying every push (crossings, wake, skim, shots, blasts, particles, drips, floaters). Default about **0.3** for water.
+5. **Fewer, smaller pushes:** the wake every ~0.1 s instead of every frame; smaller `cross_push` and `blast_push` defaults; particles and drips only push for bigger hits (or not at all with a low `interaction`).
+6. **Hard limits on the water itself:** clamp each column's height (`max_height`, e.g. 12 px for water) and velocity, so no combination of pushes can make the surface go wild.
+7. **A feel resource, two presets:** move the spring and push settings into a small resource (e.g. `WaterFeelDef`: stiffness, damping, spread, passes, interaction, max height, chop, the push amounts) with two files:
+   - `content/water/calm.tres`: subtle water (the new default; rail uses it).
+   - `content/water/goo.tres`: today's jelly feel, kept for a thick element later.
+   A `Water` piece picks one (`feel`); its own fields stay as overrides only if that's simple.
+8. **The playtest bugs and asks from `NOTES.md`** (check each; fix if still open):
+   - The player **splashes at the surface while far below it**: splashes and pushes only when crossing the surface or within a short distance of it (`skim_height` above, a small band below).
+   - **Bombs sink with a bubble trail** after crossing the surface (with `shot_drag` / `sink_speed`) instead of stopping there.
+   - **The player trails bubbles** under water (SW3 added bubbles; check they read as a trail).
+
+### Tests
+
+- **The runaway (regression):** a floater kicked once on still water comes back to rest: each bob is smaller than the last, and after a few seconds it's within 1 px of its rest height. With the old loop this test fails (it grows).
+- A floater on still water stays put; its bob never exceeds the cap; a floater's own bobbing never calls `disturb`.
+- After one poke, the water is calm again (the calm check) within about 1–2 s with `calm.tres`.
+- Chop adds to the drawn height only: the springs' heights and velocities stay at 0 with wind on and nothing else pushing.
+- `interaction` 0 makes no pushes; 0.5 halves them.
+- No column ever passes `max_height`, whatever is pushed.
+- Splashes: none from a body well below the surface; one when crossing.
+
+### Done when
+
+In rail the water is calm and subtle: small, quick waves when you cross it or shoot it, nothing wild; the floating ribcages bob gently and settle, never run away; wind just ripples it. Switching rail's water to `goo.tres` gives back the jelly. **Stop for review.**
 
 ---
 

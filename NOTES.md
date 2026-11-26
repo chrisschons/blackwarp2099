@@ -1788,3 +1788,50 @@ Linked in a line, each way: **rail** ⇄ **upper-atmosphere** ⇄ **wave** ⇄ *
 **To try:** rail by day: watch the water move with the gusts, push a ribcage along with the player, bomb near one. `]` to night near x 6650 for the lamp on the water. On the water: `chop`, `chop_length`, `reflections`; on a bone: `draft`, `bob`, `lean`, `wind_share`.
 
 **Next:** the water plan is done. PLAN.md has wisps and terrain next.
+
+## SW5: calmer, subtler water, and a goo setting (2026-11-26). Stop for Chris.
+
+- **The floater runaway is fixed.** Its "bobbing hard rings the water" push fed its own motion back into the surface and grew without end; it's gone. A floater now pushes the water only when something hits it:
+  - a blast (`kick`), or
+  - the player's **first** touch (not every frame of touching).
+- **Floater bob:**
+  - **critically damped** (`bob_ratio` 1.0 replaces `bob_damp`; `Floater.bob_damping` = 2 × ratio × √bob);
+  - rides the **average** surface across its width (5 samples), eased over 0.15 s;
+  - **capped** (`max_bob` 24 px from that surface, `max_bob_speed` 300 px/s).
+- **Chop and idle waves are a look now:** added to the drawn height (and what floaters ride), never to the springs. The chop's height is cached every 8 columns around the view each frame, from `Area.wind_at`. Wind no longer keeps the water stepping, so calm water costs nothing again.
+- **`WaterFeelDef`** (`defs/water_feel_def.gd`) holds what used to be the water's spring and push settings. The water picks one with **`feel`** (none: calm).
+  - Springs: stiffness, damping, spread, passes.
+  - Limits: **`max_height`** / **`max_speed`**, clamped in `SpringRow` every step and on every push.
+  - **`interaction`**: one scale on every push.
+  - Pushes: cross, blast, wake (with **`wake_gap`**), skim, small (particles, drips, floater hits).
+  - Chop and its length.
+  - Removed from `Water`: `stiffness`, `damping`, `spread`, `passes`, `cross_push`, `blast_push`, `chop`, `chop_length` (rail's old overrides of the first three are dropped).
+- **Presets** (`content/water/`, also in the Workshop's library as "Water"):
+
+  | | stiffness | damping | spread | passes | interaction | max height / speed | chop |
+  |---|---|---|---|---|---|---|---|
+  | `calm.tres` (default; rail) | 0.03 | 0.08 | 0.08 | 2 | 0.3 | 12 px / 3 | 1 px |
+  | `goo.tres` (the jelly) | 0.013 | 0.057 | 0.093 | 2 | 1 | 40 px / 20 | 4 px |
+
+  Goo uses the numbers you played in rail, with SW4's push amounts and the wake every step.
+- **Splashes far below the surface are fixed.** The wake used to fire anywhere within 90 px under the surface; now it fires only within a body's radius + 16 px under it, every `wake_gap` (0.1 s).
+  - Crossings need to get 4 px past the surface (`Water.crossed`), so waves lapping at something resting on it don't splash again and again.
+  - Bombs sinking with bubbles and the player's bubble trail were already in (SW3, SW3b).
+- **Checked** (a scripted run in rail):
+
+  | | dive at 900 px/s | calm again | ribcage after a radius-90 blast beside it |
+  |---|---|---|---|
+  | calm | 2 px wave | 0.7 s later | 2.9 px off its surface after 1 s, then 0.1 |
+  | goo | 8.6 px | 10.5 s | 5.6, 1.6, 0.7, … 0 over 8 s: settles, never runs away |
+- Tests (`tests/test_water.gd`, 7 new, 29 in all):
+  - In goo, a kicked floater's bobs each get smaller and it ends within 1 px of rest (the regression).
+  - On still water it stays put, its own bobbing never moves the water, and a huge kick stays within `max_bob` / `max_bob_speed`.
+  - Calm water is calm again within 2 s of a poke.
+  - `interaction` 0 pushes nothing and 0.5 halves a push.
+  - No column passes `max_height` / `max_speed` whatever is pushed.
+  - In test_area with strong wind, the springs never move but the drawn surface ripples.
+  - No splash or wake from a body swimming well below, one splash crossing out, and none from resting on a lapping surface.
+  - Also: the Workshop library lists `content/water/`.
+  - Full run: **271 of 273**; the same two failing.
+
+**To try:** rail: dive, skim, shoot and bomb the water. It should be small and quick. Bomb next to a ribcage and watch it settle. Then on `Layers/0 play/Water` set `feel` to `goo.tres` for the jelly. Tune the presets in the Workshop's Water list or by opening them; `interaction` is the one knob for "how much does stuff move it".

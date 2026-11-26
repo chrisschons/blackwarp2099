@@ -34,6 +34,7 @@
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/float_rock_001.tscn" id="32_fvnig"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/float_rock_002.tscn" id="33_m52kc"]
 [ext_resource type="Script" path="res://areas/pieces/floater.gd" id="40_floater"]
+[ext_resource type="Resource" path="res://content/water/calm.tres" id="44_calm"]
 [ext_resource type="Texture2D" path="res://img/terrain/bone-1.png" id="41_bone1"]
 [ext_resource type="Texture2D" path="res://img/terrain/bone-2.png" id="42_bone2"]
 [ext_resource type="Resource" path="res://content/effects/bubbles-rising.tres" id="43_bubbles"]
@@ -294,13 +295,11 @@ from_solids = true
 z_index = 10
 z_as_relative = false
 script = ExtResource("27_water")
+feel = ExtResource("44_calm")
 right = 7200.0
 surface_y = 800.0
 depth = 100.0
 spacing = 12.0
-stiffness = 0.013
-damping = 0.057
-spread = 0.093
 deep_at = 55.0
 bands = 6
 halftone_size = 8.5
