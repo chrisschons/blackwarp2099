@@ -54,6 +54,12 @@ var _drawer: Node2D
 var _tween: Tween
 var _target: float = 1.0  ## where it's opening or closing to
 var _leak: AmbientEffect
+## The balls' turns (radians), stepped here so their spin can speed up: ball_rot in the shader.
+var _rot: PackedFloat32Array = PackedFloat32Array()
+var _burst_wait: float = 0.0  ## seconds to the next spin burst
+var _burst_t: float = -1.0  ## seconds into the burst now (< 0: none)
+var _burst_balls: PackedInt32Array = PackedInt32Array()
+var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _humming: bool = false
 
 
@@ -97,9 +103,31 @@ func _ready() -> void:
 	_follow_camera()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_follow_camera()
 	_hum()
+	_spin(delta)
+
+
+## Turns the balls: each at its own slow spin, and now and then a few spin up for a moment.
+func _spin(delta: float) -> void:
+	var d: TearDef = D()
+	if d.spin_burst > 1.0:
+		if _burst_t < 0.0:
+			_burst_wait -= delta
+			if _burst_wait <= 0.0:
+				_burst_t = 0.0
+				_burst_balls = TearDef.burst_pick(d.blobs, _rng.randi_range(d.spin_burst_min, maxi(d.spin_burst_min, d.spin_burst_max)), _rng)
+		else:
+			_burst_t += delta
+			if _burst_t >= d.spin_burst_time:
+				_burst_t = -1.0
+				_burst_balls = PackedInt32Array()
+				_burst_wait = d.spin_burst_every * _rng.randf_range(0.5, 1.5)
+	var env: float = TearDef.burst_envelope(_burst_t / maxf(d.spin_burst_time, 0.01)) if _burst_t >= 0.0 else 0.0
+	for k: int in _rot.size():
+		_rot[k] += d.spin_of(k, env if _burst_balls.has(k) else 0.0) * delta
+	_mat.set_shader_parameter(&"ball_rot", _rot)
 
 
 func _hum_key() -> String:
@@ -210,6 +238,16 @@ func _look() -> void:
 	if _mat.shader != want:
 		_mat.shader = want
 	D().apply(_mat, quality)
+	if _rot.size() != 8:
+		_rot.resize(8)
+		for k: int in 8:
+			_rot[k] = TearDef.start_rot(k)
+		_burst_wait = D().spin_burst_every * _rng.randf_range(0.5, 1.5)
+	var sides_now: PackedInt32Array = PackedInt32Array()
+	for k: int in 8:
+		sides_now.append(D().sides_of(k))
+	_mat.set_shader_parameter(&"ball_sides", sides_now)
+	_mat.set_shader_parameter(&"ball_rot", _rot)
 	_mat.set_shader_parameter(&"rect_size", size)
 	_mat.set_shader_parameter(&"open", open_amount)
 	_drawer.queue_redraw()

@@ -230,3 +230,45 @@ func test_balls_can_be_heptagons() -> void:
 	# Seven-fold: turning the point by a seventh of a turn gives the same value.
 	var d: Vector2 = Vector2(0.7, 0.3)
 	assert_float(TearDef.poly_len(d.rotated(TAU / 7.0), 7, 0.0)).is_equal_approx(TearDef.poly_len(d, 7, 0.0), EPS)
+
+
+func test_sides_per_ball() -> void:
+	var d: TearDef = load("res://content/tears/warp.tres")
+	assert_array([d.sides_of(0), d.sides_of(1), d.sides_of(2), d.sides_of(3), d.sides_of(4)]).is_equal([5, 5, 5, 7, 7])
+	assert_int(d.sides_of(6)).is_equal(d.sides)
+
+
+func test_spin_bursts_speed_up_a_few_balls_and_ease_out() -> void:
+	var d: TearDef = TearDef.new()
+	assert_float(TearDef.burst_envelope(0.0)).is_equal(0.0)
+	assert_float(TearDef.burst_envelope(0.5)).is_equal_approx(1.0, EPS)
+	assert_float(TearDef.burst_envelope(1.0)).is_equal(0.0)
+	assert_float(absf(d.spin_of(1, 0.0))).is_equal_approx(d.ball_spin, EPS)
+	assert_float(absf(d.spin_of(1, 1.0))).is_equal_approx(d.ball_spin * d.spin_burst, EPS)
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 7
+	for c: int in [2, 3, 4]:
+		var pick: PackedInt32Array = TearDef.burst_pick(5, c, rng)
+		assert_int(pick.size()).is_equal(c)
+		var seen: Dictionary = {}
+		for k: int in pick:
+			assert_int(k).is_between(0, 4)
+			seen[k] = true
+		assert_int(seen.size()).is_equal(c)
+
+
+func test_a_tear_spins_some_balls_up_now_and_then() -> void:
+	var t: Tear = Tear.new()
+	add_child(t)
+	t.set_process(false)
+	var seen_burst: bool = false
+	var counts: Dictionary = {}
+	for i: int in 2000:  # (about 33 s at 60 fps)
+		t._spin(1.0 / 60.0)
+		if not t._burst_balls.is_empty():
+			seen_burst = true
+			counts[t._burst_balls.size()] = true
+	assert_bool(seen_burst).is_true()
+	for c: int in counts:
+		assert_int(c).is_between(2, 4)
+	t.queue_free()

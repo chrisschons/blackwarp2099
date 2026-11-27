@@ -14,7 +14,16 @@ extends Resource
 ## Each ball's shape: a regular polygon with this many sides (0: a circle), turned its own way and
 ## spinning slowly (radians a second; each ball its own direction).
 @export_range(0, 12, 1) var sides: int = 7
+## Sides per ball, in order (missing or 0: `sides`). [5, 5, 5, 7, 7]: three pentagons, two heptagons.
+@export var ball_sides: PackedInt32Array = PackedInt32Array()
 @export_range(0, 3, 0.01) var ball_spin: float = 0.15
+## Now and then a few balls spin up: every spin_burst_every s (± half), spin_burst_min..max of them
+## spin up to spin_burst × as fast, easing in and out over spin_burst_time s. spin_burst 1: never.
+@export_range(1, 40, 0.5) var spin_burst: float = 10.0
+@export_range(0.5, 30, 0.1, "suffix:s") var spin_burst_every: float = 4.0
+@export_range(0.1, 10, 0.05, "suffix:s") var spin_burst_time: float = 1.4
+@export_range(1, 8, 1) var spin_burst_min: int = 2
+@export_range(1, 8, 1) var spin_burst_max: int = 4
 ## Each ball its own size: fixed differences (up to ± this share of ball_radius) and a slow swell and
 ## shrink (± this share, at this speed; each ball at its own rate and phase). 0: all the same.
 @export_range(0, 1, 0.01) var size_spread: float = 0.45
@@ -90,7 +99,7 @@ enum BreakStyle { STREAKS, LUMPS }
 
 ## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
 func apply(m: ShaderMaterial, quality: int = 2) -> void:
-	for n: String in ["blobs", "ball_radius", "sides", "ball_spin", "size_spread", "size_pulse", "size_pulse_speed", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
+	for n: String in ["blobs", "ball_radius", "sides", "size_spread", "size_pulse", "size_pulse_speed", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
 			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "break_reach", "break_scale", "break_speed", "break_style", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
@@ -159,6 +168,44 @@ static func poly_len(d: Vector2, n: int, rot: float) -> float:
 	var seg: float = TAU / n
 	var m: float = fposmod(atan2(d.y, d.x) + rot, seg) - seg * 0.5
 	return l * cos(m) / cos(seg * 0.5)
+
+
+## Ball k's sides.
+func sides_of(k: int) -> int:
+	return ball_sides[k] if k < ball_sides.size() and ball_sides[k] > 0 else sides
+
+
+## How hard a spin burst is `u` (0..1) of the way through it: 0 at both ends, 1 in the middle.
+static func burst_envelope(u: float) -> float:
+	if u <= 0.0 or u >= 1.0:
+		return 0.0
+	return sin(PI * u)
+
+
+## Ball k's spin now (radians a second): ball_spin in its own direction, × up to spin_burst while a
+## burst's envelope is up.
+func spin_of(k: int, envelope: float) -> float:
+	var dir: float = -1.0 if OilFilmDef.hash12(Vector2(k, 5.2)) < 0.5 else 1.0
+	return ball_spin * dir * (1.0 + (spin_burst - 1.0) * clampf(envelope, 0.0, 1.0))
+
+
+## Ball k's starting turn.
+static func start_rot(k: int) -> float:
+	return OilFilmDef.hash12(Vector2(k, 11.9)) * TAU
+
+
+## Which balls a burst spins up: `count` different ones out of `n`, picked with `rng`.
+static func burst_pick(n: int, count: int, rng: RandomNumberGenerator) -> PackedInt32Array:
+	var all: Array = range(n)
+	for i: int in range(n - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var t: Variant = all[i]
+		all[i] = all[j]
+		all[j] = t
+	var out: PackedInt32Array = PackedInt32Array()
+	for i: int in mini(count, n):
+		out.append(all[i])
+	return out
 
 
 ## Ball k's radius at time t (fx/tear.gdshaderinc field_at).
