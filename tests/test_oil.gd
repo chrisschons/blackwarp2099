@@ -275,3 +275,12 @@ func test_denser_dots_cover_more() -> void:
 	assert_int(covered[0]).is_less(covered[1])
 	assert_int(covered[1]).is_less(covered[2])
 	assert_int(covered[2]).is_greater(90)
+
+
+func test_the_oil_fall_has_stars_and_water_doesnt() -> void:
+	var m: ShaderMaterial = ShaderMaterial.new()
+	(load("res://content/falls/oil.tres") as FallDef).apply(m)
+	assert_bool(m.get_shader_parameter(&"stars")).is_true()
+	(load("res://content/falls/water.tres") as FallDef).apply(m)
+	assert_bool(m.get_shader_parameter(&"stars")).is_false()
+	assert_str(FileAccess.get_file_as_string("res://fx/fall.gdshaderinc")).contains("vec2 sp = vec2(SCREEN_UV.x")

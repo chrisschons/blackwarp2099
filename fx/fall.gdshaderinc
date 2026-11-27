@@ -10,6 +10,7 @@
 #include "res://fx/fx_common.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
 #include "res://fx/oil.gdshaderinc"
+#include "res://fx/stars.gdshaderinc"
 #ifdef REFRACT
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 #endif
@@ -64,6 +65,13 @@ uniform float dot_scale = 90.0;      // noise patch size, px (smaller: finer, bu
 uniform float dot_density = 0.5;     // how much of the base the dots cover (0 sparse, 1 nearly all)
 uniform vec2 dot_drift = vec2(0.0, -12.0);  // how the noise moves, px/s (y up is negative)
 uniform float dot_flow = 0.0;        // 0: the noise stays put; 1: it rides the flow
+// Stars in the base (FallDef stars): a twinkling starfield fixed to the screen (like the tear's other
+// side, without its fog), so the fall reads as a window it pours past. Under the halftone dots.
+uniform bool stars = false;
+uniform int star_layers = 3;
+uniform float star_density = 12.0;   // stars per screen height (first layer)
+uniform vec4 star_cool : source_color = vec4(0.85, 0.92, 1.0, 1.0);
+uniform vec4 star_pink : source_color = vec4(1.0, 0.6, 0.85, 1.0);
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
@@ -272,6 +280,10 @@ void fragment() {
 	} else {
 		a = top_fade > 0.0 ? base_alpha * smoothstep(0.0, top_fade, y) : base_alpha;
 		c = base_color.rgb;
+		if (stars) {
+			vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y);
+			c = star_field(c, sp, star_layers, star_density, star_cool.rgb, star_pink.rgb, vec2(0.0));
+		}
 		if (dots > 0.0) {
 			// FallDef.dot_radius: noise (two octaves, drifting) → the dot's radius here.
 			vec2 np = (vec2(xn, mix(y, flow, dot_flow)) - dot_drift * TIME) / max(dot_scale, 1.0);

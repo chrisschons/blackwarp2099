@@ -142,6 +142,15 @@ const PINCH_Y: float = 40.0
 @export var dot_drift: Vector2 = Vector2(0, -12)
 @export_range(0, 1, 0.01) var dot_flow: float = 0.0
 
+@export_group("Stars")
+## A twinkling starfield in the base, fixed to the screen (the tear's stars, no fog): the fall reads
+## as a window it pours past. Under the halftone dots. Layers 1–3; stars per screen height.
+@export var stars: bool = false
+@export_range(1, 3, 1) var star_layers: int = 3
+@export_range(1, 60, 0.5) var star_density: float = 12.0
+@export var star_cool: Color = Color(0.85, 0.92, 1.0)
+@export var star_pink: Color = Color(1.0, 0.6, 0.85)
+
 @export_group("Oil")
 ## The oil film on the fall (plans/oil-and-tears.md OS2; content/oil/slick.tres). Empty: none (water).
 @export var film: OilFilmDef
@@ -420,6 +429,8 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
 	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_density", "dot_drift", "dot_flow"]:
+		m.set_shader_parameter(StringName(n), get(n))
+	for n: String in ["stars", "star_layers", "star_density", "star_cool", "star_pink"]:
 		m.set_shader_parameter(StringName(n), get(n))
 	m.set_shader_parameter(&"film_on", film != null)
 	if film != null:

@@ -10,6 +10,7 @@
 // Included by fx/tear.gdshader and fx/tear_halo.gdshader (that one defines HALO first).
 // GDScript twins: TearDef.threshold_for, inside_at, dot_radius, other_side, halo_bend.
 #include "res://fx/noise.gdshaderinc"
+#include "res://fx/stars.gdshaderinc"
 #ifdef HALO
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 #endif
@@ -129,24 +130,7 @@ vec3 other_side(vec2 sp) {
 		fog = min(floor(fog * n), n - 1.0) / max(n - 1.0, 1.0);
 	}
 	vec3 c = mix(fog_a.rgb, fog_b.rgb, fog);
-	for (int l = 0; l < 3; l++) {
-		if (l >= star_layers) {
-			break;
-		}
-		float lf = float(l);
-		// Deeper layers: more, smaller stars, shifted less by the parallax (slower).
-		vec2 pp = (sp - parallax_offset * lf * 0.35) * star_density * (1.0 + lf * 0.9) + vec2(lf * 17.3);
-		vec2 cell = floor(pp);
-		vec2 f = fract(pp);
-		float h = hash(cell + lf * 13.1);
-		if (h < 0.35) {
-			vec2 o = vec2(hash(cell + 1.3), hash(cell + 7.7)) * 0.6 + 0.2;
-			float size = (0.05 + 0.07 * hash(cell + 3.1)) * (1.0 - lf * 0.3);
-			float tw = 0.6 + 0.4 * sin(TIME * (1.0 + h * 4.0) + h * 40.0);
-			float s = (1.0 - smoothstep(size * 0.35, size, length(f - o))) * tw;
-			c = mix(c, mix(star_cool.rgb, star_pink.rgb, hash(cell + 5.5)), s);
-		}
-	}
+	c = star_field(c, sp, star_layers, star_density, star_cool.rgb, star_pink.rgb, parallax_offset);
 	vec2 gp = sp * star_density * 0.35 + vec2(91.7);
 	vec2 gc = floor(gp);
 	float gh = hash(gc + 2.2);
