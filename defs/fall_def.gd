@@ -47,6 +47,27 @@ const PINCH_Y: float = 40.0
 ## foam sits on it).
 @export_range(0, 120, 0.5, "suffix:px") var foam_band: float = 22.0
 
+@export_group("Where it lands")
+## Looped at the bottom (another look swaps them: lava has embers, smoke and glowing splashes).
+## Their emitters' boxes are fitted to the bottom's width. Unlit effects glow.
+## Foam: a churning flat shape at the base (water or terrain).
+@export var foam_effect: EffectDef
+## Mist: big faint shapes rising and drifting with the wind (more for wider falls), at mist_alpha.
+@export var mist_effect: EffectDef
+@export_range(0, 1, 0.01) var mist_alpha: float = 0.5
+## Spray: droplets thrown out from the base, falling back.
+@export var spray_effect: EffectDef
+## Landing on terrain (no water under it): splashes off the ground.
+@export var landing_effect: EffectDef
+## The foam band on the water: flat patches leaving the base both ways, shrinking away. This many a
+## second per 100 px of the bottom's width, this fast (px/s), living this long, this big (px).
+@export_range(0, 60, 0.5) var band_rate: float = 10.0
+@export_range(0, 400, 1, "suffix:px/s") var band_speed: float = 40.0
+@export_range(0.1, 10, 0.05, "suffix:s") var band_life: float = 2.2
+@export_range(1, 60, 0.5, "suffix:px") var band_size: float = 9.0
+## Drawn-only ripples on the water around the base (px; never pushes its springs).
+@export_range(0, 10, 0.1, "suffix:px") var stir: float = 1.2
+
 @export_group("Under layer")
 ## A faster, fainter layer under the foam in `light` (0: off).
 @export_range(0, 1, 0.01) var under_alpha: float = 0.0
@@ -150,6 +171,49 @@ func color_of(t: Tone) -> Color:
 		Tone.UNDER:
 			return light
 	return base
+
+
+## The bottom's effects for where it lands: "water", "ground" or "" (nothing under it), as
+## { slot: EffectDef } for the ones set.
+func bottom_effects(lands: String) -> Dictionary:
+	var out: Dictionary = {}
+	if lands == "":
+		return out
+	for k: String in ["foam", "mist", "spray"]:
+		var e: EffectDef = get(k + "_effect")
+		if e != null:
+			out[k] = e
+	if lands == "ground" and landing_effect != null:
+		out["landing"] = landing_effect
+	return out
+
+
+## A copy of `e` whose box and line emitters are `width` px wide (the fall's bottom).
+static func fit_effect(e: EffectDef, width: float) -> EffectDef:
+	var c: EffectDef = e.duplicate(true)
+	for L: EffectLayer in c.layers:
+		if L.kind == EffectLayer.Kind.EMITTER and (L.from == EffectLayer.From.BOX or L.from == EffectLayer.From.LINE):
+			L.from_size.x = width
+	return c
+
+
+## A foam band patch: { x (signed px from the base), v (px/s, outward), age, life, size }.
+static func new_patch(side: float, speed_px: float, life_s: float, size_px: float, start: float) -> Dictionary:
+	return { "x": side * start, "v": side * speed_px, "age": 0.0, "life": life_s, "size": size_px }
+
+
+## Steps a patch: it moves outward, slowing a little, and shrinks to nothing over its life (flat:
+## it fades by shrinking). Returns false when it's gone.
+static func step_patch(p: Dictionary, dt: float) -> bool:
+	p.age += dt
+	p.x += p.v * dt
+	p.v *= maxf(0.0, 1.0 - 0.4 * dt)
+	return p.age < p.life
+
+
+## A patch's drawn size now.
+static func patch_size(p: Dictionary) -> float:
+	return p.size * clampf(1.0 - p.age / maxf(p.life, 0.0001), 0.0, 1.0)
 
 
 ## Whether the area's light reaches the fall (not when it glows).

@@ -14,7 +14,8 @@ uniform vec4 surface_color : source_color = vec4(0.42, 0.66, 0.70, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.07, 0.13, 0.22, 1.0);
 uniform float deep_at = 240.0;      // px below the surface where it's fully deep
 uniform float bands = 3.0;
-uniform float band_edge = 0.4;      // share of each band that's a halftone fringe
+uniform float band_edge = 0.4;      // share of each band that's a halftone fringe (0 with cel)
+uniform bool cel = false;           // flat: no halftone in the bands or the foam line
 uniform float halftone_size = 6.0;  // px of the water's own space (stays put as the camera moves)
 uniform float clear = 0.55;         // how much of what's behind shows at the surface
 uniform float clear_deep = 0.08;    // and in the deep
@@ -50,7 +51,7 @@ void vertex() {
 
 void fragment() {
 	float d = max(UV.y, 0.0);
-	float r = dot_r(local, halftone_size);
+	float r = cel ? 0.5 : dot_r(local, halftone_size);
 	float b = banded(1.0 - clamp(d / deep_at, 0.0, 1.0), max(bands, 1.0), band_edge, r);
 	vec3 water = mix(deep_color.rgb, surface_color.rgb, b);
 	float foam = step(d, foam_width * (0.75 + 0.5 * r));

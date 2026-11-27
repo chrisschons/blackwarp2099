@@ -2097,3 +2097,23 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** rail, the fall by the big rock. Tune `content/falls/water.tres` live in the inspector (it redraws as you edit): `foam_cut` (less / more white), `foam_layers` 1–3 (1 looks like separate blobs, 3 smears), `layer_drift`, `edge_foam`, `base_alpha`, `top_fade`, and try `under_alpha` ~0.3. Put the values you like in `water.tres`.
 
 **Next:** WF2 (foam, mist, spray, the foam band on the water, the cel option on `Water`), after any more comments.
+
+## WF2: where it lands (2026-11-26). `plans/waterfall.md`.
+
+- **The bottom** (playing only): the `Waterfall` starts its look's effects at the bottom once it knows what's under it (first physics frame): **foam**, **mist** and **spray** on water or terrain, plus a **landing** splash on terrain; nothing when it ends in the air. Each is an `AmbientEffect` (internal child, so nothing is saved) with a copy of the effect whose box emitters are fitted to the bottom's width; rates scale with width (`BOTTOM_WIDTH` 60), each has a cap (`BOTTOM_CAPS`) and sleeps off screen. Foam, mist and the band draw just over the water (its z + 1); spray draws behind it, so drops falling back vanish into the water.
+- **Effects** (`FallDef.foam_effect`, `mist_effect`, `spray_effect`, `landing_effect`, so lava can swap them):
+  - `content/effects/fall-foam.tres`: churning circles from a box at the base, a white → grey gradient over life, **metaball** cut, **posterize** 3 (white and one grey: two flat tones), lit.
+  - `fall-mist.tres`: big slow shapes rising and drifting with the wind (`wind` 1), metaball cut, at `mist_alpha` (0.5, the node's modulate, since the metaball cut is opaque).
+  - `fall-spray.tres`: drips thrown up and out, falling back.
+  - `fall-landing.tres`: a crown of drips off the ground (terrain only).
+- **Foam band on the water:** flat white ellipses leaving the base both ways on `surface_global`, slowing a little and **shrinking away** (flat: no alpha fade), `band_rate` 10 per 100 px of width a second, `band_speed` 40, `band_life` 2.2 s, `band_size` 9; drawn with the depth shader so they take the layer's light.
+- **The water stays calm:** `Water.stir(gx, width, amp)` adds **drawn-only ripples** (running outward from the base, fading over the width; `FallDef.stir` 1.2 px) through the same path as the wind chop. **The springs are never pushed** (tested).
+- **`Water.cel`:** flat bands and a flat foam line (no halftone fringe; `band_edge` 0). I tried it on rail's water: clean flat bands, but every rock around is halftone and the see-through fall shows the water's look either way, so **rail's water stays halftone**. Turn `cel` on in the inspector to compare.
+- **Rail's fall moved** to (800, 548): it now comes off the top of `RockLand3`'s peak and runs down the dark cliff face. At (850, 585) its base was behind the rock piece standing in the water in front of it, so the foam couldn't be seen. It lands clear of that rock now, ~263 px down.
+- **Budget:** the bottom's particles use AmbientEffect's caps and sleep, not `fx_budget.gd` (they're steady loops, not bursts; the caps bound them).
+- Checked in rail (rainy look) at ~3 s: 38 foam, 11 mist, 22 spray particles, ~13 band patches. Foam reads as one flat boiling shape, spray as flat drops over it. **Mist is subtle** against the dark cliff in the rain light; raise `mist_alpha` or the mist's size if it should show more.
+- Tests (`tests/test_waterfall.gd`, now 20): the landing finds the water under it and none when the water ends before it; the landing never moves the springs (the ripples stay within their width and height); band patches move out and shrink to nothing; `Water.cel` gives only whole bands whatever the halftone cell; the look's effects are the ones played (and swapping one swaps it), ground adds the landing; fitting doesn't touch the original.
+
+**To try:** rail, the fall by the big rock: the foam at the base, spray, the band spreading on the water, the water staying calm. Tune `fall-foam.tres` / `fall-mist.tres` and the band settings in `water.tres`. Try `cel` on rail's water. Day and night.
+
+**Next:** WF3 (flying through it, front-layer occlusion, wind sway, sizes, far falls, sound).

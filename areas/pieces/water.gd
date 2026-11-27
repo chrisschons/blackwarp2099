@@ -71,6 +71,12 @@ const CALM: float = 0.05
 	set(v):
 		bands = v
 		_look()
+## Flat colour, cel shaded: hard-edged bands and foam line, no halftone fringe (under a flat
+## waterfall, plans/waterfall.md WF2).
+@export var cel: bool = false:
+	set(v):
+		cel = v
+		_look()
 @export_range(1, 30, 0.5, "suffix:px") var halftone_size: float = 6.0:
 	set(v):
 		halftone_size = v
@@ -179,6 +185,15 @@ var _chop_amp: PackedFloat32Array = PackedFloat32Array()
 var _chop_dir: float = 1.0
 ## (Tests.) Splashes from bodies crossing the surface.
 var splashes: int = 0
+## Drawn-only ripples (a waterfall landing): id → { x (own space), width, amp }. They never push
+## the springs.
+var _stirs: Dictionary = {}
+var _stir_id: int = 0
+## A stir's ripples: this long, travelling out this fast.
+const STIR_LENGTH: float = 28.0
+const STIR_SPEED: float = 7.0
+## How much of each band is a halftone fringe (the shader's band_edge; 0 with cel).
+const BAND_EDGE: float = 0.4
 
 
 func _ready() -> void:
@@ -257,9 +272,11 @@ func height_at(x: float) -> float:
 	return springs.height_at_column((x - left) / column_step()) + _look_at(x)
 
 
-## The drawn-only part of the surface at x: the idle wobble and the wind chop.
+## The drawn-only part of the surface at x: the idle wobble, the wind chop and any stirs.
 func _look_at(x: float) -> float:
 	var y: float = idle_at(x, _t, idle_wave, idle_length, idle_speed)
+	for st: Dictionary in _stirs.values():
+		y += stir_wave(x, _t, st.x, st.width, st.amp)
 	if not _chop_amp.is_empty():
 		var c: float = (x - left) / column_step() / CHOP_SAMPLE
 		var i: int = clampi(floori(c), 0, _chop_amp.size() - 1)
@@ -267,6 +284,33 @@ func _look_at(x: float) -> float:
 		if amp > 0.0:
 			y += chop_wave(x, _t, amp, f().chop_length, _chop_dir)
 	return y
+
+
+## Adds drawn-only ripples centred on global x, `width` px wide, about `amp` px high (a waterfall
+## landing). Returns an id for unstir(). The springs are never pushed.
+func stir(gx: float, width: float, amp: float) -> int:
+	_stir_id += 1
+	_stirs[_stir_id] = { "x": local_x(gx), "width": width, "amp": amp }
+	return _stir_id
+
+
+func unstir(id: int) -> void:
+	_stirs.erase(id)
+
+
+## A stir's height at x, time t (px): ripples running out from cx, fading to 0 at width / 2.
+static func stir_wave(x: float, t: float, cx: float, width: float, amp: float) -> float:
+	var u: float = absf(x - cx) / maxf(width * 0.5, 1.0)
+	if u >= 1.0 or amp == 0.0:
+		return 0.0
+	var bump: float = (1.0 - u * u) * (1.0 - u * u)
+	return amp * bump * sin(absf(x - cx) * TAU / STIR_LENGTH - t * STIR_SPEED)
+
+
+## The band value (0..1) the shader gives for f (1 at the surface, 0 deep) with `n` bands at
+## halftone cell value r: with cel, only k / n (no fringe), whatever r is.
+static func band_value(f: float, n: int, cel_on: bool, r: float) -> float:
+	return LampLight.banded(f, float(n), 0.0 if cel_on else BAND_EDGE, r)
 
 
 ## The chop's drawn wave at x, time t: about `amp` px high, travelling the way dirx says (±1).
@@ -668,6 +712,8 @@ func _look() -> void:
 	_mat.set_shader_parameter(&"deep_color", deep_color)
 	_mat.set_shader_parameter(&"deep_at", deep_at)
 	_mat.set_shader_parameter(&"bands", float(bands))
+	_mat.set_shader_parameter(&"band_edge", 0.0 if cel else BAND_EDGE)
+	_mat.set_shader_parameter(&"cel", cel)
 	_mat.set_shader_parameter(&"halftone_size", halftone_size)
 	_mat.set_shader_parameter(&"refraction", refraction)
 	_mat.set_shader_parameter(&"clear", clear)

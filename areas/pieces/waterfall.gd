@@ -8,6 +8,9 @@ extends Node2D
 ## down. Drawn as one strip with fx/fall.gdshader in its own space (it doesn't swim when the camera
 ## moves) and lit with its layer's look (Area.track_look) unless the look glows. Shows in the editor
 ## (ending at water there; terrain is found in play).
+## Where it lands (WF2): its look's foam, mist and spray effects loop at the bottom (and a landing
+## splash on terrain); on water, a foam band of flat patches spreads out on the surface and the water
+## gets drawn-only ripples there (Water.stir: the springs are never pushed, so it stays calm).
 
 const SHADER: Shader = preload("res://fx/fall.gdshader")
 const SHADER_REFRACT: Shader = preload("res://fx/fall_refract.gdshader")
@@ -65,6 +68,22 @@ var _t: float = 0.0
 var fall_length: float = 300.0
 var lands_in: Water
 var _ground_y: float = NAN  ## global y of the terrain under it (NAN: none found yet)
+## The bottom (playing only): slot ("foam", "mist", "spray", "landing") → AmbientEffect.
+var bottom: Dictionary = {}
+var patches: Array[Dictionary] = []  ## the foam band on the water
+var _band: Node2D
+var _band_mat: ShaderMaterial
+var _band_acc: float = 0.0
+var _band_side: float = 1.0
+var _stir_water: Water
+var _stir_id: int = 0
+var _built: bool = false
+## Most foam band patches at once.
+const MAX_PATCHES: int = 48
+## The bottom's effects (and their rates) are for a fall this wide; wider ones get more.
+const BOTTOM_WIDTH: float = 60.0
+## Most particles each bottom effect keeps at once (for a BOTTOM_WIDTH fall; wider: more).
+const BOTTOM_CAPS: Dictionary = { "foam": 80, "mist": 24, "spray": 40, "landing": 40 }
 
 
 func _ready() -> void:
@@ -88,6 +107,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _area != null and _mat != null:
 		_area.untrack_look(_mat)
+	_clear_bottom()
 
 
 func _notification(what: int) -> void:
@@ -102,6 +122,8 @@ func L() -> FallDef:
 func _process(delta: float) -> void:
 	_t += delta
 	_mat.set_shader_parameter(&"time", _t)
+	if _band != null:
+		_step_band(delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -110,6 +132,127 @@ func _physics_process(_delta: float) -> void:
 	if find_bottom:
 		_ground_y = _find_ground()
 		_reshape()
+	_build_bottom()
+
+
+## What it lands on: "water", "ground" or "" (nothing found: it ends in the air).
+func lands() -> String:
+	if lands_in != null:
+		return "water"
+	if find_bottom and not is_nan(_ground_y) and not is_nan(fall_to(global_position.y, NAN, _ground_y, NAN)):
+		return "ground"
+	return ""
+
+
+## Where the bottom's effects sit (own space): at the water's surface or the ground under the end.
+func bottom_point() -> Vector2:
+	return Vector2(lip_push, fall_length - (SINK if lands_in != null else 0.0))
+
+
+## The sheet's width at the bottom (px).
+func bottom_width() -> float:
+	return half_width(fall_length, width, spread, fall_length) * 2.0
+
+
+func _clear_bottom() -> void:
+	for ae: Node in bottom.values():
+		if is_instance_valid(ae):
+			ae.queue_free()
+	bottom.clear()
+	if is_instance_valid(_stir_water):
+		_stir_water.unstir(_stir_id)
+	_stir_water = null
+	if _band != null:
+		if _area != null and _band_mat != null:
+			_area.untrack_look(_band_mat)
+		_band.queue_free()
+		_band = null
+	patches.clear()
+
+
+## Starts the bottom's effects for where it lands (again, when the look changes).
+func _build_bottom() -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	_clear_bottom()
+	_built = true
+	var l: FallDef = L()
+	var where: String = lands()
+	var bw: float = bottom_width()
+	var at: Vector2 = bottom_point()
+	var effects: Dictionary = l.bottom_effects(where)
+	for slot: String in effects:
+		var ae: AmbientEffect = AmbientEffect.new()
+		ae.name = "Bottom_" + slot
+		ae.effect = FallDef.fit_effect(effects[slot], bw)
+		ae.position = at
+		ae.rate_scale = maxf(bw / BOTTOM_WIDTH, 0.3)
+		ae.margin = 200.0 + bw
+		ae.cap = int(BOTTOM_CAPS.get(slot, 60) * maxf(bw / BOTTOM_WIDTH, 1.0))
+		if slot == "mist":
+			ae.modulate.a = l.mist_alpha
+		if slot != "spray":  # (spray falls back behind the water and is gone)
+			_over_water(ae)
+		add_child(ae, false, INTERNAL_MODE_BACK)
+		bottom[slot] = ae
+	if where == "water":
+		_stir_water = lands_in
+		_stir_id = lands_in.stir(to_global(at).x, bw * 2.5, l.stir)
+		_band = Node2D.new()
+		_band.name = "FoamBand"
+		_over_water(_band)
+		if l.takes_light() and _area != null:
+			_band_mat = ShaderMaterial.new()
+			_band_mat.shader = load("res://fx/depth.gdshader")
+			_band.material = _band_mat
+			_area.track_look(_band_mat, self)
+		_band.draw.connect(_draw_band)
+		add_child(_band, false, INTERNAL_MODE_BACK)
+
+
+## Draws `n` over the water it lands in.
+func _over_water(n: CanvasItem) -> void:
+	if lands_in == null:
+		return
+	n.z_as_relative = lands_in.z_as_relative
+	n.z_index = lands_in.z_index + 1
+
+
+func _step_band(delta: float) -> void:
+	var l: FallDef = L()
+	var bw: float = bottom_width()
+	_band_acc += l.band_rate * bw / 100.0 * delta
+	while _band_acc >= 1.0:
+		_band_acc -= 1.0
+		_band_side = -_band_side
+		if patches.size() < MAX_PATCHES:
+			patches.append(FallDef.new_patch(_band_side, l.band_speed * randf_range(0.6, 1.2), l.band_life * randf_range(0.7, 1.2),
+				l.band_size * randf_range(0.6, 1.3), bw * 0.5 * randf_range(0.3, 1.0)))
+	patches = patches.filter(func(p: Dictionary) -> bool: return FallDef.step_patch(p, delta))
+	_band.queue_redraw()
+
+
+## The foam band: flat ellipses riding the water's surface.
+func _draw_band() -> void:
+	if not is_instance_valid(lands_in):
+		return
+	var at: Vector2 = bottom_point()
+	var c: Color = L().foam
+	var pts: PackedVector2Array = PackedVector2Array()
+	pts.resize(10)
+	for p: Dictionary in patches:
+		var r: float = FallDef.patch_size(p)
+		if r < 0.5:
+			continue
+		var gx: float = to_global(Vector2(at.x + p.x, at.y)).x
+		var sy: float = lands_in.surface_global(gx)
+		if is_nan(sy):
+			continue
+		var centre: Vector2 = to_local(Vector2(gx, sy))
+		for i: int in 10:
+			var a: float = TAU * i / 10.0
+			pts[i] = centre + Vector2(cos(a) * r, sin(a) * r * 0.35)
+		_band.draw_colored_polygon(pts, c)
 
 
 ## The sheet's centre line's x offset `y` px below the lip: starts moving out (level), ends
@@ -205,6 +348,8 @@ func _restyle() -> void:
 	_mat.shader = SHADER_REFRACT if l.refract > 0.0 else SHADER
 	l.apply(_mat)
 	_reshape()
+	if _built:
+		_build_bottom()
 
 
 func _draw_sheet() -> void:

@@ -340,7 +340,7 @@ foam_width = 6.0
 skim_height = 10.0
 
 [node name="Waterfall" type="Node2D" parent="Layers/0 play"]
-position = Vector2(850, 585)
+position = Vector2(800, 548)
 script = ExtResource("wf1_script")
 width = 46.0
 spread = 24.0
