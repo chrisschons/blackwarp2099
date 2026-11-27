@@ -23,6 +23,7 @@ foam_effect = ExtResource("2_foam")
 spray_effect = ExtResource("4_spray")
 landing_effect = ExtResource("5_landing")
 enter_effect = ExtResource("6_enter")
+body_foam_effect = ExtResource("2_foam")
 shot_effect = ExtResource("7_shot")
 band_rate = 13.0
 under_alpha = 0.23

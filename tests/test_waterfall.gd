@@ -512,3 +512,28 @@ func test_the_top_closes_in_an_arch() -> void:
 			top_w = y
 	assert_float(absf(top_w - top_c)).is_less_equal(1.0)
 
+
+
+func test_foam_churns_on_top_of_a_body_over_it() -> void:
+	var s: Array = _scene(1000.0)
+	var root: Node2D = s[0]
+	var f: Waterfall = s[2]
+	var body: Node2D = Node2D.new()
+	body.z_index = 5
+	root.add_child(body)
+	body.global_position = f.to_global(Vector2(0.0, 200.0))
+	f._watch_one(body, 10.0, 0.016, {})
+	var st: Dictionary = f._inside[body.get_instance_id()]
+	var ae: AmbientEffect = st.foam
+	assert_object(ae).is_not_null()
+	assert_str(ae.effect.name).is_equal(f.L().body_foam_effect.name)
+	assert_int(Occlusion.effective_z(ae)).is_greater(Occlusion.effective_z(body))
+	assert_float(ae.global_position.y).is_less(body.global_position.y)  # on its top
+	# It follows the body.
+	body.global_position += Vector2(20.0, 30.0)
+	f._watch_one(body, 10.0, 0.016, {})
+	assert_float(ae.global_position.x).is_equal_approx(body.global_position.x, 0.01)
+	# Leaving: it stops making foam.
+	f.leave(body.get_instance_id())
+	assert_bool(ae.playing).is_false()
+	assert_bool(f._inside.is_empty()).is_true()

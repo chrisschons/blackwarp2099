@@ -160,6 +160,9 @@ func _exit_tree() -> void:
 		_area.untrack_look(_mat)
 		_area.falls.erase(self)
 	_clear_bottom()
+	for st: Dictionary in _inside.values():
+		_end_foam(st)
+	_inside.clear()
 	if _roaring:
 		Sfx.hold(_roar_key(), L().roar, false)
 		_roaring = false
@@ -244,12 +247,55 @@ func _watch_bodies(delta: float) -> void:
 			_watch_one(e, e.def.radius, delta, seen)
 	for id: int in _inside.keys():
 		if not seen.has(id):
-			var b: Variant = _inside[id].body
-			_inside.erase(id)
-			end_trail(id)
-			if is_instance_valid(b):
-				_splash_at((b as Node2D).global_position, 0.6)
-				body_exited.emit(b)
+			leave(id)
+
+
+## The body `id` left the fall: a splash, its gap's top falls away, its foam stops.
+func leave(id: int) -> void:
+	if not _inside.has(id):
+		return
+	var st: Dictionary = _inside[id]
+	_inside.erase(id)
+	end_trail(id)
+	_end_foam(st)
+	var b: Variant = st.body
+	if is_instance_valid(b):
+		_splash_at((b as Node2D).global_position, 0.6)
+		body_exited.emit(b)
+
+
+## The body foam stops making new foam and goes once what's there has faded.
+func _end_foam(st: Dictionary) -> void:
+	var ae: Variant = st.get("foam")
+	if ae == null or not is_instance_valid(ae):
+		return
+	(ae as AmbientEffect).playing = false
+	if is_inside_tree():
+		get_tree().create_timer(1.2).timeout.connect((ae as AmbientEffect).queue_free)
+	else:
+		(ae as AmbientEffect).queue_free()
+
+
+## Foam churning on top of a body in the fall, drawn just over it.
+func _start_foam(b: Node2D, r: float) -> AmbientEffect:
+	var e: EffectDef = L().body_foam_effect
+	if e == null or is_far():
+		return null
+	var ae: AmbientEffect = AmbientEffect.new()
+	ae.name = "BodyFoam"
+	ae.effect = FallDef.fit_effect(e, r * 4.0)
+	ae.rate_scale = clampf(r / 10.0, 0.8, 1.5)
+	ae.cap = 40
+	add_child(ae, false, INTERNAL_MODE_BACK)
+	_follow(ae, b, r)
+	return ae
+
+
+## Keeps the body foam on the body's top and over it.
+func _follow(ae: AmbientEffect, b: Node2D, r: float) -> void:
+	ae.global_position = b.global_position + Vector2(0.0, -r * 0.6)
+	ae.z_as_relative = false
+	ae.z_index = Occlusion.effective_z(b) + 1
 
 
 func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
@@ -260,10 +306,12 @@ func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
 	seen[id] = true
 	var l: FallDef = L()
 	if not _inside.has(id):
-		_inside[id] = { "body": b, "splash": l.splash_every }
+		_inside[id] = { "body": b, "splash": l.splash_every, "foam": _start_foam(b, r) }
 		_splash_at(b.global_position, 0.6)
 		body_entered.emit(b)
 	var st: Dictionary = _inside[id]
+	if st.foam != null and is_instance_valid(st.foam):
+		_follow(st.foam, b, r)
 	# The water keeps splashing off its top while it's in the fall.
 	st.splash += delta
 	if st.splash >= l.splash_every:

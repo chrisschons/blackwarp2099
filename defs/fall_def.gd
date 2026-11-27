@@ -84,6 +84,8 @@ const PINCH_Y: float = 40.0
 ## Played where a body goes in or comes out of the sheet (and smaller while it's in it), and where a
 ## shot crosses it.
 @export var enter_effect: EffectDef
+## Churning on top of a body while it's in the fall, drawn over it (fitted to its width; empty: none).
+@export var body_foam_effect: EffectDef
 @export var shot_effect: EffectDef
 
 @export_group("Wind")
