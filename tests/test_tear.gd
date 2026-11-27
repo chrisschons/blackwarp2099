@@ -296,3 +296,9 @@ func test_the_cut_border_is_only_over_falls_and_water_near_the_halo_edge() -> vo
 	var b: Rect2 = Tear.cut_box(Transform2D(PI, Vector2(100, 50)), Rect2(-10, 0, 20, 40))  # (a flipped fall)
 	assert_vector(b.position).is_equal_approx(Vector2(90, 10), Vector2(0.01, 0.01))
 	assert_vector(b.size).is_equal_approx(Vector2(20, 40), Vector2(0.01, 0.01))
+
+
+func test_ink_streaks_thin_out_toward_the_tear() -> void:
+	assert_float(TearDef.streak_cut(0.0, 0.7, 0.8)).is_less(TearDef.streak_cut(0.4, 0.7, 0.8))
+	assert_float(TearDef.streak_cut(0.8, 0.7, 0.8)).is_greater(1.0)
+	assert_float(TearDef.streak_cut(0.0, 1.0, 0.8)).is_less(TearDef.streak_cut(0.0, 0.2, 0.8))

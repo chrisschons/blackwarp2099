@@ -61,6 +61,7 @@ var _burst_t: float = -1.0  ## seconds into the burst now (< 0: none)
 var _burst_balls: PackedInt32Array = PackedInt32Array()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _humming: bool = false
+var _bbc: BackBufferCopy  ## the screen copy the halo reads (_back_copy)
 var _cut_t: float = 0.0  ## seconds to looking for falls and water under the halo again
 
 
@@ -121,6 +122,7 @@ func _feed_cuts() -> void:
 	var a: Area = Area.current(self)
 	var mine: Rect2 = cut_box(global_transform, occlusion_rect())
 	var rects: Array[Rect2] = []
+	var min_z: float = INF
 	if a != null:
 		var pieces: Array = []
 		pieces.append_array(a.falls)
@@ -133,12 +135,31 @@ func _feed_cuts() -> void:
 				var r: Rect2 = cut_box(n.global_transform, n.call(box))
 				if r.intersects(mine) and rects.size() < 6:
 					rects.append(r)
+					min_z = minf(min_z, Occlusion.effective_z(n))
+	_back_copy(min_z if not rects.is_empty() else INF)
 	var packed: PackedVector4Array = PackedVector4Array()
 	for r: Rect2 in rects:
 		packed.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	packed.resize(6)
 	_mat.set_shader_parameter(&"cut_rects", packed)
 	_mat.set_shader_parameter(&"cut_count", rects.size())
+
+
+## The halo reads a copy of the screen. Godot makes it at the first thing that reads the screen, which
+## may be water drawn before the falls (they're cut) or the tear itself (after them: nothing cut). So a
+## BackBufferCopy just under the lowest of what it cuts takes the copy there every time. z INF: none.
+func _back_copy(z: float) -> void:
+	if is_inf(z):
+		if _bbc != null:
+			_bbc.visible = false
+		return
+	if _bbc == null:
+		_bbc = BackBufferCopy.new()
+		_bbc.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+		_bbc.z_as_relative = false
+		add_child(_bbc, false, INTERNAL_MODE_BACK)
+	_bbc.visible = true
+	_bbc.z_index = clampi(int(z) - 1, RenderingServer.CANVAS_ITEM_Z_MIN, RenderingServer.CANVAS_ITEM_Z_MAX)
 
 
 ## A local rect's world bounding box under transform `xf`.

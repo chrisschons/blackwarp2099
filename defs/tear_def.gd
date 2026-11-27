@@ -93,6 +93,12 @@ enum BreakStyle { STREAKS, LUMPS }
 ## The halo cuts falls and water away (it shows the screen from before they're drawn); a black border
 ## this thick (screen px) runs along its outer edge where it crosses them. 0: none.
 @export_range(0, 40, 0.5, "suffix:px") var cut_border: float = 8.0
+## Ink streaks inside the cut, radiating from the border and drawn in toward the tear: how much (0:
+## none), how many around, how fast they're drawn in, how far in they reach (share of the halo).
+@export_range(0, 1, 0.01) var cut_streaks: float = 0.7
+@export_range(2, 60, 0.5) var cut_streak_count: float = 14.0
+@export_range(0, 4, 0.05) var cut_streak_speed: float = 0.6
+@export_range(0.05, 1, 0.01) var cut_streak_reach: float = 0.8
 ## Motes leaking out (an AmbientEffect it carries while open; empty: none).
 @export var leak_effect: EffectDef
 ## A looping hum (a SoundDef id), heard within hum_range px, loudest at the tear.
@@ -106,7 +112,7 @@ func apply(m: ShaderMaterial, quality: int = 2) -> void:
 	for n: String in ["blobs", "ball_radius", "sides", "size_spread", "size_pulse", "size_pulse_speed", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
 			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "break_reach", "break_scale", "break_speed", "break_style", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
-			"brightness", "halo", "halo_reach", "cut_border"]:
+			"brightness", "halo", "halo_reach", "cut_border", "cut_streaks", "cut_streak_count", "cut_streak_speed", "cut_streak_reach"]:
 		m.set_shader_parameter(StringName(n), get(n))
 	m.set_shader_parameter(&"star_layers", star_layers_for(star_layers, quality))
 
@@ -242,6 +248,12 @@ static func halo_bend(field: float, thr: float, reach: float, halo_px: float) ->
 ## border when it's over a fall or water (`in_cut`) and within `border` px.
 static func on_cut_border(edge_px: float, in_cut: bool, border: float) -> bool:
 	return in_cut and edge_px >= 0.0 and edge_px < border
+
+
+## The noise level an ink streak needs `u` of the way from the cut's border (0) to the tear's edge
+## (1): lowest at the border (more ink for more `amount`), past 1 from `reach` on.
+static func streak_cut(u: float, amount: float, reach: float) -> float:
+	return lerpf(lerpf(0.85, 0.3, amount), 1.02, clampf(u / maxf(reach, 0.001), 0.0, 1.0))
 
 
 ## Star layers drawn at a quality (0 low, 1 medium, 2 high): high draws them all, each step down one

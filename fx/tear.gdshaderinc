@@ -80,6 +80,13 @@ uniform float halo_reach = 0.5;  // the halo reaches out to this × the edge's f
 uniform vec4 cut_rects[6];
 uniform int cut_count = 0;
 uniform float cut_border = 8.0;  // screen px
+// Ink streaks inside the cut, radiating from the border toward the tear and drawn in toward it
+// (cut_streaks: how much; 0 off). How many around, how fast they're drawn in, how far in they reach
+// (share of the halo's band).
+uniform float cut_streaks = 0.7;
+uniform float cut_streak_count = 14.0;
+uniform float cut_streak_speed = 0.6;
+uniform float cut_streak_reach = 0.8;
 
 varying vec2 world;
 
@@ -220,7 +227,21 @@ void fragment() {
 		}
 		// TearDef.on_cut_border: within cut_border screen px inside the halo's outer edge.
 		float edge_px = (field - f_edge) / max(fwidth(field), 0.00001);
+		// TearDef.streak_cut: radial ink streaks, thick at the border, thinning toward the tear.
+		float ink = 0.0;
+		if (in_cut && cut_streaks > 0.0 && field >= f_edge) {
+			float u = clamp((field - f_edge) / max(thr - f_edge, 0.0001), 0.0, 1.0);  // 0 border, 1 tear's edge
+			vec2 dir = p / max(length(p), 0.0001);
+			float sn = vnoise(dir * cut_streak_count + vec2(7.1, 3.3) * (u * 2.0 - TIME * cut_streak_speed)) * 0.75
+				+ vnoise(dir * cut_streak_count * 2.3 + vec2(1.9, 8.4) * (u * 3.0 - TIME * cut_streak_speed * 1.3)) * 0.25;
+			sn = clamp((sn - 0.5) * 2.2 + 0.5, 0.0, 1.0);
+			float scut = mix(mix(0.85, 0.3, cut_streaks), 1.02, clamp(u / max(cut_streak_reach, 0.001), 0.0, 1.0));
+			float sa = max(fwidth(sn), 0.001);
+			ink = smoothstep(scut - sa, scut + sa, sn);
+		}
 		if (in_cut && field >= f_edge && edge_px < cut_border) {
+			COLOR = vec4(0.0, 0.0, 0.0, 1.0);
+		} else if (ink > 0.5) {
 			COLOR = vec4(0.0, 0.0, 0.0, 1.0);
 		} else if (bend > 0.01) {
 			float e = 0.01;
