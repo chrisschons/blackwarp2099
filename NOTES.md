@@ -2277,3 +2277,7 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 ### Oil pool: stars and halftone (2026-11-27)
 
 - **Your note:** the pool should have the fall's stars and halftone, with the stars refracted. The stars and halftone moved into `fx/space.gdshaderinc` (uniforms + `space_stars` / `space_dots`), used by the fall and now the water. `Water.space_from` (a FallDef: the pool takes that look's Stars and Halftone settings, so it always matches the fall pouring into it; `FallDef.apply_space`) and `Water.star_refract` (how much the water's refraction bends the stars; 1: as much as what's behind). The halftone grid sits in the water's own space; the foam line stays on top. Down's OilPool: `space_from = content/falls/oil.tres`. Test added.
+
+### Tear: a black border where its halo cuts falls and water (2026-11-27)
+
+- **Your note:** near falls the tear cuts out the whole fall (foam and base); it looks good, but needs a thick black border at the intersection. The halo shows the screen as copied before the falls (and water) were drawn, so inside it they vanish. Now a black border (`TearDef.cut_border`, 8 screen px) runs along the halo's outer edge wherever it's over a fall's sheet or a body of water: the Tear looks up the area's falls and waters near it every 0.25 s and passes their world boxes (up to 6) to the shader. Over a plain background there's no border (nothing to cut). In the editor the falls aren't drawn into the screen copy either, so the cut shows there too. Twin: `TearDef.on_cut_border`, `Tear.cut_box` (test).

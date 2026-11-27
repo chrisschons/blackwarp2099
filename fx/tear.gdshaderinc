@@ -74,6 +74,12 @@ uniform float sparkle_rate = 0.6;
 uniform float brightness = 1.0;  // the other side × this (colours past 1 for glow, where it shows)
 uniform float halo = 0.0;        // screen px (HALO only)
 uniform float halo_reach = 0.5;  // the halo reaches out to this × the edge's field level
+// The halo shows the screen from before falls and water are drawn, so it cuts them away; a thick
+// black border runs along its outer edge where it crosses one of these (world rects x, y, w, h; the
+// Tear sets them), so the cut reads as meant.
+uniform vec4 cut_rects[6];
+uniform int cut_count = 0;
+uniform float cut_border = 8.0;  // screen px
 
 varying vec2 world;
 
@@ -203,7 +209,20 @@ void fragment() {
 #ifdef HALO
 		// TearDef.halo_bend: strongest at the edge, nothing at halo_reach × its level.
 		float bend = halo * smoothstep(thr * halo_reach, thr, field);
-		if (bend > 0.01) {
+		float f_edge = thr * halo_reach;
+		bool in_cut = false;
+		for (int i = 0; i < 6; i++) {
+			if (i >= cut_count) {
+				break;
+			}
+			vec4 r = cut_rects[i];
+			in_cut = in_cut || (world.x >= r.x && world.x <= r.x + r.z && world.y >= r.y && world.y <= r.y + r.w);
+		}
+		// TearDef.on_cut_border: within cut_border screen px inside the halo's outer edge.
+		float edge_px = (field - f_edge) / max(fwidth(field), 0.00001);
+		if (in_cut && field >= f_edge && edge_px < cut_border) {
+			COLOR = vec4(0.0, 0.0, 0.0, 1.0);
+		} else if (bend > 0.01) {
 			float e = 0.01;
 			vec2 grad = vec2(field_at(p + vec2(e, 0.0), t) - field_at(p - vec2(e, 0.0), t),
 				field_at(p + vec2(0.0, e), t) - field_at(p - vec2(0.0, e), t));

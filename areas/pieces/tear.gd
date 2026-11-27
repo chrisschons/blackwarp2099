@@ -61,6 +61,7 @@ var _burst_t: float = -1.0  ## seconds into the burst now (< 0: none)
 var _burst_balls: PackedInt32Array = PackedInt32Array()
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _humming: bool = false
+var _cut_t: float = 0.0  ## seconds to looking for falls and water under the halo again
 
 
 func _enter_tree() -> void:
@@ -107,6 +108,45 @@ func _process(delta: float) -> void:
 	_follow_camera()
 	_hum()
 	_spin(delta)
+	_cut_t -= delta
+	if _cut_t <= 0.0:
+		_cut_t = 0.25
+		_feed_cuts()
+
+
+## What the halo cuts (falls and water near it): their world boxes, for the black border.
+func _feed_cuts() -> void:
+	if _mat == null or D().halo <= 0.0:
+		return
+	var a: Area = Area.current(self)
+	var mine: Rect2 = cut_box(global_transform, occlusion_rect())
+	var rects: Array[Rect2] = []
+	if a != null:
+		var pieces: Array = []
+		pieces.append_array(a.falls)
+		pieces.append_array(a.waters)
+		for n: Node2D in pieces:
+			if not is_instance_valid(n):
+				continue
+			var box: StringName = &"occlusion_rect" if n.has_method(&"occlusion_rect") else &"edit_rect"
+			if n.has_method(box):
+				var r: Rect2 = cut_box(n.global_transform, n.call(box))
+				if r.intersects(mine) and rects.size() < 6:
+					rects.append(r)
+	var packed: PackedVector4Array = PackedVector4Array()
+	for r: Rect2 in rects:
+		packed.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+	packed.resize(6)
+	_mat.set_shader_parameter(&"cut_rects", packed)
+	_mat.set_shader_parameter(&"cut_count", rects.size())
+
+
+## A local rect's world bounding box under transform `xf`.
+static func cut_box(xf: Transform2D, r: Rect2) -> Rect2:
+	var out: Rect2 = Rect2(xf * r.position, Vector2.ZERO)
+	out = out.expand(xf * Vector2(r.end.x, r.position.y))
+	out = out.expand(xf * r.end)
+	return out.expand(xf * Vector2(r.position.x, r.end.y))
 
 
 ## Turns the balls: each at its own slow spin, and now and then a few spin up for a moment.

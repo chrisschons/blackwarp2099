@@ -285,3 +285,14 @@ func test_a_tear_spins_some_balls_up_now_and_then() -> void:
 	for c: int in counts:
 		assert_int(c).is_between(2, 4)
 	t.queue_free()
+
+
+func test_the_cut_border_is_only_over_falls_and_water_near_the_halo_edge() -> void:
+	assert_bool(TearDef.on_cut_border(2.0, true, 6.0)).is_true()
+	assert_bool(TearDef.on_cut_border(2.0, false, 6.0)).is_false()
+	assert_bool(TearDef.on_cut_border(8.0, true, 6.0)).is_false()
+	assert_bool(TearDef.on_cut_border(-1.0, true, 6.0)).is_false()
+	assert_bool(TearDef.on_cut_border(2.0, true, 0.0)).is_false()
+	var b: Rect2 = Tear.cut_box(Transform2D(PI, Vector2(100, 50)), Rect2(-10, 0, 20, 40))  # (a flipped fall)
+	assert_vector(b.position).is_equal_approx(Vector2(90, 10), Vector2(0.01, 0.01))
+	assert_vector(b.size).is_equal_approx(Vector2(20, 40), Vector2(0.01, 0.01))
