@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.4, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), -0.6, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_dots"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_fade")
+burst = 3
+arc = 0.9
+speed = 25.0
+speed_plus = 45.0
+speed_scales = 1
+life = 0.35
+life_plus = 0.25
+size = 1.8
+size_plus = 1.0
+size_scales = 1
+size_over = SubResource("Curve_shrink")
+drag = 6.0
+gravity = -20.0
+
+[resource]
+script = ExtResource("2_d")
+name = "Rain on water (small white dots rising off the surface and fading; the Rain node plays it)"
+color = Color(1, 1, 1, 1)
+layers = Array[ExtResource("1_l")]([SubResource("Resource_dots")])

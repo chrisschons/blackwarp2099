@@ -31,6 +31,7 @@ const NO_WATER: float = 30000.0
 const SPLASH: EffectDef = preload("res://content/effects/rain-splash.tres")
 const MIST: EffectDef = preload("res://content/effects/rain-mist.tres")
 const DRIPS: EffectDef = preload("res://content/effects/drips.tres")
+const WATER_SPLASH: EffectDef = preload("res://content/effects/rain-water-splash.tres")
 ## Splashes and drips a second, at most (the cap drops splashes first).
 const SURFACE_CAP: float = 160.0
 ## Water pokes a frame, at most.
@@ -212,7 +213,7 @@ func _surfaces(weather: WeatherDef, rain: float, wet: float) -> void:
 	_drips.rate_scale = rates.y / maxf(DRIPS.layers[0].rate, 0.01)
 
 
-## Tiny pokes on the water in view and regular small splashes (droplets and a ring), by the rain.
+## Tiny pokes on the water in view and regular small splashes (white dots rising), by the rain.
 func _on_water(delta: float, weather: WeatherDef, rain: float, view: Rect2) -> void:
 	if _area == null:
 		return
@@ -239,14 +240,13 @@ func _on_water(delta: float, weather: WeatherDef, rain: float, view: Rect2) -> v
 				water_splash(Vector2(gx, w.surface_global(gx)), power)
 
 
-## One small rain splash on water at `at`: a few droplets and a ring.
+## One small rain splash on water at `at`: a few white dots rising off the surface and fading.
 static func water_splash(at: Vector2, power: float) -> void:
 	var c: Combat = Combat.current
 	if c == null:
 		return
-	c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": power * 1.5,
-		"count": 3 + roundi(power * 14.0) })
-	c.fx.play(EffectDef.find(&"splash-ring"), { "at": at, "radius": 8.0 + 50.0 * power, "power": power * 2.0 })
+	c.fx.play(WATER_SPLASH, { "at": at, "dir": Vector2.UP, "power": 0.6 + 2.0 * power,
+		"count": 3 + roundi(power * 8.0) })
 
 
 ## The three loops, crossfaded by the rain, a little louder in a sheet near the player, muffled when
