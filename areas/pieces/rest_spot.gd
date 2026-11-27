@@ -1,7 +1,7 @@
 @tool
 class_name RestSpot
 extends Node2D
-## An inn bed or a camp (plans/light.md L4): Use rests until morning (from dusk or night) or until
+## An inn bed or a camp (plans/complete/light.md L4): Use rests until morning (from dusk or night) or until
 ## night (by day). The clock jumps, then you wake up here: the area is entered again through the
 ## usual fade, so everything set by the time (ActiveWhen, TimeRules, the look) is fresh.
 

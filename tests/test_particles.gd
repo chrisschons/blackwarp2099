@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/particles.md P1: streaks, bounces off terrain, the caller's count shared between layers.
+## plans/complete/particles.md P1: streaks, bounces off terrain, the caller's count shared between layers.
 
 const EPS: float = 0.0001
 

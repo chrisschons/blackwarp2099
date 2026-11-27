@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/occlusion.md OC1: covered(), the covering set, the ease, z, TerrainPiece's Occluder.
+## plans/complete/occlusion.md OC1: covered(), the covering set, the ease, z, TerrainPiece's Occluder.
 
 
 ## A 40 × 30 opaque block in a 60 × 50 image (a 10 px transparent border).

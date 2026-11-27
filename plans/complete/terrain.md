@@ -1,6 +1,6 @@
 # Plan: layered terrain pieces (back, base, front in one scene)
 
-Order: independent of `plans/water.md` and `plans/wisps.md`; can go before either. Two milestones (TR1, TR2). Drafted 2026-11-26.
+Order: independent of `plans/complete/water.md` and `plans/complete/wisps.md`; can go before either. Two milestones (TR1, TR2). Drafted 2026-11-26.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. **Close `areas/terrain-editing.tscn` and the rock scenes in the editor before changing them on disk.**
 
@@ -45,7 +45,7 @@ Order: independent of `plans/water.md` and `plans/wisps.md`; can go before eithe
 
 **The work:**
 - **Editor hints:** in the editor only, a faint label or tint per part on selection (Back / Base / Front), so it's clear which sprite is which when they overlap. Off in game.
-- **Collision from the sprite (optional button):** a tool button on TerrainPiece that traces `Base`'s opaque area into the `CollisionPolygon2D` (`BitMap.create_from_image_alpha` + `opaque_to_polygons`, grown slightly and simplified), for a quick first shape you then adjust by hand. If `plans/wisps.md` WS1's outline tracer exists by then, reuse it.
+- **Collision from the sprite (optional button):** a tool button on TerrainPiece that traces `Base`'s opaque area into the `CollisionPolygon2D` (`BitMap.create_from_image_alpha` + `opaque_to_polygons`, grown slightly and simplified), for a quick first shape you then adjust by hand. If `plans/complete/wisps.md` WS1's outline tracer exists by then, reuse it.
 - **A short how-to** at the top of `terrain_piece.gd`: make an inherited scene, drop art into the parts, set `base_over` and `occlude`.
 
 **Tests:** the traced polygon of a test texture (a filled square with a transparent border) is close to the square.

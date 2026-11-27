@@ -2,7 +2,7 @@
 class_name ActiveWhen
 extends Node
 ## Put under any node (an NPC, a door, an enemy, a light, a sound, a window) to have it only at some
-## times of day (plans/light.md L4). Outside its window the parent is hidden, stops (process off, so
+## times of day (plans/complete/light.md L4). Outside its window the parent is hidden, stops (process off, so
 ## bodies and sounds stop too) and leaves its groups (so doors and NPCs can't be used). In a held
 ## area (a town) the time doesn't move, so it's set once on entry; in a live area it fades in and
 ## out as the window opens and closes (NPCs fade; they don't walk off yet). In the editor, a parent

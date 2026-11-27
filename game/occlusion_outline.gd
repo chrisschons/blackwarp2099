@@ -1,6 +1,6 @@
 class_name OcclusionOutline
 extends CanvasGroup
-## A character's outline over the art covering it (plans/occlusion.md OC2): live copies of its
+## A character's outline over the art covering it (plans/complete/occlusion.md OC2): live copies of its
 ## drawings in one CanvasGroup, drawn above every front layer; fx/occlude_outline.gdshader traces
 ## the group's silhouette and keeps it only over the covering occluders. Made by the Occlusion
 ## manager the first time its character is covered, kept (hidden) after.

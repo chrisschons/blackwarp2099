@@ -1,7 +1,7 @@
 @tool
 class_name Floater
 extends Sprite2D
-## Something floating on water (plans/water.md SW4, SW5): a sprite that bobs on the surface under
+## Something floating on water (plans/complete/water.md SW4, SW5): a sprite that bobs on the surface under
 ## it, tilts with the surface's slope, slides down the waves, drifts with the area's wind, and is
 ## pushed by the player and thrown by blasts. It follows the average surface under its width,
 ## eased, with a critically damped bob and hard caps, and only pushes the water when something

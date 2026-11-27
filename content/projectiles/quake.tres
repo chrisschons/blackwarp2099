@@ -18,3 +18,5 @@ radius = 7.0
 ground_run = SubResource("Resource_d2swk")
 blast_radius = 70.0
 blast_damage = 5.0
+blast_dust = false
+blast_debris = 0.3

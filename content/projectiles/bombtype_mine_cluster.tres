@@ -14,3 +14,4 @@ radius = 4.0
 blast_radius = 55.0
 blast_damage = 4.0
 blast_dust = false
+blast_debris = 0.0

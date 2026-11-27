@@ -1,7 +1,7 @@
 @tool
 class_name LightBenchDef
 extends Resource
-## The Workshop Light bench's settings (plans/light.md L0, L1b): the line key's thresholds, the
+## The Workshop Light bench's settings (plans/complete/light.md L0, L1b): the line key's thresholds, the
 ## three point-light times of day, one point light, and the time-of-day preview (an overlay on a
 ## base atmosphere). Bench only; nothing in the game reads it.
 

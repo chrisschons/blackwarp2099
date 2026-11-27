@@ -10,8 +10,6 @@
 [ext_resource type="Script" uid="uid://qapyydbafspf" path="res://areas/pieces/lamp_light.gd" id="7_7wt06"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_tqkw6"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_pq1eo"]
-[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="9_qj37a"]
-[ext_resource type="Resource" uid="uid://dd07m6eb3ykch" path="res://content/waves/starter.tres" id="10_xelwh"]
 
 [sub_resource type="Resource" id="Resource_drme2"]
 script = ExtResource("2_s8tto")
@@ -148,9 +146,19 @@ sway = Vector2(110, 140)
 sway_period = 7.0
 metadata/_custom_type_script = "uid://qapyydbafspf"
 
+[node name="LampLight3" type="PointLight2D" parent="Layers/0 play" unique_id=1515247047]
+position = Vector2(1066, 579)
+energy = 2.0
+range_item_cull_mask = 2
+texture_scale = 2.5
+script = ExtResource("7_7wt06")
+sway = Vector2(110, 140)
+sway_period = 7.0
+metadata/_custom_type_script = "uid://qapyydbafspf"
+
 [node name="LampLight2" type="PointLight2D" parent="Layers/0 play" unique_id=259767667]
 position = Vector2(652, 830)
-energy = 2.0
+energy = 3.0
 range_item_cull_mask = 2
 texture_scale = 2.5
 script = ExtResource("7_7wt06")
@@ -211,7 +219,3 @@ size = Vector2(100, 1080)
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_pq1eo")]
-
-[node name="Waves" type="Node2D" parent="." unique_id=1762524758]
-script = ExtResource("9_qj37a")
-wave = ExtResource("10_xelwh")

@@ -1,6 +1,6 @@
 # Plan: the area template and five test areas
 
-Order: `plans/reset.md` → `plans/atmosphere.md` → **area template**. Needs both done. Decided 2026-11-22.
+Order: `plans/complete/reset.md` → `plans/complete/atmosphere.md` → **area template**. Needs both done. Decided 2026-11-22.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans for this task. Stop at each **Stop for Chris**, write one `NOTES.md` entry and make one git commit per step.
 

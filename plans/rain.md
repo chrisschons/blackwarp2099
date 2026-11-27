@@ -1,6 +1,6 @@
 # Plan: weather, starting with rain
 
-Order: after `plans/occlusion.md` (or alongside; nothing here needs it). Five milestones, RN1–RN5. Drafted 2026-11-26. The idea is in the project doc "claude/effects brainstorm", section 2 ("Sky and weather: Rain") and section 4 ("Wind per area"); this file is the part being built. **Clouds and lightning are not in this plan** (see "Later" at the bottom); RN1–RN3 leave hooks for them.
+Order: after `plans/complete/occlusion.md` (or alongside; nothing here needs it). Five milestones, RN1–RN5. Drafted 2026-11-26. The idea is in the project doc "claude/effects brainstorm", section 2 ("Sky and weather: Rain") and section 4 ("Wind per area"); this file is the part being built. **Clouds and lightning are not in this plan** (see "Later" at the bottom); RN1–RN3 leave hooks for them.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. Close `areas/rail.tscn` in the editor before editing it on disk.
 
@@ -9,7 +9,7 @@ Order: after `plans/occlusion.md` (or alongside; nothing here needs it). Five mi
 ## What's already there (build on it)
 
 - **Wind:** `Area` export group *Wind* (`wind_direction`, `wind_strength`, `gust_strength`, `gust_scale`, `gust_speed`), the static `Area.wind_at(p, t, …)`, `Area.wind()` / `Area.wind_from(w, p, t)`, and one clock, `Area.wind_clock()`. Gusts are patches of noise moving downwind.
-- **Particles** (`plans/particles.md`): `Fx` layers (`DRIP`, `SPLAT`, `CIRCLE`, collide and `on_land`, `EffectLayer.wind`, `lit`), **`AmbientEffect`** with `from_solids` and **`EmitShape`**'s edge facing filter (splashes only on edges facing up), `fx_budget.gd`.
+- **Particles** (`plans/complete/particles.md`): `Fx` layers (`DRIP`, `SPLAT`, `CIRCLE`, collide and `on_land`, `EffectLayer.wind`, `lit`), **`AmbientEffect`** with `from_solids` and **`EmitShape`**'s edge facing filter (splashes only on edges facing up), `fx_budget.gd`.
 - **Water:** `Water.disturb(x, width, strength)`, `surface_global(gx)`, `content/effects/splash*.tres`.
 - **Light and air:** depth layers (`DepthLayer`, depth from the name), `Area.track_look(material, item)` (keeps a shader in its layer's light and haze), `AtmosphereDef` haze (`background` / `foreground` and their strengths), zones easing the air in.
 - **Clock:** `WorldTime` (static, stepped by the area you're in, saved in `Progress`).

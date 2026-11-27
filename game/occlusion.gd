@@ -1,6 +1,6 @@
 class_name Occlusion
 extends Node
-## Which characters are hidden behind front art (plans/occlusion.md OC1). Owned by Combat (made if
+## Which characters are hidden behind front art (plans/complete/occlusion.md OC1). Owned by Combat (made if
 ## the area has none). Each physics step, in screen space: every Occludable's rect against every
 ## on-screen Occluder's targets drawn above it; covered when one of a 3 × 3 grid of points in the
 ## overlap is opaque in the target's texture. Each character's `amount` eases toward covered
@@ -87,11 +87,14 @@ func step(delta: float, view: Rect2, veiled: bool = false) -> void:
 			_feed_holes(o)
 
 
+## Base-resolution screen px → world px at the usual view (540 world px across the 720 base px), for
+## the cut's dot spacing: the dots sit on the art in world px, so their size doesn't pulse with zoom.
+const WORLD_PER_BASE: float = 540.0 / 720.0
+
 ## HALFTONE / BOTH: up to 2 holes, one per player near it, at its eased player amount.
 func _feed_holes(o: Occluder) -> void:
 	var vp: Viewport = get_viewport() if is_inside_tree() else null
 	var fin: Transform2D = vp.get_final_transform() if vp != null else Transform2D.IDENTITY
-	var scale: float = fin.get_scale().x
 	_holes.fill(Vector4.ZERO)
 	var n: int = 0
 	if o.amount_for_player > 0.0:
@@ -108,7 +111,7 @@ func _feed_holes(o: Occluder) -> void:
 		if m == null:
 			continue
 		m.set_shader_parameter(&"occ_holes", _holes)
-		m.set_shader_parameter(&"occ_dot", Tune.occlude_dot * scale)
+		m.set_shader_parameter(&"occ_dot", Tune.occlude_dot * WORLD_PER_BASE)
 
 
 static func _near(o: Occluder, p: Vector2, r: float) -> bool:

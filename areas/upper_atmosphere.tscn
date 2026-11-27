@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="7_tertu"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_pnolv"]
 [ext_resource type="Script" uid="uid://qkq4aqfrtruu" path="res://areas/pieces/screen_tall.gd" id="9_tertu"]
+[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="13_f2xsg"]
+[ext_resource type="Resource" uid="uid://dd07m6eb3ykch" path="res://content/waves/starter.tres" id="14_pnolv"]
 
 [sub_resource type="Resource" id="Resource_1ajlw"]
 script = ExtResource("2_nhr6r")
@@ -135,3 +137,7 @@ size = Vector2(100, 2400)
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_pnolv")]
+
+[node name="Waves" type="Node2D" parent="." unique_id=1566596703]
+script = ExtResource("13_f2xsg")
+wave = ExtResource("14_pnolv")

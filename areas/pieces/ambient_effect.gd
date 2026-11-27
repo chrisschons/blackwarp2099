@@ -1,7 +1,7 @@
 @tool
 class_name AmbientEffect
 extends Node2D
-## Loops an effect in place, as scenery (plans/particles.md P3): drips under an overhang, glints on a
+## Loops an effect in place, as scenery (plans/complete/particles.md P3): drips under an overhang, glints on a
 ## dress, motes in a sunbeam. Place it anywhere: in a depth layer, the play layer, or on a moving
 ## thing. Its particles live and draw in its own space, so they move, scale and parallax with it, and
 ## take its layer's light and haze (a lit effect); an unlit effect glows (it joins the glow group).

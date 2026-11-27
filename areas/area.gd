@@ -53,6 +53,8 @@ const OUTLINE_PX: float = 3.0
 ## What the room allows. Normal: everything. Peaceful: no primaries or specials (every heavy is
 ## fine) and no enemies (placed ones don't appear, waves don't run). Set in the World tab.
 @export var category: Category = Category.NORMAL
+## Blasts and shots knock debris (rock chips) off the terrain here. Off: none (space, say).
+@export var debris: bool = true
 
 @export_group("Wind")
 ## Which way the wind blows (degrees: 0 right, 90 down, -90 up) and how hard (px/s). Effects take

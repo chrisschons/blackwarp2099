@@ -1,6 +1,6 @@
 class_name StarterAreas
 extends RefCounted
-## The five test areas (plans/area-template.md T2), each testing one core thing, built from the
+## The five test areas (plans/complete/area-template.md T2), each testing one core thing, built from the
 ## template with placeholder shapes, and the world that links them in a line:
 ##   rail ⇄ upper-atmosphere ⇄ wave ⇄ town ⇄ (door) room
 ## Run once: `godot --headless --path . res://tools/import.tscn -- starter_areas`. It overwrites

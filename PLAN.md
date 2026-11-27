@@ -1,20 +1,22 @@
 # Current plans (start here)
 
-One file per piece of work in `plans/`. **Read only the plan for the task you're on, plus `AGENTS.md`.** The rest of this file is history and older milestones; don't read it unless a plan points you to it.
+One file per piece of work in `plans/`; finished ones move to `plans/complete/`. **Read only the plan for the task you're on, plus `AGENTS.md`.** The rest of this file is history and older milestones; don't read it unless a plan points you to it.
 
 | Order | Plan | Status |
 |---|---|---|
-| 1 | `plans/reset.md`: snapshot, archive the old levels, rename rooms to areas | done |
-| 2 | `plans/atmosphere.md`: depth from layer names, the four-control atmosphere | done |
-| 3 | `plans/area-template.md`: one template (`lock_camera` makes a room), five test areas | done |
-| 4 | `plans/backdrop-atmosphere.md`: the backdrop gets the atmosphere (depth from its name, default -1000) | done |
-| 5 | `plans/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock, L1b overlays and gradient light, L3 light sources, L4 day and night town) | done (L5 underground later) |
-| 6 | `plans/particles.md`: P1 sparks (streaks, bounce, embers, effect shader warm-up), P2 debris and dust (shards, settling, lit effects), P3 scenery emitters (AmbientEffect, polygon and edge emitters, glints), P4 wind, P5 dust clouds and a smoke column | done |
-| 7 | `plans/water.md`: spring water along the bottom of rail (SW1 surface and look, SW2 waves and splashes, SW3 being in the water, SW4 chop, floaters, bubbles, lamp reflections; **SW5 calmer water**: break the floater loop, chop as a look, stiffer springs, one interaction scale, limits, calm and goo presets) | done |
-| 8 | `plans/wisps.md`: wispy swirls around an object, no halftone (WS1 Taken: dark Ink tendrils with a bright rim, traced outline, WISP particle; WS2 Spirit: additive flame tongues on ribbons) | done |
-| 9 | `plans/terrain.md`: layered terrain pieces (TR1 one scene with back, base and front parts, base behind or over the player, an `occlude` setting for later; TR2 editor hints and collision from the sprite) | done (occlusion effect later) |
-| 10 | `plans/occlusion.md`: characters behind front art (OC1 detection and the fade, OC2 the outline pass masked by the occluder, OC3 the halftone cut, OC4 Surge, talk, two players, tuning) | done |
+| 1 | `plans/complete/reset.md`: snapshot, archive the old levels, rename rooms to areas | done |
+| 2 | `plans/complete/atmosphere.md`: depth from layer names, the four-control atmosphere | done |
+| 3 | `plans/complete/area-template.md`: one template (`lock_camera` makes a room), five test areas | done |
+| 4 | `plans/complete/backdrop-atmosphere.md`: the backdrop gets the atmosphere (depth from its name, default -1000) | done |
+| 5 | `plans/complete/light.md`: light and time of day (L0 Light bench, L1 light step and presets, L2 clock, L1b overlays and gradient light, L3 light sources, L4 day and night town) | done (L5 moved to the underground plan) |
+| 6 | `plans/complete/particles.md`: P1 sparks (streaks, bounce, embers, effect shader warm-up), P2 debris and dust (shards, settling, lit effects), P3 scenery emitters (AmbientEffect, polygon and edge emitters, glints), P4 wind, P5 dust clouds and a smoke column | done |
+| 7 | `plans/complete/water.md`: spring water along the bottom of rail (SW1 surface and look, SW2 waves and splashes, SW3 being in the water, SW4 chop, floaters, bubbles, lamp reflections; **SW5 calmer water**: break the floater loop, chop as a look, stiffer springs, one interaction scale, limits, calm and goo presets) | done |
+| 8 | `plans/complete/wisps.md`: wispy swirls around an object, no halftone (WS1 Taken: dark Ink tendrils with a bright rim, traced outline, WISP particle; WS2 Spirit: additive flame tongues on ribbons) | done |
+| 9 | `plans/complete/terrain.md`: layered terrain pieces (TR1 one scene with back, base and front parts, base behind or over the player, an `occlude` setting for later; TR2 editor hints and collision from the sprite) | done (the occlusion effect: row 10) |
+| 10 | `plans/complete/occlusion.md`: characters behind front art (OC1 detection and the fade, OC2 the outline pass masked by the occluder, OC3 the halftone cut, OC4 Surge, talk, two players, tuning) | done |
 | 11 | `plans/rain.md`: weather, starting with rain (RN1 rain shader and bench, RN2 depth bands, gusts and sheets, RN3 weather over time: light, build, heavy, ease off, RN4 splashes, water and sound, RN5 tuning and other rains; clouds and lightning later) | RN1–RN4 done |
+| 12 | `plans/waterfall.md`: flat colour, cel shaded waterfalls (WF1 the fall: Waterfall piece, FallDef, fall shader; WF2 foam, mist, spray and the pool, a cel option on the water; WF3 flying through it, sizes, far falls, sound; built so lava is a second look) | next (after RN4 if possible) |
+| later | `plans/underground.md`: the underworld (depth-driven looks instead of time, the player's own light, light zones for crystal caverns and lava lakes, **lava falls and lava pools** on the waterfall and water pieces; split out of the light plan as L5, room for more) | later |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.

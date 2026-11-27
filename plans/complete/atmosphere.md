@@ -1,6 +1,6 @@
 # Plan: depth layers and atmosphere, simplified
 
-Order: `plans/reset.md` → **atmosphere** → `plans/area-template.md`. Needs the reset done (the code says `Area`, not `Room`). Decided 2026-11-22.
+Order: `plans/complete/reset.md` → **atmosphere** → `plans/complete/area-template.md`. Needs the reset done (the code says `Area`, not `Room`). Decided 2026-11-22.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans for this task. Stop at each **Stop for Chris**, write one `NOTES.md` entry and make one git commit per step.
 

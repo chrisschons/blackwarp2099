@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/light.md L0: the line key (AtmosphereDef.line_key), the light step (LightStep), the bench.
+## plans/complete/light.md L0: the line key (AtmosphereDef.line_key), the light step (LightStep), the bench.
 
 const NAVY: Color = Color(0.04, 0.06, 0.4)  # a dark fill with colour in it
 const EPS: float = 0.0001

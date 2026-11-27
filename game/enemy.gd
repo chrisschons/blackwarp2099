@@ -316,7 +316,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## Water (plans/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface
+## Water (plans/complete/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface
 ## (just the moving: shots and timers keep their pace), and are tinted toward the water.
 func _in_water(before: Vector2) -> void:
 	if _room == null:

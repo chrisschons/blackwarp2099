@@ -12,6 +12,10 @@ const RELIC: int = 3  ## a relic (from elites)
 const MAGNET: Array[float] = [300.0, 180.0, 220.0, 220.0]  ## strong pull inside this range, per kind
 const SURGE_COLOR: Color = Color("#ff3f7f")
 const INK_DRIFT: float = 70.0
+## Top speed per kind (px/s): the pull eases them in instead of zooming.
+const MAX_SPEED: Array[float] = [420.0, 600.0, 520.0, 520.0]
+## How hard the magnet pulls: (this near, this far) px/s², ink gentler than the rest.
+const PULL: Array[Vector2] = [Vector2(1100.0, 300.0), Vector2(2600.0, 600.0), Vector2(2600.0, 600.0), Vector2(2600.0, 600.0)]
 const LIFETIME: float = 14.0
 const SCRAP_COLOR: Color = Color("#c4582f")
 const INK_RIM: Color = Color(0.925, 0.894, 0.816, 0.55)
@@ -73,7 +77,7 @@ func _physics_process(delta: float) -> void:
 		var v: Vector2 = _vel[i]
 		var magnet: float = MAGNET[_kind[i]]
 		if t > 0.35 and d < magnet:  # pulled harder the closer it gets
-			v += dir * (2600.0 * (1.0 - d / magnet) + 600.0) * delta
+			v += dir * (PULL[_kind[i]].x * (1.0 - d / magnet) + PULL[_kind[i]].y) * delta
 			var side: Vector2 = v - dir * v.dot(dir)  # sideways speed bleeds off, so it can't orbit
 			v -= side * (1.0 - exp(-delta * 8.0))
 		v *= drag
@@ -81,6 +85,8 @@ func _physics_process(delta: float) -> void:
 			var along: float = v.dot(dir)
 			if along < INK_DRIFT:
 				v += dir * (INK_DRIFT - along) * minf(1.0, delta * 6.0)
+		if t > 0.35:  # (the kill's burst can start them faster)
+			v = v.limit_length(MAX_SPEED[_kind[i]])
 		_vel[i] = v
 		var step: Vector2 = v * delta
 		# (caught if this step passes through reach too, so a fast one can't overshoot back and forth)

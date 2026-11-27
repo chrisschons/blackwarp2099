@@ -1,6 +1,6 @@
 # Plan: occlusion (outline, halftone and fade for characters behind front art)
 
-Order: after `plans/terrain.md` TR1 (done: it added `occlude` and `occlude_radius`). Independent of `plans/wisps.md` and TR2. Four milestones (OC1–OC4). Drafted 2026-11-26. The ideas behind this are in the project doc "claude/effects brainstorm", section 4 ("Occlusion") and test order step 7; this file is the part being built. Foreground grass, cloth and vines (test order 8–10) need it.
+Order: after `plans/complete/terrain.md` TR1 (done: it added `occlude` and `occlude_radius`). Independent of `plans/complete/wisps.md` and TR2. Four milestones (OC1–OC4). Drafted 2026-11-26. The ideas behind this are in the project doc "claude/effects brainstorm", section 4 ("Occlusion") and test order step 7; this file is the part being built. Foreground grass, cloth and vines (test order 8–10) need it.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. Close `tools/playground/playground.tscn` and any terrain scenes in the editor before changing them on disk.
 

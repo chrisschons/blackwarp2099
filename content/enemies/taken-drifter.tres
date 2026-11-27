@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyDef" format=3]
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://cnteduqfrxydm"]
 
 [ext_resource type="Script" uid="uid://bh6rc0u78qfq3" path="res://behaviours/enemies/hover.gd" id="1_8uafx"]
 [ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="2_54ujq"]
-[ext_resource type="Resource" path="res://content/effects/taken.tres" id="3_taken"]
+[ext_resource type="Resource" uid="uid://csne3jpfk4pou" path="res://content/effects/taken.tres" id="3_taken"]
 
 [sub_resource type="Resource" id="Resource_h4jbr"]
 script = ExtResource("1_8uafx")

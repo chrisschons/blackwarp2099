@@ -1,7 +1,7 @@
 @tool
 class_name LampGlow
 extends Node2D
-## A lamp's halo in halftone dots that grow with the time's glow (plans/light.md L2): nothing by
+## A lamp's halo in halftone dots that grow with the time's glow (plans/complete/light.md L2): nothing by
 ## day, rising through dusk, full at night. In the `glow` group, so the light step skips it (in a
 ## depth layer it keeps the haze). Drop one on a lamp; it reads its area's glow_now().
 

@@ -1,6 +1,6 @@
 # Plan: light and time of day (faux lighting, day/night cycle)
 
-Order: after `plans/backdrop-atmosphere.md` (done). Milestones L0–L4 with L1b added after L2, plus L5 later. Decided 2026-11-24. The ideas behind this are in the project doc "claude/effects brainstorm", section 5; this file is the part being built.
+Order: after `plans/complete/backdrop-atmosphere.md` (done). Milestones L0–L4 with L1b added after L2. (L5, underground depth, moved to `plans/underground.md`.) Decided 2026-11-24. The ideas behind this are in the project doc "claude/effects brainstorm", section 5; this file is the part being built.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone.
 
@@ -12,7 +12,7 @@ Order: after `plans/backdrop-atmosphere.md` (done). Milestones L0–L4 with L1b 
 - **Light skips the lines.** Light is weighted by (1 − line key). Lines get their own treatment per light: black (default), colour-hold, or light bleed.
 - **Banded light, not smooth falloff:** 2–3 tones, halftone dots where one band meets the next.
 - **The clock pauses in `held` areas (towns).** It resumes from the same time when you leave, so the look on the way out matches the way in.
-- **Depth-driven looks (L5) are for the underworld only,** not the overworld.
+- **Depth-driven looks are for the underworld only,** not the overworld (now `plans/underground.md`).
 - **Day is the area's own atmosphere (decided 2026-11-24).** Dusk and night are overlays on top of it; dawn is dusk with the sun mirrored. See L1b.
 - **Dusk is a gradient, not one colour,** and gets its colour mainly from light, not haze (L1b).
 
@@ -167,13 +167,6 @@ A separate dawn preset, world-height gradients, shadows cast by the sun (L3 buil
 **Done when:** entering the town by day and by night gives the two versions; resting switches between them. **Stop for review.**
 
 ---
-
-## L5 (later): underground depth
-
-For the underworld only. Not part of this round; listed so the earlier milestones leave room for it.
-
-- **`Area.time = depth`:** looks set at heights, the current look blended by the player's (or camera's) height, easing toward its target.
-- **The player's own light** (strongest in the dark), and **light zones** (a shape with a falloff) for crystal caverns (cool, rims and glints) and lava lakes (warm, light from below, red lines, heat haze, embers).
 
 ## Not in this (on purpose)
 

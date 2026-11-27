@@ -1,6 +1,6 @@
 class_name SpringRow
 extends RefCounted
-## plans/water.md SW1: a water surface as a row of springs. Each column has a height offset `h`
+## plans/complete/water.md SW1: a water surface as a row of springs. Each column has a height offset `h`
 ## (y down: positive is below rest) and a velocity `v`. A step: each column springs back to rest
 ## (stiffness) and loses some speed (damping), then pulls on its neighbours `passes` times
 ## (spread), so a bump travels both ways. The ends have no neighbour beyond them, so waves bounce

@@ -1,6 +1,6 @@
 # Plan: wispy swirls around an object (Taken first, Spirit second)
 
-Order: after `plans/particles.md` (done); independent of `plans/water.md` (SW4 can come before or after). Two milestones (WS1, WS2). Decided 2026-11-26.
+Order: after `plans/complete/particles.md` (done); independent of `plans/complete/water.md` (SW4 can come before or after). Two milestones (WS1, WS2). Decided 2026-11-26.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone.
 

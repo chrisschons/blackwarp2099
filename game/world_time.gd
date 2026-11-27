@@ -1,6 +1,6 @@
 class_name WorldTime
 extends RefCounted
-## The world clock (plans/light.md L2). Static, not an autoload: the area you're in steps it each
+## The world clock (plans/complete/light.md L2). Static, not an autoload: the area you're in steps it each
 ## frame (Area._process), so it stands still while the game is paused or outside any area. The
 ## hour (0–24) lives in `Progress.hour`, so it's saved and loaded with the rest. One full day every
 ## `Tune.day_minutes` real minutes (0: stopped); a `held` area (a town) holds it still. Debug

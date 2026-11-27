@@ -7,7 +7,6 @@
 [ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="5_swarmer"]
 [ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="6_drifter"]
 [ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="7_darter"]
-[ext_resource type="Resource" uid="uid://d3ey81gri8r1n" path="res://content/enemies/hopper.tres" id="8_hopper"]
 [ext_resource type="Resource" path="res://content/enemies/bigdummy.tres" id="10_bigdummy"]
 
 [sub_resource type="Curve" id="Curve_alive"]
@@ -43,20 +42,13 @@ script = ExtResource("2_entry")
 enemy = ExtResource("7_darter")
 from = 20.0
 
-[sub_resource type="Resource" id="Entry_hopper"]
-resource_name = "Hopper ×1, 30 s–end"
-script = ExtResource("2_entry")
-enemy = ExtResource("8_hopper")
-from = 30.0
-
 [resource]
 script = ExtResource("1_wave")
-endless = false
 duration = 100.0
-start_delay = 30.0
+start_delay = 5.0
 count_curve = SubResource("Curve_alive")
 build_up_time = 90.0
 count_max = 122
 per_tear_max = 12
-mix = Array[ExtResource("2_entry")]([SubResource("Resource_hkmpa"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter"), SubResource("Entry_hopper")])
+mix = Array[ExtResource("2_entry")]([SubResource("Resource_hkmpa"), SubResource("Entry_swarmer"), SubResource("Entry_drifter"), SubResource("Entry_darter")])
 elites = Array[ExtResource("3_elite")]([SubResource("Elite_bigdummy")])

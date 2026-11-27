@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/water.md SW1: the spring surface (SpringRow) and the Water piece's height lookups.
+## plans/complete/water.md SW1: the spring surface (SpringRow) and the Water piece's height lookups.
 
 const EPS: float = 0.0001
 

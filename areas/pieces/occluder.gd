@@ -1,7 +1,7 @@
 @tool
 class_name Occluder
 extends Node
-## Marks front art that can hide characters, and how it shows them (plans/occlusion.md). The
+## Marks front art that can hide characters, and how it shows them (plans/complete/occlusion.md). The
 ## drawings that hide things are its `targets`: by default its parent when that's a Sprite2D (add
 ## one by hand under any front-layer sprite); a TerrainPiece makes its own for `Front` (and `Base`
 ## when `base_over`). The `Occlusion` manager finds which characters are behind it on screen.

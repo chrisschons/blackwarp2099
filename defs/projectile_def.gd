@@ -118,3 +118,5 @@ extends Resource
 ## A blast near terrain also throws dust: the halftone puff and, when big, the boiling (metaball)
 ## cloud. Off for bombs.
 @export var blast_dust: bool = true
+## Chance its blast knocks debris off the terrain near it (1: always, 0: never). Bombs: 0.
+@export_range(0, 1, 0.01) var blast_debris: float = 1.0

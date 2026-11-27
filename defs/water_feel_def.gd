@@ -1,7 +1,7 @@
 @tool
 class_name WaterFeelDef
 extends Resource
-## How a body of water moves and how much things move it (plans/water.md SW5). A Water piece
+## How a body of water moves and how much things move it (plans/complete/water.md SW5). A Water piece
 ## picks one (`feel`); content/water/calm.tres is subtle water (the default), goo.tres the old
 ## jelly (for a thick element later: goo, tar, Ink). The defaults here are calm's.
 

@@ -1,6 +1,6 @@
 # Plan: spring water along the bottom of rail
 
-Order: after `plans/particles.md` (P1–P5 done). Five milestones (SW1–SW4, then SW5 after playing them). Decided 2026-11-25. The idea is in the project doc "claude/effects brainstorm", section 3 ("Water surfaces: spring columns"); this file is the part being built. (SW, not W: W2–W4 are the wave room in `PLAN.md`.)
+Order: after `plans/complete/particles.md` (P1–P5 done). Five milestones (SW1–SW4, then SW5 after playing them). Decided 2026-11-25. The idea is in the project doc "claude/effects brainstorm", section 3 ("Water surfaces: spring columns"); this file is the part being built. (SW, not W: W2–W4 are the wave room in `PLAN.md`.)
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. Close `areas/rail.tscn` in the editor before editing it on disk.
 
@@ -8,7 +8,7 @@ Order: after `plans/particles.md` (P1–P5 done). Five milestones (SW1–SW4, th
 
 ## What's already there (build on it)
 
-- **Particles** (`plans/particles.md`): `Fx` and its layers (`STREAK`, `SHARD`, `DRIP`, `SPLAT`, `GLINT`, collisions and `on_land`, `EffectDef.lit`), **`AmbientEffect`** (loops an effect in place, in its layer's space; `sleep_off_screen`), **`EmitShape`** (`game/emit_shape.gd`: polygon inside / edge sampling, facing filter), `Aim.NORMAL` / `ALONG`.
+- **Particles** (`plans/complete/particles.md`): `Fx` and its layers (`STREAK`, `SHARD`, `DRIP`, `SPLAT`, `GLINT`, collisions and `on_land`, `EffectDef.lit`), **`AmbientEffect`** (loops an effect in place, in its layer's space; `sleep_off_screen`), **`EmitShape`** (`game/emit_shape.gd`: polygon inside / edge sampling, facing filter), `Aim.NORMAL` / `ALONG`.
 - **Wind:** `Area` wind settings and the static `Area.wind_at(p, t, …)`.
 - **Light:** the depth shader's look, `Area.track_look(material, item)` (keeps an item with its own shader in its layer's light and haze, from P5), `fx/refract.gdshader` (heat haze: bends what's behind).
 - **Solids:** `area.solids`; `Bullets` tests shots against it.

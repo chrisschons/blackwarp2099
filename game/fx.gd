@@ -23,17 +23,55 @@ const CAP_UNDER: int = 900
 ## A white disc with a soft 1-texel edge: round particles draw as this, tinted. draw_circle
 ## builds a polygon per call and cost ~50 ms a frame with a few hundred particles; textured
 ## quads batch into one draw.
-static var DOT: Texture2D = _make_dot(64)
+## (Each is made on first use, not by a static initialiser: Fx isn't @tool, so the editor never
+## runs those, and @tool callers (the Workshop, ambient effects) got null textures and
+## "rp_texture is null" errors.)
+static var DOT: Texture2D:
+	get:
+		if _dot == null:
+			_dot = _make_dot(64)
+		return _dot
+	set(v):
+		_dot = v
+static var _dot: Texture2D
 ## A white stroke tapering from a point (tail, left) to a round head (right): streaks draw as it,
 ## stretched and turned, so they batch like DOT.
-static var STREAK: Texture2D = _make_streak(128, 32)
+static var STREAK: Texture2D:
+	get:
+		if _streak == null:
+			_streak = _make_streak(128, 32)
+		return _streak
+	set(v):
+		_streak = v
+static var _streak: Texture2D
 ## A 4-point star (two crossed tapered strokes and a bright middle): glints and sequins.
-static var GLINT: Texture2D = _make_glint(64)
+static var GLINT: Texture2D:
+	get:
+		if _glint == null:
+			_glint = _make_glint(64)
+		return _glint
+	set(v):
+		_glint = v
+static var _glint: Texture2D
 ## A soft teardrop curving a little toward its tail (left) from a round head (right), its edges
 ## feathered (so a metaball cut melts them into tendrils): wisps draw as it, like STREAK.
-static var WISP: Texture2D = _make_wisp(128, 48)
+static var WISP: Texture2D:
+	get:
+		if _wisp == null:
+			_wisp = _make_wisp(128, 48)
+		return _wisp
+	set(v):
+		_wisp = v
+static var _wisp: Texture2D
 ## Jagged white pieces with an ink edge (debris), one picked per shard particle.
-static var SHARDS: Array[Texture2D] = _make_shards(6, 48)
+static var SHARDS: Array[Texture2D]:
+	get:
+		if _shards.is_empty():
+			_shards = _make_shards(6, 48)
+		return _shards
+	set(v):
+		_shards = v
+static var _shards: Array[Texture2D] = []
 ## A settled particle turns to ink over the first half of this, then fades out over the second.
 const SETTLE_FADE: float = 0.6
 ## Shards that fall into water sink at this speed (px/s), turning to ink after SINK_HOLD seconds

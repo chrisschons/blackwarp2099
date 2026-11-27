@@ -4,6 +4,8 @@ extends "res://addons/workshop/workspace.gd"
 ## and tail. Drag a point to move it; double-click an edge to add one; right-click a point to
 ## remove it (3 stay). Mirror moves a point's partner across the flight line too. Every change is
 ## one undo step (EditorUndoRedoManager) and marks the tab unsaved; Save writes the .tres.
+## The view fits the shape, but holds still while you drag (fitting mid-drag ran away: the point
+## pulled the view out, which pulled the point further). Scroll to zoom; Fit goes back.
 
 const ACCENT: Color = Color("#ffd447")
 const INK: Color = Color("#0b0a12")
@@ -24,6 +26,10 @@ var _drag: int = -1
 var _partner: int = -1
 var _before: PackedVector2Array
 var _hover: int = -1
+## The scale held during a drag (0: not dragging).
+var _held: float = 0.0
+## Zoom over the fitted view (scroll; Fit resets).
+var _zoom: float = 1.0
 
 
 func _ready() -> void:
@@ -44,6 +50,7 @@ func _ready() -> void:
 		var field: String = t[1]
 		c.toggled.connect(func(on: bool) -> void: set(field, on))
 		r.add_child(c)
+	_button(r, "Fit", "reload", func() -> void: _zoom = 1.0, "Fit the whole shape (scroll in the view to zoom)")
 	_canvas = Control.new()
 	_canvas.custom_minimum_size = Vector2(320, 380)
 	_canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -70,6 +77,12 @@ func _process(delta: float) -> void:
 # ---------------- view maths ----------------
 
 func _scale() -> float:
+	if _held > 0.0:
+		return _held
+	return _fit() * _zoom
+
+
+func _fit() -> float:
 	var ext: float = maxf(_def.radius, 2.0)
 	for p: Vector2 in _def.look:
 		ext = maxf(ext, maxf(absf(p.x), absf(p.y)))
@@ -157,15 +170,25 @@ func _input_canvas(e: InputEvent) -> void:
 	var mb: InputEventMouseButton = e as InputEventMouseButton
 	if mb == null:
 		return
+	if mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		if _drag < 0:
+			_zoom = clampf(_zoom * (1.15 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15), 0.1, 10.0)
+		_canvas.accept_event()
+		return
 	if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and mb.double_click:
 		_insert_at(mb.position)
 	elif mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
 		_drag = _handle_at(mb.position)
+		_held = _scale() if _drag >= 0 else 0.0
 		_before = _def.look.duplicate()
 		_partner = _partner_of(_drag) if _mirror else -1
 	elif mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed and _drag >= 0:
 		var after: PackedVector2Array = _def.look.duplicate()
 		_drag = -1
+		# (the view refits around the new shape; keep the same size on screen)
+		var fit: float = _fit()
+		_zoom = clampf(_held / maxf(fit, 0.0001), 0.1, 10.0)
+		_held = 0.0
 		if after != _before:
 			_def.look = _before
 			_commit("Move point", after)

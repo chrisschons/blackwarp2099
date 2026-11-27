@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/particles.md P3: polygon and edge emitters (EmitShape), Aim.NORMAL, AmbientEffect sleeping
+## plans/complete/particles.md P3: polygon and edge emitters (EmitShape), Aim.NORMAL, AmbientEffect sleeping
 ## off screen and living in its parent's space, drips hanging before they fall.
 
 ## An L: a 20 × 10 bar (area 200) with a 10 × 10 leg under its left half (area 100).

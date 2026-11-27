@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/wisps.md WS1: the host's traced outline (HostOutline), emitting from it, world-space
+## plans/complete/wisps.md WS1: the host's traced outline (HostOutline), emitting from it, world-space
 ## particles, rate by speed, the WISP particle.
 
 

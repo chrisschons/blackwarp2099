@@ -10,3 +10,4 @@ life = 0.34
 damage = 1.5
 knock = 60.0
 blast_dust = false
+blast_debris = 0.0

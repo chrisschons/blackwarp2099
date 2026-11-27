@@ -67,6 +67,7 @@ func test_scrap_multiplier() -> void:
 
 
 func test_kill_drops_multiplied_scrap_not_ink() -> void:
+	Tune.scrap_drops = true  # (off in the game for now)
 	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 	var dummy: Enemy = runner.find_child("Dummy1")
 	await runner.simulate_frames(2)
@@ -74,6 +75,7 @@ func test_kill_drops_multiplied_scrap_not_ink() -> void:
 	var before: int = combat.pickups.count()
 	combat.damage_enemy(dummy, 1000.0, Vector2.RIGHT, 0.0, 0.0, 0.0, true, HitSource.of_weapon(_test_legendary()))
 	assert_int(combat.pickups.count() - before).is_equal(dummy.def.ink + dummy.def.scrap * 2)
+	Tune.scrap_drops = false
 
 
 # ---------------- harmless hits ----------------
@@ -153,6 +155,7 @@ func test_scythe_sweep_hits_and_fires_icicles() -> void:
 # ---------------- the Frost Scepter ----------------
 
 func test_frost_bolt_freezes_and_scepter_kills_drop_double_scrap() -> void:
+	Tune.scrap_drops = true  # (off in the game for now)
 	var runner: GdUnitSceneRunner = scene_runner("res://tests/scenes/test_area.tscn")
 	var bullets: Bullets = runner.find_child("Bullets")
 	var dummy: Enemy = runner.find_child("Dummy1")
@@ -169,6 +172,7 @@ func test_frost_bolt_freezes_and_scepter_kills_drop_double_scrap() -> void:
 	var crystals: int = Combat.scrap_of(dummy.def.scrap, HitSource.of_weapon(load(CRYSTALS)))
 	combat.damage_enemy(dummy, 1000.0, Vector2.RIGHT, 0.0, 0.0, 0.0, true, HitSource.of_weapon(w))
 	assert_int(combat.pickups.count() - before).is_equal(dummy.def.ink + crystals * 2)
+	Tune.scrap_drops = false
 
 
 # ---------------- the Burning Mace ----------------

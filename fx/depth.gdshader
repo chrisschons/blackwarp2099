@@ -55,7 +55,8 @@ uniform float grid_scale = 1.0;
 
 // Occlusion's halftone cut (plans/occlusion.md OC3), off unless an Occluder turns it on: up to two
 // holes (x, y, radius in framebuffer pixels, amount) where the fill breaks into dots shrinking
-// toward the centre, on a grid `occ_dot` framebuffer pixels apart at `occ_angle`.
+// toward the centre. The dot grid is printed on the art (its own space, at its world scale), `occ_dot`
+// world px apart at `occ_angle`, so the dots don't crawl over it as the camera and parallax move.
 uniform bool occ_on = false;
 uniform vec4 occ_holes[2];
 uniform float occ_dot = 10.0;
@@ -65,9 +66,11 @@ varying vec3 drawn; // the colour as drawn (before the time of day): a lamp brin
 varying float drawn_key; // its line key (glow-mask parts count as line: lamps skip them too)
 varying vec2 texel; // TEXTURE_PIXEL_SIZE (the Compatibility renderer has none in light())
 varying vec2 grid; // where this is in its layer (for the lamp fringes' dots)
+varying vec2 occ_at; // where this is on the art, in world px (the occlusion cut's dots)
 
 void vertex() {
 	grid = ((MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - grid_origin) / grid_scale;
+	occ_at = VERTEX * length(MODEL_MATRIX[0].xy);
 }
 
 void fragment() {
@@ -104,7 +107,7 @@ void fragment() {
 		vec2 p = SCREEN_UV / SCREEN_PIXEL_SIZE;
 		float ca = cos(occ_angle);
 		float sa = sin(occ_angle);
-		vec2 g = mat2(vec2(ca, -sa), vec2(sa, ca)) * p / occ_dot;
+		vec2 g = mat2(vec2(ca, -sa), vec2(sa, ca)) * occ_at / occ_dot;
 		float d = length(fract(g) - 0.5);
 		float aa = max(fwidth(d), 0.001);
 		float keep = 1.0;

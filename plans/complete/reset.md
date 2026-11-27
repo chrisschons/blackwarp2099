@@ -1,6 +1,6 @@
 # Plan: reset (areas and rooms)
 
-Order: **reset** → `plans/atmosphere.md` → `plans/area-template.md`. Decided 2026-11-22.
+Order: **reset** → `plans/complete/atmosphere.md` → `plans/complete/area-template.md`. Decided 2026-11-22.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans for this task. Stop at each **Stop for Chris**, write one `NOTES.md` entry and make one git commit per step.
 

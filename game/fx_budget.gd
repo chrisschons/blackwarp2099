@@ -2,7 +2,7 @@ class_name FxBudget
 extends RefCounted
 ## A limit on how often something may play an effect: up to `burst` at once, refilled at `rate`
 ## a second (a token bucket). Water uses one per kind of effect, so a volley of bombs can't flood
-## Fx with splashes and bubbles (plans/water.md).
+## Fx with splashes and bubbles (plans/complete/water.md).
 
 var rate: float = 10.0
 var burst: float = 5.0

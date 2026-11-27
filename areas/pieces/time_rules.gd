@@ -1,7 +1,7 @@
 @tool
 class_name TimeRules
 extends Node
-## What changes in an area at night besides its look (plans/light.md L4): it can stop being
+## What changes in an area at night besides its look (plans/complete/light.md L4): it can stop being
 ## peaceful (weapons out, enemies appear) and play other music. Put one in the area's Pieces, before
 ## its enemies (so the rule is set when they appear). Night is `ActiveWhen.window(night)`.
 

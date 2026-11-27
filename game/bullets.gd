@@ -403,7 +403,7 @@ func _ricocheted(i: int, p: Vector2) -> void:
 	Combat.current.fx.sparks(p, _color[i], 2, 0.3)
 
 
-## Water (plans/water.md): a shot crossing the surface splashes; under it, it's slowed by
+## Water (plans/complete/water.md): a shot crossing the surface splashes; under it, it's slowed by
 ## `Water.shot_drag`, a falling one (a bomb) sinks toward `Water.sink_speed`, it trails bubbles,
 ## and a blast's life stops running out (it blows only when it hits something). Returns WATER_DRY,
 ## WATER_IN, or WATER_GONE (slowed to a stop: the caller removes it, no blast).
@@ -459,10 +459,10 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 		combat.zones.add({ "kind": &"mine", "at": p, "arm": def.on_blow.arm, "reach": def.on_blow.reach,
 			"life": def.on_blow.life, "blast_r": def.blast_radius,
 			"blast_d": def.blast_damage * Combat.damage_scale(), "color": def.color, "source": source,
-			"dust": def.blast_dust })
+			"dust": def.blast_dust, "debris": def.blast_debris })
 	elif def.blast_radius > 0.0:
 		combat.explode(p, def.blast_radius, def.blast_damage * Combat.damage_scale(), def.color, source,
-			def.blast_dust)
+			def.blast_dust, def.blast_debris)
 		if split != null:  # a full charge: it splits as it blows
 			for k: int in split.split_count:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
@@ -484,7 +484,7 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 			add(def.split_into, p, Vector2.from_angle(a) * def.split_speed, null, source, false,
 				1.0 if k % 2 == 0 else -1.0)
 	if def.ground_run != null:
-		combat.ground_run(p, dir, def.ground_run, charges, def.color, source, def.blast_dust)
+		combat.ground_run(p, dir, def.ground_run, charges, def.color, source, def.blast_dust, def.blast_debris)
 
 
 ## An enemy shot touching the player hurts them (radius × 0.7 + the player's, like the JS).

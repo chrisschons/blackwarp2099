@@ -371,7 +371,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ---------------- under water ----------------
 
-## Fully under water, the SFX and music buses are cut above this (plans/water.md SW3).
+## Fully under water, the SFX and music buses are cut above this (plans/complete/water.md SW3).
 const MUFFLE_HZ: float = 650.0
 const MUFFLE_NAME: String = "WaterMuffle"
 var _muffle: float = 0.0

@@ -6,7 +6,7 @@ extends Resource
 ## depth gets (BACK_FULL behind, FRONT_FULL in front); linear from 0 at the play layer, full
 ## strength past the full depth. Edited on the Area node; the layers update live in the editor.
 ##
-## An area's own atmosphere is its **day** (plans/light.md L1b): light neutral, as painted. Dusk and
+## An area's own atmosphere is its **day** (plans/complete/light.md L1b): light neutral, as painted. Dusk and
 ## night are atmospheres used as **overlays** on top of it (overlay(); the day cycle's keys): their
 ## light, sun, shadow colour and sky replace the base's by the key's weight, their haze colours
 ## pull the base's by `haze_pull`, and `haze_scale` scales the base's strengths.

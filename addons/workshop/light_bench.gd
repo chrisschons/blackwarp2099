@@ -1,6 +1,6 @@
 @tool
 extends "res://addons/workshop/workspace.gd"
-## The Light bench (plans/light.md L0, L1b): a picture from img/ shown large. Two modes:
+## The Light bench (plans/complete/light.md L0, L1b): a picture from img/ shown large. Two modes:
 ## - **Point light**: the light step and one point light (fx/light_bench.gdshader). Drag to move
 ##   the light; the Time slider runs day → dusk → night.
 ## - **Time of day**: the game's own depth shader showing the overlay (dusk, night) on a base

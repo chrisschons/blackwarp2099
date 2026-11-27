@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/particles.md P5: the sine path, the group shader taking a layer's look, the smoke column
+## plans/complete/particles.md P5: the sine path, the group shader taking a layer's look, the smoke column
 ## leaning with the wind.
 
 const EPS: float = 0.0001

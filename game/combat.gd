@@ -17,7 +17,7 @@ static var current: Combat
 @export var relics: RelicRunner
 ## The Surge meter and the Surge itself. Made at start if not set.
 @export var surge: Surge
-## Who's hidden behind front art (plans/occlusion.md). Made at start if not set.
+## Who's hidden behind front art (plans/complete/occlusion.md). Made at start if not set.
 @export var occlusion: Occlusion
 
 ## Screen shake in world units. Decays 40 per second. Add to it with add_shake (capped).
@@ -125,7 +125,7 @@ func after(seconds: float, fn: Callable) -> void:
 ## A run of explosions crawling along the terrain from `at` the way `dir` points (the Quake;
 ## actions/blast.js crawlRun). Longer with more charges.
 func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: Color, source: HitSource,
-		dust: bool = true) -> void:
+		dust: bool = true, debris: float = 1.0) -> void:
 	var room: Area = Area.current(self)
 	if room == null:
 		return
@@ -160,7 +160,7 @@ func ground_run(at: Vector2, dir: float, g: GroundRunDef, charges: int, color: C
 					add_shake(0.6)
 			else:
 				explode(p, lerpf(g.radius_min, g.radius_max, k), g.damage * Combat.damage_scale(), color, source,
-					dust)
+					dust, debris)
 				fx.sparks(p, color, 5, 0.5))
 
 
@@ -310,7 +310,7 @@ func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
 		shatter(e)
 	e.die()
 	if pickups != null and e.drops:
-		pickups.drop(e.position, e.def.ink, scrap_of(e.def.scrap, source))
+		pickups.drop(e.position, e.def.ink, scrap_of(e.def.scrap, source) if Tune.scrap_drops else 0)
 		if randf() < e.def.relic_chance:
 			pickups.drop_relic(e.position)
 		if randf() < Tune.surge_drop:
@@ -331,7 +331,8 @@ func shatter(e: Enemy) -> void:
 
 
 ## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.
-func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null, dust: bool = true) -> void:
+func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null, dust: bool = true,
+		debris: float = 1.0) -> void:
 	for e: Enemy in enemies:
 		if not e.alive():
 			continue
@@ -344,7 +345,7 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 		damage_enemy(e, dmg * k, to / d if d > 0.0 else Vector2.ZERO, 300.0 * k, 0.0, 0.0, true, source)
 	fx.ring(p, radius, color)
 	fx.ink(p, Vector2.UP, color, roundi(radius / 8.0), radius / 70.0)
-	terrain_hit(p, radius * 0.75, clampf(radius / 60.0, 0.6, 2.0), dust)
+	terrain_hit(p, radius * 0.75, clampf(radius / 60.0, 0.6, 2.0), dust, -1, debris)
 	var room: Area = Area.current(self)
 	var w: Water = room.water_at(p.x) if room != null else null
 	if w != null:  # at or near a water surface: a big push and a big splash
@@ -357,8 +358,10 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 const BIG_BLAST: float = 1.2
 
 ## Debris (and with `dust`, a dust puff) off the terrain nearest p, if any is within `reach`: thrown
-## out along the surface's normal. Blasts and shots against walls call it.
-func terrain_hit(p: Vector2, reach: float, power: float, dust: bool, count: int = -1) -> void:
+## out along the surface's normal. Blasts and shots against walls call it. `debris`: the chance of
+## the chips (the area's `debris` off: never).
+func terrain_hit(p: Vector2, reach: float, power: float, dust: bool, count: int = -1,
+		debris: float = 1.0) -> void:
 	var room: Area = Area.current(self)
 	if room == null:
 		return
@@ -368,7 +371,8 @@ func terrain_hit(p: Vector2, reach: float, power: float, dust: bool, count: int 
 	var at: Dictionary = room.solids.edge_point(edge)
 	var n: Vector2 = at.normal
 	var from: Vector2 = (at.point as Vector2) + n * 4.0
-	fx.play(EffectDef.find(&"debris"), { "at": from, "dir": n, "power": power, "count": count })
+	if room.debris and randf() < debris:
+		fx.play(EffectDef.find(&"debris"), { "at": from, "dir": n, "power": power, "count": count })
 	if dust:
 		fx.play(EffectDef.find(&"dust-puff"), { "at": from + n * 4.0, "dir": n, "power": power })
 	if dust and power >= BIG_BLAST:  # a big one: a boiling cloud too

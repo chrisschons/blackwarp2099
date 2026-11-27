@@ -1,10 +1,10 @@
 # Plan: the backdrop gets the atmosphere
 
-Order: after `plans/area-template.md` (done). Small, one step. Decided 2026-11-23.
+Order: after `plans/complete/area-template.md` (done). Small, one step. Decided 2026-11-23.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans for this task. Write one `NOTES.md` entry and make one git commit. Stop for Chris at the end.
 
-**Why:** the atmosphere (`plans/atmosphere.md`) tints DepthLayers and Parallax2Ds by depth, but the `Backdrop` (`areas/pieces/backdrop.gd`) is a `CanvasLayer` with its own internal `ColorRect` (sky colour) and `Sprite2D` (the panning picture), so `Area.apply_air()` never reaches it. The backdrop should follow **the same rule as every layer:** depth from its name, tinted like any layer at that depth. No new controls.
+**Why:** the atmosphere (`plans/complete/atmosphere.md`) tints DepthLayers and Parallax2Ds by depth, but the `Backdrop` (`areas/pieces/backdrop.gd`) is a `CanvasLayer` with its own internal `ColorRect` (sky colour) and `Sprite2D` (the panning picture), so `Area.apply_air()` never reaches it. The backdrop should follow **the same rule as every layer:** depth from its name, tinted like any layer at that depth. No new controls.
 
 ## The rule
 

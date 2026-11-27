@@ -1,4 +1,14 @@
 ongoing trains of thought
+- oil shimmering effect
+- screen space space/dimensional effect on a halftone metablob. dripping maybes
+
+- quake needs clouds removed
+- no debris for bombs, or lessen chance of debris, tbd what might trigger debris
+- level flag for whether there should be debris? example space level?
+- ink xp tracking off.
+- rp-texture error still triggereing
+- remove level? - less health, build in regeneration
+- no joypad confirm/enter for menus
 
 - taken! copy taken effect, reuse enemies with cool effect
 - workshop, place to build and scratch ui development itch

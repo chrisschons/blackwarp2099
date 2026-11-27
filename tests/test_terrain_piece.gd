@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/terrain.md TR1: a TerrainPiece's parts take their z from z_for, relative to their layer.
+## plans/complete/terrain.md TR1: a TerrainPiece's parts take their z from z_for, relative to their layer.
 
 const PLAY_Z: int = -60
 

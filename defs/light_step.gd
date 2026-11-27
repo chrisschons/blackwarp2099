@@ -1,7 +1,7 @@
 @tool
 class_name LightStep
 extends Resource
-## One time of day's light on the colours (plans/light.md): multiply by `tint`, then `brightness`,
+## One time of day's light on the colours (plans/complete/light.md): multiply by `tint`, then `brightness`,
 ## `saturation`, and `shadow` (how much the darker colours deepen). Lines (AtmosphereDef.line_key)
 ## skip it. The shader is light_step() in fx/light.gdshaderinc; shade() is its twin.
 

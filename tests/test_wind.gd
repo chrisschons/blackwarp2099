@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/particles.md P4: the area's wind (Area.wind_at) and effects taking it (EffectLayer.wind).
+## plans/complete/particles.md P4: the area's wind (Area.wind_at) and effects taking it (EffectLayer.wind).
 
 const EPS: float = 0.001
 

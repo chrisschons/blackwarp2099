@@ -26,7 +26,8 @@ extends Node
 @export_range(0.01, 1, 0.01, "suffix:s") var occlude_ease: float = 0.15
 ## FADE occluders fade to this alpha while the player is behind them.
 @export_range(0, 1, 0.05) var occlude_fade_alpha: float = 0.35
-## HALFTONE / BOTH: the dot spacing of the cut, in base-resolution screen pixels.
+## HALFTONE / BOTH: the dot spacing of the cut, in base-resolution screen pixels at the usual
+## view (the dots are fixed on the art, so they scale with a zoom).
 @export_range(3, 40, 0.5, "suffix:px") var occlude_dot: float = 10.0
 ## The outline round a character behind OUTLINE / BOTH art, by kind (NPCs are drawn thinner).
 @export var occlude_player_color: Color = Color("#ece4d0")
@@ -37,7 +38,7 @@ extends Node
 @export_range(0, 8, 0.25, "suffix:px") var occlude_rim_px: float = 1.5
 
 @export_group("Water")
-## In water (plans/water.md SW3): top speed is this share of normal.
+## In water (plans/complete/water.md SW3): top speed is this share of normal.
 @export_range(0.1, 1, 0.01) var water_drag: float = 0.55
 ## A gentle push back up toward the surface (px/s at full depth).
 @export_range(0, 400, 5, "suffix:px/s") var water_lift: float = 70.0
@@ -87,6 +88,10 @@ extends Node
 @export_range(1, 10, 0.5) var surge_fire_rate: float = 3.0
 ## Chance a kill drops a surge pickup (starts a Surge at once).
 @export_range(0, 1, 0.005) var surge_drop: float = 0.01
+
+@export_group("Drops")
+## Kills drop scrap. Off for now (lots of it slowed things down; maybe rarer gems later).
+@export var scrap_drops: bool = false
 
 @export_group("Kit")
 @export_range(1, 8, 1) var primaries_max: int = 4

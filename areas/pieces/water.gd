@@ -1,7 +1,7 @@
 @tool
 class_name Water
 extends Node2D
-## A body of water (plans/water.md). Its surface runs from `left` to `right` at `surface_y` (in
+## A body of water (plans/complete/water.md). Its surface runs from `left` to `right` at `surface_y` (in
 ## its own space) and the body fills down `depth` px below it. The surface is a row of springs
 ## (SpringRow): pushes make waves that travel, bounce off both ends and die out. Drawn with
 ## fx/water.gdshader (bands and halftone with depth, what's behind seen bent, a light band under

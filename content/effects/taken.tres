@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://csne3jpfk4pou"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_tkn01"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_tkn02"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_tkn01"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_tkn02"]
 
 [sub_resource type="Curve" id="Curve_tksize"]
 _data = [Vector2(0, 0.55), 0.0, 2.2, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.15), -1.4, 0.0, 0, 0]

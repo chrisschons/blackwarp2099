@@ -12,3 +12,4 @@ radius = 4.0
 knock = 60.0
 home_rate = 7.0
 blast_dust = false
+blast_debris = 0.0

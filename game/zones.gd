@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 				if z.t > z.arm:
 					for e: Enemy in combat.enemies:
 						if e.alive() and e.position.distance_to(z.at) < z.reach + e.def.radius:
-							combat.explode(z.at, z.blast_r, z.blast_d, z.color, z.source, z.get("dust", true))
+							combat.explode(z.at, z.blast_r, z.blast_d, z.color, z.source, z.get("dust", true), z.get("debris", 1.0))
 							z.life = z.t
 							break
 			&"column":
@@ -74,7 +74,7 @@ func _hole(z: Dictionary, combat: Combat, delta: float) -> void:
 		z.tick = 0.15
 	combat.bullets.pull_enemy_shots(z.at, z.reach, 3000.0 * delta)
 	if z.t + delta >= z.life:
-		combat.explode(z.at, z.pop_r, z.pop_d * Combat.damage_scale(), Color("#a66bff"), z.source, false)  # (the bomb's black hole)
+		combat.explode(z.at, z.pop_r, z.pop_d * Combat.damage_scale(), Color("#a66bff"), z.source, false, 0.0)  # (the bomb's black hole)
 
 
 ## A column of fire out of the surface: burns what's in it, once; eats enemy shots.

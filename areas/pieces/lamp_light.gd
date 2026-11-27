@@ -1,7 +1,7 @@
 @tool
 class_name LampLight
 extends PointLight2D
-## A lamp's light (plans/light.md L3): a real PointLight2D drawn by the depth shader's light():
+## A lamp's light (plans/complete/light.md L3): a real PointLight2D drawn by the depth shader's light():
 ## banded with halftone fringes, rims on edges facing it, lines black (or colour-hold / bleed).
 ## It lights the play layer and near layers only (light mask LAMP_MASK), follows the time's glow
 ## (off by day) unless `always_on`, and casts halftone terrain shadows while playing. A LampGlow

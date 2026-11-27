@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Depth layers named by depth and the simplified atmosphere (plans/atmosphere.md).
+## Depth layers named by depth and the simplified atmosphere (plans/complete/atmosphere.md).
 
 
 func test_depth_from_names() -> void:

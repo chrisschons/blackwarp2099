@@ -1,6 +1,6 @@
 # Plan: particles (sparks, debris, scenery emitters, wind, dust and smoke)
 
-Order: after `plans/light.md` (L0–L4 done). Five milestones (P1–P5). Decided 2026-11-25. The ideas behind this are in the project doc "claude/effects brainstorm", sections 1 and 4, and its test order steps 1–5; this file is the part being built.
+Order: after `plans/complete/light.md` (L0–L4 done). Five milestones (P1–P5). Decided 2026-11-25. The ideas behind this are in the project doc "claude/effects brainstorm", sections 1 and 4, and its test order steps 1–5; this file is the part being built.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone.
 

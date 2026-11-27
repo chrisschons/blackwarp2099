@@ -15,6 +15,11 @@ const ROW: float = 24.0
 const LABEL_W: float = 150.0
 const EDGE: float = 6.0
 const GAME_VIEW: float = 540.0  ## world units the game shows top to bottom
+## The preview's plain backgrounds (Colour: the picker beside it).
+const BACKS: Array[String] = ["Black", "Gray", "White", "Colour"]
+const BACK_COLORS: Dictionary = { "Black": Color("#0b0a12"), "Gray": Color("#6e6a72"), "White": Color("#f4f1ea") }
+const ZOOM_MIN: float = 0.25
+const ZOOM_MAX: float = 8.0
 ## Sprites the preview's host can wear.
 const WEARERS: Array[String] = ["res://img/sprites/pon.png", "res://img/npc/npc-wanda.png",
 	"res://img/npc/npc-merchant.png", "res://img/sprites/drill-bulb.png", "res://img/sprites/test-bossman/body.png"]
@@ -28,6 +33,8 @@ var _fx: Node2D
 var _timeline: Control
 var _info: Label
 var _sliders: Dictionary = {}  ## setting → Range
+var _back_color: ColorPickerButton
+var _zoom_label: Label
 var _own_color: CheckBox
 var _color: ColorPickerButton
 var _drag: Dictionary = {}  ## { i, mode ("move" / "end"), x0, before, moved }
@@ -70,19 +77,27 @@ func _build_preview() -> void:
 	var bar: HBoxContainer = HBoxContainer.new()
 	bar.add_theme_constant_override(&"separation", 8)
 	add_child(bar)
-	var backs: Array[String] = ["Ink", "Cream"]
-	var rooms: Array = WorkshopLibrary.files_in(WorldDef.AREAS_DIR.trim_suffix("/"), "tscn")
-	for r: String in rooms:
-		backs.append(WorkshopLibrary.label(r))
 	var o: OptionButton = OptionButton.new()
-	for b: String in backs:
+	o.tooltip_text = "The background behind the effect"
+	for b: String in BACKS:
 		o.add_item(b)
-	var cur: String = str(_opt("backdrop", "Ink"))
-	o.select(maxi(0, backs.find(cur)))
+	o.select(BACKS.find(_backdrop_name()))
 	o.item_selected.connect(func(i: int) -> void:
-		_put("backdrop", backs[i])
+		_put("backdrop", BACKS[i])
 		_set_backdrop())
 	bar.add_child(o)
+	_back_color = ColorPickerButton.new()
+	_back_color.custom_minimum_size = Vector2(36, 0)
+	_back_color.tooltip_text = "The Colour background"
+	_back_color.color = Color(str(_opt("backdrop_color", "#2a3a4a")))
+	_back_color.color_changed.connect(func(c: Color) -> void:
+		_put("backdrop_color", c.to_html())
+		_set_backdrop())
+	bar.add_child(_back_color)
+	_button(bar, "Fit", "reload", func() -> void: _set_zoom(1.0), "Back to the game's scale (scroll in the preview to zoom)")
+	_zoom_label = Label.new()
+	_zoom_label.modulate = DIM
+	bar.add_child(_zoom_label)
 	var pause: CheckBox = CheckBox.new()
 	pause.text = "Pause"
 	pause.toggled.connect(func(on: bool) -> void: _fx.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT)
@@ -112,7 +127,8 @@ func _build_preview() -> void:
 	var box: SubViewportContainer = SubViewportContainer.new()
 	box.stretch = true
 	box.gui_input.connect(_on_preview_input)
-	box.custom_minimum_size = Vector2(320, 300)
+	box.custom_minimum_size = Vector2(320, 360)
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(box)
 	_viewport = SubViewport.new()
 	_viewport.size = Vector2i(640, 300)
@@ -135,9 +151,13 @@ func _set_wearer() -> void:
 	_fx.call(&"restart")
 
 
-## Holding the left button in the preview drags the host (to judge the trailing by hand).
+## Holding the left button in the preview drags the host (to judge the trailing by hand); the
+## wheel zooms.
 func _on_preview_input(event: InputEvent) -> void:
 	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb != null and mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		_set_zoom(_zoom() * (1.15 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15))
+		return
 	if mb != null and mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed:
 			_fx.set(&"drag_to", _to_world(mb.position))
@@ -156,37 +176,51 @@ func _to_world(at: Vector2) -> Vector2:
 	return _viewport.get_canvas_transform().affine_inverse() * at
 
 
+## The saved background ("Ink" / "Cream" and area names from before: Black / White / Black).
+func _backdrop_name() -> String:
+	var n: String = str(_opt("backdrop", "Black"))
+	if n == "Cream":
+		return "White"
+	return n if BACKS.has(n) else "Black"
+
+
 func _set_backdrop() -> void:
 	if _backdrop != null:
 		_backdrop.queue_free()
 		_backdrop = null
-	var name: String = str(_opt("backdrop", "Ink"))
-	var center: Vector2 = Vector2.ZERO
-	if name == "Ink" or name == "Cream":
-		var r: ColorRect = ColorRect.new()
-		r.color = INK if name == "Ink" else CREAM
-		r.position = Vector2(-4000, -4000)
-		r.size = Vector2(8000, 8000)
-		_backdrop = r
-	else:
-		var p: String = WorldDef.AREAS_DIR + "%s.tscn" % name
-		var scene: PackedScene = load(p) as PackedScene if ResourceLoader.exists(p) else null
-		if scene != null:
-			_backdrop = scene.instantiate()
-			var s: Variant = _backdrop.get(&"size")
-			center = (s as Vector2) / 2.0 if s is Vector2 else Vector2.ZERO
-	if _backdrop != null:
-		_world.add_child(_backdrop)
-	_camera.position = center
-	_fx.set(&"center", center)
+	var n: String = _backdrop_name()
+	var r: ColorRect = ColorRect.new()
+	r.color = BACK_COLORS[n] if BACK_COLORS.has(n) else Color(str(_opt("backdrop_color", "#2a3a4a")))
+	r.position = Vector2(-4000, -4000)
+	r.size = Vector2(8000, 8000)
+	_backdrop = r
+	_world.add_child(_backdrop)
+	if _back_color != null:
+		_back_color.visible = n == "Colour"
+	_camera.position = Vector2.ZERO
+	_fx.set(&"center", Vector2.ZERO)
 	_fx.call(&"restart")
+
+
+## The preview's zoom over the game's scale (1: as big as in the game).
+func _zoom() -> float:
+	return clampf(float(_opt("zoom", 1.0)), ZOOM_MIN, ZOOM_MAX)
+
+
+func _set_zoom(z: float) -> void:
+	var b: Dictionary = view.get(&"bench")
+	var fx: Dictionary = b.get("fx", {})
+	fx["zoom"] = clampf(z, ZOOM_MIN, ZOOM_MAX)
+	b["fx"] = fx
+	view.call(&"save_bench")  # (no _apply: the effect keeps playing)
 
 
 func _process(_delta: float) -> void:
 	if _fx == null or not is_visible_in_tree():
 		return
 	var vh: float = maxf(1.0, _viewport.size.y)
-	var z: float = vh / GAME_VIEW * (1.0 + float(_fx.get(&"punch")))
+	var z: float = vh / GAME_VIEW * _zoom() * (1.0 + float(_fx.get(&"punch")))
+	_zoom_label.text = "%d%%" % roundi(_zoom() * 100.0)
 	_camera.zoom = Vector2(z, z)
 	_timeline.queue_redraw()
 

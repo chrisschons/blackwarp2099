@@ -1,7 +1,7 @@
 @tool
 class_name Lamps
 extends Node
-## An area's lamps (plans/light.md L3), made by its first LampLight (Lamps.of). Each frame it gives
+## An area's lamps (plans/complete/light.md L3), made by its first LampLight (Lamps.of). Each frame it gives
 ## every lamp a row of the depth shader's lamp table (its energy says which, 1–8) and writes the
 ## table onto the lamp-lit materials: the play layer and layers within AtmosphereDef.NEAR_DEPTH of
 ## it. It marks those layers' things with LampLight.LAMP_MASK so lamps light only them (not far

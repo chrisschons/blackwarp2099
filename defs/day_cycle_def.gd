@@ -1,7 +1,7 @@
 @tool
 class_name DayCycleDef
 extends Resource
-## The day cycle (plans/light.md L2, L1b): keyframes at hours (0–24), each the area's own
+## The day cycle (plans/complete/light.md L2, L1b): keyframes at hours (0–24), each the area's own
 ## atmosphere (its day) or an overlay on it (dusk, night; dawn is dusk with the sun mirrored), and
 ## the look at any time between them, the blend of the two around it (wrapping past midnight). Live
 ## and held areas look like this at WorldTime's hour; the editor shows `preview_hour`.
