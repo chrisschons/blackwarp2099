@@ -83,7 +83,7 @@ func apply_kind(k: Kind) -> void:
 	_shape()
 
 
-## The light's spill at local point `p` for a zone (1 at its source, 0 past its reach): inside the
+## The light's falloff at local point `p` for a zone (1 at its source, 0 past its reach): inside the
 ## rectangle 1 − inside_fade × (distance from the node / the farthest corner); outside, that times
 ## 1 − (distance past the edge / spill).
 static func zone_value(p: Vector2, rect: Rect2, fall: float, fade: float) -> float:

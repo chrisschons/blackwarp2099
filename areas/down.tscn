@@ -260,7 +260,7 @@ polygon = PackedVector2Array(40, 1140, 90, 1124, 190, 1118, 300, 1121, 390, 1128
 [node name="Tear" type="Node2D" parent="Pieces"]
 position = Vector2(560, 820)
 script = ExtResource("24_tear")
-size = Vector2(300, 300)
+size = Vector2(380, 380)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

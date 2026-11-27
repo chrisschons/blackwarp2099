@@ -1,0 +1,164 @@
+// A tear in reality (plans/oil-and-tears.md TR1, areas/pieces/tear.gd), from fx/metablob.gdshader:
+// drifting balls melted into one wobbling shape with a ragged, crawling edge. Its edge breaks into
+// halftone dots on the world grid (so the tear moves through the print); each dot is a hole onto the
+// other side, which is fixed to the screen (aspect-correct screen position + parallax_offset), so
+// it reads as a hole rather than a sticker: posterized drifting fog, layers of twinkling stars,
+// rare four-point sparkles. A thin glowing rim where the dots merge, and fringe dots tinted toward
+// it. `open` 0..1 sets the threshold: 0 nothing, low a scatter of dots, 1 the whole tear.
+// TR2: with HALO defined (fx/tear_halo.gdshader) a halo outside the edge shows what's behind it
+// pulled toward the tear (the screen sampled with an offset along the field's gradient).
+// Included by fx/tear.gdshader and fx/tear_halo.gdshader (that one defines HALO first).
+// GDScript twins: TearDef.threshold_for, inside_at, dot_radius, other_side, halo_bend.
+#include "res://fx/noise.gdshaderinc"
+#ifdef HALO
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
+#endif
+
+uniform vec2 rect_size = vec2(320.0);
+uniform float open : hint_range(0.0, 1.0) = 1.0;
+uniform vec2 parallax_offset = vec2(0.0);
+// Shape.
+uniform int blobs = 5;
+uniform float ball_radius = 0.3;
+uniform float drift = 0.32;
+uniform float speed = 0.5;
+uniform float threshold = 1.0;
+uniform float edge_softness = 1.2;
+uniform float wobble = 0.45;
+uniform float wobble_scale = 3.0;
+uniform float wobble_speed = 0.3;
+// The print.
+uniform float dot_size = 6.0;
+uniform float angle = 45.0;
+uniform float rim_width = 0.12;
+uniform vec4 rim_color : source_color = vec4(1.0, 0.55, 0.85, 1.0);
+uniform float fringe_tint = 0.6;
+// The other side.
+uniform vec4 fog_a : source_color = vec4(0.07, 0.04, 0.16, 1.0);
+uniform vec4 fog_b : source_color = vec4(0.36, 0.17, 0.46, 1.0);
+uniform float fog_scale = 2.5;
+uniform float fog_speed = 0.03;
+uniform int fog_tones = 3;
+uniform int star_layers = 3;
+uniform float star_density = 9.0;
+uniform vec4 star_cool : source_color = vec4(0.85, 0.92, 1.0, 1.0);
+uniform vec4 star_pink : source_color = vec4(1.0, 0.6, 0.85, 1.0);
+uniform float sparkle_rate = 0.6;
+uniform float brightness = 1.0;  // the other side × this (colours past 1 for glow, where it shows)
+uniform float halo = 0.0;        // screen px (HALO only)
+uniform float halo_reach = 0.5;  // the halo reaches out to this × the edge's field level
+
+varying vec2 world;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+// TearDef.threshold_for: open 1 is the tear's own threshold; smaller opens raise it (only the
+// balls' cores reach it); 0: nothing reaches it.
+float threshold_for(float o) {
+	return o <= 0.0 ? 1e9 : threshold / (o * o);
+}
+
+float field_at(vec2 p, float t) {
+	float f = 0.0;
+	for (int i = 0; i < 8; i++) {
+		if (i >= blobs) {
+			break;
+		}
+		float k = float(i);
+		vec2 c = drift * vec2(sin(t * (0.7 + 0.13 * k) + k * 1.9), cos(t * (0.9 + 0.11 * k) + k * 2.7));
+		vec2 d = p - c;
+		f += ball_radius * ball_radius / max(dot(d, d), 1e-4);
+	}
+	return f * (1.0 + wobble * (vnoise(p * wobble_scale + vec2(TIME * wobble_speed, -TIME * wobble_speed * 0.7)) - 0.5));
+}
+
+// TearDef.other_side: fog, stars and sparkles at screen point sp (screen heights; aspect-correct).
+vec3 other_side(vec2 sp) {
+	vec2 fp = sp * fog_scale;
+	float ft = TIME * fog_speed;
+	vec2 q = vec2(fbm(fp + vec2(ft, 0.0)), fbm(fp + vec2(4.7, 2.1) - vec2(0.0, ft)));
+	float fog = clamp((fbm(fp + 1.8 * q + vec2(ft * 0.6)) - 0.25) / 0.5, 0.0, 1.0);
+	if (fog_tones > 0) {
+		float n = float(fog_tones);
+		fog = min(floor(fog * n), n - 1.0) / max(n - 1.0, 1.0);
+	}
+	vec3 c = mix(fog_a.rgb, fog_b.rgb, fog);
+	for (int l = 0; l < 3; l++) {
+		if (l >= star_layers) {
+			break;
+		}
+		float lf = float(l);
+		// Deeper layers: more, smaller stars, shifted less by the parallax (slower).
+		vec2 pp = (sp - parallax_offset * lf * 0.35) * star_density * (1.0 + lf * 0.9) + vec2(lf * 17.3);
+		vec2 cell = floor(pp);
+		vec2 f = fract(pp);
+		float h = hash(cell + lf * 13.1);
+		if (h < 0.35) {
+			vec2 o = vec2(hash(cell + 1.3), hash(cell + 7.7)) * 0.6 + 0.2;
+			float size = (0.05 + 0.07 * hash(cell + 3.1)) * (1.0 - lf * 0.3);
+			float tw = 0.6 + 0.4 * sin(TIME * (1.0 + h * 4.0) + h * 40.0);
+			float s = (1.0 - smoothstep(size * 0.35, size, length(f - o))) * tw;
+			c = mix(c, mix(star_cool.rgb, star_pink.rgb, hash(cell + 5.5)), s);
+		}
+	}
+	vec2 gp = sp * star_density * 0.35 + vec2(91.7);
+	vec2 gc = floor(gp);
+	float gh = hash(gc + 2.2);
+	if (gh < 0.25) {
+		vec2 d = fract(gp) - (vec2(hash(gc + 4.4), hash(gc + 6.6)) * 0.5 + 0.25);
+		float flash = pow(max(sin(TIME * sparkle_rate * (1.0 + gh * 3.0) + gh * 60.0), 0.0), 40.0);
+		float w = 0.012 + 0.03 * flash;
+		float arms = max(max(0.0, 1.0 - abs(d.y) / w) * max(0.0, 1.0 - abs(d.x) / 0.22),
+			max(0.0, 1.0 - abs(d.x) / w) * max(0.0, 1.0 - abs(d.y) / 0.22));
+		c = mix(c, star_cool.rgb, clamp(arms * flash * 1.5, 0.0, 1.0));
+	}
+	return c * brightness;
+}
+
+void fragment() {
+	if (open <= 0.0) {
+		discard;
+	}
+	vec2 p = (UV * 2.0 - 1.0) * rect_size / max(min(rect_size.x, rect_size.y), 1.0);
+	float t = TIME * speed;
+	float field = field_at(p, t);
+	float thr = threshold_for(open);
+	// TearDef.inside_at: 0 at the edge, 1 past the band (edge_softness × the threshold wide).
+	float inside = smoothstep(thr, thr * (1.0 + edge_softness), field);
+	// TearDef.dot_radius: the dots grow through the band and merge solid (past ~0.71 of a cell).
+	float r = inside * 0.78;
+	float a = radians(angle);
+	vec2 g = mat2(vec2(cos(a), -sin(a)), vec2(sin(a), cos(a))) * world / dot_size;
+	float d = length(fract(g) - 0.5);
+	float aa = max(fwidth(d), 0.001);
+	float hole = (1.0 - smoothstep(r - aa, r + aa, d)) * step(0.001, r);
+	// The rim: where the dots merge.
+	float fr = thr * (1.0 + edge_softness * 0.92);
+	float rim = 1.0 - smoothstep(0.0, rim_width, abs(field - fr) / max(fr, 0.0001));
+	if (hole <= 0.0 && rim <= 0.0) {
+#ifdef HALO
+		// TearDef.halo_bend: strongest at the edge, nothing at halo_reach × its level.
+		float bend = halo * smoothstep(thr * halo_reach, thr, field);
+		if (bend > 0.01) {
+			float e = 0.01;
+			vec2 grad = vec2(field_at(p + vec2(e, 0.0), t) - field_at(p - vec2(e, 0.0), t),
+				field_at(p + vec2(0.0, e), t) - field_at(p - vec2(0.0, e), t));
+			vec2 dir = grad / max(length(grad), 1e-5);  // toward the tear
+			vec3 behind = textureLod(screen_texture, SCREEN_UV - dir * bend * SCREEN_PIXEL_SIZE, 0.0).rgb;
+			COLOR = vec4(behind, 1.0);
+		} else {
+			discard;
+		}
+#else
+		discard;
+#endif
+	} else {
+		vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y) + parallax_offset;
+		vec3 c = other_side(sp);
+		c = mix(c, rim_color.rgb, fringe_tint * (1.0 - inside));
+		c = mix(c, rim_color.rgb * max(brightness, 1.0), rim);
+		COLOR = vec4(c, max(hole, rim));
+	}
+}

@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="TearDef" format=3]
 
 [ext_resource type="Script" path="res://defs/tear_def.gd" id="1_t"]
+[ext_resource type="Resource" path="res://content/effects/warp-motes.tres" id="2_motes"]
 
 [resource]
 script = ExtResource("1_t")
+halo = 7.0
+leak_effect = ExtResource("2_motes")
+hum = &"tear_hum"

@@ -60,13 +60,14 @@ extends Resource
 @export_range(0, 2, 0.01) var hum_volume: float = 0.8
 
 
-## Its settings on a tear material.
-func apply(m: ShaderMaterial) -> void:
+## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
+func apply(m: ShaderMaterial, quality: int = 2) -> void:
 	for n: String in ["blobs", "ball_radius", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
 			"wobble_speed", "dot_size", "angle", "rim_width", "rim_color", "fringe_tint", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
 		m.set_shader_parameter(StringName(n), get(n))
+	m.set_shader_parameter(&"star_layers", star_layers_for(star_layers, quality))
 
 
 # ---------------- the shader's twins ----------------
@@ -98,3 +99,28 @@ const SOLID: float = 0.7072
 ## with the parallax offset: screen heights, aspect-correct. The tear's own position plays no part.
 static func other_side(uv: Vector2, aspect: float, parallax_offset: Vector2) -> Vector2:
 	return Vector2(uv.x * aspect, uv.y) + parallax_offset
+
+
+## How far what's behind is bent (screen px) at `field` outside an edge at `thr`: `halo` at the edge,
+## falling to 0 at `reach` × thr. Off (halo 0): 0 everywhere.
+static func halo_bend(field: float, thr: float, reach: float, halo_px: float) -> float:
+	if halo_px <= 0.0 or is_inf(thr):
+		return 0.0
+	return halo_px * smoothstep(thr * reach, thr, field)
+
+
+## Star layers drawn at a quality (0 low, 1 medium, 2 high): high draws them all, each step down one
+## fewer (at least one).
+static func star_layers_for(layers: int, quality: int) -> int:
+	if layers <= 0:
+		return 0
+	return clampi(layers - (2 - clampi(quality, 0, 2)), 1, layers)
+
+
+## The hum's gain `dist` px from the tear, at `open` (0..1): 0 past the range, rising to volume × open
+## at the tear.
+func hum_gain(dist: float, open: float) -> float:
+	if hum_range <= 0.0 or dist >= hum_range or open <= 0.0:
+		return 0.0
+	var u: float = 1.0 - maxf(dist, 0.0) / hum_range
+	return u * u * hum_volume * clampf(open, 0.0, 1.0)

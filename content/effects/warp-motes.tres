@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 0), 0.0, 5.0, 1, 1, Vector2(0.2, 1), 5.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_w"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.75, 0.95, 1, 1, 0.5, 0.85, 1, 0.7, 0.6, 1, 1)
+
+[sub_resource type="Resource" id="Resource_motes"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+rate = 9.0
+from = 1
+from_radius = 80.0
+aim = 2
+speed = 12.0
+speed_plus = 22.0
+life = 2.5
+life_plus = 2.0
+size = 1.2
+size_plus = 1.6
+colors = SubResource("Gradient_w")
+drag = 0.5
+wind = 1.0
+flow_strength = 20.0
+flow_scale = 0.012
+flow_speed = 0.35
+
+[resource]
+script = ExtResource("2_d")
+name = "Warp motes (leaking out of a tear; for an AmbientEffect)"
+color = Color(1, 0.6, 0.9, 1)
+loop = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_motes")])

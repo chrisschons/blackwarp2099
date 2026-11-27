@@ -40,8 +40,7 @@ func test_the_other_side_is_on_the_screen_not_the_tear() -> void:
 	t2.position = Vector2(900, -400)
 	assert_vector(Tear.parallax_for(Vector2(1000, 500), 540.0, t1.parallax)).is_equal(Tear.parallax_for(Vector2(1000, 500), 540.0, t2.parallax))
 	assert_vector(Tear.parallax_for(Vector2.ZERO, 540.0, 0.04)).is_equal(Vector2.ZERO)
-	var code: String = (load("res://fx/tear.gdshader") as Shader).code
-	assert_str(code).contains("vec2 sp = vec2(SCREEN_UV.x")
+	assert_str(FileAccess.get_file_as_string("res://fx/tear.gdshaderinc")).contains("vec2 sp = vec2(SCREEN_UV.x")
 
 
 func test_open_and_close() -> void:
@@ -78,4 +77,95 @@ func test_the_def_reaches_the_material() -> void:
 	assert_float(float(t.tear_material().get_shader_parameter(&"dot_size"))).is_equal(11.0)
 	assert_int(int(t.tear_material().get_shader_parameter(&"blobs"))).is_equal(3)
 	assert_vector(t.tear_material().get_shader_parameter(&"rect_size")).is_equal(t.size)
+	t.queue_free()
+
+
+# TR2: the tear in the world.
+
+func test_the_halo_bends_nothing_when_off() -> void:
+	for f: float in [0.2, 0.5, 0.9, 1.0]:
+		assert_float(TearDef.halo_bend(f, 1.0, 0.5, 0.0)).is_equal(0.0)
+	assert_float(TearDef.halo_bend(1.0, 1.0, 0.5, 7.0)).is_equal(7.0)
+	assert_float(TearDef.halo_bend(0.5, 1.0, 0.5, 7.0)).is_equal(0.0)
+	assert_float(TearDef.halo_bend(0.75, 1.0, 0.5, 7.0)).is_between(0.1, 6.9)
+	assert_float(TearDef.halo_bend(1.0, INF, 0.5, 7.0)).is_equal(0.0)
+
+
+func test_the_halo_uses_its_own_shader_only_when_on() -> void:
+	var d: TearDef = TearDef.new()
+	var t: Tear = Tear.new()
+	t.def = d
+	add_child(t)
+	assert_object(t.tear_material().shader).is_same(Tear.SHADER)
+	d.halo = 6.0
+	t.def = d
+	assert_object(t.tear_material().shader).is_same(Tear.SHADER_HALO)
+	t.queue_free()
+
+
+func test_the_hum_falls_with_distance_and_is_quiet_past_its_range() -> void:
+	var d: TearDef = TearDef.new()
+	d.hum_range = 700.0
+	d.hum_volume = 0.8
+	assert_float(d.hum_gain(0.0, 1.0)).is_equal_approx(0.8, EPS)
+	assert_float(d.hum_gain(350.0, 1.0)).is_less(d.hum_gain(100.0, 1.0))
+	assert_float(d.hum_gain(700.0, 1.0)).is_equal(0.0)
+	assert_float(d.hum_gain(2000.0, 1.0)).is_equal(0.0)
+	assert_float(d.hum_gain(0.0, 0.0)).is_equal(0.0)
+	assert_float(d.hum_gain(0.0, 0.5)).is_equal_approx(0.4, EPS)
+
+
+func test_lower_quality_draws_fewer_star_layers() -> void:
+	assert_int(TearDef.star_layers_for(3, 2)).is_equal(3)
+	assert_int(TearDef.star_layers_for(3, 1)).is_equal(2)
+	assert_int(TearDef.star_layers_for(3, 0)).is_equal(1)
+	assert_int(TearDef.star_layers_for(1, 0)).is_equal(1)
+	assert_int(TearDef.star_layers_for(0, 2)).is_equal(0)
+	var m: ShaderMaterial = ShaderMaterial.new()
+	TearDef.new().apply(m, 0)
+	assert_int(int(m.get_shader_parameter(&"star_layers"))).is_equal(1)
+
+
+func test_the_warp_tear_leaks_motes_while_open() -> void:
+	var t: Tear = Tear.new()
+	t.open_time = 0.0
+	add_child(t)
+	var leak: AmbientEffect = null
+	for c: Node in t.get_children(true):
+		if c is AmbientEffect:
+			leak = c
+	assert_object(leak).is_not_null()
+	assert_float(leak.rate_scale).is_equal(1.0)
+	t.close()
+	assert_float(leak.rate_scale).is_equal(0.0)
+	t.queue_free()
+
+
+func test_open_near_and_the_signals() -> void:
+	var t: Tear = Tear.new()
+	t.open_time = 0.0
+	t.position = Vector2(100, 100)
+	add_child(t)
+	assert_float(Tear.open_near(get_tree(), Vector2(150, 100), 200.0)).is_equal(1.0)
+	assert_float(Tear.open_near(get_tree(), Vector2(900, 100), 200.0)).is_equal(0.0)
+	var got: Array = []
+	t.closed.connect(func() -> void: got.append("closed"))
+	t.opened.connect(func() -> void: got.append("opened"))
+	t.close()
+	t.close()
+	t.open()
+	assert_array(got).is_equal(["closed", "opened"])
+	t.queue_free()
+
+
+func test_a_front_tear_gets_an_occluder_box() -> void:
+	var t: Tear = Tear.new()
+	t.size = Vector2(200, 100)
+	t.occlude = Occluder.Mode.FADE
+	add_child(t)
+	assert_that(t.occlusion_rect()).is_equal(Rect2(-100, -50, 200, 100))
+	var found: bool = false
+	for c: Node in t.get_children(true):
+		found = found or c is Occluder
+	assert_bool(found).is_true()
 	t.queue_free()

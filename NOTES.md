@@ -2223,3 +2223,20 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 - Checked with a screenshot: a wobbly pink-rimmed hole with a halftone fringe, banded violet fog and stars inside.
 
 **To try:** fly to y 820 in Down; press T to close it into dots and open it again; move around it and watch the inside stay put (shifting slightly) while the dots stay on the print. Tune `wobble` / `wobble_scale` for a more ragged edge.
+
+## Tears TR2: the tear in the world (2026-11-26).
+
+- **Bent space:** the tear shader is now `fx/tear.gdshaderinc`, included by `fx/tear.gdshader` and `fx/tear_halo.gdshader` (defines `HALO`, reads the screen). With `TearDef.halo` > 0 the Tear uses the halo one: outside the edge, out to `halo_reach` × the edge's field level, what's behind is sampled offset along the field's gradient, so it's pulled toward the tear (strongest at the edge). Off: the plain shader, no screen read. On for the Warp look (7 px). Twin: `TearDef.halo_bend`.
+- **Glow in Compatibility:** the project has no HDR 2D, so colours past 1 are clamped; `brightness` > 1 only pushes the inside and rim toward white. What makes it the brightest thing at night is that it's a glow node (it skips the light) while the scene around it darkens. Real bloom would need HDR 2D and a glow pass; not done.
+- **Warp motes:** `TearDef.leak_effect` (`warp-motes.tres`: pink motes from a circle, drifting on a flow field and the wind, unlit); the Tear carries it as an AmbientEffect whose rate follows `open_amount`. Hook for later: `Tear.open_near(tree, point, reach)` (how open the most open tear nearby is), plus `opened` / `closed` signals and the `tear` group, for the upward Black Ink rain when RN5 exists. No story logic.
+- **Hum:** `TearDef.hum` (`tear_hum`, a placeholder: a low beating drone generated as a 4 s seamless loop, `content/sounds/wav/tear_hum.wav`), by distance within `hum_range` (700 px), times how open it is. `TearDef.hum_gain`.
+- **Cost:** GPU timing reads 0 in Compatibility, so measured as uncapped frame time in Down at the tear (380 × 380 rect, 1920 × 1080 window): closed 4.99 ms (200 fps), open with halo 5.37 ms (186 fps), open without halo 5.94 ms (168 fps, a noisy run). So about 0.4 ms for an open tear this size, give or take the noise; no low-res inside needed. A quality hook is there anyway: `Tear.quality` (0–2, a static for a settings menu later) drops star layers (`TearDef.star_layers_for`).
+- **Occlusion:** `Tear.occlude` FADE or OUTLINE adds an Occluder targeting it (like the Waterfall), and `occlusion_rect()` gives the occlusion manager its box.
+- **Workshop library:** new kinds Oil (`content/oil`) and Tears (`content/tears`), so the library test covers the new content.
+- Tests (tear suite now 13): the halo bends nothing when off (and is strongest at the edge, gone at its reach); the halo shader only when on; the hum falls with distance and is 0 past its range and when closed; lower quality draws fewer star layers; the motes follow the opening; `open_near` and the signals; a front tear gets an occluder and its box.
+- **Whole suite:** 452 cases, 8 failures and 2 errors, the **same 8 tests that fail on the commit before this work** (light town night, terrain float_rock, afterimage, world editor side panel, effect timeline, atmosphere backdrop, sfx room music, waves starter); none are new.
+- Checked with a screenshot: the tear with motes leaking out; the halo shows as a slight bend in the rock lines round its edge.
+
+**To try:** at the tear (y 820): fly round it for the halo and the hum, T to close and open. Raise `halo` on `warp.tres` for a stronger bend.
+
+**Next:** your review of UG1–UG2, OS1–OS2 and TR1–TR2 in Down. Open: UG3 (lava falls and pools) still needs planning; tones vs smooth for the film; real bloom if wanted.
