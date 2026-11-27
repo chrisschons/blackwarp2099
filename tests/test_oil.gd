@@ -284,3 +284,12 @@ func test_the_oil_fall_has_stars_and_water_doesnt() -> void:
 	(load("res://content/falls/water.tres") as FallDef).apply(m)
 	assert_bool(m.get_shader_parameter(&"stars")).is_false()
 	assert_str(FileAccess.get_file_as_string("res://fx/fall.gdshaderinc")).contains("vec2 sp = vec2(SCREEN_UV.x")
+
+
+func test_brush_strokes_are_thick_at_the_edge_and_break_up_away_from_it() -> void:
+	assert_float(FallDef.brush_cut(0.0, 18.0, 6.0, 1.0)).is_less(0.35)
+	assert_float(FallDef.brush_cut(0.0, 18.0, 6.0, 0.0)).is_greater(FallDef.brush_cut(0.0, 18.0, 6.0, 1.0))
+	assert_float(FallDef.brush_cut(9.0, 18.0, 6.0)).is_between(0.4, 1.0)
+	assert_float(FallDef.brush_cut(18.0, 18.0, 6.0)).is_greater(1.0)
+	assert_float(FallDef.brush_cut(-3.0, 18.0, 6.0)).is_between(0.4, 1.0)
+	assert_float(FallDef.brush_cut(-6.0, 18.0, 6.0)).is_greater(1.0)

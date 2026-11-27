@@ -812,7 +812,7 @@ func _restyle() -> void:
 
 func _draw_sheet() -> void:
 	var l: FallDef = L()
-	var pad: float = l.edge_wobble + l.edge_foam * 0.5 + 2.0  # (the ragged silhouette reaches past the side)
+	var pad: float = l.edge_wobble + l.edge_foam * 0.5 + 2.0 + l.brush_out  # (the ragged silhouette and brush reach past the side)
 	if is_far():
 		pad += l.far_mist * 0.8  # (the far mist is wider than the sheet)
 	var drop: float = arc_drop(lip_push)

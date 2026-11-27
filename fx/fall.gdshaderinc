@@ -65,6 +65,14 @@ uniform float dot_scale = 90.0;      // noise patch size, px (smaller: finer, bu
 uniform float dot_density = 0.5;     // how much of the base the dots cover (0 sparse, 1 nearly all)
 uniform vec2 dot_drift = vec2(0.0, -12.0);  // how the noise moves, px/s (y up is negative)
 uniform float dot_flow = 0.0;        // 0: the noise stays put; 1: it rides the flow
+// Brushy edges (FallDef brush_*): strokes along the flow at the sides (and the gaps' walls), in the
+// foam colour: thin, long noise riding the flow, cut by a level that rises away from the edge, so
+// strokes are thick at the edge and break up `brush_width` px in and `brush_out` px out. 0: off.
+uniform float brush_width = 0.0;
+uniform float brush_out = 0.0;
+uniform float brush_thin = 3.0;    // stroke width, px
+uniform float brush_long = 70.0;   // stroke length, px
+uniform float brush_fill = 0.5;    // how solid the strokes are at the edge (1: a solid band)
 // Stars in the base (FallDef stars): a twinkling starfield fixed to the screen (like the tear's other
 // side, without its fog), so the fall reads as a window it pours past. Under the halftone dots.
 uniform bool stars = false;
@@ -244,6 +252,24 @@ void fragment() {
 	// The silhouette is cut from the noise too, so the outside is as ragged as the foam.
 	float out_edge = edge + (n - 0.5) * edge_foam;
 	float cover = clamp(out_edge / px + 0.5, 0.0, 1.0) * clamp(bottom / px + 0.5, 0.0, 1.0);
+	// The brush strokes (FallDef.brush_cut): inside and just outside the edge.
+	float brush = 0.0;
+	if (brush_width > 0.0 || brush_out > 0.0) {
+		// Along the flow in px at the fall's average speed (the flow's own px are squeezed where it's slow).
+		float v_avg = fall_length / max(travel(fall_length), 0.0001);
+		float along = (tr - time) * v_avg;
+		float bn = vnoise(vec2(xn / max(brush_thin, 0.5), along / max(brush_long, 1.0))) * 0.7
+			+ vnoise(vec2(xn / max(brush_thin * 0.5, 0.5) + 9.1, along / max(brush_long * 0.6, 1.0) + 3.3)) * 0.3;
+		bn = clamp((bn - 0.5) * 2.2 + 0.5, 0.0, 1.0);  // (averaged noise sits near 0.5: spread it out)
+		float b0 = mix(0.85, 0.2, brush_fill);
+		float bcut = out_edge >= 0.0 ? mix(b0, 1.02, clamp(out_edge / max(brush_width, 0.001), 0.0, 1.0))
+			: mix(b0, 1.02, clamp(-out_edge / max(brush_out, 0.001), 0.0, 1.0));
+		float ba = max(fwidth(bn), 0.001);
+		brush = smoothstep(bcut - ba, bcut + ba, bn);
+		if (out_edge < 0.0) {
+			cover = max(cover, brush * clamp(bottom / px + 0.5, 0.0, 1.0));
+		}
+	}
 	// The far mist: a flat dome over the bottom, a little wider than the sheet.
 	float mist = 0.0;
 	if (far_mist > 0.0) {
@@ -271,7 +297,7 @@ void fragment() {
 	} else if (outline > 0.0 && out_edge < outline * px) {
 		c = ink_color.rgb;
 		a = 1.0;
-	} else if (field > foam_cut) {
+	} else if (field > foam_cut || brush > 0.5) {
 		c = foam_color.rgb;
 		a = 1.0;
 	} else if (crust > 0.0 && crusty) {

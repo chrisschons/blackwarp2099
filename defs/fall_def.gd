@@ -127,6 +127,17 @@ const PINCH_Y: float = 40.0
 @export_range(0, 8, 0.25, "suffix:px") var outline: float = 0.0
 @export var ink: Color = Color("#0b1016")
 
+@export_group("Brush")
+## Brushy edges: strokes along the flow at the sides (and gaps' walls), in the foam colour, thick at
+## the edge and breaking up brush_width px in and brush_out px out (both 0: off). How wide and how
+## long a stroke is.
+@export_range(0, 80, 0.5, "suffix:px") var brush_width: float = 0.0
+@export_range(0, 40, 0.5, "suffix:px") var brush_out: float = 0.0
+@export_range(0.5, 20, 0.1, "suffix:px") var brush_thin: float = 3.0
+@export_range(4, 400, 1, "suffix:px") var brush_long: float = 70.0
+## How solid the strokes are at the edge: 0 a few, 0.5 broken strokes, 1 a solid band.
+@export_range(0, 1, 0.01) var brush_fill: float = 0.5
+
 @export_group("Halftone")
 ## Halftone over the base: a dot grid in the sheet's own space whose dots grow with slowly drifting
 ## smooth noise. `dots`: the biggest dot (share of a cell; 0: off); its colour; the grid's spacing and
@@ -428,6 +439,8 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
+	for n: String in ["brush_width", "brush_out", "brush_thin", "brush_long", "brush_fill"]:
+		m.set_shader_parameter(StringName(n), get(n))
 	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_density", "dot_drift", "dot_flow"]:
 		m.set_shader_parameter(StringName(n), get(n))
 	for n: String in ["stars", "star_layers", "star_density", "star_cool", "star_pink"]:
@@ -440,6 +453,16 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"creep_fingers", creep_fingers)
 	m.set_shader_parameter(&"creep_speed", creep_speed)
 	m.set_shader_parameter(&"seam", seam)
+
+
+## The noise level a brush stroke needs `d` px inside the edge (negative: outside), for strokes
+## reaching `width` px in and `out_px` out, `fill` solid at the edge: lowest at the edge, past 1 at
+## either end.
+static func brush_cut(d: float, width: float, out_px: float, fill: float = 0.5) -> float:
+	var b0: float = lerpf(0.85, 0.2, fill)
+	if d >= 0.0:
+		return lerpf(b0, 1.02, clampf(d / maxf(width, 0.001), 0.0, 1.0))
+	return lerpf(b0, 1.02, clampf(-d / maxf(out_px, 0.001), 0.0, 1.0))
 
 
 ## The halftone dot's radius (share of a cell) where the noise is `n` (0..1), for `amount` (dots)
