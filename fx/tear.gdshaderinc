@@ -45,7 +45,8 @@ uniform float inner_wobble = 0.8;
 uniform float inner_wobble_scale = 4.0;
 // Bits of the inner ring break off into the window: lumps of noise drifting inward, joined to the
 // ring at its edge and shrinking to nothing `break_reach` (field-level units) in. 0: none.
-uniform float break_reach = 1.4;
+uniform float break_reach = 0.9;
+uniform int break_style = 0;  // 0 streaks along the curve, 1 lumps drifting inward
 uniform float break_scale = 5.0;
 uniform float break_speed = 0.9;
 // The other side.
@@ -166,13 +167,20 @@ void fragment() {
 	float rim = past_in - past_out;
 	float ring = past_out - past_inner;
 	float window = past_inner;
-	if (break_reach > 0.0 && window > 0.0) {
+	float u = q - i_out;
+	if (break_reach > 0.0 && window > 0.0 && u < break_reach) {
 		// TearDef.break_cut: the noise level a lump needs, low at the ring, past 1 at the reach.
-		float u = q - i_out;
+		// (Only within the reach: deeper in, the field climbs so fast the noise would alias.)
 		float cut = mix(0.42, 1.02, smoothstep(0.0, break_reach, u));
-		// Noise drifting toward the middle, so lumps leave the ring and travel inward.
-		vec2 outward = p / max(length(p), 0.001);
-		float n = vnoise(p * break_scale + outward * TIME * break_speed + vec2(3.7, 1.9));
+		float n;
+		if (break_style == 0) {
+			// Streaks: the noise follows the field's level, so the bits are brush strokes along the curve.
+			n = vnoise(p * break_scale + vec2(1.7, -1.3) * (u * 4.0 - TIME * break_speed));
+		} else {
+			// Lumps: noise drifting toward the middle, so blobs leave the ring and travel inward.
+			vec2 outward = p / max(length(p), 0.001);
+			n = vnoise(p * break_scale + outward * TIME * break_speed + vec2(3.7, 1.9));
+		}
 		float an = max(fwidth(n), 0.001);
 		float lump = smoothstep(cut - an, cut + an, n) * window;
 		ring += lump;

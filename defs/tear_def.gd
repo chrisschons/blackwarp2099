@@ -21,6 +21,8 @@ extends Resource
 @export_range(0.2, 20, 0.1) var wobble_scale: float = 3.0
 @export_range(0, 3, 0.01) var wobble_speed: float = 0.3
 
+enum BreakStyle { STREAKS, LUMPS }
+
 @export_group("Print")
 ## The dot grid (world px) and its angle.
 @export_range(2, 40, 0.5, "suffix:px") var dot_size: float = 6.0
@@ -41,7 +43,9 @@ extends Resource
 @export_range(0.2, 20, 0.1) var inner_wobble_scale: float = 4.0
 ## Bits of the inner ring break off into the window and drift inward, shrinking away within
 ## break_reach (field-level units; 0: none); how big they are (higher: smaller) and how fast.
-@export_range(0, 4, 0.01) var break_reach: float = 1.4
+@export_range(0, 4, 0.01) var break_reach: float = 0.9
+## Streaks: brush strokes following the curve. Lumps: blobs drifting toward the middle.
+@export var break_style: BreakStyle = BreakStyle.STREAKS
 @export_range(0.5, 30, 0.1) var break_scale: float = 5.0
 @export_range(0, 5, 0.05) var break_speed: float = 0.9
 
@@ -78,7 +82,7 @@ extends Resource
 ## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
 func apply(m: ShaderMaterial, quality: int = 2) -> void:
 	for n: String in ["blobs", "ball_radius", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
-			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "break_reach", "break_scale", "break_speed", "fog_a", "fog_b", "fog_scale",
+			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "break_reach", "break_scale", "break_speed", "break_style", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
 		m.set_shader_parameter(StringName(n), get(n))
