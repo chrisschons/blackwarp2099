@@ -17,11 +17,12 @@ extends Resource
 ## Sides per ball, in order (missing or 0: `sides`). [5, 5, 5, 7, 7]: three pentagons, two heptagons.
 @export var ball_sides: PackedInt32Array = PackedInt32Array()
 @export_range(0, 3, 0.01) var ball_spin: float = 0.15
-## Now and then a few balls spin up: every spin_burst_every s (± half), spin_burst_min..max of them
-## spin up to spin_burst × as fast, easing in and out over spin_burst_time s. spin_burst 1: never.
+## Now and then a few balls spin hard: every spin_burst_every s (± half), spin_burst_min..max of them
+## spin up to spin_burst × one way, slow to a stop, spin up the other way and settle, over
+## spin_burst_time s. spin_burst 1: never.
 @export_range(1, 40, 0.5) var spin_burst: float = 10.0
 @export_range(0.5, 30, 0.1, "suffix:s") var spin_burst_every: float = 4.0
-@export_range(0.1, 10, 0.05, "suffix:s") var spin_burst_time: float = 1.4
+@export_range(0.1, 10, 0.05, "suffix:s") var spin_burst_time: float = 4.0
 @export_range(1, 8, 1) var spin_burst_min: int = 2
 @export_range(1, 8, 1) var spin_burst_max: int = 4
 ## Each ball its own size: fixed differences (up to ± this share of ball_radius) and a slow swell and
@@ -175,18 +176,22 @@ func sides_of(k: int) -> int:
 	return ball_sides[k] if k < ball_sides.size() and ball_sides[k] > 0 else sides
 
 
-## How hard a spin burst is `u` (0..1) of the way through it: 0 at both ends, 1 in the middle.
+## A spin burst `u` (0..1) of the way through it: up one way (1 at about a quarter), slowing to 0 at
+## the middle, up the other way (−1 at about three quarters), back to 0 at the end. Smooth.
 static func burst_envelope(u: float) -> float:
 	if u <= 0.0 or u >= 1.0:
 		return 0.0
-	return sin(PI * u)
+	return sin(TAU * u) * sin(PI * u) / BURST_PEAK
+
+## The largest value of sin(2πu)·sin(πu) (so the burst's peaks are ±1).
+const BURST_PEAK: float = 0.7698
 
 
-## Ball k's spin now (radians a second): ball_spin in its own direction, × up to spin_burst while a
-## burst's envelope is up.
+## Ball k's spin now (radians a second): ball_spin in its own direction, pushed by a burst's
+## envelope (−1..1) up to spin_burst × that way or the other.
 func spin_of(k: int, envelope: float) -> float:
 	var dir: float = -1.0 if OilFilmDef.hash12(Vector2(k, 5.2)) < 0.5 else 1.0
-	return ball_spin * dir * (1.0 + (spin_burst - 1.0) * clampf(envelope, 0.0, 1.0))
+	return ball_spin * dir * (1.0 + (spin_burst - 1.0) * clampf(envelope, -1.0, 1.0))
 
 
 ## Ball k's starting turn.

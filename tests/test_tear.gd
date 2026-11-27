@@ -241,8 +241,21 @@ func test_sides_per_ball() -> void:
 func test_spin_bursts_speed_up_a_few_balls_and_ease_out() -> void:
 	var d: TearDef = TearDef.new()
 	assert_float(TearDef.burst_envelope(0.0)).is_equal(0.0)
-	assert_float(TearDef.burst_envelope(0.5)).is_equal_approx(1.0, EPS)
 	assert_float(TearDef.burst_envelope(1.0)).is_equal(0.0)
+	assert_float(TearDef.burst_envelope(0.5)).is_equal_approx(0.0, EPS)  # stopped in the middle
+	var hi: float = 0.0
+	var lo: float = 0.0
+	for i: int in 101:
+		var e: float = TearDef.burst_envelope(i / 100.0)
+		hi = maxf(hi, e)
+		lo = minf(lo, e)
+		if i > 0 and i < 50:
+			assert_float(e).is_greater(0.0)  # one way first
+		if i > 50 and i < 100:
+			assert_float(e).is_less(0.0)  # then the other
+	assert_float(hi).is_equal_approx(1.0, 0.01)
+	assert_float(lo).is_equal_approx(-1.0, 0.01)
+	assert_float(signf(d.spin_of(1, -1.0))).is_equal(-signf(d.spin_of(1, 0.0)))
 	assert_float(absf(d.spin_of(1, 0.0))).is_equal_approx(d.ball_spin, EPS)
 	assert_float(absf(d.spin_of(1, 1.0))).is_equal_approx(d.ball_spin * d.spin_burst, EPS)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
