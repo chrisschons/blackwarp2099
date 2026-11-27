@@ -293,3 +293,19 @@ func test_brush_strokes_are_thick_at_the_edge_and_break_up_away_from_it() -> voi
 	assert_float(FallDef.brush_cut(18.0, 18.0, 6.0)).is_greater(1.0)
 	assert_float(FallDef.brush_cut(-3.0, 18.0, 6.0)).is_between(0.4, 1.0)
 	assert_float(FallDef.brush_cut(-6.0, 18.0, 6.0)).is_greater(1.0)
+
+
+func test_a_pool_takes_its_stars_and_halftone_from_a_fall_look() -> void:
+	var w: Water = Water.new()
+	add_child(w)
+	var m: ShaderMaterial = w.body_material()
+	assert_bool(m.get_shader_parameter(&"stars")).is_false()
+	assert_float(float(m.get_shader_parameter(&"dots"))).is_equal(0.0)
+	var look: FallDef = load("res://content/falls/oil.tres")
+	w.space_from = look
+	assert_bool(m.get_shader_parameter(&"stars")).is_equal(look.stars)
+	assert_float(float(m.get_shader_parameter(&"dots"))).is_equal(look.dots)
+	assert_float(float(m.get_shader_parameter(&"dot_density"))).is_equal(look.dot_density)
+	w.star_refract = 2.0
+	assert_float(float(m.get_shader_parameter(&"star_refract"))).is_equal(2.0)
+	w.queue_free()

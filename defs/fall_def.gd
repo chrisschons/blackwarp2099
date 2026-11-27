@@ -441,10 +441,7 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
 	for n: String in ["brush_width", "brush_out", "brush_thin", "brush_long", "brush_fill"]:
 		m.set_shader_parameter(StringName(n), get(n))
-	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_density", "dot_drift", "dot_flow"]:
-		m.set_shader_parameter(StringName(n), get(n))
-	for n: String in ["stars", "star_layers", "star_density", "star_cool", "star_pink"]:
-		m.set_shader_parameter(StringName(n), get(n))
+	apply_space(m)
 	m.set_shader_parameter(&"film_on", film != null)
 	if film != null:
 		film.apply(m)
@@ -463,6 +460,17 @@ static func brush_cut(d: float, width: float, out_px: float, fill: float = 0.5) 
 	if d >= 0.0:
 		return lerpf(b0, 1.02, clampf(d / maxf(width, 0.001), 0.0, 1.0))
 	return lerpf(b0, 1.02, clampf(-d / maxf(out_px, 0.001), 0.0, 1.0))
+
+
+## The space look's names (fx/space.gdshaderinc): its stars and halftone.
+const SPACE: PackedStringArray = ["stars", "star_layers", "star_density", "star_cool", "star_pink", "dots", "dot_color",
+	"dot_size", "dot_angle", "dot_scale", "dot_density", "dot_drift", "dot_flow"]
+
+
+## Its stars and halftone on any material with fx/space.gdshaderinc (a fall, or water: Water.space_from).
+func apply_space(m: ShaderMaterial) -> void:
+	for n: String in SPACE:
+		m.set_shader_parameter(StringName(n), get(n))
 
 
 ## The halftone dot's radius (share of a cell) where the noise is `n` (0..1), for `amount` (dots)

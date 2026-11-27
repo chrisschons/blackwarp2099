@@ -10,7 +10,7 @@
 #include "res://fx/fx_common.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
 #include "res://fx/oil.gdshaderinc"
-#include "res://fx/stars.gdshaderinc"
+#include "res://fx/space.gdshaderinc"
 #ifdef REFRACT
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 #endif
@@ -55,16 +55,6 @@ uniform int trail_start[2];
 uniform int trail_count[2];
 uniform float gap_reach = 280.0;  // the gap narrows and shuts this far below the body
 uniform float gap_round = 1.0;  // the gap's top arches down toward the walls by this × its half width
-// Halftone over the base (FallDef dots): a dot grid in the sheet's own space whose dots grow with
-// slowly drifting smooth noise, in dot_color. dots 0: off.
-uniform float dots = 0.0;            // the biggest dot, as a share of a full cell
-uniform vec4 dot_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
-uniform float dot_size = 7.0;        // grid spacing, px
-uniform float dot_angle = 45.0;
-uniform float dot_scale = 90.0;      // noise patch size, px (smaller: finer, busier noise)
-uniform float dot_density = 0.5;     // how much of the base the dots cover (0 sparse, 1 nearly all)
-uniform vec2 dot_drift = vec2(0.0, -12.0);  // how the noise moves, px/s (y up is negative)
-uniform float dot_flow = 0.0;        // 0: the noise stays put; 1: it rides the flow
 // Brushy edges (FallDef brush_*): strokes along the flow at the sides (and the gaps' walls), in the
 // foam colour: thin, long noise riding the flow, cut by a level that rises away from the edge, so
 // strokes are thick at the edge and break up `brush_width` px in and `brush_out` px out. 0: off.
@@ -73,13 +63,6 @@ uniform float brush_out = 0.0;
 uniform float brush_thin = 3.0;    // stroke width, px
 uniform float brush_long = 70.0;   // stroke length, px
 uniform float brush_fill = 0.5;    // how solid the strokes are at the edge (1: a solid band)
-// Stars in the base (FallDef stars): a twinkling starfield fixed to the screen (like the tear's other
-// side, without its fog), so the fall reads as a window it pours past. Under the halftone dots.
-uniform bool stars = false;
-uniform int star_layers = 3;
-uniform float star_density = 12.0;   // stars per screen height (first layer)
-uniform vec4 star_cool : source_color = vec4(0.85, 0.92, 1.0, 1.0);
-uniform vec4 star_pink : source_color = vec4(1.0, 0.6, 0.85, 1.0);
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
@@ -306,23 +289,9 @@ void fragment() {
 	} else {
 		a = top_fade > 0.0 ? base_alpha * smoothstep(0.0, top_fade, y) : base_alpha;
 		c = base_color.rgb;
-		if (stars) {
-			vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y);
-			c = star_field(c, sp, star_layers, star_density, star_cool.rgb, star_pink.rgb, vec2(0.0));
-		}
-		if (dots > 0.0) {
-			// FallDef.dot_radius: noise (two octaves, drifting) → the dot's radius here.
-			vec2 np = (vec2(xn, mix(y, flow, dot_flow)) - dot_drift * TIME) / max(dot_scale, 1.0);
-			// (The finer octave moves a little slower, so the patches change as they travel.)
-			float n = vnoise(np) * 0.7 + vnoise(np * 2.1 + vec2(5.3, 1.7) + dot_drift * TIME * 0.4 / max(dot_scale, 1.0)) * 0.3;
-			float lo = 0.55 - 0.5 * dot_density;
-			float rr = dots * 0.75 * smoothstep(lo, lo + 0.5, n);
-			float da = radians(dot_angle);
-			vec2 g = mat2(vec2(cos(da), -sin(da)), vec2(sin(da), cos(da))) * vec2(xn, y) / max(dot_size, 1.0);
-			float dd = length(fract(g) - 0.5);
-			float aa = max(fwidth(dd), 0.001);
-			c = mix(c, dot_color.rgb, (1.0 - smoothstep(rr - aa, rr + aa, dd)) * step(0.001, rr));
-		}
+		vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y);
+		c = space_stars(c, sp);
+		c = space_dots(c, vec2(xn, y), vec2(xn, mix(y, flow, dot_flow)));
 		if (under_alpha > 0.0 && layer(xn, y, tr, under_speed, 0.0, 113.9) > foam_cut) {
 			// The under layer over the base (both see-through).
 			c = mix(c, light_color.rgb, under_alpha / max(under_alpha + a * (1.0 - under_alpha), 0.0001));

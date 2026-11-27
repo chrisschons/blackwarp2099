@@ -9,6 +9,7 @@ render_mode unshaded;
 #include "res://fx/fx_common.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
 #include "res://fx/oil.gdshaderinc"
+#include "res://fx/space.gdshaderinc"
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 
 uniform vec4 surface_color : source_color = vec4(0.42, 0.66, 0.70, 1.0);
@@ -31,6 +32,9 @@ uniform bool film_on = false;
 uniform float film_amount = 0.85;
 uniform float film_depth = 40.0;
 uniform vec3 churn = vec3(0.0);  // where a fall lands: world x, radius, strength (Water.set_churn)
+// Stars and halftone (Water.space_from, fx/space.gdshaderinc); the stars are seen through the water,
+// bent by its refraction × star_refract.
+uniform float star_refract = 1.0;
 
 // The layer's look (as in fx/depth.gdshader).
 uniform bool lit = false;
@@ -73,6 +77,12 @@ void fragment() {
 		film_k = water_film_share(d) * (1.0 - foam);
 		water = mix(water, oily_top(water, world, churn), film_k);
 	}
+	vec2 rq = world / refraction_scale;
+	vec2 bend = (vec2(vnoise(rq + time * refraction_speed), vnoise(rq + 31.7 - time * refraction_speed)) - 0.5)
+		* 2.0 * refraction * SCREEN_PIXEL_SIZE * smoothstep(0.0, 16.0, d);
+	vec2 suv = SCREEN_UV + bend * star_refract;
+	vec3 spaced = space_dots(space_stars(water, vec2(suv.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, suv.y)), local, local);
+	water = mix(spaced, water, foam);
 	float y = clamp(SCREEN_UV.y, 0.0, 1.0);
 	if (lit) {
 		vec3 t = tint.rgb;

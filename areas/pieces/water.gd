@@ -127,6 +127,21 @@ const CALM: float = 0.05
 	set(v):
 		film_depth = v
 		_look()
+## Stars and halftone like a fall's (its Stars and Halftone groups; content/falls/oil.tres for the oil
+## pool), so the pool matches the fall pouring into it. Empty: none.
+@export var space_from: FallDef:
+	set(v):
+		if space_from != null and space_from.changed.is_connected(_look):
+			space_from.changed.disconnect(_look)
+		space_from = v
+		if space_from != null and not space_from.changed.is_connected(_look):
+			space_from.changed.connect(_look)
+		_look()
+## How much the water's refraction bends the stars (0: straight; 1: as much as what's behind).
+@export_range(0, 4, 0.05) var star_refract: float = 1.0:
+	set(v):
+		star_refract = v
+		_look()
 
 ## Things under the surface are tinted toward this (the player, enemies; at full depth).
 @export var under_tint: Color = Color("#a3cdd6")
@@ -781,6 +796,12 @@ func _look() -> void:
 	_mat.set_shader_parameter(&"film_amount", film_amount)
 	_mat.set_shader_parameter(&"film_depth", film_depth)
 	_mat.set_shader_parameter(&"churn", _churn)
+	_mat.set_shader_parameter(&"star_refract", star_refract)
+	if space_from != null:
+		space_from.apply_space(_mat)
+	else:
+		_mat.set_shader_parameter(&"stars", false)
+		_mat.set_shader_parameter(&"dots", 0.0)
 	_redraw()
 
 
