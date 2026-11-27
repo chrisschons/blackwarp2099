@@ -114,7 +114,7 @@ const PINCH_Y: float = 40.0
 @export_range(0, 1, 0.01) var under_alpha: float = 0.0
 @export var light: Color = Color("#9fe0e6")
 ## Its speed, × the flow's.
-@export_range(0.5, 4, 0.05) var under_speed: float = 1.6
+@export_range(0.1, 4, 0.05) var under_speed: float = 1.6
 
 @export_group("Crust")
 ## Dark patches drifting down with the flow (lava; 0: none).
