@@ -22,6 +22,10 @@ uniform int blobs = 5;
 uniform float ball_radius = 0.3;
 // Each ball's own size: fixed differences (size_spread: up to ± that share) and a slow swell and
 // shrink (size_pulse: ± that share, at size_pulse_speed, each ball at its own rate and phase).
+// Each ball's shape: a regular polygon with this many sides (0: a circle), each turned its own
+// way and spinning slowly (ball_spin, radians a second, each ball its own direction).
+uniform int sides = 7;
+uniform float ball_spin = 0.15;
 uniform float size_spread = 0.0;
 uniform float size_pulse = 0.0;
 uniform float size_pulse_speed = 0.6;
@@ -81,6 +85,17 @@ float threshold_for(float o) {
 	return o <= 0.0 ? 1e9 : threshold / (o * o);
 }
 
+// TearDef.poly_len: a distance whose level lines are regular n-gons (circumradius = the value).
+float poly_len(vec2 d, int n, float rot) {
+	float l = length(d);
+	if (n < 3) {
+		return l;
+	}
+	float seg = 6.28318 / float(n);
+	float m = mod(atan(d.y, d.x) + rot, seg) - seg * 0.5;
+	return l * cos(m) / cos(seg * 0.5);
+}
+
 float field_at(vec2 p, float t) {
 	float f = 0.0;
 	for (int i = 0; i < 8; i++) {
@@ -95,7 +110,9 @@ float field_at(vec2 p, float t) {
 		float rk = ball_radius * (1.0 + size_spread * (hk * 2.0 - 1.0))
 			* (1.0 + size_pulse * sin(TIME * size_pulse_speed * (0.7 + 0.6 * hash(vec2(k, 3.3))) + k * 2.3));
 		rk = max(rk, 0.0);
-		f += rk * rk / max(dot(d, d), 1e-4);
+		float rot = hash(vec2(k, 11.9)) * 6.28318 + TIME * ball_spin * (hash(vec2(k, 5.2)) < 0.5 ? -1.0 : 1.0);
+		float dl = poly_len(d, sides, rot);
+		f += rk * rk / max(dl * dl, 1e-4);
 	}
 	return f * (1.0 + wobble * (vnoise(p * wobble_scale + vec2(TIME * wobble_speed, -TIME * wobble_speed * 0.7)) - 0.5));
 }

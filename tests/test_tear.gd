@@ -218,3 +218,15 @@ func test_the_balls_vary_in_size_and_swell() -> void:
 	d.size_pulse = 1.0
 	for t: int in 20:
 		assert_float(d.ball_radius_at(t % 5, t * 0.37)).is_greater_equal(0.0)
+
+
+func test_balls_can_be_heptagons() -> void:
+	# With no turn a corner is at angle 0: a corner of the heptagon of circumradius 1 is at 1; its
+	# edge's middle (angle π / 7) is cos(π / 7) from the centre but on the same heptagon.
+	assert_float(TearDef.poly_len(Vector2(1, 0), 7, 0.0)).is_equal_approx(1.0, EPS)
+	assert_float(TearDef.poly_len(Vector2.from_angle(PI / 7.0) * cos(PI / 7.0), 7, 0.0)).is_equal_approx(1.0, EPS)
+	assert_float(TearDef.poly_len(Vector2.from_angle(PI / 7.0), 7, 0.0)).is_greater(1.0)
+	assert_float(TearDef.poly_len(Vector2(3, 4), 0, 0.0)).is_equal_approx(5.0, EPS)
+	# Seven-fold: turning the point by a seventh of a turn gives the same value.
+	var d: Vector2 = Vector2(0.7, 0.3)
+	assert_float(TearDef.poly_len(d.rotated(TAU / 7.0), 7, 0.0)).is_equal_approx(TearDef.poly_len(d, 7, 0.0), EPS)

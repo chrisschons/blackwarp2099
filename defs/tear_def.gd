@@ -11,6 +11,10 @@ extends Resource
 ## half size), how fast.
 @export_range(1, 8, 1) var blobs: int = 5
 @export_range(0.05, 1, 0.01) var ball_radius: float = 0.3
+## Each ball's shape: a regular polygon with this many sides (0: a circle), turned its own way and
+## spinning slowly (radians a second; each ball its own direction).
+@export_range(0, 12, 1) var sides: int = 7
+@export_range(0, 3, 0.01) var ball_spin: float = 0.15
 ## Each ball its own size: fixed differences (up to ± this share of ball_radius) and a slow swell and
 ## shrink (± this share, at this speed; each ball at its own rate and phase). 0: all the same.
 @export_range(0, 1, 0.01) var size_spread: float = 0.45
@@ -86,7 +90,7 @@ enum BreakStyle { STREAKS, LUMPS }
 
 ## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
 func apply(m: ShaderMaterial, quality: int = 2) -> void:
-	for n: String in ["blobs", "ball_radius", "size_spread", "size_pulse", "size_pulse_speed", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
+	for n: String in ["blobs", "ball_radius", "sides", "ball_spin", "size_spread", "size_pulse", "size_pulse_speed", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
 			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "break_reach", "break_scale", "break_speed", "break_style", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
@@ -144,6 +148,17 @@ static func break_cut(u: float, reach: float) -> float:
 	if reach <= 0.0:
 		return INF
 	return lerpf(0.42, 1.02, smoothstep(0.0, reach, u))
+
+
+## A distance from a ball's centre whose level lines are regular n-gons turned by `rot` (the value is
+## the circumradius of the polygon the point is on); n under 3: plain length (circles).
+static func poly_len(d: Vector2, n: int, rot: float) -> float:
+	var l: float = d.length()
+	if n < 3:
+		return l
+	var seg: float = TAU / n
+	var m: float = fposmod(atan2(d.y, d.x) + rot, seg) - seg * 0.5
+	return l * cos(m) / cos(seg * 0.5)
 
 
 ## Ball k's radius at time t (fx/tear.gdshaderinc field_at).
