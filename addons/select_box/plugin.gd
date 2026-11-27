@@ -134,11 +134,13 @@ func _screen_xf(n: Node2D) -> Transform2D:
 
 ## Whether resizing this node changes its `size` (a Vector2 box from its origin) instead of scaling.
 static func _sized(n: Node) -> bool:
-	return n.get(&"size") is Vector2
+	return n.get(&"size") is Vector2 and not n.has_method(&"edit_rect")
 
 
 ## The node's own box in its local space (an empty Rect2 when it draws nothing we know of).
 static func _own_rect(n: Node) -> Rect2:
+	if n.has_method(&"edit_rect"):  # (a piece that draws through internal children: Water, Waterfall, Tear)
+		return n.call(&"edit_rect")
 	if _sized(n):
 		return Rect2(Vector2.ZERO, n.get(&"size")).abs()
 	if n is Sprite2D:
@@ -377,11 +379,11 @@ func _press_at(mb: InputEventMouseButton) -> bool:
 		return false
 	var nodes: Array[Node2D] = _targets()
 	if nodes.is_empty():
-		return false
+		return _pick_piece(mb)
 	var box: Dictionary = _box(nodes)
 	var h: Dictionary = _hit(mb.position, box)
 	if h.kind == "":
-		return false
+		return _pick_piece(mb)
 	if h.kind == "move":
 		if mb.shift_pressed or mb.ctrl_pressed or mb.meta_pressed or mb.alt_pressed or mb.double_click:
 			return false
@@ -550,6 +552,27 @@ func _cancel() -> void:
 
 
 # --- clicking inside the box: pick what's under the mouse --------------------------------------
+
+## A click outside any box: when the smallest thing under it is a piece Godot can't pick (it draws
+## through internal children and says where with edit_rect: Water, Waterfall, Tear), select that.
+## Anything else is left to Godot.
+func _pick_piece(mb: InputEventMouseButton) -> bool:
+	if mb.shift_pressed or mb.ctrl_pressed or mb.meta_pressed or mb.alt_pressed:
+		return false
+	var root: Node = EditorInterface.get_edited_scene_root()
+	if root == null:
+		return false
+	var found: Array = [null, INF]
+	_pick_walk(root, root, mb.position, found)
+	var best: Node2D = found[0]
+	if best == null or not best.has_method(&"edit_rect"):
+		return false
+	var sel: EditorSelection = EditorInterface.get_selection()
+	sel.clear()
+	sel.add_node(best)
+	EditorInterface.edit_node(best)
+	return true
+
 
 ## Selects the smallest node under p (Godot's groups pick their group), so a click inside a big
 ## selected node reaches what's in it.

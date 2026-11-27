@@ -544,6 +544,11 @@ func distance_to_sheet(gp: Vector2) -> float:
 
 
 ## The sheet's box in its own space (the Occluder counts by it; the roar measures to it).
+## Its box in its own space for the select box (the sheet is an internal child).
+func edit_rect() -> Rect2:
+	return occlusion_rect().grow(L().edge_foam * 0.5 + L().brush_out)
+
+
 func occlusion_rect() -> Rect2:
 	var hb: float = half_width(fall_length, width_now(), spread, fall_length)
 	var x0: float = minf(0.0, lip_push + _sway) - hb

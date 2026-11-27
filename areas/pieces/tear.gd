@@ -221,6 +221,11 @@ func _follow_camera() -> void:
 	_mat.set_shader_parameter(&"parallax_offset", parallax_for(centre, view, parallax))
 
 
+## Its box for the select box (centred on the node; resizing it scales the node).
+func edit_rect() -> Rect2:
+	return occlusion_rect()
+
+
 ## Where it draws, in its own space (Occlusion reads it for the occluder box).
 func occlusion_rect() -> Rect2:
 	return Rect2(-size * 0.5, size)

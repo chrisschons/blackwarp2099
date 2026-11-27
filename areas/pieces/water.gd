@@ -256,6 +256,11 @@ func _exit_tree() -> void:
 		Sfx.hold(str(get_instance_id()), &"water_skim", false)
 
 
+## Its box in its own space (the select box uses it: the node itself draws nothing to click).
+func edit_rect() -> Rect2:
+	return Rect2(left, surface_y, right - left, depth)
+
+
 func columns() -> int:
 	return springs.size()
 

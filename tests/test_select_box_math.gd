@@ -60,3 +60,17 @@ func test_snap_turn() -> void:
 func test_axis_lock() -> void:
 	assert_vector(BoxMath.axis_lock(Vector2(10, -3))).is_equal(Vector2(10, 0))
 	assert_vector(BoxMath.axis_lock(Vector2(2, -30))).is_equal(Vector2(0, -30))
+
+
+func test_pieces_that_draw_through_internal_children_report_their_box() -> void:
+	var plugin: GDScript = load("res://addons/select_box/plugin.gd")
+	var w: Water = auto_free(Water.new())
+	w.left = 100.0
+	w.right = 400.0
+	w.surface_y = 50.0
+	w.depth = 80.0
+	assert_that(plugin.call(&"_own_rect", w)).is_equal(Rect2(100, 50, 300, 80))
+	var t: Tear = auto_free(Tear.new())
+	t.size = Vector2(200, 100)
+	assert_that(plugin.call(&"_own_rect", t)).is_equal(Rect2(-100, -50, 200, 100))
+	assert_bool(plugin.call(&"_sized", t)).is_false()  # (scaled, not resized from its corner)
