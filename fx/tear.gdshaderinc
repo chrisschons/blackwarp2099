@@ -20,6 +20,11 @@ uniform vec2 parallax_offset = vec2(0.0);
 // Shape.
 uniform int blobs = 5;
 uniform float ball_radius = 0.3;
+// Each ball's own size: fixed differences (size_spread: up to ± that share) and a slow swell and
+// shrink (size_pulse: ± that share, at size_pulse_speed, each ball at its own rate and phase).
+uniform float size_spread = 0.0;
+uniform float size_pulse = 0.0;
+uniform float size_pulse_speed = 0.6;
 uniform float drift = 0.32;
 uniform float speed = 0.5;
 uniform float threshold = 1.0;
@@ -85,7 +90,12 @@ float field_at(vec2 p, float t) {
 		float k = float(i);
 		vec2 c = drift * vec2(sin(t * (0.7 + 0.13 * k) + k * 1.9), cos(t * (0.9 + 0.11 * k) + k * 2.7));
 		vec2 d = p - c;
-		f += ball_radius * ball_radius / max(dot(d, d), 1e-4);
+		// TearDef.ball_radius_at.
+		float hk = hash(vec2(k, 7.1));
+		float rk = ball_radius * (1.0 + size_spread * (hk * 2.0 - 1.0))
+			* (1.0 + size_pulse * sin(TIME * size_pulse_speed * (0.7 + 0.6 * hash(vec2(k, 3.3))) + k * 2.3));
+		rk = max(rk, 0.0);
+		f += rk * rk / max(dot(d, d), 1e-4);
 	}
 	return f * (1.0 + wobble * (vnoise(p * wobble_scale + vec2(TIME * wobble_speed, -TIME * wobble_speed * 0.7)) - 0.5));
 }

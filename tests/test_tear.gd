@@ -197,3 +197,24 @@ func test_broken_bits_are_joined_at_the_ring_and_gone_past_the_reach() -> void:
 	assert_float(TearDef.break_cut(0.9, 0.9)).is_greater(1.0)
 	assert_float(TearDef.break_cut(5.0, 0.9)).is_greater(1.0)
 	assert_bool(is_inf(TearDef.break_cut(0.0, 0.0))).is_true()
+
+
+func test_the_balls_vary_in_size_and_swell() -> void:
+	var d: TearDef = TearDef.new()
+	d.size_spread = 0.0
+	d.size_pulse = 0.0
+	for k: int in 5:
+		assert_float(d.ball_radius_at(k, 3.0)).is_equal_approx(d.ball_radius, EPS)
+	d.size_spread = 0.45
+	var sizes: Dictionary = {}
+	for k: int in 5:
+		var r: float = d.ball_radius_at(k, 0.0)
+		assert_float(r).is_between(d.ball_radius * 0.55 - EPS, d.ball_radius * 1.45 + EPS)
+		sizes[snappedf(r, 0.001)] = true
+	assert_int(sizes.size()).is_greater(2)
+	d.size_pulse = 0.3
+	assert_bool(is_equal_approx(d.ball_radius_at(1, 0.0), d.ball_radius_at(1, 2.0))).is_false()
+	d.size_spread = 1.0
+	d.size_pulse = 1.0
+	for t: int in 20:
+		assert_float(d.ball_radius_at(t % 5, t * 0.37)).is_greater_equal(0.0)

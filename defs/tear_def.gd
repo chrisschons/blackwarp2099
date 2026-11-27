@@ -11,6 +11,11 @@ extends Resource
 ## half size), how fast.
 @export_range(1, 8, 1) var blobs: int = 5
 @export_range(0.05, 1, 0.01) var ball_radius: float = 0.3
+## Each ball its own size: fixed differences (up to ± this share of ball_radius) and a slow swell and
+## shrink (± this share, at this speed; each ball at its own rate and phase). 0: all the same.
+@export_range(0, 1, 0.01) var size_spread: float = 0.45
+@export_range(0, 1, 0.01) var size_pulse: float = 0.3
+@export_range(0, 5, 0.05) var size_pulse_speed: float = 0.6
 @export_range(0, 1, 0.01) var drift: float = 0.32
 @export_range(0, 5, 0.05) var speed: float = 0.5
 ## The field level of its edge (higher: tighter) and how wide the dotted fringe is (× that level).
@@ -81,7 +86,7 @@ enum BreakStyle { STREAKS, LUMPS }
 
 ## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
 func apply(m: ShaderMaterial, quality: int = 2) -> void:
-	for n: String in ["blobs", "ball_radius", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
+	for n: String in ["blobs", "ball_radius", "size_spread", "size_pulse", "size_pulse_speed", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
 			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "break_reach", "break_scale", "break_speed", "break_style", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
@@ -139,6 +144,14 @@ static func break_cut(u: float, reach: float) -> float:
 	if reach <= 0.0:
 		return INF
 	return lerpf(0.42, 1.02, smoothstep(0.0, reach, u))
+
+
+## Ball k's radius at time t (fx/tear.gdshaderinc field_at).
+func ball_radius_at(k: int, t: float) -> float:
+	var hk: float = OilFilmDef.hash12(Vector2(k, 7.1))
+	var r: float = ball_radius * (1.0 + size_spread * (hk * 2.0 - 1.0)) \
+		* (1.0 + size_pulse * sin(t * size_pulse_speed * (0.7 + 0.6 * OilFilmDef.hash12(Vector2(k, 3.3))) + k * 2.3))
+	return maxf(r, 0.0)
 
 
 ## Where the other side is sampled for screen uv `uv` (0..1) on a screen `aspect` wide per high,
