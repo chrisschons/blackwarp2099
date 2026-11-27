@@ -127,6 +127,18 @@ const PINCH_Y: float = 40.0
 @export_range(0, 8, 0.25, "suffix:px") var outline: float = 0.0
 @export var ink: Color = Color("#0b1016")
 
+@export_group("Halftone")
+## Halftone over the base: a dot grid in the sheet's own space whose dots grow with slowly drifting
+## smooth noise. `dots`: the biggest dot (share of a cell; 0: off); its colour; the grid's spacing and
+## angle; the noise's patch size and drift speed; how much the noise rides the flow (0: stays put).
+@export_range(0, 1, 0.01) var dots: float = 0.0
+@export var dot_color: Color = Color.BLACK
+@export_range(2, 40, 0.5, "suffix:px") var dot_size: float = 7.0
+@export_range(0, 90, 1, "suffix:°") var dot_angle: float = 45.0
+@export_range(10, 1000, 1, "suffix:px") var dot_scale: float = 90.0
+@export_range(0, 2, 0.01) var dot_speed: float = 0.08
+@export_range(0, 1, 0.01) var dot_flow: float = 0.0
+
 @export_group("Oil")
 ## The oil film on the fall (plans/oil-and-tears.md OS2; content/oil/slick.tres). Empty: none (water).
 @export var film: OilFilmDef
@@ -404,6 +416,8 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
+	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_speed", "dot_flow"]:
+		m.set_shader_parameter(StringName(n), get(n))
 	m.set_shader_parameter(&"film_on", film != null)
 	if film != null:
 		film.apply(m)
@@ -412,6 +426,11 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"creep_fingers", creep_fingers)
 	m.set_shader_parameter(&"creep_speed", creep_speed)
 	m.set_shader_parameter(&"seam", seam)
+
+
+## The halftone dot's radius (share of a cell) where the noise is `n` (0..1), for `amount` (dots).
+static func dot_radius(n: float, amount: float) -> float:
+	return amount * 0.75 * smoothstep(0.3, 0.8, n)
 
 
 # ---------------- oil (OS2): the creep and the seam (fx/fall.gdshaderinc's twins) ----------------

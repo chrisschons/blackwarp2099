@@ -54,6 +54,15 @@ uniform int trail_start[2];
 uniform int trail_count[2];
 uniform float gap_reach = 280.0;  // the gap narrows and shuts this far below the body
 uniform float gap_round = 1.0;  // the gap's top arches down toward the walls by this × its half width
+// Halftone over the base (FallDef dots): a dot grid in the sheet's own space whose dots grow with
+// slowly drifting smooth noise, in dot_color. dots 0: off.
+uniform float dots = 0.0;            // the biggest dot, as a share of a full cell
+uniform vec4 dot_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float dot_size = 7.0;        // grid spacing, px
+uniform float dot_angle = 45.0;
+uniform float dot_scale = 90.0;      // noise patch size, px
+uniform float dot_speed = 0.08;      // how fast the noise drifts
+uniform float dot_flow = 0.0;        // 0: the noise stays put; 1: it rides the flow
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
@@ -262,6 +271,18 @@ void fragment() {
 	} else {
 		a = top_fade > 0.0 ? base_alpha * smoothstep(0.0, top_fade, y) : base_alpha;
 		c = base_color.rgb;
+		if (dots > 0.0) {
+			// FallDef.dot_radius: noise (two octaves, drifting) → the dot's radius here.
+			vec2 np = vec2(xn, mix(y, flow, dot_flow)) / max(dot_scale, 1.0)
+				+ vec2(TIME * dot_speed, -TIME * dot_speed * 0.6);
+			float n = vnoise(np) * 0.7 + vnoise(np * 2.1 + vec2(5.3, 1.7) - vec2(TIME * dot_speed * 0.5)) * 0.3;
+			float rr = dots * 0.75 * smoothstep(0.3, 0.8, n);
+			float da = radians(dot_angle);
+			vec2 g = mat2(vec2(cos(da), -sin(da)), vec2(sin(da), cos(da))) * vec2(xn, y) / max(dot_size, 1.0);
+			float dd = length(fract(g) - 0.5);
+			float aa = max(fwidth(dd), 0.001);
+			c = mix(c, dot_color.rgb, (1.0 - smoothstep(rr - aa, rr + aa, dd)) * step(0.001, rr));
+		}
 		if (under_alpha > 0.0 && layer(xn, y, tr, under_speed, 0.0, 113.9) > foam_cut) {
 			// The under layer over the base (both see-through).
 			c = mix(c, light_color.rgb, under_alpha / max(under_alpha + a * (1.0 - under_alpha), 0.0001));

@@ -21,7 +21,8 @@
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="18_water"]
 [ext_resource type="Script" uid="uid://uhyu6xluv63e" path="res://areas/pieces/oil_slick.gd" id="20_os"]
 [ext_resource type="Script" uid="uid://d2d1ptej88x1m" path="res://areas/pieces/waterfall.gd" id="21_fall"]
-[ext_resource type="Resource" uid="uid://cgnm7tc6tw7dh" path="res://content/falls/oil.tres" id="22_oilfall"]
+[ext_resource type="Script" uid="uid://c14yuelgwmvq2" path="res://defs/fall_def.gd" id="21_tllu8"]
+[ext_resource type="Resource" uid="uid://co6kt6gbwn62x" path="res://content/falls/oil.tres" id="22_oilfall"]
 [ext_resource type="Script" uid="uid://bm0w6rerox7se" path="res://areas/pieces/tear.gd" id="24_tear"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
@@ -42,6 +43,21 @@ atmosphere = ExtResource("10_cave")
 script = ExtResource("9_dk")
 y = 3000.0
 atmosphere = ExtResource("11_deep")
+
+[sub_resource type="Resource" id="Resource_23ii0"]
+script = ExtResource("21_tllu8")
+foam = Color(0.62, 0.34, 0.88, 1)
+base = Color(0, 0, 0, 1)
+base_alpha = 1.0
+top_fade = 0.0
+speed = 20.0
+accel = 601.0
+foam_layers = 2
+foam_cut = 0.66
+foam_width = 21.0
+edge_foam = 14.0
+band_rate = 0.0
+stir = 0.0
 
 [node name="down" type="Node2D" unique_id=1343575783]
 editor_description = "The underground test area (plans/underground.md, plans/oil-and-tears.md). time is Depth: the look follows the player's height (Depth > depth_keys: own at 500, cave at 1400, deep at 3000).
@@ -274,9 +290,9 @@ lip_push = 10.0
 look = ExtResource("22_oilfall")
 
 [node name="OilFall2" type="Node2D" parent="Pieces" unique_id=598457129]
-position = Vector2(805, 194)
+position = Vector2(756, 113)
 rotation = 3.1415925
-scale = Vector2(1, -1)
+scale = Vector2(1.0000001, -1.0000001)
 script = ExtResource("21_fall")
 width = 75.0
 length = 264.0
@@ -284,6 +300,19 @@ spread = 0.0
 lip_push = 0.0
 pollution = 0.31
 look = ExtResource("22_oilfall")
+
+[node name="OilFall3" type="Node2D" parent="Pieces" unique_id=104961352]
+position = Vector2(286.9667, 175.3871)
+rotation = 3.1415925
+scale = Vector2(1.0000002, -1.0000002)
+script = ExtResource("21_fall")
+width = 75.0
+length = 1000.0
+find_bottom = false
+spread = 0.0
+lip_push = 0.0
+pollution = 0.31
+look = SubResource("Resource_23ii0")
 
 [node name="FloorSlick" type="Node2D" parent="Pieces" unique_id=1267408373]
 script = ExtResource("20_os")

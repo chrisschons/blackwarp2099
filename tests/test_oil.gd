@@ -190,12 +190,12 @@ func test_the_film_option_reaches_the_fall_shader() -> void:
 	assert_bool(m.get_shader_parameter(&"film_on")).is_true()
 
 
-func test_the_oil_fall_is_a_black_fall_with_purple_edges_and_drops() -> void:
+func test_the_oil_fall_is_deep_purple_with_black_edges() -> void:
 	var oil: FallDef = load("res://content/falls/oil.tres")
 	assert_object(oil.film).is_null()
-	assert_float(oil.base.get_luminance()).is_less(0.05)
-	assert_float(oil.foam.b).is_greater(oil.foam.g)
-	assert_float(oil.foam.r).is_greater(oil.foam.g)
+	assert_float(oil.foam.get_luminance()).is_less(0.05)
+	assert_float(oil.base.b).is_greater(oil.base.g)
+	assert_float(oil.base.r).is_greater(oil.base.g)
 	assert_float(oil.base_alpha).is_equal(1.0)
 	assert_dict(oil.bottom_effects("water")).is_empty()
 	assert_object(oil.enter_effect).is_null()
@@ -251,3 +251,15 @@ func test_pollution_moves_the_creep_and_the_pool_together() -> void:
 	assert_float(float(m.get_shader_parameter(&"creep_height"))).is_equal_approx(0.175, EPS)
 	assert_float(w.film_amount).is_equal_approx(0.4, EPS)
 	assert_float(float(m.get_shader_parameter(&"pool_film"))).is_equal_approx(0.4, EPS)
+
+
+func test_the_base_halftone_grows_with_the_noise() -> void:
+	assert_float(FallDef.dot_radius(0.2, 0.7)).is_equal(0.0)
+	assert_float(FallDef.dot_radius(0.9, 0.7)).is_equal_approx(0.525, EPS)
+	assert_float(FallDef.dot_radius(0.55, 0.7)).is_between(0.01, 0.52)
+	assert_float(FallDef.dot_radius(0.9, 0.0)).is_equal(0.0)
+	var m: ShaderMaterial = ShaderMaterial.new()
+	(load("res://content/falls/oil.tres") as FallDef).apply(m)
+	assert_float(float(m.get_shader_parameter(&"dots"))).is_greater(0.0)
+	(load("res://content/falls/water.tres") as FallDef).apply(m)
+	assert_float(float(m.get_shader_parameter(&"dots"))).is_equal(0.0)
