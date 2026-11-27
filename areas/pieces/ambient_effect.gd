@@ -56,6 +56,7 @@ var _lands_t: float = 0.0
 ## shader runs the stages and (lit) its layer's look, fed by the area (Area.track_look).
 var _group: CanvasGroup
 var _drawer: Node2D
+var _refract: ShaderMaterial  ## heat haze (an effect with a refract layer and no group stages)
 
 
 func _enter_tree() -> void:
@@ -86,11 +87,28 @@ func _ready() -> void:
 		add_child(_group)
 		if effect.lit and _area != null:
 			_area.track_look(_group.material, self)
+	elif effect != null:
+		_refract = refract_material(effect)
+		if _refract != null:
+			material = _refract
 
 
 func _exit_tree() -> void:
 	if _group != null and _area != null:
 		_area.untrack_look(_group.material)
+
+
+## A heat-haze material for an effect with a refract layer (its particles show what's behind them
+## bent, as Fx does for played effects), else null.
+static func refract_material(e: EffectDef) -> ShaderMaterial:
+	for L: EffectLayer in e.layers:
+		if L.kind == EffectLayer.Kind.SHADER and L.shader == &"refract":
+			var m: ShaderMaterial = ShaderMaterial.new()
+			m.shader = Fx.REFRACT_SHADER
+			for k: Variant in L.params:
+				m.set_shader_parameter(StringName(k), L.params[k])
+			return m
+	return null
 
 
 ## (Tests.) The shader group's material, or null.
@@ -203,6 +221,8 @@ func _physics_process(delta: float) -> void:
 		Fx.feed_group(_group.material, get_viewport(), _t)
 		_drawer.queue_redraw()
 	else:
+		if _refract != null:
+			Fx.feed_group(_refract, get_viewport(), _t)
 		queue_redraw()
 
 

@@ -9,21 +9,47 @@
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_oaxhq"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_ao0wv"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_m2n6v"]
+[ext_resource type="Script" path="res://defs/depth_key.gd" id="9_dk"]
+[ext_resource type="Resource" path="res://content/atmospheres/cave.tres" id="10_cave"]
+[ext_resource type="Resource" path="res://content/atmospheres/deep.tres" id="11_deep"]
+[ext_resource type="Script" path="res://areas/pieces/player_light.gd" id="12_pl"]
+[ext_resource type="Script" path="res://areas/pieces/light_zone.gd" id="13_lz"]
+[ext_resource type="Script" path="res://areas/pieces/ambient_effect.gd" id="14_ae"]
+[ext_resource type="Resource" path="res://content/effects/sequin-glints.tres" id="15_glints"]
+[ext_resource type="Resource" path="res://content/effects/embers.tres" id="16_embers"]
+[ext_resource type="Resource" path="res://content/effects/lava-haze.tres" id="17_haze"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_3rxer")
 background = Color(0.3010321, 0.02321327, 0.5003223, 1)
 background_strength = 28
 
+[sub_resource type="Resource" id="DepthKey_top"]
+script = ExtResource("9_dk")
+y = 500.0
+
+[sub_resource type="Resource" id="DepthKey_cave"]
+script = ExtResource("9_dk")
+y = 1400.0
+atmosphere = ExtResource("10_cave")
+
+[sub_resource type="Resource" id="DepthKey_deep"]
+script = ExtResource("9_dk")
+y = 2700.0
+atmosphere = ExtResource("11_deep")
+
 [node name="down" type="Node2D" unique_id=1343575783]
-editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
-Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
-To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200).
-Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
+editor_description = "The underground test area (plans/underground.md, plans/oil-and-tears.md). time is Depth: the look follows the player's height (Depth > depth_keys: own at 500, cave at 1400, deep at 2700).
+Top to bottom: the start ledge; the crystal shelf (a crystal LightZone with glints); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it."
 script = ExtResource("1_efis1")
 id = &"down"
 size = Vector2(1100, 3400)
 atmosphere = SubResource("Resource_idf1s")
+time = 3
+rain_exposure = 0.0
+depth_keys = Array[ExtResource("9_dk")]([SubResource("DepthKey_top"), SubResource("DepthKey_cave"), SubResource("DepthKey_deep")])
+depth_preview = 1400.0
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 layer = -10
@@ -71,6 +97,44 @@ script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
+[node name="CrystalShelf" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 1760, 330, 1760, 400, 1790, 380, 1830, 0, 1830)
+script = ExtResource("5_ww5g4")
+solid = true
+outlined = true
+
+[node name="Crystals" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.36, 0.62, 0.78, 1)
+polygon = PackedVector2Array(40, 1760, 70, 1660, 95, 1760, 120, 1760, 160, 1600, 190, 1760, 215, 1760, 240, 1690, 262, 1760, 290, 1760, 318, 1712, 340, 1762)
+script = ExtResource("5_ww5g4")
+outlined = true
+
+[node name="RightLedge" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(640, 2240, 1100, 2240, 1100, 2310, 700, 2310)
+script = ExtResource("5_ww5g4")
+solid = true
+outlined = true
+
+[node name="LeftBank" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.2, 0.15, 0.17, 1)
+polygon = PackedVector2Array(0, 3110, 200, 3110, 270, 3200, 260, 3400, 0, 3400)
+script = ExtResource("5_ww5g4")
+solid = true
+outlined = true
+
+[node name="RightBank" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.2, 0.15, 0.17, 1)
+polygon = PackedVector2Array(860, 3130, 1100, 3130, 1100, 3400, 840, 3400, 830, 3200)
+script = ExtResource("5_ww5g4")
+solid = true
+outlined = true
+
+[node name="LavaStandIn" type="Polygon2D" parent="Layers/0 play" groups=["glow"]]
+color = Color(1, 0.45, 0.12, 1)
+polygon = PackedVector2Array(240, 3210, 850, 3210, 850, 3400, 240, 3400)
+
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_ut60c")
@@ -90,6 +154,61 @@ script = ExtResource("7_ao0wv")
 to = &"rail"
 at = &"start"
 size = Vector2(1100, 150)
+
+[node name="PlayerLight" type="PointLight2D" parent="Pieces"]
+position = Vector2(523, 216)
+script = ExtResource("12_pl")
+
+[node name="CrystalLight" type="PointLight2D" parent="Pieces"]
+position = Vector2(190, 1690)
+color = Color(0.55, 0.85, 1, 1)
+script = ExtResource("13_lz")
+strength = 0.8
+edge = 0.45
+rim_width = 4.0
+line_dist = 5.0
+line_mode = 1
+hold = 0.55
+kind = 1
+size = Vector2(440, 260)
+spill = 160.0
+inside_fade = 0.35
+
+[node name="CrystalGlints" type="Node2D" parent="Pieces"]
+script = ExtResource("14_ae")
+effect = ExtResource("15_glints")
+cap = 60
+
+[node name="Shape" type="Polygon2D" parent="Pieces/CrystalGlints"]
+polygon = PackedVector2Array(40, 1760, 70, 1660, 95, 1760, 120, 1760, 160, 1600, 190, 1760, 215, 1760, 240, 1690, 262, 1760, 290, 1760, 318, 1712, 340, 1762)
+
+[node name="LavaLight" type="PointLight2D" parent="Pieces"]
+position = Vector2(545, 3215)
+color = Color(1, 0.45, 0.15, 1)
+script = ExtResource("13_lz")
+strength = 1.1
+edge = 0.4
+rim_width = 5.0
+line_dist = 6.0
+line_mode = 1
+hold = 0.7
+kind = 2
+size = Vector2(760, 420)
+centre = Vector2(0, -150)
+spill = 220.0
+inside_fade = 0.75
+
+[node name="Embers" type="Node2D" parent="Pieces"]
+position = Vector2(545, 3205)
+script = ExtResource("14_ae")
+effect = ExtResource("16_embers")
+cap = 120
+
+[node name="HeatHaze" type="Node2D" parent="Pieces"]
+position = Vector2(545, 3190)
+script = ExtResource("14_ae")
+effect = ExtResource("17_haze")
+cap = 60
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

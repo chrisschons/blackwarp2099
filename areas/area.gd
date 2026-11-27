@@ -42,8 +42,9 @@ const OUTLINE_PX: float = 3.0
 			atmosphere.changed.connect(apply_air)
 		apply_air()
 ## Live: follows the world clock as you play. Held (towns): the time you arrived; the clock pauses
-## while you're here. Fixed: `atmosphere` as it is, whatever the time. The editor shows live and
-## held areas at the cycle's preview hour.
+## while you're here. Fixed: `atmosphere` as it is, whatever the time. Depth (the underground): the
+## look set at heights (Depth > depth_keys), blended by the player's height, whatever the time. The
+## editor shows live and held areas at the cycle's preview hour, depth areas at `depth_preview`.
 @export var time: TimeMode = TimeMode.LIVE:
 	set(v):
 		time = v
@@ -75,11 +76,30 @@ const OUTLINE_PX: float = 3.0
 @export var weather_override: WeatherOverride = WeatherOverride.WORLD
 @export var override_weather: WeatherDef
 @export_range(0, 1, 0.01) var override_rain: float = 0.6
+@export_group("Depth")
+## With `time` Depth: the looks at heights (world y in the area), each the area's own atmosphere
+## or an overlay on it (content/atmospheres/cave.tres, deep.tres). Between keys they blend.
+@export var depth_keys: Array[DepthKey] = []:
+	set(v):
+		depth_keys = v
+		apply_air()
+## Whose height picks the look: the player's, or the middle of the camera's view.
+@export var depth_follow: DepthFollow = DepthFollow.PLAYER
+## How fast the look follows that height (seconds to get most of the way; 0: at once).
+@export_range(0, 10, 0.05, "suffix:s") var depth_ease: float = 1.2
+## The height the editor shows the look at.
+@export var depth_preview: float = 0.0:
+	set(v):
+		depth_preview = v
+		apply_air()
 @export_group("")
 
 enum Category { NORMAL, PEACEFUL }
 enum WeatherOverride { WORLD, FIXED, DRY }
-enum TimeMode { LIVE, HELD, FIXED }
+enum TimeMode { LIVE, HELD, FIXED, DEPTH }
+enum DepthFollow { PLAYER, CAMERA }
+## Depth areas: the look is redrawn when the blend between two keys moves this much.
+const DEPTH_STEP: float = 0.01
 ## The clock moves this many hours before the look is redrawn.
 const TIME_STEP: float = 0.01
 
@@ -114,6 +134,9 @@ var _masked: Dictionary = {}  ## item with a glow mask (AtmosphereDef.is_masked)
 var _looks: Dictionary = {}  ## materials fed a layer's look (track_look) → their depth
 var _time_air: AtmosphereDef  ## the day cycle's look at _time_hour (live and held areas)
 var _time_hour: float = -1.0
+var _depth_air: AtmosphereDef  ## depth areas: the look at _depth_y (null: make it again)
+var _depth_y: float = NAN  ## the height the look follows, eased (NAN: not yet)
+var _depth_drawn: Array = [-1, -1, -1.0]  ## the keys and blend _depth_air was made for
 var _glow_now: float = 0.0
 ## Editor only: draws the room's bounds over everything (not saved: it has no owner).
 var _bounds: Node2D
@@ -233,6 +256,7 @@ func _process(delta: float) -> void:
 	WorldTime.tick(delta)
 	WorldWeather.tick(delta)
 	_follow_time()
+	_follow_depth(delta)
 	_ease_air(delta)
 	if _layers.is_empty():
 		return
@@ -277,6 +301,64 @@ func _follow_time() -> void:
 		_air_drawn = [null, -1.0, -1.0]
 
 
+## Depth areas: the followed height eases toward the player's (or the view's middle); when the
+## blend between keys has moved DEPTH_STEP, the look is made again and redrawn.
+func _follow_depth(delta: float) -> void:
+	if time != TimeMode.DEPTH or depth_keys.is_empty():
+		return
+	var target: float = depth_target()
+	if is_nan(target):
+		return
+	_depth_y = DepthKey.ease_toward(_depth_y, target, delta, depth_ease)
+	var at: Array = _depth_at(_depth_y)
+	if at[0] != _depth_drawn[0] or at[1] != _depth_drawn[1] or not is_equal_approx(at[2], _depth_drawn[2]):
+		_depth_air = null
+		_air_drawn = [null, -1.0, -1.0]
+
+
+## The height the depth look follows now (world y in the area; NAN: nothing to follow).
+func depth_target() -> float:
+	var p: Player = Combat.current.player if Combat.current != null else null
+	if depth_follow == DepthFollow.PLAYER and p != null and is_instance_valid(p):
+		return to_local(p.global_position).y
+	if not is_inside_tree() or get_viewport() == null:
+		return NAN
+	return to_local(view_rect().get_center()).y
+
+
+## The depth look's height now (the followed one, eased; the editor's preview in the editor).
+func depth_now() -> float:
+	if Engine.is_editor_hint() or is_nan(_depth_y):
+		return depth_preview
+	return _depth_y
+
+
+## [key above, key below, blend in DEPTH_STEP steps] at height `y`.
+func _depth_at(y: float) -> Array:
+	var ys: Array[float] = []
+	for k: DepthKey in depth_keys:
+		ys.append(k.y if k != null else INF)
+	var b: Array = DepthKey.between(ys, y)
+	return [b[0], b[1], snappedf(b[2], DEPTH_STEP)]
+
+
+func _depth_look() -> AtmosphereDef:
+	if depth_keys.is_empty():
+		return null
+	if _depth_air == null:
+		var at: Array = _depth_at(depth_now())
+		_depth_drawn = at
+		var ys: Array[float] = []
+		for k: DepthKey in depth_keys:
+			ys.append(k.y if k != null else INF)
+		# The snapped blend's height, so the look only changes in DEPTH_STEP steps.
+		var y: float = depth_now()
+		if at[0] >= 0 and at[0] != at[1]:
+			y = lerpf(ys[at[0]], ys[at[1]], at[2])
+		_depth_air = DepthKey.look_at(depth_keys, y, _own_air())
+	return _depth_air
+
+
 ## How bright glow things are now (the look's glow, with a zone's blend): LampGlow reads it.
 func glow_now() -> float:
 	return _glow_now
@@ -316,7 +398,11 @@ func keep_look(item: CanvasItem) -> void:
 ## atmosphere (its day; dusk and night are overlays on it); fixed (or no cycle), the area's own,
 ## else a subtle default.
 func air() -> AtmosphereDef:
-	if time != TimeMode.FIXED:
+	if time == TimeMode.DEPTH:
+		var d: AtmosphereDef = _depth_look()
+		if d != null:
+			return d
+	elif time != TimeMode.FIXED:
 		var t: AtmosphereDef = _time_look()
 		if t != null:
 			return t
@@ -350,6 +436,7 @@ func apply_air() -> void:
 		return
 	HitchLog.note(&"air", "apply")
 	_time_air = null
+	_depth_air = null
 	for layer: Node in _air_mats:
 		if is_instance_valid(layer):
 			_tint(layer, null)
