@@ -54,6 +54,8 @@
 [ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="64_wanda"]
 [ext_resource type="Script" uid="uid://cfm4hxryajn5m" path="res://areas/pieces/rain.gd" id="rain_rn1"]
 [ext_resource type="Resource" path="res://content/effects/smoke-rain.tres" id="smoke_rain"]
+[ext_resource type="Script" path="res://areas/pieces/waterfall.gd" id="wf1_script"]
+[ext_resource type="Resource" path="res://content/falls/water.tres" id="wf1_water"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
@@ -336,6 +338,14 @@ refraction = 18.5
 clear = 0.47
 foam_width = 6.0
 skim_height = 10.0
+
+[node name="Waterfall" type="Node2D" parent="Layers/0 play"]
+position = Vector2(850, 585)
+script = ExtResource("wf1_script")
+width = 46.0
+spread = 24.0
+lip_push = 22.0
+look = ExtResource("wf1_water")
 
 [node name="Bone_floating" type="Sprite2D" parent="Layers/0 play" unique_id=250043281]
 position = Vector2(1800, 808)
