@@ -540,3 +540,13 @@ func test_foam_churns_on_top_of_a_body_over_it() -> void:
 	f.leave(body.get_instance_id())
 	assert_bool(ae.playing).is_false()
 	assert_bool(f._inside.is_empty()).is_true()
+
+
+func test_refract_shear_reaches_the_shader() -> void:
+	var l: FallDef = FallDef.new()
+	l.refract = 10.0
+	l.refract_shear = 0.8
+	var m: ShaderMaterial = ShaderMaterial.new()
+	l.apply(m)
+	assert_float(float(m.get_shader_parameter(&"refract_shear"))).is_equal_approx(0.8, 0.0001)
+	assert_float(FallDef.new().refract_shear).is_equal(0.0)

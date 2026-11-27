@@ -46,6 +46,7 @@ uniform float outline = 0.0;   // screen px
 uniform vec4 ink_color : source_color = vec4(0.04, 0.06, 0.09, 1.0);
 uniform bool self_lit = false;
 uniform float refract = 0.0;   // screen px
+uniform float refract_shear = 0.0;  // 0: a round wobble; 1: vertical shear in thin columns
 uniform float clear = 0.0;
 // The gaps under bodies (plans/waterfall-gap.md): each body's trail through the sheet, oldest first:
 // x, y (the sheet's UV space), s (its phase: travel(y) - t), r (the gap's half width). Body k's
@@ -343,9 +344,21 @@ void fragment() {
 	c = mix(c, hz, amount);
 #ifdef REFRACT
 	if (refract > 0.0) {
-		vec2 off = vec2(vnoise(vec2(xn / 30.0, flow / 40.0)), vnoise(vec2(xn / 30.0 + 9.0, flow / 40.0))) - 0.5;
+		// FallDef.refract_offset: a round wobble, sheared toward thin vertical streaks by refract_shear
+		// (what's behind is dragged up and down in columns that ride the flow, mostly not sideways).
+		vec2 round_off = vec2(vnoise(vec2(xn / 30.0, flow / 40.0)), vnoise(vec2(xn / 30.0 + 9.0, flow / 40.0))) - 0.5;
+		float rv = fall_length / max(travel(fall_length), 0.0001);
+		float ra = (tr - time) * rv;
+		float col = vnoise(vec2(xn / 7.0, ra / 140.0)) * 0.7 + vnoise(vec2(xn / 3.0 + 5.0, ra / 90.0)) * 0.3 - 0.5;
+		vec2 off = mix(round_off, vec2(round_off.x * 0.15, col * 1.6), refract_shear);
 		vec3 behind = textureLod(screen_texture, SCREEN_UV + off * 2.0 * refract * SCREEN_PIXEL_SIZE, 0.0).rgb;
-		c = mix(c, behind, clear);
+		if (a < 1.0) {
+			// See-through parts: the base over the bent background (instead of over the real one).
+			c = mix(behind, c, a);
+			a = 1.0;
+		} else {
+			c = mix(c, behind, clear);
+		}
 	}
 #endif
 	COLOR = vec4(c, a * cover);

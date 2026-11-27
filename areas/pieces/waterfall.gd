@@ -86,6 +86,7 @@ const ROW_STEP: float = 40.0
 		_restyle()
 
 var _sheet: Node2D
+var _copy: BackBufferCopy  ## a fresh screen copy before the sheet when it refracts
 var _mat: ShaderMaterial
 var _area: Area
 var _t: float = 0.0
@@ -143,6 +144,11 @@ func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	# The sheet is an internal child (never saved; the area's light leaves it alone, so it keeps
 	# its own shader).
+	# With refract on, the sheet reads the screen; a copy made right before it keeps that the scene
+	# behind (the back buffer may hold an effect group's own drawing otherwise).
+	_copy = BackBufferCopy.new()
+	_copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(_copy, false, INTERNAL_MODE_FRONT)
 	_sheet = Node2D.new()
 	_sheet.material = _mat
 	_sheet.draw.connect(_draw_sheet)
@@ -769,6 +775,8 @@ func _reshape() -> void:
 	_mat.set_shader_parameter(&"far_mist", L().far_mist if is_far() else 0.0)
 	_mat.set_shader_parameter(&"spread", spread)
 	_mat.set_shader_parameter(&"fall_length", fall_length)
+	if _copy != null:
+		_copy.visible = L().refract > 0.0
 	_feed_pool()
 	_sheet.queue_redraw()
 

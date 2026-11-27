@@ -184,7 +184,11 @@ const PINCH_Y: float = 40.0
 @export var glow: bool = false
 ## Bends what's behind it (px; 0: off). Heat haze for lava; water leaves it off.
 @export_range(0, 40, 0.5, "suffix:px") var refract: float = 0.0
-## How much of what's behind shows through (only with refract on).
+## 0: the bend is a round wobble; 1: vertical shear (what's behind dragged up and down in thin
+## columns riding the flow).
+@export_range(0, 1, 0.01) var refract_shear: float = 0.0
+## How much of what's behind shows through the opaque parts (only with refract on; the see-through
+## parts already show it, bent, by their alpha).
 @export_range(0, 1, 0.01) var clear: float = 0.0
 
 
@@ -440,6 +444,7 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"self_lit", not takes_light())
 	m.set_shader_parameter(&"refract", refract)
 	m.set_shader_parameter(&"clear", clear)
+	m.set_shader_parameter(&"refract_shear", refract_shear)
 	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
