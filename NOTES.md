@@ -2117,3 +2117,24 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** rail, the fall by the big rock: the foam at the base, spray, the band spreading on the water, the water staying calm. Tune `fall-foam.tres` / `fall-mist.tres` and the band settings in `water.tres`. Try `cel` on rail's water. Day and night.
 
 **Next:** WF3 (flying through it, front-layer occlusion, wind sway, sizes, far falls, sound).
+
+## WF3: through it, size and sound (2026-11-26). `plans/waterfall.md`.
+
+- **Parting:** the player and enemies on the sheet stamp gaps (every 0.03 s; up to 16) in the fall's own space; one body's stamps join into a **tunnel** along its path (the shader measures to the segment between them), each closing over `gap_close` (0.5 s, slowly at first) so the tunnel shuts from its old end. A white rim (`gap_rim`) edges it; `gap_size` 2.4 × the body's radius (1.6 hid under the player's sprite). Going in and coming out play `enter_effect` (`splash.tres`); **signals `body_entered` / `body_exited`** are the hook for lava damage later.
+- **Shots:** `Area.falls` lists the falls; bullets call `Waterfall.shot_through(from, to)` each step and a shot crossing the sheet's edge plays `shot_effect` (`spray.tres`, small) and carries on (own budget, 8 a second).
+- **In front of the player:** `occlude` FADE or OUTLINE makes an `Occluder` with the fall as its target. `Occlusion.screen_rect` now asks any target with an `occlusion_rect()` for its box (the fall gives its sheet's). HALFTONE/BOTH aren't supported on a fall (warning). **Not checked visually** (no front-layer fall in rail).
+- **Wind:** the bottom sways with the area's wind at the bottom (`sway` 0.25 px per px/s, `sway_max` 60, eased; the lip stays put; storms give more since `Area.wind()` adds the weather). Rail's fall sways ~16 px.
+- **Far falls:** `detail` AUTO = far on any back layer (FULL / FAR to force). Far: the shader alone, no bottom particles, no parting, no roar; a flat **mist dome** drawn in the shader at the bottom (`far_mist` 36 px, foam colour at `mist_alpha`), hazed by its layer. Checked with one placed on `-300` from a script (not saved in rail).
+- **Wet:** with `Area.wet_now()` up, the fall is up to `wet_width` (20%) wider and runs up to `wet_speed` (30%) faster. The speed runs the shader's clock faster rather than changing `speed`, which would jump the pattern.
+- **Sound:** a looping roar (`waterfall_roar`, flat, on SFX) at `roar_gain`: 0 past `roar_range` (900 px, × √size), rising to beside the sheet; bigger falls louder and heard further; ×0.35 with the player under water. **Placeholder:** 6 s of generated rumble + hiss (`content/sounds/wav/waterfall_roar.wav`, loop on). Not muffled indoors.
+- **Sizes (how to set the piece, no presets):**
+  - *Trickle:* `width` 8–16, `spread` 0–4, `lip_push` 4–8; in the look lower `speed`/`accel` or leave; foam_band small; no mist effect; `roar_volume` low or the size keeps it quiet.
+  - *Medium:* `width` 40–80, `spread` ~20 (the old rail fall).
+  - *Big:* `width` 200–500 (your 470 in rail), `spread` 0–40; bottom effects and rates scale with width; add the mist effect back for spray clouds; the roar carries further on its own.
+- Your WF2 tuning is kept (`water.tres`: no mist effect, under layer 0.23, 2 foam layers, etc.); I only added `enter_effect` and `shot_effect`. The WF2 test now uses its own look (it assumed the mist).
+- Tests (`tests/test_waterfall.gd`, now 31): a gap is there and gone after its close time; the radius curve; the cap; a body's gaps join into a tunnel (another body's don't); a far fall plays no particles; AUTO is far on a back layer; the roar falls with distance and is 0 past range (bigger: louder, further); wet widens and speeds; sway (none at the lip, capped); shots splash crossing in or out, not inside or past or when far; the occlusion box covers the sheet. Water, bullets and occlusion suites pass.
+- **Not measured:** the cost (hitch log); I didn't get a playtest run with the hitch log in this session.
+
+**To try:** fly through rail's big fall (the tunnel behind you, splashes in and out), shoot through it, stand near and far for the roar (placeholder). Put a small fall on a back layer for the far look; a fall on layer 200 with `occlude` FADE/OUTLINE. Rain on: wider and faster.
+
+**Next:** your review; then the lava parts go to `plans/underground.md`.

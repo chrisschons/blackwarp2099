@@ -11,6 +11,16 @@ extends Node2D
 ## Where it lands (WF2): its look's foam, mist and spray effects loop at the bottom (and a landing
 ## splash on terrain); on water, a foam band of flat patches spreads out on the surface and the water
 ## gets drawn-only ripples there (Water.stir: the springs are never pushed, so it stays calm).
+## WF3: bodies flying through part the sheet (gaps that close behind them, a splash going in and
+## out; `body_entered` / `body_exited` for a hazard later), shots crossing it splash, the bottom sways
+## with the wind, it runs wider and faster while the area is wet, and it roars by distance. On a back
+## layer (`detail` AUTO) it's far: the shader alone, its mist drawn in the shader, no particles.
+## `occlude` FADE or OUTLINE keeps the player readable behind a fall on a front layer.
+
+signal body_entered(body: Node2D)
+signal body_exited(body: Node2D)
+
+enum Detail { AUTO, FULL, FAR }
 
 const SHADER: Shader = preload("res://fx/fall.gdshader")
 const SHADER_REFRACT: Shader = preload("res://fx/fall_refract.gdshader")
@@ -50,6 +60,13 @@ const ROW_STEP: float = 40.0
 	set(v):
 		lip_push = v
 		_reshape()
+## FULL: particles at the bottom; FAR: the shader alone (a distant fall); AUTO: far on back layers.
+@export var detail: Detail = Detail.AUTO:
+	set(v):
+		detail = v
+		_restyle()
+## In front of the player (a front layer): FADE or OUTLINE (Occluder); NONE: nothing.
+@export var occlude: Occluder.Mode = Occluder.Mode.NONE
 ## Its look: content/falls/water.tres (the default), lava later.
 @export var look: FallDef:
 	set(v):
@@ -84,6 +101,23 @@ const MAX_PATCHES: int = 48
 const BOTTOM_WIDTH: float = 60.0
 ## Most particles each bottom effect keeps at once (for a BOTTOM_WIDTH fall; wider: more).
 const BOTTOM_CAPS: Dictionary = { "foam": 80, "mist": 24, "spray": 40, "landing": 40 }
+## Gaps: at most this many (the shader's array), one stamped per body this often while inside.
+const MAX_GAPS: int = 16
+const GAP_EVERY: float = 0.03
+## A medium fall (for the roar's size): this wide × this long.
+const ROAR_SIZE: float = 60.0 * 250.0
+const ROAR_UNDER: float = 0.35  ## the roar's gain with the player under water
+
+## Gaps where bodies passed: { p (the sheet's UV space), r, age, body (instance id), link (joined to
+## the gap before it: one tunnel along the body's path) }.
+var gaps: Array[Dictionary] = []
+var _inside: Dictionary = {}  ## body instance id → { body, stamp (s since its last gap) }
+var _sway: float = 0.0  ## the bottom's sway now (px)
+var _wet: float = 0.0  ## the area's wetness, eased
+var _wet_t: float = 0.0
+var shot_fx: FxBudget = FxBudget.new(8.0, 4.0)
+var _setup: bool = false
+var _roaring: bool = false
 
 
 func _ready() -> void:
@@ -102,12 +136,25 @@ func _ready() -> void:
 	_area = Area.current(self)
 	if _area != null:
 		_area.track_look(_mat, self)
+		if not _area.falls.has(self):
+			_area.falls.append(self)
+	if occlude == Occluder.Mode.FADE or occlude == Occluder.Mode.OUTLINE:
+		var o: Occluder = Occluder.new()
+		o.mode = occlude
+		o.targets = [self]
+		add_child(o, false, INTERNAL_MODE_BACK)
+	elif occlude != Occluder.Mode.NONE:
+		push_warning("Waterfall: occlude %s isn't supported (only FADE or OUTLINE)" % Occluder.Mode.keys()[occlude])
 
 
 func _exit_tree() -> void:
 	if _area != null and _mat != null:
 		_area.untrack_look(_mat)
+		_area.falls.erase(self)
 	_clear_bottom()
+	if _roaring:
+		Sfx.hold(_roar_key(), L().roar, false)
+		_roaring = false
 
 
 func _notification(what: int) -> void:
@@ -120,19 +167,237 @@ func L() -> FallDef:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	var l: FallDef = L()
+	# Wet: it runs faster by running its clock faster (changing the speed would jump the pattern).
+	_t += delta * (l.wet_speed_k(_wet) if not Engine.is_editor_hint() else 1.0)
 	_mat.set_shader_parameter(&"time", _t)
+	if Engine.is_editor_hint():
+		return
 	if _band != null:
 		_step_band(delta)
+	if not gaps.is_empty():
+		step_gaps(delta)
+	_follow_wind(delta)
+	_follow_wet(delta)
+	_roar()
 
 
-func _physics_process(_delta: float) -> void:
-	# Terrain is found once the physics space is ready (the first physics frame).
-	set_physics_process(false)
-	if find_bottom:
-		_ground_y = _find_ground()
+func _physics_process(delta: float) -> void:
+	shot_fx.refill(delta)
+	if not _setup:
+		# Terrain is found once the physics space is ready (the first physics frame).
+		_setup = true
+		if find_bottom:
+			_ground_y = _find_ground()
+			_reshape()
+		_build_bottom()
+	if not is_far():
+		_watch_bodies(delta)
+
+
+## Far: the shader alone (no particles, no parting, no roar): set, or AUTO on a back layer.
+func is_far() -> bool:
+	if detail != Detail.AUTO:
+		return detail == Detail.FAR
+	return is_inside_tree() and Area._depth_above(self) < 0.0
+
+
+## The fall's width at the lip now (wider while wet).
+func width_now() -> float:
+	return width * L().wet_width_k(_wet)
+
+
+## Own space → the sheet's UV space (across from the centre line, the arc and sway taken off; down).
+func to_sheet(local: Vector2) -> Vector2:
+	var y: float = local.y
+	return Vector2(local.x - arc_x(y, lip_push, arc_drop(lip_push)) - FallDef.sway_at(y, fall_length, _sway), y)
+
+
+## True when a point in the sheet's UV space is on the sheet (`grow` px past its sides).
+func on_sheet(uv: Vector2, grow: float = 0.0) -> bool:
+	return uv.y >= 0.0 and uv.y <= fall_length and absf(uv.x) <= half_width(uv.y, width_now(), spread, fall_length) + grow
+
+
+## True when global p is on the sheet.
+func covers_global(gp: Vector2) -> bool:
+	return on_sheet(to_sheet(to_local(gp)))
+
+
+## The bodies near it: going in or out splashes (and signals); inside, they stamp gaps.
+func _watch_bodies(delta: float) -> void:
+	var c: Combat = Combat.current
+	if c == null:
+		return
+	var seen: Dictionary = {}
+	if c.player != null and not c.player.dead:
+		_watch_one(c.player, c.player.radius(), delta, seen)
+	for e: Enemy in c.enemies:
+		if e.alive():
+			_watch_one(e, e.def.radius, delta, seen)
+	for id: int in _inside.keys():
+		if not seen.has(id):
+			var b: Variant = _inside[id].body
+			_inside.erase(id)
+			if is_instance_valid(b):
+				_splash_at((b as Node2D).global_position, 0.6)
+				body_exited.emit(b)
+
+
+func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
+	var uv: Vector2 = to_sheet(to_local(b.global_position))
+	if not on_sheet(uv, r * 0.5):
+		return
+	var id: int = b.get_instance_id()
+	seen[id] = true
+	if not _inside.has(id):
+		_inside[id] = { "body": b, "stamp": GAP_EVERY }
+		_splash_at(b.global_position, 0.6)
+		body_entered.emit(b)
+	var st: Dictionary = _inside[id]
+	st.stamp += delta
+	if st.stamp >= GAP_EVERY:
+		st.stamp = 0.0
+		add_gap(uv, r * L().gap_size, id)
+
+
+func _splash_at(gp: Vector2, power: float) -> void:
+	var e: EffectDef = L().enter_effect
+	if e != null and Combat.current != null:
+		Combat.current.fx.play(e, { "at": gp, "dir": Vector2.UP, "power": power })
+
+
+## A shot moved from global `from` to `to`: crossing the sheet's edge (either way) splashes a
+## little; the shot carries on. Bullets call this for every fall in the area. True when it splashed.
+func shot_through(from: Vector2, to: Vector2) -> bool:
+	if is_far() or covers_global(from) == covers_global(to):
+		return false
+	if not shot_fx.take():
+		return false
+	var e: EffectDef = L().shot_effect
+	if e != null and Combat.current != null:
+		Combat.current.fx.play(e, { "at": to, "dir": Vector2.UP, "power": 0.3 })
+	return true
+
+
+## A gap at uv (the sheet's UV space), radius r; joined to the last one when it's the same body's.
+## The oldest goes past MAX_GAPS.
+func add_gap(uv: Vector2, r: float, body: int = 0) -> void:
+	var link: bool = body != 0 and not gaps.is_empty() and gaps[-1].body == body
+	gaps.append({ "p": uv, "r": r, "age": 0.0, "body": body, "link": link })
+	if gaps.size() > MAX_GAPS:
+		gaps.pop_front()
+		gaps[0].link = false
+	_send_gaps()
+
+
+## Ages the gaps; closed ones go.
+func step_gaps(delta: float) -> void:
+	var close: float = L().gap_close
+	for g: Dictionary in gaps:
+		g.age += delta
+	var n0: int = gaps.size()
+	gaps = gaps.filter(func(g: Dictionary) -> bool: return g.age < close)
+	if gaps.size() != n0 and not gaps.is_empty():
+		gaps[0].link = false  # (its partner closed)
+	_send_gaps()
+
+
+## True when uv (the sheet's UV space) is inside an open gap (or the tunnel between two joined ones).
+func gap_at(uv: Vector2) -> bool:
+	var close: float = L().gap_close
+	for i: int in gaps.size():
+		var g: Dictionary = gaps[i]
+		var r: float = FallDef.gap_radius(g.r, g.age, close)
+		if uv.distance_to(g.p) < r:
+			return true
+		if g.link and i > 0:
+			var h: Dictionary = gaps[i - 1]
+			var q: Vector2 = Geometry2D.get_closest_point_to_segment(uv, h.p, g.p)
+			if uv.distance_to(q) < minf(r, FallDef.gap_radius(h.r, h.age, close)):
+				return true
+	return false
+
+
+func _send_gaps() -> void:
+	if _mat == null:
+		return
+	var close: float = L().gap_close
+	var arr: PackedVector4Array = PackedVector4Array()
+	arr.resize(MAX_GAPS)
+	for i: int in gaps.size():
+		var g: Dictionary = gaps[i]
+		arr[i] = Vector4(g.p.x, g.p.y, FallDef.gap_radius(g.r, g.age, close), 1.0 if g.link else 0.0)
+	_mat.set_shader_parameter(&"gaps", arr)
+	_mat.set_shader_parameter(&"gap_count", gaps.size())
+
+
+## The bottom leans with the area's wind there (eased; the sheet is redrawn when it moves).
+func _follow_wind(delta: float) -> void:
+	var target: float = 0.0
+	if _area != null and L().sway > 0.0:
+		var w: Dictionary = _area.wind()
+		if not w.is_empty():
+			target = L().sway_for(Area.wind_from(w, to_global(bottom_point()), Area.wind_clock()).x)
+	var next: float = lerpf(_sway, target, 1.0 - exp(-delta * 2.0))
+	if absf(next - _sway) > 0.02 or (absf(next) < 0.02 and _sway != 0.0):
+		_sway = next if absf(next) >= 0.02 else 0.0
+		_sheet.queue_redraw()
+
+
+## The area's wetness, eased; the width follows it.
+func _follow_wet(delta: float) -> void:
+	_wet_t -= delta
+	if _wet_t > 0.0 or _area == null:
+		return
+	_wet_t = 0.5
+	var w: float = _area.wet_now()
+	if absf(w - _wet) > 0.01:
+		_wet = lerpf(_wet, w, 0.5) if absf(w - _wet) > 0.02 else w
 		_reshape()
-	_build_bottom()
+
+
+func _roar_key() -> String:
+	return "fall:%d" % get_instance_id()
+
+
+## The roar by the player's distance to the sheet (bigger falls louder and heard further; muffled
+## while the player's under water). Far falls don't roar.
+func _roar() -> void:
+	var l: FallDef = L()
+	var c: Combat = Combat.current
+	var gain: float = 0.0
+	if l.roar != &"" and not is_far() and c != null and c.player != null:
+		var pp: Vector2 = c.player.global_position
+		gain = l.roar_gain(distance_to_sheet(pp), fall_size())
+		if gain > 0.0 and Water.submerged_in(_area, pp, 20.0) > 0.5:
+			gain *= ROAR_UNDER
+	if gain > 0.0:
+		Sfx.hold(_roar_key(), l.roar, true)
+		Sfx.hold_gain(_roar_key(), gain)
+		_roaring = true
+	elif _roaring:
+		Sfx.hold(_roar_key(), l.roar, false)
+		_roaring = false
+
+
+## How big it is next to a medium fall (60 × 250).
+func fall_size() -> float:
+	return (width_now() + spread * 0.5) * fall_length / ROAR_SIZE
+
+
+## Global distance from gp to the sheet's box (0 on it).
+func distance_to_sheet(gp: Vector2) -> float:
+	var r: Rect2 = global_transform * occlusion_rect()
+	var q: Vector2 = Vector2(clampf(gp.x, r.position.x, r.end.x), clampf(gp.y, r.position.y, r.end.y))
+	return gp.distance_to(q)
+
+
+## The sheet's box in its own space (the Occluder counts by it; the roar measures to it).
+func occlusion_rect() -> Rect2:
+	var hb: float = half_width(fall_length, width_now(), spread, fall_length)
+	var x0: float = minf(0.0, lip_push + _sway) - hb
+	var x1: float = maxf(0.0, lip_push + _sway) + hb
+	return Rect2(x0, 0.0, x1 - x0, fall_length)
 
 
 ## What it lands on: "water", "ground" or "" (nothing found: it ends in the air).
@@ -151,7 +416,7 @@ func bottom_point() -> Vector2:
 
 ## The sheet's width at the bottom (px).
 func bottom_width() -> float:
-	return half_width(fall_length, width, spread, fall_length) * 2.0
+	return half_width(fall_length, width_now(), spread, fall_length) * 2.0
 
 
 func _clear_bottom() -> void:
@@ -176,6 +441,8 @@ func _build_bottom() -> void:
 		return
 	_clear_bottom()
 	_built = true
+	if is_far():
+		return
 	var l: FallDef = L()
 	var where: String = lands()
 	var bw: float = bottom_width()
@@ -335,7 +602,8 @@ func _reshape() -> void:
 				fall_length += SINK
 	else:
 		fall_length = length
-	_mat.set_shader_parameter(&"width", width)
+	_mat.set_shader_parameter(&"width", width_now())
+	_mat.set_shader_parameter(&"far_mist", L().far_mist if is_far() else 0.0)
 	_mat.set_shader_parameter(&"spread", spread)
 	_mat.set_shader_parameter(&"fall_length", fall_length)
 	_sheet.queue_redraw()
@@ -355,6 +623,8 @@ func _restyle() -> void:
 func _draw_sheet() -> void:
 	var l: FallDef = L()
 	var pad: float = l.edge_wobble + l.edge_foam * 0.5 + 2.0  # (the ragged silhouette reaches past the side)
+	if is_far():
+		pad += l.far_mist * 0.8  # (the far mist is wider than the sheet)
 	var drop: float = arc_drop(lip_push)
 	var end: float = fall_length + 8.0  # (the ragged bottom reaches a little past it)
 	var ys: PackedFloat32Array = PackedFloat32Array()
@@ -377,8 +647,8 @@ func _draw_sheet() -> void:
 	cols.fill(Color.WHITE)
 	for i: int in n:
 		var y: float = ys[i]
-		var c: float = arc_x(y, lip_push, drop)
-		var h: float = half_width(y, width, spread, fall_length) + pad
+		var c: float = arc_x(y, lip_push, drop) + FallDef.sway_at(y, fall_length, _sway)
+		var h: float = half_width(y, width_now(), spread, fall_length) + pad
 		pts[i * 2] = Vector2(c - h, y)
 		pts[i * 2 + 1] = Vector2(c + h, y)
 		uvs[i * 2] = Vector2(-h, y)

@@ -202,6 +202,10 @@ func _step(delta: float) -> void:
 				continue
 			if gone == WATER_IN:
 				life = _life[i]
+		if _room != null and not _room.falls.is_empty():  # through a waterfall: a little splash, it carries on
+			var from: Vector2 = p - v * f * delta
+			for wf: Waterfall in _room.falls:
+				wf.shot_through(from, p)
 		if life <= 0.0 or (_screen[i] == 1 and not view.has_point(p)):
 			_end(i, combat, false)
 			continue

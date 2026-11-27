@@ -141,7 +141,6 @@ func test_water_look_has_no_water_only_extras() -> void:
 	assert_float(d.refract).is_equal(0.0)
 	assert_float(d.crust).is_equal(0.0)
 	assert_float(d.outline).is_equal(0.0)
-	assert_float(d.under_alpha).is_equal(0.0)
 	assert_float(d.base_alpha).is_less(1.0)
 
 
@@ -230,7 +229,12 @@ func test_water_cel_gives_only_flat_bands() -> void:
 func test_the_looks_effects_are_the_ones_played() -> void:
 	var s: Array = _scene(1000.0)
 	var f: Waterfall = s[2]
-	var d: FallDef = Waterfall.WATER_LOOK
+	var d: FallDef = FallDef.new()
+	d.foam_effect = load("res://content/effects/fall-foam.tres")
+	d.mist_effect = load("res://content/effects/fall-mist.tres")
+	d.spray_effect = load("res://content/effects/fall-spray.tres")
+	d.landing_effect = load("res://content/effects/fall-landing.tres")
+	f.look = d
 	f._build_bottom()
 	assert_array(f.bottom.keys()).contains_exactly_in_any_order(["foam", "mist", "spray"])
 	assert_str(f.bottom.foam.effect.name).is_equal(d.foam_effect.name)
@@ -247,8 +251,140 @@ func test_the_looks_effects_are_the_ones_played() -> void:
 
 
 func test_bottom_effects_fit_the_width_and_leave_the_original() -> void:
-	var e: EffectDef = Waterfall.WATER_LOOK.foam_effect
+	var e: EffectDef = load("res://content/effects/fall-foam.tres")
 	var before: Vector2 = e.layers[0].from_size
 	var c: EffectDef = FallDef.fit_effect(e, 140.0)
 	assert_float(c.layers[0].from_size.x).is_equal(140.0)
 	assert_vector(e.layers[0].from_size).is_equal(before)
+
+
+
+# WF3: through it, size and sound.
+
+func test_a_gap_opens_where_a_body_passed_and_closes() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	var at: Vector2 = Vector2(5.0, 150.0)
+	assert_bool(f.gap_at(at)).is_false()
+	f.add_gap(at, 20.0)
+	assert_bool(f.gap_at(at)).is_true()
+	assert_bool(f.gap_at(at + Vector2(15.0, 0.0))).is_true()
+	assert_bool(f.gap_at(at + Vector2(40.0, 0.0))).is_false()
+	f.step_gaps(f.L().gap_close * 0.5)
+	assert_bool(f.gap_at(at)).is_true()  # still open halfway
+	f.step_gaps(f.L().gap_close * 0.6)
+	assert_bool(f.gap_at(at)).is_false()
+	assert_int(f.gaps.size()).is_equal(0)
+
+
+func test_gap_radius_closes_slowly_then_shuts() -> void:
+	assert_float(FallDef.gap_radius(20.0, 0.0, 0.5)).is_equal(20.0)
+	assert_float(FallDef.gap_radius(20.0, 0.25, 0.5)).is_equal_approx(15.0, EPS)
+	assert_float(FallDef.gap_radius(20.0, 0.5, 0.5)).is_equal(0.0)
+	assert_float(FallDef.gap_radius(20.0, 2.0, 0.5)).is_equal(0.0)
+
+
+func test_gaps_are_capped() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	for i: int in Waterfall.MAX_GAPS + 5:
+		f.add_gap(Vector2(0.0, 20.0 * i), 10.0)
+	assert_int(f.gaps.size()).is_equal(Waterfall.MAX_GAPS)
+
+
+func test_far_fall_plays_no_particles() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	f.detail = Waterfall.Detail.FAR
+	f._build_bottom()
+	assert_bool(f.is_far()).is_true()
+	assert_bool(f.bottom.is_empty()).is_true()
+	assert_int(f.patches.size()).is_equal(0)
+	f.detail = Waterfall.Detail.FULL
+	assert_bool(f.is_far()).is_false()
+	assert_bool(f.bottom.is_empty()).is_false()
+
+
+func test_auto_detail_is_far_on_a_back_layer() -> void:
+	var root: Node2D = auto_free(Node2D.new())
+	var back: DepthLayer = DepthLayer.new()
+	back.name = "-300"
+	root.add_child(back)
+	var f: Waterfall = Waterfall.new()
+	back.add_child(f)
+	add_child(root)
+	assert_bool(f.is_far()).is_true()
+
+
+func test_roar_falls_with_distance_and_stops_past_range() -> void:
+	var d: FallDef = _def()
+	var last: float = d.roar_gain(0.0, 1.0)
+	assert_float(last).is_greater(0.0)
+	for dist: float in [100.0, 300.0, 600.0, 850.0]:
+		var g: float = d.roar_gain(dist, 1.0)
+		assert_float(g).is_less(last)
+		last = g
+	assert_float(d.roar_gain(d.roar_range, 1.0)).is_equal(0.0)
+	assert_float(d.roar_gain(d.roar_range * 3.0, 1.0)).is_equal(0.0)
+	# Bigger: louder and heard further.
+	assert_float(d.roar_gain(300.0, 2.0)).is_greater(d.roar_gain(300.0, 1.0))
+	assert_float(d.roar_gain(d.roar_range * 1.1, 2.0)).is_greater(0.0)
+
+
+func test_wet_makes_it_wider_and_faster() -> void:
+	var d: FallDef = _def()
+	assert_float(d.wet_width_k(0.0)).is_equal(1.0)
+	assert_float(d.wet_speed_k(0.0)).is_equal(1.0)
+	assert_float(d.wet_width_k(1.0)).is_greater(1.0)
+	assert_float(d.wet_speed_k(1.0)).is_greater(1.0)
+	assert_float(d.wet_width_k(0.5)).is_between(1.0, d.wet_width_k(1.0))
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	var w0: float = f.width_now()
+	f._wet = 1.0
+	assert_float(f.width_now()).is_greater(w0)
+
+
+func test_sway_leaves_the_lip_and_moves_the_bottom() -> void:
+	assert_float(FallDef.sway_at(0.0, 300.0, 20.0)).is_equal(0.0)
+	assert_float(FallDef.sway_at(300.0, 300.0, 20.0)).is_equal_approx(20.0, EPS)
+	assert_float(FallDef.sway_at(150.0, 300.0, 20.0)).is_equal_approx(5.0, EPS)
+	var d: FallDef = _def()
+	assert_float(d.sway_for(10000.0)).is_equal(d.sway_max)
+	assert_float(d.sway_for(-10000.0)).is_equal(-d.sway_max)
+	assert_float(d.sway_for(0.0)).is_equal(0.0)
+
+
+func test_on_sheet_and_shots_crossing_it() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	assert_bool(f.covers_global(Vector2(300, 250))).is_true()
+	assert_bool(f.covers_global(Vector2(300 + f.width, 250))).is_false()
+	assert_bool(f.covers_global(Vector2(300, 50))).is_false()  # above the lip
+	assert_bool(f.shot_through(Vector2(200, 250), Vector2(300, 250))).is_true()  # in
+	assert_bool(f.shot_through(Vector2(300, 250), Vector2(400, 250))).is_true()  # out
+	assert_bool(f.shot_through(Vector2(290, 250), Vector2(300, 250))).is_false()  # inside to inside
+	assert_bool(f.shot_through(Vector2(100, 250), Vector2(150, 250))).is_false()  # past it
+	f.detail = Waterfall.Detail.FAR
+	assert_bool(f.shot_through(Vector2(200, 250), Vector2(300, 250))).is_false()  # far: nothing
+
+
+func test_occlusion_rect_covers_the_sheet() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	var r: Rect2 = f.occlusion_rect()
+	assert_float(r.size.y).is_equal_approx(f.fall_length, EPS)
+	assert_bool(r.has_point(Vector2(0.0, f.fall_length * 0.5))).is_true()
+	assert_float(r.size.x).is_greater_equal(f.width)
+
+
+func test_one_bodys_gaps_join_into_a_tunnel() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	f.add_gap(Vector2(-30.0, 200.0), 12.0, 1)
+	f.add_gap(Vector2(30.0, 200.0), 12.0, 1)
+	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_true()  # between them
+	f.gaps.clear()
+	f.add_gap(Vector2(-30.0, 200.0), 12.0, 1)
+	f.add_gap(Vector2(30.0, 200.0), 12.0, 2)  # another body: not joined
+	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_false()

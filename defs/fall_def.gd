@@ -68,6 +68,37 @@ const PINCH_Y: float = 40.0
 ## Drawn-only ripples on the water around the base (px; never pushes its springs).
 @export_range(0, 10, 0.1, "suffix:px") var stir: float = 1.2
 
+@export_group("Through it")
+## Bodies flying through part the sheet: a gap `gap_size` × their radius, closing over `gap_close`
+## seconds, with a white rim `gap_rim` px wide.
+@export_range(0.05, 3, 0.05, "suffix:s") var gap_close: float = 0.5
+@export_range(0.5, 4, 0.05) var gap_size: float = 2.4
+@export_range(0, 20, 0.5, "suffix:px") var gap_rim: float = 4.0
+## Played where a body goes in or comes out of the sheet, and where a shot crosses it.
+@export var enter_effect: EffectDef
+@export var shot_effect: EffectDef
+
+@export_group("Wind")
+## The bottom sways this many px per px/s of the area's wind (the top stays put), at most sway_max.
+@export_range(0, 2, 0.01) var sway: float = 0.25
+@export_range(0, 400, 1, "suffix:px") var sway_max: float = 60.0
+
+@export_group("Far")
+## On back layers it's the shader only (no particles): a flat mist this tall at the bottom instead.
+@export_range(0, 200, 1, "suffix:px") var far_mist: float = 36.0
+
+@export_group("Wet")
+## While the area's wet (rain), the fall is up to this much wider and runs this much faster.
+@export_range(0, 2, 0.01) var wet_width: float = 0.2
+@export_range(0, 2, 0.01) var wet_speed: float = 0.3
+
+@export_group("Sound")
+## A looping roar (a SoundDef id), heard within roar_range px of the fall (more for bigger falls),
+## loudest beside it.
+@export var roar: StringName = &"waterfall_roar"
+@export_range(0, 5000, 10, "suffix:px") var roar_range: float = 900.0
+@export_range(0, 2, 0.01) var roar_volume: float = 1.0
+
 @export_group("Under layer")
 ## A faster, fainter layer under the foam in `light` (0: off).
 @export_range(0, 1, 0.01) var under_alpha: float = 0.0
@@ -216,6 +247,42 @@ static func patch_size(p: Dictionary) -> float:
 	return p.size * clampf(1.0 - p.age / maxf(p.life, 0.0001), 0.0, 1.0)
 
 
+## A gap's radius `age` s after it was made: `r`, closing to 0 at `close` (slowly at first).
+static func gap_radius(r: float, age: float, close: float) -> float:
+	var u: float = clampf(age / maxf(close, 0.0001), 0.0, 1.0)
+	return r * (1.0 - u * u)
+
+
+## How far the sheet is swayed `y` px below the lip when the bottom is `bottom_sway` px over.
+static func sway_at(y: float, len: float, bottom_sway: float) -> float:
+	var u: float = clampf(y / maxf(len, 1.0), 0.0, 1.0)
+	return bottom_sway * u * u
+
+
+## The bottom's sway for a wind of `wind_x` px/s (sideways).
+func sway_for(wind_x: float) -> float:
+	return clampf(wind_x * sway, -sway_max, sway_max)
+
+
+## × the width and × the speed at wetness `wet` (0..1).
+func wet_width_k(wet: float) -> float:
+	return 1.0 + wet_width * clampf(wet, 0.0, 1.0)
+
+
+func wet_speed_k(wet: float) -> float:
+	return 1.0 + wet_speed * clampf(wet, 0.0, 1.0)
+
+
+## The roar's gain (linear) `dist` px from the fall, for a fall `size_k` × a medium one: 0 past the
+## range (which grows with size), rising to size_k × roar_volume beside it.
+func roar_gain(dist: float, size_k: float) -> float:
+	var reach: float = roar_range * clampf(sqrt(size_k), 0.5, 2.5)
+	if dist >= reach or reach <= 0.0:
+		return 0.0
+	var u: float = 1.0 - maxf(dist, 0.0) / reach
+	return u * u * roar_volume * clampf(size_k, 0.2, 2.0)
+
+
 ## Whether the area's light reaches the fall (not when it glows).
 func takes_light() -> bool:
 	return not glow
@@ -249,3 +316,5 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"self_lit", not takes_light())
 	m.set_shader_parameter(&"refract", refract)
 	m.set_shader_parameter(&"clear", clear)
+	m.set_shader_parameter(&"gap_rim", gap_rim)
+	m.set_shader_parameter(&"mist_alpha", mist_alpha)

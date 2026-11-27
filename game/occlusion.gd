@@ -333,7 +333,8 @@ static func sprite_screen_to_pixel(s: Sprite2D) -> Transform2D:
 	return local_to_px * s.get_global_transform_with_canvas().affine_inverse()
 
 
-## A drawing's bounding rect on screen (Sprite2D: its rect; Polygon2D: its points).
+## A drawing's bounding rect on screen (Sprite2D: its rect; Polygon2D: its points; anything with an
+## occlusion_rect(): that, in its own space).
 static func screen_rect(ci: CanvasItem) -> Rect2:
 	var xf: Transform2D = ci.get_global_transform_with_canvas()
 	var local: Rect2 = Rect2()
@@ -348,6 +349,8 @@ static func screen_rect(ci: CanvasItem) -> Rect2:
 		local = Rect2(pg.polygon[0] + pg.offset, Vector2.ZERO)
 		for v: Vector2 in pg.polygon:
 			local = local.expand(v + pg.offset)
+	elif ci.has_method(&"occlusion_rect"):  # (a drawing that says where it is: a Waterfall)
+		local = ci.call(&"occlusion_rect")
 	else:
 		return Rect2()
 	var r: Rect2 = Rect2(xf * local.position, Vector2.ZERO)

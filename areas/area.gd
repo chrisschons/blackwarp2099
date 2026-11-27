@@ -87,6 +87,8 @@ const TIME_STEP: float = 0.01
 var solids: Solids = Solids.new()
 ## Its bodies of water (each Water adds itself while it's in the area). See water_at.
 var waters: Array[Water] = []
+## Its waterfalls (each adds itself while playing; shots crossing one splash: Waterfall.shot_through).
+var falls: Array[Waterfall] = []
 var _layers: Array[DepthLayer] = []
 var _outlined: Dictionary = {}  ## DepthLayer → Array[AreaShape] with outlines
 ## The air: a zone's eases in over AIR_EASE seconds while the player is inside it.

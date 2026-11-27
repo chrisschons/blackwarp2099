@@ -45,6 +45,14 @@ uniform vec4 ink_color : source_color = vec4(0.04, 0.06, 0.09, 1.0);
 uniform bool self_lit = false;
 uniform float refract = 0.0;   // screen px
 uniform float clear = 0.0;
+// Gaps where bodies flew through (WF3): xy in the sheet's UV space, z the radius now, w 1 when
+// joined to the gap before it (a tunnel along a body's path, as wide as the narrower end).
+uniform vec4 gaps[16];
+uniform int gap_count = 0;
+uniform float gap_rim = 4.0;
+// Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
+uniform float far_mist = 0.0;
+uniform float mist_alpha = 0.5;
 
 // The layer's look (as in fx/depth.gdshader, fed by Area.track_look).
 uniform bool lit = false;
@@ -115,18 +123,52 @@ void fragment() {
 	// The silhouette is cut from the noise too, so the outside is as ragged as the foam.
 	float out_edge = edge + (n - 0.5) * edge_foam;
 	float cover = clamp(out_edge / px + 0.5, 0.0, 1.0) * clamp(bottom / px + 0.5, 0.0, 1.0);
-	if (cover <= 0.0) {
+	// The far mist: a flat dome over the bottom, a little wider than the sheet.
+	float mist = 0.0;
+	if (far_mist > 0.0) {
+		float above = fall_length - y;
+		float mh = far_mist * (0.75 + 0.5 * vnoise(vec2(x / 22.0, time * 0.3)));
+		float reach = half_w + far_mist * 0.8 * clamp(1.0 - above / max(mh, 1.0), 0.0, 1.0);
+		mist = (above > -6.0 && above < mh && abs(x) < reach) ? 1.0 : 0.0;
+	}
+	// Gaps: holes where bodies passed, edged with white.
+	float gap = 1e6;
+	for (int i = 0; i < 16; i++) {
+		if (i >= gap_count) {
+			break;
+		}
+		vec4 g = gaps[i];
+		gap = min(gap, distance(UV, g.xy) - g.z);
+		if (g.w > 0.5 && i > 0) {
+			vec4 h = gaps[i - 1];
+			vec2 ab = g.xy - h.xy;
+			float t = clamp(dot(UV - h.xy, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
+			gap = min(gap, distance(UV, h.xy + ab * t) - min(g.z, h.z));
+		}
+	}
+	gap += (n - 0.5) * gap_rim;
+	if (gap < 0.0) {
+		cover = 0.0;
+	}
+	if (cover <= 0.0 && mist <= 0.0) {
 		discard;
 	}
 	// FallDef.foam_field.
 	float pinch = edge_foam * mix(PINCH, 1.0, smoothstep(0.0, PINCH_Y, y));
 	float field = clamp(n + rise(edge, pinch) + rise(y, lip_band) + rise(bottom, foam_band), 0.0, 1.0);
+	if (gap < gap_rim) {
+		field = 1.0;  // the gap's white rim
+	}
 	bool crusty = vnoise(vec2(xn / crust_size, flow / crust_size)) > 1.0 - crust;
 
 	// FallDef.tone_at / alpha_of.
 	vec3 c;
 	float a;
-	if (outline > 0.0 && out_edge < outline * px) {
+	if (cover <= 0.0) {  // only the far mist here
+		c = foam_color.rgb;
+		a = mist_alpha;
+		cover = 1.0;
+	} else if (outline > 0.0 && out_edge < outline * px) {
 		c = ink_color.rgb;
 		a = 1.0;
 	} else if (field > foam_cut) {
@@ -142,6 +184,10 @@ void fragment() {
 			// The under layer over the base (both see-through).
 			c = mix(c, light_color.rgb, under_alpha / max(under_alpha + a * (1.0 - under_alpha), 0.0001));
 			a = under_alpha + a * (1.0 - under_alpha);
+		}
+		if (mist > 0.0) {
+			c = mix(c, foam_color.rgb, mist_alpha / max(mist_alpha + a * (1.0 - mist_alpha), 0.0001));
+			a = mist_alpha + a * (1.0 - mist_alpha);
 		}
 	}
 
