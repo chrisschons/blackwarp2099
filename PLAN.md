@@ -14,7 +14,7 @@ One file per piece of work in `plans/`. **Read only the plan for the task you're
 | 8 | `plans/wisps.md`: wispy swirls around an object, no halftone (WS1 Taken: dark Ink tendrils with a bright rim, traced outline, WISP particle; WS2 Spirit: additive flame tongues on ribbons) | done |
 | 9 | `plans/terrain.md`: layered terrain pieces (TR1 one scene with back, base and front parts, base behind or over the player, an `occlude` setting for later; TR2 editor hints and collision from the sprite) | done (occlusion effect later) |
 | 10 | `plans/occlusion.md`: characters behind front art (OC1 detection and the fade, OC2 the outline pass masked by the occluder, OC3 the halftone cut, OC4 Surge, talk, two players, tuning) | done |
-| 11 | `plans/rain.md`: weather, starting with rain (RN1 rain shader and bench, RN2 depth bands, gusts and sheets, RN3 weather over time: light, build, heavy, ease off, RN4 splashes, water and sound, RN5 tuning and other rains; clouds and lightning later) | RN1 done; decisions to confirm at its review |
+| 11 | `plans/rain.md`: weather, starting with rain (RN1 rain shader and bench, RN2 depth bands, gusts and sheets, RN3 weather over time: light, build, heavy, ease off, RN4 splashes, water and sound, RN5 tuning and other rains; clouds and lightning later) | RN1, RN2 done |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.

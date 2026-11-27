@@ -75,6 +75,8 @@ const TIME_STEP: float = 0.01
 var solids: Solids = Solids.new()
 ## Its bodies of water (each Water adds itself while it's in the area). See water_at.
 var waters: Array[Water] = []
+## The area's Rain (it registers itself): while it rains, wind() adds the storm's wind.
+var weather_rain: Rain
 var _layers: Array[DepthLayer] = []
 var _outlined: Dictionary = {}  ## DepthLayer → Array[AreaShape] with outlines
 ## The air: a zone's eases in over AIR_EASE seconds while the player is inside it.
@@ -513,12 +515,33 @@ static func wind_clock() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
-## This area's wind settings, for effects (empty when there's no wind).
+## This area's wind settings, for effects (empty when there's no wind). While it rains here, the
+## storm's wind is added (wind_with_weather), so everything reading the wind feels the storm.
 func wind() -> Dictionary:
-	if wind_strength <= 0.0:
+	var w: Dictionary = {}
+	if wind_strength > 0.0:
+		w = { "direction": wind_direction, "strength": wind_strength, "gust": gust_strength, "scale": gust_scale,
+			"speed": gust_speed }
+	if weather_rain != null and is_instance_valid(weather_rain) and weather_rain.intensity > 0.0:
+		return wind_with_weather(w, weather_rain.def if weather_rain.def != null else RainLook.DEFAULT,
+			weather_rain.intensity)
+	return w
+
+
+## Wind settings (see wind()) with a weather's wind on top at intensity `rain`: `wind_boost × rain`
+## more strength and `gust_boost × rain` more gusts. With no wind of its own, the weather's
+## direction and gust size are used. Dry (or no weather): the settings as they are.
+static func wind_with_weather(settings: Dictionary, weather: WeatherDef, rain: float) -> Dictionary:
+	if weather == null or rain <= 0.0:
+		return settings
+	var r: float = minf(rain, 1.0)
+	var out: Dictionary = settings.duplicate() if not settings.is_empty() else { "direction": weather.wind_direction,
+		"strength": 0.0, "gust": 0.0, "scale": weather.gust_scale, "speed": weather.gust_speed }
+	out.strength = float(out.strength) + weather.wind_boost * r
+	out.gust = minf(1.0, float(out.gust) + weather.gust_boost * r)
+	if float(out.strength) <= 0.0:
 		return {}
-	return { "direction": wind_direction, "strength": wind_strength, "gust": gust_strength, "scale": gust_scale,
-		"speed": gust_speed }
+	return out
 
 
 ## The wind settings as a dictionary (see wind()) at p, t.
@@ -533,6 +556,12 @@ static func wind_from(w: Dictionary, p: Vector2, t: float) -> Vector2:
 func track_look(m: ShaderMaterial, item: Node) -> void:
 	_looks[m] = _depth_above(item)
 	AtmosphereDef.set_look(m, air().look(_looks[m]))
+
+
+## track_look for a material drawn at `depth` without being in a layer (the rain's bands).
+func track_look_at(m: ShaderMaterial, depth: float) -> void:
+	_looks[m] = depth
+	AtmosphereDef.set_look(m, air().look(depth))
 
 
 func untrack_look(m: ShaderMaterial) -> void:

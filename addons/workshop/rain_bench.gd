@@ -1,29 +1,38 @@
 @tool
 extends "res://addons/workshop/workspace.gd"
-## The Rain bench (plans/rain.md RN1): the open weather's rain (fx/rain.gdshader, through
-## RainLook) over a backdrop, at an intensity, in a wind. The curves are in the inspector beside
-## this (WeatherDef); the readout shows what RainLook gives at this intensity. "Wind from area"
-## copies an area's wind settings in.
+## The Rain bench (plans/rain.md RN1, RN2): the open weather's rain in its three depth bands
+## (fx/rain.gdshader through Rain.Band, as in the game) over a backdrop, at an intensity, in a wind
+## with the storm's boost on top (Area.wind_with_weather). The curves and the sheet settings are
+## in the inspector beside this (WeatherDef); the readout shows what RainLook gives. Each band can
+## be turned off; "Gust passing" sends one strong gust through. "Wind from area" copies an area's
+## wind settings in. The bench has no atmosphere: the far bands get a stand-in haze of the sky.
 
-const SHADER: String = "res://fx/rain.gdshader"
 const ART: String = "res://img/backdrops/art8.png"
 const BACKDROPS: PackedStringArray = ["Light sky", "Dark sky", "Rail's art"]
 const SKIES: Array[Color] = [Color("#d9dbe0"), Color("#15131c")]
-const CELL: Vector2 = Vector2(9, 90)
+const BAND_NAMES: PackedStringArray = ["Far", "Mid", "Near"]
+## Stand-in haze per band (the game takes the area's).
+const HAZE: Array[float] = [0.45, 0.12, 0.0]
+## The view height the bands parallax for (the game's normal camera).
+const VIEW: float = 540.0
+const GUST_WIDTH: float = 220.0
+const GUST_EXTRA: float = 1.5
 
 var _def: WeatherDef
-var _mat: ShaderMaterial
 var _box: Control
 var _sky: ColorRect
 var _art: TextureRect
-var _rain: ColorRect
 var _back: OptionButton
 var _readout: Label
 var _rain_label: Label
 var _sliders: Dictionary = {}  ## key → HSlider
-var _fall: float = 0.0
+var _bands: Array = []  ## Rain.Band
+var _rects: Array[ColorRect] = []
+var _toggles: Array[CheckBox] = []
 var _gust_scale: float = 500.0
 var _gust_speed: float = 240.0
+var _gust_x: float = 0.0  ## the passing gust's x (box px from the box's left), while _gust_on
+var _gust_on: bool = false
 
 
 func _ready() -> void:
@@ -63,6 +72,7 @@ func fill_toolbar(bar: HBoxContainer) -> void:
 		pop.set_item_metadata(pop.item_count - 1, p)
 	pop.index_pressed.connect(func(i: int) -> void: _wind_from(str(pop.get_item_metadata(i))))
 	bar.add_child(areas)
+	_button(bar, "Gust passing", "", _gust, "One strong gust moving through (downwind)")
 	super(bar)
 
 
@@ -74,8 +84,15 @@ func _build() -> void:
 	_rain_label = _label("")
 	_rain_label.custom_minimum_size = Vector2(48, 0)
 	row.add_child(_rain_label)
+	for i: int in BAND_NAMES.size():
+		var t: CheckBox = CheckBox.new()
+		t.text = BAND_NAMES[i]
+		t.button_pressed = bool(_opt("rain_band_%d" % i, true))
+		t.toggled.connect(func(on: bool) -> void: _put("rain_band_%d" % i, on))
+		row.add_child(t)
+		_toggles.append(t)
 	var wind: HBoxContainer = _row()
-	_slider(wind, "Wind", "rain_wind", 0.0, 1000.0, 1.0, 45.0, "Wind strength (px/s)")
+	_slider(wind, "Wind", "rain_wind", 0.0, 1000.0, 1.0, 45.0, "The area's own wind (px/s); the storm's boost goes on top")
 	_slider(wind, "Direction", "rain_direction", -180.0, 180.0, 1.0, 0.0, "Degrees: 0 right, 180 left, 90 down")
 	_slider(wind, "Gusts", "rain_gust", 0.0, 1.0, 0.01, 0.8, "How much gusts add or take away (0: steady)")
 
@@ -95,13 +112,15 @@ func _build() -> void:
 	_art.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_box.add_child(_art)
-	_mat = ShaderMaterial.new()
-	_mat.shader = load(SHADER)
-	_rain = ColorRect.new()
-	_rain.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_rain.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rain.material = _mat
-	_box.add_child(_rain)
+	for b: RainBand in RainBand.defaults():
+		var band: Rain.Band = Rain.Band.new(b)
+		_bands.append(band)
+		var r: ColorRect = ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.material = band.mat
+		_box.add_child(r)
+		_rects.append(r)
 
 	_readout = _label("")
 	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -141,29 +160,49 @@ func _value(key: String) -> float:
 	return (_sliders[key] as HSlider).value
 
 
+func _gust() -> void:
+	_gust_on = true
+	_gust_x = -GUST_WIDTH * 2.0 if cos(deg_to_rad(_value("rain_direction"))) >= 0.0 else _box.size.x + GUST_WIDTH * 2.0
+
+
 # ---------------- the rain ----------------
 
 func _process(delta: float) -> void:
-	if _def == null or _rain == null or not is_visible_in_tree():
+	if _def == null or _box == null or not is_visible_in_tree():
 		return
 	var b: int = _back.selected if _back != null else 0
 	_art.visible = b == 2 and _art.texture != null
 	_sky.color = SKIES[clampi(b, 0, 1)]
 	var rain: float = _value("rain_intensity")
 	_rain_label.text = "%.2f" % rain
-	var center: Vector2 = _rain.get_global_rect().get_center()
-	var wind: Vector2 = Area.wind_at(center, Area.wind_clock(), _value("rain_direction"), _value("rain_wind"),
-		_value("rain_gust"), _gust_scale, _gust_speed)
-	var s: Dictionary = RainLook.settings(_def, rain, wind.x)
-	_fall = Rain.wrap_fall(_fall + s.fall_speed * delta, CELL.y)
-	RainLook.set_on(_mat, s)
-	_mat.set_shader_parameter(&"fall", _fall)
-	_mat.set_shader_parameter(&"shear", 0.0)
-	_mat.set_shader_parameter(&"center", center)
-	_mat.set_shader_parameter(&"parallax", 1.0)
-	_mat.set_shader_parameter(&"cell", CELL)
-	_rain.visible = rain > 0.0
-	_readout.text = RainLook.describe(s) + "\nwind across now %.0f px/s" % wind.x
+	var area: Rect2 = _box.get_global_rect()
+	var own: Dictionary = {}
+	if _value("rain_wind") > 0.0:
+		own = { "direction": _value("rain_direction"), "strength": _value("rain_wind"), "gust": _value("rain_gust"),
+			"scale": _gust_scale, "speed": _gust_speed }
+	var wind: Dictionary = Area.wind_with_weather(own, _def, rain)
+	var t: float = Area.wind_clock()
+	if _gust_on:
+		var dir: float = 1.0 if cos(deg_to_rad(_value("rain_direction"))) >= 0.0 else -1.0
+		_gust_x += dir * maxf(float(wind.get("speed", 240.0)), 200.0) * delta
+		_gust_on = _gust_x > -GUST_WIDTH * 3.0 and _gust_x < _box.size.x + GUST_WIDTH * 3.0
+	var haze: Color = _sky.color
+	for i: int in _bands.size():
+		var band: Rain.Band = _bands[i]
+		var on: bool = _toggles[i].button_pressed and rain > 0.0
+		_rects[i].visible = on
+		if not on:
+			continue
+		var k: float = Rain.band_scale(band.def.depth, VIEW, 1.0)
+		band.bump = Vector3(Rain.band_point(Vector2(area.position.x + _gust_x, 0.0), area.get_center(), k).x,
+			GUST_WIDTH / k, GUST_EXTRA) if _gust_on else Vector3.ZERO
+		band.step(delta, _def, rain, wind, area, k, t)
+		band.mat.set_shader_parameter(&"color", haze)
+		band.mat.set_shader_parameter(&"amount", HAZE[i])
+	var s: Dictionary = RainLook.settings(_def, rain, Area.wind_from(wind, area.get_center(), t).x)
+	_readout.text = RainLook.describe(s) + "\nwind across now %.0f px/s (storm +%.0f)   sheets %.2f%s" % [
+		Area.wind_from(wind, area.get_center(), t).x, _def.wind_boost * minf(rain, 1.0),
+		RainLook.sheet_strength(_def, rain), "   gust passing" if _gust_on else ""]
 
 
 # ---------------- wind from an area ----------------

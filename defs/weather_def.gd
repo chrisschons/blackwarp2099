@@ -37,6 +37,26 @@ extends Resource
 @export var edge: Color = Color(0.9, 0.92, 0.97, 0.6)
 @export_range(0, 4, 0.1, "suffix:px") var edge_width: float = 0.8
 
+@export_group("Sheets")
+## Above this `rain`, the gusts carry sheets: density and lean × the gust factor, growing to
+## `sheet_max` at rain 1 (RainLook.sheet_strength).
+@export_range(0, 1, 0.01) var sheet_from: float = 0.55
+@export_range(0, 2, 0.01) var sheet_max: float = 1.0
+## A faint wash of the haze colour where a sheet is, so it reads as a wall of water.
+@export_range(0, 1, 0.01) var veil: float = 0.25
+## The veil as halftone dots instead of a wash.
+@export var veil_halftone: bool = false
+
+@export_group("Wind")
+## While it rains the wind gets this much stronger (px/s at rain 1) and gustier (gust strength at
+## rain 1), through Area.wind(): grass, smoke and water feel the storm too.
+@export_range(0, 1000, 1, "suffix:px/s") var wind_boost: float = 120.0
+@export_range(0, 1, 0.01) var gust_boost: float = 0.4
+## For areas with no wind of their own: the storm's direction and gusts.
+@export_range(-180, 180, 1, "suffix:°") var wind_direction: float = 0.0
+@export_range(20, 5000, 10, "suffix:px") var gust_scale: float = 600.0
+@export_range(0, 2000, 10, "suffix:px/s") var gust_speed: float = 240.0
+
 @export_group("Later")
 ## Splashes per 100 px of upward-facing edge per second at rain 1 (RN4).
 @export_range(0, 50, 0.1) var splash_max: float = 6.0

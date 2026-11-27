@@ -13,8 +13,6 @@
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_tcy1h"]
 [ext_resource type="Texture2D" uid="uid://dkvjytl4n515w" path="res://img/terrain/rock-float-2.png" id="8_4qjlo"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_g3u03"]
-[ext_resource type="Texture2D" uid="uid://eu7i6p2auc6r" path="res://img/terrain/big-bg-arm.png" id="9_3ipv8"]
-[ext_resource type="Texture2D" uid="uid://b2d72oyid2g02" path="res://img/terrain/rock-float-1.png" id="10_iss36"]
 [ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="10_umtto"]
 [ext_resource type="Texture2D" uid="uid://b4g4f1fo0pp5x" path="res://img/terrain/big-bg-sword.png" id="11_bpjjo"]
 [ext_resource type="Texture2D" uid="uid://x0bnljiu6gdp" path="res://img/terrain/rock-float-4.png" id="12_0guks"]
@@ -39,27 +37,45 @@
 [ext_resource type="Texture2D" uid="uid://ctwhxruer75a5" path="res://img/terrain/bone-2.png" id="42_bone2"]
 [ext_resource type="Resource" uid="uid://dtqrpbvopvn76" path="res://content/effects/bubbles-rising.tres" id="43_bubbles"]
 [ext_resource type="Resource" path="res://content/water/calm.tres" id="44_calm"]
-[ext_resource type="PackedScene" path="res://areas/terrain/terrain_piece_template.tscn" id="50_tp"]
-[ext_resource type="Texture2D" path="res://img/terrain/rock-float-1.png" id="51_occ_rock"]
-[ext_resource type="Texture2D" path="res://img/sprites/decor/island-a.png" id="52_occ_canopy"]
-[ext_resource type="Texture2D" path="res://img/terrain/big-bg-arm.png" id="53_occ_vines"]
-[ext_resource type="Texture2D" path="res://img/sprites/decor/rock-a.png" id="54_occ_front"]
-[ext_resource type="Script" path="res://areas/pieces/occluder.gd" id="55_occluder"]
-[ext_resource type="Script" path="res://game/thing.gd" id="56_thing"]
+[ext_resource type="PackedScene" uid="uid://boye4x3kgqocn" path="res://areas/terrain/terrain_piece_template.tscn" id="50_tp"]
+[ext_resource type="Texture2D" uid="uid://b2d72oyid2g02" path="res://img/terrain/rock-float-1.png" id="51_occ_rock"]
+[ext_resource type="Shader" uid="uid://cebxo73f05hfc" path="res://fx/rain.gdshader" id="52_xrveq"]
+[ext_resource type="Texture2D" uid="uid://eu7i6p2auc6r" path="res://img/terrain/big-bg-arm.png" id="53_occ_vines"]
+[ext_resource type="Texture2D" uid="uid://3cf7si2atr7s" path="res://img/sprites/decor/rock-a.png" id="54_occ_front"]
+[ext_resource type="Script" uid="uid://sk02dhceraa4" path="res://areas/pieces/occluder.gd" id="55_occluder"]
+[ext_resource type="Script" uid="uid://b1xg6l3vylg7d" path="res://game/thing.gd" id="56_thing"]
 [ext_resource type="Resource" path="res://content/things/test-npc.tres" id="57_test_npc"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="58_enemy"]
-[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="59_drifter"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="58_enemy"]
+[ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="59_drifter"]
 [ext_resource type="Resource" path="res://content/enemies/taken-drifter.tres" id="60_taken"]
-[ext_resource type="Script" path="res://tools/playground/wanderer.gd" id="61_wanderer"]
-[ext_resource type="Script" path="res://areas/pieces/aura.gd" id="62_aura"]
+[ext_resource type="Script" uid="uid://b2rsnue25l0jb" path="res://tools/playground/wanderer.gd" id="61_wanderer"]
+[ext_resource type="Script" uid="uid://d1larmn575ugd" path="res://areas/pieces/aura.gd" id="62_aura"]
 [ext_resource type="Resource" path="res://content/effects/spirit.tres" id="63_spirit"]
-[ext_resource type="Texture2D" path="res://img/npc/npc-wanda.png" id="64_wanda"]
-[ext_resource type="Script" path="res://areas/pieces/rain.gd" id="rain_rn1"]
+[ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="64_wanda"]
+[ext_resource type="Script" uid="uid://cfm4hxryajn5m" path="res://areas/pieces/rain.gd" id="rain_rn1"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f7gxf"]
+shader = ExtResource("52_xrveq")
+shader_parameter/density = 0.3
+shader_parameter/fall = 0.0
+shader_parameter/fall_speed = 900.0
+shader_parameter/shutter = 0.025
+shader_parameter/thickness = 1.5
+shader_parameter/slant = 0.0
+shader_parameter/shear = 0.0
+shader_parameter/center = Vector2(0, 0)
+shader_parameter/parallax = 1.0
+shader_parameter/ink = Color(0.09, 0.1, 0.15, 0.9)
+shader_parameter/edge = Color(0.9, 0.92, 0.97, 0.45)
+shader_parameter/edge_width = 0.7
+shader_parameter/opacity = 0.6
+shader_parameter/pattern_seed = 0.0
+shader_parameter/cell = Vector2(9, 90)
 
 [node name="rail" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -93,7 +109,7 @@ script = ExtResource("4_k7clw")
 position = Vector2(6251, 364)
 rotation = -3.13161
 scale = Vector2(0.6179487, 0.6179487)
-texture = ExtResource("9_3ipv8")
+texture = ExtResource("53_occ_vines")
 
 [node name="RockFloatSkull" type="Sprite2D" parent="Layers/-1000 backdrop" unique_id=1831788925]
 position = Vector2(1748, 360.00003)
@@ -136,7 +152,7 @@ texture = ExtResource("7_5xxuy")
 [node name="BigBgArm" type="Sprite2D" parent="Layers/-600" unique_id=233321294]
 position = Vector2(5917.0005, 304)
 scale = Vector2(0.7294868, 0.7294868)
-texture = ExtResource("9_3ipv8")
+texture = ExtResource("53_occ_vines")
 
 [node name="BigBgHead1" type="Sprite2D" parent="Layers/-600" unique_id=1397756633]
 position = Vector2(3251.376, 389.99997)
@@ -264,7 +280,7 @@ texture = ExtResource("7_k7clw")
 [node name="RockFloat1" type="Sprite2D" parent="Layers/0 play/StaticBody2D" unique_id=1478969640]
 position = Vector2(5191, 503.00006)
 scale = Vector2(0.5421164, 0.54636467)
-texture = ExtResource("10_iss36")
+texture = ExtResource("51_occ_rock")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Layers/0 play/StaticBody2D" unique_id=292969428]
 position = Vector2(5189, 503)
@@ -277,7 +293,7 @@ position = Vector2(-425, -81)
 [node name="RockFloat1" type="Sprite2D" parent="Layers/0 play/StaticBody2D2" unique_id=1890850612]
 position = Vector2(5191, 503.00006)
 scale = Vector2(0.5421164, 0.54636467)
-texture = ExtResource("10_iss36")
+texture = ExtResource("51_occ_rock")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Layers/0 play/StaticBody2D2" unique_id=1972638952]
 position = Vector2(5191, 503.00006)
@@ -290,7 +306,7 @@ position = Vector2(-268, 377)
 [node name="RockFloat1" type="Sprite2D" parent="Layers/0 play/StaticBody2D3" unique_id=883590073]
 position = Vector2(5191, 503.00006)
 scale = Vector2(0.5421164, 0.54636467)
-texture = ExtResource("10_iss36")
+texture = ExtResource("51_occ_rock")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Layers/0 play/StaticBody2D3" unique_id=459990649]
 position = Vector2(5191, 503.00006)
@@ -379,56 +395,35 @@ polygon = PackedVector2Array(6150, 870, 6200, 870, 6200, 895, 6150, 895)
 position = Vector2(1275, 374.99994)
 scale = Vector2(0.75785625, 0.75785625)
 
-[node name="Demo_occlusion_rock_BOTH" parent="Layers/0 play" instance=ExtResource("50_tp")]
+[node name="Demo_occlusion_rock_BOTH" parent="Layers/0 play" unique_id=1127628951 instance=ExtResource("50_tp")]
 position = Vector2(3450, 420)
 occlude = 3
 
-[node name="Front" parent="Layers/0 play/Demo_occlusion_rock_BOTH" index="2"]
-scale = Vector2(0.5, 0.5)
-texture = ExtResource("51_occ_rock")
-
-[node name="Demo_occlusion_pillar_OUTLINE" parent="Layers/0 play" instance=ExtResource("50_tp")]
+[node name="Demo_occlusion_pillar_OUTLINE" parent="Layers/0 play" unique_id=1040563981 instance=ExtResource("50_tp")]
 position = Vector2(3700, 450)
 occlude = 1
 
-[node name="Front" parent="Layers/0 play/Demo_occlusion_pillar_OUTLINE" index="2"]
-scale = Vector2(0.1, 0.33)
-texture = ExtResource("41_bone1")
-
-[node name="Demo_occlusion_canopy_FADE" parent="Layers/0 play" instance=ExtResource("50_tp")]
+[node name="Demo_occlusion_canopy_FADE" parent="Layers/0 play" unique_id=996283712 instance=ExtResource("50_tp")]
 position = Vector2(3950, 380)
 occlude = 4
 
-[node name="Front" parent="Layers/0 play/Demo_occlusion_canopy_FADE" index="2"]
-scale = Vector2(0.55, 0.55)
-texture = ExtResource("52_occ_canopy")
-
-[node name="Demo_occlusion_canopy2_FADE" parent="Layers/0 play" instance=ExtResource("50_tp")]
+[node name="Demo_occlusion_canopy2_FADE" parent="Layers/0 play" unique_id=1029436170 instance=ExtResource("50_tp")]
 position = Vector2(4080, 460)
 occlude = 4
 
-[node name="Front" parent="Layers/0 play/Demo_occlusion_canopy2_FADE" index="2"]
-scale = Vector2(0.45, 0.45)
-texture = ExtResource("52_occ_canopy")
-flip_h = true
-
-[node name="Demo_occlusion_vines_NONE" parent="Layers/0 play" instance=ExtResource("50_tp")]
+[node name="Demo_occlusion_vines_NONE" parent="Layers/0 play" unique_id=180406662 instance=ExtResource("50_tp")]
 position = Vector2(4260, 330)
-
-[node name="Front" parent="Layers/0 play/Demo_occlusion_vines_NONE" index="2"]
-scale = Vector2(0.14, 0.14)
-texture = ExtResource("53_occ_vines")
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_k7clw")
 
-[node name="Demo_occlusion_front_HALFTONE" type="Sprite2D" parent="Layers/200"]
+[node name="Demo_occlusion_front_HALFTONE" type="Sprite2D" parent="Layers/200" unique_id=2059154229]
 position = Vector2(3580, 300)
 scale = Vector2(0.22, 0.22)
 texture = ExtResource("54_occ_front")
 
-[node name="Occluder" type="Node" parent="Layers/200/Demo_occlusion_front_HALFTONE"]
+[node name="Occluder" type="Node" parent="Layers/200/Demo_occlusion_front_HALFTONE" unique_id=2077100631]
 script = ExtResource("55_occluder")
 mode = 2
 
@@ -454,12 +449,12 @@ script = ExtResource("4_k7clw")
 [node name="RockFloat2" type="Sprite2D" parent="Layers/600" unique_id=1585254327]
 position = Vector2(752, 128.00003)
 scale = Vector2(0.5421164, 0.54636467)
-texture = ExtResource("10_iss36")
+texture = ExtResource("51_occ_rock")
 
 [node name="RockFloat6" type="Sprite2D" parent="Layers/600" unique_id=600048199]
 position = Vector2(3770, 238)
 scale = Vector2(0.5421164, 0.54636467)
-texture = ExtResource("10_iss36")
+texture = ExtResource("51_occ_rock")
 
 [node name="RockFloat4" type="Sprite2D" parent="Layers/600" unique_id=921483458]
 position = Vector2(1476, 690.00006)
@@ -527,38 +522,40 @@ cap = 40
 color = Color(1, 0.9, 0.5, 0.3)
 polygon = PackedVector2Array(-6, -3, 6, -3, 8, 12, -8, 12)
 
-[node name="Demo_spirit" type="Node2D" parent="Pieces"]
+[node name="Demo_spirit" type="Node2D" parent="Pieces" unique_id=1405948777]
 position = Vector2(620, 380)
 script = ExtResource("61_wanderer")
 reach = Vector2(120, 50)
 
-[node name="Sprite" type="Sprite2D" parent="Pieces/Demo_spirit"]
+[node name="Sprite" type="Sprite2D" parent="Pieces/Demo_spirit" unique_id=1120755755]
 scale = Vector2(0.042, 0.042)
 texture = ExtResource("64_wanda")
 
-[node name="Aura" type="Node" parent="Pieces/Demo_spirit"]
+[node name="Aura" type="Node" parent="Pieces/Demo_spirit" unique_id=1008964596]
 script = ExtResource("62_aura")
 effect = ExtResource("63_spirit")
 
-[node name="Demo_occlusion_npc" type="Node2D" parent="Pieces"]
+[node name="Demo_occlusion_npc" type="Node2D" parent="Pieces" unique_id=1987158385]
 position = Vector2(3700, 440)
 script = ExtResource("56_thing")
 def = ExtResource("57_test_npc")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 
-[node name="Demo_taken_drifter" type="Node2D" parent="Enemies"]
+[node name="Demo_taken_drifter" type="Node2D" parent="Enemies" unique_id=1715132]
 position = Vector2(950, 420)
 script = ExtResource("58_enemy")
 def = ExtResource("60_taken")
 
-[node name="Demo_occlusion_drifter" type="Node2D" parent="Enemies"]
+[node name="Demo_occlusion_drifter" type="Node2D" parent="Enemies" unique_id=724462875]
 position = Vector2(3470, 400)
 script = ExtResource("58_enemy")
 def = ExtResource("59_drifter")
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_g3u03")]
 
-[node name="Rain" type="Node2D" parent="."]
+[node name="Rain" type="Node2D" parent="." unique_id=1400615601]
+top_level = true
 z_index = 150
+material = SubResource("ShaderMaterial_f7gxf")
 script = ExtResource("rain_rn1")

@@ -2004,3 +2004,18 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **Decisions to confirm (from the plan):** one `rain` number drives everything; weather is the world's and exposure the area's; rain makes the wind; three depth bands; ink streaks with a paper edge, no halftone by default.
 
 **Next:** RN2 (three depth bands, the wind row from `wind_at`, sheets, the storm's wind).
+
+## RN2: depth bands, gusts and sheets (2026-11-26). `plans/rain.md`.
+
+- **Three bands** (`RainBand`, `defs/rain_band.gd`; `Rain.bands`, empty = `RainBand.defaults()`): far -800 (fine, faint, dense, cells 7 × 70), mid -150 (cells 9 × 90), near +200 (thick, few, soft, darker ink, cells 16 × 160, opacity capped at 0.5). Each is a quad covering the view, parallaxing at its depth (the decor layers' maths, `Rain.band_scale`), with its depth's light and haze (`Area.track_look_at`, new). Each draws just in front of the deepest layer behind it (`Rain.z_for`): in rail the mid band is behind the play rocks, the near band in front of everything.
+- **One wind:** each frame each band samples `Area.wind_from` at 24 points across the view at its depth (`Rain.wind_row`: wind x, wind y, gust factor) into a 24 × 1 texture. The shader leans each column by its own wind, so the rain's gusts are the smoke's gusts.
+- **Sheets:** above `sheet_from` (0.55), density and lean × the gust factor, scaled by `RainLook.sheet_strength` (0 → `sheet_max` at rain 1). Drops fade in and out as a sheet passes instead of popping. A **veil** of the haze colour where a sheet is (`veil` 0.25); `veil_halftone` swaps the wash for dots (try both).
+- **Rain makes the wind:** `Area.wind_with_weather(settings, weather, rain)` adds `wind_boost × rain` (120 px/s at 1) and `gust_boost × rain` (0.4). `Area.wind()` uses it while the area's `Rain` (`Area.weather_rain`, it registers itself) is raining, so smoke, motes, water chop and floaters lean harder in the storm. With no area wind, the weather's `wind_direction`, `gust_scale` and `gust_speed` are used. Rail at rain 0.95: 45 → 159 px/s, gusts 0.8 → 1.
+- **Bench:** Far / Mid / Near toggles, **Gust passing** (one strong gust moving through downwind), the storm's boost included in the wind, readout of the sheet strength. The bench has no atmosphere, so the far bands get a stand-in haze of the sky colour. Sheet, veil and storm-wind settings are in the inspector (WeatherDef *Sheets* and *Wind*).
+- Tests (`tests/test_rain.gd`, now 18): the row matches `wind_at`; flat without gusts; no sheets at or below `sheet_from`, growing above; the storm wind is nothing when dry, adds up with `rain`, doesn't change what's passed in; no area wind takes the storm's direction; the near band's opacity stays under its cap; bands parallax like layers; band z.
+- **Cost (measured, vsync off, 1280 × 720, this Mac):** rail 5.2 ms a frame dry, 7.4 ms at rain 1: **about 2.2 ms for the three bands.** That's a big slice of a 120 FPS frame (8.3 ms). Ways down if needed: draw the far band at half resolution, skip the near band's empty cells sooner, or fewer bands at low rain.
+- Checked with renders of rail at 0.4 and 0.95: the mid rain goes behind the play rocks, the heavy rain leans with the storm's wind, the veil tints the gusty parts. Sheets moving can't be judged from a still; that needs playing.
+
+**To try:** rail, `=` up to 1: watch for sheets sweeping downwind and the smoke and motes leaning at the same moments; fly up and down (the near band should slide faster than the play layer, the far band slower). Bench: Gust passing, the band toggles, `veil_halftone` on and off.
+
+**Next:** RN3 (weather over time: `WorldWeather`, phases, steady rain and storm, schedule, exposure per area, haze from rain).

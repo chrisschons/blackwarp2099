@@ -86,11 +86,34 @@ static func set_on(m: ShaderMaterial, s: Dictionary) -> void:
 	m.set_shader_parameter(&"fall_speed", s.fall_speed)
 	m.set_shader_parameter(&"shutter", s.shutter)
 	m.set_shader_parameter(&"thickness", s.thickness)
-	m.set_shader_parameter(&"slant", tan(s.slant))
+	m.set_shader_parameter(&"drift", s.drift)
+	m.set_shader_parameter(&"soft", float(s.get("soft", 0.0)))
 	m.set_shader_parameter(&"opacity", s.opacity)
 	m.set_shader_parameter(&"ink", s.ink)
 	m.set_shader_parameter(&"edge", s.edge)
 	m.set_shader_parameter(&"edge_width", s.edge_width)
+
+
+## How strongly the gusts carry sheets (0 below `sheet_from`, `sheet_max` at rain 1).
+static func sheet_strength(def: WeatherDef, rain: float) -> float:
+	var d: WeatherDef = _def(def)
+	if rain <= d.sheet_from:
+		return 0.0
+	return d.sheet_max * smoothstep(0.0, 1.0, (minf(rain, 1.0) - d.sheet_from) / maxf(1.0 - d.sheet_from, 0.0001))
+
+
+## The settings for one depth band: its multipliers, its opacity never over its cap.
+static func band(s: Dictionary, b: RainBand) -> Dictionary:
+	var out: Dictionary = s.duplicate()
+	out.density = minf(1.0, s.density * b.density)
+	out.thickness = s.thickness * b.thickness
+	out.opacity = minf(s.opacity * b.opacity, b.opacity_max)
+	out.shutter = s.shutter * b.length
+	out.length = s.length * b.length
+	out.soft = b.soft
+	var ink: Color = s.ink
+	out.ink = Color(ink.darkened(b.ink_dark), ink.a)
+	return out
 
 
 ## The bench's and the HUD's readout of the settings.
