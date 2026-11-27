@@ -24,6 +24,7 @@
 [ext_resource type="Script" path="res://areas/pieces/waterfall.gd" id="21_fall"]
 [ext_resource type="Resource" path="res://content/falls/oil.tres" id="22_oilfall"]
 [ext_resource type="Resource" path="res://content/water/oil.tres" id="23_oilfeel"]
+[ext_resource type="Script" path="res://areas/pieces/tear.gd" id="24_tear"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_3rxer")
@@ -46,7 +47,7 @@ atmosphere = ExtResource("11_deep")
 
 [node name="down" type="Node2D" unique_id=1343575783]
 editor_description = "The underground test area (plans/underground.md, plans/oil-and-tears.md). time is Depth: the look follows the player's height (Depth > depth_keys: own at 500, cave at 1400, deep at 3000).
-Top to bottom: the start ledge; the crystal shelf (a crystal LightZone with glints); the oil fall from the right wall into the oily pool on the right ledge (Waterfall with content/falls/oil.tres, Water with the oil feel and film; pollution on the fall moves both) and a floor slick on the left floor at 1140 (OilSlick); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
+Top to bottom: the start ledge; a Warp tear in mid-air at y 820 (T opens and closes it in debug builds); the crystal shelf (a crystal LightZone with glints); the oil fall from the right wall into the oily pool on the right ledge (Waterfall with content/falls/oil.tres, Water with the oil feel and film; pollution on the fall moves both) and a floor slick on the left floor at 1140 (OilSlick); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it."
 script = ExtResource("1_efis1")
 id = &"down"
@@ -255,6 +256,11 @@ script = ExtResource("20_os")
 [node name="Shape" type="Polygon2D" parent="Pieces/FloorSlick"]
 color = Color(0.1, 0.1, 0.12, 0.4)
 polygon = PackedVector2Array(40, 1140, 90, 1124, 190, 1118, 300, 1121, 390, 1128, 420, 1140, 300, 1146, 150, 1146)
+
+[node name="Tear" type="Node2D" parent="Pieces"]
+position = Vector2(560, 820)
+script = ExtResource("24_tear")
+size = Vector2(300, 300)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

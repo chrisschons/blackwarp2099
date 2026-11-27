@@ -2210,3 +2210,16 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 - Checked with a screenshot: the dark sheet with the banded film creeping up its lower part, black glossy blobs at the base, the pool dark round the landing and filmy further out.
 
 **To try:** the oil fall at the right wall, y 1950–2250. With the game running, change `pollution` on `Pieces/OilFall` in the remote inspector (0 → 1) to watch the slick climb and the pool's film come back. Tune `creep_fingers` and `creep_speed`.
+
+## Tears TR1: the tear (2026-11-26).
+
+- **`fx/tear.gdshader`** (from `metablob.gdshader`): up to 8 drifting balls melted into one field, times `1 + wobble × (noise − 0.5)` with the noise crawling, so the edge is ragged and moves. The fringe is halftone dots on the **world grid** (rotated by `angle`); each dot is a **hole** onto the other side. Dot radius grows through the edge band (`edge_softness` × the field level wide) and passes 0.71 of a cell well inside, so the dots merge solid. A thin rim where they merge; fringe dots tinted toward the rim colour (`fringe_tint`).
+- **The other side, in screen space** (aspect-correct `SCREEN_UV` + `parallax_offset`): domain-warped fog in `fog_tones` flat tones between `fog_a` and `fog_b`; up to 3 star layers (a hashed grid, one star per lit cell, random offset, size and colour between cool white and pink; deeper layers more, smaller and shifted less by the parallax), twinkling; rare four-point sparkles flashing (a high power of a sine).
+- **Open and close:** `open` maps to the field level the edge sits at, `threshold / open²` (0: never reached, nothing drawn), so a small opening is a scatter of dots at the balls' cores that grows into the whole tear.
+- **`Tear`** (`areas/pieces/tear.gd`, `@tool`): `def`, `size` (the rect it draws in, centred on the node), `start_open`, `open_amount`, `open()` / `close()` / `toggle()` tweening over `open_time` (1.6 s), `parallax` (0.04: the other side shifts a little as the camera moves). In the glow group. **T** opens and closes every tear in debug builds (`debug_key`).
+- **`TearDef`** (`defs/tear_def.gd`) + `content/tears/warp.tres` (the defaults). It already carries the TR2 fields (halo, leak effect, hum).
+- **Down:** a Warp tear in mid-air at (560, 820), between the start ledge and the cave.
+- Tests: `tests/test_tear.gd` (6): dots are nothing outside, grow through the band and merge inside; open 0 shows nothing at any field, 1 the full shape, a small opening only the cores; the other side is screen space and the parallax depends on the camera only (two tears anywhere get the same); open / close / toggle; a tear can wait closed; the def reaches the material.
+- Checked with a screenshot: a wobbly pink-rimmed hole with a halftone fringe, banded violet fog and stars inside.
+
+**To try:** fly to y 820 in Down; press T to close it into dots and open it again; move around it and watch the inside stay put (shifting slightly) while the dots stay on the print. Tune `wobble` / `wobble_scale` for a more ragged edge.

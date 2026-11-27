@@ -1,0 +1,100 @@
+@tool
+class_name TearDef
+extends Resource
+## A tear in reality's look (plans/oil-and-tears.md TR1; fx/tear.gdshader, areas/pieces/tear.gd):
+## its shape (drifting balls, a ragged edge), the halftone print of its edge, the other side (fog,
+## stars, sparkles) and its rim. content/tears/warp.tres is the Warp's. Also holds the shader's
+## twins for tests.
+
+@export_group("Shape")
+## How many balls melt into it (1–8), how big each is and how far they drift (shares of the rect's
+## half size), how fast.
+@export_range(1, 8, 1) var blobs: int = 5
+@export_range(0.05, 1, 0.01) var ball_radius: float = 0.3
+@export_range(0, 1, 0.01) var drift: float = 0.32
+@export_range(0, 5, 0.05) var speed: float = 0.5
+## The field level of its edge (higher: tighter) and how wide the dotted fringe is (× that level).
+@export_range(0.1, 4, 0.05) var threshold: float = 1.0
+@export_range(0.05, 4, 0.05) var edge_softness: float = 1.2
+## The ragged edge: how much the field wobbles, how fine the wobble is, how fast it crawls.
+@export_range(0, 1.5, 0.01) var wobble: float = 0.45
+@export_range(0.2, 20, 0.1) var wobble_scale: float = 3.0
+@export_range(0, 3, 0.01) var wobble_speed: float = 0.3
+
+@export_group("Print")
+## The dot grid (world px) and its angle.
+@export_range(2, 40, 0.5, "suffix:px") var dot_size: float = 6.0
+@export_range(0, 90, 1, "suffix:°") var angle: float = 45.0
+## The rim's width (share of the field level) and colour; how much the fringe dots take it.
+@export_range(0, 1, 0.01) var rim_width: float = 0.12
+@export var rim_color: Color = Color(1.0, 0.55, 0.85)
+@export_range(0, 1, 0.01) var fringe_tint: float = 0.6
+
+@export_group("The other side")
+@export var fog_a: Color = Color(0.07, 0.04, 0.16)
+@export var fog_b: Color = Color(0.36, 0.17, 0.46)
+## Fog swirls per screen height, how fast they drift, flat tones (0: smooth).
+@export_range(0.2, 20, 0.1) var fog_scale: float = 2.5
+@export_range(0, 1, 0.005) var fog_speed: float = 0.03
+@export_range(0, 8, 1) var fog_tones: int = 3
+## Star layers (1–3; deeper ones smaller and slower) and how many per screen height.
+@export_range(0, 3, 1) var star_layers: int = 3
+@export_range(1, 60, 0.5) var star_density: float = 9.0
+@export var star_cool: Color = Color(0.85, 0.92, 1.0)
+@export var star_pink: Color = Color(1.0, 0.6, 0.85)
+## How often the rare four-point sparkles flash.
+@export_range(0, 5, 0.05) var sparkle_rate: float = 0.6
+## The other side and the rim × this (past 1 for glow where the renderer keeps it).
+@export_range(0, 4, 0.05) var brightness: float = 1.0
+
+@export_group("Around it (TR2)")
+## Bends what's behind it in a halo outside the edge (screen px; 0: off), out to halo_reach × the
+## field level below its edge.
+@export_range(0, 40, 0.5, "suffix:px") var halo: float = 0.0
+@export_range(0.05, 1, 0.01) var halo_reach: float = 0.5
+## Motes leaking out (an AmbientEffect it carries while open; empty: none).
+@export var leak_effect: EffectDef
+## A looping hum (a SoundDef id), heard within hum_range px, loudest at the tear.
+@export var hum: StringName = &""
+@export_range(0, 5000, 10, "suffix:px") var hum_range: float = 700.0
+@export_range(0, 2, 0.01) var hum_volume: float = 0.8
+
+
+## Its settings on a tear material.
+func apply(m: ShaderMaterial) -> void:
+	for n: String in ["blobs", "ball_radius", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
+			"wobble_speed", "dot_size", "angle", "rim_width", "rim_color", "fringe_tint", "fog_a", "fog_b", "fog_scale",
+			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
+			"brightness", "halo", "halo_reach"]:
+		m.set_shader_parameter(StringName(n), get(n))
+
+
+# ---------------- the shader's twins ----------------
+
+## The field level the edge sits at for `open` (0..1): this tear's threshold at 1, higher below (only
+## the balls' cores reach it), never reached at 0.
+func threshold_for(open: float) -> float:
+	return INF if open <= 0.0 else threshold / (open * open)
+
+
+## 0 at the edge (field at thr), 1 well inside (field past thr × (1 + soft)).
+static func inside_at(field: float, thr: float, soft: float) -> float:
+	if is_inf(thr):
+		return 0.0
+	return smoothstep(thr, thr * (1.0 + soft), field)
+
+
+## A fringe dot's radius (share of a cell) for `inside`: 0 outside, growing through the band, and past
+## SOLID (the dots merge) well inside.
+static func dot_radius(inside: float) -> float:
+	return clampf(inside, 0.0, 1.0) * DOT_MAX
+
+const DOT_MAX: float = 0.78
+## Past this radius neighbouring dots touch diagonally (√2 / 2): the print is solid.
+const SOLID: float = 0.7072
+
+
+## Where the other side is sampled for screen uv `uv` (0..1) on a screen `aspect` wide per high,
+## with the parallax offset: screen heights, aspect-correct. The tear's own position plays no part.
+static func other_side(uv: Vector2, aspect: float, parallax_offset: Vector2) -> Vector2:
+	return Vector2(uv.x * aspect, uv.y) + parallax_offset
