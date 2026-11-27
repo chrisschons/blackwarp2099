@@ -237,6 +237,11 @@ func _ready() -> void:
 	_mat.shader = SHADER
 	# The body and the ink line are internal children: never saved, and the area's light
 	# (Area.light_tree) leaves them alone, so the body keeps its own shader.
+	# The body reads the screen (what's behind, bent). Effect groups (CanvasGroups: foam, splashes) use
+	# the same back buffer, so a copy made right before the body keeps it the scene.
+	var copy: BackBufferCopy = BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	add_child(copy, false, INTERNAL_MODE_FRONT)
 	_body = Node2D.new()
 	_body.material = _mat
 	_body.draw.connect(_draw_body)
