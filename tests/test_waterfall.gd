@@ -135,10 +135,9 @@ func test_glow_skips_the_light() -> void:
 	assert_bool(m.get_shader_parameter(&"self_lit")).is_true()
 
 
-func test_water_look_has_no_water_only_extras() -> void:
+func test_water_look_has_no_lava_only_extras() -> void:
 	var d: FallDef = Waterfall.WATER_LOOK
 	assert_bool(d.glow).is_false()
-	assert_float(d.refract).is_equal(0.0)
 	assert_float(d.crust).is_equal(0.0)
 	assert_float(d.outline).is_equal(0.0)
 	assert_float(d.base_alpha).is_less(1.0)
