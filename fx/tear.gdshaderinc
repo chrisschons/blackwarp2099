@@ -4,7 +4,7 @@
 // other side, which is fixed to the screen (aspect-correct screen position + parallax_offset), so
 // it reads as a hole rather than a sticker: posterized drifting fog, layers of twinkling stars,
 // rare four-point sparkles. Black fringe dots; where they merge a solid black rim, then a solid
-// magenta inner ring, then the window. `open` 0..1 sets the threshold: 0 nothing, low a scatter of dots, 1 the whole tear.
+// inner ring that pulses and crawls more than the rest, then the window. `open` 0..1 sets the threshold: 0 nothing, low a scatter of dots, 1 the whole tear.
 // TR2: with HALO defined (fx/tear_halo.gdshader) a halo outside the edge shows what's behind it
 // pulled toward the tear (the screen sampled with an offset along the field's gradient).
 // Included by fx/tear.gdshader and fx/tear_halo.gdshader (that one defines HALO first).
@@ -36,7 +36,13 @@ uniform vec4 dot_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float rim_width = 0.1;
 uniform vec4 rim_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float inner_width = 0.25;
-uniform vec4 inner_color : source_color = vec4(1.0, 0.1, 0.72, 1.0);
+uniform vec4 inner_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// The inner ring moves more than the rest: its width pulses (inner_pulse × its width, at
+// inner_pulse_speed) and crawls along the edge with its own faster noise (inner_wobble).
+uniform float inner_pulse = 0.6;
+uniform float inner_pulse_speed = 2.2;
+uniform float inner_wobble = 0.8;
+uniform float inner_wobble_scale = 4.0;
 // The other side.
 uniform vec4 fog_a : source_color = vec4(0.07, 0.04, 0.16, 1.0);
 uniform vec4 fog_b : source_color = vec4(0.36, 0.17, 0.46, 1.0);
@@ -144,7 +150,10 @@ void fragment() {
 	float q_rim = 1.0 + edge_softness * 0.92;
 	float r_in = q_rim - rim_width;
 	float r_out = q_rim + rim_width;
-	float i_out = r_out + inner_width;
+	// TearDef.inner_width_now.
+	float pulse = sin(TIME * inner_pulse_speed + vnoise(p * 1.3) * 3.0);
+	float crawl = vnoise(p * inner_wobble_scale + vec2(TIME * 0.9, -TIME * 0.6)) * 2.0 - 1.0;
+	float i_out = r_out + max(inner_width * (1.0 + inner_pulse * pulse + inner_wobble * crawl), 0.0);
 	float past_in = smoothstep(r_in - aq, r_in + aq, q);
 	float past_out = smoothstep(r_out - aq, r_out + aq, q);
 	float past_inner = smoothstep(i_out - aq, i_out + aq, q);

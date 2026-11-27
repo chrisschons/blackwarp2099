@@ -180,4 +180,12 @@ func test_bands_go_dots_black_rim_magenta_ring_then_window() -> void:
 	assert_str(TearDef.band_at(q_rim + 5.0, d.edge_softness, d.rim_width, d.inner_width)).is_equal("window")
 	assert_that(d.dot_color).is_equal(Color.BLACK)
 	assert_that(d.rim_color).is_equal(Color.BLACK)
-	assert_float(d.inner_color.r).is_greater(d.inner_color.g)
+	assert_that(d.inner_color).is_equal(Color.BLACK)
+
+
+func test_the_inner_ring_pulses_and_crawls_but_never_goes_negative() -> void:
+	assert_float(TearDef.inner_width_now(0.25, 0.6, 0.8, 0.0, 0.0)).is_equal_approx(0.25, EPS)
+	assert_float(TearDef.inner_width_now(0.25, 0.6, 0.8, 1.0, 0.0)).is_equal_approx(0.4, EPS)
+	assert_float(TearDef.inner_width_now(0.25, 0.6, 0.8, -1.0, 0.0)).is_equal_approx(0.1, EPS)
+	assert_float(TearDef.inner_width_now(0.25, 0.6, 0.8, -1.0, -1.0)).is_equal(0.0)
+	assert_float(TearDef.inner_width_now(0.25, 0.0, 0.0, 1.0, 1.0)).is_equal_approx(0.25, EPS)

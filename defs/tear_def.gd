@@ -32,7 +32,13 @@ extends Resource
 @export_range(0, 1, 0.01) var rim_width: float = 0.1
 @export var rim_color: Color = Color.BLACK
 @export_range(0, 2, 0.01) var inner_width: float = 0.25
-@export var inner_color: Color = Color(1.0, 0.1, 0.72)
+@export var inner_color: Color = Color.BLACK
+## The inner ring moves more than the rest: its width pulses by this share at this speed, and
+## crawls along the edge with its own faster noise (wobble: share of its width; scale: how fine).
+@export_range(0, 2, 0.01) var inner_pulse: float = 0.6
+@export_range(0, 10, 0.05) var inner_pulse_speed: float = 2.2
+@export_range(0, 2, 0.01) var inner_wobble: float = 0.8
+@export_range(0.2, 20, 0.1) var inner_wobble_scale: float = 4.0
 
 @export_group("The other side")
 @export var fog_a: Color = Color(0.07, 0.04, 0.16)
@@ -67,7 +73,7 @@ extends Resource
 ## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
 func apply(m: ShaderMaterial, quality: int = 2) -> void:
 	for n: String in ["blobs", "ball_radius", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
-			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "fog_a", "fog_b", "fog_scale",
+			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "inner_pulse", "inner_pulse_speed", "inner_wobble", "inner_wobble_scale", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
 		m.set_shader_parameter(StringName(n), get(n))
@@ -110,6 +116,12 @@ static func band_at(q: float, soft: float, rim: float, inner: float) -> String:
 	if q < q_rim + rim + inner:
 		return "ring"
 	return "window"
+
+
+## The inner ring's width now: `base` × (1 + pulse × `s` + wobble × `n`), never below 0. `s` is the
+## pulse's sine (−1..1), `n` the crawl noise (−1..1) at that point.
+static func inner_width_now(base: float, pulse: float, wobble: float, s: float, n: float) -> float:
+	return maxf(base * (1.0 + pulse * s + wobble * n), 0.0)
 
 
 ## Where the other side is sampled for screen uv `uv` (0..1) on a screen `aspect` wide per high,
