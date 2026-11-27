@@ -1,15 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://da07p2qgrc818"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
-
-[sub_resource type="Curve" id="Curve_fade"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_grow"]
-_data = [Vector2(0, 0.4), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
 
 [sub_resource type="Resource" id="Resource_crown"]
 script = ExtResource("1_l")
@@ -28,6 +20,14 @@ size = 1.4
 size_plus = 0.8
 gravity = 900.0
 outline = 1.0
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="Resource" id="Resource_ring"]
 script = ExtResource("1_l")

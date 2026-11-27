@@ -47,15 +47,15 @@
 [ext_resource type="Resource" path="res://content/things/test-npc.tres" id="57_test_npc"]
 [ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="58_enemy"]
 [ext_resource type="Resource" uid="uid://cfbhcfsj6gkxa" path="res://content/enemies/drifter.tres" id="59_drifter"]
-[ext_resource type="Resource" path="res://content/enemies/taken-drifter.tres" id="60_taken"]
+[ext_resource type="Resource" uid="uid://cnteduqfrxydm" path="res://content/enemies/taken-drifter.tres" id="60_taken"]
 [ext_resource type="Script" uid="uid://b2rsnue25l0jb" path="res://tools/playground/wanderer.gd" id="61_wanderer"]
 [ext_resource type="Script" uid="uid://d1larmn575ugd" path="res://areas/pieces/aura.gd" id="62_aura"]
-[ext_resource type="Resource" path="res://content/effects/spirit.tres" id="63_spirit"]
+[ext_resource type="Resource" uid="uid://c6yfyr1ysggdl" path="res://content/effects/spirit.tres" id="63_spirit"]
 [ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="64_wanda"]
 [ext_resource type="Script" uid="uid://cfm4hxryajn5m" path="res://areas/pieces/rain.gd" id="rain_rn1"]
 [ext_resource type="Resource" path="res://content/effects/smoke-rain.tres" id="smoke_rain"]
-[ext_resource type="Script" path="res://areas/pieces/waterfall.gd" id="wf1_script"]
-[ext_resource type="Resource" path="res://content/falls/water.tres" id="wf1_water"]
+[ext_resource type="Script" uid="uid://d2d1ptej88x1m" path="res://areas/pieces/waterfall.gd" id="wf1_script"]
+[ext_resource type="Resource" uid="uid://bbp4tvyjuw3mq" path="res://content/falls/water.tres" id="wf1_water"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
@@ -69,7 +69,7 @@ shader_parameter/fall = 0.0
 shader_parameter/fall_speed = 900.0
 shader_parameter/shutter = 0.025
 shader_parameter/thickness = 1.5
-shader_parameter/slant = 0.0
+shader_parameter/drift = 1.0
 shader_parameter/shear = 0.0
 shader_parameter/center = Vector2(0, 0)
 shader_parameter/parallax = 1.0
@@ -77,8 +77,23 @@ shader_parameter/ink = Color(0.09, 0.1, 0.15, 0.9)
 shader_parameter/edge = Color(0.9, 0.92, 0.97, 0.45)
 shader_parameter/edge_width = 0.7
 shader_parameter/opacity = 0.6
+shader_parameter/soft = 0.0
 shader_parameter/pattern_seed = 0.0
 shader_parameter/cell = Vector2(9, 90)
+shader_parameter/row_x = Vector2(0, 1)
+shader_parameter/sheet = 0.0
+shader_parameter/veil = 0.0
+shader_parameter/veil_halftone = false
+shader_parameter/lit = false
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/use_light_tex = false
+shader_parameter/brightness = 1.0
+shader_parameter/saturation = 1.0
+shader_parameter/shadow = 0.0
+shader_parameter/shadow_color = Color(0, 0, 0, 1)
+shader_parameter/color = Color(0.76, 0.8, 0.85, 1)
+shader_parameter/amount = 0.0
+shader_parameter/use_haze_tex = false
 
 [node name="rail" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -339,12 +354,13 @@ clear = 0.47
 foam_width = 6.0
 skim_height = 10.0
 
-[node name="Waterfall" type="Node2D" parent="Layers/0 play"]
-position = Vector2(800, 548)
+[node name="Waterfall" type="Node2D" parent="Layers/0 play" unique_id=2018889192]
+position = Vector2(6619, 362)
 script = ExtResource("wf1_script")
-width = 46.0
-spread = 24.0
-lip_push = 22.0
+width = 470.0
+length = 585.0
+spread = 0.0
+lip_push = 0.0
 look = ExtResource("wf1_water")
 
 [node name="Bone_floating" type="Sprite2D" parent="Layers/0 play" unique_id=250043281]
@@ -440,12 +456,13 @@ script = ExtResource("55_occluder")
 mode = 2
 
 [node name="RockFloatSkull" type="Sprite2D" parent="Layers/200" unique_id=1629165920]
-position = Vector2(6461.0005, 145)
-scale = Vector2(0.95518, 0.95518)
+position = Vector2(6036.173, 690.9479)
+rotation = 0.5235988
+scale = Vector2(0.5873818, 0.5855806)
 texture = ExtResource("6_cdi6w")
 
 [node name="LampLight" type="PointLight2D" parent="Layers/200" unique_id=181057237]
-position = Vector2(6658, 598)
+position = Vector2(7023.9995, 270.00006)
 scale = Vector2(1.228126, 1.0437499)
 color = Color(0.8627451, 0.95686275, 0.29803923, 1)
 range_item_cull_mask = 2
@@ -501,7 +518,7 @@ texture = ExtResource("16_7x3me")
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=984489123]
-position = Vector2(120, 600)
+position = Vector2(6513, 384)
 script = ExtResource("6_gejbu")
 
 [node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1112776842]
@@ -551,6 +568,13 @@ effect = ExtResource("63_spirit")
 position = Vector2(3700, 440)
 script = ExtResource("56_thing")
 def = ExtResource("57_test_npc")
+
+[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=952099986]
+position = Vector2(6058, 583)
+script = ExtResource("7_tcy1h")
+to = &"down"
+at = &"start"
+door = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

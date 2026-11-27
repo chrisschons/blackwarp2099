@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="WeatherDef" format=3]
+[gd_resource type="Resource" script_class="WeatherDef" format=3 uid="uid://dlsnhs1de58r7"]
 
-[ext_resource type="Script" path="res://defs/weather_def.gd" id="1_wd"]
-[ext_resource type="Script" path="res://defs/weather_phase.gd" id="2_ph"]
+[ext_resource type="Script" uid="uid://o3iuqsa88sey" path="res://defs/weather_def.gd" id="1_wd"]
+[ext_resource type="Script" uid="uid://bwksk0aw8twlm" path="res://defs/weather_phase.gd" id="2_ph"]
 
 [sub_resource type="Resource" id="onset"]
 script = ExtResource("2_ph")
@@ -13,7 +13,6 @@ level = 0.25
 script = ExtResource("2_ph")
 name = "steady"
 minutes = 8.0
-level = 0.3
 
 [sub_resource type="Resource" id="ease"]
 script = ExtResource("2_ph")
@@ -26,6 +25,5 @@ ease = 1
 script = ExtResource("1_wd")
 phases = Array[ExtResource("2_ph")]([SubResource("onset"), SubResource("hold"), SubResource("ease")])
 pulse_amount = 0.3
-pulse_minutes = 1.5
 wind_boost = 60.0
 gust_boost = 0.2

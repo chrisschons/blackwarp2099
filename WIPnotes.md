@@ -1,4 +1,5 @@
 ongoing trains of thought
+- in space upper atmosphere, should terrain be influenced by shots? slight rotation, no fast movements
 - oil shimmering effect
 - screen space space/dimensional effect on a halftone metablob. dripping maybes
 

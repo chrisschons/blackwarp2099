@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://cc476vu516caa"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
 
 [sub_resource type="Curve" id="Curve_a"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 1]
@@ -14,13 +14,11 @@ burst = 5
 arc = 0.5
 speed = 110.0
 speed_plus = 90.0
-speed_scales = 0
 life = 0.3
 life_plus = 0.12
 size = 1.6
 size_plus = 1.6
 gravity = 350.0
-drag = 0.0
 wind = 0.5
 
 [sub_resource type="Resource" id="Resource_drops"]
@@ -31,7 +29,6 @@ count_share = 0.4
 arc = 0.35
 speed = 170.0
 speed_plus = 130.0
-speed_scales = 0
 life = 0.22
 life_plus = 0.14
 size = 1.8
@@ -39,7 +36,6 @@ size_plus = 1.0
 gravity = 650.0
 wind = 0.5
 particle = 1
-drip_stretch = 2.0
 outline = 1.0
 
 [resource]

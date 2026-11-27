@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"upper-atmosphere", &"wave", &"town", &"room"])
+order = Array[StringName]([&"rail", &"upper-atmosphere", &"wave", &"town", &"room", &"down"])
 positions = {
-&"rail": Vector2(0, 0),
+&"down": Vector2(579, 120),
+&"rail": Vector2(9, -12),
 &"room": Vector2(1812, 140),
 &"town": Vector2(1512, 0),
 &"upper-atmosphere": Vector2(800, 0),
@@ -17,6 +18,10 @@ links = Array[Dictionary]([{
 "at": &"from-rail",
 "room": &"rail",
 "to": &"upper-atmosphere"
+}, {
+"at": &"start",
+"room": &"rail",
+"to": &"down"
 }, {
 "at": &"from-upper-atmosphere",
 "room": &"upper-atmosphere",
@@ -45,4 +50,8 @@ links = Array[Dictionary]([{
 "at": &"from-room",
 "room": &"room",
 "to": &"town"
+}, {
+"at": &"start",
+"room": &"down",
+"to": &"rail"
 }])
