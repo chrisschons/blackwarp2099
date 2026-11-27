@@ -2082,3 +2082,18 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** rail, fly right from the start to the fall by the big rock. Does it read as flat cel water? Streaks speeding up, the lip band and curl, the wavering sides; try the ink on and off (`outline` 0) and other tones in `content/falls/water.tres`; move it in the editor (it re-finds the water). Check it at night (darker) and that it doesn't swim when the camera moves.
 
 **Next:** WF2 (foam, mist, spray, the foam band on the water, the cel option on `Water`).
+
+## WF1b: one foam field, see-through, white edges (2026-11-26). `plans/waterfall.md`.
+
+- **The streak columns are gone** (`streak_width`, `streak_fill`, the light/dark shares, `lip_curl` and `dark` removed, no dead uniforms). Instead **one foam field**: up to three layers of tall value noise riding the flow (speeds ×1, ×1.12, ×0.9; sideways drift none, left, right by `layer_drift` px per px fallen; different offsets), **averaged**, plus white terms at the **sides** (`edge_foam`, a squared falloff, pinched to 30% at the lip over the first 40 px, wavering with `edge_wobble`), the **lip** (`lip_band`) and the **bottom** (`foam_band`, solid white at the end). White where the field is past `foam_cut`, hard edge. Because it's one averaged field, the bits join and smear into long shapes, and they still speed up and stretch toward the bottom.
+- **See-through base:** between the foam it's `base` at `base_alpha` (0.35), fading to clear over `top_fade` (60 px) below the lip. Foam is opaque. The **silhouette** is cut from the same noise (the side pushed in and out by up to half of `edge_foam`), so the outside is ragged, not a straight line.
+- **Under layer** (`under_alpha`, `light`, `under_speed` 1.6): a faster cut under the foam; off for water (0).
+- **Ink** off (`outline` 0, now the default); still there.
+- `foam_cut` 0.56 whited out most of the sheet (three averaged noises sit around 0.5); 0.64 was sparse; **0.6** in the defaults. Other defaults: `foam_layers` 3, `foam_width` 9, `foam_length` 40, `edge_foam` 7, `lip_band` 12, `foam_band` 22. `water.tres` only sets colours, so it follows the defaults.
+- Tests (`tests/test_waterfall.gd`, 13): the field is in 0..1 and rises toward the sides, lip and bottom (solid at the end); edge foam pinched at the lip; one layer is the noise as it is; tones are only foam, base, ink or crust; base alpha is 0 at the lip and `base_alpha` mid-fall, foam opaque; the flow, arc, spread, bottom and glow tests as before.
+- Checked in rail (screenshots in the rainy look): see-through, white sides joining the foam, the lip breaking into the flow. **The bottom band is mostly behind the rock in front of the fall** at its foot, so it's hard to judge there; WF2's foam goes on it.
+- Lava still works through the same settings: `base_alpha` 1, crust on, its own cut.
+
+**To try:** rail, the fall by the big rock. Tune `content/falls/water.tres` live in the inspector (it redraws as you edit): `foam_cut` (less / more white), `foam_layers` 1–3 (1 looks like separate blobs, 3 smears), `layer_drift`, `edge_foam`, `base_alpha`, `top_fade`, and try `under_alpha` ~0.3. Put the values you like in `water.tres`.
+
+**Next:** WF2 (foam, mist, spray, the foam band on the water, the cel option on `Water`), after any more comments.

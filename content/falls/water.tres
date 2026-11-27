@@ -4,8 +4,6 @@
 
 [resource]
 script = ExtResource("1_fall")
+foam = Color(0.918, 0.973, 0.965, 1)
 base = Color(0.247, 0.561, 0.651, 1)
 light = Color(0.624, 0.878, 0.902, 1)
-dark = Color(0.141, 0.337, 0.431, 1)
-foam = Color(0.918, 0.973, 0.965, 1)
-outline = 1.5

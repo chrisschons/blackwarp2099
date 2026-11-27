@@ -1,6 +1,6 @@
 # Plan: waterfalls (flat colour, cel shaded)
 
-Order: after `plans/rain.md` RN4 if possible (it adds looping sounds and the `wet` value this can use), otherwise any time; it doesn't depend on the rest of the rain plan. Three milestones (WF1–WF3). Decided 2026-11-26.
+Order: after `plans/rain.md` RN4 if possible (it adds looping sounds and the `wet` value this can use), otherwise any time; it doesn't depend on the rest of the rain plan. Three milestones (WF1–WF3), plus WF1b (a revision after the WF1 review). Decided 2026-11-26.
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. Close `areas/rail.tscn` in the editor before editing it on disk.
 
@@ -43,6 +43,30 @@ Order: after `plans/rain.md` RN4 if possible (it adds looping sounds and the `we
 **Tests (static):** the tone function only ever returns the `FallDef`'s tones (no blends except at the thin edge); the fall's speed grows with distance from the lip by `accel`; the lip arc starts at the lip and ends `lip_push` out; a `FallDef` with `glow` skips the light step and one without doesn't.
 
 **Done when:** rail has a flat, cel shaded waterfall: rushing streaks that speed up as they fall, a curling lip, wavering sides, darker at night; it doesn't slide or swim when the camera moves. **Stop for review.**
+
+---
+
+## WF1b: revision after the WF1 review (2026-11-26)
+
+**Feedback:** a good start but not there yet. Wanted: **only white** falling bits to start (no light/dark streaks); the falling bits **blend and smear together** instead of reading as separate dashes in columns; the **base water transparent**; **white wobbly edges** on the sides.
+
+**References:** Taiji's waterfall (taiji-game.com, "57: Don't go chasing waterfalls"): two copies of a foam texture scrolling at slightly different offsets and speeds, two faster see-through layers under them, the base fading to clear toward the top, white edge textures on the sides that pinch in at the top, two particle systems at the bottom. The godotshaders.com "Waterfall shader": three samples of one noise scrolling down in slightly different directions, averaged into one value; edge falloffs added to that value; a hard alpha cut on (noise + edge opacity); hard foam cuts. Both build **one field** and cut it, which is what makes the bits merge. Use that idea; keep our flow maths and flat look.
+
+**The work:**
+- **One foam field instead of streak columns.** 2–3 layers of value noise (`vnoise`/fbm from `fx_common`), each stretched tall and riding the flow (the existing `travel(y) − time`, so the stretch and speed still grow toward the bottom), with different offsets, slightly different speeds and a small sideways drift each (left, none, right), **averaged** into one value. White where it's past `foam_cut`, hard edge. Because it's one averaged field, neighbouring bits join and smear into long shapes. Drop the column hash (`streak_width`, `streak_fill`, the light/dark shares) or keep them only behind an off-by-default option; don't leave dead uniforms.
+- **White wobbly edges.** An edge term added to the field: rises sharply within `edge_foam` px of each side (a pow or smoothstep falloff, like the godotshaders one), the sides wavering with the existing `edge_wobble` noise. So the sides are a ragged white border that joins the foam inside rather than a line drawn on. Thinner (pinched) near the lip, as in Taiji. The same at the **lip** (a white band that breaks up into the flow, replacing the light band + dark curl) and the **bottom** (the foam band thickens into solid white, ready for WF2's foam particles to sit on).
+- **Transparent base.** Between the foam the water is `base` at `base_alpha` (water ~0.3–0.4), **fading to clear over `top_fade` px below the lip**. The foam stays opaque. The outer silhouette is cut from the field too (a hard alpha cut, the edge term making it ragged), not a straight anti-aliased line.
+- **Optional under-layer:** one faster, fainter layer under the white (Taiji's underlayer): a second cut of a faster field at `under_alpha` in `light`, off for water at first (`under_alpha` 0), so it can be tried later without new code.
+- **Ink:** `outline` 0 in `content/falls/water.tres` (neither reference has it); keep the option.
+- **FallDef:** new `foam_cut`, `foam_layers` (2–3), `layer_drift`, `edge_foam`, `base_alpha`, `top_fade`, `under_alpha`; `light`/`dark` stay (the under-layer, lava). Lava still works: `base_alpha` 1, crust on, its own cut.
+- **GDScript twin:** `FallDef.foam_field(samples, edge, y, bottom)` (the averaging and the edge term) and `tone_at` updated: foam / base (with its alpha) / ink / crust only.
+- **Workshop:** the new settings show in the Falls section; tune rail's fall live and put the values that read best in `water.tres`.
+
+**Tests:** the field is in 0..1 and rises toward the sides (and the lip and bottom); the tone function returns only foam, base, ink or crust; base alpha is `base_alpha` mid-fall and 0 at the lip with `top_fade`; foam is opaque; with `foam_layers` 1 it's a single noise (no averaging); the existing flow tests still pass.
+
+**Done when:** rail's fall is a see-through sheet with only white foam that runs and smears together as it speeds up, white wobbly edges that join it, a white lip breaking into the flow and a solid white bottom band; no swimming; darker at night. **Stop for review** (more comments may follow before WF2).
+
+**Effect on WF2:** the foam particles and the foam band on the water use the same white (`foam`) and should look like the fall's bottom band carrying on, with no seam. The pool's cel option should sit well under a see-through fall.
 
 ---
 

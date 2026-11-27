@@ -209,7 +209,7 @@ func _restyle() -> void:
 
 func _draw_sheet() -> void:
 	var l: FallDef = L()
-	var pad: float = l.edge_wobble + 2.0
+	var pad: float = l.edge_wobble + l.edge_foam * 0.5 + 2.0  # (the ragged silhouette reaches past the side)
 	var drop: float = arc_drop(lip_push)
 	var end: float = fall_length + 8.0  # (the ragged bottom reaches a little past it)
 	var ys: PackedFloat32Array = PackedFloat32Array()

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## plans/waterfall.md WF1: the fall's tones, its speed down the fall, the lip's arc, the light and
+## plans/waterfall.md WF1 and WF1b: the foam field and tones, its speed down the fall, the lip's arc, the light and
 ## where it ends.
 
 const EPS: float = 0.0001
@@ -9,40 +9,70 @@ func _def() -> FallDef:
 	return FallDef.new()
 
 
-func _tones(d: FallDef) -> Array[Color]:
-	return [d.base, d.light, d.dark, d.foam, d.crust_color, d.ink]
-
-
-func test_tones_are_only_the_defs() -> void:
+func test_tones_are_only_foam_base_ink_or_crust() -> void:
 	var d: FallDef = _def()
 	d.crust = 0.4
-	var allowed: Array[Color] = _tones(d)
+	d.outline = 1.0
+	var allowed: Array = [FallDef.Tone.FOAM, FallDef.Tone.BASE, FallDef.Tone.INK, FallDef.Tone.CRUST]
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 7
 	for i: int in 500:
-		var t: FallDef.Tone = d.tone_at(rng.randf_range(0.0, 10.0), rng.randf_range(0.0, 400.0),
-			rng.randf_range(0.0, 400.0), rng.randf(), rng.randf() < 0.5, rng.randf() < 0.3)
-		assert_bool(allowed.has(d.color_of(t))).is_true()
-
-
-func test_streak_tone_shares() -> void:
-	assert_int(FallDef.streak_tone(0.99, true, 0.3, 0.2)).is_equal(FallDef.Tone.LIGHT)
-	assert_int(FallDef.streak_tone(0.05, true, 0.3, 0.2)).is_equal(FallDef.Tone.DARK)
-	assert_int(FallDef.streak_tone(0.5, true, 0.3, 0.2)).is_equal(FallDef.Tone.BASE)
-	assert_int(FallDef.streak_tone(0.99, false, 0.3, 0.2)).is_equal(FallDef.Tone.BASE)
+		var t: FallDef.Tone = d.tone_at(rng.randf_range(0.0, 20.0), rng.randf(), rng.randf() < 0.3)
+		assert_bool(allowed.has(t)).is_true()
 
 
 func test_tone_order() -> void:
 	var d: FallDef = _def()
-	assert_int(d.tone_at(0.5, 100.0, 100.0, 0.5, false, false)).is_equal(FallDef.Tone.INK)
-	assert_int(d.tone_at(5.0, 100.0, 2.0, 0.5, false, false)).is_equal(FallDef.Tone.FOAM)
-	assert_int(d.tone_at(5.0, 2.0, 100.0, 0.5, false, false)).is_equal(FallDef.Tone.LIGHT)
-	assert_int(d.tone_at(5.0, d.lip_band + 1.0, 100.0, 0.5, false, false)).is_equal(FallDef.Tone.DARK)
-	assert_int(d.tone_at(5.0, 100.0, 100.0, 0.5, false, true)).is_equal(FallDef.Tone.BASE)  # crust off
+	assert_int(d.tone_at(0.5, 0.9, false)).is_equal(FallDef.Tone.FOAM)  # ink off for water
+	d.outline = 1.0
+	assert_int(d.tone_at(0.5, 0.9, false)).is_equal(FallDef.Tone.INK)
+	assert_int(d.tone_at(5.0, 0.9, true)).is_equal(FallDef.Tone.FOAM)
+	assert_int(d.tone_at(5.0, 0.1, true)).is_equal(FallDef.Tone.BASE)  # crust off
 	d.crust = 0.5
-	assert_int(d.tone_at(5.0, 100.0, 100.0, 0.5, false, true)).is_equal(FallDef.Tone.CRUST)
-	d.outline = 0.0
-	assert_int(d.tone_at(0.1, 100.0, 100.0, 0.5, false, false)).is_equal(FallDef.Tone.BASE)
+	assert_int(d.tone_at(5.0, 0.1, true)).is_equal(FallDef.Tone.CRUST)
+	assert_int(d.tone_at(5.0, 0.1, false)).is_equal(FallDef.Tone.BASE)
+
+
+func test_field_in_range_and_rises_to_the_sides_lip_and_bottom() -> void:
+	var d: FallDef = _def()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 3
+	for i: int in 300:
+		var f: float = d.foam_field(PackedFloat32Array([rng.randf(), rng.randf(), rng.randf()]),
+			rng.randf_range(0.0, 40.0), rng.randf_range(0.0, 400.0), rng.randf_range(0.0, 400.0))
+		assert_float(f).is_between(0.0, 1.0)
+	var s: PackedFloat32Array = PackedFloat32Array([0.3, 0.4, 0.2])
+	var mid: float = d.foam_field(s, 30.0, 200.0, 200.0)
+	assert_float(mid).is_equal_approx(0.3, EPS)
+	assert_float(d.foam_field(s, 2.0, 200.0, 200.0)).is_greater(mid)  # near a side
+	assert_float(d.foam_field(s, 0.0, 200.0, 200.0)).is_greater(d.foam_cut)  # the side itself is white
+	assert_float(d.foam_field(s, 30.0, 2.0, 200.0)).is_greater(mid)  # the lip
+	assert_float(d.foam_field(s, 30.0, 200.0, 0.0)).is_equal(1.0)  # solid white at the bottom
+	assert_float(d.foam_field(s, 30.0, 200.0, d.foam_band * 0.5)).is_greater(mid)
+
+
+func test_edge_foam_is_pinched_at_the_lip() -> void:
+	var d: FallDef = _def()
+	assert_float(d.edge_term(d.edge_foam * 0.5, 0.0)).is_equal(0.0)  # outside the thin lip edge
+	assert_float(d.edge_term(d.edge_foam * 0.5, 100.0)).is_greater(0.0)
+
+
+func test_one_layer_is_a_single_noise() -> void:
+	var d: FallDef = _def()
+	d.foam_layers = 1
+	assert_float(d.foam_field(PackedFloat32Array([0.42]), 30.0, 200.0, 200.0)).is_equal_approx(0.42, EPS)
+
+
+func test_base_alpha_fades_in_below_the_lip_and_foam_is_opaque() -> void:
+	var d: FallDef = _def()
+	assert_float(d.base_alpha_at(0.0)).is_equal(0.0)
+	assert_float(d.base_alpha_at(d.top_fade * 0.5)).is_between(0.0, d.base_alpha)
+	assert_float(d.base_alpha_at(200.0)).is_equal_approx(d.base_alpha, EPS)
+	assert_float(d.alpha_of(FallDef.Tone.BASE, 200.0)).is_equal_approx(d.base_alpha, EPS)
+	assert_float(d.alpha_of(FallDef.Tone.FOAM, 0.0)).is_equal(1.0)
+	assert_float(d.alpha_of(FallDef.Tone.FOAM, 200.0)).is_equal(1.0)
+	d.top_fade = 0.0
+	assert_float(d.base_alpha_at(0.0)).is_equal_approx(d.base_alpha, EPS)
 
 
 func test_speed_grows_with_distance_by_accel() -> void:
@@ -110,3 +140,6 @@ func test_water_look_has_no_water_only_extras() -> void:
 	assert_bool(d.glow).is_false()
 	assert_float(d.refract).is_equal(0.0)
 	assert_float(d.crust).is_equal(0.0)
+	assert_float(d.outline).is_equal(0.0)
+	assert_float(d.under_alpha).is_equal(0.0)
+	assert_float(d.base_alpha).is_less(1.0)

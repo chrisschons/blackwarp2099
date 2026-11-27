@@ -4,41 +4,55 @@ extends Resource
 ## How a waterfall looks (plans/waterfall.md): flat colour, cel shaded. A Waterfall piece picks one
 ## (`look`); content/falls/water.tres is water, lava will be another. Nothing in the piece or
 ## fx/fall.gdshader is water-only: tones, speeds and options all come from here.
-## The static functions are the shader's maths (fx/fall.gdshader), kept here so they can be tested.
+## WF1b: one foam field (a few noise layers riding the flow, averaged, plus white edge, lip and
+## bottom terms) cut hard into white foam over a see-through base.
+## The static functions are the shader's maths (fx/fall.gdshaderinc), kept here so they can be tested.
 
-enum Tone { BASE, LIGHT, DARK, FOAM, CRUST, INK }
+enum Tone { BASE, FOAM, CRUST, INK, UNDER }
+
+## The edge foam is this share of `edge_foam` at the lip, full from PINCH_Y px down.
+const PINCH: float = 0.3
+const PINCH_Y: float = 40.0
 
 @export_group("Tones")
-@export var base: Color = Color("#3f8fa6")
-@export var light: Color = Color("#9fe0e6")
-@export var dark: Color = Color("#24566e")
 @export var foam: Color = Color("#eaf8f6")
-## Share of streaks drawn light / dark (the rest are base).
-@export_range(0, 1, 0.01) var light_share: float = 0.35
-@export_range(0, 1, 0.01) var dark_share: float = 0.2
+## The water between the foam, at base_alpha (see-through), fading to clear over top_fade px
+## below the lip.
+@export var base: Color = Color("#3f8fa6")
+@export_range(0, 1, 0.01) var base_alpha: float = 0.35
+@export_range(0, 400, 1, "suffix:px") var top_fade: float = 60.0
 
 @export_group("Flow")
 ## How fast it leaves the lip (px/s) and how fast it speeds up as it falls (px/s²).
 @export_range(0, 2000, 1, "suffix:px/s") var speed: float = 160.0
 @export_range(0, 4000, 1, "suffix:px/s²") var accel: float = 900.0
 
-@export_group("Streaks")
-## A streak column's width and a streak's length at the lip (px; it grows as the fall speeds up).
-@export_range(1, 60, 0.5, "suffix:px") var streak_width: float = 5.0
-@export_range(2, 400, 1, "suffix:px") var streak_length: float = 36.0
-## How much of each streak's cell is drawn (the rest is base).
-@export_range(0.05, 1, 0.01) var streak_fill: float = 0.5
+@export_group("Foam")
+## How many noise layers are averaged into the field (1: a single noise; more: the bits join up).
+@export_range(1, 3, 1) var foam_layers: int = 3
+## White where the field is past this (higher: less foam).
+@export_range(0, 1, 0.01) var foam_cut: float = 0.6
+## A foam blob's size across and tall at the lip (px; it stretches as the fall speeds up).
+@export_range(1, 200, 0.5, "suffix:px") var foam_width: float = 9.0
+@export_range(2, 600, 1, "suffix:px") var foam_length: float = 40.0
+## The second and third layers drift sideways this many px per px fallen (left and right).
+@export_range(0, 1, 0.005) var layer_drift: float = 0.06
+## The white sides: the field rises within this many px of each side (pinched near the lip).
+@export_range(0, 60, 0.5, "suffix:px") var edge_foam: float = 7.0
 ## How far the sides waver (px).
 @export_range(0, 40, 0.5, "suffix:px") var edge_wobble: float = 4.0
+## The white lip: the field rises within this many px below the lip and breaks into the flow.
+@export_range(0, 80, 0.5, "suffix:px") var lip_band: float = 12.0
+## The bottom: the field rises over this many px above the end, solid white at the end (WF2's
+## foam sits on it).
+@export_range(0, 120, 0.5, "suffix:px") var foam_band: float = 22.0
 
-@export_group("Lip")
-## The lighter curling band at the top (px tall; 0: none), with a thin dark curl under it.
-@export_range(0, 80, 0.5, "suffix:px") var lip_band: float = 10.0
-@export_range(0, 1, 0.01) var lip_curl: float = 0.3
-
-@export_group("Bottom")
-## A ragged foam band where it lands (px; WF2 adds the particles).
-@export_range(0, 80, 0.5, "suffix:px") var foam_band: float = 14.0
+@export_group("Under layer")
+## A faster, fainter layer under the foam in `light` (0: off).
+@export_range(0, 1, 0.01) var under_alpha: float = 0.0
+@export var light: Color = Color("#9fe0e6")
+## Its speed, × the flow's.
+@export_range(0.5, 4, 0.05) var under_speed: float = 1.6
 
 @export_group("Crust")
 ## Dark patches drifting down with the flow (lava; 0: none).
@@ -47,8 +61,8 @@ enum Tone { BASE, LIGHT, DARK, FOAM, CRUST, INK }
 @export_range(4, 200, 1, "suffix:px") var crust_size: float = 40.0
 
 @export_group("Ink")
-## Ink on the sides (px; 0: off).
-@export_range(0, 8, 0.25, "suffix:px") var outline: float = 1.5
+## Ink on the sides (screen px; 0: off).
+@export_range(0, 8, 0.25, "suffix:px") var outline: float = 0.0
 @export var ink: Color = Color("#0b1016")
 
 @export_group("Options")
@@ -65,8 +79,8 @@ static func speed_at(y: float, v0: float, a: float) -> float:
 	return sqrt(maxf(v0 * v0 + 2.0 * a * maxf(y, 0.0), 0.0))
 
 
-## How long the flow takes to fall `y` px from the lip (s). The streaks are drawn at
-## (travel_time(y) − time), so each one rides the flow and stretches as it speeds up.
+## How long the flow takes to fall `y` px from the lip (s). The foam is drawn at
+## (travel_time(y) − time), so it rides the flow and stretches as it speeds up.
 static func travel_time(y: float, v0: float, a: float) -> float:
 	y = maxf(y, 0.0)
 	if a <= 0.0001:
@@ -74,49 +88,67 @@ static func travel_time(y: float, v0: float, a: float) -> float:
 	return (speed_at(y, v0, a) - v0) / a
 
 
-## Which tone a streak pixel is: `r` is the streak cell's random value (0..1), `inside` whether the
-## pixel is in the drawn part of the cell. Light streaks for the top light_share, dark for the bottom
-## dark_share, base otherwise (and between streaks).
-static func streak_tone(r: float, inside: bool, light_share: float, dark_share: float) -> Tone:
-	if not inside:
-		return Tone.BASE
-	if r >= 1.0 - light_share:
-		return Tone.LIGHT
-	if r < dark_share:
-		return Tone.DARK
+## A falloff: 1 at d = 0, 0 from d = width on, rising sharply (squared). 0 when width is 0.
+static func rise(d: float, width: float) -> float:
+	if width <= 0.0:
+		return 0.0
+	var t: float = clampf(1.0 - d / width, 0.0, 1.0)
+	return t * t
+
+
+## The white sides' term `edge` px in from a side, `y` px below the lip (pinched near the lip).
+func edge_term(edge: float, y: float) -> float:
+	return rise(edge, edge_foam * lerpf(PINCH, 1.0, smoothstep(0.0, PINCH_Y, y)))
+
+
+## The foam field (0..1): the noise samples averaged, plus the sides', lip's and bottom's terms.
+## `edge` px from the nearest side, `y` px below the lip, `bottom` px above the end.
+func foam_field(samples: PackedFloat32Array, edge: float, y: float, bottom: float) -> float:
+	var avg: float = 0.0
+	for s: float in samples:
+		avg += s
+	avg /= maxf(samples.size(), 1)
+	return clampf(avg + edge_term(edge, y) + rise(y, lip_band) + rise(bottom, foam_band), 0.0, 1.0)
+
+
+## The tone at a pixel: ink at the sides, foam past the cut, crust, else the see-through base.
+func tone_at(edge: float, field: float, crusty: bool) -> Tone:
+	if outline > 0.0 and edge < outline:
+		return Tone.INK
+	if field > foam_cut:
+		return Tone.FOAM
+	if crust > 0.0 and crusty:
+		return Tone.CRUST
 	return Tone.BASE
 
 
-## The tone at a pixel: ink at the sides, the lip band and its curl, foam at the bottom, crust,
-## else the streak's. `edge` is px from the nearest side, `y` px below the lip, `bottom` px above
-## where it ends (all as the shader works them out, wobble included); `crusty` whether the crust
-## noise is past its cut.
-func tone_at(edge: float, y: float, bottom: float, r: float, inside: bool, crusty: bool) -> Tone:
-	if outline > 0.0 and edge < outline:
-		return Tone.INK
-	if bottom < foam_band:
-		return Tone.FOAM
-	if y < lip_band:
-		return Tone.LIGHT
-	if y < lip_band * (1.0 + lip_curl):
-		return Tone.DARK
-	if crust > 0.0 and crusty:
-		return Tone.CRUST
-	return streak_tone(r, inside, light_share, dark_share)
+## The base's alpha `y` px below the lip: base_alpha, faded to 0 at the lip over top_fade.
+func base_alpha_at(y: float) -> float:
+	if top_fade <= 0.0:
+		return base_alpha
+	return base_alpha * smoothstep(0.0, top_fade, y)
+
+
+## A tone's alpha at `y` (foam, ink and crust are opaque).
+func alpha_of(t: Tone, y: float) -> float:
+	match t:
+		Tone.BASE:
+			return base_alpha_at(y)
+		Tone.UNDER:
+			return under_alpha
+	return 1.0
 
 
 func color_of(t: Tone) -> Color:
 	match t:
-		Tone.LIGHT:
-			return light
-		Tone.DARK:
-			return dark
 		Tone.FOAM:
 			return foam
 		Tone.CRUST:
 			return crust_color
 		Tone.INK:
 			return ink
+		Tone.UNDER:
+			return light
 	return base
 
 
@@ -127,21 +159,24 @@ func takes_light() -> bool:
 
 ## Its settings on a fall material (fx/fall.gdshader).
 func apply(m: ShaderMaterial) -> void:
-	m.set_shader_parameter(&"base_color", base)
-	m.set_shader_parameter(&"light_color", light)
-	m.set_shader_parameter(&"dark_color", dark)
 	m.set_shader_parameter(&"foam_color", foam)
-	m.set_shader_parameter(&"light_share", light_share)
-	m.set_shader_parameter(&"dark_share", dark_share)
+	m.set_shader_parameter(&"base_color", base)
+	m.set_shader_parameter(&"base_alpha", base_alpha)
+	m.set_shader_parameter(&"top_fade", top_fade)
 	m.set_shader_parameter(&"speed", speed)
 	m.set_shader_parameter(&"accel", accel)
-	m.set_shader_parameter(&"streak_width", streak_width)
-	m.set_shader_parameter(&"streak_length", streak_length)
-	m.set_shader_parameter(&"streak_fill", streak_fill)
+	m.set_shader_parameter(&"foam_layers", foam_layers)
+	m.set_shader_parameter(&"foam_cut", foam_cut)
+	m.set_shader_parameter(&"foam_width", foam_width)
+	m.set_shader_parameter(&"foam_length", foam_length)
+	m.set_shader_parameter(&"layer_drift", layer_drift)
+	m.set_shader_parameter(&"edge_foam", edge_foam)
 	m.set_shader_parameter(&"edge_wobble", edge_wobble)
 	m.set_shader_parameter(&"lip_band", lip_band)
-	m.set_shader_parameter(&"lip_curl", lip_curl)
 	m.set_shader_parameter(&"foam_band", foam_band)
+	m.set_shader_parameter(&"under_alpha", under_alpha)
+	m.set_shader_parameter(&"light_color", light)
+	m.set_shader_parameter(&"under_speed", under_speed)
 	m.set_shader_parameter(&"crust", crust)
 	m.set_shader_parameter(&"crust_color", crust_color)
 	m.set_shader_parameter(&"crust_size", crust_size)
