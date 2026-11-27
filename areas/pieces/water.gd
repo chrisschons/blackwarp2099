@@ -138,7 +138,7 @@ const CALM: float = 0.05
 			space_from.changed.connect(_look)
 		_look()
 ## How much the water's refraction bends the stars (0: straight; 1: as much as what's behind).
-@export_range(0, 4, 0.05) var star_refract: float = 1.0:
+@export_range(0, 6, 0.05) var star_refract: float = 2.5:
 	set(v):
 		star_refract = v
 		_look()

@@ -62,7 +62,8 @@ uniform float brush_width = 0.0;
 uniform float brush_out = 0.0;
 uniform float brush_thin = 3.0;    // stroke width, px
 uniform float brush_long = 70.0;   // stroke length, px
-uniform float brush_fill = 0.5;    // how solid the strokes are at the edge (1: a solid band)
+uniform float brush_fill = 0.5;
+uniform float star_refract = 0.0;  // FallDef.star_refract: how far the flow bends the stars, screen px    // how solid the strokes are at the edge (1: a solid band)
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
@@ -289,7 +290,16 @@ void fragment() {
 	} else {
 		a = top_fade > 0.0 ? base_alpha * smoothstep(0.0, top_fade, y) : base_alpha;
 		c = base_color.rgb;
-		vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y);
+		// The stars seen through the flow, bent like through water (FallDef.star_refract, screen px),
+		// the bend riding down with the flow.
+		vec2 suv = SCREEN_UV;
+		if (star_refract > 0.0) {
+			float sv = fall_length / max(travel(fall_length), 0.0001);
+			float sa = (tr - time) * sv;
+			vec2 sb = vec2(vnoise(vec2(xn / 26.0, sa / 34.0)), vnoise(vec2(xn / 26.0 + 9.0, sa / 34.0 + 4.0))) - 0.5;
+			suv += sb * 2.0 * star_refract * SCREEN_PIXEL_SIZE;
+		}
+		vec2 sp = vec2(suv.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, suv.y);
 		c = space_stars(c, sp, SCREEN_PIXEL_SIZE.y / px);
 		c = space_dots(c, vec2(xn, y), vec2(xn, mix(y, flow, dot_flow)));
 		if (under_alpha > 0.0 && layer(xn, y, tr, under_speed, 0.0, 113.9) > foam_cut) {

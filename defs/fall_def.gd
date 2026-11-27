@@ -163,6 +163,8 @@ const PINCH_Y: float = 40.0
 @export var star_pink: Color = Color(1.0, 0.6, 0.85)
 ## The stars move with the halftone's dot_drift × this (2: twice as fast; 0: fixed to the screen).
 @export_range(0, 10, 0.1) var star_drift: float = 2.0
+## (Falls) the stars seen through the flow, bent like through water: how far, screen px (0: straight).
+@export_range(0, 60, 0.5, "suffix:px") var star_refract: float = 14.0
 
 @export_group("Oil")
 ## The oil film on the fall (plans/oil-and-tears.md OS2; content/oil/slick.tres). Empty: none (water).
@@ -444,6 +446,7 @@ func apply(m: ShaderMaterial) -> void:
 	for n: String in ["brush_width", "brush_out", "brush_thin", "brush_long", "brush_fill"]:
 		m.set_shader_parameter(StringName(n), get(n))
 	apply_space(m)
+	m.set_shader_parameter(&"star_refract", star_refract)
 	m.set_shader_parameter(&"film_on", film != null)
 	if film != null:
 		film.apply(m)

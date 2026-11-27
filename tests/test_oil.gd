@@ -283,7 +283,7 @@ func test_the_oil_fall_has_stars_and_water_doesnt() -> void:
 	assert_bool(m.get_shader_parameter(&"stars")).is_true()
 	(load("res://content/falls/water.tres") as FallDef).apply(m)
 	assert_bool(m.get_shader_parameter(&"stars")).is_false()
-	assert_str(FileAccess.get_file_as_string("res://fx/fall.gdshaderinc")).contains("vec2 sp = vec2(SCREEN_UV.x")
+	assert_str(FileAccess.get_file_as_string("res://fx/fall.gdshaderinc")).contains("vec2 sp = vec2(suv.x * SCREEN_PIXEL_SIZE.y")
 
 
 func test_brush_strokes_are_thick_at_the_edge_and_break_up_away_from_it() -> void:
@@ -311,3 +311,11 @@ func test_a_pool_takes_its_stars_and_halftone_from_a_fall_look() -> void:
 	w.star_refract = 2.0
 	assert_float(float(m.get_shader_parameter(&"star_refract"))).is_equal(2.0)
 	w.queue_free()
+
+
+func test_both_bend_the_stars() -> void:
+	var m: ShaderMaterial = ShaderMaterial.new()
+	(load("res://content/falls/oil.tres") as FallDef).apply(m)
+	assert_float(float(m.get_shader_parameter(&"star_refract"))).is_greater(0.0)
+	var w: Water = auto_free(Water.new())
+	assert_float(w.star_refract).is_greater(1.0)

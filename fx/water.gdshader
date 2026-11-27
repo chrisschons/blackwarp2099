@@ -34,7 +34,7 @@ uniform float film_depth = 40.0;
 uniform vec3 churn = vec3(0.0);  // where a fall lands: world x, radius, strength (Water.set_churn)
 // Stars and halftone (Water.space_from, fx/space.gdshaderinc); the stars are seen through the water,
 // bent by its refraction × star_refract.
-uniform float star_refract = 1.0;
+uniform float star_refract = 2.5;
 
 // The layer's look (as in fx/depth.gdshader).
 uniform bool lit = false;
