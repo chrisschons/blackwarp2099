@@ -291,11 +291,24 @@ func _start_foam(b: Node2D, r: float) -> AmbientEffect:
 	return ae
 
 
-## Keeps the body foam on the body's top and over it.
+## Keeps the body foam on the body's top and over it: above the highest z of anything drawn in it
+## (a rig's parts have their own z), looked up again now and then.
 func _follow(ae: AmbientEffect, b: Node2D, r: float) -> void:
 	ae.global_position = b.global_position + Vector2(0.0, -r * 0.6)
 	ae.z_as_relative = false
-	ae.z_index = Occlusion.effective_z(b) + 1
+	var t: float = float(ae.get_meta(&"z_t", -1.0))
+	if t < 0.0 or _t - t > 0.5 or t > _t:
+		ae.set_meta(&"z_t", _t)
+		ae.z_index = mini(top_z(b) + 1, RenderingServer.CANVAS_ITEM_Z_MAX)
+
+
+## The highest z anything drawn in `n` (itself and every visible canvas item under it) draws at.
+static func top_z(n: Node) -> int:
+	var z: int = Occlusion.effective_z(n) if n is CanvasItem else RenderingServer.CANVAS_ITEM_Z_MIN
+	for c: Node in n.get_children():
+		if c is CanvasItem and (c as CanvasItem).visible:
+			z = maxi(z, top_z(c))
+	return z
 
 
 func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:

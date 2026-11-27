@@ -521,13 +521,16 @@ func test_foam_churns_on_top_of_a_body_over_it() -> void:
 	var body: Node2D = Node2D.new()
 	body.z_index = 5
 	root.add_child(body)
+	var part: Sprite2D = Sprite2D.new()  # a rig part drawn higher than the body itself
+	part.z_index = 9
+	body.add_child(part)
 	body.global_position = f.to_global(Vector2(0.0, 200.0))
 	f._watch_one(body, 10.0, 0.016, {})
 	var st: Dictionary = f._inside[body.get_instance_id()]
 	var ae: AmbientEffect = st.foam
 	assert_object(ae).is_not_null()
 	assert_str(ae.effect.name).is_equal(f.L().body_foam_effect.name)
-	assert_int(Occlusion.effective_z(ae)).is_greater(Occlusion.effective_z(body))
+	assert_int(Occlusion.effective_z(ae)).is_greater(Occlusion.effective_z(part))  # over all of it
 	assert_float(ae.global_position.y).is_less(body.global_position.y)  # on its top
 	# It follows the body.
 	body.global_position += Vector2(20.0, 30.0)
