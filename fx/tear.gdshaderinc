@@ -43,6 +43,11 @@ uniform float inner_pulse = 0.6;
 uniform float inner_pulse_speed = 2.2;
 uniform float inner_wobble = 0.8;
 uniform float inner_wobble_scale = 4.0;
+// Bits of the inner ring break off into the window: lumps of noise drifting inward, joined to the
+// ring at its edge and shrinking to nothing `break_reach` (field-level units) in. 0: none.
+uniform float break_reach = 1.4;
+uniform float break_scale = 5.0;
+uniform float break_speed = 0.9;
 // The other side.
 uniform vec4 fog_a : source_color = vec4(0.07, 0.04, 0.16, 1.0);
 uniform vec4 fog_b : source_color = vec4(0.36, 0.17, 0.46, 1.0);
@@ -161,6 +166,18 @@ void fragment() {
 	float rim = past_in - past_out;
 	float ring = past_out - past_inner;
 	float window = past_inner;
+	if (break_reach > 0.0 && window > 0.0) {
+		// TearDef.break_cut: the noise level a lump needs, low at the ring, past 1 at the reach.
+		float u = q - i_out;
+		float cut = mix(0.42, 1.02, smoothstep(0.0, break_reach, u));
+		// Noise drifting toward the middle, so lumps leave the ring and travel inward.
+		vec2 outward = p / max(length(p), 0.001);
+		float n = vnoise(p * break_scale + outward * TIME * break_speed + vec2(3.7, 1.9));
+		float an = max(fwidth(n), 0.001);
+		float lump = smoothstep(cut - an, cut + an, n) * window;
+		ring += lump;
+		window -= lump;
+	}
 	float cover = dots + rim + ring + window;
 	if (cover <= 0.001) {
 #ifdef HALO

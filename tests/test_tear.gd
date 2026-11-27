@@ -189,3 +189,11 @@ func test_the_inner_ring_pulses_and_crawls_but_never_goes_negative() -> void:
 	assert_float(TearDef.inner_width_now(0.25, 0.6, 0.8, -1.0, 0.0)).is_equal_approx(0.1, EPS)
 	assert_float(TearDef.inner_width_now(0.25, 0.6, 0.8, -1.0, -1.0)).is_equal(0.0)
 	assert_float(TearDef.inner_width_now(0.25, 0.0, 0.0, 1.0, 1.0)).is_equal_approx(0.25, EPS)
+
+
+func test_broken_bits_are_joined_at_the_ring_and_gone_past_the_reach() -> void:
+	assert_float(TearDef.break_cut(0.0, 0.9)).is_less(0.5)
+	assert_float(TearDef.break_cut(0.45, 0.9)).is_between(0.5, 1.0)
+	assert_float(TearDef.break_cut(0.9, 0.9)).is_greater(1.0)
+	assert_float(TearDef.break_cut(5.0, 0.9)).is_greater(1.0)
+	assert_bool(is_inf(TearDef.break_cut(0.0, 0.0))).is_true()
