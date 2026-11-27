@@ -347,94 +347,137 @@ func test_occlusion_rect_covers_the_sheet() -> void:
 	assert_float(r.size.x).is_greater_equal(f.width)
 
 
-func test_blocked_water_is_below_the_body_and_falls_away() -> void:
-	var v0: float = 160.0
-	var a: float = 900.0
-	# Blocked from t 0, still there at t 1: everything below that has fallen since is missing.
-	assert_bool(FallDef.blocked(300.0, 100.0, 0.0, INF, 1.0, v0, a)).is_true()
-	assert_bool(FallDef.blocked(90.0, 100.0, 0.0, INF, 1.0, v0, a)).is_false()  # above it
-	# Just after it arrived, only the water near it is missing (the old water below still falls).
-	var dt: float = 0.05
-	var front: float = 100.0 + 0.5 * (FallDef.speed_at(100.0, v0, a)) * dt
-	assert_bool(FallDef.blocked(102.0, 100.0, 0.0, INF, dt, v0, a)).is_true()
-	assert_bool(FallDef.blocked(front + 60.0, 100.0, 0.0, INF, dt, v0, a)).is_false()
-	# It left at t 1: by t 1.1 the water above has fallen back in right under it, the gap is lower.
-	assert_bool(FallDef.blocked(102.0, 100.0, 0.0, 1.0, 1.1, v0, a)).is_false()
-	var found: bool = false
-	for y: float in range(110, 2000, 10):
-		found = found or FallDef.blocked(y, 100.0, 0.0, 1.0, 1.1, v0, a)
-	assert_bool(found).is_true()
+# The gap under a body: its path in the flow's own space (plans/waterfall-gap.md).
 
-
-func test_a_gap_only_under_the_body() -> void:
+## Runs a body through the fall's trail: pos(t) for t from t0 to t1 in 1/60 s steps (the clock is
+## the fall's), half width r. Returns the fall.
+func _fly(pos: Callable, t0: float, t1: float, r: float = 12.0, id: int = 1) -> Waterfall:
 	var s: Array = _scene(1000.0)
 	var f: Waterfall = s[2]
-	f._t = 10.0
-	f.add_block(Vector2(0.0, 150.0), 15.0, 1)
-	f._t = 10.5
-	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_true()  # below
-	assert_bool(f.gap_at(Vector2(10.0, 170.0))).is_true()
-	assert_bool(f.gap_at(Vector2(0.0, 150.0 + f.L().gap_reach + 5.0))).is_false()  # closed again further down
-	assert_bool(f.gap_at(Vector2(0.0, 140.0))).is_false()  # above
-	assert_bool(f.gap_at(Vector2(30.0, 200.0))).is_false()  # beside
-	# It leaves: the water above falls back in under it; later the gap has gone off the bottom.
-	f.end_block(1)
-	f._t = 10.6
+	var t: float = t0
+	while t <= t1 + 0.00001:
+		f._t = t
+		f.track(id, pos.call(t), r)
+		t += 1.0 / 60.0
+	f._t = t1
+	return f
+
+
+## The gap's centre x at depth y (the sheet's UV space) now.
+func _centre(f: Waterfall, y: float, id: int = 1) -> Vector2:
+	var l: FallDef = f.L()
+	return FallDef.gap_center(f.trails[id].samples, FallDef.travel_time(y, l.speed, l.accel) - f._t)
+
+
+## The gap's width at depth y (scanning x).
+func _width(f: Waterfall, y: float) -> float:
+	var n: int = 0
+	for x: int in range(-600, 600):
+		if f.gap_at(Vector2(x, y)):
+			n += 1
+	return n
+
+
+func test_a_still_body_cuts_straight_down() -> void:
+	var f: Waterfall = _fly(func(_t: float) -> Vector2: return Vector2(0.0, 150.0), 0.0, 1.0)
+	for y: float in [160.0, 200.0, 260.0, 320.0]:
+		assert_bool(f.gap_at(Vector2(0.0, y))).is_true()
+		assert_float(_centre(f, y).x).is_equal_approx(0.0, 0.01)  # straight walls
+	assert_bool(f.gap_at(Vector2(0.0, 140.0))).is_false()  # above it
+	assert_bool(f.gap_at(Vector2(30.0, 200.0))).is_false()  # beside it
+	assert_bool(f.gap_at(Vector2(0.0, 150.0 + f.L().gap_reach + 5.0))).is_false()  # closed further down
+	# Straight walls: as wide at both depths near it (only the taper narrows it).
+	assert_float(_width(f, 155.0)).is_greater_equal(_width(f, 200.0))
+
+
+func _smooth(f: Waterfall, y0: float, y1: float, axis: int) -> void:
+	var last: float = NAN
+	var last_step: float = NAN
+	var y: float = y0
+	while y < y1:
+		var v: float = _centre(f, y)[axis]
+		if not is_nan(last):
+			var step: float = v - last
+			assert_float(absf(step)).is_less_equal(1.5)
+			if not is_nan(last_step):
+				assert_float(absf(step - last_step)).is_less_equal(0.35)  # no kinks
+			last_step = step
+		last = v
+		y += 1.0
+
+
+func test_moving_sideways_is_one_smooth_curve() -> void:
+	var f: Waterfall = _fly(func(t: float) -> Vector2: return Vector2(-100.0 + 200.0 * t, 150.0), 0.0, 1.0)
+	_smooth(f, 155.0, 400.0, 0)
+
+
+func test_moving_up_and_down_has_no_steps() -> void:
+	var f: Waterfall = _fly(func(t: float) -> Vector2: return Vector2(30.0 * t, 150.0 + 40.0 * sin(t * 6.0)), 0.0, 1.0)
+	_smooth(f, 200.0, 420.0, 0)
+	_smooth(f, 200.0, 420.0, 1)
+
+
+func test_a_fast_sideways_pass_is_still_wide() -> void:
+	var r: float = 12.0
+	var f: Waterfall = _fly(func(t: float) -> Vector2: return Vector2(-300.0 + 1500.0 * t, 150.0), 0.0, 0.4, r)
+	var reach: float = f.L().gap_reach
+	var l: FallDef = f.L()
+	# Where the water that passed it is now: down to 30% of the reach below it, at least 2r × the taper.
+	for d: float in [20.0, 50.0, 80.0]:
+		var y: float = 150.0 + d
+		if FallDef.travel_time(y, l.speed, l.accel) - FallDef.travel_time(150.0, l.speed, l.accel) > 0.4:
+			continue  # (that water passed before it came)
+		assert_float(_width(f, y)).is_greater_equal(2.0 * r * sqrt(1.0 - d / reach) - 1.0)
+
+
+func test_after_leaving_the_top_falls_away() -> void:
+	var f: Waterfall = _fly(func(_t: float) -> Vector2: return Vector2(0.0, 150.0), 0.0, 1.0)
+	f.end_trail(1)
+	f._t = 1.1
+	var l: FallDef = f.L()
+	# The water that was at the body's height when it left is lower now; above that it fell back in.
+	var y_front: float = 150.0
+	while FallDef.travel_time(y_front, l.speed, l.accel) - FallDef.travel_time(150.0, l.speed, l.accel) < 0.1:
+		y_front += 1.0
 	assert_bool(f.gap_at(Vector2(0.0, 152.0))).is_false()
+	assert_bool(f.gap_at(Vector2(0.0, y_front - 4.0))).is_false()
+	assert_bool(f.gap_at(Vector2(0.0, y_front + 10.0))).is_true()
+	# Much later it's gone off the bottom.
 	f._t = 30.0
-	f.step_blocks()
-	assert_int(f.blocks.size()).is_equal(0)
+	f.step_trails()
+	assert_bool(f.trails.is_empty()).is_true()
+
+
+func test_a_fast_dive_keeps_phases_falling() -> void:
+	var f: Waterfall = _fly(func(t: float) -> Vector2: return Vector2(0.0, 60.0 + 2000.0 * t), 0.0, 0.15)
+	var sm: Array = f.trails[1].samples
+	for i: int in range(1, sm.size()):
+		assert_float(float(sm[i].s)).is_less(float(sm[i - 1].s))
+	for y: int in range(40, 400, 3):
+		var d: float = f.gap_distance(Vector2(0.0, y))
+		assert_bool(is_nan(d)).is_false()
 
 
 func test_the_top_is_never_cut() -> void:
-	var s: Array = _scene(1000.0)
-	var f: Waterfall = s[2]
-	f.add_block(Vector2(0.0, f.L().cut_from - 1.0), 15.0, 1)
-	assert_int(f.blocks.size()).is_equal(0)
-	f.add_block(Vector2(0.0, f.L().cut_from + 1.0), 15.0, 1)
-	assert_int(f.blocks.size()).is_equal(1)
+	var f: Waterfall = _fly(func(_t: float) -> Vector2: return Vector2(0.0, 20.0), 0.0, 0.5)
+	assert_bool(f.trails.is_empty()).is_true()
+	assert_bool(f.gap_at(Vector2(0.0, 60.0))).is_false()
 
 
-func test_blocks_are_capped_and_one_open_per_body() -> void:
-	var s: Array = _scene(1000.0)
-	var f: Waterfall = s[2]
-	for i: int in Waterfall.MAX_BLOCKS + 5:
-		f.add_block(Vector2(0.0, 100.0 + i), 10.0, 7)
-		f.end_block(7)
-	assert_int(f.blocks.size()).is_equal(Waterfall.MAX_BLOCKS)
-	assert_bool(f.open_block(7).is_empty()).is_true()
-	f.add_block(Vector2(0.0, 100.0), 10.0, 7)
-	assert_bool(f.open_block(7).is_empty()).is_false()
+func test_trails_are_capped() -> void:
+	var f: Waterfall = _fly(func(t: float) -> Vector2: return Vector2(200.0 * sin(t * 3.0), 150.0 + 30.0 * t), 0.0, 3.0)
+	assert_int(f.trails[1].samples.size()).is_less_equal(Waterfall.MAX_SAMPLES)
+	f.track(2, Vector2(0.0, 200.0), 10.0)
+	f.track(3, Vector2(0.0, 200.0), 10.0)  # a third body while both are in: no gap
+	assert_int(f.trails.size()).is_equal(Waterfall.MAX_TRAILS)
 
 
-
-func test_a_moving_body_cuts_a_sliding_band() -> void:
-	var s: Array = _scene(1000.0)
-	var f: Waterfall = s[2]
-	f._t = 10.0
-	f.add_block(Vector2(-40.0, 150.0), 8.0, 1)
-	f._t = 10.2
-	f.end_block(1, 40.0)  # moved from x -40 to 40 over 0.2 s
+func test_gap_at_matches_the_twin() -> void:
+	var f: Waterfall = _fly(func(t: float) -> Vector2: return Vector2(-50.0 + 100.0 * t, 150.0), 0.0, 1.0)
 	var l: FallDef = f.L()
-	# The water that passed y 150 halfway through (t 10.1) is missing around x 0, not at either end.
-	var t_mid: float = 10.1
-	var y: float = 200.0
-	f._t = t_mid + FallDef.travel_time(y, l.speed, l.accel) - FallDef.travel_time(150.0, l.speed, l.accel)
-	assert_bool(f.gap_at(Vector2(0.0, y))).is_true()
-	assert_bool(f.gap_at(Vector2(-40.0, y))).is_false()
-	assert_bool(f.gap_at(Vector2(40.0, y))).is_false()
-
-
-func test_the_gap_narrows_on_a_curve_and_shuts() -> void:
-	assert_float(FallDef.gap_width(10.0, 0.0, 100.0)).is_equal(10.0)
-	assert_float(FallDef.gap_width(10.0, 100.0, 100.0)).is_equal(0.0)
-	assert_float(FallDef.gap_width(10.0, 200.0, 100.0)).is_equal(0.0)
-	assert_float(FallDef.gap_width(10.0, -1.0, 100.0)).is_equal(0.0)  # above the body
-	var last: float = 10.0
-	for d: float in [20.0, 40.0, 60.0, 80.0, 95.0]:
-		var w: float = FallDef.gap_width(10.0, d, 100.0)
-		assert_float(w).is_less(last)
-		last = w
-	# Curved: still wide halfway (not a straight V), closing fast at the end (a rounded point).
-	assert_float(FallDef.gap_width(10.0, 50.0, 100.0)).is_greater(5.0)
-
+	var t: Dictionary = f.trails[1]
+	for y: float in [170.0, 230.0, 300.0]:
+		for x: float in [-40.0, 0.0, 40.0]:
+			var d: float = FallDef.gap_distance(t.samples, t.r, x, y, FallDef.travel_time(y, l.speed, l.accel), f._t,
+				FallDef.speed_at(y, l.speed, l.accel), l.gap_reach)
+			assert_bool(f.gap_at(Vector2(x, y))).is_equal(d < 0.0)

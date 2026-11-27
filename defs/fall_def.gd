@@ -69,10 +69,9 @@ const PINCH_Y: float = 40.0
 @export_range(0, 10, 0.1, "suffix:px") var stir: float = 1.2
 
 @export_group("Through it")
-## A body in the fall blocks the water: a gap below it `gap_size` × its radius to each side, edged
-## with white `gap_rim` px (thinning as the gap narrows); nothing is cut in the top `cut_from` px.
+## A body in the fall blocks the water: a gap below it `gap_size` × its radius to each side, with
+## the same white wobbly flowing edge as the fall's sides; nothing is cut in the top `cut_from` px.
 @export_range(0.3, 4, 0.05) var gap_size: float = 2.0
-@export_range(0, 20, 0.5, "suffix:px") var gap_rim: float = 4.0
 @export_range(0, 400, 1, "suffix:px") var cut_from: float = 40.0
 ## The water closes back in below a body: the gap narrows on a curve and shuts this far below it
 ## (px; a rounded point, not a flat end).
@@ -253,21 +252,68 @@ static func patch_size(p: Dictionary) -> float:
 	return p.size * clampf(1.0 - p.age / maxf(p.life, 0.0001), 0.0, 1.0)
 
 
-## Whether water at `y` is missing because a body at `y_block` blocked it from t0 to t1 (now:
-## `time`): the parcel there now passed y_block at time − (travel(y) − travel(y_block)).
-static func blocked(y: float, y_block: float, t0: float, t1: float, time: float, v0: float, a: float) -> bool:
-	if y < y_block:
-		return false
-	var passed: float = time - (travel_time(y, v0, a) - travel_time(y_block, v0, a))
-	return passed >= t0 and passed <= t1
+## The gap under a body (plans/waterfall-gap.md) is its path in the flow's own space. Each parcel
+## of water only falls, so it has a fixed phase `travel(y) − time`. A body's trail is samples
+## { x, y, s } (the sheet's UV space; s its phase: travel(y) − t when it was there), oldest first,
+## phases falling. Water at phase sp passed the body's height when the body's phase was sp: the gap
+## is the trail at sp, as wide as the body, measured sideways. Catmull-Rom between the samples keeps
+## it one smooth curve. The shader (fx/fall.gdshaderinc, trail_at / the gap loop) does the same.
 
 
-## The gap's half width `below` px under the body that made it (half width `r` right under it),
-## narrowing on a curve to 0 at `reach`.
-static func gap_width(r: float, below: float, reach: float) -> float:
-	if below < 0.0:
-		return 0.0
-	return r * sqrt(clampf(1.0 - below / maxf(reach, 1.0), 0.0, 1.0))
+## Catmull-Rom through p0..p3 at u (0: p1, 1: p2).
+static func catmull(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, u: float) -> Vector2:
+	var u2: float = u * u
+	return 0.5 * (2.0 * p1 + (p2 - p0) * u + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * u2
+		+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * u2 * u)
+
+
+## Where the body was (x, y) when its phase was sp: on the smooth curve through its trail; clamped
+## to the trail's ends.
+static func gap_center(trail: Array, sp: float) -> Vector2:
+	var n: int = trail.size()
+	if n == 0:
+		return Vector2.ZERO
+	if n == 1 or sp >= float(trail[0].s):
+		return Vector2(trail[0].x, trail[0].y)
+	if sp <= float(trail[n - 1].s):
+		return Vector2(trail[n - 1].x, trail[n - 1].y)
+	var i: int = 0
+	while i < n - 2 and float(trail[i + 1].s) > sp:
+		i += 1
+	var a: Dictionary = trail[maxi(i - 1, 0)]
+	var b: Dictionary = trail[i]
+	var c: Dictionary = trail[i + 1]
+	var d: Dictionary = trail[mini(i + 2, n - 1)]
+	var u: float = (float(b.s) - sp) / maxf(float(b.s) - float(c.s), 0.000001)
+	return catmull(Vector2(a.x, a.y), Vector2(b.x, b.y), Vector2(c.x, c.y), Vector2(d.x, d.y), u)
+
+
+## The gap's distance at (x, y) in the sheet's UV space (px; negative inside), for a body of half
+## width r with this trail: sideways from its curve, widened by how far it swept sideways while the
+## water passed it, narrowing to nothing `reach` below it; closed above the newest sample (water that
+## hasn't reached it, or passed after it left) and below the oldest (passed before it came).
+## `tr` is travel(y), `time` the clock, `v` the flow's speed at y.
+static func gap_distance(trail: Array, r: float, x: float, y: float, tr: float, time: float, v: float, reach: float) -> float:
+	var n: int = trail.size()
+	if n == 0:
+		return INF
+	var sp: float = tr - time
+	# (Water that passed earlier has a larger phase: below the newest sample's phase it hasn't reached
+	# the body yet, or passed after it left; above the oldest's it passed before the body came.)
+	var top: float = (float(trail[n - 1].s) - sp) * v
+	var bot: float = (sp - float(trail[0].s)) * v
+	var c: Vector2 = gap_center(trail, sp)
+	var h: float = r / maxf(v, 1.0)
+	var wide: float = 0.5 * absf(gap_center(trail, sp + h).x - gap_center(trail, sp - h).x)
+	var w: float = (r + wide) * sqrt(clampf(1.0 - (y - c.y) / maxf(reach, 1.0), 0.0, 1.0))
+	return maxf(maxf(absf(x - c.x) - w, top), bot)
+
+
+## Keeps a trail's phases falling (newest last): a body diving faster than the water would push one
+## above the one before it; that part just closes up.
+static func clamp_phases(trail: Array) -> void:
+	for i: int in range(1, trail.size()):
+		trail[i].s = minf(float(trail[i].s), float(trail[i - 1].s) - 0.0001)
 
 
 ## How far the sheet is swayed `y` px below the lip when the bottom is `bottom_sway` px over.
@@ -333,5 +379,5 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"self_lit", not takes_light())
 	m.set_shader_parameter(&"refract", refract)
 	m.set_shader_parameter(&"clear", clear)
-	m.set_shader_parameter(&"gap_rim", gap_rim)
+	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)

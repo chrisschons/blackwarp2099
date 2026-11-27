@@ -45,14 +45,13 @@ uniform vec4 ink_color : source_color = vec4(0.04, 0.06, 0.09, 1.0);
 uniform bool self_lit = false;
 uniform float refract = 0.0;   // screen px
 uniform float clear = 0.0;
-// Where bodies blocked the water (WF3): x, half width, y (the sheet's UV space), t0; block_ends: t1
-// (the clock) and x1 (where it was at t1: the gap slides from x to x1). The gap is the water that
-// would have passed y between t0 and t1 (FallDef.blocked).
-uniform vec4 blocks[24];
-uniform vec4 block_ends[24];  // t1, x1, and 1 where the body's next / previous block carries straight on
-uniform int block_count = 0;
-uniform float gap_reach = 280.0;  // the gap narrows and shuts this far below the body (FallDef.gap_width)
-uniform float gap_rim = 4.0;
+// The gaps under bodies (plans/waterfall-gap.md): each body's trail through the sheet, oldest first:
+// x, y (the sheet's UV space), s (its phase: travel(y) - t), r (the gap's half width). Body k's
+// samples are trail[trail_start[k]] .. + trail_count[k] (FallDef.gap_center / gap_distance).
+uniform vec4 trail[48];
+uniform int trail_start[2];
+uniform int trail_count[2];
+uniform float gap_reach = 280.0;  // the gap narrows and shuts this far below the body
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
@@ -92,6 +91,36 @@ float rise(float d, float w) {
 	return t * t;
 }
 
+// FallDef.catmull.
+vec2 catmull(vec2 p0, vec2 p1, vec2 p2, vec2 p3, float u) {
+	float u2 = u * u;
+	return 0.5 * (2.0 * p1 + (p2 - p0) * u + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * u2
+		+ (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * u2 * u);
+}
+
+// FallDef.gap_center: where body k was when its phase was sp (the smooth curve through its trail).
+vec2 trail_at(int st, int cnt, float sp) {
+	if (cnt == 1 || sp >= trail[st].z) {
+		return trail[st].xy;
+	}
+	if (sp <= trail[st + cnt - 1].z) {
+		return trail[st + cnt - 1].xy;
+	}
+	int i = 0;
+	for (int j = 0; j < 23; j++) {
+		if (i >= cnt - 2 || trail[st + i + 1].z <= sp) {
+			break;
+		}
+		i++;
+	}
+	vec4 a = trail[st + max(i - 1, 0)];
+	vec4 b = trail[st + i];
+	vec4 c = trail[st + i + 1];
+	vec4 d = trail[st + min(i + 2, cnt - 1)];
+	float u = (b.z - sp) / max(b.z - c.z, 0.000001);
+	return catmull(a.xy, b.xy, c.xy, d.xy, u);
+}
+
 // One noise layer riding the flow at `s` × its speed, drifting `drift` px sideways per px fallen.
 float layer(float xn, float y, float tr, float s, float drift, float o) {
 	float f = (tr - time * s) * max(speed, 1.0);
@@ -109,7 +138,32 @@ void fragment() {
 	float wk = edge_wobble * smoothstep(0.0, 30.0, y) * 2.0;
 	float wl = wk * (vnoise(vec2(3.1, flow / 55.0)) - 0.5);
 	float wr = wk * (vnoise(vec2(17.9, flow / 55.0 + 4.0)) - 0.5);
-	float edge = min(x + half_w + wl, half_w + wr - x);
+	float side = min(x + half_w + wl, half_w + wr - x);
+	// The gaps under bodies (FallDef.gap_distance; px, negative inside): their walls are edges too,
+	// so they get the same wobbly outline and white flowing border as the sides.
+	float v_here = sqrt(speed * speed + 2.0 * accel * max(y, 0.0));
+	float sp = tr - time;
+	float gap = 1e6;
+	for (int k = 0; k < 2; k++) {
+		int cnt = trail_count[k];
+		if (cnt <= 0) {
+			continue;
+		}
+		int st = trail_start[k];
+		// Water that passed earlier has a larger phase.
+		float top = (trail[st + cnt - 1].z - sp) * v_here;  // the water hasn't reached it / passed after it left
+		float bot = (sp - trail[st].z) * v_here;  // passed before it came
+		if (top > 80.0 || bot > 80.0) {
+			continue;
+		}
+		float r = trail[st].w;
+		vec2 cc = trail_at(st, cnt, sp);
+		float h = r / max(v_here, 1.0);
+		float wide = 0.5 * abs(trail_at(st, cnt, sp + h).x - trail_at(st, cnt, sp - h).x);
+		float w = (r + wide) * sqrt(clamp(1.0 - (y - cc.y) / max(gap_reach, 1.0), 0.0, 1.0));
+		gap = min(gap, max(max(abs(x - cc.x) - w, top), bot));
+	}
+	float edge = min(side, gap);
 	float xn = x / half_w * width * 0.5;  // fans out with the spread
 	// The field's noise: up to three layers averaged (left, none, right drift).
 	float n = layer(xn, y, tr, 1.0, 0.0, 0.0);
@@ -134,42 +188,13 @@ void fragment() {
 		float reach = half_w + far_mist * 0.8 * clamp(1.0 - above / max(mh, 1.0), 0.0, 1.0);
 		mist = (above > -6.0 && above < mh && abs(x) < reach) ? 1.0 : 0.0;
 	}
-	// Gaps: the water bodies blocked, below them, falling away with the flow; edged with white.
-	// Distance (px, negative inside): across to the sides; up and down from the flow (time × speed).
-	float gap = 1e6;
-	float rim_k = 1.0;  // the rim thins with the gap it edges
-	float v_here = sqrt(speed * speed + 2.0 * accel * max(y, 0.0));
-	for (int i = 0; i < 24; i++) {
-		if (i >= block_count) {
-			break;
-		}
-		vec4 b = blocks[i];
-		float passed = time - (tr - travel(b.z));
-		vec4 e = block_ends[i];
-		// Ends shared with the body's next or previous block are pushed out a little (along the
-		// same line), so the hand-over has no edge across the cut.
-		float over = (gap_rim + 6.0) / max(v_here, 1.0);
-		float d0 = (b.w - passed) - (e.z > 0.5 ? over : 0.0);
-		float d1 = (passed - e.x) - (e.w > 0.5 ? over : 0.0);
-		float dy = max(d0, d1) * v_here;
-		float k = e.x < 1e8 && e.x > b.w ? (passed - b.w) / (e.x - b.w) : 0.0;
-		float w = b.y * sqrt(clamp(1.0 - (y - b.z) / max(gap_reach, 1.0), 0.0, 1.0));
-		float g = max(max(abs(x - mix(b.x, e.y, k)) - w, dy), b.z - y);
-		if (g < gap) {
-			gap = g;
-			rim_k = w / max(b.y, 0.0001);
-		}
-	}
-	// Smooth edges (anti-aliased, no noise): a thin diagonal cut with hard edges stair-steps.
-	float rim = gap_rim * rim_k;
-	cover *= clamp(gap / px + 0.5, 0.0, 1.0);
-	float rim_a = gap < 1e5 ? clamp((rim - gap) / px + 0.5, 0.0, 1.0) : 0.0;
 	if (cover <= 0.0 && mist <= 0.0) {
 		discard;
 	}
 	// FallDef.foam_field.
 	float pinch = edge_foam * mix(PINCH, 1.0, smoothstep(0.0, PINCH_Y, y));
-	float field = clamp(n + rise(edge, pinch) + rise(y, lip_band) + rise(bottom, foam_band), 0.0, 1.0);
+	// (No lip pinch on the gaps' walls: the full edge_foam.)
+	float field = clamp(n + max(rise(side, pinch), rise(gap, edge_foam)) + rise(y, lip_band) + rise(bottom, foam_band), 0.0, 1.0);
 	bool crusty = vnoise(vec2(xn / crust_size, flow / crust_size)) > 1.0 - crust;
 
 	// FallDef.tone_at / alpha_of.
@@ -201,10 +226,6 @@ void fragment() {
 			a = mist_alpha + a * (1.0 - mist_alpha);
 		}
 	}
-
-	// The gap's white rim, blended over its anti-aliased edge.
-	c = mix(c, foam_color.rgb, rim_a);
-	a = mix(a, 1.0, rim_a);
 
 	float sy = clamp(SCREEN_UV.y, 0.0, 1.0);
 	if (lit && !self_lit) {

@@ -11,8 +11,8 @@ extends Node2D
 ## Where it lands (WF2): its look's foam, mist and spray effects loop at the bottom (and a landing
 ## splash on terrain); on water, a foam band of flat patches spreads out on the surface and the water
 ## gets drawn-only ripples there (Water.stir: the springs are never pushed, so it stays calm).
-## WF3: bodies in the fall block the water (a gap below them that falls away with the flow once they
-## move on; never in its top `cut_from` px), it splashes off them all the while (`body_entered` /
+## WF3: bodies in the fall block the water (a gap below them: their path in the flow's own space,
+## one smooth curve that falls away with the flow; never in its top `cut_from` px), it splashes off them all the while (`body_entered` /
 ## `body_exited` for a hazard later), shots crossing it splash, the bottom sways
 ## with the wind, it runs wider and faster while the area is wet, and it roars by distance. On a back
 ## layer (`detail` AUTO) it's far: the shader alone, its mist drawn in the shader, no particles.
@@ -102,17 +102,23 @@ const MAX_PATCHES: int = 48
 const BOTTOM_WIDTH: float = 60.0
 ## Most particles each bottom effect keeps at once (for a BOTTOM_WIDTH fall; wider: more).
 const BOTTOM_CAPS: Dictionary = { "foam": 80, "mist": 24, "spray": 40, "landing": 40 }
-## Blocks: at most this many (the shader's array); a body that moves this many radii starts a new one.
-const MAX_BLOCKS: int = 24
-const BLOCK_MOVE: float = 0.5
+## Gaps (plans/waterfall-gap.md): up to this many bodies' trails at once (the player first), each
+## up to MAX_SAMPLES samples (the shader's array is both), one added when the body has moved
+## SAMPLE_MOVE px or SAMPLE_EVERY s has passed.
+const MAX_TRAILS: int = 2
+const MAX_SAMPLES: int = 24
+const SAMPLE_MOVE: float = 1.0
+const SAMPLE_EVERY: float = 1.0 / 30.0
 ## A medium fall (for the roar's size): this wide × this long.
 const ROAR_SIZE: float = 60.0 * 250.0
 const ROAR_UNDER: float = 0.35  ## the roar's gain with the player under water
 
-## Where bodies blocked the water: { x, r (half width), y (the sheet's UV space), t0, t1 (the
-## clock when it started and ended; INF while the body's still there), body }. The gap is the water
-## that would have passed y between t0 and t1: it hangs below the body and falls away with the flow.
-var blocks: Array[Dictionary] = []
+## The bodies' paths through the sheet: body instance id → { samples (oldest first: { x, y (the
+## sheet's UV space), t (the clock), s (its phase: travel(y) − t) }; the newest is the body now,
+## frozen when it leaves), r (the gap's half width), open (still in it) }. The gap is the water that
+## passed the body's height while it was there (FallDef.gap_distance). In order: the player first.
+var trails: Dictionary = {}
+var _trail_order: Array[int] = []
 var _inside: Dictionary = {}  ## body instance id → { body, splash (s since its last splash) }
 var _sway: float = 0.0  ## the bottom's sway now (px)
 var _wet: float = 0.0  ## the area's wetness, eased
@@ -177,8 +183,8 @@ func _process(delta: float) -> void:
 		return
 	if _band != null:
 		_step_band(delta)
-	if not blocks.is_empty():
-		step_blocks()
+	if not trails.is_empty():
+		step_trails()
 	_follow_wind(delta)
 	_follow_wet(delta)
 	_roar()
@@ -240,7 +246,7 @@ func _watch_bodies(delta: float) -> void:
 		if not seen.has(id):
 			var b: Variant = _inside[id].body
 			_inside.erase(id)
-			end_block(id)
+			end_trail(id)
 			if is_instance_valid(b):
 				_splash_at((b as Node2D).global_position, 0.6)
 				body_exited.emit(b)
@@ -263,13 +269,8 @@ func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
 	if st.splash >= l.splash_every:
 		st.splash = 0.0
 		_splash_at(b.global_position + Vector2(0.0, -r), 0.35)
-	# It blocks the water: a gap below it. Moving on starts a new block (the old gap falls away).
-	var open: Dictionary = open_block(id)
-	if not open.is_empty() and (absf(uv.x - open.x) > r * BLOCK_MOVE or absf(uv.y - open.y) > r * BLOCK_MOVE):
-		end_block(id, uv.x)
-		open = {}
-	if open.is_empty():
-		add_block(uv, r * l.gap_size, id)
+	# It blocks the water: its path is the gap below it.
+	track(id, uv, r * l.gap_size)
 
 
 func _splash_at(gp: Vector2, power: float) -> void:
@@ -291,81 +292,122 @@ func shot_through(from: Vector2, to: Vector2) -> bool:
 	return true
 
 
-## A body blocking the water at uv (the sheet's UV space), half as wide as `half_w`, from now on
-## (open until end_block). Nothing is cut above `cut_from` (the top of the fall).
-func add_block(uv: Vector2, half_w: float, body: int = 0) -> void:
-	if uv.y < L().cut_from:
+## The body `id` is at uv (the sheet's UV space) now: its trail's newest sample follows it, and a
+## new one is kept when it has moved SAMPLE_MOVE px or SAMPLE_EVERY s has passed. `half_w`: the gap's
+## half width. Nothing is cut above `cut_from` (a body up there ends its trail).
+func track(id: int, uv: Vector2, half_w: float) -> void:
+	var l: FallDef = L()
+	if uv.y < l.cut_from:
+		end_trail(id)
 		return
-	# Carrying straight on from the body's block that just ended: their shared end gets no rim.
-	var after: bool = not blocks.is_empty() and blocks[-1].body == body and blocks[-1].t1 == _t and body != 0
-	if after:
-		blocks[-1].cont_end = true
-	blocks.append({ "x": uv.x, "x1": uv.x, "r": half_w, "y": uv.y, "t0": _t, "t1": INF, "body": body,
-		"cont_start": after, "cont_end": false })
-	if blocks.size() > MAX_BLOCKS:
-		blocks.pop_front()
-	_send_blocks()
+	var now: Dictionary = { "x": uv.x, "y": uv.y, "t": _t, "s": FallDef.travel_time(uv.y, l.speed, l.accel) - _t }
+	var tr: Dictionary = trails.get(id, {})
+	if tr.is_empty() or not tr.open:
+		if not tr.is_empty():
+			_drop_trail(id)  # (back in: a new path)
+		elif trails.size() >= MAX_TRAILS and not _drop_a_closed_trail():
+			return
+		tr = { "samples": [now, now.duplicate()], "r": half_w, "open": true }
+		trails[id] = tr
+		_trail_order.append(id)
+	var sm: Array = tr.samples
+	tr.r = half_w
+	sm[-1] = now
+	var prev: Dictionary = sm[-2]
+	if Vector2(now.x - prev.x, now.y - prev.y).length() > SAMPLE_MOVE or now.t - prev.t > SAMPLE_EVERY:
+		sm.append(now.duplicate())
+	FallDef.clamp_phases(sm)
+	_trim(sm)
+	_send_trails()
 
 
-## Ends a body's open block now (it moved on or left): the water above falls again. `x_now`: where
-## it is now (the gap slides from the block's x to it over the block's time, so a moving body cuts one
-## smooth band); NAN: where it started.
-func end_block(body: int, x_now: float = NAN) -> void:
-	for b: Dictionary in blocks:
-		if b.body == body and b.t1 == INF:
-			b.t1 = _t
-			if not is_nan(x_now):
-				b.x1 = x_now
-	_send_blocks()
+## The body left (or rose above cut_from): its newest sample stays where it was, so the water after
+## falls again and the gap's top falls away with the flow.
+func end_trail(id: int) -> void:
+	if trails.has(id):
+		trails[id].open = false
 
 
-## The body's open block, or an empty dictionary.
-func open_block(body: int) -> Dictionary:
-	for b: Dictionary in blocks:
-		if b.body == body and b.t1 == INF:
-			return b
-	return {}
+## Old samples whose water has gone past the bottom go; a full trail drops every other one of its
+## older half (so long trails stay smooth) rather than its oldest.
+func _trim(sm: Array) -> void:
+	var gone: float = _phase_gone()
+	while sm.size() > 3 and float(sm[1].s) > gone:
+		sm.pop_front()
+	while sm.size() > MAX_SAMPLES:
+		var half: int = (sm.size() - 2) / 2
+		for k: int in range(half - 1, 0, -2):
+			sm.remove_at(k)
+		if sm.size() > MAX_SAMPLES:
+			sm.remove_at(1)
 
 
-## Drops blocks whose gap has fallen off the bottom.
-func step_blocks() -> void:
+## A phase above this is water that has gone past the bottom (and its taper).
+func _phase_gone() -> float:
 	var l: FallDef = L()
-	var n0: int = blocks.size()
-	blocks = blocks.filter(func(b: Dictionary) -> bool:
-		return b.t1 == INF or _t - b.t1 < FallDef.travel_time(fall_length + 20.0, l.speed, l.accel) - FallDef.travel_time(b.y, l.speed, l.accel))
-	if blocks.size() != n0:
-		_send_blocks()
+	return FallDef.travel_time(fall_length + 20.0, l.speed, l.accel) - _t
 
 
-## True when uv (the sheet's UV space) is in a gap: water a body blocked, below it.
-func gap_at(uv: Vector2) -> bool:
-	var l: FallDef = L()
-	for b: Dictionary in blocks:
-		if not FallDef.blocked(uv.y, b.y, b.t0, b.t1, _t, l.speed, l.accel):
-			continue
-		var passed: float = _t - (FallDef.travel_time(uv.y, l.speed, l.accel) - FallDef.travel_time(b.y, l.speed, l.accel))
-		var k: float = clampf((passed - b.t0) / (b.t1 - b.t0), 0.0, 1.0) if b.t1 != INF and b.t1 > b.t0 else 0.0
-		if absf(uv.x - lerpf(b.x, b.x1, k)) < FallDef.gap_width(b.r, uv.y - b.y, l.gap_reach):
+func _drop_trail(id: int) -> void:
+	trails.erase(id)
+	_trail_order.erase(id)
+
+
+func _drop_a_closed_trail() -> bool:
+	for id: int in _trail_order:
+		if not trails[id].open:
+			_drop_trail(id)
 			return true
 	return false
 
 
-func _send_blocks() -> void:
+## Drops trails whose gap has fallen off the bottom.
+func step_trails() -> void:
+	var gone: float = _phase_gone()
+	for id: int in _trail_order.duplicate():
+		var tr: Dictionary = trails[id]
+		if not tr.open and float(tr.samples[-1].s) > gone:
+			_drop_trail(id)
+		else:
+			_trim(tr.samples)
+	_send_trails()
+
+
+## The gap's distance at uv (the sheet's UV space; px, negative inside), nearest body.
+func gap_distance(uv: Vector2) -> float:
+	var l: FallDef = L()
+	var tr: float = FallDef.travel_time(uv.y, l.speed, l.accel)
+	var v: float = FallDef.speed_at(uv.y, l.speed, l.accel)
+	var d: float = INF
+	for id: int in _trail_order:
+		var t: Dictionary = trails[id]
+		d = minf(d, FallDef.gap_distance(t.samples, t.r, uv.x, uv.y, tr, _t, v, l.gap_reach))
+	return d
+
+
+## True when uv (the sheet's UV space) is in a gap: water a body blocked, below it.
+func gap_at(uv: Vector2) -> bool:
+	return gap_distance(uv) < 0.0
+
+
+func _send_trails() -> void:
 	if _mat == null:
 		return
 	var arr: PackedVector4Array = PackedVector4Array()
-	var ends: PackedVector4Array = PackedVector4Array()
-	arr.resize(MAX_BLOCKS)
-	ends.resize(MAX_BLOCKS)
-	for i: int in blocks.size():
-		var b: Dictionary = blocks[i]
-		arr[i] = Vector4(b.x, b.r, b.y, b.t0)
-		ends[i] = Vector4(1e9 if b.t1 == INF else b.t1, b.x1, 1.0 if b.get("cont_start", false) else 0.0,
-			1.0 if b.get("cont_end", false) else 0.0)
-	_mat.set_shader_parameter(&"blocks", arr)
-	_mat.set_shader_parameter(&"block_ends", ends)
-	_mat.set_shader_parameter(&"block_count", blocks.size())
-	_mat.set_shader_parameter(&"gap_reach", L().gap_reach)
+	arr.resize(MAX_TRAILS * MAX_SAMPLES)
+	var starts: PackedInt32Array = PackedInt32Array([0, 0])
+	var counts: PackedInt32Array = PackedInt32Array([0, 0])
+	var k: int = 0
+	for slot: int in mini(_trail_order.size(), MAX_TRAILS):
+		var t: Dictionary = trails[_trail_order[slot]]
+		starts[slot] = k
+		for smp: Dictionary in t.samples:
+			arr[k] = Vector4(smp.x, smp.y, smp.s, t.r)
+			k += 1
+		counts[slot] = t.samples.size()
+	_mat.set_shader_parameter(&"trail", arr)
+	_mat.set_shader_parameter(&"trail_start", starts)
+	_mat.set_shader_parameter(&"trail_count", counts)
 
 
 ## The bottom leans with the area's wind there (eased; the sheet is redrawn when it moves).
