@@ -1,11 +1,13 @@
 @tool
 extends VBoxContainer
 ## The World tab: the world map (world_map.gd) and, beside it, a panel where everything is
-## edited. With a room selected: its name, size, view, colour and kind (Normal / Peaceful); its entrances (id, facing); its
-## exits (door or edge, where they lead, which entrance there); + exit, + entrance; a two-way
-## passage to another room; open its scene. With none selected: the world, and New room.
+## edited. With a room selected: its name, size, view, colour and kind (Normal / Peaceful); its
+## connections ("Door → down": kind, where it leads, which entrance there, and the entrance here
+## its way back arrives at); a new two-way connection; its other entrances; open its scene. With none selected: the world, and New room.
 ## Save writes the changed rooms and content/world.tres. A room that's open in the editor is
 ## skipped (close it and Save again), so the editor never saves its old copy over the new one.
+## Undo / Redo (the buttons, or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z) step back through every edit made
+## here since the last Reload. The Select, Door and Edge tools pick what dragging on the map does.
 
 const DIM: Color = Color("#9a92ae")
 const ENTRANCE_COLOR: Color = Color("#35e0c0")
@@ -16,6 +18,9 @@ var _map: Control
 var _side: VBoxContainer
 var _status: Label
 var _save: Button
+var _undo_b: Button
+var _redo_b: Button
+var _tools: Dictionary = {}  ## tool name → its toggle button
 
 
 func _ready() -> void:
@@ -25,6 +30,20 @@ func _ready() -> void:
 	_save = _tool_button(bar, "Save", "Save", _do_save, "Write the changed areas and content/world.tres")
 	_tool_button(bar, "Reload", "Reload", _reload, "Drop unsaved changes and read everything again")
 	_tool_button(bar, "Frame all", "DistractionFree", func() -> void: _map.frame_all(), "Show every area (F on the map)")
+	_undo_b = _tool_button(bar, "Undo", "", _do_undo, "Undo the last edit here (Ctrl/Cmd+Z)")
+	_redo_b = _tool_button(bar, "Redo", "", _do_redo, "Redo (Ctrl/Cmd+Shift+Z)")
+	bar.add_child(VSeparator.new())
+	var group: ButtonGroup = ButtonGroup.new()
+	for t: Array in [["select", "Select", "ToolSelect", "Select, move and resize areas; drag nodes; click a connection to pick it (V)"],
+			["area", "Area", "", "Drag a box on the map: a new area that size, untitled-area-1 and on (A). It's only written when you Save"],
+			["door", "Door", "", "Drag from one area to another: a door in each, leading both ways (D). Doors can then be dragged anywhere; red when out of their area"],
+			["edge", "Edge", "", "Drag from one area to another: an edge exit filling the nearest edge of each, leading both ways (E)"]]:
+		var b: Button = _tool_button(bar, t[1], t[2], func() -> void: _map.tool = t[0], t[3])
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = t[0] == "select"
+		_tools[t[0]] = b
+	bar.add_child(VSeparator.new())
 	_status = Label.new()
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.clip_text = true
@@ -37,12 +56,20 @@ func _ready() -> void:
 	_map = load("res://addons/world_editor/world_map.gd").new()
 	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(_map)
-	_map.selected.connect(func(_id: StringName) -> void: _build_side())
+	_map.selected.connect(func(_id: StringName) -> void:
+		model.end_merge()
+		_build_side())
+	_map.tool_changed.connect(func(t: String) -> void:
+		if _tools.has(t):
+			_tools[t].set_pressed_no_signal(true))
+	_map.undo_requested.connect(_do_undo)
+	_map.redo_requested.connect(_do_redo)
+	_map.said.connect(_say)
 	_map.moved.connect(func(id: StringName, pos: Vector2) -> void:
 		model.move(id, pos)
 		_changed(false))
 	_map.room_resized.connect(func(id: StringName, to: Vector2) -> void:
-		model.resize(id, to)
+		model.resize(id, to)  # (the map made the undo step when the drag began)
 		_changed())
 	_map.open_requested.connect(_open)
 	_map.pieces_changed.connect(func(_id: StringName) -> void: _changed())
@@ -78,10 +105,14 @@ func _exit_tree() -> void:
 ## A room's scene was deleted in the FileSystem dock: reload (keeping the selection) unless there
 ## are unsaved changes, which a reload would drop.
 func _on_files_changed() -> void:
-	if model == null or not model.scenes_changed():
+	if model == null:
+		return
+	if not model.scenes_changed():
+		if _map.selection == &"" and _map.group.size() <= 1:
+			_build_side()  # the "Add existing area" list may have changed
 		return
 	if not model.dirty.is_empty() or model.world_dirty:
-		_say("An area's file was deleted. Reload to drop it from the world (unsaved changes go).")
+		_say("An area's file was renamed or deleted. Reload to follow it (unsaved changes go).")
 		return
 	var keep: StringName = _map.selection
 	_reload(false)
@@ -102,10 +133,20 @@ func _reload(frame: bool = true) -> void:
 	if frame:
 		_map.frame_all.call_deferred()
 	_say("%d areas, %d exits" % [model.ids().size(), model.links().size()])
-	_save.text = "Save"
+	_undo_b.disabled = not model.can_undo()
+	_redo_b.disabled = true
+	var said: PackedStringArray = []
+	for old: StringName in model.renamed:
+		said.append("%s → %s" % [old, model.renamed[old]])
+	if not said.is_empty():
+		said = ["Renamed " + ", ".join(said) + " (file renamed)"]
 	if not model.missing.is_empty():
-		_save.text = "Save*"
-		_say("Dropped %s (file gone). Save to update world.tres." % ", ".join(model.missing))
+		said.append("Dropped %s (file gone)" % ", ".join(model.missing))
+	if model.fitted > 0:
+		said.append("Fitted %d edge exit%s to their edges (Undo puts them back)" % [model.fitted, "" if model.fitted == 1 else "s"])
+	_update_save()
+	if not said.is_empty():
+		_say(". ".join(said) + ". Save to update world.tres.")
 
 
 ## After an edit: redraw, and rebuild the panel (not while typing in it: `side` false).
@@ -114,9 +155,42 @@ func _changed(side: bool = true) -> void:
 	if side:
 		_build_side()
 	var n: int = model.dirty.size()
-	_save.text = "Save*" if n > 0 or model.world_dirty else "Save"
+	_update_save()
+	_undo_b.disabled = not model.can_undo()
+	_redo_b.disabled = not model.can_redo()
 	if n > 0:
 		_say("%d area%s changed" % [n, "" if n == 1 else "s"])
+
+
+## Save is on only when something can be written: a changed area that isn't open in the editor
+## (Save skips those), or the world. Checked after each edit and when the tab is shown again (a
+## scene may have been closed meanwhile).
+func _update_save() -> void:
+	if model == null or _save == null:
+		return
+	var open: Array[String] = []
+	if Engine.is_editor_hint():
+		open.assign(EditorInterface.get_open_scenes())
+	var blocked: Array[String] = []
+	var can: int = 0
+	for id: StringName in model.dirty:
+		if open.has(model.scene_path(id)):
+			blocked.append(String(id))
+		else:
+			can += 1
+	_save.disabled = can == 0 and not model.world_dirty
+	_save.text = "Save" if _save.disabled else "Save*"
+	if not blocked.is_empty():
+		_save.tooltip_text = "Open in the editor, so not saved until closed: %s" % ", ".join(blocked)
+	elif _save.disabled:
+		_save.tooltip_text = "Nothing to save"
+	else:
+		_save.tooltip_text = "Write the changed areas and content/world.tres"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		_update_save()
 
 
 func _say(text: String) -> void:
@@ -140,29 +214,29 @@ func _build_side() -> void:
 
 func _build_world() -> void:
 	_heading("World")
-	_note("%d areas, %d exits. Click an area to edit it; drag to move it; double-click to open it. Shift-click to select several. Drag a selected area's right / bottom edge to resize it (snaps to 100)." % [model.ids().size(), model.links().size()])
-	_heading("New area")
-	var id_edit: LineEdit = LineEdit.new()
-	id_edit.placeholder_text = "id, e.g. upper-mines"
-	_side.add_child(id_edit)
-	var make: Button = Button.new()
-	make.text = "Create from template"
-	make.tooltip_text = "A new area from areas/_template.tscn, in the middle of the map view"
-	var create: Callable = func() -> void:
-		var nid: String = id_edit.text.strip_edges()
-		if not WorldModel.valid_id(nid):
-			_say("New area: lower case, words joined by -  (e.g. upper-mines)")
-			return
-		if model.rooms.has(StringName(nid)) or ResourceLoader.exists(model.scene_path(StringName(nid))):
-			_say("New area: %s already exists" % nid)
-			return
+	_note("%d areas | %d exits" % [model.ids().size(), model.links().size()])
+	_note("Select (V) Door (D) Edge (E)")
+	_heading("Add existing area")
+	var free_scenes: Array = model.unlisted().keys()
+	if free_scenes.is_empty():
+		_note("Every area scene in areas/ is on the map.")
+		return
+	free_scenes.sort()
+	var pick: OptionButton = OptionButton.new()
+	for nid: StringName in free_scenes:
+		pick.add_item(String(nid))
+	_side.add_child(pick)
+	var add: Button = Button.new()
+	add.text = "Add to map"
+	add.tooltip_text = "Puts that scene from areas/ on the map, in the middle of the view"
+	add.pressed.connect(func() -> void:
+		var nid: StringName = StringName(pick.get_item_text(pick.selected))
 		var middle: Vector2 = _map.to_map(_map.size / 2.0)
-		model.new_room(StringName(nid), middle - Vector2(120, 60))
-		_map.selection = StringName(nid)
-		_changed()
-	make.pressed.connect(create)
-	id_edit.text_submitted.connect(func(_t: String) -> void: create.call())
-	_side.add_child(make)
+		model.checkpoint("Add existing area")
+		model.add_existing(nid, middle - Vector2(120, 60))
+		_map.selection = nid
+		_changed())
+	_side.add_child(add)
 
 
 ## Several rooms shift-clicked: which, and how to move them.
@@ -198,6 +272,7 @@ func _build_room(id: StringName) -> void:
 	var h: SpinBox = _spin(200, 20000, 10, r.size.y)
 	var view: SpinBox = _spin(200, 2000, 10, r.view)
 	var apply: Callable = func(_v: Variant = null) -> void:
+		model.checkpoint("Edit area", "room:" + String(id))
 		model.set_room(id, name_edit.text, Vector2(w.value, h.value), view.value)
 		_changed(false)
 	name_edit.text_submitted.connect(apply)
@@ -218,6 +293,7 @@ func _build_room(id: StringName) -> void:
 	color.custom_minimum_size = Vector2(60, 26)
 	color.edit_alpha = false
 	color.color_changed.connect(func(c: Color) -> void:
+		model.checkpoint("Colour", "color:" + String(id))
 		model.set_color(id, c)
 		_changed(false))
 	_field("Colour", color)
@@ -227,111 +303,122 @@ func _build_room(id: StringName) -> void:
 	kind.select(kind.get_item_index(model.category_of(id)))
 	kind.tooltip_text = "Normal: everything goes.\nPeaceful: no shooting or specials (heavies are fine), and no enemies spawn."
 	kind.item_selected.connect(func(k: int) -> void:
+		model.checkpoint("Kind")
 		model.set_category(id, kind.get_item_id(k) as Area.Category)
 		_changed())
 	_field("Kind", kind)
 
-	# Entrances
-	_heading("Entrances", ENTRANCE_COLOR)
-	var es: Array[Entrance] = model.entrances(id)
-	for i: int in es.size():
-		var row: HBoxContainer = HBoxContainer.new()
-		var eid: LineEdit = LineEdit.new()
-		eid.text = String(es[i].id)
-		if _map._is_piece(id, "entrance", i):  # selected on the map
-			eid.add_theme_color_override(&"font_color", ENTRANCE_COLOR)
-		eid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		eid.custom_minimum_size.x = 60
-		var rename: Callable = func(_t: Variant = null) -> void:
-			if eid.text.strip_edges() != "" and StringName(eid.text.strip_edges()) != model.entrances(id)[i].id:
-				model.rename_entrance(id, i, StringName(eid.text.strip_edges()))
-				_changed()
-		eid.text_submitted.connect(rename)
-		eid.focus_exited.connect(rename)
-		row.add_child(eid)
-		var face: OptionButton = OptionButton.new()
-		face.add_item("faces →", 0)
-		face.add_item("faces ←", 1)
-		face.select(0 if es[i].face >= 0 else 1)
-		face.item_selected.connect(func(k: int) -> void:
-			model.set_face(id, i, 1 if k == 0 else -1)
-			_changed(false))
-		row.add_child(face)
-		row.add_child(_x("Remove this entrance (exits that led here go to the area's first)", func() -> void:
-			model.remove_entrance(id, i)
-			_changed()))
-		_side.add_child(row)
-	_add_button("+ Entrance", func() -> void:
-		model.add_entrance(id)
-		_changed())
-
-	# Exits
-	_heading("Exits", EXIT_COLOR)
+	# Connections: each exit, and the entrance here its way back arrives at
+	_heading("Connections", EXIT_COLOR)
 	var xs: Array[Exit] = model.exits(id)
+	var paired: Array[Entrance] = []
 	for i: int in xs.size():
-		_exit_rows(id, i, xs[i])
-	_add_button("+ Exit (a door, leading nowhere yet)", func() -> void:
-		model.add_exit(id)
-		_changed())
-
-	# Passage
-	_heading("Two-way passage")
-	_note("An exit and an entrance in each area, on the sides facing each other on the map, leading both ways.")
+		var back: Entrance = model.arrival_for(id, i)
+		if back != null:
+			paired.append(back)
+		_connection_rows(id, i, xs[i], back)
+	if xs.is_empty():
+		_note("None yet: drag to another area with the Door or Edge tool, or add one here.")
 	var to: OptionButton = OptionButton.new()
 	to.clip_text = true
 	to.fit_to_longest_item = false
 	for other: StringName in model.ids():
 		if other != id:
 			to.add_item(String(other))
-	var row2: HBoxContainer = HBoxContainer.new()
+	var add_row: HBoxContainer = HBoxContainer.new()
+	var add_label: Label = Label.new()
+	add_label.text = "+ two-way to"
+	add_row.add_child(add_label)
 	to.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row2.add_child(to)
+	add_row.add_child(to)
 	var add: Button = Button.new()
 	add.text = "Add"
+	add.tooltip_text = "An exit and an entrance in each area, on the sides facing each other on the map"
 	add.pressed.connect(func() -> void:
 		if to.selected < 0:
 			return
+		model.checkpoint("Add passage")
 		model.add_passage(id, StringName(to.get_item_text(to.selected)))
 		_changed())
-	row2.add_child(add)
-	_side.add_child(row2)
+	add_row.add_child(add)
+	_side.add_child(add_row)
+	_add_button("+ Door leading nowhere yet", func() -> void:
+		model.checkpoint("Add exit")
+		model.add_exit(id)
+		_changed())
+
+	# Where you arrive when nothing names an entrance (a new game here, an exit with none set)
+	var es_all: Array[Entrance] = model.entrances(id)
+	if es_all.is_empty():
+		var none: Label = Label.new()
+		none.text = "No entrances: add one below (an area needs a default start)."
+		none.modulate = Color("#ff5a3d")
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_side.add_child(none)
+	else:
+		var start_pick: OptionButton = OptionButton.new()
+		start_pick.clip_text = true
+		start_pick.fit_to_longest_item = false
+		for e: Entrance in es_all:
+			start_pick.add_item(String(e.id))
+		start_pick.select(model.default_entrance(id))
+		start_pick.tooltip_text = "Where you arrive when nothing names an entrance: a new game here, or an exit with no entrance set"
+		start_pick.item_selected.connect(func(k: int) -> void:
+			model.checkpoint("Default start")
+			model.set_default_entrance(id, k)
+			_changed())
+		_field("Default start", start_pick)
+
+	# Entrances that aren't a connection's way back (the start, arrivals of one-way exits)
+	_heading("Other entrances", ENTRANCE_COLOR)
+	var es: Array[Entrance] = model.entrances(id)
+	var lone: int = 0
+	for i: int in es.size():
+		if paired.has(es[i]):
+			continue
+		lone += 1
+		_side.add_child(_entrance_row(id, i, es[i]))
+		var from: PackedStringArray = _comes_in(id, es[i], i == 0)
+		if not from.is_empty():
+			var l: Label = Label.new()
+			l.text = "    in from " + ", ".join(from)
+			l.modulate = DIM
+			_side.add_child(l)
+	if lone == 0:
+		_note("Every entrance here is part of a connection.")
+	_add_button("+ Entrance", func() -> void:
+		model.checkpoint("Add entrance")
+		model.add_entrance(id)
+		_changed())
 
 
-func _exit_rows(id: StringName, i: int, x: Exit) -> void:
+## One connection: "Door → down" (kind, where it leads, select: Delete on the map removes it), and under it which
+## entrance there it arrives at and which way you face there.
+func _connection_rows(id: StringName, i: int, x: Exit, back: Entrance) -> void:
+	var picked: bool = _map._is_piece(id, "exit", i)
 	var box: VBoxContainer = VBoxContainer.new()
 	var top: HBoxContainer = HBoxContainer.new()
 	var kind: OptionButton = OptionButton.new()
 	kind.add_item("Door", 0)
 	kind.add_item("Edge", 1)
 	kind.select(0 if x.door else 1)
-	kind.tooltip_text = "Door: drawn, the prompt over it. Edge: a band along the nearest edge."
+	kind.tooltip_text = "Door: drawn, the prompt over it. Edge: fills the nearest edge (200 deep, 200 from the corners)."
 	kind.item_selected.connect(func(k: int) -> void:
+		model.checkpoint("Door / edge")
 		model.set_door(id, i, k == 0)
 		_changed())
 	top.add_child(kind)
-	var where: Label = Label.new()
-	where.text = "at %d, %d" % [x.position.x, x.position.y]
-	where.modulate = DIM
-	if _map._is_piece(id, "exit", i):  # selected on the map
-		where.text += "   ◂ selected"
-		where.modulate = Color.WHITE
-	where.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(where)
-	top.add_child(_x("Remove this exit", func() -> void:
-		model.remove_exit(id, i)
-		_changed()))
-	box.add_child(top)
-
-	var lead: HBoxContainer = HBoxContainer.new()
 	var arrow: Label = Label.new()
 	arrow.text = "→"
-	lead.add_child(arrow)
+	if picked:  # selected on the map
+		arrow.modulate = _map.SELECT
+	top.add_child(arrow)
 	var room_pick: OptionButton = OptionButton.new()
 	room_pick.add_item("(nowhere)")
 	var others: Array[StringName] = model.ids()
 	for other: StringName in others:
 		room_pick.add_item(String(other))
-	if x.to != &"" and not model.rooms.has(x.to):  # leads to a room that doesn't exist
+	if x.to != &"" and not model.rooms.has(x.to):  # leads to an area that doesn't exist
 		room_pick.add_item("%s (missing)" % x.to)
 		room_pick.select(room_pick.item_count - 1)
 	else:
@@ -340,34 +427,124 @@ func _exit_rows(id: StringName, i: int, x: Exit) -> void:
 	room_pick.clip_text = true
 	room_pick.fit_to_longest_item = false
 	room_pick.custom_minimum_size.x = 60
-	lead.add_child(room_pick)
+	room_pick.item_selected.connect(func(k: int) -> void:
+		model.checkpoint("Exit target")
+		if k == 0 or k > others.size():
+			model.set_target(id, i, &"", &"")
+		else:
+			var target: StringName = others[k - 1]
+			var tes: Array[Entrance] = model.entrances(target)
+			model.set_target(id, i, target, tes[model.default_entrance(target)].id if not tes.is_empty() else &"")
+		_changed())
+	top.add_child(room_pick)
+	var pick: Button = Button.new()
+	pick.text = "◎"
+	pick.flat = true
+	pick.tooltip_text = "Select it on the map (then Delete removes it, both ways)"
+	pick.pressed.connect(func() -> void:
+		_map.piece = { "id": id, "kind": "exit", "i": i }
+		_map.grab_focus()  # so Delete reaches the map
+		_changed())
+	top.add_child(pick)
+	box.add_child(top)
+
+	var detail: VBoxContainer = VBoxContainer.new()
+	var indent: MarginContainer = MarginContainer.new()
+	indent.add_theme_constant_override("margin_left", 22)
+	indent.add_child(detail)
+	box.add_child(indent)
+	# Where it arrives there, and which way you face: one line
+	var row: HBoxContainer = HBoxContainer.new()
 	var at_pick: OptionButton = OptionButton.new()
 	at_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	at_pick.clip_text = true
 	at_pick.fit_to_longest_item = false
 	at_pick.custom_minimum_size.x = 60
-	if model.rooms.has(x.to):
-		var es: Array[Entrance] = model.entrances(x.to)
-		for e: Entrance in es:
-			at_pick.add_item(String(e.id))
-		at_pick.select(maxi(0, es.map(func(e: Entrance) -> StringName: return e.id).find(x.at)))
-	else:
+	at_pick.tooltip_text = "Where you arrive in %s" % x.to
+	var face: OptionButton = OptionButton.new()
+	face.add_item("faces →", 0)
+	face.add_item("faces ←", 1)
+	var tes: Array[Entrance] = model.entrances(x.to) if model.rooms.has(x.to) else ([] as Array[Entrance])
+	var arrive: int = -1
+	if tes.is_empty():
+		at_pick.add_item("(no entrance)" if x.to != &"" else "—")
 		at_pick.disabled = true
-	lead.add_child(at_pick)
-	room_pick.item_selected.connect(func(k: int) -> void:
-		if k == 0 or k > others.size():
-			model.set_target(id, i, &"", &"")
-		else:
-			var target: StringName = others[k - 1]
-			var es2: Array[Entrance] = model.entrances(target)
-			model.set_target(id, i, target, es2[0].id if not es2.is_empty() else &"")
-		_changed())
+		face.disabled = true
+	else:
+		for e: Entrance in tes:
+			at_pick.add_item(String(e.id))
+		arrive = tes.map(func(e: Entrance) -> StringName: return e.id).find(x.at)
+		if arrive < 0:  # none set (or gone): you arrive at that area's default
+			arrive = model.default_entrance(x.to)
+		at_pick.select(arrive)
+		face.select(0 if tes[arrive].face >= 0 else 1)
 	at_pick.item_selected.connect(func(k: int) -> void:
+		model.checkpoint("Exit target")
 		model.set_target(id, i, x.to, StringName(at_pick.get_item_text(k)))
+		_changed())
+	face.item_selected.connect(func(k: int) -> void:
+		model.checkpoint("Entrance facing")
+		model.set_face(x.to, arrive, 1 if k == 0 else -1)
 		_changed(false))
-	box.add_child(lead)
+	row.add_child(at_pick)
+	row.add_child(face)
+	detail.add_child(row)
+	if back == null and x.to != &"":
+		var l: Label = Label.new()
+		l.text = "one-way: nothing leads back here"
+		l.modulate = DIM
+		detail.add_child(l)
+	if x.door and model.out_of_bounds(id, i):
+		var l: Label = Label.new()
+		l.text = "the door is outside the area"
+		l.modulate = Color("#ff5a3d")
+		detail.add_child(l)
 	box.add_child(HSeparator.new())
 	_side.add_child(box)
+
+
+## An entrance: its id (rename), facing, remove.
+func _entrance_row(id: StringName, i: int, e: Entrance) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var eid: LineEdit = LineEdit.new()
+	eid.text = String(e.id)
+	eid.add_theme_color_override(&"font_color", ENTRANCE_COLOR if not _map._is_piece(id, "entrance", i) else _map.SELECT)
+	eid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eid.custom_minimum_size.x = 60
+	var rename: Callable = func(_t: Variant = null) -> void:
+		var t: String = eid.text.strip_edges()
+		if t != "" and i < model.entrances(id).size() and StringName(t) != model.entrances(id)[i].id:
+			model.checkpoint("Rename entrance")
+			model.rename_entrance(id, i, StringName(t))
+			_changed()
+	eid.text_submitted.connect(rename)
+	eid.focus_exited.connect(rename)
+	row.add_child(eid)
+	var face: OptionButton = OptionButton.new()
+	face.add_item("faces →", 0)
+	face.add_item("faces ←", 1)
+	face.select(0 if e.face >= 0 else 1)
+	face.item_selected.connect(func(k: int) -> void:
+		model.checkpoint("Entrance facing")
+		model.set_face(id, i, 1 if k == 0 else -1)
+		_changed(false))
+	row.add_child(face)
+	row.add_child(_x("Remove this entrance (exits that led here go to the area's default start)", func() -> void:
+		model.checkpoint("Remove entrance")
+		model.remove_entrance(id, i)
+		_changed()))
+	return row
+
+
+## The areas whose exits lead to entrance e here (`first`: it's this area's first entrance, where
+## an exit with no entrance set arrives).
+func _comes_in(id: StringName, e: Entrance, first: bool) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for other: StringName in model.ids():
+		for x: Exit in model.exits(other):
+			if x.to == id and (x.at == e.id or (x.at == &"" and first)) and not out.has(String(other)):
+				out.append(String(other))
+	return out
 
 
 # ---------------- small parts ----------------
@@ -433,11 +610,54 @@ func _tool_button(bar: HBoxContainer, text: String, icon: String, fn: Callable, 
 	b.text = text
 	b.tooltip_text = tip
 	b.flat = true
-	if Engine.is_editor_hint() and EditorInterface.get_editor_theme() != null:
-		b.icon = EditorInterface.get_editor_theme().get_icon(icon, &"EditorIcons")
+	var theme: Theme = EditorInterface.get_editor_theme() if Engine.is_editor_hint() else null
+	if theme != null and icon != "" and theme.has_icon(icon, &"EditorIcons"):
+		b.icon = theme.get_icon(icon, &"EditorIcons")
 	b.pressed.connect(fn)
 	bar.add_child(b)
 	return b
+
+
+# ---------------- undo ----------------
+
+func _do_undo() -> void:
+	var label: String = model.undo()
+	_after_history("Undid " + label if label != "" else "Nothing to undo")
+
+
+func _do_redo() -> void:
+	var label: String = model.redo()
+	_after_history("Redid " + label if label != "" else "Nothing to redo")
+
+
+## After an undo or redo the selection may point at things that are gone: keep what still exists.
+func _after_history(text: String) -> void:
+	if _map.selection != &"" and not model.rooms.has(_map.selection):
+		_map.selection = &""
+	_map.group = _map.group.filter(func(g: StringName) -> bool: return model.rooms.has(g))
+	_map.piece = {}
+	_changed()
+	_say(text)
+
+
+## Ctrl/Cmd+Z here undoes the world's edits, not the scene open in the 2D editor (unless a text
+## field has the focus: it undoes its own typing).
+func _shortcut_input(event: InputEvent) -> void:
+	var k: InputEventKey = event as InputEventKey
+	if k == null or not k.pressed or not is_visible_in_tree() or model == null:
+		return
+	var redo: bool = (k.keycode == KEY_Z and k.shift_pressed and k.is_command_or_control_pressed()) or (k.keycode == KEY_Y and k.ctrl_pressed)
+	var undo: bool = k.keycode == KEY_Z and not k.shift_pressed and k.is_command_or_control_pressed()
+	if not undo and not redo:
+		return
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	if focus != null and (not is_ancestor_of(focus) or focus is LineEdit or focus is TextEdit):
+		return
+	if undo:
+		_do_undo()
+	else:
+		_do_redo()
+	get_viewport().set_input_as_handled()
 
 
 # ---------------- saving and opening ----------------

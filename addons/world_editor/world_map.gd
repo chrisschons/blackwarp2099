@@ -10,8 +10,14 @@ extends Control
 ##   shift-click rooms    select several (shift-click again drops one); drag any of them: all move
 ##   drag the selected room's right / bottom edge or corner   resize it, snapped to 100 (only its
 ##                         bounds change on Save; nothing in the scene moves)
-##   drag a door / entrance  move it (an edge exit slides along its edge; a two-way door's
-##                         arrival point comes with it)          Delete: remove the selected one
+##   drag a node (the big dots: an exit's, an entrance's)  move it: a door goes anywhere (red when
+##                         out of its area), an edge exit jumps to the nearest edge and fills it;
+##                         a two-way door's arrival point comes with it
+##   click a connection's curve or an exit's node   select it      Delete: remove it (both ways)
+##   Area tool (A): drag a box to make a new area that size (snapped to 100; only written on Save)
+##   Door tool (D) / Edge tool (E): drag from one area to another to connect them both ways;
+##                         Select tool (V or Esc) for everything above
+##   Ctrl/Cmd+Z  undo      Ctrl/Cmd+Shift+Z, Ctrl+Y  redo
 ##   scroll / pinch        zoom             two-finger scroll, middle-drag, Space-drag: pan
 
 signal selected(id: StringName)  ## &"" when nothing is
@@ -21,6 +27,11 @@ signal room_resized(id: StringName, size: Vector2)
 signal open_requested(id: StringName)
 ## A door, edge exit or entrance was moved, removed or picked (the panel shows the change).
 signal pieces_changed(id: StringName)
+signal tool_changed(tool: String)
+signal undo_requested
+signal redo_requested
+## Something to show in the status line.
+signal said(text: String)
 
 const BG: Color = Color("#121019")
 const GRID: Color = Color(1, 1, 1, 0.035)
@@ -41,6 +52,18 @@ const LABEL_SIZE: int = 13
 ## How far outside a box's right / bottom edge (screen px) its resize handle reaches.
 const HANDLE_REACH: float = 14.0
 const HANDLE: float = 12.0  ## a handle's square (screen px)
+## A connection end's node (an exit's dot) and an entrance's dot (screen px radius).
+const NODE_R: float = 7.0
+const ENTRANCE_R: float = 5.5
+## Each area's default entrance (where you arrive when nothing names one): bigger, gold; the
+## world's start area's is labelled START (a new game begins there).
+const START_R: float = 10.0
+const START: Color = Color("#ffd447")
+## How near a connection's curve (screen px) a click selects it.
+const CURVE_PICK: float = 6.0
+## The tools: "select" (move, resize, pick), "area" (drag a box: a new area), "door" and "edge"
+## (drag between areas to connect them).
+const TOOLS: Array[String] = ["select", "area", "door", "edge"]
 const Router = preload("res://addons/world_editor/link_router.gd")  ## LinkRouter (preloaded: works before the class cache knows it)
 
 var model: WorldModel
@@ -66,6 +89,25 @@ var _panning: bool = false
 var _space: bool = false
 var _route_key: Array = []  ## what _routes were computed from (boxes, name tabs, links)
 var _routes: Array[Dictionary] = []
+var _links: Array[Dictionary] = []  ## the links last drawn (with their exit: id, i)
+var tool: String = "select":
+	set(v):
+		if v == tool or not TOOLS.has(v):
+			return
+		tool = v
+		if not _drag.is_empty() and (_drag.kind == "connect" or _drag.kind == "area"):
+			_drag = {}
+		mouse_default_cursor_shape = CURSOR_CROSS if v != "select" else CURSOR_ARROW
+		tool_changed.emit(v)
+		queue_redraw()
+var _mouse: Vector2 = Vector2.ZERO  ## the pointer (screen), for the connect preview
+var _hovering: bool = false  ## the pointer is over the map (for the Edge tool's hover preview)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _hovering:
+		_hovering = false
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -103,19 +145,43 @@ func piece_at(screen: Vector2) -> Dictionary:
 	if ids.has(selection):
 		ids.erase(selection)
 		ids.push_front(selection)
-	for id: StringName in ids:  # right on a door (its arrival dot often sits inside it) wins
+	for id: StringName in ids:  # an exit's node first (its arrival dot often sits near it)
 		for i: int in model.exits(id).size():
-			if exit_screen_rect(id, i).has_point(screen):
+			if exit_node_screen(id, i).distance_to(screen) <= NODE_R + 3.0:
 				return { "id": id, "kind": "exit", "i": i }
-	for id: StringName in ids:  # then an entrance, then near a door
+	for id: StringName in ids:  # then an entrance, then on a door's frame
 		var es: Array[Entrance] = model.entrances(id)
 		for i: int in es.size():
-			if entrance_screen(id, i).distance_to(screen) <= _dot_radius() + 4.0:
+			if entrance_screen(id, i).distance_to(screen) <= _entrance_r(id, i) + 3.0:
 				return { "id": id, "kind": "entrance", "i": i }
-		for i: int in model.exits(id).size():
-			if exit_screen_rect(id, i).grow(3.0).has_point(screen):
+		var xs: Array[Exit] = model.exits(id)
+		for i: int in xs.size():
+			if xs[i].door and exit_screen_rect(id, i).grow(3.0).has_point(screen):
 				return { "id": id, "kind": "exit", "i": i }
 	return {}
+
+
+## The connection whose curve passes under a screen point, as its exit { id, kind: "exit", i }
+## (a two-way one: the end nearer the point), or empty.
+func link_at(screen: Vector2) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d: float = CURVE_PICK
+	for n: int in mini(_links.size(), _routes.size()):
+		var pts: PackedVector2Array = Router.sample(_routes[n].points, 32)
+		for k: int in pts.size() - 1:
+			var q: Vector2 = Geometry2D.get_closest_point_to_segment(screen, to_screen(pts[k]), to_screen(pts[k + 1]))
+			var d: float = q.distance_to(screen)
+			if d < best_d:
+				best_d = d
+				var l: Dictionary = _links[n]
+				var use_back: bool = l.back >= 0 and k > pts.size() / 2
+				best = { "id": l.to if use_back else l.id, "kind": "exit", "i": l.back if use_back else l.i }
+	return best
+
+
+## Where an exit's node (its big dot) sits on screen: its box's middle.
+func exit_node_screen(id: StringName, i: int) -> Vector2:
+	return to_screen(model.exit_map_point(id, i))
 
 
 ## Where an exit is drawn (screen): its box; a door at least 7 × 12, centred on the real one.
@@ -131,10 +197,6 @@ func exit_screen_rect(id: StringName, i: int) -> Rect2:
 
 func entrance_screen(id: StringName, i: int) -> Vector2:
 	return to_screen(model.map_rect(id).position) + model.entrances(id)[i].position * WorldModel.K * zoom
-
-
-func _dot_radius() -> float:
-	return clampf(3.0 * zoom / 0.35, 2.0, 5.0)
 
 
 ## Which of the selected room's resize handles is under a screen point: (1, 0) its right edge,
@@ -182,6 +244,21 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and tool == "area":  # Area: drag out a box anywhere
+				grab_focus()
+				_drag = { "kind": "area", "start": mb.position, "moved": false }
+				_mouse = mb.position
+				accept_event()
+				return
+			if mb.pressed and tool != "select":  # Door / Edge: drag from an area to another
+				grab_focus()
+				var from: StringName = room_at(mb.position)
+				if from != &"":
+					_drag = { "id": from, "kind": "connect", "from": _room_point(from, mb.position), "start": mb.position, "moved": false }
+					_mouse = mb.position
+				queue_redraw()
+				accept_event()
+				return
 			if mb.pressed:
 				grab_focus()
 				var edges: Vector2 = handle_at(mb.position)
@@ -199,9 +276,20 @@ func _gui_input(event: InputEvent) -> void:
 					accept_event()
 					return
 				var hit: Dictionary = piece_at(mb.position)
+				var on_curve: bool = false
+				if hit.is_empty():
+					hit = link_at(mb.position)
+					on_curve = not hit.is_empty()
 				var id: StringName = hit.id if not hit.is_empty() else room_at(mb.position)
-				if mb.double_click and id != &"":
+				if mb.double_click and id != &"" and not on_curve:
 					open_requested.emit(id)
+					return
+				if on_curve:  # a connection: select it (Delete removes it)
+					_select(id)
+					piece = hit
+					pieces_changed.emit(id)
+					queue_redraw()
+					accept_event()
 					return
 				if hit.is_empty() and id != &"" and group.size() > 1 and group.has(id):
 					# one of several selected: drag them all (a click without a drag selects just it)
@@ -225,7 +313,11 @@ func _gui_input(event: InputEvent) -> void:
 			elif not _drag.is_empty():
 				var d: Dictionary = _drag
 				_drag = {}
-				if d.moved:
+				if d.kind == "connect":
+					_finish_connect(d, mb.position)
+				elif d.kind == "area":
+					_finish_area(d, mb.position)
+				elif d.moved:
 					if d.kind == "room":
 						for g: StringName in d.grabs:
 							moved.emit(g, model.map_rect(g).position)
@@ -244,11 +336,22 @@ func _gui_input(event: InputEvent) -> void:
 		if _panning:
 			pan += mm.relative
 			queue_redraw()
+		elif _drag.is_empty() and tool != "select":
+			_mouse = mm.position
+			_hovering = true
+			if tool == "edge":  # the edge a drag from here would start on
+				queue_redraw()
 		elif _drag.is_empty():
 			var e: Vector2 = handle_at(mm.position)
 			mouse_default_cursor_shape = CURSOR_FDIAGSIZE if e == Vector2.ONE else CURSOR_HSIZE if e.x > 0.0 \
 				else CURSOR_VSIZE if e.y > 0.0 else CURSOR_ARROW
+		elif _drag.kind == "connect" or _drag.kind == "area":
+			_mouse = mm.position
+			_drag.moved = _drag.moved or mm.position.distance_to(_drag.start) > 4.0
+			queue_redraw()
 		elif _drag.moved or mm.position.distance_to(_drag.start) > 4.0:
+			if not _drag.moved:  # the first move: undo comes back to before the drag
+				model.checkpoint({ "room": "Move area", "resize": "Resize area", "exit": "Move exit", "entrance": "Move entrance" }[_drag.kind])
 			_drag.moved = true
 			if _drag.kind == "room":
 				var at: Vector2 = to_map(mm.position)
@@ -257,6 +360,8 @@ func _gui_input(event: InputEvent) -> void:
 			elif _drag.kind == "resize":
 				var grown: Vector2 = (to_map(mm.position) - _drag.grab) / WorldModel.K * _drag.edges
 				model.room(_drag.id).size = WorldModel.snap_size(_drag.from + grown).max(Vector2(200, 200))
+			elif _drag.kind == "exit" and not model.exits(_drag.id)[_drag.i].door:
+				model.move_edge(_drag.id, _drag.i, _room_point(_drag.id, mm.position))
 			elif _drag.kind == "exit":
 				model.move_exit(_drag.id, _drag.i, _room_point(_drag.id, mm.position) - _drag.grab)
 			else:
@@ -275,6 +380,23 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 	var k: InputEventKey = event as InputEventKey
+	if k != null and k.pressed and k.keycode == KEY_Z and k.is_command_or_control_pressed():
+		if k.shift_pressed:
+			redo_requested.emit()
+		else:
+			undo_requested.emit()
+		accept_event()
+		return
+	if k != null and k.pressed and k.keycode == KEY_Y and k.ctrl_pressed:
+		redo_requested.emit()
+		accept_event()
+		return
+	if k != null and k.pressed and not k.is_command_or_control_pressed() and not k.alt_pressed:
+		var pick: String = { KEY_V: "select", KEY_A: "area", KEY_D: "door", KEY_E: "edge", KEY_ESCAPE: "select" }.get(k.keycode, "")
+		if pick != "":
+			tool = pick
+			accept_event()
+			return
 	if k != null and k.keycode == KEY_SPACE:
 		_space = k.pressed
 		accept_event()
@@ -282,13 +404,18 @@ func _gui_input(event: InputEvent) -> void:
 		frame_all()
 		accept_event()
 	elif k != null and k.pressed and (k.keycode == KEY_DELETE or k.keycode == KEY_BACKSPACE) and not piece.is_empty():
+		if not model.rooms.has(piece.id):
+			piece = {}
+			return
 		var count: int = model.exits(piece.id).size() if piece.kind == "exit" else model.entrances(piece.id).size()
 		if piece.i >= count:  # (stale: it was removed from the panel)
 			piece = {}
 			return
 		if piece.kind == "exit":
-			model.remove_exit(piece.id, piece.i)
+			model.checkpoint("Delete connection")
+			model.remove_connection(piece.id, piece.i)
 		else:
+			model.checkpoint("Delete entrance")
 			model.remove_entrance(piece.id, piece.i)
 		var id: StringName = piece.id
 		piece = {}
@@ -300,6 +427,54 @@ func _gui_input(event: InputEvent) -> void:
 ## A screen point in a room's own units.
 func _room_point(id: StringName, screen: Vector2) -> Vector2:
 	return (to_map(screen) - model.map_rect(id).position) / WorldModel.K
+
+
+## The box an Area-tool drag from `a` to `b` (screen) makes: its top-left on the map and its size
+## in room units (snapped to 100, at least 200 × 200).
+func area_box(a: Vector2, b: Vector2) -> Dictionary:
+	var r: Rect2 = Rect2(to_map(a), Vector2.ZERO).expand(to_map(b))
+	return { "at": r.position.round(), "size": WorldModel.snap_size(r.size / WorldModel.K).max(Vector2(200, 200)) }
+
+
+## Area tool released: a new area (untitled-area-N) from the template, the size of the box. It's
+## only in the editor until Save writes it.
+func _finish_area(d: Dictionary, at: Vector2) -> void:
+	queue_redraw()
+	if not d.moved:
+		return
+	var box: Dictionary = area_box(d.start, at)
+	var id: StringName = model.untitled_id()
+	model.checkpoint("New area")
+	model.new_room(id, box.at)
+	model.resize(id, box.size)
+	_select(id)
+	said.emit("New area %s (written when you Save)" % id)
+	pieces_changed.emit(id)
+
+
+## Door / Edge tool released: connect the area it started in to the one under the pointer.
+func _finish_connect(d: Dictionary, at: Vector2) -> void:
+	queue_redraw()
+	if not d.moved:
+		return
+	var to: StringName = room_at(at)
+	if to == &"":
+		said.emit("Drop the other end inside an area")
+		return
+	var pb: Vector2 = _room_point(to, at)
+	var x: Exit
+	if tool == "door":
+		model.checkpoint("Add door connection")
+		x = model.connect_doors(d.id, d.from, to, pb)
+		said.emit("Door: %s ⇄ %s" % [d.id, to])
+	else:
+		model.checkpoint("Add edge connection")
+		var r: Dictionary = model.connect_edges(d.id, d.from, to, pb)
+		x = r.exit
+		said.emit("Edge: %s ⇄ %s%s" % [d.id, to, "  (replaced the old connection on that edge)" if r.replaced > 0 else ""])
+	_select(d.id)
+	piece = { "id": d.id, "kind": "exit", "i": model.exits(d.id).find(x) }
+	pieces_changed.emit(d.id)
 
 
 func _zoom_at(at: Vector2, by: float) -> void:
@@ -364,7 +539,12 @@ func _draw() -> void:
 	for id: StringName in ids:
 		_draw_room(id)
 	_draw_links()
+	for id: StringName in ids:
+		_draw_spawn_lines(id)
+	for id: StringName in ids:
+		_draw_nodes(id)
 	_draw_handles()
+	_draw_connect()
 
 
 ## The selected room's resize handles: its right and bottom edge midpoints and the corner, and
@@ -438,23 +618,20 @@ func _label_tab(id: StringName) -> Rect2:
 	return Rect2(box.position - Vector2(0, fs + 6), Vector2(tw + 8, fs + 6))
 
 
-## Doors as small frames, edge exits as bands, entrances as dots, all at their place in the room.
+## Doors as small frames and edge exits as bands, at their place in the room (their nodes and the
+## entrances' dots are drawn over the curves: _draw_nodes).
 func _draw_pieces(id: StringName, _box: Rect2) -> void:
 	var xs: Array[Exit] = model.exits(id)
 	for i: int in xs.size():
 		var r: Rect2 = exit_screen_rect(id, i)
 		if xs[i].door:
 			draw_rect(r, Color(Fx.INK, 0.9))
-			draw_rect(r, DOOR, false, 1.0)
+			draw_rect(r, LINK_BROKEN if model.out_of_bounds(id, i) else DOOR, false, 1.0)
 		else:
-			draw_rect(r, Color(EDGE_EXIT, 0.75))
+			draw_rect(r, Color(EDGE_EXIT, 0.3))
+			draw_rect(r, Color(EDGE_EXIT, 0.7), false, 1.0)
 		if _is_piece(id, "exit", i):
 			draw_rect(r.grow(3.0), SELECT, false, 2.0)
-	for i: int in model.entrances(id).size():
-		var p: Vector2 = entrance_screen(id, i)
-		draw_circle(p, _dot_radius(), ENTRANCE)
-		if _is_piece(id, "entrance", i):
-			draw_arc(p, _dot_radius() + 4.0, 0.0, TAU, 20, SELECT, 2.0)
 
 
 func _is_piece(id: StringName, kind: String, i: int) -> bool:
@@ -493,40 +670,135 @@ func _draw_links() -> void:
 				var o: Vector2 = a.out * 40.0 / zoom
 				_curve(PackedVector2Array([a.at, a.at + o * 0.33, a.at + o * 0.66, a.at + o]), LINK_BROKEN, false, true)
 				continue
-			var back: int = _way_back(id, i)
+			var back: int = model.way_back(id, i)
 			if back >= 0:
 				done["%s:%d" % [x.to, back]] = true
 			# a two-way passage runs door to door; a one-way one from the door to where you arrive
 			var to: Vector2 = model.exit_map_point(x.to, back) if back >= 0 else model.entrance_map_point(x.to, x.at)
-			links.append({ "a": index[id], "a_door": from, "b": index[x.to], "b_door": to, "two_way": back >= 0 })
+			var out: bool = model.out_of_bounds(id, i) or (back >= 0 and model.out_of_bounds(x.to, back))
+			links.append({ "a": index[id], "a_door": from, "b": index[x.to], "b_door": to, "two_way": back >= 0,
+				"id": id, "i": i, "to": x.to, "back": back, "out": out })
 	var key: Array = [boxes, labels, links]
 	if key != _route_key:
 		_route_key = key.duplicate(true)
 		_routes = Router.route_all(links, boxes, labels)
+	_links = links
 	for n: int in mini(links.size(), _routes.size()):
 		var l: Dictionary = links[n]
 		var r: Dictionary = _routes[n]
-		var col: Color = LINK if l.two_way else LINK_ONE_WAY
+		var col: Color = LINK_BROKEN if l.out else LINK if l.two_way else LINK_ONE_WAY
+		var picked: bool = _is_piece(l.id, "exit", l.i) or (l.back >= 0 and _is_piece(l.to, "exit", l.back))
 		_dotted(l.a_door, r.a, col)  # each door (or exit, or arrival) out to its side
 		_dotted(l.b_door, r.b, col)
-		_curve(r.points, col, l.two_way, true)
+		_curve(r.points, SELECT if picked else col, l.two_way, true, 4.0 if picked else 2.0)
 
 
-## The exit in the other room that comes back to this one, nearest to where this one arrives.
-func _way_back(id: StringName, i: int) -> int:
-	var x: Exit = model.exits(id)[i]
-	var arrive: Vector2 = model.entrance_map_point(x.to, x.at)
-	var best: int = -1
-	var best_d: float = INF
-	var xs: Array[Exit] = model.exits(x.to)
-	for j: int in xs.size():
-		if xs[j].to != id:
+## From each exit's node, a dotted line to its spawn point: the entrance in the same area its
+## way back arrives at.
+func _draw_spawn_lines(id: StringName) -> void:
+	var es: Array[Entrance] = model.entrances(id)
+	for i: int in model.exits(id).size():
+		var e: Entrance = model.arrival_for(id, i)
+		if e == null:
 			continue
-		var d: float = model.exit_map_point(x.to, j).distance_to(arrive)
-		if d < best_d:
-			best_d = d
-			best = j
-	return best
+		var a: Vector2 = exit_node_screen(id, i)
+		var b: Vector2 = entrance_screen(id, es.find(e))
+		if a.distance_to(b) > NODE_R + _entrance_r(id, es.find(e)):
+			draw_dashed_line(a, b, Color(ENTRANCE, 0.8), 1.5, 4.0, true, true)
+
+
+## Each exit's node (a big dot at its middle: cream for a door, pink for an edge, red for a door
+## out of its area) and each entrance's dot, over the curves so they're easy to grab.
+func _draw_nodes(id: StringName) -> void:
+	var xs: Array[Exit] = model.exits(id)
+	for i: int in xs.size():
+		var p: Vector2 = exit_node_screen(id, i)
+		var col: Color = LINK_BROKEN if model.out_of_bounds(id, i) else DOOR if xs[i].door else EDGE_EXIT
+		draw_circle(p, NODE_R + 1.5, BG)
+		draw_circle(p, NODE_R, col)
+		if xs[i].to == &"":  # leads nowhere: hollow
+			draw_circle(p, NODE_R - 3.0, BG)
+		if _is_piece(id, "exit", i):
+			draw_arc(p, NODE_R + 4.0, 0.0, TAU, 24, SELECT, 2.5)
+	for i: int in model.entrances(id).size():
+		var p: Vector2 = entrance_screen(id, i)
+		var r: float = _entrance_r(id, i)
+		if is_start(id, i):  # a gold ring around a dark core and a gold centre, labelled
+			draw_circle(p, r + 2.0, BG)
+			draw_circle(p, r, START)
+			draw_circle(p, r - 3.0, BG)
+			draw_circle(p, r - 5.5, START)
+			if id == model.world.start:
+				var font: Font = get_theme_default_font()
+				var w: float = font.get_string_size("START", HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+				draw_string(font, p + Vector2(-w / 2.0, -r - 5.0), "START", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, START)
+		else:
+			draw_circle(p, r + 1.5, BG)
+			draw_circle(p, r, ENTRANCE)
+		if _is_piece(id, "entrance", i):
+			draw_arc(p, r + 4.0, 0.0, TAU, 24, SELECT, 2.5)
+
+
+## Whether entrance i is its room's default entrance (in the start area: where a new game begins).
+func is_start(id: StringName, i: int) -> bool:
+	return i == model.default_entrance(id)
+
+
+func _entrance_r(id: StringName, i: int) -> float:
+	return START_R if is_start(id, i) else ENTRANCE_R
+
+
+## Hovering with the Edge tool: the band on the nearest edge of the area under the pointer.
+## While dragging with the Door or Edge tool: where each end will go (a door frame, or the edge's
+## band) and a line between them, red while the pointer isn't over an area.
+func _draw_connect() -> void:
+	if not _drag.is_empty() and _drag.kind == "area":
+		if _drag.moved:  # the new area's box, snapped, and its size
+			var box: Dictionary = area_box(_drag.start, _mouse)
+			var r: Rect2 = Rect2(to_screen(box.at), box.size * WorldModel.K * zoom)
+			draw_rect(r, Color(SELECT, 0.15))
+			for side: Array in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.end.x, r.position.y), r.end], [r.end, Vector2(r.position.x, r.end.y)], [Vector2(r.position.x, r.end.y), r.position]]:
+				draw_dashed_line(side[0], side[1], SELECT, 2.0, 6.0, true, true)
+			draw_string(get_theme_default_font(), r.end + Vector2(8, 16), "%d × %d" % [box.size.x, box.size.y],
+				HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, SELECT)
+		return
+	if _drag.is_empty() and tool == "edge" and _hovering and not _panning:
+		var over: StringName = room_at(_mouse)  # hovering: the edge a drag from here starts on
+		if over != &"":
+			draw_circle(_end_preview(over, _room_point(over, _mouse), LINK), NODE_R, Color(LINK, 0.6))
+		return
+	if _drag.is_empty() or _drag.kind != "connect" or not _drag.moved:
+		return
+	var to: StringName = room_at(_mouse)
+	var col: Color = LINK if to != &"" else LINK_BROKEN
+	var a: Vector2 = _end_preview(_drag.id, _drag.from, col)
+	var b: Vector2 = _mouse
+	if to != &"":
+		b = _end_preview(to, _room_point(to, _mouse), col)
+	draw_line(a, b, Color(BG, 0.8), 5.0, true)
+	draw_dashed_line(a, b, col, 2.0, 8.0, true, true)
+	draw_circle(a, NODE_R, col)
+	draw_circle(b, NODE_R, col)
+
+
+## One end of the connection being dragged, drawn in room `id` at p (room units); returns where
+## its node will be (screen).
+func _end_preview(id: StringName, p: Vector2, col: Color) -> Vector2:
+	var origin: Vector2 = to_screen(model.map_rect(id).position)
+	var k: float = WorldModel.K * zoom
+	var s: Vector2 = model.room(id).size
+	if tool == "edge":
+		var band: Rect2 = WorldModel.fit_edge(s, WorldModel.nearest_side(s, p))
+		var r: Rect2 = Rect2(origin + band.position * k, band.size * k)
+		draw_rect(r, Color(col, 0.35))
+		draw_rect(r, col, false, 2.0)
+		return r.get_center()
+	var door: Rect2 = Rect2(origin + (p - Vector2(40, 70)) * k, Vector2(80, 140) * k)
+	var c: Vector2 = door.get_center()
+	door = Rect2(c - door.size.max(Vector2(7, 12)) / 2.0, door.size.max(Vector2(7, 12)))
+	draw_rect(door, Color(Fx.INK, 0.9))
+	draw_rect(door, col, false, 1.5)
+	return c
 
 
 ## A dotted line between two map points (skipped when they're as good as the same point).
@@ -553,12 +825,12 @@ func _edge(r: Rect2, p: Vector2) -> Dictionary:
 
 
 ## A cubic (its 4 points, map units) drawn on screen; arrows at the ends asked for.
-func _curve(c: PackedVector2Array, col: Color, arrow_a: bool, arrow_b: bool) -> void:
+func _curve(c: PackedVector2Array, col: Color, arrow_a: bool, arrow_b: bool, width: float = 2.0) -> void:
 	var pts: PackedVector2Array = Router.sample(c, 32)
 	for n: int in pts.size():
 		pts[n] = to_screen(pts[n])
-	draw_polyline(pts, Color(BG, 0.8), 5.0, true)
-	draw_polyline(pts, col, 2.0, true)
+	draw_polyline(pts, Color(BG, 0.8), width + 3.0, true)
+	draw_polyline(pts, col, width, true)
 	var p0: Vector2 = pts[0]
 	var p3: Vector2 = pts[pts.size() - 1]
 	if arrow_b:

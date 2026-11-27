@@ -16,6 +16,9 @@ const OUTLINE_PX: float = 3.0
 @export var id: StringName
 ## Its name in pickers (the JS scene's name).
 @export var title: String = ""
+## The entrance (its id) you arrive at when nothing names one: a new game here, an exit with no
+## entrance set, or one naming an entrance that's gone. Empty: the first. Set in the World tab.
+@export var default_entrance: StringName
 ## World size of the room (drawn as its bounds in the editor).
 @export var size: Vector2 = Vector2(2400, 1400):
 	set(v):
@@ -226,16 +229,20 @@ func _place_player() -> void:
 		cam.snap()
 
 
-## The entrance with this id, else the first one; null if the room has none.
+## The entrance with this id, else the default one (`default_entrance`), else the first; null if
+## the room has none.
 func entrance(want: StringName) -> Entrance:
 	var first: Entrance
+	var fallback: Entrance
 	for n: Node in find_children("*", "Entrance"):
 		var e: Entrance = n
 		if first == null:
 			first = e
 		if e.id == want:
 			return e
-	return first
+		if e.id == default_entrance and fallback == null:
+			fallback = e
+	return fallback if fallback != null else first
 
 
 ## The world rectangle the camera shows now.
