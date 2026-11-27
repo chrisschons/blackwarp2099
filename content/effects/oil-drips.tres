@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://cp8gruvbkf1yl"]
 
 [ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
 [ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
@@ -26,7 +26,6 @@ drag = 2.0
 gravity = 500.0
 particle = 1
 drip_stretch = 2.5
-drip_full_at = 300.0
 outline = 1.0
 
 [resource]

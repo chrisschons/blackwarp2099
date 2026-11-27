@@ -9,22 +9,22 @@
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_oaxhq"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_ao0wv"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_m2n6v"]
-[ext_resource type="Script" path="res://defs/depth_key.gd" id="9_dk"]
+[ext_resource type="Script" uid="uid://4tcpf14qccdp" path="res://defs/depth_key.gd" id="9_dk"]
 [ext_resource type="Resource" path="res://content/atmospheres/cave.tres" id="10_cave"]
 [ext_resource type="Resource" path="res://content/atmospheres/deep.tres" id="11_deep"]
-[ext_resource type="Script" path="res://areas/pieces/player_light.gd" id="12_pl"]
-[ext_resource type="Script" path="res://areas/pieces/light_zone.gd" id="13_lz"]
-[ext_resource type="Script" path="res://areas/pieces/ambient_effect.gd" id="14_ae"]
-[ext_resource type="Resource" path="res://content/effects/sequin-glints.tres" id="15_glints"]
+[ext_resource type="Script" uid="uid://b6yau4r7watae" path="res://areas/pieces/player_light.gd" id="12_pl"]
+[ext_resource type="Script" uid="uid://donucsecnyam6" path="res://areas/pieces/light_zone.gd" id="13_lz"]
+[ext_resource type="Script" uid="uid://b8ql38mkt40mg" path="res://areas/pieces/ambient_effect.gd" id="14_ae"]
+[ext_resource type="Resource" uid="uid://b6bdgvfsmt6w5" path="res://content/effects/sequin-glints.tres" id="15_glints"]
 [ext_resource type="Resource" path="res://content/effects/embers.tres" id="16_embers"]
 [ext_resource type="Resource" path="res://content/effects/lava-haze.tres" id="17_haze"]
-[ext_resource type="Script" path="res://areas/pieces/water.gd" id="18_water"]
+[ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="18_water"]
 [ext_resource type="Resource" path="res://content/oil/slick.tres" id="19_slick"]
-[ext_resource type="Script" path="res://areas/pieces/oil_slick.gd" id="20_os"]
-[ext_resource type="Script" path="res://areas/pieces/waterfall.gd" id="21_fall"]
+[ext_resource type="Script" uid="uid://uhyu6xluv63e" path="res://areas/pieces/oil_slick.gd" id="20_os"]
+[ext_resource type="Script" uid="uid://d2d1ptej88x1m" path="res://areas/pieces/waterfall.gd" id="21_fall"]
 [ext_resource type="Resource" path="res://content/falls/oil.tres" id="22_oilfall"]
 [ext_resource type="Resource" path="res://content/water/oil.tres" id="23_oilfeel"]
-[ext_resource type="Script" path="res://areas/pieces/tear.gd" id="24_tear"]
+[ext_resource type="Script" uid="uid://bm0w6rerox7se" path="res://areas/pieces/tear.gd" id="24_tear"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_3rxer")
@@ -104,48 +104,48 @@ script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
-[node name="CrystalShelf" type="Polygon2D" parent="Layers/0 play"]
+[node name="CrystalShelf" type="Polygon2D" parent="Layers/0 play" unique_id=304265962]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(0, 1760, 330, 1760, 400, 1790, 380, 1830, 0, 1830)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
-[node name="Crystals" type="Polygon2D" parent="Layers/0 play"]
+[node name="Crystals" type="Polygon2D" parent="Layers/0 play" unique_id=1022816103]
 color = Color(0.36, 0.62, 0.78, 1)
 polygon = PackedVector2Array(40, 1760, 70, 1660, 95, 1760, 120, 1760, 160, 1600, 190, 1760, 215, 1760, 240, 1690, 262, 1760, 290, 1760, 318, 1712, 340, 1762)
 script = ExtResource("5_ww5g4")
 outlined = true
 
-[node name="RightLedge" type="Polygon2D" parent="Layers/0 play"]
+[node name="RightLedge" type="Polygon2D" parent="Layers/0 play" unique_id=1180640293]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(620, 2240, 700, 2240, 716, 2330, 1070, 2330, 1084, 2240, 1100, 2240, 1100, 2400, 700, 2400, 640, 2300)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
-[node name="OilLip" type="Polygon2D" parent="Layers/0 play"]
+[node name="OilLip" type="Polygon2D" parent="Layers/0 play" unique_id=1129072707]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(960, 1930, 1100, 1930, 1100, 1975, 990, 1975, 965, 1958)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
-[node name="LeftBank" type="Polygon2D" parent="Layers/0 play"]
+[node name="LeftBank" type="Polygon2D" parent="Layers/0 play" unique_id=613673941]
 color = Color(0.2, 0.15, 0.17, 1)
 polygon = PackedVector2Array(0, 3110, 200, 3110, 270, 3200, 260, 3400, 0, 3400)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
-[node name="RightBank" type="Polygon2D" parent="Layers/0 play"]
+[node name="RightBank" type="Polygon2D" parent="Layers/0 play" unique_id=1637543699]
 color = Color(0.2, 0.15, 0.17, 1)
 polygon = PackedVector2Array(860, 3130, 1100, 3130, 1100, 3400, 840, 3400, 830, 3200)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
 
-[node name="LavaStandIn" type="Polygon2D" parent="Layers/0 play" groups=["glow"]]
+[node name="LavaStandIn" type="Polygon2D" parent="Layers/0 play" unique_id=290260714 groups=["glow"]]
 color = Color(1, 0.45, 0.12, 1)
 polygon = PackedVector2Array(240, 3210, 850, 3210, 850, 3400, 240, 3400)
 
@@ -169,62 +169,89 @@ to = &"rail"
 at = &"start"
 size = Vector2(1100, 150)
 
-[node name="PlayerLight" type="PointLight2D" parent="Pieces"]
+[node name="PlayerLight" type="PointLight2D" parent="Pieces" unique_id=2057311685]
 position = Vector2(523, 216)
+color = Color(1, 0.9, 0.75, 1)
+range_item_cull_mask = 2
+texture_scale = 2.1875
 script = ExtResource("12_pl")
+radius = 280.0
+strength = 0.75
+bands = 3
+edge = 0.5
+dot_size = 5.0
+rim_width = 3.0
+line_dist = 4.0
+shadows = false
+halo = false
 
-[node name="CrystalLight" type="PointLight2D" parent="Pieces"]
+[node name="CrystalLight" type="PointLight2D" parent="Pieces" unique_id=1911117937]
 position = Vector2(190, 1690)
 color = Color(0.55, 0.85, 1, 1)
+energy = 2.0
+range_item_cull_mask = 2
+texture_scale = 4.0
 script = ExtResource("13_lz")
+kind = 1
+size = Vector2(440, 260)
+spill = 160.0
+inside_fade = 0.35
 strength = 0.8
+always_on = true
+bands = 3
 edge = 0.45
 rim_width = 4.0
 line_dist = 5.0
 line_mode = 1
 hold = 0.55
-kind = 1
-size = Vector2(440, 260)
-spill = 160.0
-inside_fade = 0.35
+shadows = false
+halo = false
 
-[node name="CrystalGlints" type="Node2D" parent="Pieces"]
+[node name="CrystalGlints" type="Node2D" parent="Pieces" unique_id=1365327808]
 script = ExtResource("14_ae")
 effect = ExtResource("15_glints")
 cap = 60
 
-[node name="Shape" type="Polygon2D" parent="Pieces/CrystalGlints"]
+[node name="Shape" type="Polygon2D" parent="Pieces/CrystalGlints" unique_id=764866329]
 polygon = PackedVector2Array(40, 1760, 70, 1660, 95, 1760, 120, 1760, 160, 1600, 190, 1760, 215, 1760, 240, 1690, 262, 1760, 290, 1760, 318, 1712, 340, 1762)
 
-[node name="LavaLight" type="PointLight2D" parent="Pieces"]
+[node name="LavaLight" type="PointLight2D" parent="Pieces" unique_id=1489387817]
 position = Vector2(545, 3215)
 color = Color(1, 0.45, 0.15, 1)
+energy = 3.0
+range_item_cull_mask = 2
+offset = Vector2(0, -150)
+texture_scale = 4.6875
 script = ExtResource("13_lz")
-strength = 1.1
-edge = 0.4
-rim_width = 5.0
-line_dist = 6.0
-line_mode = 1
-hold = 0.7
 kind = 2
 size = Vector2(760, 420)
 centre = Vector2(0, -150)
 spill = 220.0
 inside_fade = 0.75
+strength = 1.1
+always_on = true
+bands = 3
+edge = 0.4
+rim_width = 5.0
+line_dist = 6.0
+line_mode = 1
+hold = 0.7
+shadows = false
+halo = false
 
-[node name="Embers" type="Node2D" parent="Pieces"]
+[node name="Embers" type="Node2D" parent="Pieces" unique_id=1287931376]
 position = Vector2(545, 3205)
 script = ExtResource("14_ae")
 effect = ExtResource("16_embers")
 cap = 120
 
-[node name="HeatHaze" type="Node2D" parent="Pieces"]
+[node name="HeatHaze" type="Node2D" parent="Pieces" unique_id=282814127]
 position = Vector2(545, 3190)
 script = ExtResource("14_ae")
 effect = ExtResource("17_haze")
 cap = 60
 
-[node name="OilPool" type="Node2D" parent="Pieces"]
+[node name="OilPool" type="Node2D" parent="Pieces" unique_id=367031832]
 script = ExtResource("18_water")
 left = 700.0
 right = 1084.0
@@ -241,7 +268,7 @@ foam_width = 3.0
 film = ExtResource("19_slick")
 film_depth = 50.0
 
-[node name="OilFall" type="Node2D" parent="Pieces"]
+[node name="OilFall" type="Node2D" parent="Pieces" unique_id=1462266368]
 position = Vector2(975, 1945)
 scale = Vector2(-1, 1)
 script = ExtResource("21_fall")
@@ -250,17 +277,20 @@ spread = 14.0
 lip_push = 10.0
 look = ExtResource("22_oilfall")
 
-[node name="FloorSlick" type="Node2D" parent="Pieces"]
+[node name="FloorSlick" type="Node2D" parent="Pieces" unique_id=1267408373]
 script = ExtResource("20_os")
 
-[node name="Shape" type="Polygon2D" parent="Pieces/FloorSlick"]
+[node name="Shape" type="Polygon2D" parent="Pieces/FloorSlick" unique_id=892873776]
 color = Color(0.1, 0.1, 0.12, 0.4)
 polygon = PackedVector2Array(40, 1140, 90, 1124, 190, 1118, 300, 1121, 390, 1128, 420, 1140, 300, 1146, 150, 1146)
 
-[node name="Tear" type="Node2D" parent="Pieces"]
+[node name="Tear" type="Node2D" parent="Pieces" unique_id=6026660]
 position = Vector2(560, 820)
 script = ExtResource("24_tear")
 size = Vector2(380, 380)
+open_amount = 0.75
+open_time = 1.35
+parallax = 0.0
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

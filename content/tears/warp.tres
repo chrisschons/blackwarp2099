@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="TearDef" format=3]
+[gd_resource type="Resource" script_class="TearDef" format=3 uid="uid://c2874beulnomf"]
 
-[ext_resource type="Script" path="res://defs/tear_def.gd" id="1_t"]
-[ext_resource type="Resource" path="res://content/effects/warp-motes.tres" id="2_motes"]
+[ext_resource type="Script" uid="uid://dnugv1y53o5fn" path="res://defs/tear_def.gd" id="1_t"]
+[ext_resource type="Resource" uid="uid://dcnpoabpkorco" path="res://content/effects/warp-motes.tres" id="2_motes"]
 
 [resource]
 script = ExtResource("1_t")
+sides = 5
 halo = 7.0
 leak_effect = ExtResource("2_motes")
 hum = &"tear_hum"

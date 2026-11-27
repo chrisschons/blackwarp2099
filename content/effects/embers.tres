@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://4nc7k0l2q0s3"]
 
 [ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
 [ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
@@ -26,13 +26,12 @@ life = 2.2
 life_plus = 1.8
 size = 1.2
 size_plus = 1.4
-colors = SubResource("Gradient_e")
 drag = 0.6
 gravity = -8.0
 wind = 0.6
 flow_strength = 22.0
-flow_scale = 0.01
 flow_speed = 0.4
+colors = SubResource("Gradient_e")
 
 [resource]
 script = ExtResource("2_d")
