@@ -16,14 +16,12 @@
 [ext_resource type="Script" uid="uid://donucsecnyam6" path="res://areas/pieces/light_zone.gd" id="13_lz"]
 [ext_resource type="Script" uid="uid://b8ql38mkt40mg" path="res://areas/pieces/ambient_effect.gd" id="14_ae"]
 [ext_resource type="Resource" uid="uid://b6bdgvfsmt6w5" path="res://content/effects/sequin-glints.tres" id="15_glints"]
-[ext_resource type="Resource" path="res://content/effects/embers.tres" id="16_embers"]
-[ext_resource type="Resource" path="res://content/effects/lava-haze.tres" id="17_haze"]
+[ext_resource type="Resource" uid="uid://4nc7k0l2q0s3" path="res://content/effects/embers.tres" id="16_embers"]
+[ext_resource type="Resource" uid="uid://sx6opnb5sf4s" path="res://content/effects/lava-haze.tres" id="17_haze"]
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="18_water"]
-[ext_resource type="Resource" path="res://content/oil/slick.tres" id="19_slick"]
 [ext_resource type="Script" uid="uid://uhyu6xluv63e" path="res://areas/pieces/oil_slick.gd" id="20_os"]
 [ext_resource type="Script" uid="uid://d2d1ptej88x1m" path="res://areas/pieces/waterfall.gd" id="21_fall"]
-[ext_resource type="Resource" path="res://content/falls/oil.tres" id="22_oilfall"]
-[ext_resource type="Resource" path="res://content/water/oil.tres" id="23_oilfeel"]
+[ext_resource type="Resource" uid="uid://r4m8vw2qjj80" path="res://content/falls/oil.tres" id="22_oilfall"]
 [ext_resource type="Script" uid="uid://bm0w6rerox7se" path="res://areas/pieces/tear.gd" id="24_tear"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
@@ -47,7 +45,7 @@ atmosphere = ExtResource("11_deep")
 
 [node name="down" type="Node2D" unique_id=1343575783]
 editor_description = "The underground test area (plans/underground.md, plans/oil-and-tears.md). time is Depth: the look follows the player's height (Depth > depth_keys: own at 500, cave at 1400, deep at 3000).
-Top to bottom: the start ledge; a Warp tear in mid-air at y 820 (T opens and closes it in debug builds); the crystal shelf (a crystal LightZone with glints); the oil fall from the right wall into the oily pool on the right ledge (Waterfall with content/falls/oil.tres, Water with the oil feel and film; pollution on the fall moves both) and a floor slick on the left floor at 1140 (OilSlick); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
+Top to bottom: the start ledge; a Warp tear in mid-air at y 820 (T opens and closes it in debug builds); the crystal shelf (a crystal LightZone with glints); the oil fall from the right wall into the oily pool on the right ledge (Waterfall with content/falls/oil.tres: a plain fall, black with purple edges and drops; the pool is black water with a purple surface line) and a floor slick on the left floor at 1140 (OilSlick); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it."
 script = ExtResource("1_efis1")
 id = &"down"
@@ -251,22 +249,20 @@ script = ExtResource("14_ae")
 effect = ExtResource("17_haze")
 cap = 60
 
-[node name="OilPool" type="Node2D" parent="Pieces" unique_id=367031832]
+[node name="OilPool" type="Node2D" parent="Pieces"]
 script = ExtResource("18_water")
 left = 700.0
 right = 1084.0
 surface_y = 2252.0
 depth = 80.0
-feel = ExtResource("23_oilfeel")
-surface_color = Color(0.16, 0.2, 0.24, 1)
-deep_color = Color(0.04, 0.05, 0.07, 1)
+surface_color = Color(0.06, 0.045, 0.08, 1)
+deep_color = Color(0.02, 0.015, 0.03, 1)
 deep_at = 70.0
-clear = 0.25
-clear_deep = 0.1
-foam_color = Color(0.3, 0.32, 0.36, 1)
-foam_width = 3.0
-film = ExtResource("19_slick")
-film_depth = 50.0
+cel = true
+clear = 0.2
+clear_deep = 0.08
+foam_color = Color(0.62, 0.34, 0.88, 1)
+foam_width = 4.0
 
 [node name="OilFall" type="Node2D" parent="Pieces" unique_id=1462266368]
 position = Vector2(975, 1945)
@@ -275,6 +271,18 @@ script = ExtResource("21_fall")
 width = 36.0
 spread = 14.0
 lip_push = 10.0
+look = ExtResource("22_oilfall")
+
+[node name="OilFall2" type="Node2D" parent="Pieces" unique_id=598457129]
+position = Vector2(805, 194)
+rotation = 3.1415925
+scale = Vector2(1, -1)
+script = ExtResource("21_fall")
+width = 75.0
+length = 264.0
+spread = 0.0
+lip_push = 0.0
+pollution = 0.31
 look = ExtResource("22_oilfall")
 
 [node name="FloorSlick" type="Node2D" parent="Pieces" unique_id=1267408373]

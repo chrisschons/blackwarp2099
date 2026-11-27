@@ -173,19 +173,30 @@ func test_the_churn_darkens_near_the_landing_and_not_past_its_radius() -> void:
 	assert_float(Water.churn_at(0.0, 120.0, 0.0)).is_equal(0.0)
 
 
-func test_water_falls_have_no_film_and_the_oil_fall_does() -> void:
+func _filmy_look() -> FallDef:
+	var l: FallDef = (load("res://content/falls/oil.tres") as FallDef).duplicate()
+	l.film = load("res://content/oil/slick.tres")
+	l.creep_height = 0.35
+	return l
+
+
+func test_the_film_option_reaches_the_fall_shader() -> void:
 	var water: FallDef = load("res://content/falls/water.tres")
-	var oil: FallDef = load("res://content/falls/oil.tres")
 	assert_object(water.film).is_null()
-	assert_object(oil.film).is_not_null()
-	assert_bool(oil.glow).is_false()
-	assert_float(oil.speed).is_less(water.speed)
-	assert_float(oil.creep_height).is_equal_approx(0.35, EPS)
 	var m: ShaderMaterial = ShaderMaterial.new()
 	water.apply(m)
 	assert_bool(m.get_shader_parameter(&"film_on")).is_false()
-	oil.apply(m)
+	_filmy_look().apply(m)
 	assert_bool(m.get_shader_parameter(&"film_on")).is_true()
+
+
+func test_the_oil_fall_is_a_black_fall_with_purple_edges_and_drops() -> void:
+	var oil: FallDef = load("res://content/falls/oil.tres")
+	assert_object(oil.film).is_null()
+	assert_float(oil.base.get_luminance()).is_less(0.05)
+	assert_float(oil.foam.b).is_greater(oil.foam.g)
+	assert_float(oil.foam.r).is_greater(oil.foam.g)
+	assert_float(oil.spray_effect.color.b).is_greater(oil.spray_effect.color.g)
 
 
 func _oil_scene() -> Array:
@@ -199,7 +210,7 @@ func _oil_scene() -> Array:
 	var f: Waterfall = Waterfall.new()
 	f.position = Vector2(300, 100)
 	f.lip_push = 0.0
-	f.look = load("res://content/falls/oil.tres")
+	f.look = _filmy_look()
 	root.add_child(f)
 	add_child(root)
 	f._reshape()
