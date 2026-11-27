@@ -340,7 +340,7 @@ func gap_at(uv: Vector2) -> bool:
 			continue
 		var passed: float = _t - (FallDef.travel_time(uv.y, l.speed, l.accel) - FallDef.travel_time(b.y, l.speed, l.accel))
 		var k: float = clampf((passed - b.t0) / (b.t1 - b.t0), 0.0, 1.0) if b.t1 != INF and b.t1 > b.t0 else 0.0
-		if absf(uv.x - lerpf(b.x, b.x1, k)) < b.r:
+		if absf(uv.x - lerpf(b.x, b.x1, k)) < FallDef.gap_width(b.r, uv.y - b.y, l.gap_reach):
 			return true
 	return false
 
@@ -359,6 +359,7 @@ func _send_blocks() -> void:
 	_mat.set_shader_parameter(&"blocks", arr)
 	_mat.set_shader_parameter(&"block_ends", ends)
 	_mat.set_shader_parameter(&"block_count", blocks.size())
+	_mat.set_shader_parameter(&"gap_reach", L().gap_reach)
 
 
 ## The bottom leans with the area's wind there (eased; the sheet is redrawn when it moves).

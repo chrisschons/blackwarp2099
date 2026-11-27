@@ -373,7 +373,8 @@ func test_a_gap_only_under_the_body() -> void:
 	f.add_block(Vector2(0.0, 150.0), 15.0, 1)
 	f._t = 10.5
 	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_true()  # below
-	assert_bool(f.gap_at(Vector2(10.0, 250.0))).is_true()
+	assert_bool(f.gap_at(Vector2(10.0, 170.0))).is_true()
+	assert_bool(f.gap_at(Vector2(0.0, 150.0 + f.L().gap_reach + 5.0))).is_false()  # closed again further down
 	assert_bool(f.gap_at(Vector2(0.0, 140.0))).is_false()  # above
 	assert_bool(f.gap_at(Vector2(30.0, 200.0))).is_false()  # beside
 	# It leaves: the water above falls back in under it; later the gap has gone off the bottom.
@@ -417,8 +418,23 @@ func test_a_moving_body_cuts_a_sliding_band() -> void:
 	var l: FallDef = f.L()
 	# The water that passed y 150 halfway through (t 10.1) is missing around x 0, not at either end.
 	var t_mid: float = 10.1
-	var y: float = 300.0
+	var y: float = 200.0
 	f._t = t_mid + FallDef.travel_time(y, l.speed, l.accel) - FallDef.travel_time(150.0, l.speed, l.accel)
 	assert_bool(f.gap_at(Vector2(0.0, y))).is_true()
 	assert_bool(f.gap_at(Vector2(-40.0, y))).is_false()
 	assert_bool(f.gap_at(Vector2(40.0, y))).is_false()
+
+
+func test_the_gap_narrows_on_a_curve_and_shuts() -> void:
+	assert_float(FallDef.gap_width(10.0, 0.0, 100.0)).is_equal(10.0)
+	assert_float(FallDef.gap_width(10.0, 100.0, 100.0)).is_equal(0.0)
+	assert_float(FallDef.gap_width(10.0, 200.0, 100.0)).is_equal(0.0)
+	assert_float(FallDef.gap_width(10.0, -1.0, 100.0)).is_equal(0.0)  # above the body
+	var last: float = 10.0
+	for d: float in [20.0, 40.0, 60.0, 80.0, 95.0]:
+		var w: float = FallDef.gap_width(10.0, d, 100.0)
+		assert_float(w).is_less(last)
+		last = w
+	# Curved: still wide halfway (not a straight V), closing fast at the end (a rounded point).
+	assert_float(FallDef.gap_width(10.0, 50.0, 100.0)).is_greater(5.0)
+

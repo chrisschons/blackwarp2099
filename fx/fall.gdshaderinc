@@ -51,6 +51,7 @@ uniform float clear = 0.0;
 uniform vec4 blocks[24];
 uniform vec2 block_ends[24];
 uniform int block_count = 0;
+uniform float gap_reach = 140.0;  // the gap narrows and shuts this far below the body (FallDef.gap_width)
 uniform float gap_rim = 4.0;
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
@@ -136,6 +137,7 @@ void fragment() {
 	// Gaps: the water bodies blocked, below them, falling away with the flow; edged with white.
 	// Distance (px, negative inside): across to the sides; up and down from the flow (time × speed).
 	float gap = 1e6;
+	float rim_k = 1.0;  // the rim thins with the gap it edges
 	float v_here = sqrt(speed * speed + 2.0 * accel * max(y, 0.0));
 	for (int i = 0; i < 24; i++) {
 		if (i >= block_count) {
@@ -146,9 +148,15 @@ void fragment() {
 		vec2 e = block_ends[i];
 		float dy = max(b.w - passed, passed - e.x) * v_here;
 		float k = e.x < 1e8 && e.x > b.w ? clamp((passed - b.w) / (e.x - b.w), 0.0, 1.0) : 0.0;
-		gap = min(gap, max(max(abs(x - mix(b.x, e.y, k)) - b.y, dy), b.z - y));
+		float w = b.y * sqrt(clamp(1.0 - (y - b.z) / max(gap_reach, 1.0), 0.0, 1.0));
+		float g = max(max(abs(x - mix(b.x, e.y, k)) - w, dy), b.z - y);
+		if (g < gap) {
+			gap = g;
+			rim_k = w / max(b.y, 0.0001);
+		}
 	}
-	gap += (n - 0.5) * gap_rim;
+	float rim = gap_rim * rim_k;
+	gap += (n - 0.5) * rim;
 	if (gap < 0.0) {
 		cover = 0.0;
 	}
@@ -158,7 +166,7 @@ void fragment() {
 	// FallDef.foam_field.
 	float pinch = edge_foam * mix(PINCH, 1.0, smoothstep(0.0, PINCH_Y, y));
 	float field = clamp(n + rise(edge, pinch) + rise(y, lip_band) + rise(bottom, foam_band), 0.0, 1.0);
-	if (gap < gap_rim) {
+	if (gap < rim) {
 		field = 1.0;  // the gap's white rim
 	}
 	bool crusty = vnoise(vec2(xn / crust_size, flow / crust_size)) > 1.0 - crust;

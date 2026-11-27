@@ -70,10 +70,13 @@ const PINCH_Y: float = 40.0
 
 @export_group("Through it")
 ## A body in the fall blocks the water: a gap below it `gap_size` × its radius to each side, edged
-## with white `gap_rim` px; nothing is cut in the top `cut_from` px.
-@export_range(0.3, 4, 0.05) var gap_size: float = 1.1
+## with white `gap_rim` px (thinning as the gap narrows); nothing is cut in the top `cut_from` px.
+@export_range(0.3, 4, 0.05) var gap_size: float = 2.0
 @export_range(0, 20, 0.5, "suffix:px") var gap_rim: float = 4.0
 @export_range(0, 400, 1, "suffix:px") var cut_from: float = 40.0
+## The water closes back in below a body: the gap narrows on a curve and shuts this far below it
+## (px; a rounded point, not a flat end).
+@export_range(10, 2000, 1, "suffix:px") var gap_reach: float = 140.0
 ## While a body's in the fall, the water splashes off its top this often (enter_effect, smaller).
 @export_range(0.02, 1, 0.01, "suffix:s") var splash_every: float = 0.08
 ## Played where a body goes in or comes out of the sheet (and smaller while it's in it), and where a
@@ -257,6 +260,14 @@ static func blocked(y: float, y_block: float, t0: float, t1: float, time: float,
 		return false
 	var passed: float = time - (travel_time(y, v0, a) - travel_time(y_block, v0, a))
 	return passed >= t0 and passed <= t1
+
+
+## The gap's half width `below` px under the body that made it (half width `r` right under it),
+## narrowing on a curve to 0 at `reach`.
+static func gap_width(r: float, below: float, reach: float) -> float:
+	if below < 0.0:
+		return 0.0
+	return r * sqrt(clampf(1.0 - below / maxf(reach, 1.0), 0.0, 1.0))
 
 
 ## How far the sheet is swayed `y` px below the lip when the bottom is `bottom_sway` px over.
