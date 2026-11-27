@@ -60,7 +60,8 @@ uniform float dots = 0.0;            // the biggest dot, as a share of a full ce
 uniform vec4 dot_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float dot_size = 7.0;        // grid spacing, px
 uniform float dot_angle = 45.0;
-uniform float dot_scale = 90.0;      // noise patch size, px
+uniform float dot_scale = 90.0;      // noise patch size, px (smaller: finer, busier noise)
+uniform float dot_density = 0.5;     // how much of the base the dots cover (0 sparse, 1 nearly all)
 uniform vec2 dot_drift = vec2(0.0, -12.0);  // how the noise moves, px/s (y up is negative)
 uniform float dot_flow = 0.0;        // 0: the noise stays put; 1: it rides the flow
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
@@ -276,7 +277,8 @@ void fragment() {
 			vec2 np = (vec2(xn, mix(y, flow, dot_flow)) - dot_drift * TIME) / max(dot_scale, 1.0);
 			// (The finer octave moves a little slower, so the patches change as they travel.)
 			float n = vnoise(np) * 0.7 + vnoise(np * 2.1 + vec2(5.3, 1.7) + dot_drift * TIME * 0.4 / max(dot_scale, 1.0)) * 0.3;
-			float rr = dots * 0.75 * smoothstep(0.3, 0.8, n);
+			float lo = 0.55 - 0.5 * dot_density;
+			float rr = dots * 0.75 * smoothstep(lo, lo + 0.5, n);
 			float da = radians(dot_angle);
 			vec2 g = mat2(vec2(cos(da), -sin(da)), vec2(sin(da), cos(da))) * vec2(xn, y) / max(dot_size, 1.0);
 			float dd = length(fract(g) - 0.5);

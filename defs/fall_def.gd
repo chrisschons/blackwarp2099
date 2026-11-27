@@ -137,6 +137,8 @@ const PINCH_Y: float = 40.0
 @export_range(2, 40, 0.5, "suffix:px") var dot_size: float = 7.0
 @export_range(0, 90, 1, "suffix:°") var dot_angle: float = 45.0
 @export_range(10, 1000, 1, "suffix:px") var dot_scale: float = 90.0
+## How much of the base the dots cover: 0 a few sparse patches, 0.5 about half, 1 nearly all.
+@export_range(0, 1, 0.01) var dot_density: float = 0.5
 @export var dot_drift: Vector2 = Vector2(0, -12)
 @export_range(0, 1, 0.01) var dot_flow: float = 0.0
 
@@ -417,7 +419,7 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
-	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_drift", "dot_flow"]:
+	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_density", "dot_drift", "dot_flow"]:
 		m.set_shader_parameter(StringName(n), get(n))
 	m.set_shader_parameter(&"film_on", film != null)
 	if film != null:
@@ -429,9 +431,11 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"seam", seam)
 
 
-## The halftone dot's radius (share of a cell) where the noise is `n` (0..1), for `amount` (dots).
-static func dot_radius(n: float, amount: float) -> float:
-	return amount * 0.75 * smoothstep(0.3, 0.8, n)
+## The halftone dot's radius (share of a cell) where the noise is `n` (0..1), for `amount` (dots)
+## and `density` (dot_density).
+static func dot_radius(n: float, amount: float, density: float = 0.5) -> float:
+	var lo: float = 0.55 - 0.5 * density
+	return amount * 0.75 * smoothstep(lo, lo + 0.5, n)
 
 
 # ---------------- oil (OS2): the creep and the seam (fx/fall.gdshaderinc's twins) ----------------

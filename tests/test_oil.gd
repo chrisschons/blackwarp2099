@@ -263,3 +263,15 @@ func test_the_base_halftone_grows_with_the_noise() -> void:
 	assert_float(float(m.get_shader_parameter(&"dots"))).is_greater(0.0)
 	(load("res://content/falls/water.tres") as FallDef).apply(m)
 	assert_float(float(m.get_shader_parameter(&"dots"))).is_equal(0.0)
+
+
+func test_denser_dots_cover_more() -> void:
+	var covered: Array[int] = [0, 0, 0]
+	var dens: Array[float] = [0.0, 0.5, 1.0]
+	for i: int in 3:
+		for k: int in 101:
+			if FallDef.dot_radius(k / 100.0, 0.7, dens[i]) > 0.0:
+				covered[i] += 1
+	assert_int(covered[0]).is_less(covered[1])
+	assert_int(covered[1]).is_less(covered[2])
+	assert_int(covered[2]).is_greater(90)
