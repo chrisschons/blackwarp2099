@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WaterFeelDef" format=3]
+
+[ext_resource type="Script" path="res://defs/water_feel_def.gd" id="1_f"]
+
+[resource]
+script = ExtResource("1_f")
+stiffness = 0.012
+damping = 0.12
+spread = 0.06
+max_height = 10.0
+max_speed = 1.5
+interaction = 0.15
+cross_push = 0.01
+blast_push = 4.0
+wake_push = 0.3
+wake_gap = 0.2
+skim_push = 0.1
+small_push = 0.2
+chop = 0.3
+chop_length = 160.0

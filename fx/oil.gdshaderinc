@@ -53,3 +53,27 @@ vec4 oil_film(vec2 w, float t) {
 	float th = film_thickness(w, t);
 	return vec4(film_color(th), th);
 }
+
+// A churn on an oily pool (where a fall lands): (world x, radius, strength). 0..1: 1 at the landing
+// point, still full out to half the radius, gone at the radius. Water.churn_at.
+float oil_churn(vec2 w, vec3 churn) {
+	if (churn.z <= 0.0) {
+		return 0.0;
+	}
+	return churn.z * (1.0 - smoothstep(churn.y * 0.5, max(churn.y, 1.0), abs(w.x - churn.x)));
+}
+
+// An oily pool's top at world point w over its own colour `base`: the film, broken up and darkened
+// near a churn (freshly fallen oil is thick and dark), with slow glossy ripple rings bending the film
+// out to twice the radius. The water draws this, and the oil fall's seam blends into the same thing.
+vec3 oily_top(vec3 base, vec2 w, vec3 churn) {
+	float ck = oil_churn(w, churn);
+	float ring = 0.0;
+	if (churn.z > 0.0) {
+		float cd = abs(w.x - churn.x);
+		ring = churn.z * sin(cd / 16.0 - TIME * 1.4) * (1.0 - smoothstep(0.0, max(churn.y * 2.0, 1.0), cd));
+	}
+	vec3 f = film_color(film_thickness(w + vec2(ring * 7.0, ring * 3.0), TIME));
+	vec3 c = mix(base, f, 1.0 - 0.85 * ck);
+	return mix(c, base * 0.35, 0.7 * ck);
+}

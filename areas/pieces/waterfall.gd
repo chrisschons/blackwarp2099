@@ -68,7 +68,14 @@ const ROW_STEP: float = 40.0
 		_restyle()
 ## In front of the player (a front layer): FADE or OUTLINE (Occluder); NONE: nothing.
 @export var occlude: Occluder.Mode = Occluder.Mode.NONE
-## Its look: content/falls/water.tres (the default), lava later.
+## Oil (OS2's hook): how polluted it is, 0..1. Moves the film's creep up the fall and the oily pool's
+## film together (0: none on either; 1: the look's creep and the pool's own film). set_pollution;
+## tween that to make it climb or recede.
+@export_range(0, 1, 0.01) var pollution: float = 1.0:
+	set(v):
+		pollution = clampf(v, 0.0, 1.0)
+		_apply_pollution()
+## Its look: content/falls/water.tres (the default), content/falls/oil.tres, lava later.
 @export var look: FallDef:
 	set(v):
 		if look != null and look.changed.is_connected(_restyle):
@@ -95,6 +102,8 @@ var _band_acc: float = 0.0
 var _band_side: float = 1.0
 var _stir_water: Water
 var _stir_id: int = 0
+var _churned: Water  ## the oily pool it churns (OS2)
+var _pool_film_full: float = NAN  ## the pool's own film_amount, before any pollution
 var _built: bool = false
 ## Most foam band patches at once.
 const MAX_PATCHES: int = 48
@@ -112,6 +121,8 @@ const SAMPLE_EVERY: float = 1.0 / 30.0
 ## A medium fall (for the roar's size): this wide × this long.
 const ROAR_SIZE: float = 60.0 * 250.0
 const ROAR_UNDER: float = 0.35  ## the roar's gain with the player under water
+## Oil: the churn on the pool reaches this many times the bottom's width.
+const CHURN_K: float = 3.0
 
 ## The bodies' paths through the sheet: body instance id → { samples (oldest first: { x, y (the
 ## sheet's UV space), t (the clock), s (its phase: travel(y) − t) }; the newest is the body now,
@@ -567,6 +578,9 @@ func _clear_bottom() -> void:
 	if is_instance_valid(_stir_water):
 		_stir_water.unstir(_stir_id)
 	_stir_water = null
+	if is_instance_valid(_churned):
+		_churned.set_churn(0.0, 0.0, 0.0)
+	_churned = null
 	if _band != null:
 		if _area != null and _band_mat != null:
 			_area.untrack_look(_band_mat)
@@ -605,6 +619,10 @@ func _build_bottom() -> void:
 	if where == "water":
 		_stir_water = lands_in
 		_stir_id = lands_in.stir(to_global(at).x, bw * 2.5, l.stir)
+		if l.film != null and lands_in.film != null:
+			_churned = lands_in
+			lands_in.set_churn(to_global(at).x, bw * CHURN_K, 1.0)
+			_feed_pool()
 		_band = Node2D.new()
 		_band.name = "FoamBand"
 		_over_water(_band)
@@ -746,7 +764,38 @@ func _reshape() -> void:
 	_mat.set_shader_parameter(&"far_mist", L().far_mist if is_far() else 0.0)
 	_mat.set_shader_parameter(&"spread", spread)
 	_mat.set_shader_parameter(&"fall_length", fall_length)
+	_feed_pool()
 	_sheet.queue_redraw()
+
+
+## Oil (OS2): with an oil look over an oily pool, the shader blends its bottom into the pool's top
+## (its colour, film share and churn). Use the same OilFilmDef on both so the seam matches.
+func _feed_pool() -> void:
+	if _mat == null:
+		return
+	var oily: bool = L().film != null and lands_in != null and lands_in.film != null
+	_mat.set_shader_parameter(&"pool_on", oily)
+	if oily:
+		_mat.set_shader_parameter(&"pool_color", lands_in.surface_color)
+		_mat.set_shader_parameter(&"pool_film", lands_in.film_amount)
+		_mat.set_shader_parameter(&"pool_churn", lands_in.churn())
+
+
+## Sets `pollution` (0..1): the creep on the fall is the look's × p, and the pool it lands in shows
+## its own film_amount × p (remembered the first time).
+func set_pollution(p: float) -> void:
+	pollution = p
+
+
+func _apply_pollution() -> void:
+	if _mat == null:
+		return
+	_mat.set_shader_parameter(&"creep_height", L().creep_height * pollution)
+	if lands_in != null and lands_in.film != null and L().film != null:
+		if is_nan(_pool_film_full):
+			_pool_film_full = lands_in.film_amount
+		lands_in.film_amount = _pool_film_full * pollution
+	_feed_pool()
 
 
 func _restyle() -> void:
@@ -756,6 +805,7 @@ func _restyle() -> void:
 	_mat.shader = SHADER_REFRACT if l.refract > 0.0 else SHADER
 	l.apply(_mat)
 	_reshape()
+	_apply_pollution()
 	if _built:
 		_build_bottom()
 

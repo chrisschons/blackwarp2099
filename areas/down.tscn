@@ -21,6 +21,9 @@
 [ext_resource type="Script" path="res://areas/pieces/water.gd" id="18_water"]
 [ext_resource type="Resource" path="res://content/oil/slick.tres" id="19_slick"]
 [ext_resource type="Script" path="res://areas/pieces/oil_slick.gd" id="20_os"]
+[ext_resource type="Script" path="res://areas/pieces/waterfall.gd" id="21_fall"]
+[ext_resource type="Resource" path="res://content/falls/oil.tres" id="22_oilfall"]
+[ext_resource type="Resource" path="res://content/water/oil.tres" id="23_oilfeel"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_3rxer")
@@ -43,7 +46,7 @@ atmosphere = ExtResource("11_deep")
 
 [node name="down" type="Node2D" unique_id=1343575783]
 editor_description = "The underground test area (plans/underground.md, plans/oil-and-tears.md). time is Depth: the look follows the player's height (Depth > depth_keys: own at 500, cave at 1400, deep at 3000).
-Top to bottom: the start ledge; the crystal shelf (a crystal LightZone with glints); the oily pool on the right ledge (Water with an oil film) and a floor slick on the left floor at 1140 (OilSlick); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
+Top to bottom: the start ledge; the crystal shelf (a crystal LightZone with glints); the oil fall from the right wall into the oily pool on the right ledge (Waterfall with content/falls/oil.tres, Water with the oil feel and film; pollution on the fall moves both) and a floor slick on the left floor at 1140 (OilSlick); the lava lake stand-in at the bottom (a lava LightZone from below, embers, heat haze). The PlayerLight follows you and grows with the dark.
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it."
 script = ExtResource("1_efis1")
 id = &"down"
@@ -116,6 +119,13 @@ outlined = true
 [node name="RightLedge" type="Polygon2D" parent="Layers/0 play"]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(620, 2240, 700, 2240, 716, 2330, 1070, 2330, 1084, 2240, 1100, 2240, 1100, 2400, 700, 2400, 640, 2300)
+script = ExtResource("5_ww5g4")
+solid = true
+outlined = true
+
+[node name="OilLip" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(960, 1930, 1100, 1930, 1100, 1975, 990, 1975, 965, 1958)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
@@ -219,6 +229,7 @@ left = 700.0
 right = 1084.0
 surface_y = 2252.0
 depth = 80.0
+feel = ExtResource("23_oilfeel")
 surface_color = Color(0.16, 0.2, 0.24, 1)
 deep_color = Color(0.04, 0.05, 0.07, 1)
 deep_at = 70.0
@@ -228,6 +239,15 @@ foam_color = Color(0.3, 0.32, 0.36, 1)
 foam_width = 3.0
 film = ExtResource("19_slick")
 film_depth = 50.0
+
+[node name="OilFall" type="Node2D" parent="Pieces"]
+position = Vector2(975, 1945)
+scale = Vector2(-1, 1)
+script = ExtResource("21_fall")
+width = 36.0
+spread = 14.0
+lip_push = 10.0
+look = ExtResource("22_oilfall")
 
 [node name="FloorSlick" type="Node2D" parent="Pieces"]
 script = ExtResource("20_os")

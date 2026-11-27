@@ -9,6 +9,7 @@
 // base_alpha_at (tests/test_waterfall.gd).
 #include "res://fx/fx_common.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
+#include "res://fx/oil.gdshaderinc"
 #ifdef REFRACT
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 #endif
@@ -57,6 +58,21 @@ uniform float gap_round = 1.0;  // the gap's top arches down toward the walls by
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
 
+// Oil (plans/oil-and-tears.md OS2; FallDef film_*, creep_*, seam): the film on the fall, stretched
+// down it and dragged by the flow, below a ragged creep line (the slick climbing out of the pool);
+// in the bottom `seam` share the fall blends into the pool's own top (oily_top at the same world
+// point), so there's no join. film_on off: none of it (water falls).
+uniform bool film_on = false;
+uniform float film_strength = 0.9;
+uniform float creep_height = 0.35;   // share of the fall's length, from the bottom
+uniform float creep_fingers = 0.5;   // how far the fingers dip below it (share of the creep)
+uniform float creep_speed = 0.15;
+uniform float seam = 0.12;           // share of the fall's length
+uniform bool pool_on = false;        // it lands in an oily pool
+uniform vec3 pool_color : source_color = vec3(0.1);
+uniform float pool_film = 0.85;
+uniform vec3 pool_churn = vec3(0.0);
+
 // The layer's look (as in fx/depth.gdshader, fed by Area.track_look).
 uniform bool lit = false;
 uniform vec4 tint : source_color = vec4(1.0);
@@ -70,6 +86,33 @@ uniform vec4 color : source_color = vec4(0.76, 0.8, 0.85, 1.0);
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
 uniform bool use_haze_tex = false;
 uniform sampler2D haze_tex : filter_linear, repeat_disable;
+
+const float CREEP_BAND = 24.0;  // FallDef.CREEP_BAND
+const float FILM_SQUASH = 0.25;  // FallDef.FILM_SQUASH
+
+varying vec2 world_pos;
+
+void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+// FallDef.creep_line: the creep line's height above the bottom (px) at x, time t.
+float creep_line(float x, float t, float len) {
+	if (creep_height <= 0.0) {
+		return 0.0;
+	}
+	float n = vnoise(vec2(x / 14.0, t * creep_speed)) * 0.6 + vnoise(vec2(x / 5.0 + 9.1, t * creep_speed * 1.7)) * 0.4;
+	float breathe = 0.5 + 0.5 * sin(t * 0.4);
+	return creep_height * len * (1.0 - creep_fingers * n) * (1.0 - 0.08 * breathe);
+}
+
+// FallDef.film_share: how much film shows `above` px over the bottom, under a creep line at `line`.
+float film_share(float above, float line) {
+	if (line <= 0.0) {
+		return 0.0;
+	}
+	return 1.0 - smoothstep(line, line + CREEP_BAND, above);
+}
 
 const float PINCH = 0.3;     // FallDef.PINCH
 const float PINCH_Y = 40.0;  // FallDef.PINCH_Y
@@ -227,6 +270,24 @@ void fragment() {
 		if (mist > 0.0) {
 			c = mix(c, foam_color.rgb, mist_alpha / max(mist_alpha + a * (1.0 - mist_alpha), 0.0001));
 			a = mist_alpha + a * (1.0 - mist_alpha);
+		}
+	}
+
+	if (film_on && !(outline > 0.0 && out_edge < outline * px)) {
+		float above = fall_length - y;
+		float k = film_share(above, creep_line(xn, TIME, fall_length)) * film_strength;
+		if (k > 0.0) {
+			vec2 fw = vec2(world_pos.x, flow * FILM_SQUASH);
+			c = mix(c, film_color(film_thickness(fw, TIME)), k);
+			a = mix(a, 1.0, k);
+		}
+		if (pool_on && seam > 0.0) {
+			float s = 1.0 - clamp(above / max(seam * fall_length, 1.0), 0.0, 1.0);
+			if (s > 0.0) {
+				vec3 pool = mix(pool_color, oily_top(pool_color, world_pos, pool_churn), clamp(pool_film, 0.0, 1.0));
+				c = mix(c, pool, s);
+				a = mix(a, 1.0, s);
+			}
 		}
 	}
 

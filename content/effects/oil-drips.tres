@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.85, 1), 0.0, -6.666667, 1, 1, Vector2(1, 0), -6.666667, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_drip"]
+script = ExtResource("1_l")
+alpha_over = SubResource("Curve_a")
+rate = 3.0
+from = 3
+from_size = Vector2(60, 4)
+aim = 1
+angle = -1.5708
+arc = 1.2
+speed = 60.0
+speed_plus = 50.0
+life = 1.2
+life_plus = 0.5
+size = 3.0
+size_plus = 2.0
+drag = 2.0
+gravity = 500.0
+particle = 1
+drip_stretch = 2.5
+drip_full_at = 300.0
+outline = 1.0
+
+[resource]
+script = ExtResource("2_d")
+name = "Oil drips (heavy, thrown a little from an oil fall's base)"
+color = Color(0.12, 0.1, 0.1, 1)
+loop = true
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_drip")])

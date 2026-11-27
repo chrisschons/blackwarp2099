@@ -127,6 +127,19 @@ const PINCH_Y: float = 40.0
 @export_range(0, 8, 0.25, "suffix:px") var outline: float = 0.0
 @export var ink: Color = Color("#0b1016")
 
+@export_group("Oil")
+## The oil film on the fall (plans/oil-and-tears.md OS2; content/oil/slick.tres). Empty: none (water).
+@export var film: OilFilmDef
+## How strongly the film covers the fall below the creep line.
+@export_range(0, 1, 0.01) var film_strength: float = 0.9
+## The slick climbs this share of the fall's length up from the bottom, in ragged fingers dipping
+## down by `creep_fingers` (share of that height) that wander at `creep_speed`.
+@export_range(0, 1, 0.01) var creep_height: float = 0.35
+@export_range(0, 1, 0.01) var creep_fingers: float = 0.5
+@export_range(0, 2, 0.01) var creep_speed: float = 0.15
+## The bottom share of the fall that blends into the pool's own top (no join).
+@export_range(0, 0.5, 0.005) var seam: float = 0.12
+
 @export_group("Options")
 ## Self-lit: skips the area's light (lava). Water leaves it off and darkens at night.
 @export var glow: bool = false
@@ -391,3 +404,47 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
+	m.set_shader_parameter(&"film_on", film != null)
+	if film != null:
+		film.apply(m)
+	m.set_shader_parameter(&"film_strength", film_strength)
+	m.set_shader_parameter(&"creep_height", creep_height)
+	m.set_shader_parameter(&"creep_fingers", creep_fingers)
+	m.set_shader_parameter(&"creep_speed", creep_speed)
+	m.set_shader_parameter(&"seam", seam)
+
+
+# ---------------- oil (OS2): the creep and the seam (fx/fall.gdshaderinc's twins) ----------------
+
+## The film fades out over this many px above the creep line.
+const CREEP_BAND: float = 24.0
+## The film is squashed this much along the flow (so it reads stretched down the fall).
+const FILM_SQUASH: float = 0.25
+
+
+## The creep line's height above the bottom (px) at x, time t, for a fall `len` long, at creep
+## `height` (share; 0: none), `fingers` and `speed`. Never above height × len: the fingers dip down.
+static func creep_line(x: float, t: float, len: float, height: float, fingers: float, speed: float) -> float:
+	if height <= 0.0:
+		return 0.0
+	var n: float = OilFilmDef.vnoise(Vector2(x / 14.0, t * speed)) * 0.6 \
+		+ OilFilmDef.vnoise(Vector2(x / 5.0 + 9.1, t * speed * 1.7)) * 0.4
+	var breathe: float = 0.5 + 0.5 * sin(t * 0.4)
+	return height * len * (1.0 - fingers * n) * (1.0 - 0.08 * breathe)
+
+
+## How much film shows `above` px over the bottom under a creep line at `line` px: 1 below it,
+## fading to 0 over CREEP_BAND above it. No line: 0.
+static func film_share(above: float, line: float) -> float:
+	if line <= 0.0:
+		return 0.0
+	return 1.0 - smoothstep(line, line + CREEP_BAND, above)
+
+
+## The fall's colour `above` px over its bottom blended into the pool's `pool` over the bottom
+## `seam_share` × `len` px: the pool's own colour at the very bottom.
+static func seamed(fall: Color, pool: Color, above: float, seam_share: float, len: float) -> Color:
+	if seam_share <= 0.0:
+		return fall
+	var s: float = 1.0 - clampf(above / maxf(seam_share * len, 1.0), 0.0, 1.0)
+	return fall.lerp(pool, s)

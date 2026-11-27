@@ -30,6 +30,7 @@ uniform float foam_width = 5.0;     // px
 uniform bool film_on = false;
 uniform float film_amount = 0.85;
 uniform float film_depth = 40.0;
+uniform vec3 churn = vec3(0.0);  // where a fall lands: world x, radius, strength (Water.set_churn)
 
 // The layer's look (as in fx/depth.gdshader).
 uniform bool lit = false;
@@ -70,7 +71,7 @@ void fragment() {
 	float film_k = 0.0;
 	if (film_on) {
 		film_k = water_film_share(d) * (1.0 - foam);
-		water = mix(water, film_color(film_thickness(world, TIME)), film_k);
+		water = mix(water, oily_top(water, world, churn), film_k);
 	}
 	float y = clamp(SCREEN_UV.y, 0.0, 1.0);
 	if (lit) {

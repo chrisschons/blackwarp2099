@@ -102,7 +102,7 @@ func test_water_and_slick_draw_the_same_film() -> void:
 		assert_that(a.get_shader_parameter(StringName(u))).is_equal(b.get_shader_parameter(StringName(u)))
 	assert_str(a.shader.code).contains("oil.gdshaderinc")
 	assert_str(b.shader.code).contains("oil.gdshaderinc")
-	assert_str(a.shader.code).contains("film_thickness(world, TIME)")
+	assert_str(a.shader.code).contains("oily_top(water, world, churn)")  # (film_thickness(w, TIME) with no churn)
 	assert_str(b.shader.code).contains("film_thickness(world, TIME)")
 	assert_int(int(b.get_shader_parameter(&"edge_count"))).is_equal(4)
 	w.queue_free()
@@ -129,3 +129,112 @@ func test_long_outlines_are_thinned() -> void:
 		pts.append(Vector2.from_angle(i * TAU / 100.0) * 50.0)
 	assert_int(OilSlick.thinned(pts, OilSlick.MAX_POINTS).size()).is_equal(OilSlick.MAX_POINTS)
 	assert_int(OilSlick.thinned(pts.slice(0, 10), OilSlick.MAX_POINTS).size()).is_equal(10)
+
+
+# OS2: oil falls and oil pools.
+
+func test_the_seam_is_the_pool_at_the_bottom_and_the_fall_above_it() -> void:
+	var fall: Color = Color(0.1, 0.08, 0.07)
+	var pool: Color = Color(0.4, 0.2, 0.6)
+	assert_that(FallDef.seamed(fall, pool, 0.0, 0.12, 300.0)).is_equal(pool)
+	assert_that(FallDef.seamed(fall, pool, 36.0, 0.12, 300.0)).is_equal(fall)
+	assert_that(FallDef.seamed(fall, pool, 200.0, 0.12, 300.0)).is_equal(fall)
+	var mid: Color = FallDef.seamed(fall, pool, 18.0, 0.12, 300.0)
+	assert_float(mid.r).is_equal_approx(0.25, EPS)
+	assert_that(FallDef.seamed(fall, pool, 0.0, 0.0, 300.0)).is_equal(fall)
+
+
+func test_no_film_above_the_creep_and_its_band() -> void:
+	var len: float = 400.0
+	var top: float = 0.35 * len
+	for i: int in 40:
+		var line: float = FallDef.creep_line(i * 3.7 - 60.0, i * 0.9, len, 0.35, 0.5, 0.15)
+		assert_float(line).is_less_equal(top + EPS)
+		assert_float(line).is_greater(0.0)
+		assert_float(FallDef.film_share(top + FallDef.CREEP_BAND, line)).is_equal(0.0)
+		assert_float(FallDef.film_share(0.0, line)).is_equal(1.0)
+	assert_float(FallDef.creep_line(0.0, 0.0, len, 0.0, 0.5, 0.15)).is_equal(0.0)
+	assert_float(FallDef.film_share(0.0, 0.0)).is_equal(0.0)
+
+
+func test_the_creep_wanders() -> void:
+	var a: float = FallDef.creep_line(10.0, 0.0, 400.0, 0.35, 0.5, 0.15)
+	var b: float = FallDef.creep_line(10.0, 20.0, 400.0, 0.35, 0.5, 0.15)
+	var c: float = FallDef.creep_line(40.0, 0.0, 400.0, 0.35, 0.5, 0.15)
+	assert_bool(is_equal_approx(a, b) and is_equal_approx(a, c)).is_false()
+
+
+func test_the_churn_darkens_near_the_landing_and_not_past_its_radius() -> void:
+	assert_float(Water.churn_at(0.0, 120.0, 1.0)).is_equal(1.0)
+	assert_float(Water.churn_at(50.0, 120.0, 1.0)).is_equal(1.0)
+	assert_float(Water.churn_at(90.0, 120.0, 1.0)).is_between(0.01, 0.99)
+	assert_float(Water.churn_at(120.0, 120.0, 1.0)).is_equal(0.0)
+	assert_float(Water.churn_at(400.0, 120.0, 1.0)).is_equal(0.0)
+	assert_float(Water.churn_at(0.0, 120.0, 0.0)).is_equal(0.0)
+
+
+func test_water_falls_have_no_film_and_the_oil_fall_does() -> void:
+	var water: FallDef = load("res://content/falls/water.tres")
+	var oil: FallDef = load("res://content/falls/oil.tres")
+	assert_object(water.film).is_null()
+	assert_object(oil.film).is_not_null()
+	assert_bool(oil.glow).is_false()
+	assert_float(oil.speed).is_less(water.speed)
+	assert_float(oil.creep_height).is_equal_approx(0.35, EPS)
+	var m: ShaderMaterial = ShaderMaterial.new()
+	water.apply(m)
+	assert_bool(m.get_shader_parameter(&"film_on")).is_false()
+	oil.apply(m)
+	assert_bool(m.get_shader_parameter(&"film_on")).is_true()
+
+
+func _oil_scene() -> Array:
+	var root: Node2D = auto_free(Node2D.new())
+	var w: Water = Water.new()
+	w.right = 1000.0
+	w.surface_y = 500.0
+	w.film = load("res://content/oil/slick.tres")
+	w.film_amount = 0.8
+	root.add_child(w)
+	var f: Waterfall = Waterfall.new()
+	f.position = Vector2(300, 100)
+	f.lip_push = 0.0
+	f.look = load("res://content/falls/oil.tres")
+	root.add_child(f)
+	add_child(root)
+	f._reshape()
+	return [root, w, f]
+
+
+func test_an_oil_fall_into_an_oily_pool_blends_into_it_and_churns_it() -> void:
+	var s: Array = _oil_scene()
+	var w: Water = s[1]
+	var f: Waterfall = s[2]
+	var m: ShaderMaterial = f._mat
+	assert_object(f.lands_in).is_same(w)
+	assert_bool(m.get_shader_parameter(&"pool_on")).is_true()
+	assert_that(m.get_shader_parameter(&"pool_color")).is_equal(w.surface_color)
+	f._build_bottom()
+	assert_float(w.churn().z).is_equal(1.0)
+	assert_float(w.churn().x).is_equal_approx(300.0, 2.0)
+	assert_that(m.get_shader_parameter(&"pool_churn")).is_equal(w.churn())
+	f._clear_bottom()
+	assert_float(w.churn().z).is_equal(0.0)
+
+
+func test_pollution_moves_the_creep_and_the_pool_together() -> void:
+	var s: Array = _oil_scene()
+	var w: Water = s[1]
+	var f: Waterfall = s[2]
+	var m: ShaderMaterial = f._mat
+	f.set_pollution(0.0)
+	assert_float(float(m.get_shader_parameter(&"creep_height"))).is_equal(0.0)
+	assert_float(w.film_amount).is_equal(0.0)
+	assert_bool(w.body_material().get_shader_parameter(&"film_on")).is_false()
+	f.set_pollution(1.0)
+	assert_float(float(m.get_shader_parameter(&"creep_height"))).is_equal_approx(0.35, EPS)
+	assert_float(w.film_amount).is_equal_approx(0.8, EPS)
+	f.set_pollution(0.5)
+	assert_float(float(m.get_shader_parameter(&"creep_height"))).is_equal_approx(0.175, EPS)
+	assert_float(w.film_amount).is_equal_approx(0.4, EPS)
+	assert_float(float(m.get_shader_parameter(&"pool_film"))).is_equal_approx(0.4, EPS)

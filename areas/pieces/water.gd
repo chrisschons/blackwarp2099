@@ -208,6 +208,7 @@ var splashes: int = 0
 ## the springs.
 var _stirs: Dictionary = {}
 var _stir_id: int = 0
+var _churn: Vector3 = Vector3.ZERO  ## set_churn
 ## A stir's ripples: this long, travelling out this fast.
 const STIR_LENGTH: float = 28.0
 const STIR_SPEED: float = 7.0
@@ -330,6 +331,26 @@ static func stir_wave(x: float, t: float, cx: float, width: float, amp: float) -
 ## halftone cell value r: with cel, only k / n (no fringe), whatever r is.
 static func band_value(f: float, n: int, cel_on: bool, r: float) -> float:
 	return LampLight.banded(f, float(n), 0.0 if cel_on else BAND_EDGE, r)
+
+
+## A churn on the film where a fall lands (global x, radius px, strength 0..1; strength 0: none).
+## Drawn only.
+func set_churn(gx: float, radius: float, strength: float) -> void:
+	_churn = Vector3(gx, radius, strength)
+	if _mat != null:
+		_mat.set_shader_parameter(&"churn", _churn)
+
+
+func churn() -> Vector3:
+	return _churn
+
+
+## How churned the film is `dist` px from where a fall lands (fx/oil.gdshaderinc oil_churn): full out
+## to half the radius, 0 from the radius on.
+static func churn_at(dist: float, radius: float, strength: float) -> float:
+	if strength <= 0.0:
+		return 0.0
+	return strength * (1.0 - smoothstep(radius * 0.5, maxf(radius, 1.0), absf(dist)))
 
 
 ## How much film covers water `d` px below the surface (fx/water.gdshader water_film_share).
@@ -754,6 +775,7 @@ func _look() -> void:
 		film.apply(_mat)
 	_mat.set_shader_parameter(&"film_amount", film_amount)
 	_mat.set_shader_parameter(&"film_depth", film_depth)
+	_mat.set_shader_parameter(&"churn", _churn)
 	_redraw()
 
 
