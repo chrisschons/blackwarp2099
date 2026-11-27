@@ -21,7 +21,7 @@
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="18_water"]
 [ext_resource type="Script" uid="uid://uhyu6xluv63e" path="res://areas/pieces/oil_slick.gd" id="20_os"]
 [ext_resource type="Script" uid="uid://d2d1ptej88x1m" path="res://areas/pieces/waterfall.gd" id="21_fall"]
-[ext_resource type="Resource" uid="uid://r4m8vw2qjj80" path="res://content/falls/oil.tres" id="22_oilfall"]
+[ext_resource type="Resource" uid="uid://cgnm7tc6tw7dh" path="res://content/falls/oil.tres" id="22_oilfall"]
 [ext_resource type="Script" uid="uid://bm0w6rerox7se" path="res://areas/pieces/tear.gd" id="24_tear"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
@@ -249,7 +249,7 @@ script = ExtResource("14_ae")
 effect = ExtResource("17_haze")
 cap = 60
 
-[node name="OilPool" type="Node2D" parent="Pieces"]
+[node name="OilPool" type="Node2D" parent="Pieces" unique_id=228290989]
 script = ExtResource("18_water")
 left = 700.0
 right = 1084.0

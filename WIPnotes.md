@@ -1,5 +1,16 @@
 ongoing trains of thought
-- in space upper atmosphere, should terrain be influenced by shots? slight rotation, no fast movements
+- note, i turned a waterfall 90 degress, it will make a greate weapon or super effect, or boss attack
+- next up, clean up levels, 
+- set up skyway, hollowearth, and a few biomes (
+  - ocean - no backdrop, test clouds and starry night.
+  - jungle
+  - cliffs 
+  - lava cave
+  - oil cave
+  - mushroom valley- valley of the look
+  - desert - dry, gusts of wind and dust, sand storm? 
+
+in space upper atmosphere, should terrain be influenced by shots? slight rotation, no fast movements
 - oil shimmering effect
 - screen space space/dimensional effect on a halftone metablob. dripping maybes
 

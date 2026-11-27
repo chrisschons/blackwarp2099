@@ -196,7 +196,9 @@ func test_the_oil_fall_is_a_black_fall_with_purple_edges_and_drops() -> void:
 	assert_float(oil.base.get_luminance()).is_less(0.05)
 	assert_float(oil.foam.b).is_greater(oil.foam.g)
 	assert_float(oil.foam.r).is_greater(oil.foam.g)
-	assert_float(oil.spray_effect.color.b).is_greater(oil.spray_effect.color.g)
+	assert_float(oil.base_alpha).is_equal(1.0)
+	assert_dict(oil.bottom_effects("water")).is_empty()
+	assert_object(oil.enter_effect).is_null()
 
 
 func _oil_scene() -> Array:

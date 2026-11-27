@@ -1,30 +1,18 @@
 [gd_resource type="Resource" script_class="FallDef" format=3]
 
 [ext_resource type="Script" path="res://defs/fall_def.gd" id="1_fall"]
-[ext_resource type="Resource" path="res://content/effects/oil-foam.tres" id="2_foam"]
-[ext_resource type="Resource" path="res://content/effects/oil-spray.tres" id="3_spray"]
-[ext_resource type="Resource" path="res://content/effects/oil-splash.tres" id="4_splash"]
-[ext_resource type="Resource" path="res://content/effects/oil-shot-spray.tres" id="5_shot"]
 
 [resource]
 script = ExtResource("1_fall")
 foam = Color(0.62, 0.34, 0.88, 1)
-base = Color(0.025, 0.02, 0.04, 1)
-base_alpha = 0.85
-top_fade = 60.0
+base = Color(0, 0, 0, 1)
+base_alpha = 1.0
+top_fade = 0.0
 speed = 130.0
 accel = 601.0
 foam_layers = 2
 foam_cut = 0.66
 foam_width = 21.0
 edge_foam = 14.0
-foam_effect = ExtResource("2_foam")
-spray_effect = ExtResource("3_spray")
-landing_effect = ExtResource("4_splash")
-enter_effect = ExtResource("4_splash")
-body_foam_effect = ExtResource("2_foam")
-shot_effect = ExtResource("5_shot")
-band_rate = 13.0
-under_alpha = 0.23
-light = Color(0.26, 0.14, 0.38, 1)
-under_speed = 2.7
+band_rate = 0.0
+stir = 0.0
