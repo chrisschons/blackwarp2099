@@ -8,6 +8,7 @@ shader_type canvas_item;
 render_mode unshaded;
 #include "res://fx/fx_common.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
+#include "res://fx/oil.gdshaderinc"
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 
 uniform vec4 surface_color : source_color = vec4(0.42, 0.66, 0.70, 1.0);
@@ -24,6 +25,11 @@ uniform float refraction_scale = 60.0;
 uniform float refraction_speed = 0.6;
 uniform vec4 foam_color : source_color = vec4(0.78, 0.92, 0.90, 1.0);
 uniform float foam_width = 5.0;     // px
+// An oil film on it (plans/oil-and-tears.md OS1; Water.film): it covers the bands film_amount of
+// the way at the surface, fading out film_depth px down. TIME, so it lines up with OilSlicks.
+uniform bool film_on = false;
+uniform float film_amount = 0.85;
+uniform float film_depth = 40.0;
 
 // The layer's look (as in fx/depth.gdshader).
 uniform bool lit = false;
@@ -49,6 +55,11 @@ void vertex() {
 	local = VERTEX;
 }
 
+// Water.film_share: how much film covers the water d px below the surface.
+float water_film_share(float d) {
+	return clamp(film_amount, 0.0, 1.0) * (1.0 - smoothstep(0.0, max(film_depth, 1.0), d));
+}
+
 void fragment() {
 	float d = max(UV.y, 0.0);
 	float r = cel ? 0.5 : dot_r(local, halftone_size);
@@ -56,6 +67,11 @@ void fragment() {
 	vec3 water = mix(deep_color.rgb, surface_color.rgb, b);
 	float foam = step(d, foam_width * (0.75 + 0.5 * r));
 	water = mix(water, foam_color.rgb, foam);
+	float film_k = 0.0;
+	if (film_on) {
+		film_k = water_film_share(d) * (1.0 - foam);
+		water = mix(water, film_color(film_thickness(world, TIME)), film_k);
+	}
 	float y = clamp(SCREEN_UV.y, 0.0, 1.0);
 	if (lit) {
 		vec3 t = tint.rgb;
@@ -71,6 +87,6 @@ void fragment() {
 	vec2 off = vec2(vnoise(q + time * refraction_speed), vnoise(q + 31.7 - time * refraction_speed)) - 0.5;
 	vec2 uv = SCREEN_UV + off * 2.0 * refraction * SCREEN_PIXEL_SIZE * smoothstep(0.0, 16.0, d);
 	vec3 behind = textureLod(screen_texture, uv, 0.0).rgb;
-	float see = mix(clear_deep, clear, b) * (1.0 - foam);
+	float see = mix(clear_deep, clear, b) * (1.0 - foam) * (1.0 - 0.8 * film_k);
 	COLOR = vec4(mix(water, behind * mix(vec3(1.0), water * 1.4, 0.35), see), 1.0);
 }

@@ -1,0 +1,131 @@
+extends GdUnitTestSuite
+## plans/oil-and-tears.md OS1 (the film: OilFilmDef, Water.film, OilSlick).
+
+const EPS: float = 0.0001
+
+
+func _film() -> OilFilmDef:
+	return OilFilmDef.new()
+
+
+func _samples(f: OilFilmDef, t: float) -> Array[Color]:
+	var out: Array[Color] = []
+	for y: int in 12:
+		for x: int in 12:
+			out.append(f.film_at(Vector2(x * 37.0, y * 41.0), t))
+	return out
+
+
+func _distinct(cols: Array[Color]) -> int:
+	var seen: Dictionary = {}
+	for c: Color in cols:
+		seen[Vector3i(roundi(c.r * 1000.0), roundi(c.g * 1000.0), roundi(c.b * 1000.0))] = true
+	return seen.size()
+
+
+# OS1: the slick.
+
+func test_with_tones_the_film_has_only_that_many_colours() -> void:
+	var f: OilFilmDef = _film()
+	f.tones = 4
+	assert_int(_distinct(_samples(f, 3.0))).is_less_equal(4)
+	var all: Array[Color] = []
+	for i: int in 200:
+		all.append(f.color_of(i / 199.0))
+	assert_int(_distinct(all)).is_equal(4)
+
+
+func test_smooth_film_has_many_colours() -> void:
+	var f: OilFilmDef = _film()
+	f.tones = 0
+	assert_int(_distinct(_samples(f, 3.0))).is_greater(20)
+
+
+func test_stepped_keeps_the_middle_of_each_step() -> void:
+	assert_float(OilFilmDef.stepped(0.0, 4)).is_equal_approx(0.125, EPS)
+	assert_float(OilFilmDef.stepped(1.0, 4)).is_equal_approx(0.875, EPS)
+	assert_float(OilFilmDef.stepped(0.3, 0)).is_equal(0.3)
+
+
+func test_thin_film_is_dark() -> void:
+	var f: OilFilmDef = _film()
+	f.tones = 0
+	var c: Color = f.color_of(0.0)
+	assert_float(c.get_luminance()).is_less(0.06)
+	assert_float(f.color_of(0.8).get_luminance()).is_greater(c.get_luminance())
+
+
+func test_speed_zero_is_still() -> void:
+	var f: OilFilmDef = _film()
+	f.speed = 0.0
+	for i: int in 10:
+		var w: Vector2 = Vector2(i * 53.0, i * 29.0)
+		assert_float(f.thickness(w, 0.0)).is_equal(f.thickness(w, 1000.0))
+	f.speed = 0.05
+	var moved: int = 0
+	for i: int in 10:
+		var w: Vector2 = Vector2(i * 53.0, i * 29.0)
+		if not is_equal_approx(f.thickness(w, 0.0), f.thickness(w, 60.0)):
+			moved += 1
+	assert_int(moved).is_greater(5)
+
+
+func test_thickness_is_in_range_and_varies() -> void:
+	var f: OilFilmDef = _film()
+	var lo: float = 1.0
+	var hi: float = 0.0
+	for i: int in 300:
+		var th: float = f.thickness(Vector2(i * 13.7, i * 7.3), 0.0)
+		assert_float(th).is_between(0.0, 1.0)
+		lo = minf(lo, th)
+		hi = maxf(hi, th)
+	assert_float(hi - lo).is_greater(0.3)
+
+
+func test_water_and_slick_draw_the_same_film() -> void:
+	var f: OilFilmDef = _film()
+	f.scale = 300.0
+	f.phase = Vector3(0, 0.33, 0.67)
+	var w: Water = Water.new()
+	w.film = f
+	add_child(w)
+	var s: OilSlick = OilSlick.new()
+	var p: Polygon2D = Polygon2D.new()
+	p.polygon = PackedVector2Array([Vector2(0, 0), Vector2(100, 0), Vector2(100, 10), Vector2(0, 10)])
+	s.add_child(p)
+	s.film = f
+	add_child(s)
+	var a: ShaderMaterial = w.body_material()
+	var b: ShaderMaterial = s.film_material()
+	assert_bool(a.get_shader_parameter(&"film_on")).is_true()
+	for u: String in OilFilmDef.UNIFORMS:
+		assert_that(a.get_shader_parameter(StringName(u))).is_equal(b.get_shader_parameter(StringName(u)))
+	assert_str(a.shader.code).contains("oil.gdshaderinc")
+	assert_str(b.shader.code).contains("oil.gdshaderinc")
+	assert_str(a.shader.code).contains("film_thickness(world, TIME)")
+	assert_str(b.shader.code).contains("film_thickness(world, TIME)")
+	assert_int(int(b.get_shader_parameter(&"edge_count"))).is_equal(4)
+	w.queue_free()
+	s.queue_free()
+
+
+func test_no_film_on_plain_water() -> void:
+	var w: Water = Water.new()
+	add_child(w)
+	assert_bool(w.body_material().get_shader_parameter(&"film_on")).is_false()
+	w.queue_free()
+
+
+func test_the_film_covers_the_top_of_the_water_and_fades_down() -> void:
+	assert_float(Water.film_share(0.0, 0.8, 40.0)).is_equal_approx(0.8, EPS)
+	assert_float(Water.film_share(20.0, 0.8, 40.0)).is_equal_approx(0.4, EPS)
+	assert_float(Water.film_share(40.0, 0.8, 40.0)).is_equal(0.0)
+	assert_float(Water.film_share(0.0, 0.0, 40.0)).is_equal(0.0)
+
+
+func test_long_outlines_are_thinned() -> void:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for i: int in 100:
+		pts.append(Vector2.from_angle(i * TAU / 100.0) * 50.0)
+	assert_int(OilSlick.thinned(pts, OilSlick.MAX_POINTS).size()).is_equal(OilSlick.MAX_POINTS)
+	assert_int(OilSlick.thinned(pts.slice(0, 10), OilSlick.MAX_POINTS).size()).is_equal(10)

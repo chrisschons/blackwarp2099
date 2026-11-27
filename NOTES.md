@@ -2183,3 +2183,16 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** fly down Down slowly and watch the look darken from the start ledge through the cave to the deep; your light grows as it does. Sit by the crystals and by the lava. Tune `cave.tres` / `deep.tres` and the zones' `strength`, `spill`, `inside_fade`.
 
 **Next:** UG3 (lava falls and pools) is still "to plan". The oil-and-tears plan follows.
+
+## Oil OS1: the slick (2026-11-26). `plans/oil-and-tears.md`.
+
+- **The film:** `fx/oil.gdshaderinc` (`film_thickness`, `film_step`, `film_color`, `oil_film`): domain-warped fbm (two warp levels, each drifting at its own slow rate) as the film's thickness; near-black where thin, a gold-brown band just above, then a cosine rainbow. With `tones` > 0 the thickness is cut into that many flat steps **before** the colour, so there are exactly that many colours (no anti-aliased edge in the end; hard steps). Called with world positions and `TIME` everywhere, so oily water and slicks line up.
+- **Noise:** moved into `fx/noise.gdshaderinc` (guarded with `#ifndef`, so including it twice is fine); `fx_common.gdshaderinc` includes it. Nothing else changed for the other shaders.
+- **`OilFilmDef`** (`defs/oil_film_def.gd`): `scale`, `speed`, `warp`, `bands`, `phase`, `dark`, `gold`, `tones`, `stretch`; `apply(material)`; the GDScript twin (`hash12`, `vnoise`, `fbm`, `thickness`, `stepped`, `color_of`, `film_at`). `content/oil/slick.tres` (scale 120; the rest default, tones 5).
+- **On water:** `Water.film` / `film_amount` (0.85) / `film_depth` (40 px). On the **piece**, not the feel: the colours and cel are on the piece already, the feel is only motion. The film covers the bands `film_amount` of the way at the surface, fading out over `film_depth`, and hides what's behind it a little.
+- **On its own:** `OilSlick` (`areas/pieces/oil_slick.gd`, `@tool`): outline from its first Polygon2D child (hidden while playing, up to 48 points), drawn by an internal child with `fx/oil_slick.gdshader`: the film, a soft edge that wobbles inward (noise on the distance to the outline), lit and hazed by its layer's look (darker at night). Shows in the editor.
+- **Down:** an oily pool on the right ledge (y 2252, x 700–1084; the ledge is a basin now) and a floor slick on the left floor at y 1140 (a thin lens). The deep key moved to y 3000 so the pool isn't fully in the dark.
+- Tests: `tests/test_oil.gd` (10): with tones the film has exactly that many colours; smooth has many; steps keep their middles; thin is dark; speed 0 is still, speed > 0 moves; thickness in 0..1 and varied; water and slick get the same film uniforms and both shaders call `film_thickness(world, TIME)`; plain water has no film; the share at the surface and its fade; long outlines thinned.
+- Checked with screenshots: banded marbled film on the pool's top and on the floor slick.
+
+**To try:** the floor slick at the left floor (y 1140) and the pool at the right ledge (y 2250). Flip `tones` to 0 on `slick.tres` for the smooth look and say which reads better (the plan's open question). Try `phase` (0, 0.33, 0.67) for the full rainbow, `stretch` (3, 1) for streaks.

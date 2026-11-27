@@ -108,6 +108,25 @@ const CALM: float = 0.05
 	set(v):
 		ink_color = v
 		_redraw()
+## An oil film on top (plans/oil-and-tears.md OS1; content/oil/slick.tres): it covers the bands
+## `film_amount` of the way at the surface, fading out `film_depth` px down. On the piece (not the
+## feel) because the rest of the look lives here too. Empty: none.
+@export var film: OilFilmDef:
+	set(v):
+		if film != null and film.changed.is_connected(_look):
+			film.changed.disconnect(_look)
+		film = v
+		if film != null and not film.changed.is_connected(_look):
+			film.changed.connect(_look)
+		_look()
+@export_range(0, 1, 0.01) var film_amount: float = 0.85:
+	set(v):
+		film_amount = v
+		_look()
+@export_range(1, 400, 1, "suffix:px") var film_depth: float = 40.0:
+	set(v):
+		film_depth = v
+		_look()
 
 ## Things under the surface are tinted toward this (the player, enemies; at full depth).
 @export var under_tint: Color = Color("#a3cdd6")
@@ -311,6 +330,16 @@ static func stir_wave(x: float, t: float, cx: float, width: float, amp: float) -
 ## halftone cell value r: with cel, only k / n (no fringe), whatever r is.
 static func band_value(f: float, n: int, cel_on: bool, r: float) -> float:
 	return LampLight.banded(f, float(n), 0.0 if cel_on else BAND_EDGE, r)
+
+
+## How much film covers water `d` px below the surface (fx/water.gdshader water_film_share).
+static func film_share(d: float, amount: float, depth_px: float) -> float:
+	return clampf(amount, 0.0, 1.0) * (1.0 - smoothstep(0.0, maxf(depth_px, 1.0), d))
+
+
+## The material the body draws with (tests).
+func body_material() -> ShaderMaterial:
+	return _mat
 
 
 ## The chop's drawn wave at x, time t: about `amp` px high, travelling the way dirx says (±1).
@@ -720,6 +749,11 @@ func _look() -> void:
 	_mat.set_shader_parameter(&"clear_deep", clear_deep)
 	_mat.set_shader_parameter(&"foam_color", foam_color)
 	_mat.set_shader_parameter(&"foam_width", foam_width)
+	_mat.set_shader_parameter(&"film_on", film != null and film_amount > 0.0)
+	if film != null:
+		film.apply(_mat)
+	_mat.set_shader_parameter(&"film_amount", film_amount)
+	_mat.set_shader_parameter(&"film_depth", film_depth)
 	_redraw()
 
 

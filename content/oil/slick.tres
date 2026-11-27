@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="OilFilmDef" format=3]
+
+[ext_resource type="Script" path="res://defs/oil_film_def.gd" id="1_f"]
+
+[resource]
+script = ExtResource("1_f")
+scale = 120.0
