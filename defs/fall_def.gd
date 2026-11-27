@@ -76,6 +76,9 @@ const PINCH_Y: float = 40.0
 ## The water closes back in below a body: the gap narrows on a curve and shuts this far below it
 ## (px; a rounded point, not a flat end).
 @export_range(10, 2000, 1, "suffix:px") var gap_reach: float = 280.0
+## The gap's top is an arch, not a flat line: it comes down toward the walls by this × the gap's half
+## width (at the body while it's there, and as the water closes in after it leaves; 0: flat).
+@export_range(0, 4, 0.05) var gap_round: float = 1.0
 ## While a body's in the fall, the water splashes off its top this often (enter_effect, smaller).
 @export_range(0.02, 1, 0.01, "suffix:s") var splash_every: float = 0.08
 ## Played where a body goes in or comes out of the sheet (and smaller while it's in it), and where a
@@ -293,7 +296,8 @@ static func gap_center(trail: Array, sp: float) -> Vector2:
 ## water passed it, narrowing to nothing `reach` below it; closed above the newest sample (water that
 ## hasn't reached it, or passed after it left) and below the oldest (passed before it came).
 ## `tr` is travel(y), `time` the clock, `v` the flow's speed at y.
-static func gap_distance(trail: Array, r: float, x: float, y: float, tr: float, time: float, v: float, reach: float) -> float:
+static func gap_distance(trail: Array, r: float, x: float, y: float, tr: float, time: float, v: float, reach: float,
+		round_k: float = 0.0) -> float:
 	var n: int = trail.size()
 	if n == 0:
 		return INF
@@ -306,6 +310,9 @@ static func gap_distance(trail: Array, r: float, x: float, y: float, tr: float, 
 	var h: float = r / maxf(v, 1.0)
 	var wide: float = 0.5 * absf(gap_center(trail, sp + h).x - gap_center(trail, sp - h).x)
 	var w: float = (r + wide) * sqrt(clampf(1.0 - (y - c.y) / maxf(reach, 1.0), 0.0, 1.0))
+	# The top arches: at the centre line, lower toward the walls.
+	var k: float = clampf(absf(x - c.x) / maxf(w, 0.0001), 0.0, 1.0)
+	top += round_k * (r + wide) * k * k
 	return maxf(maxf(absf(x - c.x) - w, top), bot)
 
 
@@ -380,4 +387,5 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"refract", refract)
 	m.set_shader_parameter(&"clear", clear)
 	m.set_shader_parameter(&"gap_reach", gap_reach)
+	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)

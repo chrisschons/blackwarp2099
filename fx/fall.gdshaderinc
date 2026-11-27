@@ -52,6 +52,7 @@ uniform vec4 trail[48];
 uniform int trail_start[2];
 uniform int trail_count[2];
 uniform float gap_reach = 280.0;  // the gap narrows and shuts this far below the body
+uniform float gap_round = 1.0;  // the gap's top arches down toward the walls by this × its half width
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
 uniform float mist_alpha = 0.5;
@@ -161,6 +162,8 @@ void fragment() {
 		float h = r / max(v_here, 1.0);
 		float wide = 0.5 * abs(trail_at(st, cnt, sp + h).x - trail_at(st, cnt, sp - h).x);
 		float w = (r + wide) * sqrt(clamp(1.0 - (y - cc.y) / max(gap_reach, 1.0), 0.0, 1.0));
+		float kx = clamp(abs(x - cc.x) / max(w, 0.0001), 0.0, 1.0);
+		top += gap_round * (r + wide) * kx * kx;  // the top arches
 		gap = min(gap, max(max(abs(x - cc.x) - w, top), bot));
 	}
 	float edge = min(side, gap);

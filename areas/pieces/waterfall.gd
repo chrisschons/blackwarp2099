@@ -381,7 +381,7 @@ func gap_distance(uv: Vector2) -> float:
 	var d: float = INF
 	for id: int in _trail_order:
 		var t: Dictionary = trails[id]
-		d = minf(d, FallDef.gap_distance(t.samples, t.r, uv.x, uv.y, tr, _t, v, l.gap_reach))
+		d = minf(d, FallDef.gap_distance(t.samples, t.r, uv.x, uv.y, tr, _t, v, l.gap_reach, l.gap_round))
 	return d
 
 

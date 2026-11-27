@@ -387,7 +387,7 @@ func test_a_still_body_cuts_straight_down() -> void:
 	assert_bool(f.gap_at(Vector2(30.0, 200.0))).is_false()  # beside it
 	assert_bool(f.gap_at(Vector2(0.0, 150.0 + f.L().gap_reach + 5.0))).is_false()  # closed further down
 	# Straight walls: as wide at both depths near it (only the taper narrows it).
-	assert_float(_width(f, 155.0)).is_greater_equal(_width(f, 200.0))
+	assert_float(_width(f, 190.0)).is_greater_equal(_width(f, 240.0))  # (below the arched top)
 
 
 func _smooth(f: Waterfall, y0: float, y1: float, axis: int) -> void:
@@ -479,5 +479,36 @@ func test_gap_at_matches_the_twin() -> void:
 	for y: float in [170.0, 230.0, 300.0]:
 		for x: float in [-40.0, 0.0, 40.0]:
 			var d: float = FallDef.gap_distance(t.samples, t.r, x, y, FallDef.travel_time(y, l.speed, l.accel), f._t,
-				FallDef.speed_at(y, l.speed, l.accel), l.gap_reach)
+				FallDef.speed_at(y, l.speed, l.accel), l.gap_reach, l.gap_round)
 			assert_bool(f.gap_at(Vector2(x, y))).is_equal(d < 0.0)
+
+
+func test_the_top_closes_in_an_arch() -> void:
+	var f: Waterfall = _fly(func(_t: float) -> Vector2: return Vector2(0.0, 150.0), 0.0, 1.0)
+	var r: float = f.trails[1].r
+	f.end_trail(1)
+	f._t = 1.1
+	# Find the top of the gap at the centre, then check the walls' top is lower (an arch, not flat).
+	var top_c: float = NAN
+	var top_w: float = NAN
+	for y: int in range(150, 600):
+		if is_nan(top_c) and f.gap_at(Vector2(0.0, y)):
+			top_c = y
+		if is_nan(top_w) and f.gap_at(Vector2(r * 0.8, y)):
+			top_w = y
+	assert_bool(is_nan(top_c)).is_false()
+	assert_bool(is_nan(top_w)).is_false()
+	assert_float(top_w - top_c).is_greater(r * 0.3)
+	# Flat when gap_round is 0.
+	var d: FallDef = f.L().duplicate()
+	d.gap_round = 0.0
+	f.look = d
+	top_c = NAN
+	top_w = NAN
+	for y: int in range(150, 600):
+		if is_nan(top_c) and f.gap_at(Vector2(0.0, y)):
+			top_c = y
+		if is_nan(top_w) and f.gap_at(Vector2(r * 0.8, y)):
+			top_w = y
+	assert_float(absf(top_w - top_c)).is_less_equal(1.0)
+
