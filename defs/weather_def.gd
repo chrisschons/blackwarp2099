@@ -78,10 +78,12 @@ extends Resource
 @export_range(0.05, 30, 0.05, "suffix:min") var soak_minutes: float = 1.0
 @export_range(0.05, 60, 0.05, "suffix:min") var dry_minutes: float = 4.0
 ## Rain on water: tiny pokes per 100 px of surface per second at rain 1, each this strong (px per
-## step; kept tiny so the water roughens without wobbling), and the share that also show a ring.
+## step; kept tiny so the water roughens without wobbling).
 @export_range(0, 200, 1) var water_pokes: float = 30.0
 @export_range(0, 1, 0.01) var water_poke_max: float = 0.25
-@export_range(0, 1, 0.01) var water_rings: float = 0.1
+## Small splashes (a few droplets and a ring) on the surface per 100 px per second at rain 1; they
+## get bigger with the drops.
+@export_range(0, 50, 0.1) var water_splashes: float = 3.0
 ## Haze added to the far layers at rain 1 (RN3).
 @export_range(0, 1, 0.01) var haze_max: float = 0.25
 

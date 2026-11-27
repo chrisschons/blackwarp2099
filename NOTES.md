@@ -2055,3 +2055,8 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** rail in a storm (`9` until storm, `8` to skip to the peak): splashes on solid ledges, the water roughening (does it stay calm, not jelly?), rain stopping at the surface; then `9`/`0` to end it and watch the drips carry on. Listen to the crossfade (placeholders).
 
 **Next:** RN5 (tuning after playing, other "rains": snow, ash, spores, upward Ink rain).
+
+### RN4 follow-up: regular splashes on the water (2026-11-26)
+
+- While it rains, the water gets **regular small splashes** (a few droplets and a ring, the existing `splash` and `splash-ring` effects) at random spots in view: `water_splashes` (3) per 100 px of surface per second × rain, bigger with the drops (`RainLook.water_splash_power`; the storm's big drops make bigger ones). Their own budget (`Rain.WATER_SPLASH_RATE` 40 a second, 8 at once), so they don't eat the water's drip budget. They replace the occasional ring that rode on 10% of the pokes (`water_rings` is gone). Rail at the storm's peak: about 37 a second across the view.
+- Test: the rate is 0 when dry and grows with rain; splashes get bigger with the drops.

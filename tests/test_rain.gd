@@ -394,3 +394,11 @@ func test_save_and_load_keep_wet() -> void:
 	var q: Node = auto_free(load("res://game/progress.gd").new())
 	q.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
 	assert_float(q.weather.wet).is_equal_approx(0.6, EPS)
+
+
+func test_water_splashes_follow_the_rain() -> void:
+	var d: WeatherDef = _def()
+	assert_float(RainLook.water_splash_rate(d, 0.0)).is_equal(0.0)
+	assert_float(RainLook.water_splash_rate(d, 0.8)).is_greater(RainLook.water_splash_rate(d, 0.2))
+	assert_float(RainLook.water_splash_power(d, 0.9)).is_greater(RainLook.water_splash_power(d, 0.15))
+	assert_float(RainLook.water_splash_power(d, 0.1, 0.7)).is_greater(RainLook.water_splash_power(d, 0.1))  # big drops

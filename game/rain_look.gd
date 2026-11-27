@@ -92,6 +92,16 @@ static func water_poke(def: WeatherDef, rain: float) -> float:
 	return minf(_def(def).water_poke_max, POKE_LIMIT) * clampf(rain, 0.0, 1.0)
 
 
+## Small splashes on water per 100 px of surface per second.
+static func water_splash_rate(def: WeatherDef, rain: float) -> float:
+	return _def(def).water_splashes * clampf(rain, 0.0, 1.0)
+
+
+## How big one is (the effects' power): bigger drops, bigger splashes.
+static func water_splash_power(def: WeatherDef, rain: float, bias: float = 0.0) -> float:
+	return 0.06 + 0.16 * size(def, rain, bias)
+
+
 ## The rain's sound: how loud overall (0 dry).
 static func loudness(rain: float) -> float:
 	if rain <= 0.0:

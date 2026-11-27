@@ -35,6 +35,9 @@ const DRIPS: EffectDef = preload("res://content/effects/drips.tres")
 const SURFACE_CAP: float = 160.0
 ## Water pokes a frame, at most.
 const POKES_MAX: int = 40
+## Small splashes on water: at most this many a second (and this many at once), whatever the rate.
+const WATER_SPLASH_RATE: float = 40.0
+const WATER_SPLASH_BURST: float = 8.0
 const LOOPS: Array[StringName] = [&"rain_light", &"rain_steady", &"rain_heavy"]
 ## The bus the rain's loops play on (made here: a low-pass, sent to SFX).
 const BUS: StringName = &"Rain"
@@ -56,6 +59,8 @@ var _splash: AmbientEffect
 var _mist: AmbientEffect
 var _drips: AmbientEffect
 var _poke_acc: float = 0.0
+var _water_splash_acc: float = 0.0
+var _water_splash_fx: FxBudget = FxBudget.new(WATER_SPLASH_RATE, WATER_SPLASH_BURST)
 
 
 ## One band's moving parts and its material (the bench drives these too).
@@ -207,11 +212,13 @@ func _surfaces(weather: WeatherDef, rain: float, wet: float) -> void:
 	_drips.rate_scale = rates.y / maxf(DRIPS.layers[0].rate, 0.01)
 
 
-## Tiny pokes on the water in view (and now and then a ring), by the rain.
+## Tiny pokes on the water in view and regular small splashes (droplets and a ring), by the rain.
 func _on_water(delta: float, weather: WeatherDef, rain: float, view: Rect2) -> void:
 	if _area == null:
 		return
+	_water_splash_fx.refill(delta)
 	var strength: float = RainLook.water_poke(weather, rain)
+	var power: float = RainLook.water_splash_power(weather, rain, _area.size_bias_now())
 	for w: Water in _area.waters:
 		var a: float = maxf(view.position.x, (w.global_transform * Vector2(w.left, 0.0)).x)
 		var b: float = minf(view.end.x, (w.global_transform * Vector2(w.right, 0.0)).x)
@@ -223,8 +230,23 @@ func _on_water(delta: float, weather: WeatherDef, rain: float, view: Rect2) -> v
 		for i: int in n:
 			var gx: float = randf_range(a, b)
 			w.disturb(w.local_x(gx), 14.0, strength)
-			if randf() < weather.water_rings:
-				w.particle_hit(Vector2(gx, w.surface_global(gx)), Vector2(0.0, look.get("fall_speed", 900.0)))
+		_water_splash_acc += RainLook.water_splash_rate(weather, rain) * (b - a) / 100.0 * delta
+		var m: int = int(_water_splash_acc)
+		_water_splash_acc -= m
+		for i: int in m:
+			if _water_splash_fx.take():
+				var gx: float = randf_range(a, b)
+				water_splash(Vector2(gx, w.surface_global(gx)), power)
+
+
+## One small rain splash on water at `at`: a few droplets and a ring.
+static func water_splash(at: Vector2, power: float) -> void:
+	var c: Combat = Combat.current
+	if c == null:
+		return
+	c.fx.play(EffectDef.find(&"splash"), { "at": at, "dir": Vector2.UP, "power": power * 1.5,
+		"count": 3 + roundi(power * 14.0) })
+	c.fx.play(EffectDef.find(&"splash-ring"), { "at": at, "radius": 8.0 + 50.0 * power, "power": power * 2.0 })
 
 
 ## The three loops, crossfaded by the rain, a little louder in a sheet near the player, muffled when
