@@ -53,6 +53,7 @@
 [ext_resource type="Resource" path="res://content/effects/spirit.tres" id="63_spirit"]
 [ext_resource type="Texture2D" uid="uid://ddr2e0x0a0oal" path="res://img/npc/npc-wanda.png" id="64_wanda"]
 [ext_resource type="Script" uid="uid://cfm4hxryajn5m" path="res://areas/pieces/rain.gd" id="rain_rn1"]
+[ext_resource type="Resource" path="res://content/effects/smoke-rain.tres" id="smoke_rain"]
 
 [sub_resource type="Resource" id="Resource_day"]
 script = ExtResource("2_0guks")
@@ -215,6 +216,7 @@ script = ExtResource("20_amb")
 effect = ExtResource("26_smoke")
 cap = 80
 margin = 500.0
+rain_response = ExtResource("smoke_rain")
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197

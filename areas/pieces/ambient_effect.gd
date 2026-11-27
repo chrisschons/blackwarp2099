@@ -31,6 +31,13 @@ extends Node2D
 @export var hit_solids: bool = true
 ## × every emitter's rate (the rain sets it each frame for its splashes and drips; 0: none).
 @export_range(0, 1000, 0.01) var rate_scale: float = 1.0
+## How it changes in the rain (smoke: content/effects/smoke-rain.tres). Empty: it doesn't.
+@export var rain_response: RainResponse
+
+## The rain this emitter shows now, eased toward the area's (rain_response).
+var rain: float = 0.0
+var _rain_applied: float = 0.0
+var _original: EffectDef  ## the effect as picked (rain_response works on a copy of it)
 
 ## How often the solids in view are looked up again.
 const VIEW_EVERY: float = 0.25
@@ -64,6 +71,9 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_area = Area.current(self)
+	if rain_response != null and effect != null:
+		_original = effect
+		effect = effect.duplicate(true)
 	var poly: Polygon2D = _shape_node()
 	if poly != null:
 		poly.visible = false
@@ -146,6 +156,8 @@ func _physics_process(delta: float) -> void:
 			return
 	_t += delta
 	_view_t += delta
+	if _original != null:
+		_follow_rain(delta)
 	_lands_t += delta
 	if _lands_t >= 1.0:  # (on_land_max: per second)
 		_lands_t = 0.0
@@ -192,6 +204,17 @@ func _physics_process(delta: float) -> void:
 		_drawer.queue_redraw()
 	else:
 		queue_redraw()
+
+
+## Eases `rain` toward the area's and rewrites the effect copy when it has moved enough.
+func _follow_rain(delta: float) -> void:
+	var target: float = _area.rain_now() if _area != null else 0.0
+	rain = RainResponse.eased(rain, target, delta, rain_response.ease_seconds)
+	if target <= 0.0 and rain < 0.001:
+		rain = 0.0
+	if absf(rain - _rain_applied) >= 0.005 or (rain == 0.0 and _rain_applied != 0.0):
+		_rain_applied = rain
+		rain_response.apply(_original, effect, rain)
 
 
 ## The area's solids near the view, in this node's space: the shape for `from_solids` layers, and
