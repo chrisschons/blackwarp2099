@@ -4,7 +4,9 @@
 // (areas/pieces/rain.gd, one per band); nothing is simulated per drop.
 //
 // The wind comes in as a row across the view (`wind_row`: wind x, wind y, gust factor, sampled
-// from Area.wind_at by Rain.wind_row), so the rain's gusts are the smoke's gusts. Where the gust
+// from Area.wind_at by Rain.wind_row), so the rain's gusts are the smoke's gusts. Its fourth
+// channel is the water's surface under each column (world y − center.y; Rain.NO_WATER: none):
+// the rain stops there, it doesn't fall on behind the water. Where the gust
 // factor is high and `sheet` is on, density and lean grow (a sheet) and a veil of the haze colour
 // shows. Last, the band's light and haze (AtmosphereDef.set_look, the depth shader's names).
 //
@@ -142,6 +144,9 @@ void fragment() {
 		float rad = px * 0.5 * sqrt(min(va * 3.0, 1.0));
 		va = (1.0 - smoothstep(rad - 0.7, rad + 0.7, length(f))) * 0.5;
 	}
+	float above = clamp((center.y + wr.a - world.y) / 2.0, 0.0, 1.0);  // the water's surface cuts it
+	dr.a *= above;
+	va *= above;
 	float a = dr.a + va * (1.0 - dr.a);
 	if (a <= 0.002) {
 		discard;

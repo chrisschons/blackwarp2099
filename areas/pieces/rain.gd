@@ -10,7 +10,13 @@ extends Node2D
 ## (wind_row), so its gusts and sheets are the smoke's gusts. Only draws while playing.
 ##
 ## Staying in the world: each band's `shear` moves with the camera (follow_shear) so a drop keeps
-## its place as you fly around, and `fall` is added up and wraps without a jump.
+## its place as you fly around, and `fall` is added up and wraps without a jump. The rain stops at
+## a water surface (surface_under).
+##
+## RN4, near the camera (the play layer's solids in view): splashes on edges facing up (and a mist
+## in heavy rain), drips under overhangs that follow how wet things are (so they go on after the
+## rain), tiny pokes and rings on the water, and three sound loops crossfaded by the rain (louder in
+## a sheet, muffled when the area is only partly exposed). Splashes and drips share one cap.
 
 const SHADER: Shader = preload("res://fx/rain.gdshader")
 ## `fall` wraps after this many cell heights: the shader's row hash repeats every 64 rows and the
@@ -18,8 +24,20 @@ const SHADER: Shader = preload("res://fx/rain.gdshader")
 const ROW_PERIOD: float = 64.0 * 20.0
 ## The quad reaches this far past the view (world px).
 const MARGIN: float = 64.0
-## Wind samples across the view, per band.
-const ROW: int = 24
+## Wind (and water surface) samples across the view, per band.
+const ROW: int = 64
+## The row's water channel where there's no water under a column (px below the view's centre).
+const NO_WATER: float = 30000.0
+const SPLASH: EffectDef = preload("res://content/effects/rain-splash.tres")
+const MIST: EffectDef = preload("res://content/effects/rain-mist.tres")
+const DRIPS: EffectDef = preload("res://content/effects/drips.tres")
+## Splashes and drips a second, at most (the cap drops splashes first).
+const SURFACE_CAP: float = 160.0
+## Water pokes a frame, at most.
+const POKES_MAX: int = 40
+const LOOPS: Array[StringName] = [&"rain_light", &"rain_steady", &"rain_heavy"]
+## The bus the rain's loops play on (made here: a low-pass, sent to SFX).
+const BUS: StringName = &"Rain"
 
 ## A look of its own (RainLook's curves). Empty: the weather's.
 @export var def: WeatherDef
@@ -34,6 +52,10 @@ var _bands: Array[Band] = []
 var _items: Array[Node2D] = []
 var _rect: Rect2
 var _area: Area
+var _splash: AmbientEffect
+var _mist: AmbientEffect
+var _drips: AmbientEffect
+var _poke_acc: float = 0.0
 
 
 ## One band's moving parts and its material (the bench drives these too).
@@ -63,7 +85,7 @@ class Band:
 	## One frame: `view` the world rect shown, `k` the band's depth scale, `wind` the area's wind
 	## settings, `t` the wind clock.
 	func step(delta: float, weather: WeatherDef, rain: float, wind: Dictionary, view: Rect2, k: float, t: float,
-			bias: float = 0.0) -> void:
+			bias: float = 0.0, waters: Array[Water] = []) -> void:
 		var c: Vector2 = view.get_center()
 		var x0: float = Rain.band_point(view.position - Vector2(MARGIN, 0.0), c, k).x
 		var x1: float = Rain.band_point(view.end + Vector2(MARGIN, 0.0), c, k).x
@@ -77,7 +99,8 @@ class Band:
 		center = c
 		has_center = true
 		for i: int in ROW:
-			img.set_pixel(i, 0, Color(row[i].x, row[i].y, row[i].z, 1.0))
+			var wx: float = c.x + (lerpf(x0, x1, float(i) / (ROW - 1.0)) - c.x) * k  # the column's world x
+			img.set_pixel(i, 0, Color(row[i].x, row[i].y, row[i].z, Rain.surface_under(waters, wx, c.y)))
 		tex.update(img)
 		RainLook.set_on(mat, look)
 		mat.set_shader_parameter(&"fall", fall)
@@ -128,28 +151,121 @@ func _ready() -> void:
 		_items.append(item)
 		if _area != null:
 			_area.track_look_at(band.mat, b.depth)
+	_splash = _surface(SPLASH, 400)
+	_mist = _surface(MIST, 120)
+	_drips = _surface(DRIPS, 200)
+	ensure_bus()
+
+
+## An emitter on the play layer's solids in view, its rate set each frame.
+func _surface(fx: EffectDef, cap: int) -> AmbientEffect:
+	var a: AmbientEffect = AmbientEffect.new()
+	a.effect = fx
+	a.from_solids = true
+	a.hit_solids = fx == DRIPS
+	a.cap = cap
+	a.rate_scale = 0.0
+	add_child(a)
+	return a
 
 
 func _process(delta: float) -> void:
 	intensity = _area.rain_now() if _area != null else 0.0
-	visible = intensity > 0.0
-	if not visible:
-		return
+	var weather: WeatherDef = def if def != null else (_area.weather_now() if _area != null else RainLook.DEFAULT)
 	var r: Rect2 = _area.view_rect() if _area != null else get_viewport().get_visible_rect()
+	_surfaces(weather, intensity, _area.wet_now() if _area != null else 0.0)
+	_sound(weather, intensity)
+	var raining: bool = intensity > 0.0
+	for i: int in _items.size():
+		_items[i].visible = raining and _bands[i].def.on
+	if not raining:
+		return
+	_on_water(delta, weather, intensity, r)
 	var cam: Camera2D = get_viewport().get_camera_2d()
 	var v: float = float(cam.get(&"view")) if cam != null and cam.get(&"view") != null else r.size.y
 	var wind: Dictionary = _area.wind() if _area != null else {}
 	var t: float = Area.wind_clock()
-	var weather: WeatherDef = def if def != null else _area.weather_now()
 	var bias: float = _area.size_bias_now()
 	look = RainLook.settings(weather, intensity, Area.wind_from(wind, r.get_center(), t).x, bias)
 	_rect = r.grow(MARGIN)
 	for i: int in _bands.size():
 		var b: Band = _bands[i]
-		_items[i].visible = b.def.on
 		if b.def.on:
-			b.step(delta, weather, intensity, wind, r, band_scale(b.def.depth, v, Tune.parallax), t, bias)
+			b.step(delta, weather, intensity, wind, r, band_scale(b.def.depth, v, Tune.parallax), t, bias, _area.waters)
 			_items[i].queue_redraw()
+
+
+## Splashes (and mist) on edges facing up by the rain, drips under overhangs by how wet it is.
+func _surfaces(weather: WeatherDef, rain: float, wet: float) -> void:
+	if _splash == null:
+		return
+	var up: float = _splash.edge_length() / 100.0
+	var rates: Vector2 = RainLook.surface_rates(RainLook.splash_rate(weather, rain) * up,
+		RainLook.drip_rate(weather, wet) * _drips.edge_length() / 100.0, SURFACE_CAP)
+	_splash.rate_scale = rates.x  # (rain-splash's layer rates are per splash)
+	_mist.rate_scale = RainLook.mist(weather, rain) * up
+	_drips.rate_scale = rates.y / maxf(DRIPS.layers[0].rate, 0.01)
+
+
+## Tiny pokes on the water in view (and now and then a ring), by the rain.
+func _on_water(delta: float, weather: WeatherDef, rain: float, view: Rect2) -> void:
+	if _area == null:
+		return
+	var strength: float = RainLook.water_poke(weather, rain)
+	for w: Water in _area.waters:
+		var a: float = maxf(view.position.x, (w.global_transform * Vector2(w.left, 0.0)).x)
+		var b: float = minf(view.end.x, (w.global_transform * Vector2(w.right, 0.0)).x)
+		if b <= a:
+			continue
+		_poke_acc += RainLook.water_poke_rate(weather, rain) * (b - a) / 100.0 * delta
+		var n: int = mini(int(_poke_acc), POKES_MAX)
+		_poke_acc -= int(_poke_acc)
+		for i: int in n:
+			var gx: float = randf_range(a, b)
+			w.disturb(w.local_x(gx), 14.0, strength)
+			if randf() < weather.water_rings:
+				w.particle_hit(Vector2(gx, w.surface_global(gx)), Vector2(0.0, look.get("fall_speed", 900.0)))
+
+
+## The three loops, crossfaded by the rain, a little louder in a sheet near the player, muffled when
+## the area is only partly exposed.
+func _sound(weather: WeatherDef, rain: float) -> void:
+	var g: Vector3 = RainLook.loop_gains(rain)
+	if rain > 0.0 and _area != null:
+		var p: Player = Combat.current.player if Combat.current != null else null
+		var w: Dictionary = _area.wind()
+		if p != null and not w.is_empty() and float(w.strength) > 0.0:
+			var gust: float = Area.wind_from(w, p.global_position, Area.wind_clock()).length() / float(w.strength)
+			g *= 1.0 + 0.4 * RainLook.sheet_strength(weather, rain) * clampf(gust - 1.0, 0.0, 1.0)
+		_muffle(RainLook.muffle_hz(_area.rain_exposure))
+	for i: int in LOOPS.size():
+		var key: String = "rain:%s" % LOOPS[i]
+		var on: bool = g[i] > 0.01
+		Sfx.hold(key, LOOPS[i], on)
+		if on:
+			Sfx.hold_gain(key, g[i])
+
+
+## The Rain bus: a low-pass sent to SFX (so the SFX volume setting covers it).
+static func ensure_bus() -> void:
+	if AudioServer.get_bus_index(BUS) >= 0:
+		return
+	AudioServer.add_bus()
+	var i: int = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(i, BUS)
+	AudioServer.set_bus_send(i, &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master")
+	var lp: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	lp.cutoff_hz = 20000.0
+	AudioServer.add_bus_effect(i, lp)
+
+
+static func _muffle(hz: float) -> void:
+	var i: int = AudioServer.get_bus_index(BUS)
+	if i < 0 or AudioServer.get_bus_effect_count(i) == 0:
+		return
+	var lp: AudioEffectLowPassFilter = AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
+	if lp != null and not is_equal_approx(lp.cutoff_hz, hz):
+		lp.cutoff_hz = hz
 
 
 func _draw_band(item: Node2D) -> void:
@@ -191,6 +307,16 @@ static func wind_row(w: Dictionary, x0: float, x1: float, y: float, t: float, n:
 		var v: Vector2 = Area.wind_from(w, Vector2(x, y), t)
 		out[i] = Vector3(v.x, v.y, v.length() / strength if strength > 0.0 else 1.0)
 	return out
+
+
+## The water's surface under world x, as y below `center_y` (NO_WATER where there's none): the
+## rain stops at it.
+static func surface_under(waters: Array[Water], wx: float, center_y: float) -> float:
+	var best: float = NO_WATER
+	for w: Water in waters:
+		if is_instance_valid(w) and w.spans(wx):
+			best = minf(best, w.surface_global(wx) - center_y)
+	return best
 
 
 ## A row with one passing gust added at `bump` (x, width, extra gust factor): the bench's button.

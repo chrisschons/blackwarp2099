@@ -145,7 +145,8 @@ func from_dict(d: Dictionary) -> void:
 	visited = _strings(d.get("visited", []))
 	hour = fposmod(float(d.get("hour", START_HOUR)), 24.0)
 	var w: Variant = d.get("weather", {})
-	weather = { "id": str(w.get("id", "")), "t": float(w.get("t", 0.0)), "dry": float(w.get("dry", -1.0)) } \
+	weather = { "id": str(w.get("id", "")), "t": float(w.get("t", 0.0)), "dry": float(w.get("dry", -1.0)),
+		"wet": float(w.get("wet", 0.0)) } \
 		if w is Dictionary and not (w as Dictionary).is_empty() else {}
 	flags = d.get("flags", {}) if d.get("flags") is Dictionary else {}
 	cleared = {}

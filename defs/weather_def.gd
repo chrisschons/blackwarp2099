@@ -66,9 +66,22 @@ extends Resource
 @export_range(20, 5000, 10, "suffix:px") var gust_scale: float = 600.0
 @export_range(0, 2000, 10, "suffix:px/s") var gust_speed: float = 240.0
 
-@export_group("Later")
+@export_group("Surfaces")
 ## Splashes per 100 px of upward-facing edge per second at rain 1 (RN4).
 @export_range(0, 50, 0.1) var splash_max: float = 6.0
+## A faint mist along the edges in heavy rain: puffs per 100 px per second at rain 1 (none under 0.6).
+@export_range(0, 10, 0.05) var mist_max: float = 0.5
+## Drips under overhangs per 100 px of downward-facing edge per second when soaked (they follow
+## `wet`, so they go on a while after the rain stops).
+@export_range(0, 50, 0.1) var drip_max: float = 4.0
+## How long rain takes to soak things (wet 0 → 1 in moderate rain), and to dry off after.
+@export_range(0.05, 30, 0.05, "suffix:min") var soak_minutes: float = 1.0
+@export_range(0.05, 60, 0.05, "suffix:min") var dry_minutes: float = 4.0
+## Rain on water: tiny pokes per 100 px of surface per second at rain 1, each this strong (px per
+## step; kept tiny so the water roughens without wobbling), and the share that also show a ring.
+@export_range(0, 200, 1) var water_pokes: float = 30.0
+@export_range(0, 1, 0.01) var water_poke_max: float = 0.25
+@export_range(0, 1, 0.01) var water_rings: float = 0.1
 ## Haze added to the far layers at rain 1 (RN3).
 @export_range(0, 1, 0.01) var haze_max: float = 0.25
 

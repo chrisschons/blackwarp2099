@@ -29,6 +29,8 @@ extends Node2D
 @export var from_solids: bool = false
 ## Colliding layers hit the area's solids (only right in the play layer).
 @export var hit_solids: bool = true
+## × every emitter's rate (the rain sets it each frame for its splashes and drips; 0: none).
+@export_range(0, 1000, 0.01) var rate_scale: float = 1.0
 
 ## How often the solids in view are looked up again.
 const VIEW_EVERY: float = 0.25
@@ -155,7 +157,7 @@ func _physics_process(delta: float) -> void:
 		for i: int in effect.layers.size():
 			var L: EffectLayer = effect.layers[i]
 			if L.kind == EffectLayer.Kind.EMITTER and L.rate > 0.0 and _t >= L.at:
-				var n: int = Fx.rate_count(_inst, i, L, delta)
+				var n: int = Fx.rate_count(_inst, i, L, delta * rate_scale)
 				if n > 0:
 					Fx.emit_into(_g, _inst, L, n)
 	var w: Dictionary = _area.wind() if _area != null else {}
@@ -224,6 +226,19 @@ func _look_at_solids() -> void:
 func _draw() -> void:
 	if not Engine.is_editor_hint() and _group == null:
 		Fx.draw_group(self, _g)
+
+
+## How long the edges it emits from are (its first polygon edge emitter; px, in its own space):
+## with `from_solids`, those in view.
+func edge_length() -> float:
+	if effect == null or _inst.is_empty():
+		return 0.0
+	for L: EffectLayer in effect.layers:
+		if L.kind == EffectLayer.Kind.EMITTER and L.from == EffectLayer.From.POLYGON and L.from_edge:
+			var s: Dictionary = _inst.shapes.get(L, {})
+			var cum: PackedFloat32Array = s.get("edge_cum", PackedFloat32Array())
+			return cum[-1] if not cum.is_empty() else 0.0
+	return 0.0
 
 
 ## (Tests and tools.) The particles now, in this node's space.

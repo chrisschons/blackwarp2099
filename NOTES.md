@@ -2037,3 +2037,21 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** rail, F1, `9` until it says storm, then `7` for ×10: gust front, fat drops, build, sheets, pulses, ease, drizzle, dry, with the haze following. Fly into a room mid-storm (dry) and back out (still raining, at the right point). Bench: open storm, Timeline, Play ×10.
 
 **Next:** RN4 (splashes, rain on water, drips and `wet`, sound).
+
+## RN4: splashes, water, drips and sound; rain stops at the water (2026-11-26). `plans/rain.md`.
+
+- **Rain stops at the water surface** (your note): each band's wind row has a fourth channel, the water's surface under that column (`Rain.surface_under`, through `Water.surface_global`); the shader cuts the streaks and the veil there (2 px soft). The row is now 64 samples wide so the cut follows the waves.
+- **Splashes** (`content/effects/rain-splash.tres`): a crown of droplets (3 per splash, ink outline) and a short splat on every **edge facing up** of the play layer's solids in view (`from_solids`, `edge_facing` -90 ± 40°). Rate: `splash_max` (6) per 100 px of edge per second × rain^1.5. **Mist** (`rain-mist.tres`): faint puffs along the same edges that drift with the wind, heavy rain only (from 0.6).
+- **Drips** under overhangs (the existing `drips.tres` on edges facing down) follow **`wet`**: `WorldWeather.wet()` (saved) rises toward the rain over `soak_minutes` (1; moderate rain soaks fully) and dries over `dry_minutes` (4). So ledges keep dripping after the rain. `Area.wet_now()` = wet × exposure.
+- **One cap** for splashes and drips (`Rain.SURFACE_CAP`, 160 a second): drips keep their share, splashes get the rest (`RainLook.surface_rates`). Water keeps its own `FxBudget` for rings.
+- **Rain on water:** tiny pokes at random x in view (`water_pokes` 30 per 100 px per second at rain 1, each `water_poke_max` 0.25 px per step, never over `RainLook.POKE_LIMIT` 0.5), and 10% of them also a ring (`Water.particle_hit`, inside the water's drop budget). I didn't touch `water.gd`; the Rain node does it.
+- **Sound:** three loops (`rain_light`, `rain_steady`, `rain_heavy`) crossfaded so their powers add up to one loudness (`RainLook.loop_gains`); up to 40% louder in a sheet near the player; on a **Rain** bus made at runtime (a low-pass, sent to SFX) that muffles when the area's `rain_exposure` is between 0 and 1. `Sfx` already had held loops (`hold` / `hold_gain`), so no new sound plumbing. **The loops are placeholders** I generated (filtered noise and random drop clicks, 6 s, seamless; WAV loop on): swap the WAVs in `content/sounds/wav/rain_*.wav` for real ones.
+- `AmbientEffect` got `rate_scale` (× every emitter's rate; the rain sets it each frame) and `edge_length()`.
+- Tests (`tests/test_rain.gd`, now 38): splash rate 0 when dry and growing (mist only when heavy); only edges facing up splash; wet rises in rain, stays wet a while, dries; drips follow wet; the cap drops splashes first; the loops' powers add up across every crossfade; pokes stay under the limit; the rain's cut sits at the water surface (NO_WATER off it); wet is saved.
+- Checked in rail at the storm's peak and then dry but soaked: the rain stops at the surface; 28 splash particles alive at the peak and drips going on after the rain (more of them as wet: 1.8 → 4.2 × the drip rate); the heavy loop playing on the Rain bus.
+- **Rail's solids:** the splashes need solid edges, and most of the rocks you see in rail are decoration without collision. Only the solid ones splash (and drip). If you want every rock to fizz, they need collision (or an emitter shape).
+- **Not measured:** the cost at the peak, and how the loops sound (the run was silent).
+
+**To try:** rail in a storm (`9` until storm, `8` to skip to the peak): splashes on solid ledges, the water roughening (does it stay calm, not jelly?), rain stopping at the surface; then `9`/`0` to end it and watch the drips carry on. Listen to the crossfade (placeholders).
+
+**Next:** RN5 (tuning after playing, other "rains": snow, ash, spores, upward Ink rain).

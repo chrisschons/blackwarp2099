@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 1.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Resource" id="Resource_crown"]
+script = ExtResource("1_l")
+rate = 3.0
+from = 4
+from_edge = true
+edge_facing = -90.0
+edge_tolerance = 40.0
+aim = 3
+arc = 1.4
+speed = 50.0
+speed_plus = 90.0
+life = 0.22
+life_plus = 0.12
+size = 1.4
+size_plus = 0.8
+gravity = 900.0
+outline = 1.0
+
+[sub_resource type="Resource" id="Resource_ring"]
+script = ExtResource("1_l")
+alpha = 0.7
+alpha_over = SubResource("Curve_fade")
+rate = 1.0
+from = 4
+from_edge = true
+edge_facing = -90.0
+edge_tolerance = 40.0
+aim = 3
+arc = 0.0
+life = 0.16
+life_plus = 0.06
+size = 3.5
+size_plus = 2.5
+size_over = SubResource("Curve_grow")
+particle = 2
+splat_points = 9
+splat_rough = 0.3
+outline = 1.0
+
+[resource]
+script = ExtResource("2_d")
+name = "Rain splash (crowns and rings on edges facing up; the Rain node sets its rate)"
+color = Color(0.8, 0.86, 0.93, 1)
+loop = true
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_crown"), SubResource("Resource_ring")])

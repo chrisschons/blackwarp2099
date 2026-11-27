@@ -558,6 +558,13 @@ func wind_level_now() -> float:
 	return area_rain(weather_override, rain_exposure, WorldWeather.wind_level(), override_rain)
 
 
+## How wet things are here (0–1; drips follow it), the same way as the rain.
+func wet_now() -> float:
+	if Engine.is_editor_hint():
+		return 0.0
+	return area_rain(weather_override, rain_exposure, WorldWeather.wet(), override_rain)
+
+
 ## Bigger drops than the rain would give (a storm's first drops).
 func size_bias_now() -> float:
 	if Engine.is_editor_hint():

@@ -62,6 +62,71 @@ static func splash_rate(def: WeatherDef, rain: float) -> float:
 	return _def(def).splash_max * pow(clampf(rain, 0.0, 1.0), 1.5)
 
 
+## Mist puffs per 100 px of upward edge per second: heavy rain only.
+static func mist(def: WeatherDef, rain: float) -> float:
+	return _def(def).mist_max * smoothstep(0.6, 1.0, rain)
+
+
+## Drips per 100 px of downward edge per second: they follow how wet things are, not the rain.
+static func drip_rate(def: WeatherDef, wet: float) -> float:
+	return _def(def).drip_max * clampf(wet, 0.0, 1.0)
+
+
+## Splashes and drips per second under one cap: drips keep their share, splashes get what's left.
+static func surface_rates(splashes: float, drips: float, cap: float) -> Vector2:
+	var d: float = minf(maxf(drips, 0.0), cap)
+	return Vector2(minf(maxf(splashes, 0.0), cap - d), d)
+
+
+## The hardest a rain poke on water may ever be (px per step), whatever the weather says.
+const POKE_LIMIT: float = 0.5
+
+
+## Rain pokes on water per 100 px of surface per second.
+static func water_poke_rate(def: WeatherDef, rain: float) -> float:
+	return _def(def).water_pokes * clampf(rain, 0.0, 1.0)
+
+
+## How hard one poke is (px per step), never over POKE_LIMIT.
+static func water_poke(def: WeatherDef, rain: float) -> float:
+	return minf(_def(def).water_poke_max, POKE_LIMIT) * clampf(rain, 0.0, 1.0)
+
+
+## The rain's sound: how loud overall (0 dry).
+static func loudness(rain: float) -> float:
+	if rain <= 0.0:
+		return 0.0
+	return smoothstep(0.0, 0.08, rain) * clampf(0.35 + 0.65 * rain, 0.0, 1.0)
+
+
+## Where the three loops (light patter, steady rain, heavy roar) sit on the rain scale.
+const LOOP_AT: Vector3 = Vector3(0.12, 0.45, 0.85)
+
+
+## The three loops' gains at this rain: crossfaded so their powers add up to loudness² (a steady
+## loudness across each crossfade).
+static func loop_gains(rain: float) -> Vector3:
+	var w: Vector3
+	if rain <= LOOP_AT.x:
+		w = Vector3(1, 0, 0)
+	elif rain <= LOOP_AT.y:
+		var t: float = (rain - LOOP_AT.x) / (LOOP_AT.y - LOOP_AT.x)
+		w = Vector3(1.0 - t, t, 0)
+	elif rain <= LOOP_AT.z:
+		var t: float = (rain - LOOP_AT.y) / (LOOP_AT.z - LOOP_AT.y)
+		w = Vector3(0, 1.0 - t, t)
+	else:
+		w = Vector3(0, 0, 1)
+	var l: float = loudness(rain)
+	return Vector3(sqrt(w.x), sqrt(w.y), sqrt(w.z)) * l
+
+
+## The low-pass on the rain's sound for an area this exposed (Hz): open outdoors, muffled when
+## sheltered.
+static func muffle_hz(exposure: float) -> float:
+	return 20000.0 if exposure >= 0.99 else lerpf(600.0, 6000.0, clampf(exposure, 0.0, 1.0))
+
+
 ## Haze added to the far layers (RN3).
 static func haze_add(def: WeatherDef, rain: float) -> float:
 	var r: float = clampf(rain, 0.0, 1.0)

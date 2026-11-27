@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundDef" format=3]
+
+[ext_resource type="Script" path="res://defs/sound_def.gd" id="1_def"]
+[ext_resource type="AudioStream" path="res://content/sounds/wav/rain_light.wav" id="2_s"]
+
+[resource]
+script = ExtResource("1_def")
+streams = Array[AudioStream]([ExtResource("2_s")])
+volume_db = -16.0
+voices_max = 1
+bus = "Rain"
+positional = false
+loop = true

@@ -3,7 +3,7 @@ extends RefCounted
 ## The world's weather (plans/rain.md RN3). Static, like WorldTime: the area you're in steps it each
 ## frame (Area._process), so it stands still while paused. Its state lives in `Progress.weather`
 ## (saved with the rest): { "id": the WeatherDef's path ("" in a dry spell), "t": seconds into it,
-## "dry": seconds of dry spell left }. The schedule (content/weather/schedule.tres) picks what comes
+## "dry": seconds of dry spell left, "wet": how wet things are (0–1) }. The schedule (content/weather/schedule.tres) picks what comes
 ## next. An area shows rain() × its `rain_exposure`, unless it overrides (Area.rain_now).
 ## Debug builds (ui/debug_hud.gd): - = set the rain by hand, 0 back to the weather, 9 the next
 ## weather now, 8 skip a phase, 7 run the weather 10× faster.
@@ -64,6 +64,20 @@ static func wind_level() -> float:
 	return WeatherDef.wind_level_at(w, elapsed()) if w != null else 0.0
 
 
+## How wet things are (0–1): rises while it rains, dries off over a few minutes after.
+static func wet() -> float:
+	return float(state().get("wet", 0.0))
+
+
+## Wetness `delta` seconds on: toward the rain's soak level (moderate rain soaks fully) over
+## `soak_minutes`, back down over `dry_minutes` once the rain is lighter than that.
+static func wet_step(w: float, rain: float, delta: float, soak_minutes: float, dry_minutes: float) -> float:
+	var target: float = clampf(rain * 3.0, 0.0, 1.0)
+	if target > w:
+		return minf(target, w + delta / maxf(soak_minutes * 60.0, 0.01))
+	return maxf(target, w - delta / maxf(dry_minutes * 60.0, 0.01))
+
+
 static func size_bias() -> float:
 	var w: WeatherDef = current()
 	return WeatherDef.size_bias_at(w, elapsed()) if w != null and debug_rain < 0.0 else 0.0
@@ -95,7 +109,10 @@ static func advance(s: Dictionary, delta: float, sched: WeatherSchedule, rolls: 
 
 
 static func step(delta: float) -> void:
-	Progress.weather = advance(state(), delta * speed, schedule(), [randf(), randf()] as Array[float])
+	var s: Dictionary = advance(state(), delta * speed, schedule(), [randf(), randf()] as Array[float])
+	var d: WeatherDef = def_of(str(s.id)) if s.id != "" else RainLook.DEFAULT
+	s.wet = wet_step(wet(), rain(), delta * speed, d.soak_minutes, d.dry_minutes)
+	Progress.weather = s
 
 
 ## step(), once a frame however many call it.
@@ -108,7 +125,7 @@ static func tick(delta: float) -> void:
 
 ## Start `w` now (from its beginning).
 static func start(w: WeatherDef) -> void:
-	Progress.weather = { "id": w.resource_path if w != null else "", "t": 0.0, "dry": 0.0 }
+	Progress.weather = { "id": w.resource_path if w != null else "", "t": 0.0, "dry": 0.0, "wet": wet() }
 
 
 ## Debug: end the dry spell (or the weather) and start the next weather now.
@@ -136,5 +153,5 @@ static func describe() -> String:
 		var t: float = elapsed()
 		head = "%s (%s) %d:%02d / %d:%02d" % [w.resource_path.get_file().get_basename(), WeatherDef.phase_name(w, t),
 			int(t) / 60, int(t) % 60, int(WeatherDef.length(w)) / 60, int(WeatherDef.length(w)) % 60]
-	return "weather %s   rain %.2f%s%s" % [head, rain(), "  (by hand)" if debug_rain >= 0.0 else "",
+	return "weather %s   rain %.2f  wet %.2f%s%s" % [head, rain(), wet(), "  (by hand)" if debug_rain >= 0.0 else "",
 		"  ×%d" % roundi(speed) if speed != 1.0 else ""]

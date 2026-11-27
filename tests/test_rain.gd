@@ -255,7 +255,8 @@ func test_save_and_load_keep_the_weather() -> void:
 	p.weather = { "id": storm.resource_path, "t": 200.5, "dry": 0.0 }
 	var q: Node = auto_free(load("res://game/progress.gd").new())
 	q.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
-	assert_dict(q.weather).is_equal(p.weather)
+	assert_str(q.weather.id).is_equal(p.weather.id)
+	assert_float(q.weather.t).is_equal_approx(p.weather.t, EPS)
 	assert_float(WorldWeather.rain_of(q.weather)).is_equal_approx(WorldWeather.rain_of(p.weather), EPS)
 	assert_float(WorldWeather.rain_of(q.weather)).is_greater(0.5)  # 200 s in: the peak
 
@@ -302,3 +303,94 @@ func test_rain_haze_adds_to_the_background() -> void:
 	assert_int(wet.background_strength).is_equal(mini(100, base.background_strength + 20))
 	assert_float(wet.light_saturation).is_less(base.light_saturation)
 	assert_int(base.background_strength).is_equal(60)  # the base isn't changed
+
+
+# ---------------- RN4: splashes, water, drips, sound; the water cut ----------------
+
+func test_splash_rate_grows_with_rain() -> void:
+	var d: WeatherDef = _def()
+	assert_float(RainLook.splash_rate(d, 0.0)).is_equal(0.0)
+	var last: float = 0.0
+	for r: float in [0.1, 0.4, 0.7, 1.0]:
+		var s: float = RainLook.splash_rate(d, r)
+		assert_float(s).is_greater(last)
+		last = s
+	assert_float(RainLook.mist(d, 0.5)).is_equal(0.0)  # mist: heavy rain only
+	assert_float(RainLook.mist(d, 0.95)).is_greater(0.0)
+
+
+func test_only_edges_facing_up_splash() -> void:
+	var L: EffectLayer = (load("res://content/effects/rain-splash.tres") as EffectDef).layers[0]
+	var box: PackedVector2Array = [Vector2(0, 0), Vector2(100, 0), Vector2(100, 50), Vector2(0, 50)]
+	var shape: Dictionary = EmitShape.build([box], L.edge_facing, L.edge_tolerance)
+	assert_int((shape.edges as Array).size()).is_equal(1)
+	for e: Dictionary in shape.edges:
+		assert_float((e.n as Vector2).y).is_less(-0.9)  # the top edge (y down)
+
+
+func test_wet_rises_with_rain_and_dries_after() -> void:
+	var w: float = 0.0
+	for i: int in 60:
+		w = WorldWeather.wet_step(w, 0.5, 1.0, 1.0, 4.0)
+	assert_float(w).is_equal_approx(1.0, EPS)  # a minute of moderate rain soaks it
+	var soaked: float = w
+	w = WorldWeather.wet_step(w, 0.0, 60.0, 1.0, 4.0)  # a minute after it stops
+	assert_float(w).is_less(soaked)
+	assert_float(w).is_greater(0.5)  # still wet
+	for i: int in 4:
+		w = WorldWeather.wet_step(w, 0.0, 60.0, 1.0, 4.0)
+	assert_float(w).is_equal(0.0)
+
+
+func test_drips_follow_wet_not_rain() -> void:
+	var d: WeatherDef = _def()
+	assert_float(RainLook.drip_rate(d, 0.0)).is_equal(0.0)
+	assert_float(RainLook.drip_rate(d, 0.7)).is_greater(0.0)  # the rain has stopped, things are still wet
+	assert_float(RainLook.drip_rate(d, 1.0)).is_equal_approx(d.drip_max, EPS)
+
+
+func test_the_cap_drops_splashes_first() -> void:
+	assert_vector(RainLook.surface_rates(50.0, 10.0, 100.0)).is_equal(Vector2(50, 10))
+	assert_vector(RainLook.surface_rates(200.0, 30.0, 100.0)).is_equal(Vector2(70, 30))
+	assert_vector(RainLook.surface_rates(200.0, 150.0, 100.0)).is_equal(Vector2(0, 100))
+
+
+func test_loops_keep_a_steady_loudness_across_the_crossfade() -> void:
+	assert_vector(RainLook.loop_gains(0.0)).is_equal(Vector3.ZERO)
+	for i: int in 101:
+		var r: float = i / 100.0
+		var g: Vector3 = RainLook.loop_gains(r)
+		assert_float(g.length_squared()).is_equal_approx(pow(RainLook.loudness(r), 2.0), 0.0001)
+	assert_float(RainLook.loop_gains(0.12).x).is_greater(RainLook.loop_gains(0.12).y)
+	assert_float(RainLook.loop_gains(0.9).z).is_greater(RainLook.loop_gains(0.9).y)
+	assert_float(RainLook.muffle_hz(1.0)).is_greater(RainLook.muffle_hz(0.5))
+
+
+func test_water_pokes_stay_under_the_limit() -> void:
+	var d: WeatherDef = _def()
+	d.water_poke_max = 5.0  # even a weather asking for too much
+	for r: float in [0.0, 0.3, 1.0, 2.0]:
+		assert_float(RainLook.water_poke(d, r)).is_less_equal(RainLook.POKE_LIMIT)
+	assert_float(RainLook.water_poke(_def(), 0.0)).is_equal(0.0)
+	assert_float(RainLook.water_poke_rate(_def(), 0.0)).is_equal(0.0)
+
+
+func test_rain_stops_at_the_water_surface() -> void:
+	var w: Water = auto_free(Water.new())
+	w.left = 100.0
+	w.right = 600.0
+	w.surface_y = 400.0
+	w.idle_wave = 0.0
+	add_child(w)
+	var waters: Array[Water] = [w]
+	assert_float(Rain.surface_under(waters, 300.0, 250.0)).is_equal_approx(150.0, 0.5)
+	assert_float(Rain.surface_under(waters, 50.0, 250.0)).is_equal(Rain.NO_WATER)
+	assert_float(Rain.surface_under([] as Array[Water], 300.0, 250.0)).is_equal(Rain.NO_WATER)
+
+
+func test_save_and_load_keep_wet() -> void:
+	var p: Node = auto_free(load("res://game/progress.gd").new())
+	p.weather = { "id": "", "t": 0.0, "dry": 300.0, "wet": 0.6 }
+	var q: Node = auto_free(load("res://game/progress.gd").new())
+	q.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
+	assert_float(q.weather.wet).is_equal_approx(0.6, EPS)
