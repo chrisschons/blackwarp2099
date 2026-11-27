@@ -69,12 +69,15 @@ const PINCH_Y: float = 40.0
 @export_range(0, 10, 0.1, "suffix:px") var stir: float = 1.2
 
 @export_group("Through it")
-## Bodies flying through part the sheet: a gap `gap_size` × their radius, closing over `gap_close`
-## seconds, with a white rim `gap_rim` px wide.
-@export_range(0.05, 3, 0.05, "suffix:s") var gap_close: float = 0.5
-@export_range(0.5, 4, 0.05) var gap_size: float = 2.4
+## A body in the fall blocks the water: a gap below it `gap_size` × its radius to each side, edged
+## with white `gap_rim` px; nothing is cut in the top `cut_from` px.
+@export_range(0.3, 4, 0.05) var gap_size: float = 1.1
 @export_range(0, 20, 0.5, "suffix:px") var gap_rim: float = 4.0
-## Played where a body goes in or comes out of the sheet, and where a shot crosses it.
+@export_range(0, 400, 1, "suffix:px") var cut_from: float = 40.0
+## While a body's in the fall, the water splashes off its top this often (enter_effect, smaller).
+@export_range(0.02, 1, 0.01, "suffix:s") var splash_every: float = 0.08
+## Played where a body goes in or comes out of the sheet (and smaller while it's in it), and where a
+## shot crosses it.
 @export var enter_effect: EffectDef
 @export var shot_effect: EffectDef
 
@@ -247,10 +250,13 @@ static func patch_size(p: Dictionary) -> float:
 	return p.size * clampf(1.0 - p.age / maxf(p.life, 0.0001), 0.0, 1.0)
 
 
-## A gap's radius `age` s after it was made: `r`, closing to 0 at `close` (slowly at first).
-static func gap_radius(r: float, age: float, close: float) -> float:
-	var u: float = clampf(age / maxf(close, 0.0001), 0.0, 1.0)
-	return r * (1.0 - u * u)
+## Whether water at `y` is missing because a body at `y_block` blocked it from t0 to t1 (now:
+## `time`): the parcel there now passed y_block at time − (travel(y) − travel(y_block)).
+static func blocked(y: float, y_block: float, t0: float, t1: float, time: float, v0: float, a: float) -> bool:
+	if y < y_block:
+		return false
+	var passed: float = time - (travel_time(y, v0, a) - travel_time(y_block, v0, a))
+	return passed >= t0 and passed <= t1
 
 
 ## How far the sheet is swayed `y` px below the lip when the bottom is `bottom_sway` px over.

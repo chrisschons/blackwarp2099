@@ -2138,3 +2138,12 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** fly through rail's big fall (the tunnel behind you, splashes in and out), shoot through it, stand near and far for the roar (placeholder). Put a small fall on a back layer for the far look; a fall on layer 200 with `occlude` FADE/OUTLINE. Rain on: wider and faster.
 
 **Next:** your review; then the lava parts go to `plans/underground.md`.
+
+### WF3 follow-up: blocking instead of tunnels, constant splash, uncuttable top (2026-11-26)
+
+- **Your notes:** the splash should keep going while in the fall; the cut only under the player, like it's blocking the water; the top bit not cuttable.
+- **Splash:** while a body's in the fall, `enter_effect` plays off its top every `splash_every` (0.08 s, smaller); the bigger splash going in and out stays.
+- **Blocking:** the tunnels are gone (`gap_close` removed). A body in the sheet blocks the water: the gap is exactly the water that would have passed the body's height while it was there (`FallDef.blocked`: a parcel at y now passed y_block at time − (travel(y) − travel(y_block))). So it hangs straight down below a body that holds still; once it moves or leaves, the water above falls back in and the cut-off gap falls away with the flow, speeding up like the foam. A block ends when the body moves half a radius; it remembers where the body was then, and the gap slides from the start to the end position over the block's time, so a moving body cuts **one smooth band** (the first try left a white staircase). Up to 24 blocks; they go once their gap leaves the bottom. `gap_size` is now the half width × the body's radius (1.1); the white rim stays.
+- **Top:** nothing is cut in the top `cut_from` px (40); a body up there still splashes.
+- Tests (now 32): blocked water is below the body, falls away after it leaves; a gap only under it (not above or beside), refilling once it leaves and gone later; the top isn't cut; blocks are capped and one stays open per body; a moving body's band is between where it was, not at the ends.
+- Checked in rail: holding still, a clean gap straight down; flying across, one diagonal band falling away behind.

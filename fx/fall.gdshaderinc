@@ -45,10 +45,12 @@ uniform vec4 ink_color : source_color = vec4(0.04, 0.06, 0.09, 1.0);
 uniform bool self_lit = false;
 uniform float refract = 0.0;   // screen px
 uniform float clear = 0.0;
-// Gaps where bodies flew through (WF3): xy in the sheet's UV space, z the radius now, w 1 when
-// joined to the gap before it (a tunnel along a body's path, as wide as the narrower end).
-uniform vec4 gaps[16];
-uniform int gap_count = 0;
+// Where bodies blocked the water (WF3): x, half width, y (the sheet's UV space), t0; block_ends: t1
+// (the clock) and x1 (where it was at t1: the gap slides from x to x1). The gap is the water that
+// would have passed y between t0 and t1 (FallDef.blocked).
+uniform vec4 blocks[24];
+uniform vec2 block_ends[24];
+uniform int block_count = 0;
 uniform float gap_rim = 4.0;
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
@@ -131,20 +133,20 @@ void fragment() {
 		float reach = half_w + far_mist * 0.8 * clamp(1.0 - above / max(mh, 1.0), 0.0, 1.0);
 		mist = (above > -6.0 && above < mh && abs(x) < reach) ? 1.0 : 0.0;
 	}
-	// Gaps: holes where bodies passed, edged with white.
+	// Gaps: the water bodies blocked, below them, falling away with the flow; edged with white.
+	// Distance (px, negative inside): across to the sides; up and down from the flow (time × speed).
 	float gap = 1e6;
-	for (int i = 0; i < 16; i++) {
-		if (i >= gap_count) {
+	float v_here = sqrt(speed * speed + 2.0 * accel * max(y, 0.0));
+	for (int i = 0; i < 24; i++) {
+		if (i >= block_count) {
 			break;
 		}
-		vec4 g = gaps[i];
-		gap = min(gap, distance(UV, g.xy) - g.z);
-		if (g.w > 0.5 && i > 0) {
-			vec4 h = gaps[i - 1];
-			vec2 ab = g.xy - h.xy;
-			float t = clamp(dot(UV - h.xy, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
-			gap = min(gap, distance(UV, h.xy + ab * t) - min(g.z, h.z));
-		}
+		vec4 b = blocks[i];
+		float passed = time - (tr - travel(b.z));
+		vec2 e = block_ends[i];
+		float dy = max(b.w - passed, passed - e.x) * v_here;
+		float k = e.x < 1e8 && e.x > b.w ? clamp((passed - b.w) / (e.x - b.w), 0.0, 1.0) : 0.0;
+		gap = min(gap, max(max(abs(x - mix(b.x, e.y, k)) - b.y, dy), b.z - y));
 	}
 	gap += (n - 0.5) * gap_rim;
 	if (gap < 0.0) {

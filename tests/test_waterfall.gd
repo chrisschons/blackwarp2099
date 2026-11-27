@@ -261,37 +261,6 @@ func test_bottom_effects_fit_the_width_and_leave_the_original() -> void:
 
 # WF3: through it, size and sound.
 
-func test_a_gap_opens_where_a_body_passed_and_closes() -> void:
-	var s: Array = _scene(1000.0)
-	var f: Waterfall = s[2]
-	var at: Vector2 = Vector2(5.0, 150.0)
-	assert_bool(f.gap_at(at)).is_false()
-	f.add_gap(at, 20.0)
-	assert_bool(f.gap_at(at)).is_true()
-	assert_bool(f.gap_at(at + Vector2(15.0, 0.0))).is_true()
-	assert_bool(f.gap_at(at + Vector2(40.0, 0.0))).is_false()
-	f.step_gaps(f.L().gap_close * 0.5)
-	assert_bool(f.gap_at(at)).is_true()  # still open halfway
-	f.step_gaps(f.L().gap_close * 0.6)
-	assert_bool(f.gap_at(at)).is_false()
-	assert_int(f.gaps.size()).is_equal(0)
-
-
-func test_gap_radius_closes_slowly_then_shuts() -> void:
-	assert_float(FallDef.gap_radius(20.0, 0.0, 0.5)).is_equal(20.0)
-	assert_float(FallDef.gap_radius(20.0, 0.25, 0.5)).is_equal_approx(15.0, EPS)
-	assert_float(FallDef.gap_radius(20.0, 0.5, 0.5)).is_equal(0.0)
-	assert_float(FallDef.gap_radius(20.0, 2.0, 0.5)).is_equal(0.0)
-
-
-func test_gaps_are_capped() -> void:
-	var s: Array = _scene(1000.0)
-	var f: Waterfall = s[2]
-	for i: int in Waterfall.MAX_GAPS + 5:
-		f.add_gap(Vector2(0.0, 20.0 * i), 10.0)
-	assert_int(f.gaps.size()).is_equal(Waterfall.MAX_GAPS)
-
-
 func test_far_fall_plays_no_particles() -> void:
 	var s: Array = _scene(1000.0)
 	var f: Waterfall = s[2]
@@ -378,13 +347,78 @@ func test_occlusion_rect_covers_the_sheet() -> void:
 	assert_float(r.size.x).is_greater_equal(f.width)
 
 
-func test_one_bodys_gaps_join_into_a_tunnel() -> void:
+func test_blocked_water_is_below_the_body_and_falls_away() -> void:
+	var v0: float = 160.0
+	var a: float = 900.0
+	# Blocked from t 0, still there at t 1: everything below that has fallen since is missing.
+	assert_bool(FallDef.blocked(300.0, 100.0, 0.0, INF, 1.0, v0, a)).is_true()
+	assert_bool(FallDef.blocked(90.0, 100.0, 0.0, INF, 1.0, v0, a)).is_false()  # above it
+	# Just after it arrived, only the water near it is missing (the old water below still falls).
+	var dt: float = 0.05
+	var front: float = 100.0 + 0.5 * (FallDef.speed_at(100.0, v0, a)) * dt
+	assert_bool(FallDef.blocked(102.0, 100.0, 0.0, INF, dt, v0, a)).is_true()
+	assert_bool(FallDef.blocked(front + 60.0, 100.0, 0.0, INF, dt, v0, a)).is_false()
+	# It left at t 1: by t 1.1 the water above has fallen back in right under it, the gap is lower.
+	assert_bool(FallDef.blocked(102.0, 100.0, 0.0, 1.0, 1.1, v0, a)).is_false()
+	var found: bool = false
+	for y: float in range(110, 2000, 10):
+		found = found or FallDef.blocked(y, 100.0, 0.0, 1.0, 1.1, v0, a)
+	assert_bool(found).is_true()
+
+
+func test_a_gap_only_under_the_body() -> void:
 	var s: Array = _scene(1000.0)
 	var f: Waterfall = s[2]
-	f.add_gap(Vector2(-30.0, 200.0), 12.0, 1)
-	f.add_gap(Vector2(30.0, 200.0), 12.0, 1)
-	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_true()  # between them
-	f.gaps.clear()
-	f.add_gap(Vector2(-30.0, 200.0), 12.0, 1)
-	f.add_gap(Vector2(30.0, 200.0), 12.0, 2)  # another body: not joined
-	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_false()
+	f._t = 10.0
+	f.add_block(Vector2(0.0, 150.0), 15.0, 1)
+	f._t = 10.5
+	assert_bool(f.gap_at(Vector2(0.0, 200.0))).is_true()  # below
+	assert_bool(f.gap_at(Vector2(10.0, 250.0))).is_true()
+	assert_bool(f.gap_at(Vector2(0.0, 140.0))).is_false()  # above
+	assert_bool(f.gap_at(Vector2(30.0, 200.0))).is_false()  # beside
+	# It leaves: the water above falls back in under it; later the gap has gone off the bottom.
+	f.end_block(1)
+	f._t = 10.6
+	assert_bool(f.gap_at(Vector2(0.0, 152.0))).is_false()
+	f._t = 30.0
+	f.step_blocks()
+	assert_int(f.blocks.size()).is_equal(0)
+
+
+func test_the_top_is_never_cut() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	f.add_block(Vector2(0.0, f.L().cut_from - 1.0), 15.0, 1)
+	assert_int(f.blocks.size()).is_equal(0)
+	f.add_block(Vector2(0.0, f.L().cut_from + 1.0), 15.0, 1)
+	assert_int(f.blocks.size()).is_equal(1)
+
+
+func test_blocks_are_capped_and_one_open_per_body() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	for i: int in Waterfall.MAX_BLOCKS + 5:
+		f.add_block(Vector2(0.0, 100.0 + i), 10.0, 7)
+		f.end_block(7)
+	assert_int(f.blocks.size()).is_equal(Waterfall.MAX_BLOCKS)
+	assert_bool(f.open_block(7).is_empty()).is_true()
+	f.add_block(Vector2(0.0, 100.0), 10.0, 7)
+	assert_bool(f.open_block(7).is_empty()).is_false()
+
+
+
+func test_a_moving_body_cuts_a_sliding_band() -> void:
+	var s: Array = _scene(1000.0)
+	var f: Waterfall = s[2]
+	f._t = 10.0
+	f.add_block(Vector2(-40.0, 150.0), 8.0, 1)
+	f._t = 10.2
+	f.end_block(1, 40.0)  # moved from x -40 to 40 over 0.2 s
+	var l: FallDef = f.L()
+	# The water that passed y 150 halfway through (t 10.1) is missing around x 0, not at either end.
+	var t_mid: float = 10.1
+	var y: float = 300.0
+	f._t = t_mid + FallDef.travel_time(y, l.speed, l.accel) - FallDef.travel_time(150.0, l.speed, l.accel)
+	assert_bool(f.gap_at(Vector2(0.0, y))).is_true()
+	assert_bool(f.gap_at(Vector2(-40.0, y))).is_false()
+	assert_bool(f.gap_at(Vector2(40.0, y))).is_false()

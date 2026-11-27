@@ -11,8 +11,9 @@ extends Node2D
 ## Where it lands (WF2): its look's foam, mist and spray effects loop at the bottom (and a landing
 ## splash on terrain); on water, a foam band of flat patches spreads out on the surface and the water
 ## gets drawn-only ripples there (Water.stir: the springs are never pushed, so it stays calm).
-## WF3: bodies flying through part the sheet (gaps that close behind them, a splash going in and
-## out; `body_entered` / `body_exited` for a hazard later), shots crossing it splash, the bottom sways
+## WF3: bodies in the fall block the water (a gap below them that falls away with the flow once they
+## move on; never in its top `cut_from` px), it splashes off them all the while (`body_entered` /
+## `body_exited` for a hazard later), shots crossing it splash, the bottom sways
 ## with the wind, it runs wider and faster while the area is wet, and it roars by distance. On a back
 ## layer (`detail` AUTO) it's far: the shader alone, its mist drawn in the shader, no particles.
 ## `occlude` FADE or OUTLINE keeps the player readable behind a fall on a front layer.
@@ -101,17 +102,18 @@ const MAX_PATCHES: int = 48
 const BOTTOM_WIDTH: float = 60.0
 ## Most particles each bottom effect keeps at once (for a BOTTOM_WIDTH fall; wider: more).
 const BOTTOM_CAPS: Dictionary = { "foam": 80, "mist": 24, "spray": 40, "landing": 40 }
-## Gaps: at most this many (the shader's array), one stamped per body this often while inside.
-const MAX_GAPS: int = 16
-const GAP_EVERY: float = 0.03
+## Blocks: at most this many (the shader's array); a body that moves this many radii starts a new one.
+const MAX_BLOCKS: int = 24
+const BLOCK_MOVE: float = 0.5
 ## A medium fall (for the roar's size): this wide × this long.
 const ROAR_SIZE: float = 60.0 * 250.0
 const ROAR_UNDER: float = 0.35  ## the roar's gain with the player under water
 
-## Gaps where bodies passed: { p (the sheet's UV space), r, age, body (instance id), link (joined to
-## the gap before it: one tunnel along the body's path) }.
-var gaps: Array[Dictionary] = []
-var _inside: Dictionary = {}  ## body instance id → { body, stamp (s since its last gap) }
+## Where bodies blocked the water: { x, r (half width), y (the sheet's UV space), t0, t1 (the
+## clock when it started and ended; INF while the body's still there), body }. The gap is the water
+## that would have passed y between t0 and t1: it hangs below the body and falls away with the flow.
+var blocks: Array[Dictionary] = []
+var _inside: Dictionary = {}  ## body instance id → { body, splash (s since its last splash) }
 var _sway: float = 0.0  ## the bottom's sway now (px)
 var _wet: float = 0.0  ## the area's wetness, eased
 var _wet_t: float = 0.0
@@ -175,8 +177,8 @@ func _process(delta: float) -> void:
 		return
 	if _band != null:
 		_step_band(delta)
-	if not gaps.is_empty():
-		step_gaps(delta)
+	if not blocks.is_empty():
+		step_blocks()
 	_follow_wind(delta)
 	_follow_wet(delta)
 	_roar()
@@ -223,7 +225,7 @@ func covers_global(gp: Vector2) -> bool:
 	return on_sheet(to_sheet(to_local(gp)))
 
 
-## The bodies near it: going in or out splashes (and signals); inside, they stamp gaps.
+## The bodies near it: going in or out splashes (and signals); inside, they splash and block the water.
 func _watch_bodies(delta: float) -> void:
 	var c: Combat = Combat.current
 	if c == null:
@@ -238,6 +240,7 @@ func _watch_bodies(delta: float) -> void:
 		if not seen.has(id):
 			var b: Variant = _inside[id].body
 			_inside.erase(id)
+			end_block(id)
 			if is_instance_valid(b):
 				_splash_at((b as Node2D).global_position, 0.6)
 				body_exited.emit(b)
@@ -249,15 +252,24 @@ func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
 		return
 	var id: int = b.get_instance_id()
 	seen[id] = true
+	var l: FallDef = L()
 	if not _inside.has(id):
-		_inside[id] = { "body": b, "stamp": GAP_EVERY }
+		_inside[id] = { "body": b, "splash": l.splash_every }
 		_splash_at(b.global_position, 0.6)
 		body_entered.emit(b)
 	var st: Dictionary = _inside[id]
-	st.stamp += delta
-	if st.stamp >= GAP_EVERY:
-		st.stamp = 0.0
-		add_gap(uv, r * L().gap_size, id)
+	# The water keeps splashing off its top while it's in the fall.
+	st.splash += delta
+	if st.splash >= l.splash_every:
+		st.splash = 0.0
+		_splash_at(b.global_position + Vector2(0.0, -r), 0.35)
+	# It blocks the water: a gap below it. Moving on starts a new block (the old gap falls away).
+	var open: Dictionary = open_block(id)
+	if not open.is_empty() and (absf(uv.x - open.x) > r * BLOCK_MOVE or absf(uv.y - open.y) > r * BLOCK_MOVE):
+		end_block(id, uv.x)
+		open = {}
+	if open.is_empty():
+		add_block(uv, r * l.gap_size, id)
 
 
 func _splash_at(gp: Vector2, power: float) -> void:
@@ -279,56 +291,74 @@ func shot_through(from: Vector2, to: Vector2) -> bool:
 	return true
 
 
-## A gap at uv (the sheet's UV space), radius r; joined to the last one when it's the same body's.
-## The oldest goes past MAX_GAPS.
-func add_gap(uv: Vector2, r: float, body: int = 0) -> void:
-	var link: bool = body != 0 and not gaps.is_empty() and gaps[-1].body == body
-	gaps.append({ "p": uv, "r": r, "age": 0.0, "body": body, "link": link })
-	if gaps.size() > MAX_GAPS:
-		gaps.pop_front()
-		gaps[0].link = false
-	_send_gaps()
+## A body blocking the water at uv (the sheet's UV space), half as wide as `half_w`, from now on
+## (open until end_block). Nothing is cut above `cut_from` (the top of the fall).
+func add_block(uv: Vector2, half_w: float, body: int = 0) -> void:
+	if uv.y < L().cut_from:
+		return
+	blocks.append({ "x": uv.x, "x1": uv.x, "r": half_w, "y": uv.y, "t0": _t, "t1": INF, "body": body })
+	if blocks.size() > MAX_BLOCKS:
+		blocks.pop_front()
+	_send_blocks()
 
 
-## Ages the gaps; closed ones go.
-func step_gaps(delta: float) -> void:
-	var close: float = L().gap_close
-	for g: Dictionary in gaps:
-		g.age += delta
-	var n0: int = gaps.size()
-	gaps = gaps.filter(func(g: Dictionary) -> bool: return g.age < close)
-	if gaps.size() != n0 and not gaps.is_empty():
-		gaps[0].link = false  # (its partner closed)
-	_send_gaps()
+## Ends a body's open block now (it moved on or left): the water above falls again. `x_now`: where
+## it is now (the gap slides from the block's x to it over the block's time, so a moving body cuts one
+## smooth band); NAN: where it started.
+func end_block(body: int, x_now: float = NAN) -> void:
+	for b: Dictionary in blocks:
+		if b.body == body and b.t1 == INF:
+			b.t1 = _t
+			if not is_nan(x_now):
+				b.x1 = x_now
+	_send_blocks()
 
 
-## True when uv (the sheet's UV space) is inside an open gap (or the tunnel between two joined ones).
+## The body's open block, or an empty dictionary.
+func open_block(body: int) -> Dictionary:
+	for b: Dictionary in blocks:
+		if b.body == body and b.t1 == INF:
+			return b
+	return {}
+
+
+## Drops blocks whose gap has fallen off the bottom.
+func step_blocks() -> void:
+	var l: FallDef = L()
+	var n0: int = blocks.size()
+	blocks = blocks.filter(func(b: Dictionary) -> bool:
+		return b.t1 == INF or _t - b.t1 < FallDef.travel_time(fall_length + 20.0, l.speed, l.accel) - FallDef.travel_time(b.y, l.speed, l.accel))
+	if blocks.size() != n0:
+		_send_blocks()
+
+
+## True when uv (the sheet's UV space) is in a gap: water a body blocked, below it.
 func gap_at(uv: Vector2) -> bool:
-	var close: float = L().gap_close
-	for i: int in gaps.size():
-		var g: Dictionary = gaps[i]
-		var r: float = FallDef.gap_radius(g.r, g.age, close)
-		if uv.distance_to(g.p) < r:
+	var l: FallDef = L()
+	for b: Dictionary in blocks:
+		if not FallDef.blocked(uv.y, b.y, b.t0, b.t1, _t, l.speed, l.accel):
+			continue
+		var passed: float = _t - (FallDef.travel_time(uv.y, l.speed, l.accel) - FallDef.travel_time(b.y, l.speed, l.accel))
+		var k: float = clampf((passed - b.t0) / (b.t1 - b.t0), 0.0, 1.0) if b.t1 != INF and b.t1 > b.t0 else 0.0
+		if absf(uv.x - lerpf(b.x, b.x1, k)) < b.r:
 			return true
-		if g.link and i > 0:
-			var h: Dictionary = gaps[i - 1]
-			var q: Vector2 = Geometry2D.get_closest_point_to_segment(uv, h.p, g.p)
-			if uv.distance_to(q) < minf(r, FallDef.gap_radius(h.r, h.age, close)):
-				return true
 	return false
 
 
-func _send_gaps() -> void:
+func _send_blocks() -> void:
 	if _mat == null:
 		return
-	var close: float = L().gap_close
 	var arr: PackedVector4Array = PackedVector4Array()
-	arr.resize(MAX_GAPS)
-	for i: int in gaps.size():
-		var g: Dictionary = gaps[i]
-		arr[i] = Vector4(g.p.x, g.p.y, FallDef.gap_radius(g.r, g.age, close), 1.0 if g.link else 0.0)
-	_mat.set_shader_parameter(&"gaps", arr)
-	_mat.set_shader_parameter(&"gap_count", gaps.size())
+	var ends: PackedVector2Array = PackedVector2Array()
+	arr.resize(MAX_BLOCKS)
+	ends.resize(MAX_BLOCKS)
+	for i: int in blocks.size():
+		var b: Dictionary = blocks[i]
+		arr[i] = Vector4(b.x, b.r, b.y, b.t0)
+		ends[i] = Vector2(1e9 if b.t1 == INF else b.t1, b.x1)
+	_mat.set_shader_parameter(&"blocks", arr)
+	_mat.set_shader_parameter(&"block_ends", ends)
+	_mat.set_shader_parameter(&"block_count", blocks.size())
 
 
 ## The bottom leans with the area's wind there (eased; the sheet is redrawn when it moves).
