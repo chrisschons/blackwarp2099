@@ -4,8 +4,8 @@
 [ext_resource type="Resource" uid="uid://e8lr85qg4ujy" path="res://content/effects/fall-foam.tres" id="2_foam"]
 [ext_resource type="Resource" uid="uid://bqwk6tlryea5j" path="res://content/effects/fall-spray.tres" id="4_spray"]
 [ext_resource type="Resource" uid="uid://cekiwwowbq8tc" path="res://content/effects/fall-landing.tres" id="5_landing"]
-[ext_resource type="Resource" path="res://content/effects/splash.tres" id="6_enter"]
-[ext_resource type="Resource" path="res://content/effects/spray.tres" id="7_shot"]
+[ext_resource type="Resource" uid="uid://cvrkuenncs0e8" path="res://content/effects/splash.tres" id="6_enter"]
+[ext_resource type="Resource" uid="uid://cc476vu516caa" path="res://content/effects/spray.tres" id="7_shot"]
 
 [resource]
 script = ExtResource("1_fall")
@@ -22,10 +22,14 @@ edge_foam = 14.0
 foam_effect = ExtResource("2_foam")
 spray_effect = ExtResource("4_spray")
 landing_effect = ExtResource("5_landing")
+band_rate = 13.0
 enter_effect = ExtResource("6_enter")
 body_foam_effect = ExtResource("2_foam")
 shot_effect = ExtResource("7_shot")
-band_rate = 13.0
 under_alpha = 0.23
 light = Color(0.624, 0.878, 0.902, 1)
 under_speed = 2.7
+brush_width = 32.0
+brush_out = 12.0
+brush_thin = 6.0
+brush_long = 90.0
