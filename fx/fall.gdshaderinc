@@ -290,7 +290,7 @@ void fragment() {
 		a = top_fade > 0.0 ? base_alpha * smoothstep(0.0, top_fade, y) : base_alpha;
 		c = base_color.rgb;
 		vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y);
-		c = space_stars(c, sp);
+		c = space_stars(c, sp, SCREEN_PIXEL_SIZE.y / px);
 		c = space_dots(c, vec2(xn, y), vec2(xn, mix(y, flow, dot_flow)));
 		if (under_alpha > 0.0 && layer(xn, y, tr, under_speed, 0.0, 113.9) > foam_cut) {
 			// The under layer over the base (both see-through).

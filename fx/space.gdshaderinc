@@ -10,6 +10,7 @@ uniform int star_layers = 3;
 uniform float star_density = 12.0;   // stars per screen height (first layer)
 uniform vec4 star_cool : source_color = vec4(0.85, 0.92, 1.0, 1.0);
 uniform vec4 star_pink : source_color = vec4(1.0, 0.6, 0.85, 1.0);
+uniform float star_drift = 2.0;      // the stars move with the halftone's dot_drift × this (0: still)
 // Halftone: a dot grid in the piece's own space; each dot's size follows two octaves of drifting
 // noise. dots 0: off.
 uniform float dots = 0.0;            // the biggest dot, as a share of a full cell
@@ -21,12 +22,14 @@ uniform float dot_density = 0.5;     // how much the dots cover (0 sparse, 1 nea
 uniform vec2 dot_drift = vec2(0.0, -12.0);  // how the noise moves, px/s (y up is negative)
 uniform float dot_flow = 0.0;        // (falls) 0: the noise stays put; 1: it rides the flow
 
-// The stars over `c` at screen point sp (screen heights, aspect-correct).
-vec3 space_stars(vec3 c, vec2 sp) {
+// The stars over `c` at screen point sp (screen heights, aspect-correct); `sh_per_px`: screen heights
+// per world px here (SCREEN_PIXEL_SIZE.y / world px per screen px), so the drift (world px/s) moves them.
+vec3 space_stars(vec3 c, vec2 sp, float sh_per_px) {
 	if (!stars) {
 		return c;
 	}
-	return star_field(c, sp, star_layers, star_density, star_cool.rgb, star_pink.rgb, vec2(0.0));
+	vec2 move = dot_drift * star_drift * TIME * sh_per_px;
+	return star_field(c, sp - move, star_layers, star_density, star_cool.rgb, star_pink.rgb, vec2(0.0));
 }
 
 // The halftone over `c`: the grid at `grid` px, the noise read at `at` px (both the piece's space).

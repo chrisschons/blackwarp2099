@@ -306,6 +306,8 @@ func test_a_pool_takes_its_stars_and_halftone_from_a_fall_look() -> void:
 	assert_bool(m.get_shader_parameter(&"stars")).is_equal(look.stars)
 	assert_float(float(m.get_shader_parameter(&"dots"))).is_equal(look.dots)
 	assert_float(float(m.get_shader_parameter(&"dot_density"))).is_equal(look.dot_density)
+	assert_float(float(m.get_shader_parameter(&"star_drift"))).is_equal(look.star_drift)
+	assert_float(FallDef.new().star_drift).is_equal(2.0)
 	w.star_refract = 2.0
 	assert_float(float(m.get_shader_parameter(&"star_refract"))).is_equal(2.0)
 	w.queue_free()

@@ -161,6 +161,8 @@ const PINCH_Y: float = 40.0
 @export_range(1, 60, 0.5) var star_density: float = 12.0
 @export var star_cool: Color = Color(0.85, 0.92, 1.0)
 @export var star_pink: Color = Color(1.0, 0.6, 0.85)
+## The stars move with the halftone's dot_drift × this (2: twice as fast; 0: fixed to the screen).
+@export_range(0, 10, 0.1) var star_drift: float = 2.0
 
 @export_group("Oil")
 ## The oil film on the fall (plans/oil-and-tears.md OS2; content/oil/slick.tres). Empty: none (water).
@@ -463,7 +465,7 @@ static func brush_cut(d: float, width: float, out_px: float, fill: float = 0.5) 
 
 
 ## The space look's names (fx/space.gdshaderinc): its stars and halftone.
-const SPACE: PackedStringArray = ["stars", "star_layers", "star_density", "star_cool", "star_pink", "dots", "dot_color",
+const SPACE: PackedStringArray = ["stars", "star_layers", "star_density", "star_cool", "star_pink", "star_drift", "dots", "dot_color",
 	"dot_size", "dot_angle", "dot_scale", "dot_density", "dot_drift", "dot_flow"]
 
 

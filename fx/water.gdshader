@@ -81,7 +81,7 @@ void fragment() {
 	vec2 bend = (vec2(vnoise(rq + time * refraction_speed), vnoise(rq + 31.7 - time * refraction_speed)) - 0.5)
 		* 2.0 * refraction * SCREEN_PIXEL_SIZE * smoothstep(0.0, 16.0, d);
 	vec2 suv = SCREEN_UV + bend * star_refract;
-	vec3 spaced = space_dots(space_stars(water, vec2(suv.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, suv.y)), local, local);
+	vec3 spaced = space_dots(space_stars(water, vec2(suv.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, suv.y), SCREEN_PIXEL_SIZE.y / max(fwidth(world.x), 0.0001)), local, local);
 	water = mix(spaced, water, foam);
 	float y = clamp(SCREEN_UV.y, 0.0, 1.0);
 	if (lit) {
