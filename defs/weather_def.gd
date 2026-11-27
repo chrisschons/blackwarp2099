@@ -30,6 +30,15 @@ extends Resource
 @export_range(0, 2, 0.01) var drift_min: float = 0.5
 @export_range(0, 2, 0.01) var drift_max: float = 1.0
 
+@export_group("Over time")
+## The phases in order (RN3). After the last one the weather is over.
+@export var phases: Array[WeatherPhase] = []
+## Even a steady rain gets harder and softer: the rain × (1 ± pulse_amount × slow noise).
+@export_range(0, 1, 0.01) var pulse_amount: float = 0.2
+## Roughly how long one harder-softer swing takes.
+@export_range(0.1, 10, 0.1, "suffix:min") var pulse_minutes: float = 1.5
+@export var pulse_seed: float = 3.7
+
 @export_group("Look")
 ## The streak's ink.
 @export var ink: Color = Color(0.09, 0.1, 0.15, 0.9)
@@ -62,3 +71,76 @@ extends Resource
 @export_range(0, 50, 0.1) var splash_max: float = 6.0
 ## Haze added to the far layers at rain 1 (RN3).
 @export_range(0, 1, 0.01) var haze_max: float = 0.25
+
+
+# ---------------- over time (RN3) ----------------
+
+## How long the weather lasts (seconds).
+static func length(def: WeatherDef) -> float:
+	var total: float = 0.0
+	for p: WeatherPhase in def.phases:
+		total += p.minutes * 60.0
+	return total
+
+
+## The phase at t seconds in (-1: before or after).
+static func phase_index(def: WeatherDef, t: float) -> int:
+	if t < 0.0:
+		return -1
+	var acc: float = 0.0
+	for i: int in def.phases.size():
+		acc += def.phases[i].minutes * 60.0
+		if t < acc:
+			return i
+	return -1
+
+
+## When the phase at t ends (seconds; t itself when there's none).
+static func phase_end(def: WeatherDef, t: float) -> float:
+	var acc: float = 0.0
+	for p: WeatherPhase in def.phases:
+		acc += p.minutes * 60.0
+		if t < acc:
+			return acc
+	return t
+
+
+static func phase_name(def: WeatherDef, t: float) -> String:
+	var i: int = phase_index(def, t)
+	return def.phases[i].name if i >= 0 else ""
+
+
+## One channel (0 rain level, 1 wind, 2 size bias) at t, eased from phase to phase, 0 before and after.
+static func channel(def: WeatherDef, t: float, which: int) -> float:
+	if t < 0.0:
+		return 0.0
+	var acc: float = 0.0
+	var prev: float = 0.0
+	for p: WeatherPhase in def.phases:
+		var dur: float = p.minutes * 60.0
+		var v: float = p.level if which == 0 else (p.wind_level() if which == 1 else p.size_bias)
+		if t < acc + dur:
+			return lerpf(prev, v, WeatherPhase.eased((t - acc) / maxf(dur, 0.0001), p.ease))
+		acc += dur
+		prev = v
+	return 0.0
+
+
+## The rain at t seconds into the weather: the phases' level with the slow pulse on top, 0–1.
+static func rain_at(def: WeatherDef, t: float) -> float:
+	var env: float = channel(def, t, 0)
+	if env <= 0.0:
+		return 0.0
+	var i: int = phase_index(def, t)
+	var amt: float = def.pulse_amount * (def.phases[i].pulse if i >= 0 else 1.0)
+	var n: float = Rig._noise(t / maxf(def.pulse_minutes * 60.0, 1.0), def.pulse_seed) * 2.0 - 1.0
+	return clampf(env * (1.0 + amt * n), 0.0, 1.0)
+
+
+## The storm's wind at t (0–1; it can lead the rain: a gust front).
+static func wind_level_at(def: WeatherDef, t: float) -> float:
+	return clampf(channel(def, t, 1), 0.0, 1.0)
+
+
+static func size_bias_at(def: WeatherDef, t: float) -> float:
+	return clampf(channel(def, t, 2), 0.0, 1.0)

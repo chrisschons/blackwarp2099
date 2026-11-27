@@ -3,10 +3,11 @@ class_name Rain
 extends Node2D
 ## Rain (plans/rain.md RN1, RN2): three depth bands of streaks (far, mid, near; `bands`), each drawn
 ## by fx/rain.gdshader on a quad covering the view, parallaxing like a depth layer at its depth and
-## taking that depth's light and haze. The look is a curve of `intensity` (RainLook, from `def`).
-## Put one in an area; each band draws just in front of the deepest layer behind it. While it rains
-## the area's wind gets the storm's boost (Area.wind), and the rain reads that same wind across the
-## view (wind_row), so its gusts and sheets are the smoke's gusts. Only draws while playing.
+## taking that depth's light and haze. It shows the area's rain (Area.rain_now: the world's weather
+## × the area's exposure, or its override) with the weather's look (RainLook). Put one in each
+## outdoor area; each band draws just in front of the deepest layer behind it. While it rains the
+## area's wind gets the storm's boost (Area.wind), and the rain reads that same wind across the view
+## (wind_row), so its gusts and sheets are the smoke's gusts. Only draws while playing.
 ##
 ## Staying in the world: each band's `shear` moves with the camera (follow_shear) so a drop keeps
 ## its place as you fly around, and `fall` is added up and wraps without a jump.
@@ -17,19 +18,16 @@ const SHADER: Shader = preload("res://fx/rain.gdshader")
 const ROW_PERIOD: float = 64.0 * 20.0
 ## The quad reaches this far past the view (world px).
 const MARGIN: float = 64.0
-## The debug keys' step (ui/debug_hud.gd).
-const NUDGE: float = 0.1
 ## Wind samples across the view, per band.
 const ROW: int = 24
 
-## How hard it rains (0 dry, ~0.15 drizzle, ~0.4 moderate, ~0.7 heavy, 1 the worst). For testing
-## until the weather drives it (RN3); the debug keys - and = step it.
-@export_range(0, 1, 0.01) var intensity: float = 0.0
-## The look's curves. Empty: content/weather/steady-rain.tres.
+## A look of its own (RainLook's curves). Empty: the weather's.
 @export var def: WeatherDef
 ## The depth bands. Empty: far -800, mid -150, near +200 (RainBand.defaults).
 @export var bands: Array[RainBand] = []
 
+## How hard it rains here now (0 dry, ~0.15 drizzle, ~0.4 moderate, ~0.7 heavy, 1 the worst).
+var intensity: float = 0.0
 ## The base settings now (RainLook.settings at the view's centre), for the HUD.
 var look: Dictionary = {}
 var _bands: Array[Band] = []
@@ -64,14 +62,15 @@ class Band:
 
 	## One frame: `view` the world rect shown, `k` the band's depth scale, `wind` the area's wind
 	## settings, `t` the wind clock.
-	func step(delta: float, weather: WeatherDef, rain: float, wind: Dictionary, view: Rect2, k: float, t: float) -> void:
+	func step(delta: float, weather: WeatherDef, rain: float, wind: Dictionary, view: Rect2, k: float, t: float,
+			bias: float = 0.0) -> void:
 		var c: Vector2 = view.get_center()
 		var x0: float = Rain.band_point(view.position - Vector2(MARGIN, 0.0), c, k).x
 		var x1: float = Rain.band_point(view.end + Vector2(MARGIN, 0.0), c, k).x
 		row = Rain.wind_row(wind, x0, x1, c.y, t, ROW)
 		if bump.z > 0.0:
 			row = Rain.bumped(row, x0, x1, bump)
-		look = RainLook.band(RainLook.settings(weather, rain, row[ROW / 2].x), def)
+		look = RainLook.band(RainLook.settings(weather, rain, row[ROW / 2].x, bias), def)
 		fall = Rain.wrap_fall(fall + look.fall_speed * delta, def.cell.y)
 		if has_center:
 			shear = Rain.follow_shear(shear, tan(look.slant), center, c)
@@ -97,14 +96,10 @@ class Band:
 func _enter_tree() -> void:
 	add_to_group(&"rain")
 	_area = Area.current(self)
-	if _area != null and not Engine.is_editor_hint():
-		_area.weather_rain = self
 
 
 func _exit_tree() -> void:
 	if _area != null:
-		if _area.weather_rain == self:
-			_area.weather_rain = null
 		for b: Band in _bands:
 			_area.untrack_look(b.mat)
 
@@ -136,6 +131,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	intensity = _area.rain_now() if _area != null else 0.0
 	visible = intensity > 0.0
 	if not visible:
 		return
@@ -144,13 +140,15 @@ func _process(delta: float) -> void:
 	var v: float = float(cam.get(&"view")) if cam != null and cam.get(&"view") != null else r.size.y
 	var wind: Dictionary = _area.wind() if _area != null else {}
 	var t: float = Area.wind_clock()
-	look = RainLook.settings(def, intensity, Area.wind_from(wind, r.get_center(), t).x)
+	var weather: WeatherDef = def if def != null else _area.weather_now()
+	var bias: float = _area.size_bias_now()
+	look = RainLook.settings(weather, intensity, Area.wind_from(wind, r.get_center(), t).x, bias)
 	_rect = r.grow(MARGIN)
 	for i: int in _bands.size():
 		var b: Band = _bands[i]
 		_items[i].visible = b.def.on
 		if b.def.on:
-			b.step(delta, def, intensity, wind, r, band_scale(b.def.depth, v, Tune.parallax), t)
+			b.step(delta, weather, intensity, wind, r, band_scale(b.def.depth, v, Tune.parallax), t, bias)
 			_items[i].queue_redraw()
 
 
@@ -226,17 +224,6 @@ static func follow_shear(shear: float, slant_tan: float, from: Vector2, to: Vect
 static func wrap_fall(fall: float, cell_h: float) -> float:
 	var period: float = ROW_PERIOD * cell_h
 	return fmod(fall, period) if fall >= period else fall
-
-
-## Every Rain in the tree a step harder or softer (the debug keys); the new intensity.
-static func nudge(tree: SceneTree, by: float) -> float:
-	var out: float = -1.0
-	for n: Node in tree.get_nodes_in_group(&"rain"):
-		var r: Rain = n as Rain
-		if r != null:
-			r.intensity = clampf(snappedf(r.intensity + by, 0.01), 0.0, 1.0)
-			out = r.intensity
-	return out
 
 
 ## The first Rain in the tree, or null (the HUD's readout).

@@ -2,13 +2,16 @@ extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
 ## F6: the spark stress test (500 sparks at once).
 ## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
-## (level 1, no ink or scrap). - and =: the area's rain a step softer / harder (debug builds).
+## (level 1, no ink or scrap). Weather (debug builds): - and = set the rain by hand a step softer /
+## harder, 0 back to the weather, 9 the next weather now, 8 skip a phase, 7 weather 10× faster.
 ## The keys work while it's hidden.
 
 const STRESS: int = 2000
 const SPARK_STRESS: int = 500
 ## F9 pokes the water under the player this hard (shift+F9 pulls it up).
 const WATER_POKE: float = 12.0
+## The - and = keys' rain step.
+const RAIN_STEP: float = 0.1
 
 
 ## Start hidden (F1 shows it).
@@ -36,9 +39,12 @@ func _process(_delta: float) -> void:
 	text += "\ntime %02d:%02d%s   ([ ]: an hour back / on)" % [int(WorldTime.hour()), int(fmod(WorldTime.hour(), 1.0) * 60.0),
 		"   (held)" if WorldTime.held() else ""]
 	var rain: Rain = Rain.first(get_tree())
-	if rain != null:
-		text += "\nrain %.2f   (- =: softer / harder)%s" % [rain.intensity,
-			"\n" + RainLook.describe(rain.look) if rain.intensity > 0.0 and not rain.look.is_empty() else ""]
+	var here: Area = Area.current(c)
+	if here != null:
+		text += "\n%s   here %.2f   (- = by hand, 0 weather, 9 next, 8 skip phase, 7 ×10)" % [WorldWeather.describe(),
+			here.rain_now()]
+	if rain != null and rain.intensity > 0.0 and not rain.look.is_empty():
+		text += "\n" + RainLook.describe(rain.look)
 	if HitchLog.count > 0:
 		text += "\nhitches %d   last: %s" % [HitchLog.count, HitchLog.last.substr(0, 160)]
 	var room: Area = Area.current(c)
@@ -70,8 +76,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			w.poke(w.to_local(at).x, WATER_POKE * (-1.0 if k.shift_pressed else 1.0))
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
 		Run.surge = 1.0
-	if k != null and k.pressed and OS.is_debug_build() and k.keycode in [KEY_MINUS, KEY_EQUAL]:  # the rain
-		Rain.nudge(get_tree(), Rain.NUDGE * (1.0 if k.keycode == KEY_EQUAL else -1.0))
+	if k != null and k.pressed and OS.is_debug_build():
+		_weather_key(k)
 	if k != null and k.pressed and k.keycode == KEY_BRACKETLEFT:  # the clock an hour back / on
 		WorldTime.set_hour(WorldTime.hour() - 1.0)
 	if k != null and k.pressed and k.keycode == KEY_BRACKETRIGHT:
@@ -87,6 +93,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		var layer: CanvasLayer = owner.get_node_or_null("Halftone")
 		if layer != null:
 			layer.visible = not layer.visible
+
+
+## The weather's debug keys.
+func _weather_key(k: InputEventKey) -> void:
+	match k.keycode:
+		KEY_MINUS, KEY_EQUAL:  # the rain by hand
+			var now: float = WorldWeather.rain()
+			WorldWeather.debug_rain = clampf(snappedf(now + RAIN_STEP * (1.0 if k.keycode == KEY_EQUAL else -1.0), 0.01), 0.0, 1.0)
+		KEY_0:
+			WorldWeather.debug_rain = -1.0
+		KEY_9:
+			if not k.echo:
+				WorldWeather.debug_rain = -1.0
+				WorldWeather.next_now()
+		KEY_8:
+			if not k.echo:
+				WorldWeather.skip_phase()
+		KEY_7:
+			if not k.echo:
+				WorldWeather.speed = 1.0 if WorldWeather.speed > 1.0 else 10.0
 
 
 func c_player_refresh() -> void:

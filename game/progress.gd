@@ -30,6 +30,8 @@ var flags: Dictionary = {}
 var cleared: Dictionary = {}
 ## The world clock's hour, 0–24 (WorldTime runs it).
 var hour: float = START_HOUR
+## The world's weather (WorldWeather runs it): { id, t, dry }. Empty: a new game.
+var weather: Dictionary = {}
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH
 
@@ -86,6 +88,7 @@ func reset() -> void:
 	flags = {}
 	cleared = {}
 	hour = START_HOUR
+	weather = {}
 	changed.emit()
 
 
@@ -126,6 +129,7 @@ func to_dict() -> Dictionary:
 		"flags": flags,
 		"cleared": cleared,
 		"hour": hour,
+		"weather": weather,
 	}
 
 
@@ -140,6 +144,9 @@ func from_dict(d: Dictionary) -> void:
 	at = str(d.get("at", ""))
 	visited = _strings(d.get("visited", []))
 	hour = fposmod(float(d.get("hour", START_HOUR)), 24.0)
+	var w: Variant = d.get("weather", {})
+	weather = { "id": str(w.get("id", "")), "t": float(w.get("t", 0.0)), "dry": float(w.get("dry", -1.0)) } \
+		if w is Dictionary and not (w as Dictionary).is_empty() else {}
 	flags = d.get("flags", {}) if d.get("flags") is Dictionary else {}
 	cleared = {}
 	var c: Variant = d.get("cleared", {})

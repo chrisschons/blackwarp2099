@@ -169,3 +169,136 @@ func test_band_draws_in_front_of_the_deepest_layer_behind_it() -> void:
 	assert_int(Rain.z_for(-800.0, layers)).is_equal(-200)
 	assert_int(Rain.z_for(250.0, layers)).is_equal(200)
 	assert_int(Rain.z_for(-2000.0, layers)).is_equal(-201)
+
+
+# ---------------- RN3: weather over time ----------------
+
+const STEADY: String = "res://content/weather/steady-rain.tres"
+const STORM: String = "res://content/weather/storm.tres"
+
+
+func _phased() -> WeatherDef:
+	var d: WeatherDef = WeatherDef.new()
+	d.pulse_amount = 0.0
+	d.phases = [WeatherPhase.make("onset", 1.0, 0.3), WeatherPhase.make("peak", 2.0, 0.8),
+		WeatherPhase.make("tail", 1.0, 0.0)] as Array[WeatherPhase]
+	return d
+
+
+func test_rain_is_zero_before_and_after() -> void:
+	for d: WeatherDef in [_phased(), load(STEADY), load(STORM)]:
+		assert_float(WeatherDef.rain_at(d, -1.0)).is_equal(0.0)
+		assert_float(WeatherDef.rain_at(d, 0.0)).is_equal(0.0)
+		assert_float(WeatherDef.rain_at(d, WeatherDef.length(d))).is_equal(0.0)
+		assert_float(WeatherDef.rain_at(d, WeatherDef.length(d) + 100.0)).is_equal(0.0)
+
+
+func test_each_phase_reaches_its_level_at_its_end() -> void:
+	var d: WeatherDef = _phased()
+	assert_float(WeatherDef.length(d)).is_equal_approx(240.0, EPS)
+	assert_float(WeatherDef.rain_at(d, 60.0)).is_equal_approx(0.3, EPS)
+	assert_float(WeatherDef.rain_at(d, 180.0)).is_equal_approx(0.8, EPS)
+	assert_float(WeatherDef.rain_at(d, 239.999)).is_less(0.001)
+	assert_float(WeatherDef.rain_at(d, 30.0)).is_between(0.0, 0.3)
+
+
+func test_pulse_stays_inside_zero_and_one() -> void:
+	for d: WeatherDef in [load(STEADY), load(STORM)]:
+		var big: WeatherDef = (d as WeatherDef).duplicate()
+		big.pulse_amount = 1.0
+		var length: float = WeatherDef.length(big)
+		for i: int in 400:
+			var r: float = WeatherDef.rain_at(big, length * i / 400.0)
+			assert_float(r).is_between(0.0, 1.0)
+
+
+func test_steady_rain_never_sheets() -> void:
+	var d: WeatherDef = load(STEADY)
+	for i: int in 300:
+		var r: float = WeatherDef.rain_at(d, WeatherDef.length(d) * i / 300.0)
+		assert_float(RainLook.sheet_strength(d, r)).is_equal(0.0)
+
+
+func test_storms_wind_leads_its_rain() -> void:
+	var d: WeatherDef = load(STORM)
+	var first_wind: float = -1.0
+	var first_rain: float = -1.0
+	for i: int in 2000:
+		var t: float = i * 0.5
+		if first_wind < 0.0 and WeatherDef.wind_level_at(d, t) > 0.2:
+			first_wind = t
+		if first_rain < 0.0 and WeatherDef.rain_at(d, t) > 0.01:
+			first_rain = t
+	assert_float(first_wind).is_greater_equal(0.0)
+	assert_float(first_rain - first_wind).is_greater(10.0)
+	# The storm's first drops are big ones.
+	var big_t: float = 0.35 * 60.0 + 0.45 * 60.0
+	assert_float(RainLook.size(d, WeatherDef.rain_at(d, big_t), WeatherDef.size_bias_at(d, big_t))) \
+		.is_greater(RainLook.size(d, WeatherDef.rain_at(d, big_t)) + 0.3)
+
+
+func test_exposure_zero_shows_no_rain() -> void:
+	assert_float(Area.area_rain(Area.WeatherOverride.WORLD, 0.0, 0.9, 0.6)).is_equal(0.0)
+	assert_float(Area.area_rain(Area.WeatherOverride.WORLD, 0.5, 0.8, 0.6)).is_equal_approx(0.4, EPS)
+	assert_float(Area.area_rain(Area.WeatherOverride.WORLD, 1.0, 0.8, 0.6)).is_equal_approx(0.8, EPS)
+
+
+func test_an_override_wins_over_the_world() -> void:
+	assert_float(Area.area_rain(Area.WeatherOverride.DRY, 1.0, 0.9, 0.6)).is_equal(0.0)
+	assert_float(Area.area_rain(Area.WeatherOverride.FIXED, 1.0, 0.0, 0.6)).is_equal_approx(0.6, EPS)
+	assert_float(Area.area_rain(Area.WeatherOverride.FIXED, 1.0, 0.9, 0.6)).is_equal_approx(0.6, EPS)
+
+
+func test_save_and_load_keep_the_weather() -> void:
+	var p: Node = auto_free(load("res://game/progress.gd").new())
+	var storm: WeatherDef = load(STORM)
+	p.weather = { "id": storm.resource_path, "t": 200.5, "dry": 0.0 }
+	var q: Node = auto_free(load("res://game/progress.gd").new())
+	q.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())))
+	assert_dict(q.weather).is_equal(p.weather)
+	assert_float(WorldWeather.rain_of(q.weather)).is_equal_approx(WorldWeather.rain_of(p.weather), EPS)
+	assert_float(WorldWeather.rain_of(q.weather)).is_greater(0.5)  # 200 s in: the peak
+
+
+func _schedule() -> WeatherSchedule:
+	var s: WeatherSchedule = WeatherSchedule.new()
+	s.dry_min = 1.0
+	s.dry_max = 2.0
+	s.weathers = [load(STEADY), load(STORM)] as Array[WeatherDef]
+	s.weights = PackedFloat32Array([2.0, 1.0])
+	return s
+
+
+func test_schedule_never_starts_a_weather_during_a_weather() -> void:
+	var s: WeatherSchedule = _schedule()
+	var state: Dictionary = { "id": STORM, "t": 10.0, "dry": -50.0 }  # even with the dry spell long over
+	var rolls: Array[float] = [0.0, 0.0]  # would pick steady rain
+	for i: int in 100:
+		state = WorldWeather.advance(state, 5.0, s, rolls)
+		if state.id != "":
+			assert_str(state.id).is_equal(STORM)
+	var length: float = WeatherDef.length(load(STORM))
+	state = WorldWeather.advance({ "id": STORM, "t": length - 1.0, "dry": 0.0 }, 2.0, s, rolls)
+	assert_str(state.id).is_equal("")  # over: a dry spell
+	assert_float(state.dry).is_equal_approx(60.0, EPS)
+
+
+func test_schedule_dry_spell_then_a_weather_by_weight() -> void:
+	var s: WeatherSchedule = _schedule()
+	var state: Dictionary = WorldWeather.advance({}, 1.0, s, [1.0, 0.0] as Array[float])  # new game: 2 min dry
+	assert_str(state.id).is_equal("")
+	assert_float(state.dry).is_equal_approx(119.0, EPS)
+	state = WorldWeather.advance(state, 120.0, s, [0.0, 0.9] as Array[float])
+	assert_str(state.id).is_equal(STORM)
+	assert_object(s.pick(0.1)).is_same(load(STEADY))
+	assert_object(s.pick(0.6)).is_same(load(STEADY))
+	assert_object(s.pick(0.7)).is_same(load(STORM))
+
+
+func test_rain_haze_adds_to_the_background() -> void:
+	var base: AtmosphereDef = AtmosphereDef.new()
+	assert_object(RainLook.rained(base, 0.0)).is_same(base)
+	var wet: AtmosphereDef = RainLook.rained(base, 0.2)
+	assert_int(wet.background_strength).is_equal(mini(100, base.background_strength + 20))
+	assert_float(wet.light_saturation).is_less(base.light_saturation)
+	assert_int(base.background_strength).is_equal(60)  # the base isn't changed

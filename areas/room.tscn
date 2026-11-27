@@ -24,6 +24,7 @@ size = Vector2(1000, 600)
 lock_camera = true
 atmosphere = SubResource("Resource_mawxg")
 category = 1
+rain_exposure = 0.0
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 script = ExtResource("3_3jffu")

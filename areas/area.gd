@@ -64,9 +64,19 @@ const OUTLINE_PX: float = 3.0
 @export_range(0, 1, 0.01) var gust_strength: float = 0.0
 @export_range(20, 5000, 10, "suffix:px") var gust_scale: float = 600.0
 @export_range(0, 2000, 10, "suffix:px/s") var gust_speed: float = 200.0
+@export_group("Weather")
+## How much of the world's weather reaches here (WorldWeather): 1 outdoors, 0 for rooms and
+## underground, in between for somewhere sheltered.
+@export_range(0, 1, 0.01) var rain_exposure: float = 1.0
+## World: the world's weather. Fixed: always `override_weather` at `override_rain` (a story beat,
+## a place where it always rains). Dry: never rains here.
+@export var weather_override: WeatherOverride = WeatherOverride.WORLD
+@export var override_weather: WeatherDef
+@export_range(0, 1, 0.01) var override_rain: float = 0.6
 @export_group("")
 
 enum Category { NORMAL, PEACEFUL }
+enum WeatherOverride { WORLD, FIXED, DRY }
 enum TimeMode { LIVE, HELD, FIXED }
 ## The clock moves this many hours before the look is redrawn.
 const TIME_STEP: float = 0.01
@@ -75,15 +85,17 @@ const TIME_STEP: float = 0.01
 var solids: Solids = Solids.new()
 ## Its bodies of water (each Water adds itself while it's in the area). See water_at.
 var waters: Array[Water] = []
-## The area's Rain (it registers itself): while it rains, wind() adds the storm's wind.
-var weather_rain: Rain
 var _layers: Array[DepthLayer] = []
 var _outlined: Dictionary = {}  ## DepthLayer → Array[AreaShape] with outlines
 ## The air: a zone's eases in over AIR_EASE seconds while the player is inside it.
 const AIR_EASE: float = 0.6
 var _air_zone: ZoomZone
 var _air_k: float = 0.0
-var _air_drawn: Array = [null, -1.0]  ## the zone and k last put on the layers
+var _air_drawn: Array = [null, -1.0, -1.0]  ## the zone, k and rain haze last put on the layers
+## The rain's haze in use (RainLook.haze_add, in steps of HAZE_STEP).
+var _haze_drawn: float = 0.0
+## The rain haze moves this much before the look is redrawn.
+const HAZE_STEP: float = 0.01
 var _default_air: AtmosphereDef
 var _air_queued: bool = false
 var _air_mats: Dictionary = {}  ## layer (DepthLayer, Parallax2D or Backdrop) → its ShaderMaterial
@@ -215,6 +227,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	WorldTime.tick(delta)
+	WorldWeather.tick(delta)
 	_follow_time()
 	_ease_air(delta)
 	if _layers.is_empty():
@@ -243,9 +256,11 @@ func _ease_air(delta: float) -> void:
 			_air_zone = want
 	elif _air_zone != null:
 		_air_k = minf(1.0, _air_k + delta / AIR_EASE)
-	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k):
+	var haze: float = snappedf(RainLook.haze_add(weather_now(), rain_now()), HAZE_STEP)
+	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k) and is_equal_approx(_air_drawn[2], haze):
 		return
-	_air_drawn = [_air_zone, _air_k]
+	_air_drawn = [_air_zone, _air_k, haze]
+	_haze_drawn = haze
 	show_air(_air_zone.atmosphere if _air_zone != null else air(), _air_k)
 
 
@@ -255,7 +270,7 @@ func _follow_time() -> void:
 		return
 	if absf(angle_difference(WorldTime.hour() * TAU / 24.0, _time_hour * TAU / 24.0)) * 24.0 / TAU >= TIME_STEP:
 		_time_air = null
-		_air_drawn = [null, -1.0]
+		_air_drawn = [null, -1.0, -1.0]
 
 
 ## How bright glow things are now (the look's glow, with a zone's blend): LampGlow reads it.
@@ -267,6 +282,7 @@ func glow_now() -> float:
 func show_air(to: AtmosphereDef, w: float) -> void:
 	HitchLog.note(&"air", "redraw")
 	var now: AtmosphereDef = air() if w <= 0.0 else (to if w >= 1.0 else AtmosphereDef.mix(air(), to, w))
+	now = RainLook.rained(now, _haze_drawn)
 	for layer: Node in _air_mats:
 		AtmosphereDef.set_look(_air_mats[layer], now.look(depth_of(layer)))
 		if layer is Backdrop:
@@ -369,7 +385,7 @@ func apply_air() -> void:
 	for root: CanvasItem in play_roots(self):
 		light_tree(root, _play_mat, true)
 		_play_roots[root] = true
-	_air_drawn = [null, -1.0]
+	_air_drawn = [null, -1.0, -1.0]
 
 
 ## The play layer's top items under `n`: depth-0 layers, and every other CanvasItem branch that
@@ -522,10 +538,49 @@ func wind() -> Dictionary:
 	if wind_strength > 0.0:
 		w = { "direction": wind_direction, "strength": wind_strength, "gust": gust_strength, "scale": gust_scale,
 			"speed": gust_speed }
-	if weather_rain != null and is_instance_valid(weather_rain) and weather_rain.intensity > 0.0:
-		return wind_with_weather(w, weather_rain.def if weather_rain.def != null else RainLook.DEFAULT,
-			weather_rain.intensity)
+	var level: float = wind_level_now()
+	if level > 0.0:
+		return wind_with_weather(w, weather_now(), level)
 	return w
+
+
+## The rain here now (0–1): the world's × rain_exposure, unless the area overrides.
+func rain_now() -> float:
+	if Engine.is_editor_hint():
+		return 0.0
+	return area_rain(weather_override, rain_exposure, WorldWeather.rain(), override_rain)
+
+
+## The storm's wind here now (0–1), the same way.
+func wind_level_now() -> float:
+	if Engine.is_editor_hint():
+		return 0.0
+	return area_rain(weather_override, rain_exposure, WorldWeather.wind_level(), override_rain)
+
+
+## Bigger drops than the rain would give (a storm's first drops).
+func size_bias_now() -> float:
+	if Engine.is_editor_hint():
+		return 0.0
+	return WorldWeather.size_bias() if weather_override == WeatherOverride.WORLD else 0.0
+
+
+## The weather whose look and wind are in use here (never null).
+func weather_now() -> WeatherDef:
+	var w: WeatherDef = override_weather if weather_override == WeatherOverride.FIXED \
+		else (null if Engine.is_editor_hint() else WorldWeather.current())
+	return w if w != null else RainLook.DEFAULT
+
+
+## What an area shows of the world's `world` (rain or wind level): dry overrides give 0, fixed
+## ones their own level, the rest the world's; all × exposure.
+static func area_rain(override: WeatherOverride, exposure: float, world: float, fixed: float) -> float:
+	match override:
+		WeatherOverride.DRY:
+			return 0.0
+		WeatherOverride.FIXED:
+			return clampf(fixed * exposure, 0.0, 1.0)
+	return clampf(world * exposure, 0.0, 1.0)
 
 
 ## Wind settings (see wind()) with a weather's wind on top at intensity `rain`: `wind_boost × rain`

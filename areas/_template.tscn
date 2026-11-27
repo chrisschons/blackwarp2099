@@ -14,7 +14,8 @@ script = ExtResource("2_8xg5m")
 [node name="new_room" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
-To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200)."
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200).
+Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
 script = ExtResource("1_hcgcv")
 id = &"new-room"
 size = Vector2(2400, 1200)

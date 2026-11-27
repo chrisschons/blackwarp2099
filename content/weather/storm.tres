@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="WeatherDef" format=3]
+
+[ext_resource type="Script" path="res://defs/weather_def.gd" id="1_wd"]
+[ext_resource type="Script" path="res://defs/weather_phase.gd" id="2_ph"]
+
+[sub_resource type="Resource" id="front"]
+script = ExtResource("2_ph")
+name = "gust front"
+minutes = 0.35
+level = 0.0
+wind = 0.6
+ease = 2
+
+[sub_resource type="Resource" id="big"]
+script = ExtResource("2_ph")
+name = "big drops"
+minutes = 0.5
+level = 0.08
+wind = 0.7
+size_bias = 0.7
+
+[sub_resource type="Resource" id="build"]
+script = ExtResource("2_ph")
+name = "build"
+minutes = 1.0
+level = 0.8
+wind = 0.9
+ease = 2
+
+[sub_resource type="Resource" id="peak"]
+script = ExtResource("2_ph")
+name = "peak"
+minutes = 3.0
+level = 0.85
+wind = 1.0
+pulse = 1.6
+
+[sub_resource type="Resource" id="ease"]
+script = ExtResource("2_ph")
+name = "easing off"
+minutes = 2.0
+level = 0.2
+wind = 0.35
+
+[sub_resource type="Resource" id="tail"]
+script = ExtResource("2_ph")
+name = "drizzle"
+minutes = 4.0
+level = 0.0
+wind = 0.0
+ease = 2
+
+[resource]
+script = ExtResource("1_wd")
+phases = Array[ExtResource("2_ph")]([SubResource("front"), SubResource("big"), SubResource("build"), SubResource("peak"), SubResource("ease"), SubResource("tail")])
+pulse_amount = 0.25
+pulse_minutes = 1.0
+pulse_seed = 11.3
+wind_boost = 200.0
+gust_boost = 0.5
