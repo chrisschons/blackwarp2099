@@ -17,4 +17,4 @@ edge_foam = 14.0
 band_rate = 0.0
 stir = 0.0
 dots = 0.7
-dot_color = Color(0.38, 0.12, 0.62, 1)
+dot_color = Color(0, 0, 0, 1)

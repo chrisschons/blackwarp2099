@@ -130,13 +130,14 @@ const PINCH_Y: float = 40.0
 @export_group("Halftone")
 ## Halftone over the base: a dot grid in the sheet's own space whose dots grow with slowly drifting
 ## smooth noise. `dots`: the biggest dot (share of a cell; 0: off); its colour; the grid's spacing and
-## angle; the noise's patch size and drift speed; how much the noise rides the flow (0: stays put).
+## angle; the noise's patch size and how it moves (px/s; (0, −12): slowly upward); how much the
+## noise rides the flow as well (0: not at all).
 @export_range(0, 1, 0.01) var dots: float = 0.0
 @export var dot_color: Color = Color.BLACK
 @export_range(2, 40, 0.5, "suffix:px") var dot_size: float = 7.0
 @export_range(0, 90, 1, "suffix:°") var dot_angle: float = 45.0
 @export_range(10, 1000, 1, "suffix:px") var dot_scale: float = 90.0
-@export_range(0, 2, 0.01) var dot_speed: float = 0.08
+@export var dot_drift: Vector2 = Vector2(0, -12)
 @export_range(0, 1, 0.01) var dot_flow: float = 0.0
 
 @export_group("Oil")
@@ -416,7 +417,7 @@ func apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter(&"gap_reach", gap_reach)
 	m.set_shader_parameter(&"gap_round", gap_round)
 	m.set_shader_parameter(&"mist_alpha", mist_alpha)
-	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_speed", "dot_flow"]:
+	for n: String in ["dots", "dot_color", "dot_size", "dot_angle", "dot_scale", "dot_drift", "dot_flow"]:
 		m.set_shader_parameter(StringName(n), get(n))
 	m.set_shader_parameter(&"film_on", film != null)
 	if film != null:
