@@ -49,9 +49,9 @@ uniform float clear = 0.0;
 // (the clock) and x1 (where it was at t1: the gap slides from x to x1). The gap is the water that
 // would have passed y between t0 and t1 (FallDef.blocked).
 uniform vec4 blocks[24];
-uniform vec2 block_ends[24];
+uniform vec4 block_ends[24];  // t1, x1, and 1 where the body's next / previous block carries straight on
 uniform int block_count = 0;
-uniform float gap_reach = 140.0;  // the gap narrows and shuts this far below the body (FallDef.gap_width)
+uniform float gap_reach = 280.0;  // the gap narrows and shuts this far below the body (FallDef.gap_width)
 uniform float gap_rim = 4.0;
 // Far falls (WF3): a flat mist this tall at the bottom, in foam colour at mist_alpha (0: off).
 uniform float far_mist = 0.0;
@@ -145,9 +145,14 @@ void fragment() {
 		}
 		vec4 b = blocks[i];
 		float passed = time - (tr - travel(b.z));
-		vec2 e = block_ends[i];
-		float dy = max(b.w - passed, passed - e.x) * v_here;
-		float k = e.x < 1e8 && e.x > b.w ? clamp((passed - b.w) / (e.x - b.w), 0.0, 1.0) : 0.0;
+		vec4 e = block_ends[i];
+		// Ends shared with the body's next or previous block are pushed out a little (along the
+		// same line), so the hand-over has no edge across the cut.
+		float over = (gap_rim + 6.0) / max(v_here, 1.0);
+		float d0 = (b.w - passed) - (e.z > 0.5 ? over : 0.0);
+		float d1 = (passed - e.x) - (e.w > 0.5 ? over : 0.0);
+		float dy = max(d0, d1) * v_here;
+		float k = e.x < 1e8 && e.x > b.w ? (passed - b.w) / (e.x - b.w) : 0.0;
 		float w = b.y * sqrt(clamp(1.0 - (y - b.z) / max(gap_reach, 1.0), 0.0, 1.0));
 		float g = max(max(abs(x - mix(b.x, e.y, k)) - w, dy), b.z - y);
 		if (g < gap) {
@@ -155,20 +160,16 @@ void fragment() {
 			rim_k = w / max(b.y, 0.0001);
 		}
 	}
+	// Smooth edges (anti-aliased, no noise): a thin diagonal cut with hard edges stair-steps.
 	float rim = gap_rim * rim_k;
-	gap += (n - 0.5) * rim;
-	if (gap < 0.0) {
-		cover = 0.0;
-	}
+	cover *= clamp(gap / px + 0.5, 0.0, 1.0);
+	float rim_a = gap < 1e5 ? clamp((rim - gap) / px + 0.5, 0.0, 1.0) : 0.0;
 	if (cover <= 0.0 && mist <= 0.0) {
 		discard;
 	}
 	// FallDef.foam_field.
 	float pinch = edge_foam * mix(PINCH, 1.0, smoothstep(0.0, PINCH_Y, y));
 	float field = clamp(n + rise(edge, pinch) + rise(y, lip_band) + rise(bottom, foam_band), 0.0, 1.0);
-	if (gap < rim) {
-		field = 1.0;  // the gap's white rim
-	}
 	bool crusty = vnoise(vec2(xn / crust_size, flow / crust_size)) > 1.0 - crust;
 
 	// FallDef.tone_at / alpha_of.
@@ -200,6 +201,10 @@ void fragment() {
 			a = mist_alpha + a * (1.0 - mist_alpha);
 		}
 	}
+
+	// The gap's white rim, blended over its anti-aliased edge.
+	c = mix(c, foam_color.rgb, rim_a);
+	a = mix(a, 1.0, rim_a);
 
 	float sy = clamp(SCREEN_UV.y, 0.0, 1.0);
 	if (lit && !self_lit) {

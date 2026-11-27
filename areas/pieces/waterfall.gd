@@ -296,7 +296,12 @@ func shot_through(from: Vector2, to: Vector2) -> bool:
 func add_block(uv: Vector2, half_w: float, body: int = 0) -> void:
 	if uv.y < L().cut_from:
 		return
-	blocks.append({ "x": uv.x, "x1": uv.x, "r": half_w, "y": uv.y, "t0": _t, "t1": INF, "body": body })
+	# Carrying straight on from the body's block that just ended: their shared end gets no rim.
+	var after: bool = not blocks.is_empty() and blocks[-1].body == body and blocks[-1].t1 == _t and body != 0
+	if after:
+		blocks[-1].cont_end = true
+	blocks.append({ "x": uv.x, "x1": uv.x, "r": half_w, "y": uv.y, "t0": _t, "t1": INF, "body": body,
+		"cont_start": after, "cont_end": false })
 	if blocks.size() > MAX_BLOCKS:
 		blocks.pop_front()
 	_send_blocks()
@@ -349,13 +354,14 @@ func _send_blocks() -> void:
 	if _mat == null:
 		return
 	var arr: PackedVector4Array = PackedVector4Array()
-	var ends: PackedVector2Array = PackedVector2Array()
+	var ends: PackedVector4Array = PackedVector4Array()
 	arr.resize(MAX_BLOCKS)
 	ends.resize(MAX_BLOCKS)
 	for i: int in blocks.size():
 		var b: Dictionary = blocks[i]
 		arr[i] = Vector4(b.x, b.r, b.y, b.t0)
-		ends[i] = Vector2(1e9 if b.t1 == INF else b.t1, b.x1)
+		ends[i] = Vector4(1e9 if b.t1 == INF else b.t1, b.x1, 1.0 if b.get("cont_start", false) else 0.0,
+			1.0 if b.get("cont_end", false) else 0.0)
 	_mat.set_shader_parameter(&"blocks", arr)
 	_mat.set_shader_parameter(&"block_ends", ends)
 	_mat.set_shader_parameter(&"block_count", blocks.size())

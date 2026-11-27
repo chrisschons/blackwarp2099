@@ -76,7 +76,7 @@ const PINCH_Y: float = 40.0
 @export_range(0, 400, 1, "suffix:px") var cut_from: float = 40.0
 ## The water closes back in below a body: the gap narrows on a curve and shuts this far below it
 ## (px; a rounded point, not a flat end).
-@export_range(10, 2000, 1, "suffix:px") var gap_reach: float = 140.0
+@export_range(10, 2000, 1, "suffix:px") var gap_reach: float = 280.0
 ## While a body's in the fall, the water splashes off its top this often (enter_effect, smaller).
 @export_range(0.02, 1, 0.01, "suffix:s") var splash_every: float = 0.08
 ## Played where a body goes in or comes out of the sheet (and smaller while it's in it), and where a
