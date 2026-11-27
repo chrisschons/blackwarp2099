@@ -3,8 +3,8 @@
 // halftone dots on the world grid (so the tear moves through the print); each dot is a hole onto the
 // other side, which is fixed to the screen (aspect-correct screen position + parallax_offset), so
 // it reads as a hole rather than a sticker: posterized drifting fog, layers of twinkling stars,
-// rare four-point sparkles. A thin glowing rim where the dots merge, and fringe dots tinted toward
-// it. `open` 0..1 sets the threshold: 0 nothing, low a scatter of dots, 1 the whole tear.
+// rare four-point sparkles. Black fringe dots; where they merge a solid black rim, then a solid
+// magenta inner ring, then the window. `open` 0..1 sets the threshold: 0 nothing, low a scatter of dots, 1 the whole tear.
 // TR2: with HALO defined (fx/tear_halo.gdshader) a halo outside the edge shows what's behind it
 // pulled toward the tear (the screen sampled with an offset along the field's gradient).
 // Included by fx/tear.gdshader and fx/tear_halo.gdshader (that one defines HALO first).
@@ -30,9 +30,13 @@ uniform float wobble_speed = 0.3;
 // The print.
 uniform float dot_size = 6.0;
 uniform float angle = 45.0;
-uniform float rim_width = 0.12;
-uniform vec4 rim_color : source_color = vec4(1.0, 0.55, 0.85, 1.0);
-uniform float fringe_tint = 0.6;
+uniform vec4 dot_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+// Two solid rings where the dots merge, in field-level units (field / the edge's level): the outer
+// one (rim) rim_width each side of the merge, then the inner one inner_width further in.
+uniform float rim_width = 0.1;
+uniform vec4 rim_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float inner_width = 0.25;
+uniform vec4 inner_color : source_color = vec4(1.0, 0.1, 0.72, 1.0);
 // The other side.
 uniform vec4 fog_a : source_color = vec4(0.07, 0.04, 0.16, 1.0);
 uniform vec4 fog_b : source_color = vec4(0.36, 0.17, 0.46, 1.0);
@@ -134,10 +138,22 @@ void fragment() {
 	float d = length(fract(g) - 0.5);
 	float aa = max(fwidth(d), 0.001);
 	float hole = (1.0 - smoothstep(r - aa, r + aa, d)) * step(0.001, r);
-	// The rim: where the dots merge.
-	float fr = thr * (1.0 + edge_softness * 0.92);
-	float rim = 1.0 - smoothstep(0.0, rim_width, abs(field - fr) / max(fr, 0.0001));
-	if (hole <= 0.0 && rim <= 0.0) {
+	// TearDef.bands: the dots (outside the rim), the solid rim, the solid inner ring, the window.
+	float q = field / thr;
+	float aq = max(fwidth(q), 0.0001);
+	float q_rim = 1.0 + edge_softness * 0.92;
+	float r_in = q_rim - rim_width;
+	float r_out = q_rim + rim_width;
+	float i_out = r_out + inner_width;
+	float past_in = smoothstep(r_in - aq, r_in + aq, q);
+	float past_out = smoothstep(r_out - aq, r_out + aq, q);
+	float past_inner = smoothstep(i_out - aq, i_out + aq, q);
+	float dots = hole * (1.0 - past_in);
+	float rim = past_in - past_out;
+	float ring = past_out - past_inner;
+	float window = past_inner;
+	float cover = dots + rim + ring + window;
+	if (cover <= 0.001) {
 #ifdef HALO
 		// TearDef.halo_bend: strongest at the edge, nothing at halo_reach × its level.
 		float bend = halo * smoothstep(thr * halo_reach, thr, field);
@@ -155,10 +171,11 @@ void fragment() {
 		discard;
 #endif
 	} else {
-		vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y) + parallax_offset;
-		vec3 c = other_side(sp);
-		c = mix(c, rim_color.rgb, fringe_tint * (1.0 - inside));
-		c = mix(c, rim_color.rgb * max(brightness, 1.0), rim);
-		COLOR = vec4(c, max(hole, rim));
+		vec3 c = dot_color.rgb * dots + rim_color.rgb * rim + inner_color.rgb * ring;
+		if (window > 0.0) {
+			vec2 sp = vec2(SCREEN_UV.x * SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, SCREEN_UV.y) + parallax_offset;
+			c += other_side(sp) * window;
+		}
+		COLOR = vec4(c / cover, min(cover, 1.0));
 	}
 }

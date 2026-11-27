@@ -2240,3 +2240,8 @@ The wisps and occlusion examples were only in the playground; now they're in `ar
 **To try:** at the tear (y 820): fly round it for the halo and the hum, T to close and open. Raise `halo` on `warp.tres` for a stronger bend.
 
 **Next:** your review of UG1–UG2, OS1–OS2 and TR1–TR2 in Down. Open: UG3 (lava falls and pools) still needs planning; tones vs smooth for the film; real bloom if wanted.
+
+### Tear follow-up: black print, solid rings (2026-11-26)
+
+- **Your note:** halftone black, the glow ring solid instead of a gradient and black, then a solid magenta ring inside it.
+- The fringe dots are black (`dot_color`; no longer holes onto the other side). Where they merge: a solid black **rim** (`rim_width` each side of the merge, in field-level units), then a solid magenta **inner ring** (`inner_width`, `inner_color`), then the window. Hard, anti-aliased edges. `fringe_tint` is gone. Twin: `TearDef.band_at` (test added).

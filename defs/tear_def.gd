@@ -25,10 +25,14 @@ extends Resource
 ## The dot grid (world px) and its angle.
 @export_range(2, 40, 0.5, "suffix:px") var dot_size: float = 6.0
 @export_range(0, 90, 1, "suffix:°") var angle: float = 45.0
-## The rim's width (share of the field level) and colour; how much the fringe dots take it.
-@export_range(0, 1, 0.01) var rim_width: float = 0.12
-@export var rim_color: Color = Color(1.0, 0.55, 0.85)
-@export_range(0, 1, 0.01) var fringe_tint: float = 0.6
+## The fringe dots' colour.
+@export var dot_color: Color = Color.BLACK
+## Where the dots merge: a solid rim (its half width in field-level units: the field over the edge's
+## level), then a solid inner ring this much further in, then the window.
+@export_range(0, 1, 0.01) var rim_width: float = 0.1
+@export var rim_color: Color = Color.BLACK
+@export_range(0, 2, 0.01) var inner_width: float = 0.25
+@export var inner_color: Color = Color(1.0, 0.1, 0.72)
 
 @export_group("The other side")
 @export var fog_a: Color = Color(0.07, 0.04, 0.16)
@@ -63,7 +67,7 @@ extends Resource
 ## Its settings on a tear material (`quality`: Tear.quality, fewer star layers below 2).
 func apply(m: ShaderMaterial, quality: int = 2) -> void:
 	for n: String in ["blobs", "ball_radius", "drift", "speed", "threshold", "edge_softness", "wobble", "wobble_scale",
-			"wobble_speed", "dot_size", "angle", "rim_width", "rim_color", "fringe_tint", "fog_a", "fog_b", "fog_scale",
+			"wobble_speed", "dot_size", "angle", "dot_color", "rim_width", "rim_color", "inner_width", "inner_color", "fog_a", "fog_b", "fog_scale",
 			"fog_speed", "fog_tones", "star_layers", "star_density", "star_cool", "star_pink", "sparkle_rate",
 			"brightness", "halo", "halo_reach"]:
 		m.set_shader_parameter(StringName(n), get(n))
@@ -93,6 +97,19 @@ static func dot_radius(inside: float) -> float:
 const DOT_MAX: float = 0.78
 ## Past this radius neighbouring dots touch diagonally (√2 / 2): the print is solid.
 const SOLID: float = 0.7072
+
+
+## What a pixel at field level q (field / the edge's level) shows: "dots" (fringe, outside the rim),
+## "rim", "ring" (the inner one) or "window", for `soft` (edge_softness), `rim` and `inner` widths.
+static func band_at(q: float, soft: float, rim: float, inner: float) -> String:
+	var q_rim: float = 1.0 + soft * 0.92
+	if q < q_rim - rim:
+		return "dots"
+	if q < q_rim + rim:
+		return "rim"
+	if q < q_rim + rim + inner:
+		return "ring"
+	return "window"
 
 
 ## Where the other side is sampled for screen uv `uv` (0..1) on a screen `aspect` wide per high,

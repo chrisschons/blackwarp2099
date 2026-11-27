@@ -169,3 +169,15 @@ func test_a_front_tear_gets_an_occluder_box() -> void:
 		found = found or c is Occluder
 	assert_bool(found).is_true()
 	t.queue_free()
+
+
+func test_bands_go_dots_black_rim_magenta_ring_then_window() -> void:
+	var d: TearDef = TearDef.new()
+	var q_rim: float = 1.0 + d.edge_softness * 0.92
+	assert_str(TearDef.band_at(1.2, d.edge_softness, d.rim_width, d.inner_width)).is_equal("dots")
+	assert_str(TearDef.band_at(q_rim, d.edge_softness, d.rim_width, d.inner_width)).is_equal("rim")
+	assert_str(TearDef.band_at(q_rim + d.rim_width + d.inner_width * 0.5, d.edge_softness, d.rim_width, d.inner_width)).is_equal("ring")
+	assert_str(TearDef.band_at(q_rim + 5.0, d.edge_softness, d.rim_width, d.inner_width)).is_equal("window")
+	assert_that(d.dot_color).is_equal(Color.BLACK)
+	assert_that(d.rim_color).is_equal(Color.BLACK)
+	assert_float(d.inner_color.r).is_greater(d.inner_color.g)
