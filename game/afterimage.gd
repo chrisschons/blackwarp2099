@@ -43,7 +43,18 @@ static var _shaders: Dictionary = {}
 const WARM_ALPHA: float = 0.004
 
 
+## A looping area wrapped the player by `step`: the ghosts (top level, in the world) shift with it.
+func loop_shift(step: Vector2) -> void:
+	for g: Node2D in _groups:
+		for c: Node in g.get_children():
+			if c is Node2D:
+				(c as Node2D).position += step
+	if _last_pos != Vector2.INF:
+		_last_pos += step
+
+
 func _ready() -> void:
+	add_to_group(Area.LOOP_SHIFT)
 	top_level = true
 	# Ghosts are frozen and pooled: with physics interpolation on, a reused ghost would be drawn
 	# sliding from its old (far back) spot to the new one. Children inherit this.

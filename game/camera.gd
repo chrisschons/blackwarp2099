@@ -9,6 +9,7 @@ extends Camera2D
 @export var target: Player
 
 var view: float = 540.0
+var _loop_room: Area  ## the looping area whose `looped` it follows
 
 
 func _ready() -> void:
@@ -19,6 +20,7 @@ func _physics_process(delta: float) -> void:
 	var room: Area = Area.current(self)
 	if target == null or room == null:
 		return
+	_follow_loop(room)
 	view += (_target_view(room) - view) * Tune.ease_step(Tune.zoom_ease, delta)
 	_apply_zoom()
 	var g: Vector2 = _guide(room)
@@ -38,6 +40,7 @@ func snap() -> void:
 	var room: Area = Area.current(self)
 	if target == null or room == null:
 		return
+	_follow_loop(room)
 	view = _target_view(room)
 	_apply_zoom()
 	position = _guide(room)
@@ -77,9 +80,21 @@ static func locked_at(area_size: Vector2) -> Vector2:
 	return area_size / 2.0
 
 
+## A looping area: when the player wraps, the camera shifts by the same step (no jump on screen).
+func _follow_loop(room: Area) -> void:
+	if room == _loop_room or not room.loop:
+		return
+	_loop_room = room
+	room.looped.connect(func(step: Vector2) -> void:
+		position += step
+		reset_physics_interpolation())
+
+
 func _clamp_view(p: Vector2, room: Area) -> Vector2:
 	if room.lock_camera:
 		return locked_at(room.size)
+	if room.loop:  # (a loop has no edges to stop at)
+		return p
 	var v: Vector2 = _view_size()
 	return Vector2(_clamp_axis(p.x, v.x, room.size.x), _clamp_axis(p.y, v.y, room.size.y))
 

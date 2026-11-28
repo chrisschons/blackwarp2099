@@ -49,6 +49,7 @@ var _fresh: bool = true
 
 
 func _ready() -> void:
+	add_to_group(Area.LOOP_SHIFT)
 	_collect()
 	for s: RigSet in sets:
 		if s != null:
@@ -295,6 +296,14 @@ func _place_socket(s: RigSocket) -> void:
 	s.global_rotation = q.rot + q.get("sx", 1.0) * s.rot
 
 
+## A looping area wrapped the player by `step`: chains (world-space points) shift with it.
+func loop_shift(step: Vector2) -> void:
+	for c: RigChain in _chains:
+		for i: int in c.pts.size():
+			c.pts[i] += step
+			c.prev[i] += step
+
+
 ## A hanging chain (rig.js hangingChain): verlet points, pinned, gravity, stiffness rounds.
 func _hang(c: RigChain, delta: float, snap: bool) -> void:
 	var n: int = c.segments
@@ -311,7 +320,7 @@ func _hang(c: RigChain, delta: float, snap: bool) -> void:
 			c.prev[i] = p
 	if delta > 0.0:
 		var keep: float = 1.0 - c.damping
-		var acc: Vector2 = Vector2(0, GRAVITY * c.gravity)
+		var acc: Vector2 = Area.pull_at(GRAVITY * c.gravity, global_position)
 		for i: int in range(1, n + 1):
 			if has_b and i == n:
 				continue

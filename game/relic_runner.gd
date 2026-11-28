@@ -218,7 +218,7 @@ func _shoot(r: RelicDef, count: int, dm: float, scope: Dictionary, source: HitSo
 				at = p.position + r.shot_from
 				var d: Vector2 = e.position - at
 				var t: float = maxf(r.shot_min_time, absf(d.x) / maxf(1.0, r.shot_speed))
-				v = Vector2(d.x / t, d.y / t - 0.5 * r.shot.gravity * t)
+				v = d / t - 0.5 * Area.pull_at(r.shot.gravity, at) * t
 		combat.bullets.add(r.shot, at, v, null, source, false, 1.0 if i % 2 == 0 else -1.0, 0, over)
 	return true
 

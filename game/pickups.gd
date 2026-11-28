@@ -59,6 +59,16 @@ func drop_surge(at: Vector2) -> void:
 	_spin.append(0.0)
 
 
+func _enter_tree() -> void:
+	add_to_group(Area.LOOP_SHIFT)
+
+
+## A looping area wrapped the player by `step`: the pickups shift with it.
+func loop_shift(step: Vector2) -> void:
+	for i: int in _pos.size():
+		_pos[i] += step
+
+
 func _physics_process(delta: float) -> void:
 	var combat: Combat = Combat.current
 	if combat == null or Combat.frozen():

@@ -308,7 +308,7 @@ func _process(delta: float) -> void:
 	var size: Vector2 = ts * k
 	var f: Vector2 = Vector2(0.5, 0.5)
 	var room: Area = get_parent() as Area
-	if room != null and not Engine.is_editor_hint():  # the editor: as if the camera were at the centre
+	if room != null and not Engine.is_editor_hint() and not room.loop:  # the editor (and loops): as if the camera were at the centre
 		var view: Rect2 = room.view_rect()
 		if room.size.x > view.size.x:
 			f.x = clampf(view.position.x / (room.size.x - view.size.x), 0.0, 1.0)

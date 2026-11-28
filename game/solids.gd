@@ -7,6 +7,11 @@ extends RefCounted
 
 const CELL: float = 4.0  ## grid cell size in world units
 
+## A looping area's size (plans/planet-core.md): points are wrapped into (0, 0)–wrap before the
+## tests, so shots and the player hit the shapes from any copy. Shapes near an edge are added
+## again shifted by the size (CoreField does), so a wrapped point near the seam still finds them.
+## ZERO: no wrapping.
+var wrap: Vector2 = Vector2.ZERO
 var polys: Array[PackedVector2Array] = []
 var boxes: Array[Rect2] = []
 var _grid: PackedByteArray = []
@@ -39,6 +44,8 @@ func bake(size: Vector2) -> void:
 ## Fast, to the nearest cell. Outside the room counts as clear. Not baked (the effect lab's
 ## ground): the exact test.
 func has_point_fast(p: Vector2) -> bool:
+	if wrap != Vector2.ZERO:
+		p = Area.wrap_point(p, wrap)
 	if _cols == 0:
 		return has_point(p)
 	var x: int = int(p.x / CELL)
@@ -49,6 +56,8 @@ func has_point_fast(p: Vector2) -> bool:
 
 
 func has_point(p: Vector2) -> bool:
+	if wrap != Vector2.ZERO:
+		p = Area.wrap_point(p, wrap)
 	for i: int in polys.size():
 		if boxes[i].has_point(p) and Geometry2D.is_point_in_polygon(p, polys[i]):
 			return true
@@ -125,6 +134,13 @@ func crawl(at: Dictionary, dist: float, way: int) -> void:
 
 ## Moves a circle out of any shape it overlaps. Returns the pushed position (unchanged if clear).
 func push_out(p: Vector2, r: float) -> Vector2:
+	if wrap != Vector2.ZERO:  # (worked out on the wrapped point, handed back at the copy asked about)
+		var q: Vector2 = Area.wrap_point(p, wrap)
+		var w: Vector2 = wrap
+		wrap = Vector2.ZERO
+		var out: Vector2 = push_out(q, r)
+		wrap = w
+		return p + (out - q)
 	for i: int in polys.size():
 		if not boxes[i].grow(r).has_point(p):
 			continue

@@ -125,6 +125,7 @@ const SHADER_PARAMS: Dictionary = { "edgeColor": "edge_color" }
 
 
 func _ready() -> void:
+	add_to_group(Area.LOOP_SHIFT)
 	_under_node = Node2D.new()
 	_under_node.z_index = -1  # under the shots
 	_under_node.draw.connect(func() -> void: draw_group(_under_node, _under))
@@ -648,6 +649,40 @@ func _physics_process(delta: float) -> void:
 	_add_under_node.queue_redraw()
 
 
+## A looping area wrapped the player by `step`: every world-space particle, shape, ribbon and
+## playing effect's place shifts with it.
+func loop_shift(step: Vector2) -> void:
+	for g: Dictionary in [_over, _under, _lit, _lit_under, _add, _add_under]:
+		_shift_group(g, step)
+	for inst: Dictionary in _owned:
+		_shift_group(inst.own, step)
+	for inst: Dictionary in _live:
+		inst.at = (inst.at as Vector2) + step
+		if inst.get("prev") != null:
+			inst.prev = (inst.prev as Vector2) + step
+		if inst.has("xf"):
+			var xf: Transform2D = inst.xf
+			xf.origin += step
+			inst.xf = xf
+
+
+static func _shift_group(g: Dictionary, step: Vector2) -> void:
+	for q: Dictionary in g.parts:
+		q.p = (q.p as Vector2) + step
+		if q.has("trail"):
+			var tr: PackedVector2Array = q.trail
+			for k: int in tr.size():
+				tr[k] += step
+			q.trail = tr
+	for s: Dictionary in g.shapes:
+		s.at = (s.at as Vector2) + step
+	for r: Dictionary in g.ribbons:
+		var rp: PackedVector2Array = r.p
+		for k: int in rp.size():
+			rp[k] += step
+		r.p = rp
+
+
 ## Effects with their own shaders: step their particles, feed their shaders, free them when done.
 func _step_owned(delta: float) -> void:
 	var ct: Transform2D = get_viewport().get_canvas_transform()
@@ -802,8 +837,8 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 			q.r += q.grow * delta
 		return
 	var v: Vector2 = q.v
-	if L.gravity != 0.0:
-		v.y += L.gravity * delta
+	if L.gravity != 0.0:  # (the area's pull: Area.gravity; straight down at the normal strength by default)
+		v += Area.pull_at(L.gravity, q.p) * delta
 	if L.flow_strength > 0.0:  # drift along a slowly changing field
 		var fp: Vector2 = q.p
 		var a: float = Rig._noise(fp.x * L.flow_scale + t * L.flow_speed, fp.y * L.flow_scale) * TAU * 2.0

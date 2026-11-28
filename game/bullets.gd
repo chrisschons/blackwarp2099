@@ -73,6 +73,7 @@ var draw_usec: int = 0
 
 func _ready() -> void:
 	_room = Area.current(self)
+	add_to_group(Area.LOOP_SHIFT)
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_2D
 	_mm.use_colors = true
@@ -173,7 +174,7 @@ func _step(delta: float) -> void:
 		var v: Vector2 = _vel[i]
 		var g: float = _gravity[i]
 		if g > 0.0 and _wet[i] < 0.0:  # (under water it sinks at the water's pace instead)
-			v.y += g * delta
+			v += Area.pull_at(g, _pos[i]) * delta
 			_vel[i] = v
 		if _back[i] > 0.0 and _age[i] > _back[i] and _boomerang(i, delta, combat):
 			continue
@@ -210,7 +211,7 @@ func _step(delta: float) -> void:
 			_end(i, combat, false)
 			continue
 		if def0.dig > 0.0:
-			if _room != null and not Rect2(Vector2.ZERO, _room.size).has_point(p):  # bored out of the room
+			if _room != null and not _room.loop and not Rect2(Vector2.ZERO, _room.size).has_point(p):  # bored out of the room
 				_end(i, combat, true)
 				continue
 		elif solids != null and solids.has_point_fast(p):
@@ -630,6 +631,17 @@ func _resize(n: int) -> void:
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
 	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n); _wet.resize(n)
 	_bore.resize(n); _bore_len.resize(n); _grind.resize(n)
+
+
+## A looping area wrapped the player by `step`: every shot (and its tail) shifts with it.
+func loop_shift(step: Vector2) -> void:
+	for i: int in _pos.size():
+		_pos[i] += step
+		if _trail[i] != null:
+			var tr: PackedVector2Array = _trail[i]
+			for k: int in tr.size():
+				tr[k] += step
+			_trail[i] = tr
 
 
 func _view_rect() -> Rect2:

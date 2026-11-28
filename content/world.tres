@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean"])
+order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core"])
 positions = {
 &"biome-jungle": Vector2(35, 150),
 &"biome-ocean": Vector2(-278, -31),
@@ -12,6 +12,7 @@ positions = {
 &"rail": Vector2(9, -12),
 &"room": Vector2(1812, 140),
 &"skyway": Vector2(593, -217),
+&"planet-core": Vector2(980, -420),
 &"the-moon": Vector2(547, -520),
 &"town": Vector2(1512, 0),
 &"biome-desert": Vector2(780, -16),
@@ -106,4 +107,12 @@ links = Array[Dictionary]([{
 "at": &"from-biome-ocean",
 "room": &"biome-ocean",
 "to": &"skyway"
+}, {
+"at": &"from-planet-core",
+"room": &"planet-core",
+"to": &"skyway"
+}, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"planet-core"
 }])

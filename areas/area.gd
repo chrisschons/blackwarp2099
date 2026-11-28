@@ -59,6 +59,18 @@ const OUTLINE_PX: float = 3.0
 @export var category: Category = Category.NORMAL
 ## Blasts and shots knock debris (rock chips) off the terrain here. Off: none (space, say).
 @export var debris: bool = true
+## The area loops both ways (plans/planet-core.md PC1): fly off the right and you come back on the
+## left, the same for top and bottom, with no seam. The camera doesn't stop at the edges; pieces in
+## the `loops` group and shapes on layers off 0 show at their copy nearest the camera.
+@export var loop: bool = false:
+	set(v):
+		loop = v
+		if _bounds != null:
+			_bounds.queue_redraw()
+## The steady pull on things that fall (effects, debris, lobbed shots, hanging chains; never the
+## player), in px/s² for something with today's normal gravity (NORMAL_GRAVITY). Default: straight
+## down at the normal strength, as before.
+@export var gravity: Vector2 = Vector2(0.0, NORMAL_GRAVITY)
 
 @export_group("Wind")
 ## Which way the wind blows (degrees: 0 right, 90 down, -90 up) and how hard (px/s). Effects take
@@ -97,7 +109,21 @@ const OUTLINE_PX: float = 3.0
 		apply_air()
 @export_group("")
 
+## The player wrapped round a looping area by `step` (world px, a multiple of `size` per axis):
+## the camera, shots, effects and trails shift by the same step in the same frame, so nothing jumps.
+signal looped(step: Vector2)
+
 enum Category { NORMAL, PEACEFUL }
+## The group of pieces that show at their copy nearest the camera in a looping area.
+const LOOPS: StringName = &"loops"
+## Nodes in this group get loop_shift(step) when the player wraps (things that keep world-space
+## positions of their own: rig chains, afterimages).
+const LOOP_SHIFT: StringName = &"loop_shift"
+## The gravity everything was tuned at (rig.gd's GRAVITY): a def's gravity g means a pull of
+## g × gravity / NORMAL_GRAVITY here.
+const NORMAL_GRAVITY: float = 900.0
+## The area being played (the last one to start; null in the editor and between areas).
+static var _live: Area
 enum WeatherOverride { WORLD, FIXED, DRY }
 enum TimeMode { LIVE, HELD, FIXED, DEPTH }
 enum DepthFollow { PLAYER, CAMERA }
@@ -143,6 +169,7 @@ var _depth_air: AtmosphereDef  ## depth areas: the look at _depth_y (null: make 
 var _depth_y: float = NAN  ## the height the look follows, eased (NAN: not yet)
 var _depth_drawn: Array = [-1, -1, -1.0]  ## the keys and blend _depth_air was made for
 var _glow_now: float = 0.0
+var _loop_homes: Dictionary = {}  ## looping area: node → its home position (and its centre offset)
 ## Editor only: draws the room's bounds over everything (not saved: it has no owner).
 var _bounds: Node2D
 
@@ -161,12 +188,15 @@ func _ready() -> void:
 		return
 	if time == TimeMode.HELD:
 		WorldTime.hold(self)
+	_live = self
 	process_priority = 1000  # after the camera has moved this frame
 	for body: Node in find_children("*", "StaticBody2D"):
 		for shape: Node in body.find_children("*", "CollisionPolygon2D"):
 			var cp: CollisionPolygon2D = shape
 			solids.add(cp.global_transform * cp.polygon)
 	_build_collision()
+	if loop:
+		solids.wrap = size
 	solids.bake(size)
 	apply_air()
 	_ensure_rain()
@@ -198,10 +228,15 @@ func _add_bounds() -> void:
 	_bounds.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
 	_bounds.draw.connect(func() -> void:
 		var r: Rect2 = Rect2(Vector2.ZERO, size)
-		_bounds.draw_rect(r, BOUNDS_COLOR, false, -1.0)  # (a hairline: 1 px at any zoom)
-		_bounds.draw_rect(r.grow(-6.0), Color(BOUNDS_COLOR, 0.35), false, 12.0)
-		_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, 44), "%d × %d" % [size.x, size.y],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 32, BOUNDS_COLOR)
+		if loop:  # a loop: dashed edges, nothing stops you there
+			var c: PackedVector2Array = [r.position, Vector2(r.end.x, 0.0), r.end, Vector2(0.0, r.end.y)]
+			for i: int in 4:
+				_bounds.draw_dashed_line(c[i], c[(i + 1) % 4], BOUNDS_COLOR, 12.0, 48.0)
+		else:
+			_bounds.draw_rect(r, BOUNDS_COLOR, false, -1.0)  # (a hairline: 1 px at any zoom)
+			_bounds.draw_rect(r.grow(-6.0), Color(BOUNDS_COLOR, 0.35), false, 12.0)
+		_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, 44), "%d × %d%s" % [size.x, size.y,
+			"  (loops)" if loop else ""], HORIZONTAL_ALIGNMENT_LEFT, -1, 32, BOUNDS_COLOR)
 		# The backdrop's horizon (where the sky stops and the bodies set).
 		for b: Node in find_children("*", "Backdrop", false, false):
 			var bd: Backdrop = b
@@ -275,6 +310,8 @@ func view_rect() -> Rect2:
 func _exit_tree() -> void:
 	if not Engine.is_editor_hint():
 		WorldTime.release(self)
+		if _live == self:
+			_live = null
 
 
 func _process(delta: float) -> void:
@@ -290,6 +327,8 @@ func _process(delta: float) -> void:
 	var cam: Camera2D = get_viewport().get_camera_2d()
 	var v: float = float(cam.get(&"view")) if cam != null and cam.get(&"view") != null else r.size.y
 	var px: float = r.size.y / get_viewport().get_visible_rect().size.y  # world units per screen pixel
+	if loop:
+		_place_loops(center)
 	for l: DepthLayer in _layers:
 		var k: float = l.place(center, v)
 		if _outlined.has(l):
@@ -804,6 +843,93 @@ func water_at(gx: float) -> Water:
 ## The play layer's light material (lit effects draw with it); null before the light is set up.
 func play_material() -> ShaderMaterial:
 	return _play_mat
+
+
+# ---------------- looping (plans/planet-core.md PC1) ----------------
+
+## The copy of world point `p` nearest `cam` in an area that loops every `size`: within half a
+## `size` of it on each axis.
+static func nearest_copy(p: Vector2, cam: Vector2, loop_size: Vector2) -> Vector2:
+	var out: Vector2 = p
+	if loop_size.x > 0.0:
+		out.x -= loop_size.x * roundf((p.x - cam.x) / loop_size.x)
+	if loop_size.y > 0.0:
+		out.y -= loop_size.y * roundf((p.y - cam.y) / loop_size.y)
+	return out
+
+
+## `p` wrapped into (0, 0)–size.
+static func wrap_point(p: Vector2, loop_size: Vector2) -> Vector2:
+	return Vector2(fposmod(p.x, loop_size.x) if loop_size.x > 0.0 else p.x,
+		fposmod(p.y, loop_size.y) if loop_size.y > 0.0 else p.y)
+
+
+## The player at `p` in this looping area: its place wrapped into the area. When it wrapped, the
+## camera and everything with a world-space position shift by the same step (`looped`).
+func wrap_player(p: Vector2) -> Vector2:
+	var w: Vector2 = wrap_point(p, size)
+	var step: Vector2 = w - p
+	if step.length_squared() > 1.0:
+		looped.emit(step)
+		get_tree().call_group(LOOP_SHIFT, &"loop_shift", step)
+	return w
+
+
+## Each frame in a looping area: pieces in the `loops` group, and the children of layers off 0,
+## move to their copy nearest the camera (layers scale about the camera, so this is the same rule
+## in their own space).
+func _place_loops(center: Vector2) -> void:
+	for n: Node in get_tree().get_nodes_in_group(LOOPS):
+		if n is Node2D and is_ancestor_of(n):
+			_loop_place(n as Node2D, center)
+	for l: DepthLayer in _layers:
+		if l.depth == 0.0:
+			continue
+		for c: Node in l.get_children():
+			if c is Node2D and not c.is_in_group(LOOPS):
+				_loop_place(c as Node2D, center)
+
+
+func _loop_place(n: Node2D, center: Vector2) -> void:
+	if not _loop_homes.has(n):
+		var mid: Vector2 = Vector2.ZERO
+		if n is Polygon2D and (n as Polygon2D).polygon.size() > 0:
+			var b: Rect2 = Rect2((n as Polygon2D).polygon[0], Vector2.ZERO)
+			for q: Vector2 in (n as Polygon2D).polygon:
+				b = b.expand(q)
+			mid = b.get_center()
+		_loop_homes[n] = [n.position, mid]
+	var home: Array = _loop_homes[n]
+	var at: Vector2 = (home[0] as Vector2) + (home[1] as Vector2)
+	n.position = (home[0] as Vector2) + nearest_copy(at, center, size) - at
+
+
+## Moves a looping piece's home (pieces that move themselves call this instead of setting position).
+func set_loop_home(n: Node2D, home: Vector2) -> void:
+	var mid: Vector2 = (_loop_homes[n][1] as Vector2) if _loop_homes.has(n) else Vector2.ZERO
+	_loop_homes[n] = [home, mid]
+
+
+# ---------------- gravity (plans/planet-core.md PC5) ----------------
+
+## The pull at world point `p` (constant for now; later zones and pulses change it here only).
+func gravity_at(_p: Vector2) -> Vector2:
+	return gravity
+
+
+## The pull on something whose own gravity is `g` (tuned at NORMAL_GRAVITY), under `area_gravity`.
+## At the default (0, NORMAL_GRAVITY) it's (0, g), exactly as before.
+static func pull(g: float, area_gravity: Vector2) -> Vector2:
+	return area_gravity * (g / NORMAL_GRAVITY)
+
+
+## pull() under the area being played at `p` (no area: straight down, as before).
+static func pull_at(g: float, p: Vector2) -> Vector2:
+	if g == 0.0:
+		return Vector2.ZERO
+	if _live == null or not is_instance_valid(_live):
+		return Vector2(0.0, g)
+	return pull(g, _live.gravity_at(p))
 
 
 ## The Area that contains `node`, or null.

@@ -235,7 +235,13 @@ func _clamp_to_room() -> void:
 	if room == null:
 		return
 	var r: float = ($Shape.shape as CircleShape2D).radius
-	position.x = clampf(position.x, r, room.size.x - r)
-	position.y = clampf(position.y, r, room.size.y - r)
+	if room.loop:  # (plans/planet-core.md: round to the other side; the camera follows in the same frame)
+		var was: Vector2 = position
+		position = room.wrap_player(position)
+		if position != was:
+			reset_physics_interpolation()
+	else:
+		position.x = clampf(position.x, r, room.size.x - r)
+		position.y = clampf(position.y, r, room.size.y - r)
 	if room.solids != null:  # shoved into terrain somehow (a hit, a push): climb back out
 		position = room.solids.push_out(position, r)
