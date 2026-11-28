@@ -2329,4 +2329,5 @@ Done in a single pass at your request (no stop between milestones), one commit. 
 - **Checked:** rendered the cloud at noon outside the editor (depth 0 and -600): black lines, white body, grey areas as halftone fading out at their soft edges and stopping at lines, nothing see-through inside, no dark fringe, the flipped copy trails the other way. **Not checked in the Sky bench itself** (it's an editor panel).
 - **Tests:** `tests/test_cloud_art.gd` (10, including the packed image: no ink outside the silhouette, a feathered tone). `test_sky.gd` still passes (48).
 - **Try:** Workshop → Clouds → `cumulus_art`, hour 12; the Channels menu to check the packed image; Flip wind.
+- **Your note:** the bench needs zoom. Sky bench: the wheel zooms the clouds around the mouse (25%–800%), dragging pans, **Reset view** in the toolbar with the zoom % beside it. The sky stays put; halftone dots grow with the zoom (they're in the cloud's space).
 - **Next:** CA2, the art cloud through the day (sunset gradient, sky bleed, night ink, rim).

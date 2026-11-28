@@ -9,7 +9,8 @@ extends "res://addons/workshop/workspace.gd"
 ## (that one edited live). Time and day sliders, Reroll, the wind side, a phase override and a
 ## Shooting star button. With "Aim light" the brightest body up aims the clouds' rims, as in game.
 ## Painted clouds (style ART, plans/cloud-art.md) show smaller, and the Channels menu shows one of
-## their packed channels (ink, tone, rim, alpha) as grey for checking an image.
+## their packed channels (ink, tone, rim, alpha) as grey for checking an image. The wheel zooms the
+## clouds around the mouse, dragging pans them, "Reset view" puts them back (the sky stays put).
 
 const OCEAN: String = "res://areas/biome_ocean.tscn"
 const PRESETS: PackedStringArray = ["res://content/clouds/streak.tres", "res://content/clouds/bank.tres",
@@ -21,6 +22,8 @@ const DEPTHS: Array[float] = [-1000.0, -600.0, -300.0]
 const HORIZON: float = 0.78
 ## Painted clouds are big (a 2048 px image at art_scale 0.5): the bench shows them at this share.
 const ART_K: float = 0.4
+const ZOOM_MIN: float = 0.25
+const ZOOM_MAX: float = 8.0
 const CHANNELS: PackedStringArray = ["Normal", "Ink (R)", "Tone (G)", "Rim (B)", "Alpha"]
 
 var _box: Control
@@ -39,6 +42,9 @@ var _bodies: Array[SkyBodyDef] = []
 var _meteors: Dictionary = { "events": [], "next": -1.0, "n": 0, "seed": 3 }
 var _clock: float = 0.0
 var _seed: int = 1
+var _zoom: float = 1.0
+var _pan: Vector2 = Vector2.ZERO
+var _zoom_label: Label
 
 
 func _ready() -> void:
@@ -77,6 +83,11 @@ func _ocean_air() -> AtmosphereDef:
 func fill_toolbar(bar: HBoxContainer) -> void:
 	_button(bar, "Reroll", "", _reroll, "New seeds for the clouds")
 	_button(bar, "Flip wind", "", func() -> void: _put("sky_wind", -int(_opt("sky_wind", 1))); _rebuild_clouds(), "Tails the other way")
+	_button(bar, "Reset view", "", _reset_view, "Zoom 1, no pan (wheel zooms, drag pans)")
+	_zoom_label = Label.new()
+	_zoom_label.modulate = DIM
+	_zoom_label.text = "100%"
+	bar.add_child(_zoom_label)
 	_button(bar, "Shooting star", "", _meteor, "One now (the night look's stars must be out)")
 	var ch: OptionButton = OptionButton.new()
 	for t: String in CHANNELS:
@@ -117,6 +128,7 @@ func _build() -> void:
 	_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_box.clip_contents = true
 	add_child(_box)
+	_box.gui_input.connect(_on_box_input)
 	_grad = Gradient.new()
 	_grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
 	var tex: GradientTexture2D = GradientTexture2D.new()
@@ -176,6 +188,28 @@ func _rebuild_clouds() -> void:
 			c.set_meta(&"spot", Vector2((float(i) + 0.5 + 0.15 * float(r)) / float(rows[r][2]), float(rows[r][0])))
 			_world.add_child(c)
 			_clouds.append(c)
+
+
+## Wheel: zoom around the mouse. Drag (any button): pan.
+func _on_box_input(e: InputEvent) -> void:
+	var mb: InputEventMouseButton = e as InputEventMouseButton
+	if mb != null and mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		var f: float = 1.15 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15
+		var z: float = clampf(_zoom * f, ZOOM_MIN, ZOOM_MAX)
+		var w: Vector2 = (mb.position - _pan) / _zoom
+		_zoom = z
+		_pan = mb.position - w * z
+		_box.accept_event()
+		return
+	var mm: InputEventMouseMotion = e as InputEventMouseMotion
+	if mm != null and mm.button_mask != 0:
+		_pan += mm.relative
+		_box.accept_event()
+
+
+func _reset_view() -> void:
+	_zoom = 1.0
+	_pan = Vector2.ZERO
 
 
 func _reroll() -> void:
@@ -242,7 +276,11 @@ func _process(delta: float) -> void:
 		RenderingServer.global_shader_parameter_set(&"sky_light",
 			Vector4(p.x, p.y, (b.def as SkyBodyDef).size / 540.0 * _box.size.y / vp.y, float(b.strength)))
 		RenderingServer.global_shader_parameter_set(&"sky_light_color", (b.def as SkyBodyDef).light_color)
-	# The clouds at their spots, lit by the look at their stand-in depth.
+	# The clouds at their spots (zoomed and panned), lit by the look at their stand-in depth.
+	_world.position = _pan
+	_world.scale = Vector2(_zoom, _zoom)
+	if _zoom_label != null:
+		_zoom_label.text = "%d%%" % roundi(_zoom * 100.0)
 	for c: Cloud in _clouds:
 		var spot: Vector2 = c.get_meta(&"spot")
 		c.position = spot * _box.size
