@@ -455,3 +455,15 @@ func test_hand_wind_wins_over_weather_and_rain() -> void:
 	assert_float(WorldWeather.wind_level()).is_equal(0.3)
 	WorldWeather.debug_rain = rain0
 	WorldWeather.debug_wind = wind0
+
+
+func test_outdoor_areas_show_weather() -> void:
+	assert_bool(Area.shows_weather(false, 1.0, Area.WeatherOverride.WORLD)).is_true()
+	assert_bool(Area.shows_weather(true, 1.0, Area.WeatherOverride.WORLD)).is_false()  # a room
+	assert_bool(Area.shows_weather(false, 0.0, Area.WeatherOverride.WORLD)).is_false()  # sheltered
+	assert_bool(Area.shows_weather(false, 1.0, Area.WeatherOverride.DRY)).is_false()
+
+
+func test_hand_wind_blows_without_a_storm() -> void:
+	var w: Dictionary = Area.wind_with_weather({}, Area.HAND_WIND, 1.0)
+	assert_float(float(w.strength)).is_greater(100.0)

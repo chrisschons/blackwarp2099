@@ -169,6 +169,7 @@ func _ready() -> void:
 	_build_collision()
 	solids.bake(size)
 	apply_air()
+	_ensure_rain()
 	get_tree().node_added.connect(_on_node_added)
 	for n: Node in find_children("*", "DepthLayer"):
 		var l: DepthLayer = n
@@ -665,6 +666,31 @@ static func wind_clock() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
+## The weather whose wind the hand-set wind (debug keys 5 / 6) uses when the weather's own is weaker
+## (clear weather has none), so the keys always blow.
+const HAND_WIND: WeatherDef = preload("res://content/weather/storm.tres")
+
+
+## Whether an area with these settings shows weather (rain and wind; plans/rain.md): outdoors, not a
+## room, not sheltered, not kept dry.
+static func shows_weather(room: bool, exposure: float, override: WeatherOverride) -> bool:
+	return not room and exposure > 0.0 and override != WeatherOverride.DRY
+
+
+## An outdoor area with no Rain node gets one while playing, so rain (and the debug keys' rain) always
+## shows there.
+func _ensure_rain() -> void:
+	if not shows_weather(lock_camera, rain_exposure, weather_override):
+		return
+	if not find_children("*", "Rain", true, false).is_empty():
+		return
+	var r: Rain = Rain.new()
+	r.name = "Rain"
+	r.top_level = true
+	r.z_index = 150
+	add_child(r)
+
+
 ## This area's wind settings, for effects (empty when there's no wind). While it rains here, the
 ## storm's wind is added (wind_with_weather), so everything reading the wind feels the storm.
 func wind() -> Dictionary:
@@ -674,7 +700,10 @@ func wind() -> Dictionary:
 			"speed": gust_speed }
 	var level: float = wind_level_now()
 	if level > 0.0:
-		return wind_with_weather(w, weather_now(), level)
+		var wd: WeatherDef = weather_now()
+		if WorldWeather.debug_wind >= 0.0 and wd.wind_boost < HAND_WIND.wind_boost:
+			wd = HAND_WIND
+		return wind_with_weather(w, wd, level)
 	return w
 
 
