@@ -6,13 +6,17 @@ extends CanvasLayer
 ## across that spare as the camera crosses the room.
 ## Named by depth like a layer (`-1000 sky`, `-700 sky`); without a number it counts as -1000. The
 ## area's atmosphere tints the sky colour and the picture alike, as for any layer at that depth.
-## The sky pass (plans/sky.md SK3, SK5, SK6; fx/sky.gdshader) draws between the two, untinted: the
-## sun and moons (`bodies`, setting behind `horizon`), the stars (the look's `stars`), the horizon
-## glow and shooting stars. While a body is up it aims the area's rim light (`bodies_aim_light`) and
-## sets the `sky_light` shader global that clouds read for their silver linings.
+## The sky pass (plans/sky.md SK3, SK5, SK6; fx/sky.gdshader) draws between the two, untinted, over
+## the whole screen: the sun and moons (`bodies`, going down past the bottom edge), the stars (the
+## look's `stars`), the low glow and shooting stars. No horizon: that is the area's art, in front.
+## While a body is up it aims the area's rim light (`bodies_aim_light`) and sets the `sky_light`
+## shader global that clouds read for their silver linings.
 
 ## The name new areas give it.
 const NAME: String = "-1000 sky"
+## Where the bodies' paths end (share of the screen height): below the bottom edge, so they leave
+## the screen whole.
+const BODY_SET: float = 1.25
 ## The depth when the name has no number.
 const DEFAULT_DEPTH: float = -1000.0
 
@@ -29,14 +33,12 @@ const DEFAULT_DEPTH: float = -1000.0
 @export_range(0, 2, 0.05) var scroll: float = 0.2
 
 @export_group("Sky")
-## An open sky: the look's stars, horizon glow and shooting stars show (outdoor areas; rooms and
+## An open sky: the look's stars, low glow and shooting stars show (outdoor areas; rooms and
 ## caves leave it off).
 @export var open_sky: bool = false
-## The sun and moons (content/sky/), at most 3. They set behind the horizon.
+## The sun and moons (content/sky/), at most 3. They go down past the screen's bottom edge (the
+## art in front hides them first).
 @export var bodies: Array[SkyBodyDef] = []
-## Where the sky meets the sea (share of the screen height, from the top; 1: no horizon). Bodies
-## set behind it: clipped below it.
-@export_range(0, 1, 0.01) var horizon: float = 1.0
 ## While a body is up, it aims the area's rim light (from the body toward the screen's middle).
 @export var bodies_aim_light: bool = true
 ## The day the editor shows the moons at (their phases and set times).
@@ -111,7 +113,7 @@ func set_sky(colors: Array[Color]) -> void:
 	_paint()
 
 
-## The look the sky shows (its gradient, the stars and the horizon glow).
+## The look the sky shows (its gradient, the stars and the low glow).
 func set_air(a: AtmosphereDef) -> void:
 	_air = a
 	set_sky(a.sky(color))
@@ -239,7 +241,6 @@ func _sky_pass(delta: float) -> void:
 	var vp: Vector2 = _screen()
 	var m: ShaderMaterial = _sky_mat
 	m.set_shader_parameter(&"screen", vp)
-	m.set_shader_parameter(&"horizon", horizon)
 	m.set_shader_parameter(&"stars", st)
 	if a != null:
 		m.set_shader_parameter(&"star_fade", a.star_fade)
@@ -249,10 +250,10 @@ func _sky_pass(delta: float) -> void:
 	m.set_shader_parameter(&"star_halftone", star_halftone)
 	m.set_shader_parameter(&"star_band", star_band)
 	m.set_shader_parameter(&"star_offset", Vector2.ZERO)  # a static field, fixed to the screen
-	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, horizon, clampf(st * 1.6, 0.0, 1.0))
+	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, BODY_SET, clampf(st * 1.6, 0.0, 1.0))
 	for k: String in u:
 		m.set_shader_parameter(StringName(k), u[k])
-	var b: Dictionary = SkyBody.brightest(bodies, tm.x, day, horizon)
+	var b: Dictionary = SkyBody.brightest(bodies, tm.x, day, BODY_SET)
 	if b.is_empty():
 		RenderingServer.global_shader_parameter_set(&"sky_light", Vector4(0.5, 0.0, 0.0, 0.0))
 	else:

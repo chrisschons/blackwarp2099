@@ -408,7 +408,7 @@ func aimed(now: AtmosphereDef) -> AtmosphereDef:
 			continue
 		var tm: Vector2 = bd.sky_time()
 		var vp: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
-		return SkyBody.aim(now, bd.bodies, tm.x, int(tm.y), bd.horizon, vp.x / maxf(vp.y, 1.0))
+		return SkyBody.aim(now, bd.bodies, tm.x, int(tm.y), Backdrop.BODY_SET, vp.x / maxf(vp.y, 1.0))
 	return now
 
 

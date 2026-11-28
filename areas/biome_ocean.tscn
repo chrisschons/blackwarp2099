@@ -8,12 +8,12 @@
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_md8i7"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_f123h"]
 [ext_resource type="Script" uid="uid://e3gr37rmmouw" path="res://areas/pieces/cloud_field.gd" id="8_cfld"]
-[ext_resource type="Resource" path="res://content/clouds/bank.tres" id="9_bank"]
+[ext_resource type="Resource" uid="uid://c2668qqqc3iax" path="res://content/clouds/bank.tres" id="9_bank"]
 [ext_resource type="Resource" path="res://content/clouds/streak.tres" id="10_strk"]
-[ext_resource type="Resource" path="res://content/clouds/heap.tres" id="11_heap"]
-[ext_resource type="Resource" path="res://content/sky/sun.tres" id="12_sun"]
-[ext_resource type="Resource" path="res://content/sky/moon.tres" id="13_moon"]
-[ext_resource type="Resource" path="res://content/sky/small_moon.tres" id="14_smoon"]
+[ext_resource type="Resource" uid="uid://cwcwu0124qax3" path="res://content/clouds/heap.tres" id="11_heap"]
+[ext_resource type="Resource" uid="uid://dcwumqp73vsyg" path="res://content/sky/sun.tres" id="12_sun"]
+[ext_resource type="Resource" uid="uid://b6j5phurtj5bp" path="res://content/sky/moon.tres" id="13_moon"]
+[ext_resource type="Resource" uid="uid://cybkdidcduo1f" path="res://content/sky/small_moon.tres" id="14_smoon"]
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="15_4v7wh"]
 [ext_resource type="Script" uid="uid://b871ofmsuf4nh" path="res://defs/cloud_def.gd" id="15_cdef"]
 [ext_resource type="Script" uid="uid://dn4hd7ttx1hkh" path="res://defs/sky_body_def.gd" id="16_sbdef"]
@@ -52,7 +52,6 @@ script = ExtResource("3_u62vn")
 color = Color(0.52, 0.72, 0.92, 1)
 open_sky = true
 bodies = Array[ExtResource("16_sbdef")]([ExtResource("12_sun"), ExtResource("13_moon"), ExtResource("14_smoon")])
-horizon = 0.78
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
