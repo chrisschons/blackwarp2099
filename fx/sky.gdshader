@@ -130,7 +130,7 @@ vec4 draw_body(int i, vec2 px, float k, float night) {
 		float gs = info.x * k;
 		vec2 ph = p * vec2(1.0 / (1.0 + 1.2 * low), 1.0);
 		float f = 1.0 - (length(ph) - r) / max(gs, 1.0);
-		float band = banded(clamp(f, 0.0, 1.0), 3.0, 0.3, dot_r(px, 6.0 * k));
+		float band = banded(clamp(f, 0.0, 1.0), 3.0, 0.3, dot_r45(px, 6.0 * k));
 		vec3 gc = mix(body_glow[i].rgb, body_low[i].rgb, low);
 		out_c = vec4(gc, band * body_glow[i].a * 0.55);
 		float disc = 1.0 - smoothstep(r - aa, r + aa, d);
@@ -166,7 +166,7 @@ vec4 draw_body(int i, vec2 px, float k, float night) {
 	// the disc) grow until they merge into the dark side.
 	float dark_k = 1.0 - phase_lit(q, ph, 0.35);
 	float cell = max(r / 16.0, 3.0 * k);
-	float dr = dot_r(p, cell);
+	float dr = dot_r45(p, cell);
 	float edge = 1.5 / cell;
 	float lit = dark_k <= 0.0 ? 1.0 : smoothstep(dark_k * 1.15 - edge, dark_k * 1.15 + edge, dr);
 	vec3 dark = vec3(0.045, 0.05, 0.08) + base * 0.04;
@@ -176,7 +176,7 @@ vec4 draw_body(int i, vec2 px, float k, float night) {
 	vec4 halo = vec4(body_glow[i].rgb, 0.0);
 	float gs = info.x * k;
 	float f = 1.0 - (d - r) / max(gs, 1.0);
-	halo.a = banded(clamp(f, 0.0, 1.0), 2.0, 0.35, dot_r(px, 5.0 * k)) * body_glow[i].a * lit_share * 0.5 * step(r, d);
+	halo.a = banded(clamp(f, 0.0, 1.0), 2.0, 0.35, dot_r45(px, 5.0 * k)) * body_glow[i].a * lit_share * 0.5 * step(r, d);
 	out_c = over(halo, vec4(shade, a));
 	// A thin ink outline.
 	if (ex.w > 0.0) {

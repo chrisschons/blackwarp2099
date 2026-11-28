@@ -28,6 +28,11 @@ float dot_r(vec2 frag, float size) {
 	return length(f) * 1.41421356;
 }
 
+// dot_r on a grid turned 45° (the print look's screen angle).
+float dot_r45(vec2 frag, float size) {
+	return dot_r(mat2(vec2(0.70710678, -0.70710678), vec2(0.70710678, 0.70710678)) * frag, size);
+}
+
 // A falloff f (1 at the light, 0 at its radius) as n bands: 1/n .. 1 inside, 0 outside. The outer
 // `edge` share of each band is a halftone fringe into the band beyond it (r from dot_r).
 float banded(float f, float n, float edge, float r) {

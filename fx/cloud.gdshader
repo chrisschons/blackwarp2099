@@ -79,7 +79,7 @@ void fragment() {
 	bool rim = UV.x < -1.5;
 	bool ink = UV.x < -0.5 && !rim;
 	if (!rim && !ink) {
-		float r = dot_r(local, max(dot_px, 1.0));
+		float r = dot_r45(local, max(dot_px, 1.0));
 		float hl = UV.y;
 		vec3 under = mix(under_color.rgb, under_color.rgb * cloud_under.rgb, cloud_under.a);
 		float up = band_step(hl, under_h, dot_edge, r);

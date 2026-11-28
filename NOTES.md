@@ -2309,3 +2309,4 @@ Done in a single pass at your request (no stop between milestones), one commit. 
 - **Next / tune:** cloud shapes still read a bit mesa-like (big flat bodies); try `lumps`, `facet`, `head` per preset in the bench. The small moon's bite is small at its size; `bite_size` / `size` on `small_moon.tres`.
 - **Your note:** the moons much larger. `moon.tres` size 24 → 120 (5×), `small_moon.tres` 12 → 48 (4×); halos, fragments, bite and star thinning scale with it.
 - **Your note:** triple the sun; halftone for the moons' phase blacks. `sun.tres` size 30 → 90 (halo reach left at 95 px). The moons' shadow is now halftone: across a wide terminator, dark dots on a grid riding with the disc grow until they merge into the dark side (`fx/sky.gdshader`, cell about r / 16).
+- **Your note:** 45° halftones. `dot_r45` in `fx/light.gdshaderinc` (the dot grid turned 45°); the sky's halftones (moon phase dots, sun and moon halos) and the clouds' band dots use it.
