@@ -20,7 +20,7 @@ uniform float star_fade = 0.75;
 uniform float star_density = 38.0;
 uniform bool star_halftone = false;
 uniform float star_band = 0.0; // a faint band of denser stars (0: off)
-uniform vec2 star_offset = vec2(0.0); // the wheel with the hour and the camera's parallax (screen heights)
+uniform vec2 star_offset = vec2(0.0); // the field's shift (screen heights); y also moves the fade line, so the stars ride the horizon
 uniform vec3 star_cool : source_color = vec3(0.86, 0.9, 1.0);
 uniform vec3 star_warm : source_color = vec3(1.0, 0.88, 0.7);
 uniform vec3 star_pink : source_color = vec3(1.0, 0.7, 0.86);
@@ -269,7 +269,7 @@ void fragment() {
 			o = vec4(glow_color.rgb, g * g * glow_color.a);
 		}
 		// Stars, thinned near lit moons.
-		float s = star_at(uv.y, stars, star_fade);
+		float s = star_at(uv.y + star_offset.y, stars, star_fade);
 		if (s > 0.0) {
 			float thin = 1.0;
 			float most = 0.0;

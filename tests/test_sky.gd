@@ -344,6 +344,14 @@ func test_horizon_rides_its_anchor() -> void:
 	assert_float(bd.horizon_now()).is_equal_approx((screen_y + 30.0) / bd.get_viewport().get_visible_rect().size.y, EPS)
 
 
+## The stars ride the horizon: no shift with it at the bottom edge, and as the camera rises (the
+## horizon goes down) they move down by as much. No horizon: fixed to the screen.
+func test_stars_shift_with_the_horizon() -> void:
+	assert_float(Backdrop.star_shift(1.0)).is_equal(0.0)
+	assert_float(Backdrop.star_shift(1.3) - Backdrop.star_shift(0.8)).is_equal_approx(-0.5, EPS)
+	assert_float(Backdrop.star_shift(NAN)).is_equal(0.0)
+
+
 func test_horizon_uv_follows_the_camera() -> void:
 	# Water at y 826; a 540-tall view from y 400 puts it at (826 − 400) / 540 down the screen.
 	assert_float(Backdrop.horizon_uv(826.0, Rect2(0, 400, 960, 540))).is_equal_approx(426.0 / 540.0, EPS)
