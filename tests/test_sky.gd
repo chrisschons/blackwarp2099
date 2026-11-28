@@ -377,3 +377,14 @@ func test_bodies_fade_in_and_out() -> void:
 	var early: float = SkyBody.strength(d, SkyBody.place(d, 6.2, 0), 0.5)
 	var mid: float = SkyBody.strength(d, SkyBody.place(d, 12.0, 0), 0.5)
 	assert_float(early).is_less(mid * 0.5)
+
+
+func test_glint_fades_with_its_body() -> void:
+	var d: SkyBodyDef = SkyBodyDef.new()
+	d.appear_hour = 6.0
+	d.set_hour = 18.0
+	var bodies: Array[SkyBodyDef] = [d]
+	var mid: float = float(SkyBody.glint(bodies, 12.0, 0, 0.8).strength)
+	var late: float = float(SkyBody.glint(bodies, 17.9, 0, 0.8).strength)
+	assert_float(late).is_less(mid * 0.2)
+	assert_float(late).is_greater(0.0)

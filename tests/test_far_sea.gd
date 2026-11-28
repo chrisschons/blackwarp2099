@@ -16,9 +16,11 @@ func test_glitter_widens_toward_the_viewer() -> void:
 	assert_float(FarSea.glitter_width_at(1.0, 0.04, 4.0)).is_equal_approx(0.16, EPS)
 
 
-## The glint keeps full strength down to the horizon (no fade as it sets), unlike the rim light.
+## The glint keeps full strength down to the horizon (no dimming as it sets), unlike the rim light.
+## (The fade in and out with the body, fade_hours, is off here; test_sky checks it.)
 func test_glint_does_not_fade_as_the_sun_sets() -> void:
-	var sun: SkyBodyDef = load("res://content/sky/sun.tres") as SkyBodyDef
+	var sun: SkyBodyDef = (load("res://content/sky/sun.tres") as SkyBodyDef).duplicate()
+	sun.fade_hours = 0.0
 	var bodies: Array[SkyBodyDef] = [sun]
 	var low: float = sun.set_hour - 0.1
 	var g: Dictionary = SkyBody.glint(bodies, low, 0, 0.78)
