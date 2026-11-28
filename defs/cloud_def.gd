@@ -135,6 +135,12 @@ enum Style { FACETED, PUFFY }
 	set(v):
 		puff_size = v
 		emit_changed()
+## How much puff sizes differ: 0 all about the same, 1 from a third of puff_size to nearly three
+## times it (many small, a few big).
+@export_range(0, 1, 0.01) var puff_vary: float = 0.3:
+	set(v):
+		puff_vary = v
+		emit_changed()
 @export_range(0, 1, 0.01) var puff_fill: float = 0.4:
 	set(v):
 		puff_fill = v

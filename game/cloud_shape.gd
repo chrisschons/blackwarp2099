@@ -121,7 +121,7 @@ static func puffy(def: CloudDef, seed: int, wind_side: int = 1) -> Dictionary:
 	while x < x0 + w - pr * 0.2:
 		var u: float = (x - x0) / w
 		var hx: float = height_at.call(u)
-		var r: float = minf(pr * rng.randf_range(0.7, 1.2), hx * 0.55)
+		var r: float = minf(puff_r(rng, pr, def.puff_vary), hx * 0.6)
 		if r > 2.0:
 			puffs.append(Vector3(x, -(hx - r), r))
 		x += maxf(r, pr * 0.3) * rng.randf_range(0.9, 1.4)
@@ -131,7 +131,7 @@ static func puffy(def: CloudDef, seed: int, wind_side: int = 1) -> Dictionary:
 	for i: int in inner:
 		var u: float = rng.randf_range(0.05, 0.95)
 		var hx: float = height_at.call(u)
-		var r: float = minf(pr * rng.randf_range(0.55, 1.0), hx * 0.45)
+		var r: float = minf(puff_r(rng, pr, def.puff_vary) * 0.8, hx * 0.5)
 		if r < 4.0 or hx - r < r * 0.6:
 			continue
 		puffs.append(Vector3(x0 + u * w, -rng.randf_range(r * 0.6, hx - r * 0.9), r))
@@ -224,6 +224,13 @@ static func puffy(def: CloudDef, seed: int, wind_side: int = 1) -> Dictionary:
 	return { "pieces": pieces, "heights": heights, "globals": globals, "bases": bases, "kinds": kinds,
 		"top": PackedVector2Array(), "base": base, "width": w, "height": total_h, "lines": lines,
 		"puffs": puffs.size() }
+
+
+## A puff's radius around `pr`: `vary` 0 all about the same, 1 from a third of it to nearly three
+## times it (skewed: many small, a few big).
+static func puff_r(rng: RandomNumberGenerator, pr: float, vary: float) -> float:
+	var t: float = pow(rng.randf(), 1.6)
+	return pr * lerpf(1.0 - 0.65 * vary, 1.0 + 1.8 * vary, t)
 
 
 ## A puff (x, y, r) as a polygon.

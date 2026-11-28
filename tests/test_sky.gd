@@ -151,7 +151,9 @@ func test_puffy_is_the_same_for_a_seed() -> void:
 
 
 func test_puffy_draws_puffs_back_to_front_with_the_edge_last() -> void:
-	var b: Dictionary = CloudShape.build(_heap(), 5)
+	var d: CloudDef = _heap().duplicate()
+	d.shade = 0.32
+	var b: Dictionary = CloudShape.build(d, 5)
 	var kinds: Array = b.kinds
 	assert_that(kinds[0]).is_equal(&"core")
 	assert_that(kinds[kinds.size() - 1]).is_equal(&"edge")
@@ -177,7 +179,9 @@ func test_puffy_wind_side_mirrors() -> void:
 
 
 func test_geometry_draws_shades_without_ink() -> void:
-	var b: Dictionary = CloudShape.build(_heap(), 5)
+	var d: CloudDef = _heap().duplicate()
+	d.shade = 0.32
+	var b: Dictionary = CloudShape.build(d, 5)
 	var only_fills: Dictionary = { "pieces": [], "heights": [], "globals": [], "kinds": [] }
 	for k: int in (b.kinds as Array).size():
 		if b.kinds[k] == &"shade":
