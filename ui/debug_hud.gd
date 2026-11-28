@@ -2,16 +2,18 @@ extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
 ## F6: the spark stress test (500 sparks at once).
 ## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
-## (level 1, no ink or scrap). Weather (debug builds): - and = set the rain by hand a step softer /
-## harder, 0 back to the weather, 9 the next weather now, 8 skip a phase, 7 weather 10× faster.
+## (level 1, no ink or scrap). Environment (debug builds): 1 / 2 the clock slower / faster (it runs
+## through the day, no jumps; 0× stops it), 3 / 4 the rain by hand a step softer / harder, 5 / 6 the
+## wind, 0 rain and wind back to the weather, 9 the next weather now, 8 skip a phase, 7 weather 10×.
 ## The keys work while it's hidden.
 
 const STRESS: int = 2000
 const SPARK_STRESS: int = 500
 ## F9 pokes the water under the player this hard (shift+F9 pulls it up).
 const WATER_POKE: float = 12.0
-## The - and = keys' rain step.
+## The 3 / 4 keys' rain step and the 5 / 6 keys' wind step.
 const RAIN_STEP: float = 0.1
+const WIND_STEP: float = 0.1
 
 
 ## Start hidden (F1 shows it).
@@ -36,13 +38,14 @@ func _process(_delta: float) -> void:
 	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
 		c.player.hp, c.player.max_hp, "   (god)" if Tune.god else "", Progress.level, Progress.ink,
 		Progress.ink_to_next(Progress.level), Progress.scrap]
-	text += "\ntime %02d:%02d%s   ([ ]: an hour back / on)" % [int(WorldTime.hour()), int(fmod(WorldTime.hour(), 1.0) * 60.0),
-		"   (held)" if WorldTime.held() else ""]
+	text += "\ntime %02d:%02d  day %d  ×%s%s   (1 2: slower / faster)" % [int(WorldTime.hour()),
+		int(fmod(WorldTime.hour(), 1.0) * 60.0), WorldTime.day(), str(WorldTime.speed), "   (held)" if WorldTime.held() else ""]
 	var rain: Rain = Rain.first(get_tree())
 	var here: Area = Area.current(c)
 	if here != null:
-		text += "\n%s   here %.2f   (- = by hand, 0 weather, 9 next, 8 skip phase, 7 ×10)" % [WorldWeather.describe(),
-			here.rain_now()]
+		text += "\n%s   here %.2f   wind %.2f%s   (3 4 rain, 5 6 wind, 0 weather, 9 next, 8 skip phase, 7 ×10)" % [
+			WorldWeather.describe(), here.rain_now(), WorldWeather.wind_level(),
+			" (by hand)" if WorldWeather.debug_wind >= 0.0 else ""]
 	if rain != null and rain.intensity > 0.0 and not rain.look.is_empty():
 		text += "\n" + RainLook.describe(rain.look)
 	if HitchLog.count > 0:
@@ -78,10 +81,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		Run.surge = 1.0
 	if k != null and k.pressed and OS.is_debug_build():
 		_weather_key(k)
-	if k != null and k.pressed and k.keycode == KEY_BRACKETLEFT:  # the clock an hour back / on
-		WorldTime.set_hour(WorldTime.hour() - 1.0)
-	if k != null and k.pressed and k.keycode == KEY_BRACKETRIGHT:
-		WorldTime.set_hour(WorldTime.hour() + 1.0)
 	if k != null and k.pressed and not k.echo and k.keycode == KEY_F1:
 		visible = not visible
 		Occlusion.show_debug = visible  # (the occluders' quads and the characters' rects too)
@@ -97,12 +96,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The weather's debug keys.
 func _weather_key(k: InputEventKey) -> void:
-	match k.keycode:
-		KEY_MINUS, KEY_EQUAL:  # the rain by hand
+	match k.physical_keycode:
+		KEY_1, KEY_2:  # the clock's pace
+			if not k.echo:
+				WorldTime.speed = WorldTime.stepped_speed(WorldTime.speed, 1 if k.physical_keycode == KEY_2 else -1)
+		KEY_3, KEY_4:  # the rain by hand
 			var now: float = WorldWeather.rain()
-			WorldWeather.debug_rain = clampf(snappedf(now + RAIN_STEP * (1.0 if k.keycode == KEY_EQUAL else -1.0), 0.01), 0.0, 1.0)
+			WorldWeather.debug_rain = clampf(snappedf(now + RAIN_STEP * (1.0 if k.physical_keycode == KEY_4 else -1.0), 0.01), 0.0, 1.0)
+		KEY_5, KEY_6:  # the wind by hand
+			var w: float = WorldWeather.wind_level()
+			WorldWeather.debug_wind = clampf(snappedf(w + WIND_STEP * (1.0 if k.physical_keycode == KEY_6 else -1.0), 0.01), 0.0, 1.0)
 		KEY_0:
 			WorldWeather.debug_rain = -1.0
+			WorldWeather.debug_wind = -1.0
 		KEY_9:
 			if not k.echo:
 				WorldWeather.debug_rain = -1.0

@@ -3,8 +3,13 @@ extends RefCounted
 ## The world clock (plans/complete/light.md L2). Static, not an autoload: the area you're in steps it each
 ## frame (Area._process), so it stands still while the game is paused or outside any area. The
 ## hour (0–24) lives in `Progress.hour`, so it's saved and loaded with the rest. One full day every
-## `Tune.day_minutes` real minutes (0: stopped); a `held` area (a town) holds it still. Debug
-## builds: [ and ] (ui/debug_hud.gd) step it an hour back and forward.
+## `Tune.day_minutes` real minutes (0: stopped) × `speed`; a `held` area (a town) holds it still.
+## Debug builds: 1 and 2 (ui/debug_hud.gd) step `speed` down and up (it runs, never jumps).
+
+## × the clock's pace (debug keys 1 / 2 step it through SPEEDS; 0 stops it).
+static var speed: float = 1.0
+## The paces the debug keys step through.
+const SPEEDS: Array[float] = [0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0]
 
 static var _holder: Object
 static var _stepped: int = -1  ## the frame it last moved (one step a frame, whoever calls)
@@ -43,6 +48,15 @@ static func days_passed(h: float, next: float) -> int:
 	return 1 if next < h else 0
 
 
+## The pace one step slower (`dir` -1) or faster (+1) from `now` in SPEEDS (the nearest one first).
+static func stepped_speed(now: float, dir: int) -> float:
+	var at: int = 0
+	for i: int in SPEEDS.size():
+		if absf(SPEEDS[i] - now) < absf(SPEEDS[at] - now):
+			at = i
+	return SPEEDS[clampi(at + dir, 0, SPEEDS.size() - 1)]
+
+
 ## A held area has the clock.
 static func held() -> bool:
 	return _holder != null and is_instance_valid(_holder)
@@ -59,7 +73,7 @@ static func advance(h: float, delta: float, minutes: float) -> float:
 static func step(delta: float) -> void:
 	if not held():
 		var h: float = hour()
-		var next: float = advance(h, delta, Tune.day_minutes)
+		var next: float = advance(h, delta * speed, Tune.day_minutes)
 		Progress.day += days_passed(h, next)
 		set_hour(next)
 

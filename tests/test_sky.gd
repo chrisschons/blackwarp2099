@@ -429,3 +429,29 @@ func test_no_reflection_when_most_is_dark() -> void:
 	# Full on day 0 (the default phase offset), new on day 4.
 	assert_bool(SkyBody.glint(bodies, 23.0, 4, 0.8).is_empty()).is_true()  # 13% lit: a thin crescent
 	assert_bool(SkyBody.glint(bodies, 23.0, 0, 0.8).is_empty()).is_false()  # 86% lit
+
+
+# ---------------- debug keys: the clock's pace and the wind ----------------
+
+func test_clock_speed_steps_without_jumps() -> void:
+	assert_float(WorldTime.stepped_speed(1.0, 1)).is_equal(2.0)
+	assert_float(WorldTime.stepped_speed(1.0, -1)).is_equal(0.5)
+	assert_float(WorldTime.stepped_speed(0.5, -1)).is_equal(0.0)
+	assert_float(WorldTime.stepped_speed(0.0, -1)).is_equal(0.0)
+	assert_float(WorldTime.stepped_speed(64.0, 1)).is_equal(64.0)
+	assert_float(WorldTime.stepped_speed(3.0, 1)).is_equal(4.0)  # off the list: from the nearest
+	# Faster runs the hours on, smoothly (no whole-hour step).
+	var h: float = WorldTime.advance(10.0, 1.0 * 8.0, 2.0)
+	assert_float(h).is_equal_approx(10.0 + 8.0 * 24.0 / 120.0, EPS)
+
+
+func test_hand_wind_wins_over_weather_and_rain() -> void:
+	var rain0: float = WorldWeather.debug_rain
+	var wind0: float = WorldWeather.debug_wind
+	WorldWeather.debug_rain = 0.8
+	WorldWeather.debug_wind = -1.0
+	assert_float(WorldWeather.wind_level()).is_equal(0.8)
+	WorldWeather.debug_wind = 0.3
+	assert_float(WorldWeather.wind_level()).is_equal(0.3)
+	WorldWeather.debug_rain = rain0
+	WorldWeather.debug_wind = wind0

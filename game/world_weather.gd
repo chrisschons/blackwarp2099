@@ -5,8 +5,8 @@ extends RefCounted
 ## (saved with the rest): { "id": the WeatherDef's path ("" in a dry spell), "t": seconds into it,
 ## "dry": seconds of dry spell left, "wet": how wet things are (0–1) }. The schedule (content/weather/schedule.tres) picks what comes
 ## next. An area shows rain() × its `rain_exposure`, unless it overrides (Area.rain_now).
-## Debug builds (ui/debug_hud.gd): - = set the rain by hand, 0 back to the weather, 9 the next
-## weather now, 8 skip a phase, 7 run the weather 10× faster.
+## Debug builds (ui/debug_hud.gd): 3 / 4 set the rain by hand, 5 / 6 the wind, 0 both back to the
+## weather, 9 the next weather now, 8 skip a phase, 7 run the weather 10× faster.
 
 const SCHEDULE: String = "res://content/weather/schedule.tres"
 
@@ -14,6 +14,8 @@ const SCHEDULE: String = "res://content/weather/schedule.tres"
 static var speed: float = 1.0
 ## The rain set by hand (debug), -1: follow the weather.
 static var debug_rain: float = -1.0
+## The wind set by hand (debug keys 5 / 6; -1: the weather's, or the hand-set rain's).
+static var debug_wind: float = -1.0
 static var _stepped: int = -1
 static var _defs: Dictionary = {}  ## path → WeatherDef
 static var _schedule: WeatherSchedule
@@ -66,6 +68,8 @@ static func cloud_cover() -> float:
 
 ## The storm's wind now (0–1).
 static func wind_level() -> float:
+	if debug_wind >= 0.0:
+		return debug_wind
 	if debug_rain >= 0.0:
 		return debug_rain
 	var w: WeatherDef = current()
