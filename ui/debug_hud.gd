@@ -5,7 +5,7 @@ extends Label
 ## (level 1, no ink or scrap). Environment (debug builds): 1 / 2 the clock slower / faster (it runs
 ## through the day, no jumps; 0× stops it), 3 / 4 the rain by hand a step softer / harder, 5 / 6 the
 ## wind, 0 rain and wind back to the weather, 9 the next weather now, 8 skip a phase, 7 weather 10×.
-## The keys work while it's hidden.
+## The keys work while it's hidden. F10 (in the planet core, CoreField): the tendril crossings' outlines.
 
 const STRESS: int = 2000
 const SPARK_STRESS: int = 500

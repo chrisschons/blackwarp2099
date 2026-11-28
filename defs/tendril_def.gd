@@ -33,6 +33,18 @@ extends Resource
 ## The knob is this much fatter than the tube just before it.
 @export_range(1, 2, 0.01) var knob_swell: float = 1.25
 
+@export_group("Crossings")
+## Where a tendril passes through the play layer it's solid (PC3): the ellipse it cuts there. The
+## generator keeps crossings this far apart edge to edge (round the loop), so there's always a way
+## through; a tendril that won't fit after a few tries is pushed behind the play layer.
+@export_range(0, 2000, 10) var crossing_gap: float = 280.0
+## A tube lying nearly flat cuts a long thin ellipse: the generator retries tendrils whose cut is
+## longer than this × its width, and any cut is capped to max_crossing_length long (half each way).
+@export_range(1, 10, 0.1) var max_crossing_stretch: float = 3.0
+@export_range(50, 3000, 10) var max_crossing_length: float = 700.0
+## Points round each crossing's shape.
+@export_range(6, 32) var crossing_points: int = 14
+
 @export_group("Rings")
 ## Space between rings along the tube (world px, depth counted in world px the way the
 ## projection sees it).

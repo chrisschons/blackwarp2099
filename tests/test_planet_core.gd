@@ -164,3 +164,62 @@ func test_rings_are_evenly_spaced_and_reach_the_end() -> void:
 func test_near_tubes_fade_out_toward_their_front_end() -> void:
 	assert_float(CoreField.near_alpha(1.0, 1.5, 2.8)).is_equal(1.0)
 	assert_float(CoreField.near_alpha(2.8, 1.5, 2.8)).is_equal(0.0)
+
+
+# ---------------- PC3: crossings ----------------
+
+func _tube(pts: Array[Vector3], r: float) -> Dictionary:
+	var rs: PackedFloat32Array = PackedFloat32Array()
+	for p: Vector3 in pts:
+		rs.append(r)
+	return { "pts": PackedVector3Array(pts), "r": rs }
+
+
+func test_a_tube_through_the_play_layer_crosses_once_at_the_right_point() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	var t: Dictionary = _tube([Vector3(0, 0, -900), Vector3(100, 40, -300), Vector3(200, 80, 300), Vector3(300, 120, 900)], 60.0)
+	var cs: Array[Dictionary] = CoreTendrils.crossings_of(t, def)
+	assert_int(cs.size()).is_equal(1)
+	assert_vector(cs[0].at).is_equal_approx(Vector2(150, 60), Vector2(EPS, EPS))
+	assert_float(cs[0].r).is_equal_approx(60.0, EPS)
+	# The cut is at least as long as it's wide, and its shape goes round it.
+	assert_float(cs[0].half_long).is_greater_equal(60.0)
+	var poly: PackedVector2Array = CoreTendrils.crossing_polygon(cs[0], def.crossing_points)
+	assert_int(poly.size()).is_equal(def.crossing_points)
+	assert_bool(Geometry2D.is_point_in_polygon(Vector2(150, 60), poly)).is_true()
+
+
+func test_a_tube_straight_through_cuts_a_circle() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	var t: Dictionary = _tube([Vector3(500, 500, -400), Vector3(500, 500, 400)], 80.0)
+	var c: Dictionary = CoreTendrils.crossings_of(t, def)[0]
+	assert_float(c.half_long).is_equal_approx(80.0, EPS)
+
+
+func test_a_tube_that_stays_behind_has_no_crossing() -> void:
+	var t: Dictionary = _tube([Vector3(0, 0, -5000), Vector3(400, 0, -2000), Vector3(800, 0, -150)], 60.0)
+	assert_int(CoreTendrils.crossings_of(t, TendrilDef.new()).size()).is_equal(0)
+
+
+func test_crossings_keep_their_gap_for_many_seeds() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	for sd: int in range(1, 9):
+		var all: Array[Dictionary] = []
+		for t: Dictionary in CoreTendrils.make(sd, def, SIZE):
+			all.append_array(CoreTendrils.crossings_of(t, def))
+		assert_int(all.size()).is_greater(0)
+		for i: int in all.size():
+			assert_float(float(all[i].half_long)).is_less_equal(float(all[i].r) * def.max_crossing_stretch + EPS)
+			for j: int in range(i + 1, all.size()):
+				assert_float(CoreTendrils.gap_between(all[i], all[j], SIZE)).override_failure_message(
+					"seed %d: crossings %d and %d too close" % [sd, i, j]).is_greater_equal(def.crossing_gap - EPS)
+
+
+func test_solids_hit_moving_shapes() -> void:
+	var s: Solids = Solids.new()
+	s.bake(SIZE)
+	var shapes: Array[PackedVector2Array] = [PackedVector2Array([Vector2(0, 0), Vector2(100, 0), Vector2(100, 100), Vector2(0, 100)])]
+	s.set_live(shapes)
+	assert_bool(s.has_point_fast(Vector2(50, 50))).is_true()
+	assert_bool(s.has_point_fast(Vector2(150, 50))).is_false()
+	assert_float(s.push_out(Vector2(95, 50), 20.0).x).is_greater_equal(119.9)

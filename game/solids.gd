@@ -14,6 +14,10 @@ const CELL: float = 4.0  ## grid cell size in world units
 var wrap: Vector2 = Vector2.ZERO
 var polys: Array[PackedVector2Array] = []
 var boxes: Array[Rect2] = []
+## Shapes that move (the planet core's tendril crossings): not in the baked grid, tested exactly,
+## replaced whenever they move (set_live).
+var live: Array[PackedVector2Array] = []
+var live_boxes: Array[Rect2] = []
 var _grid: PackedByteArray = []
 var _cols: int = 0
 var _rows: int = 0
@@ -25,6 +29,24 @@ func add(poly: PackedVector2Array) -> void:
 	for p: Vector2 in poly:
 		box = box.expand(p)
 	boxes.append(box)
+
+
+## Replaces the moving shapes.
+func set_live(shapes: Array[PackedVector2Array]) -> void:
+	live = shapes
+	live_boxes.clear()
+	for poly: PackedVector2Array in shapes:
+		var box: Rect2 = Rect2(poly[0], Vector2.ZERO)
+		for p: Vector2 in poly:
+			box = box.expand(p)
+		live_boxes.append(box)
+
+
+func _in_live(p: Vector2) -> bool:
+	for i: int in live.size():
+		if live_boxes[i].has_point(p) and Geometry2D.is_point_in_polygon(p, live[i]):
+			return true
+	return false
 
 
 ## Makes the solid-cell grid for a room of this size (cells whose centre is inside a shape).
@@ -46,6 +68,8 @@ func bake(size: Vector2) -> void:
 func has_point_fast(p: Vector2) -> bool:
 	if wrap != Vector2.ZERO:
 		p = Area.wrap_point(p, wrap)
+	if not live.is_empty() and _in_live(p):
+		return true
 	if _cols == 0:
 		return has_point(p)
 	var x: int = int(p.x / CELL)
@@ -58,6 +82,8 @@ func has_point_fast(p: Vector2) -> bool:
 func has_point(p: Vector2) -> bool:
 	if wrap != Vector2.ZERO:
 		p = Area.wrap_point(p, wrap)
+	if not live.is_empty() and _in_live(p):
+		return true
 	for i: int in polys.size():
 		if boxes[i].has_point(p) and Geometry2D.is_point_in_polygon(p, polys[i]):
 			return true
@@ -68,7 +94,7 @@ func has_point(p: Vector2) -> bool:
 
 ## The nearest point on any shape's outline within max_d of p: { poly, edge, along } (edge k runs
 ## from vertex k to k+1; along is the distance from vertex k). Empty if none is near.
-func nearest_edge(p: Vector2, max_d: float) -> Dictionary:
+func nearest_edge(p: Vector2, max_d: float) -> Dictionary:  # (fixed shapes only)
 	var best: Dictionary = {}
 	var best_d: float = max_d
 	for i: int in polys.size():
@@ -141,10 +167,11 @@ func push_out(p: Vector2, r: float) -> Vector2:
 		var out: Vector2 = push_out(q, r)
 		wrap = w
 		return p + (out - q)
-	for i: int in polys.size():
-		if not boxes[i].grow(r).has_point(p):
+	for i: int in polys.size() + live.size():
+		var box: Rect2 = boxes[i] if i < polys.size() else live_boxes[i - polys.size()]
+		if not box.grow(r).has_point(p):
 			continue
-		var poly: PackedVector2Array = polys[i]
+		var poly: PackedVector2Array = polys[i] if i < polys.size() else live[i - polys.size()]
 		var inside: bool = Geometry2D.is_point_in_polygon(p, poly)
 		var best: Vector2 = p
 		var best_d: float = INF

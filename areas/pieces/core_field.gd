@@ -109,12 +109,19 @@ var _tends: Array[Dictionary] = []
 var _drawers: Dictionary = {}  ## depth band → its Node2D
 var _bands: Dictionary = {}  ## depth band → what it draws this frame
 var _t: float = 0.0  ## seconds playing (the colours' drift)
+## Where the tendrils cross the play layer (CoreTendrils.crossings_of), and their shapes.
+var _crossings: Array[Dictionary] = []
+var _body: StaticBody2D  ## the crossings' collision (in game)
+var _debug: Node2D  ## draws the crossings' outlines (always in the editor; F10 in debug builds)
+## Debug builds: this key shows the crossings' collision outlines.
+const DEBUG_KEY: Key = KEY_F10
 ## How long the last frame's placing took (µs; for keeping an eye on the cost).
 var place_usec: int = 0
 
 
 func _ready() -> void:
 	process_priority = 1000  # after the camera has moved this frame (like the area)
+	_make_debug()
 	build()
 
 
@@ -322,6 +329,109 @@ func _place_all() -> void:
 		h.scale = Vector2(-k if m.flip else k, k) * float(m.scale)
 		h.rotation = m.rot
 	_place_tendrils(c, v, size, looping)
+	if _debug != null and _debug.visible:
+		_debug.queue_redraw()
+
+
+# ---------------- crossings: solid where tendrils pass the play layer (PC3) ----------------
+
+## Works out the crossings from the tendrils as they are now and hands their shapes to the area's
+## solids (moving shapes: Solids.set_live) and a physics body. Shapes near an edge go in again
+## shifted round the loop, so the player and shots hit them from either side of the seam.
+func _make_crossings() -> void:
+	_crossings.clear()
+	if tendrils == null:
+		_apply_crossings()
+		return
+	for t: Dictionary in _tends:
+		for c: Dictionary in CoreTendrils.crossings_of(t, tendrils, t.get("swell", PackedFloat32Array())):
+			c.poly = CoreTendrils.crossing_polygon(c, tendrils.crossing_points)
+			_crossings.append(c)
+	_apply_crossings()
+
+
+## The crossings' shapes with their copies round the loop (any copy that reaches into the area,
+## with room for the player).
+func crossing_shapes() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var size: Vector2 = _loop_size()
+	var looping: bool = _area != null and _area.loop
+	var room: Rect2 = Rect2(Vector2.ZERO, size).grow(80.0)
+	for c: Dictionary in _crossings:
+		var poly: PackedVector2Array = c.poly
+		if not looping:
+			out.append(poly)
+			continue
+		var box: Rect2 = Rect2(poly[0], Vector2.ZERO)
+		for q: Vector2 in poly:
+			box = box.expand(q)
+		# (wrapped so its middle is inside the area, then every neighbouring copy that reaches in)
+		var home: Vector2 = Area.wrap_point(box.get_center(), size) - box.get_center()
+		for sx: int in [-1, 0, 1]:
+			for sy: int in [-1, 0, 1]:
+				var shift: Vector2 = home + Vector2(sx * size.x, sy * size.y)
+				if room.intersects(Rect2(box.position + shift, box.size)):
+					var moved: PackedVector2Array = poly.duplicate()
+					for k: int in moved.size():
+						moved[k] += shift
+					out.append(moved)
+	return out
+
+
+func _apply_crossings() -> void:
+	if _debug != null:
+		_debug.queue_redraw()
+	if Engine.is_editor_hint() or _area == null:
+		return
+	var shapes: Array[PackedVector2Array] = crossing_shapes()
+	_area.solids.set_live(shapes)
+	if _body == null:
+		_body = StaticBody2D.new()
+		_body.name = "CrossingBody"
+		add_child(_body, false, INTERNAL_MODE_BACK)
+	var have: Array[Node] = _body.get_children()
+	for k: int in maxi(have.size(), shapes.size()):
+		if k >= shapes.size():
+			(have[k] as CollisionPolygon2D).disabled = true
+			continue
+		var cp: CollisionPolygon2D
+		if k < have.size():
+			cp = have[k]
+		else:
+			cp = CollisionPolygon2D.new()
+			_body.add_child(cp)
+		cp.disabled = false
+		cp.polygon = shapes[k]
+
+
+func _make_debug() -> void:
+	_debug = Node2D.new()
+	_debug.name = "CrossingDebug"
+	_debug.z_as_relative = false
+	_debug.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 2
+	_debug.visible = Engine.is_editor_hint()
+	_debug.draw.connect(func() -> void:
+		var cv: Array = camera_now()
+		var size: Vector2 = _loop_size()
+		var looping: bool = _area != null and _area.loop
+		var w: float = float(cv[1]) / 540.0 * 2.0
+		for c: Dictionary in _crossings:
+			var poly: PackedVector2Array = c.poly
+			var off: Vector2 = Area.nearest_copy(c.at, cv[0], size) - (c.at as Vector2) if looping else Vector2.ZERO
+			var pts: PackedVector2Array = PackedVector2Array()
+			for q: Vector2 in poly:
+				pts.append(q + off)
+			pts.append(pts[0])
+			_debug.draw_polyline(pts, Color(0.3, 1.0, 0.5, 0.95), w))
+	add_child(_debug, false, INTERNAL_MODE_BACK)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not OS.is_debug_build():
+		return
+	var k: InputEventKey = event as InputEventKey
+	if k != null and k.pressed and not k.echo and k.keycode == DEBUG_KEY and _debug != null:
+		_debug.visible = not _debug.visible
 
 
 # ---------------- tendrils (PC2) ----------------
@@ -332,23 +442,10 @@ func _make_tendrils() -> void:
 		return
 	var made: Array[Dictionary] = CoreTendrils.make(seed, tendrils, _loop_size())
 	for t: Dictionary in made:
-		var rp: Dictionary = CoreTendrils.ring_params(t.ctrl, tendrils.ring_spacing)
-		t.u = rp.u
-		t.s = rp.s
-		t.length = rp.length
-		var rs: PackedFloat32Array = PackedFloat32Array()
-		var n: int = (rp.u as PackedFloat32Array).size()
-		for i: int in n:
-			var f: float = float(rp.s[i]) / maxf(1.0, float(rp.length))
-			rs.append(lerpf(t.r_root, t.r_front, f))
-		if t.knob and t.parent < 0 and n > 1:  # the knob: the last ring fattens
-			rs[n - 1] *= tendrils.knob_swell
-			rs[n - 2] = lerpf(rs[n - 2], rs[n - 1], 0.5)
-		t.r = rs
-		t.pts = _ring_points(t.ctrl, t.u)
 		t.anchor = CoreTendrils.anchor_of(t.ctrl) if t.parent < 0 else made[t.parent].anchor
 		_bound(t)
 		_tends.append(t)
+	_make_crossings()
 
 
 ## A tendril's bounds for the off-screen test: its rings' world rect grown by the biggest radius,
