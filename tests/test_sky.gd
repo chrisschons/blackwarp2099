@@ -413,3 +413,19 @@ func test_reflect_span_mirrors_the_lit_part() -> void:
 	assert_vector(SkyBody.reflect_span(moon, 0.5, 0.25)).is_equal_approx(Vector2(0.5, 0.5), Vector2(EPS, EPS))  # waxing half: right
 	assert_vector(SkyBody.reflect_span(moon, 0.5, 0.75)).is_equal_approx(Vector2(-0.5, 0.5), Vector2(EPS, EPS))  # waning half: left
 	assert_float(SkyBody.reflect_span(moon, 0.5, 0.0).y).is_equal_approx(0.0, EPS)  # new: nothing
+
+
+func test_no_reflection_when_most_is_dark() -> void:
+	assert_float(SkyBody.reflect_k(0.2)).is_equal(0.0)
+	assert_float(SkyBody.reflect_k(0.25)).is_equal(0.0)
+	assert_float(SkyBody.reflect_k(0.5)).is_equal(1.0)
+	var moon: SkyBodyDef = SkyBodyDef.new()
+	moon.kind = SkyBodyDef.Kind.MOON
+	moon.appear_hour = 20.0
+	moon.set_hour = 4.0
+	moon.phase_days = 8.0
+	moon.fade_hours = 0.0
+	var bodies: Array[SkyBodyDef] = [moon]
+	# Full on day 0 (the default phase offset), new on day 4.
+	assert_bool(SkyBody.glint(bodies, 23.0, 4, 0.8).is_empty()).is_true()  # 13% lit: a thin crescent
+	assert_bool(SkyBody.glint(bodies, 23.0, 0, 0.8).is_empty()).is_false()  # 86% lit

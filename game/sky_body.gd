@@ -100,13 +100,24 @@ static func glint(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: flo
 		var at: Dictionary = place(b, hour, day, horizon, top)
 		if not at.visible:
 			continue
-		var s: float = b.light * lit_share(phase(b, day, hour)) * float(at.fade)
+		var lit: float = lit_share(phase(b, day, hour))
+		var s: float = b.light * lit * float(at.fade) * reflect_k(lit)
 		if s > 0.0 and (best.is_empty() or s > float(best.strength)):
 			var low: float = smoothstep(0.6, 1.0, float(at.t))
 			best = { "uv": at.uv, "strength": s, "color": disc_color(b, float(at.t)),
 				"radius": b.size / 540.0, "span": reflect_span(b, float(at.t), phase(b, day, hour)),
 				"t": float(at.t) }
 	return best
+
+
+## Below this lit share a body has no reflection (a thin crescent's looks odd).
+const REFLECT_MIN_LIT: float = 0.25
+
+
+## How much of its reflection shows at lit share `lit`: none below REFLECT_MIN_LIT, eased in just
+## above it (phases change over days, so it never pops).
+static func reflect_k(lit: float) -> float:
+	return smoothstep(REFLECT_MIN_LIT, REFLECT_MIN_LIT + 0.08, lit)
 
 
 ## The part of its disc a reflection mirrors, across it: (middle, half width) in radii. The sun: all
