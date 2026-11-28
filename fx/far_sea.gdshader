@@ -1,0 +1,127 @@
+// The far sea (areas/pieces/far_sea.gd): open water seen from far off, only its surface. A band from
+// the horizon (UV.y 0) down `depth` (UV.y 1): the horizon colour to the near colour; long thin
+// streaks in rows that crowd toward the horizon and stretch nearer (drifting slowly); a glitter
+// path under the brightest sky body above the horizon (glint_*, from Backdrop.glint each frame)
+// that widens toward the viewer. The body and streaks take the look's light step
+// and `haze` × the layer's haze (set_look); the glitter is light, so it skips both.
+// GDScript twins: FarSea.row_at, FarSea.glitter_width.
+shader_type canvas_item;
+#include "res://fx/light.gdshaderinc"
+
+// The look (AtmosphereDef.set_look).
+uniform vec4 color : source_color = vec4(0.76, 0.8, 0.85, 1.0);
+uniform float amount : hint_range(0.0, 1.0) = 0.0;
+uniform bool use_haze_tex = false;
+uniform sampler2D haze_tex : filter_linear, repeat_disable;
+uniform bool lit = false;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform bool use_light_tex = false;
+uniform sampler2D light_tex : filter_linear, repeat_disable;
+uniform float brightness = 1.0;
+uniform float saturation = 1.0;
+uniform float shadow = 0.0;
+uniform vec4 shadow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform vec2 line_lum = vec2(0.05, 0.25);
+uniform vec2 line_sat = vec2(0.10, 0.30);
+// The sea (FarSea).
+uniform vec4 horizon_color : source_color = vec4(0.62, 0.74, 0.82, 1.0);
+uniform vec4 near_color : source_color = vec4(0.17, 0.33, 0.45, 1.0);
+uniform vec4 streak_color : source_color = vec4(0.82, 0.9, 0.95, 1.0);
+uniform vec4 line_color : source_color = vec4(0.1, 0.12, 0.2, 1.0);
+uniform float line_px = 1.5; // the ink line along the horizon (screen-ish px; 0: none)
+uniform float rows = 22.0; // streak rows from the horizon to the bottom of the band
+uniform float streak_amount = 0.45; // share of each row's slots with a streak
+uniform float streak_length = 140.0; // px, nearest row (rows toward the horizon are shorter)
+uniform float streak_thick = 0.18; // share of a row's height
+uniform float streak_speed = 6.0; // px a second, nearest row
+uniform float glitter = 1.0; // the reflection's strength (× the body's)
+uniform float glitter_width = 0.05; // half width at the horizon, screen heights (it widens down)
+uniform float glitter_spread = 4.0; // how much wider it is at the band's bottom than at the horizon
+uniform float scale = 1.0; // × local px for streak sizes
+uniform float surface = 0.0; // the horizon's local y
+uniform float haze = 0.4; // × the layer's haze (the far sea keeps more of its own colour)
+
+// The brightest body above the horizon (FarSea from Backdrop.glint): screen uv, strength, colour.
+uniform vec2 glint_uv = vec2(0.5, 0.0);
+uniform float glint_strength = 0.0;
+uniform vec4 glint_color : source_color = vec4(1.0, 0.85, 0.6, 1.0);
+
+varying vec2 local;
+
+void vertex() {
+	local = VERTEX;
+}
+
+float hash12(vec2 p) {
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+// A row of streaks: 1 on a stroke. `r` the row coordinate (FarSea.row_at), `x` local px, `near`
+// 0 at the horizon .. 1 at the bottom (sizes grow with it), `amt` the share of slots with a stroke.
+float streaks(float r, float x, float near, float amt, float len, float thick, float seed) {
+	float i = floor(r);
+	float fy = fract(r);
+	float l = len * (0.15 + 0.85 * near);
+	float xs = x / l + hash12(vec2(i, seed)) * 37.0 + TIME * streak_speed * (0.2 + 0.8 * near) / l;
+	float slot = floor(xs);
+	float h = hash12(vec2(slot, i + seed * 7.0));
+	if (h >= amt) {
+		return 0.0;
+	}
+	float fx = fract(xs);
+	float a = 0.1 + 0.3 * hash12(vec2(slot + 3.1, i));
+	float b = a + 0.3 + 0.5 * hash12(vec2(slot + 7.7, i));
+	float t = thick * (0.6 + 0.8 * hash12(vec2(slot + 1.3, i + 2.0)));
+	// Tapered ends: thinnest at both tips.
+	float along = clamp((fx - a) / max(b - a, 0.001), 0.0, 1.0);
+	float taper = sin(along * 3.14159265);
+	float w = t * 0.5 * taper;
+	float dy = abs(fy - 0.5);
+	float aa = fwidth(r) * 0.75 + 0.0001;
+	float inside = step(a, fx) * step(fx, b);
+	return inside * (1.0 - smoothstep(w - aa, w + aa, dy));
+}
+
+void fragment() {
+	float v = clamp(UV.y, 0.0, 1.0);
+	float near = v;
+	// Rows crowd toward the horizon (perspective).
+	float r = rows * sqrt(v);
+	vec3 c0 = mix(horizon_color.rgb, near_color.rgb, smoothstep(0.0, 1.0, v));
+	float s = streaks(r, local.x * scale, near, streak_amount, streak_length, streak_thick, 1.0);
+	c0 = mix(c0, streak_color.rgb, s * (0.35 + 0.65 * near));
+	vec3 c = c0;
+	if (lit) {
+		vec3 tn = tint.rgb;
+		if (use_light_tex) {
+			tn *= texture(light_tex, vec2(SCREEN_UV.y, 0.5)).rgb;
+		}
+		c = light_step(c0, tn, brightness, saturation, shadow, shadow_color.rgb);
+	}
+	// The horizon line.
+	if (line_px > 0.0) {
+		float py = (local.y - surface) * scale;
+		float lw = line_px * 0.5;
+		float aa = fwidth(py);
+		c = mix(c, line_color.rgb, 1.0 - smoothstep(lw - aa, lw + aa, abs(py)));
+	}
+	vec3 hz = use_haze_tex ? texture(haze_tex, vec2(SCREEN_UV.y, 0.5)).rgb : color.rgb;
+	c = mix(c, hz, amount * haze);
+	// The glitter path under the brightest body (light: over the haze): denser, brighter streaks in
+	// a column.
+	if (glint_strength > 0.0 && glitter > 0.0) {
+		float aspect = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
+		float dx = abs(SCREEN_UV.x - glint_uv.x) * aspect;
+		float w = glitter_width * (1.0 + (glitter_spread - 1.0) * v);
+		float k = 1.0 - smoothstep(w * 0.4, w, dx);
+		if (k > 0.0) {
+			float g = streaks(r * 1.6, local.x * scale, near, 0.25 + 0.6 * k, streak_length * 0.35, streak_thick * 1.4, 5.0);
+			float glow = k * k * 0.25;
+			float lv = clamp(glint_strength * glitter, 0.0, 1.0);
+			c = mix(c, glint_color.rgb, clamp((g * k + glow) * lv, 0.0, 1.0));
+		}
+	}
+	COLOR = vec4(c, 1.0);
+}

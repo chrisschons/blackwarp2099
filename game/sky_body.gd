@@ -75,6 +75,24 @@ static func brightest(bodies: Array[SkyBodyDef], hour: float, day: int, horizon:
 	return best
 
 
+## The brightest body above the horizon for a reflection on the sea: like `brightest`, but without
+## the fade as it sets (a glitter path is strongest at sunset), its colour warming toward its low
+## colour near the horizon. { uv, strength, color }, or {} when none is up.
+static func glint(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float, top: float = 0.0) -> Dictionary:
+	var best: Dictionary = {}
+	for b: SkyBodyDef in bodies:
+		if b == null:
+			continue
+		var at: Dictionary = place(b, hour, day, horizon, top)
+		if not at.visible:
+			continue
+		var s: float = b.light * lit_share(phase(b, day, hour))
+		if s > 0.0 and (best.is_empty() or s > float(best.strength)):
+			var low: float = smoothstep(0.6, 1.0, float(at.t))
+			best = { "uv": at.uv, "strength": s, "color": b.light_color.lerp(b.low_color, low * 0.7) }
+	return best
+
+
 ## `look` with its rim aimed by the brightest body up (applied after the day cycle, so the keys
 ## still set the overall light): the sun direction from the body toward the screen's middle, the
 ## strength at least the body's, the colour the body's (warmer as it sets). No body up: `look`.

@@ -93,6 +93,7 @@ var _sky_mat: ShaderMaterial
 var _air: AtmosphereDef  ## the look the sky shows (stars, glow)
 var _meteors: Dictionary = { "events": [], "next": -1.0, "n": 0, "seed": 1 }
 var _meteor_clock: float = 0.0
+var _glint: Dictionary = {}  ## SkyBody.glint this frame (FarSea's reflection)
 
 const SKY_SHADER: Shader = preload("res://fx/sky.gdshader")
 
@@ -151,6 +152,11 @@ func star_drift() -> float:
 		return 0.0
 	var p: Vector2 = a.get_global_transform_with_canvas() * Vector2.ZERO
 	return -p.x / maxf(_screen().y, 0.001)
+
+
+## The brightest body above the horizon for the sea's reflection: { uv, strength, color } or {}.
+func glint() -> Dictionary:
+	return _glint
 
 
 ## The bodies' path on screen: (top, bottom) as shares of the screen height. With a horizon they end
@@ -379,6 +385,7 @@ func _sky_pass(delta: float) -> void:
 	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, path.y, clampf(st * 1.6, 0.0, 1.0), path.x)
 	for k: String in u:
 		m.set_shader_parameter(StringName(k), u[k])
+	_glint = SkyBody.glint(bodies, tm.x, day, path.y, path.x)
 	var b: Dictionary = SkyBody.brightest(bodies, tm.x, day, path.y, path.x)
 	if b.is_empty():
 		RenderingServer.global_shader_parameter_set(&"sky_light", Vector4(0.5, 0.0, 0.0, 0.0))
