@@ -104,3 +104,63 @@ func test_the_projection_matches_a_decor_layer() -> void:
 	assert_int(CoreField.z_for(-3000.0)).is_less(CoreField.z_for(-100.0))
 	assert_int(CoreField.z_for(-100.0)).is_less(-60)
 	assert_int(CoreField.z_for(100.0)).is_greater(0)
+
+
+# ---------------- PC2: the tendrils ----------------
+
+func test_ring_is_a_circle_head_on_and_a_line_sideways() -> void:
+	var head_on: Vector2 = CoreTendrils.ring_axes(Vector3(0, 0, 50), 80.0)
+	assert_float(head_on.x).is_equal_approx(80.0, EPS)
+	assert_float(head_on.y).is_equal_approx(80.0, EPS)
+	var flat: Vector2 = CoreTendrils.ring_axes(Vector3(30, -40, 0), 80.0)
+	assert_float(flat.x).is_equal_approx(80.0, EPS)
+	assert_float(flat.y).is_equal_approx(0.0, EPS)
+	# Half way: the short axis shrinks with the angle.
+	var tilted: Vector2 = CoreTendrils.ring_axes(Vector3(1, 0, 1), 80.0)
+	assert_float(tilted.y).is_equal_approx(80.0 / sqrt(2.0), EPS)
+
+
+func test_a_ring_on_the_play_layer_shows_at_its_world_place() -> void:
+	var k: float = CoreField.scale_at(0.0, 810.0)
+	var p: Vector2 = Vector2(1234, 567)
+	assert_vector(CoreField.project(p, Vector2(4000, 1600), k)).is_equal_approx(p, Vector2(EPS, EPS))
+
+
+func test_segments_sort_back_to_front() -> void:
+	var order: PackedInt32Array = CoreTendrils.back_to_front(PackedFloat32Array([-200.0, -3000.0, 400.0, -900.0]))
+	assert_array(Array(order)).is_equal([1, 3, 0, 2])
+
+
+func test_the_curve_runs_through_its_points() -> void:
+	var ctrl: PackedVector3Array = CoreTendrils.with_phantoms(PackedVector3Array([Vector3(0, 0, -3000),
+		Vector3(400, 100, -1500), Vector3(900, -50, -200), Vector3(1200, 300, 400)]))
+	for k: int in 4:
+		assert_vector(CoreTendrils.curve_at(ctrl, float(k))).is_equal_approx(ctrl[k + 1], Vector3(EPS, EPS, EPS))
+
+
+func test_same_seed_same_tendrils() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	var a: Array[Dictionary] = CoreTendrils.make(5, def, SIZE)
+	var b: Array[Dictionary] = CoreTendrils.make(5, def, SIZE)
+	var c: Array[Dictionary] = CoreTendrils.make(6, def, SIZE)
+	assert_int(a.size()).is_greater_equal(def.count)
+	assert_int(a.size()).is_equal(b.size())
+	for i: int in a.size():
+		assert_array(Array(a[i].ctrl)).is_equal(Array(b[i].ctrl))
+	assert_bool(Array(a[0].ctrl) == Array(c[0].ctrl)).is_false()
+
+
+func test_rings_are_evenly_spaced_and_reach_the_end() -> void:
+	var ctrl: PackedVector3Array = CoreTendrils.with_phantoms(PackedVector3Array([Vector3(0, 0, 0),
+		Vector3(500, 0, 0), Vector3(1000, 0, 0)]))
+	var rp: Dictionary = CoreTendrils.ring_params(ctrl, 100.0)
+	assert_float(float(rp.length)).is_equal_approx(1000.0, 1.0)
+	var s: PackedFloat32Array = rp.s
+	for i: int in range(1, s.size() - 1):
+		assert_float(s[i] - s[i - 1]).is_equal_approx(100.0, 0.5)
+	assert_float(s[s.size() - 1]).is_equal_approx(1000.0, 1.0)
+
+
+func test_near_tubes_fade_out_toward_their_front_end() -> void:
+	assert_float(CoreField.near_alpha(1.0, 1.5, 2.8)).is_equal(1.0)
+	assert_float(CoreField.near_alpha(2.8, 1.5, 2.8)).is_equal(0.0)

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="TendrilDef" format=3]
+
+[ext_resource type="Script" path="res://defs/tendril_def.gd" id="1_td"]
+
+[resource]
+script = ExtResource("1_td")

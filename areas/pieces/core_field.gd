@@ -3,7 +3,9 @@ class_name CoreField
 extends Node2D
 ## The planet core's generator (plans/planet-core.md): one node in the area that owns the seed and
 ## builds everything generated from it at load (and in the editor on any change): the landmarks
-## (chunks of terrain sucked in from across time and space, PC1). Same seed, same core.
+## (chunks of terrain sucked in from across time and space, PC1) and the tendrils (see-through
+## tubes with black outlines and contour rings, reaching out of the far back, PC2). Same seed, same
+## core.
 ##
 ## Everything it makes is an internal child (never saved into the scene) placed by its own depth
 ## projection each frame, the same rule as DepthLayer (scaled about the camera, Tune.parallax for
@@ -24,6 +26,16 @@ const Z_PER_DEPTH: float = 0.25
 		seed = v
 		_queue_build()
 @export_tool_button("Reroll", "RandomNumberGenerator") var reroll_button: Callable = reroll
+
+## The tendrils' settings (content/core/tendrils.tres). Empty: no tendrils.
+@export var tendrils: TendrilDef:
+	set(v):
+		if tendrils != null and tendrils.changed.is_connected(_queue_build):
+			tendrils.changed.disconnect(_queue_build)
+		tendrils = v
+		if tendrils != null and Engine.is_editor_hint():
+			tendrils.changed.connect(_queue_build)
+		_queue_build()
 
 @export_group("Landmarks")
 ## The pool of terrain chunks (TerrainPiece scenes); collision is taken off (decor only).
@@ -91,6 +103,14 @@ var _built: bool = false
 var _build_queued: bool = false
 ## Landmarks as made: { node (the holder), p (home), depth, scale, rot, spin, drift, flip, mat }.
 var _marks: Array[Dictionary] = []
+## Tendrils as made (CoreTendrils.make) plus their rings: u, s, length, r (base radius per ring),
+## pts (ring centres, x y depth), anchor.
+var _tends: Array[Dictionary] = []
+var _drawers: Dictionary = {}  ## depth band → its Node2D
+var _bands: Dictionary = {}  ## depth band → what it draws this frame
+var _t: float = 0.0  ## seconds playing (the colours' drift)
+## How long the last frame's placing took (µs; for keeping an eye on the cost).
+var place_usec: int = 0
 
 
 func _ready() -> void:
@@ -124,8 +144,13 @@ func build() -> void:
 		if is_instance_valid(m.node):
 			(m.node as Node).queue_free()
 	_marks.clear()
+	for b: int in _drawers:
+		(_drawers[b] as Node).queue_free()
+	_drawers.clear()
+	_bands.clear()
 	for d: Dictionary in plan_landmarks():
 		_make_landmark(d)
+	_make_tendrils()
 	_built = true
 	_place()
 
@@ -252,6 +277,7 @@ func _process(delta: float) -> void:
 	if not _built:
 		return
 	if not Engine.is_editor_hint():
+		_t += delta
 		var size: Vector2 = _loop_size()
 		for m: Dictionary in _marks:
 			m.p = Area.wrap_point((m.p as Vector2) + (m.drift as Vector2) * delta, size)
@@ -275,6 +301,12 @@ func camera_now() -> Array:
 
 
 func _place() -> void:
+	var t0: int = Time.get_ticks_usec()
+	_place_all()
+	place_usec = Time.get_ticks_usec() - t0
+
+
+func _place_all() -> void:
 	var cv: Array = camera_now()
 	var c: Vector2 = cv[0]
 	var v: float = cv[1]
@@ -289,6 +321,363 @@ func _place() -> void:
 		h.position = project(p, c, k)
 		h.scale = Vector2(-k if m.flip else k, k) * float(m.scale)
 		h.rotation = m.rot
+	_place_tendrils(c, v, size, looping)
+
+
+# ---------------- tendrils (PC2) ----------------
+
+func _make_tendrils() -> void:
+	_tends.clear()
+	if tendrils == null:
+		return
+	var made: Array[Dictionary] = CoreTendrils.make(seed, tendrils, _loop_size())
+	for t: Dictionary in made:
+		var rp: Dictionary = CoreTendrils.ring_params(t.ctrl, tendrils.ring_spacing)
+		t.u = rp.u
+		t.s = rp.s
+		t.length = rp.length
+		var rs: PackedFloat32Array = PackedFloat32Array()
+		var n: int = (rp.u as PackedFloat32Array).size()
+		for i: int in n:
+			var f: float = float(rp.s[i]) / maxf(1.0, float(rp.length))
+			rs.append(lerpf(t.r_root, t.r_front, f))
+		if t.knob and t.parent < 0 and n > 1:  # the knob: the last ring fattens
+			rs[n - 1] *= tendrils.knob_swell
+			rs[n - 2] = lerpf(rs[n - 2], rs[n - 1], 0.5)
+		t.r = rs
+		t.pts = _ring_points(t.ctrl, t.u)
+		t.anchor = CoreTendrils.anchor_of(t.ctrl) if t.parent < 0 else made[t.parent].anchor
+		_bound(t)
+		_tends.append(t)
+
+
+## A tendril's bounds for the off-screen test: its rings' world rect grown by the biggest radius,
+## and its depth range.
+static func _bound(t: Dictionary) -> void:
+	var pts: PackedVector3Array = t.pts
+	var rect: Rect2 = Rect2(Vector2(pts[0].x, pts[0].y), Vector2.ZERO)
+	var dmin: float = pts[0].z
+	var dmax: float = pts[0].z
+	var rmax: float = 0.0
+	for i: int in pts.size():
+		rect = rect.expand(Vector2(pts[i].x, pts[i].y))
+		dmin = minf(dmin, pts[i].z)
+		dmax = maxf(dmax, pts[i].z)
+		rmax = maxf(rmax, (t.r as PackedFloat32Array)[i])
+	t.rect = rect.grow(rmax * 1.5)  # (room for a pulse's swell)
+	t.depths = Vector2(dmin, dmax)
+
+
+## Whether a tendril (moved by `off`) can show in `view`: its rect projected at its nearest and
+## farthest scale (every ring lies between the two, the projection being a blend of them).
+static func _may_show(t: Dictionary, off: Vector2, c: Vector2, v: float, view: Rect2, max_scale: float) -> bool:
+	var rect: Rect2 = t.rect
+	rect.position += off
+	var k0: float = minf(scale_at(t.depths.x, v), max_scale)
+	var k1: float = minf(scale_at(t.depths.y, v), max_scale)
+	var a: Rect2 = Rect2(project(rect.position, c, k0), rect.size * k0)
+	var b: Rect2 = Rect2(project(rect.position, c, k1), rect.size * k1)
+	return view.intersects(a.merge(b))
+
+
+static func _ring_points(ctrl: PackedVector3Array, us: PackedFloat32Array) -> PackedVector3Array:
+	var out: PackedVector3Array = PackedVector3Array()
+	out.resize(us.size())
+	for i: int in us.size():
+		out[i] = CoreTendrils.curve_at(ctrl, us[i])
+	return out
+
+
+## The depth fade for the tendrils: { far (colour), far_amount, front (colour), front_amount }.
+## The area's haze colour and strength, reached at the tendrils' fade depth instead of -1000 (they
+## run much deeper than layers do); in front, the area's foreground fade as for layers.
+func _fade() -> Dictionary:
+	var air: AtmosphereDef = _area.air() if _area != null else AtmosphereDef.new()
+	var far: Dictionary = air.look(-1.0e9)
+	var front: Dictionary = air.look(AtmosphereDef.FRONT_FULL)
+	return { "far": far.color, "far_amount": far.amount, "front": front.color, "front_amount": front.amount }
+
+
+## How much of the fade colour at `depth` (and which colour).
+static func fade_at(depth: float, fade: Dictionary, fade_depth: float) -> Array:
+	if depth < 0.0:
+		return [fade.far, float(fade.far_amount) * clampf(depth / minf(fade_depth, -1.0), 0.0, 1.0)]
+	return [fade.front, float(fade.front_amount) * clampf(depth / AtmosphereDef.FRONT_FULL, 0.0, 1.0)]
+
+
+func _band_drawer(b: int) -> Node2D:
+	if _drawers.has(b):
+		return _drawers[b]
+	var d: Node2D = Node2D.new()
+	d.name = "Band%d" % b
+	d.z_as_relative = false
+	d.z_index = z_for((b + 0.5) * tendrils.band)
+	d.draw.connect(_draw_band.bind(b))
+	add_child(d, false, INTERNAL_MODE_BACK)
+	_drawers[b] = d
+	return d
+
+
+func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void:
+	for b: int in _bands:
+		(_bands[b] as Dictionary).clear()
+	if tendrils == null or _tends.is_empty():
+		for b: int in _drawers:
+			(_drawers[b] as Node2D).queue_redraw()
+		return
+	var def: TendrilDef = tendrils
+	var vp_h: float = 1080.0 if Engine.is_editor_hint() or not is_inside_tree() else get_viewport().get_visible_rect().size.y
+	var px: float = v / vp_h  # world px per screen px
+	var half: Vector2 = Vector2(v * 16.0 / 9.0, v) * 0.5
+	if not Engine.is_editor_hint() and is_inside_tree():
+		var vs: Vector2 = get_viewport().get_visible_rect().size
+		half = Vector2(v * vs.x / vs.y, v) * 0.5
+	var view: Rect2 = Rect2(c - half, half * 2.0).grow(px * 40.0)
+	var fade: Dictionary = _fade()
+	var fdepth: float = def.fade_depth if def.fade_depth < 0.0 else def.root_depth
+	var fd: float = minf(fdepth, -1.0)
+	var far_c: Color = fade.far
+	var far_a: float = fade.far_amount
+	var front_c: Color = fade.front
+	var front_a: float = fade.front_amount
+	var cam_d: float = v / DepthLayer.VIEW_PER_Z
+	var zpar: float = (EDITOR_PARALLAX if Engine.is_editor_hint() else Tune.parallax) / DepthLayer.DEPTH_PER_Z
+	# Tubes coming past the camera dissolve before their open front end (or the max_scale cut).
+	var near_to: float = minf(def.max_scale, scale_at(def.front_depth, v) * 0.97)
+	var near_from: float = lerpf(1.0, near_to, 0.35)
+	# Project every ring, then cut the tube into segments by depth band.
+	var segs: Dictionary = {}  # band → Array of [depth, tendril, ring]
+	var proj: Array = []  # per tendril: [screen points, screen radii, valid, normals, colours]
+	for ti: int in _tends.size():
+		var t: Dictionary = _tends[ti]
+		var pts: PackedVector3Array = t.pts
+		var n: int = pts.size()
+		var off: Vector2 = (Area.nearest_copy(t.anchor, c, size) - (t.anchor as Vector2)) if looping else Vector2.ZERO
+		if not _may_show(t, off, c, v, view, def.max_scale):
+			proj.append(null)
+			continue
+		var sp: PackedVector2Array = PackedVector2Array()
+		var sr: PackedFloat32Array = PackedFloat32Array()
+		var ok: PackedByteArray = PackedByteArray()
+		var col: PackedColorArray = PackedColorArray()
+		var lcol: PackedColorArray = PackedColorArray()
+		sp.resize(n)
+		sr.resize(n)
+		ok.resize(n)
+		col.resize(n)
+		lcol.resize(n)
+		var base: Color = def.color_at(float(t.hue) + _t * def.drift / 60.0)
+		var radii: PackedFloat32Array = t.r
+		for i: int in n:
+			var p: Vector3 = pts[i]
+			var k: float = cam_d / maxf(cam_d - p.z * zpar, 1.0)  # (scale_at, inlined)
+			ok[i] = 1 if k > 0.0 and k <= def.max_scale else 0
+			sp[i] = c + (Vector2(p.x, p.y) + off - c) * k
+			sr[i] = radii[i] * _swell_at(t, i) * k
+			var fc: Color = far_c
+			var fa: float = far_a * clampf(p.z / fd, 0.0, 1.0)
+			if p.z > 0.0:
+				fc = front_c
+				fa = front_a * clampf(p.z / AtmosphereDef.FRONT_FULL, 0.0, 1.0)
+			var tint: Color = _tint_at(t, i, base).lerp(fc, fa)
+			tint.a = 1.0 - smoothstep(near_from, near_to, k)  # (near_alpha, inlined)
+			col[i] = tint
+			lcol[i] = line_color(tint, clampf(p.z / fd, 0.0, 1.0))
+		var nrm: PackedVector2Array = PackedVector2Array()
+		nrm.resize(n)
+		for i: int in n:
+			var a: Vector2 = sp[maxi(0, i - 1)]
+			var b2: Vector2 = sp[mini(n - 1, i + 1)]
+			var dd: Vector2 = b2 - a
+			nrm[i] = dd.normalized().orthogonal() if dd.length_squared() > 0.0001 else Vector2.UP
+		proj.append([sp, sr, ok, nrm, col, lcol])
+		for i: int in n - 1:
+			if ok[i] == 0 or ok[i + 1] == 0:
+				continue
+			var box: Rect2 = Rect2(sp[i], Vector2.ZERO).expand(sp[i + 1]).grow(maxf(sr[i], sr[i + 1]))
+			if not view.intersects(box):
+				continue
+			var dm: float = (pts[i].z + pts[i + 1].z) * 0.5
+			var band: int = floori(dm / def.band)
+			if not segs.has(band):
+				segs[band] = []
+			(segs[band] as Array).append([dm, ti, i])
+	for band: int in segs:
+		var list: Array = segs[band]
+		list.sort_custom(func(a: Array, b2: Array) -> bool: return a[0] < b2[0])
+		_bands[band] = _band_geometry(list, proj, px, def)
+		_band_drawer(band)
+	for b: int in _drawers:
+		(_drawers[b] as Node2D).queue_redraw()
+
+
+## What a band draws: the bodies (triangles), the outlines, the rings' near and far halves, in the
+## order of `list` (back to front).
+func _band_geometry(list: Array, proj: Array, px: float, def: TendrilDef) -> Dictionary:
+	var pts: PackedVector2Array = PackedVector2Array()
+	var cols: PackedColorArray = PackedColorArray()
+	var idx: PackedInt32Array = PackedInt32Array()
+	var lines: PackedVector2Array = PackedVector2Array()
+	var line_cols: PackedColorArray = PackedColorArray()
+	var near: PackedVector2Array = PackedVector2Array()
+	var near_cols: PackedColorArray = PackedColorArray()
+	var far: PackedVector2Array = PackedVector2Array()
+	var far_cols: PackedColorArray = PackedColorArray()
+	var ring_w: float = def.ring_width * px
+	var dw: float = CoreTendrils.depth_world()
+	var min_r: float = px * 2.5
+	var close: float = px * px * 36.0
+	for e: Array in list:
+		var ti: int = e[1]
+		var i: int = e[2]
+		var t: Dictionary = _tends[ti]
+		var pr: Array = proj[ti]
+		var sp: PackedVector2Array = pr[0]
+		var sr: PackedFloat32Array = pr[1]
+		var nrm: PackedVector2Array = pr[3]
+		var col: PackedColorArray = pr[4]
+		var lcol: PackedColorArray = pr[5]
+		var a: Vector2 = sp[i]
+		var b: Vector2 = sp[i + 1]
+		var ca: Color = col[i]
+		ca.a *= def.body_alpha
+		var cb: Color = col[i + 1]
+		cb.a *= def.body_alpha
+		var a1: Vector2 = a + nrm[i] * sr[i]
+		var a2: Vector2 = a - nrm[i] * sr[i]
+		var b1: Vector2 = b + nrm[i + 1] * sr[i + 1]
+		var b2: Vector2 = b - nrm[i + 1] * sr[i + 1]
+		var base: int = pts.size()
+		pts.append(a1)
+		pts.append(b1)
+		pts.append(b2)
+		pts.append(a2)
+		cols.append(ca)
+		cols.append(cb)
+		cols.append(cb)
+		cols.append(ca)
+		idx.append(base)
+		idx.append(base + 1)
+		idx.append(base + 2)
+		idx.append(base)
+		idx.append(base + 2)
+		idx.append(base + 3)
+		lines.append(a1)
+		lines.append(b1)
+		lines.append(a2)
+		lines.append(b2)
+		line_cols.append(lcol[i])
+		line_cols.append(lcol[i])
+		if sr[i] > min_r and (i == 0 or i % 2 == 0 or sp[i].distance_squared_to(sp[i - 1]) > close):
+			_add_ring(t.pts, sp, sr, lcol, i, dw, ring_w, def.back_rings, near, near_cols, far, far_cols)
+		var last: int = sp.size() - 1
+		if i + 1 == last:
+			_add_ring(t.pts, sp, sr, lcol, last, dw, ring_w, def.back_rings, near, near_cols, far, far_cols)
+			if t.knob:
+				_add_cap(pts, cols, idx, lines, line_cols, b, sr[last],
+					(b - a).normalized() if a.distance_squared_to(b) > 0.0001 else Vector2.RIGHT, cb, lcol[last])
+	return { "pts": pts, "cols": cols, "idx": idx, "lines": lines, "line_cols": line_cols, "near": near,
+		"near_cols": near_cols, "far": far, "far_cols": far_cols, "outline": def.outline * px, "ring": ring_w }
+
+
+## A tube coming past the camera fades out as it grows on screen (from `from` to `to`, the scale of
+## its front end), so it dissolves instead of ending in a hard cut.
+static func near_alpha(k: float, from: float, to: float) -> float:
+	return 1.0 - smoothstep(from, to, k)
+
+
+## The outline's colour: black, fading toward the body's (faded) colour as the tube fades into the
+## haze (so far ones end up almost outline-free; `far` is the share of the fade there), at the
+## body's alpha.
+static func line_color(body: Color, far: float) -> Color:
+	var c: Color = Color.BLACK.lerp(body, far * 0.85)
+	c.a = body.a
+	return c
+
+
+## Ring i as seen: its near half into `near`, its far half (faint) into `far`, as line segments.
+static func _add_ring(pts3: PackedVector3Array, sp: PackedVector2Array, sr: PackedFloat32Array, lcol: PackedColorArray,
+		i: int, dw: float, ring_w: float, back: float, near: PackedVector2Array, near_cols: PackedColorArray,
+		far: PackedVector2Array, far_cols: PackedColorArray) -> void:
+	var n: int = sp.size()
+	var p0: Vector3 = pts3[maxi(0, i - 1)]
+	var p1: Vector3 = pts3[mini(n - 1, i + 1)]
+	var tan3: Vector3 = Vector3(p1.x - p0.x, p1.y - p0.y, (p1.z - p0.z) * dw)
+	var dd: Vector2 = sp[mini(n - 1, i + 1)] - sp[maxi(0, i - 1)]
+	var dir: Vector2 = dd.normalized() if dd.length_squared() > 0.0001 else Vector2.RIGHT
+	var axes: Vector2 = CoreTendrils.ring_axes(tan3, sr[i])
+	var side: float = CoreTendrils.near_side(tan3)
+	var steps: int = clampi(int(axes.x / maxf(1.0, ring_w) * 0.25), 4, 12)
+	var c: Vector2 = sp[i]
+	var across: Vector2 = dir.orthogonal() * axes.x
+	var along: Vector2 = dir * axes.y
+	var a0: float = 0.0 if side > 0.0 else PI
+	var lc: Color = lcol[i]
+	var prev: Vector2 = c + across * cos(a0) + along * sin(a0)
+	for k: int in range(1, steps + 1):
+		var a: float = a0 + PI * float(k) / steps
+		var q: Vector2 = c + across * cos(a) + along * sin(a)
+		near.append(prev)
+		near.append(q)
+		near_cols.append(lc)
+		prev = q
+	if back > 0.0 and axes.x > ring_w * 6.0:
+		var fc: Color = lc
+		fc.a *= back
+		for k: int in range(1, steps + 1):
+			var a: float = a0 + PI + PI * float(k) / steps
+			var q: Vector2 = c + across * cos(a) + along * sin(a)
+			far.append(prev)
+			far.append(q)
+			far_cols.append(fc)
+			prev = q
+
+
+## A knob's rounded end: a disc in the body colour and an outline round its outer half.
+static func _add_cap(pts: PackedVector2Array, cols: PackedColorArray, idx: PackedInt32Array, lines: PackedVector2Array,
+		line_cols: PackedColorArray, c: Vector2, r: float, dir: Vector2, body: Color, line: Color) -> void:
+	var arc: PackedVector2Array = CoreTendrils.ellipse_arc(c, Vector2(r, r), dir, 0.0, TAU, 18)
+	var base: int = pts.size()
+	pts.append(c)
+	cols.append(body)
+	var m: int = arc.size() - 1
+	for k: int in m:
+		pts.append(arc[k])
+		cols.append(body)
+	for k: int in m:
+		idx.append(base)
+		idx.append(base + 1 + k)
+		idx.append(base + 1 + (k + 1) % m)
+	for k: int in 9:  # the outer half (arc points 0..9 run from one side round the end)
+		lines.append(arc[k])
+		lines.append(arc[k + 1])
+		line_cols.append(line)
+
+
+
+func _draw_band(b: int) -> void:
+	var g: Dictionary = _bands.get(b, {})
+	if g.is_empty():
+		return
+	var d: Node2D = _drawers[b]
+	if not g.idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(d.get_canvas_item(), g.idx, g.pts, g.cols)
+	if not g.far.is_empty():
+		d.draw_multiline_colors(g.far, g.far_cols, g.ring)
+	if not g.lines.is_empty():
+		d.draw_multiline_colors(g.lines, g.line_cols, g.outline)
+	if not g.near.is_empty():
+		d.draw_multiline_colors(g.near, g.near_cols, g.ring)
+
+
+## The radius's swell at ring i (the pulse, PC4; 1 for now).
+func _swell_at(_t: Dictionary, _i: int) -> float:
+	return 1.0
+
+
+## The body colour at ring i (the pulse's heat on top later, PC4).
+func _tint_at(_t: Dictionary, _i: int, base: Color) -> Color:
+	return base
 
 
 # ---------------- the depth projection (shared with the tendrils) ----------------
