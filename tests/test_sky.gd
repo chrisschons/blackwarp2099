@@ -316,6 +316,34 @@ func test_path_runs_from_top_to_the_horizon() -> void:
 	assert_float((half.uv as Vector2).y).is_equal_approx(0.55, EPS)
 
 
+## With an anchor in a moved and scaled layer, the horizon rides the anchor: in the area (the
+## editor's line) and on screen (where the sky stops), whatever the layer's parallax.
+func test_horizon_rides_its_anchor() -> void:
+	var room: Node2D = auto_free(Node2D.new()) as Node2D
+	var bd: Backdrop = Backdrop.new()
+	bd.name = "-1000 sky"
+	room.add_child(bd)
+	var layer: Node2D = Node2D.new()
+	layer.name = "Layer"
+	layer.position = Vector2(0, 50)
+	layer.scale = Vector2(2, 2)
+	room.add_child(layer)
+	var w: Node2D = Node2D.new()
+	w.name = "W"
+	w.position = Vector2(0, 100)
+	layer.add_child(w)
+	add_child(room)
+	bd.horizon_on = true
+	bd.horizon_y = 5.0
+	assert_float(bd.horizon_area_y()).is_equal(5.0)  # no anchor: the area's own space
+	bd.horizon_anchor = NodePath("../Layer/W")
+	assert_float(bd.horizon_area_y()).is_equal_approx(50.0 + 2.0 * (100.0 + 5.0), EPS)
+	var screen_y: float = (w.get_global_transform_with_canvas() * Vector2(0, 5)).y
+	assert_float(bd.horizon_now()).is_equal_approx(screen_y / bd.get_viewport().get_visible_rect().size.y, EPS)
+	layer.position.y += 30.0  # the layer parallaxes: the horizon follows
+	assert_float(bd.horizon_now()).is_equal_approx((screen_y + 30.0) / bd.get_viewport().get_visible_rect().size.y, EPS)
+
+
 func test_horizon_uv_follows_the_camera() -> void:
 	# Water at y 826; a 540-tall view from y 400 puts it at (826 − 400) / 540 down the screen.
 	assert_float(Backdrop.horizon_uv(826.0, Rect2(0, 400, 960, 540))).is_equal_approx(426.0 / 540.0, EPS)

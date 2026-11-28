@@ -205,8 +205,9 @@ func _add_bounds() -> void:
 		for b: Node in find_children("*", "Backdrop", false, false):
 			var bd: Backdrop = b
 			if bd.horizon_on:
-				_bounds.draw_dashed_line(Vector2(0.0, bd.horizon_y), Vector2(size.x, bd.horizon_y), HORIZON_COLOR, -1.0, 24.0)
-				_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, bd.horizon_y - 10.0), "horizon",
+				var hy: float = bd.horizon_area_y()
+				_bounds.draw_dashed_line(Vector2(0.0, hy), Vector2(size.x, hy), HORIZON_COLOR, -1.0, 24.0)
+				_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, hy - 10.0), "horizon",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 28, HORIZON_COLOR))
 	add_child(_bounds, false, Node.INTERNAL_MODE_FRONT)
 

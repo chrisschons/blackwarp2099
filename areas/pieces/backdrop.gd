@@ -8,8 +8,9 @@ extends CanvasLayer
 ## area's atmosphere tints the sky colour and the picture alike, as for any layer at that depth.
 ## The sky pass (plans/sky.md SK3, SK5, SK6; fx/sky.gdshader) draws between the two, untinted, over
 ## the whole screen: the sun and moons (`bodies`), the stars (the look's `stars`), the low glow and
-## shooting stars. With a horizon (`horizon_on`, at `horizon_y` in the area, e.g. the water level)
-## the bodies set onto it and nothing is drawn below it (underwater is the area's own art); without
+## shooting stars. With a horizon (`horizon_on`, at `horizon_y` in the area, e.g. the water level;
+## or riding a node, `horizon_anchor`, so it stays on water in a parallaxing layer) the bodies set
+## onto it and nothing is drawn below it (underwater is the area's own art); without
 ## one the sky covers the screen and the bodies go down past its bottom edge.
 ## While a body is up it aims the area's rim light (`bodies_aim_light`) and sets the `sky_light`
 ## shader global that clouds read for their silver linings.
@@ -47,10 +48,17 @@ const DEFAULT_DEPTH: float = -1000.0
 	set(v):
 		horizon_on = v
 		_redraw_area()
-## The horizon's height in the area (px, the play layer's space: the ocean's water surface).
+## The horizon's height: in the anchor's own space with `horizon_anchor` (0: at the node), else in
+## the area (px, the play layer's space).
 @export var horizon_y: float = 0.0:
 	set(v):
 		horizon_y = v
+		_redraw_area()
+## A node the horizon rides with, e.g. the Water in its depth layer: the sky then ends where that
+## node is on screen whatever its layer's parallax, so it never comes apart from the water.
+@export var horizon_anchor: NodePath:
+	set(v):
+		horizon_anchor = v
 		_redraw_area()
 ## How far above the horizon the bodies' paths start (screen heights): how high they ride at the
 ## top of their way.
@@ -94,13 +102,34 @@ static func horizon_uv(gy: float, view: Rect2) -> float:
 	return (gy - view.position.y) / maxf(view.size.y, 0.001)
 
 
-## The horizon's screen height now (share from the top; NAN without a horizon). The editor: as the
-## backdrop draws there, a screen at the area's origin.
+## The node the horizon rides with (null: none, or not found).
+func anchor_node() -> Node2D:
+	if horizon_anchor.is_empty() or not is_inside_tree():
+		return null
+	return get_node_or_null(horizon_anchor) as Node2D
+
+
+## The horizon's height in the area's own space (where the editor draws its line).
+func horizon_area_y() -> float:
+	var a: Node2D = anchor_node()
+	var room: Node2D = get_parent() as Node2D
+	if a == null or room == null:
+		return horizon_y
+	return room.to_local(a.to_global(Vector2(0.0, horizon_y))).y
+
+
+## The horizon's screen height now (share from the top; NAN without a horizon). With an anchor: where
+## the anchor is on screen (its layer's parallax and all). The editor: as the backdrop draws there, a
+## screen at the area's origin.
 func horizon_now() -> float:
 	if not horizon_on:
 		return NAN
 	var room: Node2D = get_parent() as Node2D
-	var gy: float = room.to_global(Vector2(0.0, horizon_y)).y if room != null else horizon_y
+	var a: Node2D = anchor_node()
+	if a != null and not Engine.is_editor_hint() and a.is_inside_tree():
+		var p: Vector2 = a.get_global_transform_with_canvas() * Vector2(0.0, horizon_y)
+		return p.y / maxf(_screen().y, 0.001)
+	var gy: float = room.to_global(Vector2(0.0, horizon_area_y())).y if room != null else horizon_y
 	if Engine.is_editor_hint() or room == null or not (room is Area) or not room.is_inside_tree():
 		var origin: float = room.global_position.y if room != null else 0.0
 		return horizon_uv(gy, Rect2(Vector2(0.0, origin), _screen()))
@@ -147,6 +176,7 @@ func _on_renamed() -> void:
 
 func _ready() -> void:
 	layer = -10
+	process_priority = 1001  # after the area has placed its layers this frame (the horizon's anchor)
 	_build()
 	tint(_mat)
 
