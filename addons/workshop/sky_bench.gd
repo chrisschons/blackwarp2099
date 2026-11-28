@@ -12,7 +12,10 @@ extends "res://addons/workshop/workspace.gd"
 ## one of their packed channels (ink, tone, rim, alpha) as grey for checking an image. The wheel zooms the
 ## clouds around the mouse (trackpad: pinch, or Cmd / Ctrl + two-finger scroll; two-finger scroll
 ## alone pans), dragging pans them, − / + zoom on the middle, "Reset view" puts them back (the sky
-## stays put).
+## stays put). The State row: Day, Sunset and Night jump the hour to that state and put its
+## atmosphere in the inspector beside this (Day: the ocean's own, edited in the open ocean scene,
+## saved with it; Sunset and Night: the cycle's dusk and night files, Save saves them); Cloud puts
+## the cloud back. Play runs the hour on to watch the transitions.
 
 const OCEAN: String = "res://areas/biome_ocean.tscn"
 const PRESETS: PackedStringArray = ["res://content/clouds/cumulus_art.tres",
@@ -47,6 +50,13 @@ var _seed: int = 1
 var _zoom: float = 1.0
 var _pan: Vector2 = Vector2.ZERO
 var _zoom_label: Label
+var _state: StringName = &"cloud"
+var _state_buttons: Dictionary = {}
+var _play: Button
+var _play_hour: float = 0.0
+var _day_is_scene: bool = false  ## Day edits the open ocean scene's own atmosphere
+## Play speed, hours per second.
+const PLAY_SPEED: float = 1.5
 
 
 func _ready() -> void:
@@ -55,6 +65,7 @@ func _ready() -> void:
 		return
 	_seed = int(_opt("sky_seed", 1))
 	_base = _ocean_air()
+	view.connect(&"edited", _on_edited)
 	for p: String in BODIES:
 		var b: SkyBodyDef = load(p) as SkyBodyDef
 		if p == path:
@@ -72,8 +83,14 @@ func _put(key: String, value: Variant) -> void:
 	view.call(&"save_bench")
 
 
-## The ocean's own atmosphere (its day), else a default.
+## The ocean's own atmosphere (its day): the open ocean scene's (so edits land in it), else the
+## saved one, else a default.
 func _ocean_air() -> AtmosphereDef:
+	_day_is_scene = false
+	for root: Node in EditorInterface.get_open_scene_roots():
+		if root.scene_file_path == OCEAN and root.get(&"atmosphere") is AtmosphereDef:
+			_day_is_scene = true
+			return root.get(&"atmosphere") as AtmosphereDef
 	if ResourceLoader.exists(OCEAN):
 		var st: SceneState = (load(OCEAN) as PackedScene).get_state()
 		for i: int in st.get_node_property_count(0):
@@ -112,6 +129,37 @@ func _build() -> void:
 	_label_t.modulate = DIM
 	_label_t.custom_minimum_size = Vector2(150, 0)
 	row.add_child(_label_t)
+	var row_s: HBoxContainer = _row()
+	var sl: Label = Label.new()
+	sl.text = "State"
+	sl.modulate = DIM
+	row_s.add_child(sl)
+	var group: ButtonGroup = ButtonGroup.new()
+	for st: Array in [[&"cloud", "Cloud", "The cloud's own settings in the inspector"],
+			[&"day", "Day", "Noon on the ocean's own atmosphere; edit it in the inspector"],
+			[&"sunset", "Sunset", "The cycle's dusk key; edit content/atmospheres/dusk in the inspector"],
+			[&"night", "Night", "The cycle's night key; edit content/atmospheres/night in the inspector"]]:
+		var b: Button = Button.new()
+		b.text = st[1]
+		b.tooltip_text = st[2]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = st[0] == &"cloud"
+		var id: StringName = st[0]
+		b.pressed.connect(func() -> void: _set_state(id))
+		row_s.add_child(b)
+		_state_buttons[id] = b
+	_play = Button.new()
+	_play.text = "Play"
+	_play.toggle_mode = true
+	_play.tooltip_text = "Run the hour on (%.1f h a second) to watch the transitions" % PLAY_SPEED
+	_play.toggled.connect(func(on: bool) -> void:
+		var hs: HSlider = _sliders["sky_hour"]
+		if on:
+			_play_hour = hs.value
+		else:
+			_put("sky_hour", hs.value))
+	row_s.add_child(_play)
 	var row2: HBoxContainer = _row()
 	_aim = CheckBox.new()
 	_aim.text = "Aim light"
@@ -234,6 +282,69 @@ func _reset_view() -> void:
 	_pan = Vector2.ZERO
 
 
+## The day cycle's keys for a state: [hour, atmosphere]. Day: the middle of the longest span between
+## two base keys (noon-ish) on the ocean's own; Sunset and Night: the first and second evening keys
+## (12:00 on) with an atmosphere and no mirrored sun.
+func _state_key(st: StringName) -> Array:
+	var cyc: DayCycleDef = DayCycleDef.main()
+	if st == &"day" or cyc == null:
+		var best: Array = [12.0, 0.0]
+		if cyc != null:
+			var base_hours: Array[float] = []
+			for k: DayKey in cyc.keys:
+				if k != null and k.atmosphere == null:
+					base_hours.append(k.hour)
+			base_hours.sort()
+			for i: int in range(1, base_hours.size()):
+				var span: float = base_hours[i] - base_hours[i - 1]
+				if span > float(best[1]):
+					best = [(base_hours[i] + base_hours[i - 1]) * 0.5, span]
+		return [float(best[0]), _base]
+	var evening: Array[DayKey] = []
+	for k: DayKey in cyc.keys:
+		if k != null and k.atmosphere != null and not k.mirror_sun and k.hour >= 12.0:
+			evening.append(k)
+	evening.sort_custom(func(a: DayKey, b: DayKey) -> bool: return a.hour < b.hour)
+	var i: int = 0 if st == &"sunset" else 1
+	if i >= evening.size():
+		return []
+	return [evening[i].hour, evening[i].atmosphere]
+
+
+func _set_state(st: StringName) -> void:
+	_state = st
+	if st == &"cloud":
+		var res: Resource = load(path) if path != "" else null
+		view.call(&"inspect", res, path.get_file())
+		return
+	if st == &"day":
+		_base = _ocean_air()
+	var k: Array = _state_key(st)
+	if k.is_empty():
+		view.call(&"say", "No %s key in content/day_cycle.tres" % st)
+		return
+	_play.button_pressed = false
+	(_sliders["sky_hour"] as HSlider).value = float(k[0])
+	var atmo: AtmosphereDef = k[1]
+	var title: String = atmo.resource_path.get_file()
+	if st == &"day":
+		title = "Day: the ocean's atmosphere" + ("" if _day_is_scene else " (open the ocean scene to keep edits)")
+	view.call(&"inspect", atmo, title)
+
+
+## Day edits live in the open ocean scene: the scene saves them (Cmd+S), not the Workshop.
+func _on_edited() -> void:
+	if _state != &"day":
+		return
+	view.call(&"forget_dirty", OCEAN)
+	var cur: Node = EditorInterface.get_edited_scene_root()
+	if _day_is_scene and cur != null and cur.scene_file_path == OCEAN:
+		EditorInterface.mark_scene_as_unsaved()
+		view.call(&"say", "Day edits are in the ocean scene: save it (Cmd+S)")
+	elif _day_is_scene:
+		view.call(&"say", "Day edits are in the ocean scene: switch to it and save (Cmd+S)")
+
+
 func _reroll() -> void:
 	_seed = randi() % 10000
 	_put("sky_seed", _seed)
@@ -254,6 +365,10 @@ func _process(delta: float) -> void:
 	if _box == null or not is_visible_in_tree():
 		return
 	_clock += delta
+	if _play != null and _play.button_pressed:
+		# Its own float (the slider snaps to its step), shown without saving the bench each frame.
+		_play_hour = fmod(_play_hour + PLAY_SPEED * delta, 24.0)
+		(_sliders["sky_hour"] as HSlider).set_value_no_signal(_play_hour)
 	var hour: float = _value("sky_hour")
 	var day: int = int(_value("sky_day"))
 	var cyc: DayCycleDef = DayCycleDef.main()

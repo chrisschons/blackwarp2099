@@ -595,6 +595,9 @@ func _save_active() -> void:
 	if _held == null or not _held is Resource:
 		return
 	var file: String = _file_of(_held)
+	if file.get_extension() == "tscn" and (_held as Resource).resource_path != file:
+		say("This is part of %s: save that scene in the editor (Cmd+S)" % file.get_file())
+		return
 	var res: Resource = _held if (_held as Resource).resource_path == file else load(file)  # a layer: save its effect
 	var err: Error = ResourceSaver.save(res, file)
 	if err != OK:
