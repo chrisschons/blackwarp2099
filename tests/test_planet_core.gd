@@ -223,3 +223,51 @@ func test_solids_hit_moving_shapes() -> void:
 	assert_bool(s.has_point_fast(Vector2(50, 50))).is_true()
 	assert_bool(s.has_point_fast(Vector2(150, 50))).is_false()
 	assert_float(s.push_out(Vector2(95, 50), 20.0).x).is_greater_equal(119.9)
+
+
+# ---------------- PC4: slow motion and the pulse ----------------
+
+func test_the_pulse_moves_out_from_the_core() -> void:
+	var p: PulseDef = PulseDef.new()
+	# A wave's crest is where the phase is a whole number; at t = 0 one sits at s = 0...
+	assert_float(p.bump(0.0, 0.0)).is_equal_approx(1.0, EPS)
+	# ...and a second later it's pulse_speed further out (away from the root).
+	assert_float(p.bump(p.pulse_speed, 1.0)).is_equal_approx(1.0, EPS)
+	assert_float(p.phase(500.0, 2.0)).is_less(p.phase(500.0, 1.0))
+	# The big wave's front too.
+	assert_float(p.big_bump(p.big_speed * 2.0, 2.0)).is_equal_approx(1.0, EPS)
+	assert_float(p.big_bump(0.0, 2.0)).is_less(0.01)
+	assert_float(p.big_bump(100.0, -1.0)).is_equal(0.0)
+
+
+func test_no_swell_leaves_the_radius_alone() -> void:
+	var p: PulseDef = PulseDef.new()
+	p.swell = 0.0
+	for b: float in [0.0, 0.5, 1.0, 3.2]:
+		assert_float(p.radius_scale(b)).is_equal(1.0)
+	p.swell = 0.25
+	assert_float(p.radius_scale(1.0)).is_equal_approx(1.25, EPS)
+
+
+func test_sway_is_zero_at_the_root() -> void:
+	var p: PulseDef = PulseDef.new()
+	for t: float in [0.0, 3.7, 12.0]:
+		assert_vector(p.sway_at(0.0, t, Vector2(1.3, 2.1))).is_equal(Vector2.ZERO)
+	assert_float(p.sway_at(1.0, 3.7, Vector2(1.3, 2.1)).length()).is_greater(0.0)
+	assert_float(p.sway_at(1.0, 3.7, Vector2(1.3, 2.1)).length()).is_less_equal(p.sway + EPS)
+
+
+func test_the_big_pulse_comes_within_its_range() -> void:
+	var p: PulseDef = PulseDef.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 99
+	for i: int in 200:
+		var w: float = p.next_big(rng)
+		assert_float(w).is_between(p.big_every * (1.0 - p.big_random), p.big_every * (1.0 + p.big_random))
+
+
+func test_the_kick_swings_out_and_back() -> void:
+	var p: PulseDef = PulseDef.new()
+	assert_float(p.kick(0.0)).is_equal(0.0)
+	assert_float(p.kick(0.6)).is_equal_approx(1.0, EPS)
+	assert_float(p.kick(0.6 + p.big_ease)).is_equal_approx(0.0, EPS)

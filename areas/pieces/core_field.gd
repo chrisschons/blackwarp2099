@@ -27,6 +27,9 @@ const Z_PER_DEPTH: float = 0.25
 		_queue_build()
 @export_tool_button("Reroll", "RandomNumberGenerator") var reroll_button: Callable = reroll
 
+## A big pulse rolled out from the core (PulseDef: big_every); the globe and later sound follow it.
+signal big_pulse
+
 ## The tendrils' settings (content/core/tendrils.tres). Empty: no tendrils.
 @export var tendrils: TendrilDef:
 	set(v):
@@ -36,6 +39,9 @@ const Z_PER_DEPTH: float = 0.25
 		if tendrils != null and Engine.is_editor_hint():
 			tendrils.changed.connect(_queue_build)
 		_queue_build()
+
+## How they move: sway, pulses, the big pulse (content/core/pulse.tres). Empty: still.
+@export var pulse: PulseDef
 
 @export_group("Landmarks")
 ## The pool of terrain chunks (TerrainPiece scenes); collision is taken off (decor only).
@@ -115,8 +121,13 @@ var _body: StaticBody2D  ## the crossings' collision (in game)
 var _debug: Node2D  ## draws the crossings' outlines (always in the editor; F10 in debug builds)
 ## Debug builds: this key shows the crossings' collision outlines.
 const DEBUG_KEY: Key = KEY_F10
+var _big_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _big_wait: float = 0.0  ## seconds to the next big pulse
+var _big_t: float = -1.0e9  ## when the last big pulse started (_t)
+var _cross_frame: int = 0
 ## How long the last frame's placing took (µs; for keeping an eye on the cost).
 var place_usec: int = 0
+var move_usec: int = 0  ## and the tendrils' motion (sway, pulse, crossings)
 
 
 func _ready() -> void:
@@ -285,6 +296,9 @@ func _process(delta: float) -> void:
 		return
 	if not Engine.is_editor_hint():
 		_t += delta
+		var t0: int = Time.get_ticks_usec()
+		_move_tendrils(delta)
+		move_usec = Time.get_ticks_usec() - t0
 		var size: Vector2 = _loop_size()
 		for m: Dictionary in _marks:
 			m.p = Area.wrap_point((m.p as Vector2) + (m.drift as Vector2) * delta, size)
@@ -344,7 +358,7 @@ func _make_crossings() -> void:
 		_apply_crossings()
 		return
 	for t: Dictionary in _tends:
-		for c: Dictionary in CoreTendrils.crossings_of(t, tendrils, t.get("swell", PackedFloat32Array())):
+		for c: Dictionary in CoreTendrils.crossings_of(t, tendrils, _crossing_swell(t)):
 			c.poly = CoreTendrils.crossing_polygon(c, tendrils.crossing_points)
 			_crossings.append(c)
 	_apply_crossings()
@@ -392,16 +406,17 @@ func _apply_crossings() -> void:
 	var have: Array[Node] = _body.get_children()
 	for k: int in maxi(have.size(), shapes.size()):
 		if k >= shapes.size():
-			(have[k] as CollisionPolygon2D).disabled = true
+			(have[k] as CollisionShape2D).disabled = true
 			continue
-		var cp: CollisionPolygon2D
+		var cs: CollisionShape2D
 		if k < have.size():
-			cp = have[k]
+			cs = have[k]
 		else:
-			cp = CollisionPolygon2D.new()
-			_body.add_child(cp)
-		cp.disabled = false
-		cp.polygon = shapes[k]
+			cs = CollisionShape2D.new()
+			cs.shape = ConvexPolygonShape2D.new()
+			_body.add_child(cs)
+		cs.disabled = false
+		(cs.shape as ConvexPolygonShape2D).points = shapes[k]  # (an ellipse is convex: no decomposing)
 
 
 func _make_debug() -> void:
@@ -441,10 +456,15 @@ func _make_tendrils() -> void:
 	if tendrils == null:
 		return
 	var made: Array[Dictionary] = CoreTendrils.make(seed, tendrils, _loop_size())
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([seed, "sway"])
 	for t: Dictionary in made:
 		t.anchor = CoreTendrils.anchor_of(t.ctrl) if t.parent < 0 else made[t.parent].anchor
 		_bound(t)
+		_prepare_motion(t, made, rng)
 		_tends.append(t)
+	_big_rng.seed = hash([seed, "big"])
+	_big_wait = pulse.next_big(_big_rng) if pulse != null else 0.0
 	_make_crossings()
 
 
@@ -542,6 +562,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	# Tubes coming past the camera dissolve before their open front end (or the max_scale cut).
 	var near_to: float = minf(def.max_scale, scale_at(def.front_depth, v) * 0.97)
 	var near_from: float = lerpf(1.0, near_to, 0.35)
+	var hot: Color = pulse.hot if pulse != null else Color.WHITE
 	# Project every ring, then cut the tube into segments by depth band.
 	var segs: Dictionary = {}  # band → Array of [depth, tendril, ring]
 	var proj: Array = []  # per tendril: [screen points, screen radii, valid, normals, colours]
@@ -565,18 +586,20 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		lcol.resize(n)
 		var base: Color = def.color_at(float(t.hue) + _t * def.drift / 60.0)
 		var radii: PackedFloat32Array = t.r
+		var swells: PackedFloat32Array = t.swell
+		var heats: PackedFloat32Array = t.heat
 		for i: int in n:
 			var p: Vector3 = pts[i]
 			var k: float = cam_d / maxf(cam_d - p.z * zpar, 1.0)  # (scale_at, inlined)
 			ok[i] = 1 if k > 0.0 and k <= def.max_scale else 0
 			sp[i] = c + (Vector2(p.x, p.y) + off - c) * k
-			sr[i] = radii[i] * _swell_at(t, i) * k
+			sr[i] = radii[i] * swells[i] * k
 			var fc: Color = far_c
 			var fa: float = far_a * clampf(p.z / fd, 0.0, 1.0)
 			if p.z > 0.0:
 				fc = front_c
 				fa = front_a * clampf(p.z / AtmosphereDef.FRONT_FULL, 0.0, 1.0)
-			var tint: Color = _tint_at(t, i, base).lerp(fc, fa)
+			var tint: Color = base.lerp(hot, heats[i]).lerp(fc, fa)
 			tint.a = 1.0 - smoothstep(near_from, near_to, k)  # (near_alpha, inlined)
 			col[i] = tint
 			lcol[i] = line_color(tint, clampf(p.z / fd, 0.0, 1.0))
@@ -767,14 +790,139 @@ func _draw_band(b: int) -> void:
 		d.draw_multiline_colors(g.near, g.near_cols, g.ring)
 
 
-## The radius's swell at ring i (the pulse, PC4; 1 for now).
-func _swell_at(_t: Dictionary, _i: int) -> float:
-	return 1.0
+# ---------------- slow motion and the pulse (PC4) ----------------
+
+## What a tendril needs to move: its resting control points, each one's sway phases and how far out
+## it is, its kick direction (outward, along its reach), where it starts along the pulse (a lump
+## carries on from its tendril's end) and still swell / heat.
+func _prepare_motion(t: Dictionary, made: Array[Dictionary], rng: RandomNumberGenerator) -> void:
+	var ctrl: PackedVector3Array = t.ctrl
+	t.ctrl0 = ctrl.duplicate()
+	var real: int = ctrl.size() - 2
+	var ph: PackedVector2Array = PackedVector2Array()
+	var w: PackedFloat32Array = PackedFloat32Array()
+	for j: int in real:
+		ph.append(Vector2(rng.randf() * TAU, rng.randf() * TAU))
+		w.append(float(j) / float(maxi(1, real - 1)))
+	t.sway_ph = ph
+	t.sway_w = w
+	var a: Vector3 = ctrl[1]
+	var b: Vector3 = ctrl[ctrl.size() - 2]
+	var d: Vector2 = Vector2(b.x - a.x, b.y - a.y)
+	t.kick_dir = d.normalized().rotated(rng.randf_range(-0.6, 0.6)) if d.length_squared() > 1.0 else Vector2.RIGHT
+	t.s_off = float(made[t.parent].length) if t.parent >= 0 else 0.0
+	var us: PackedFloat32Array = t.u
+	var seg: PackedInt32Array = PackedInt32Array()
+	var tt: PackedFloat32Array = PackedFloat32Array()
+	var segs: int = ctrl.size() - 3
+	for u: float in us:
+		var i: int = clampi(int(floorf(u)), 0, segs - 1)
+		seg.append(i)
+		tt.append(clampf(u - i, 0.0, 1.0))
+	t.seg = seg
+	t.tt = tt
+	var n: int = (t.pts as PackedVector3Array).size()
+	var ones: PackedFloat32Array = PackedFloat32Array()
+	var zeros: PackedFloat32Array = PackedFloat32Array()
+	ones.resize(n)
+	ones.fill(1.0)
+	zeros.resize(n)
+	t.swell = ones
+	t.heat = zeros
+	t.rect = (t.rect as Rect2).grow(pulse.sway + pulse.big_shift if pulse != null else 0.0)
 
 
-## The body colour at ring i (the pulse's heat on top later, PC4).
-func _tint_at(_t: Dictionary, _i: int, base: Color) -> Color:
-	return base
+## Each frame while playing: the control points sway (and kick on a big pulse), the rings follow
+## the moved curve, the waves set each ring's swell and heat, and the crossings follow.
+func _move_tendrils(delta: float) -> void:
+	if pulse == null or _tends.is_empty():
+		return
+	_big_wait -= delta
+	if _big_wait <= 0.0:
+		_big_wait = pulse.next_big(_big_rng)
+		_big_t = _t
+		big_pulse.emit()
+	var since: float = _t - _big_t
+	var cv: Array = camera_now()
+	var c: Vector2 = cv[0]
+	var v: float = cv[1]
+	var size: Vector2 = _loop_size()
+	var looping: bool = _area != null and _area.loop
+	var view: Rect2 = Rect2(c - Vector2(v, v), Vector2(v, v) * 2.0)  # (generous: about a screen round it)
+	_cross_frame += 1
+	# The waves, worked out once a frame: bump(s) = (0.5 + 0.5 cos(TAU (s - t speed) / spacing))^sharpness.
+	var wave_k: float = TAU / pulse.pulse_spacing
+	var wave_shift: float = _t * pulse.pulse_speed
+	var big_on: bool = since * pulse.big_speed < 30000.0 + pulse.big_width * 4.0
+	var big_front: float = since * pulse.big_speed
+	var big_inv: float = 1.0 / pulse.big_width
+	var tip_off: Dictionary = {}  # tendril → its far end's offset (its lumps ride on it)
+	for ti: int in _tends.size():
+		var t: Dictionary = _tends[ti]
+		var main: int = ti if t.parent < 0 else int(t.parent)
+		# Off screen: every fourth frame (staggered) is enough; the lumps go with their tendril.
+		if (_cross_frame + main) % 4 != 0:
+			var off_now: Vector2 = (Area.nearest_copy(t.anchor, c, size) - (t.anchor as Vector2)) if looping else Vector2.ZERO
+			if not _may_show(t, off_now, c, v, view, tendrils.max_scale):
+				if t.parent < 0:
+					tip_off[ti] = t.get("tip_off", Vector2.ZERO)
+				continue
+		var c0: PackedVector3Array = t.ctrl0
+		var real: int = c0.size() - 2
+		var moved: PackedVector3Array = PackedVector3Array()
+		moved.resize(real)
+		var ph: PackedVector2Array = t.sway_ph
+		var w: PackedFloat32Array = t.sway_w
+		var base_off: Vector2 = tip_off.get(int(t.parent), Vector2.ZERO)
+		var last_off: Vector2 = Vector2.ZERO
+		for j: int in real:
+			var off: Vector2 = base_off + pulse.sway_at(w[j] if t.parent < 0 else 0.3 * w[j], _t, ph[j])
+			if t.parent < 0 and pulse.big_shift > 0.0:  # the kick reaches each point as the wave does
+				var reach_s: float = float(t.length) * w[j]
+				off += t.kick_dir * pulse.big_shift * w[j] * pulse.kick(since - reach_s / maxf(1.0, pulse.big_speed))
+			var p: Vector3 = c0[j + 1]
+			moved[j] = Vector3(p.x + off.x, p.y + off.y, p.z)
+			last_off = off
+		if t.parent < 0:
+			tip_off[ti] = last_off
+			t.tip_off = last_off
+		var ctrl: PackedVector3Array = CoreTendrils.with_phantoms(moved)
+		t.ctrl = ctrl
+		var pts: PackedVector3Array = t.pts
+		var seg: PackedInt32Array = t.seg
+		var tt: PackedFloat32Array = t.tt
+		var ss: PackedFloat32Array = t.s
+		var sw: PackedFloat32Array = t.swell
+		var ht: PackedFloat32Array = t.heat
+		var s_off: float = t.s_off
+		for i: int in ss.size():
+			var k: int = seg[i]
+			pts[i] = ctrl[k + 1].cubic_interpolate(ctrl[k + 2], ctrl[k], ctrl[k + 3], tt[i])
+			var s: float = ss[i] + s_off
+			var b: float = pow(0.5 + 0.5 * cos((s - wave_shift) * wave_k), pulse.sharpness)
+			if big_on:
+				var d: float = (s - big_front) * big_inv
+				if d > -4.0 and d < 4.0:
+					b += exp(-d * d) * pulse.big_strength
+			sw[i] = pulse.radius_scale(b)
+			ht[i] = clampf(pulse.color * b, 0.0, 1.0)
+		t.pts = pts
+		t.swell = sw
+		t.heat = ht
+	if _cross_frame % 2 == 0:  # (every other frame is plenty for something this slow)
+		_make_crossings()
+
+
+## A tendril's swell where it may cross the play layer: capped (max_crossing_swell), so a pulse
+## can't trap the player.
+func _crossing_swell(t: Dictionary) -> PackedFloat32Array:
+	var sw: PackedFloat32Array = t.get("swell", PackedFloat32Array())
+	if sw.is_empty() or pulse == null:
+		return sw
+	var out: PackedFloat32Array = sw.duplicate()
+	for i: int in out.size():
+		out[i] = minf(out[i], 1.0 + pulse.max_crossing_swell)
+	return out
 
 
 # ---------------- the depth projection (shared with the tendrils) ----------------
