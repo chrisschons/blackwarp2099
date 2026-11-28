@@ -2331,3 +2331,18 @@ Done in a single pass at your request (no stop between milestones), one commit. 
 - **Try:** Workshop → Clouds → `cumulus_art`, hour 12; the Channels menu to check the packed image; Flip wind.
 - **Your note:** the bench needs zoom. Sky bench: the wheel zooms the clouds around the mouse (25%–800%), dragging pans, **Reset view** in the toolbar with the zoom % beside it. **Laptop:** pinch zooms, two-finger scroll pans (with Cmd / Ctrl it zooms), and − / + buttons in the toolbar. The sky stays put; halftone dots grow with the zoom (they're in the cloud's space).
 - **Next:** CA2, the art cloud through the day (sunset gradient, sky bleed, night ink, rim).
+
+### Painted clouds: the generated clouds removed (2026-11-27)
+
+At your request ("remove the old clouds and any settings, we only need the image based settings"), CA3's deletion done now, ahead of CA2.
+
+- **Deleted:** `game/cloud_shape.gd` (`CloudShape`), `content/clouds/bank.tres`, `heap.tres`, `streak.tres` (your uncommitted edits to bank and heap went with them), the old triangle-array `fx/cloud.gdshader`, and the 18 outline / puff tests in `tests/test_sky.gd`.
+- **Renamed** `fx/cloud_art.gdshader` → `fx/cloud.gdshader`. This also fixes a CA1 bug: `AtmosphereDef.set_look` only sends the cloud fields (`cloud_under`, `cloud_tint`, the rim) to a material whose shader path is `fx/cloud.gdshader`, so under the old name the art cloud never got them. Dusk's underside glow and tint now reach it (checked with a render at 19:00).
+- **`CloudDef`** is image only: Art (`art`, `art_scale`, `art_tail`) and Look (`body`, `under`, `ink_color`, `under_h`, `dot`, `dot_edge`, `tone_bias`, `rim_px`). No `style`, no shape, puff, `top` or ink-width fields.
+- **`Cloud`:** no `ink` override, no `tail_k`; `reshape(creep)` only sets the tone bias. Default def: `cumulus_art`.
+- **`CloudField`:** no `ink` setting, no tail stretch with the wind (`TAIL_MAX` / `TAIL_WIND` gone); a cloud's box is its image × scale.
+- **`ShootingStars`** has its own `hash01` (it borrowed `CloudShape`'s).
+- **Presets** `open_ocean`, `overcast`, `clear_night` all use `cumulus_art` now (weights and scale ranges otherwise unchanged; overcast and clear night had ink forced off, which is gone). More drawings go in CA4. The ocean itself had no cloud fields in its current state, so it wasn't touched.
+- **Sky bench:** its three rows all show `cumulus_art` when opened on a sky body.
+- **Tests:** `test_cloud_art.gd` 11 (new: a cloud's size and breathing), `test_sky.gd` 30, both pass. Full suite: 9 failures and 2 errors, none in clouds or sky (sky gradient in `test_light`, `test_sfx` music, `test_waves`, and the ones already listed under SK1–SK7).
+- **Close and reopen** any scene with clouds in the editor so it drops the old script state.

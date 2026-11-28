@@ -2,7 +2,7 @@
 
 Order: after `plans/sky.md` (SK1–SK7 are done). Four milestones, CA1–CA4. Drafted 2026-11-27. **Built and tried in the Sky bench and `areas/biome_ocean.tscn`.**
 
-**Status:** CA1 done (2026-11-27).
+**Status:** CA1 done (2026-11-27). CA3's deletion of the generated clouds done early at Chris's request (2026-11-27): only image clouds and image settings are left, `fx/cloud_art.gdshader` is now `fx/cloud.gdshader`, the presets use `cumulus_art`.
 
 **Status:** CA1 done (2026-11-27).
 

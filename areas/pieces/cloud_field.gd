@@ -4,9 +4,9 @@ extends Node2D
 ## Fills its depth layer with drifting clouds (plans/sky.md SK2): picks CloudDefs by weight, places
 ## them in a band (`y_min`–`y_max`, layer-local px) with a minimum gap, drifts them with the
 ## area's wind at their height × `drift` (far layers slower) plus a per-cloud variation, and wraps
-## the ones that leave (plus a margin of the widest cloud) to the upwind side with a new seed, so the
-## sky never repeats exactly. While drifting each cloud slowly reshapes (its noise creeps; its tail
-## stretches with the wind). The weather's cloud cover (WeatherPhase.cloud_cover, SK4) can add clouds
+## the ones that leave (plus a margin of the widest cloud) to the upwind side with a new seed (and
+## the image that seed picks), flipped to trail downwind. While drifting each cloud slowly breathes
+## (its tone's soft edges shift). The weather's cloud cover (WeatherPhase.cloud_cover, SK4) can add clouds
 ## on top of `cover`. The clouds are internal children (never saved); the editor shows them still.
 
 @export var defs: Array[CloudDef] = []:
@@ -63,13 +63,8 @@ extends Node2D
 @export_range(0, 2, 0.01) var drift: float = 0.4
 ## How much each cloud's speed varies (± share).
 @export_range(0, 1, 0.01) var speed_variation: float = 0.25
-## How fast the clouds reshape (facets of noise per minute).
+## How fast the clouds breathe (Cloud.reshape: creep per minute).
 @export_range(0, 10, 0.05) var creep_rate: float = 1.0
-## Ink on these clouds: as each def says, or forced (far fields: none).
-@export_enum("As def:-1", "None:0", "Thin:1", "Heavy:2") var ink: int = -1:
-	set(v):
-		ink = v
-		_respawn()
 @export var seed: int = 1:
 	set(v):
 		seed = v
@@ -78,15 +73,12 @@ extends Node2D
 
 ## The view height spans are worked out for (the game's normal camera).
 const VIEW: float = 540.0
-## Creep moves this much before a cloud is rebuilt.
+## Creep moves this much before a cloud's tone bias is set again.
 const CREEP_STEP: float = 0.05
-## Tail stretch at full wind (TAIL_WIND px/s).
-const TAIL_MAX: float = 1.5
-const TAIL_WIND: float = 240.0
 
 var _clouds: Array[Cloud] = []
 var _speed: Dictionary = {}  ## Cloud → its speed factor (1 ± variation)
-var _built: Dictionary = {}  ## Cloud → the creep it was last built at
+var _built: Dictionary = {}  ## Cloud → the creep it was last set at
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _spawned: int = 0  ## seeds handed out (each cloud gets the next)
 var _queued: bool = false
@@ -164,15 +156,7 @@ func cover_now() -> float:
 
 ## A cloud's size (w, h) in the field (its scale applied).
 func _box(c: Cloud) -> Vector2:
-	if c.is_art():
-		return c.art_size() * absf(c.scale.x)
-	var b: Dictionary = CloudShape.build(c.the_def(), c.seed, c.wind_side)
-	var top: float = 0.0
-	for p: PackedVector2Array in (b.pieces as Array):
-		for v: Vector2 in p:
-			top = minf(top, v.y)
-	var w: float = float(b.width) * 1.3  # strands and upper tiers reach past the base
-	return Vector2(w, -top) * absf(c.scale.x)
+	return c.art_size() * absf(c.scale.x)
 
 
 func _make(d: CloudDef) -> Cloud:
@@ -180,7 +164,6 @@ func _make(d: CloudDef) -> Cloud:
 	c.def = d
 	c.seed = seed * 7919 + _spawned * 131 + 1
 	_spawned += 1
-	c.ink = ink
 	c.wind_side = -1 if _wind_x() < 0.0 else 1
 	var k: float = _rng.randf_range(scale_min, maxf(scale_min, scale_max))
 	c.scale = Vector2(k, k)
@@ -212,10 +195,8 @@ func _process(delta: float) -> void:
 	for c: Cloud in _clouds:
 		widest = maxf(widest, c.width() * absf(c.scale.x))
 	var want: int = count_for(cover_now(), max_count)
-	var tail_k: float = 1.0
 	for c: Cloud in _clouds.duplicate():
 		var wx: float = Area.wind_from(w, global_position + c.position, t).x if not w.is_empty() else 0.0
-		tail_k = 1.0 + (TAIL_MAX - 1.0) * clampf(absf(wx) / TAIL_WIND, 0.0, 1.0)
 		c.position.x += drift_speed(wx, drift, _speed.get(c, 1.0)) * delta
 		var cw: float = c.width() * absf(c.scale.x)
 		var wr: Dictionary = wrapped(c.position.x, cw, span, widest * 0.5, signf(wx))
@@ -231,11 +212,9 @@ func _process(delta: float) -> void:
 			c.wind_side = -1 if wx < 0.0 else 1
 			c.position = Vector2(wr.x, _rng.randf_range(y_min, y_max))
 		c.creep += creep_rate / 60.0 * delta
-		if c.the_def().style == CloudDef.Style.PUFFY:
-			continue  # puffy clouds keep their shape (rebuilding them is costly)
-		if absf(c.creep - float(_built.get(c, 0.0))) >= CREEP_STEP or absf(c.tail_k - tail_k) > 0.05:
+		if absf(c.creep - float(_built.get(c, 0.0))) >= CREEP_STEP:
 			_built[c] = c.creep
-			c.reshape(c.creep, tail_k)
+			c.reshape(c.creep)
 	# More cover (the weather): new clouds come in from upwind, off the edge.
 	if _clouds.size() < want:
 		var d: CloudDef = pick(defs, weights, _rng.randf())

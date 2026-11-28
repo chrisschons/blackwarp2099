@@ -8,15 +8,15 @@ extends "res://addons/workshop/workspace.gd"
 ## a body (content/sky/) the clouds are the three presets and the bodies come from content/sky/
 ## (that one edited live). Time and day sliders, Reroll, the wind side, a phase override and a
 ## Shooting star button. With "Aim light" the brightest body up aims the clouds' rims, as in game.
-## Painted clouds (style ART, plans/cloud-art.md) show smaller, and the Channels menu shows one of
-## their packed channels (ink, tone, rim, alpha) as grey for checking an image. The wheel zooms the
+## Clouds (painted, plans/cloud-art.md) show at ART_K of the row scales, and the Channels menu shows
+## one of their packed channels (ink, tone, rim, alpha) as grey for checking an image. The wheel zooms the
 ## clouds around the mouse (trackpad: pinch, or Cmd / Ctrl + two-finger scroll; two-finger scroll
 ## alone pans), dragging pans them, − / + zoom on the middle, "Reset view" puts them back (the sky
 ## stays put).
 
 const OCEAN: String = "res://areas/biome_ocean.tscn"
-const PRESETS: PackedStringArray = ["res://content/clouds/streak.tres", "res://content/clouds/bank.tres",
-	"res://content/clouds/heap.tres"]
+const PRESETS: PackedStringArray = ["res://content/clouds/cumulus_art.tres",
+	"res://content/clouds/cumulus_art.tres", "res://content/clouds/cumulus_art.tres"]
 const BODIES: PackedStringArray = ["res://content/sky/sun.tres", "res://content/sky/moon.tres",
 	"res://content/sky/small_moon.tres"]
 ## Stand-in depths for the bench's three rows of clouds (their haze comes from the look at these).
@@ -186,8 +186,7 @@ func _rebuild_clouds() -> void:
 			c.def = defs[r]
 			c.seed = _seed * 101 + r * 13 + i
 			c.wind_side = int(_opt("sky_wind", 1))
-			c.ink = 0 if r == 0 else -1
-			var k: float = float(rows[r][1]) * (ART_K if defs[r].style == CloudDef.Style.ART else 1.0)
+			var k: float = float(rows[r][1]) * ART_K
 			c.scale = Vector2(k, k)
 			c.set_meta(&"row", r)
 			c.set_meta(&"spot", Vector2((float(i) + 0.5 + 0.15 * float(r)) / float(rows[r][2]), float(rows[r][0])))
@@ -310,8 +309,7 @@ func _process(delta: float) -> void:
 		var mat: ShaderMaterial = c.material_of()
 		if mat != null:
 			AtmosphereDef.set_look(mat, look.look(DEPTHS[int(c.get_meta(&"row"))]))
-			if c.is_art():
-				mat.set_shader_parameter(&"channel", int(_opt("sky_channel", 0)))
+			mat.set_shader_parameter(&"channel", int(_opt("sky_channel", 0)))
 
 
 func _row() -> HBoxContainer:

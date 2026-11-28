@@ -12,6 +12,11 @@ const SMOKE: float = 1.6
 
 
 ## Seconds to the next one at `rate` per minute (`u` a 0..1 roll). Rate 0: never.
+## A stable 0..1 hash of a seed and a value.
+static func hash01(seed: int, x: float) -> float:
+	return float(hash(Vector2(float(seed), x)) & 0xFFFFFF) / 16777215.0
+
+
 static func gap(rate: float, u: float) -> float:
 	if rate <= 0.0:
 		return INF
@@ -20,14 +25,14 @@ static func gap(rate: float, u: float) -> float:
 
 ## When the next one comes after time `t` (seconds) at `rate` per minute.
 static func next_after(t: float, rate: float, seed: int) -> float:
-	return t + gap(rate, CloudShape.hash01(seed, snappedf(t, 0.001)))
+	return t + gap(rate, hash01(seed, snappedf(t, 0.001)))
 
 
 ## A new one born at `born`: { born, start, dir, speed, length, life, end, size, warm, fireball,
 ## smoke }. Starts in the upper sky, heads down on a diagonal (either side, `angle_range` degrees
 ## below the horizontal from 15°).
 static func make(seed: int, born: float, aspect: float, angle_range: float = 35.0, fireball_chance: float = 0.07) -> Dictionary:
-	var r: Callable = func(k: float) -> float: return CloudShape.hash01(seed, k)
+	var r: Callable = func(k: float) -> float: return hash01(seed, k)
 	var fire: bool = float(r.call(1.0)) < fireball_chance
 	var size: float = lerpf(0.6, 1.4, float(r.call(2.0)))
 	var side: float = -1.0 if float(r.call(3.0)) < 0.5 else 1.0

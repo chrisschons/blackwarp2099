@@ -90,3 +90,18 @@ func test_packed_cumulus() -> void:
 				soft += 1
 	assert_int(stray).is_equal(0)
 	assert_int(soft).is_greater(100)
+
+
+## A cloud is its image × art_scale, and reshape (the breathing) only moves the tone bias.
+func test_cloud_size_and_breathing() -> void:
+	var c: Cloud = auto_free(Cloud.new()) as Cloud
+	c.def = load("res://content/clouds/cumulus_art.tres") as CloudDef
+	add_child(c)
+	var tex: Texture2D = c.def.art[0]
+	assert_float(c.width()).is_equal_approx(float(tex.get_width()) * c.def.art_scale, 0.001)
+	var before: float = float(c.material_of().get_shader_parameter(&"tone_bias"))
+	c.reshape(3.0)
+	var after: float = float(c.material_of().get_shader_parameter(&"tone_bias"))
+	assert_float(absf(after - before)).is_greater(0.0)
+	assert_float(absf(after - c.def.tone_bias)).is_less_equal(CloudArt.BREATHE + 0.0001)
+	assert_float(c.width()).is_equal_approx(float(tex.get_width()) * c.def.art_scale, 0.001)
