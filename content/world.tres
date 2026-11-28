@@ -4,24 +4,24 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"upper-atmosphere", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean"])
+order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean"])
 positions = {
 &"biome-jungle": Vector2(35, 150),
-&"biome-ocean": Vector2(199, 154),
+&"biome-ocean": Vector2(-278, -31),
 &"down": Vector2(579, 120),
 &"rail": Vector2(9, -12),
 &"room": Vector2(1812, 140),
 &"skyway": Vector2(593, -217),
 &"the-moon": Vector2(547, -520),
 &"town": Vector2(1512, 0),
-&"upper-atmosphere": Vector2(780, -16),
+&"biome-desert": Vector2(780, -16),
 &"wave": Vector2(1244, 41)
 }
 start = &"rail"
 links = Array[Dictionary]([{
 "at": &"from-rail",
 "room": &"rail",
-"to": &"upper-atmosphere"
+"to": &"biome-desert"
 }, {
 "at": &"start",
 "room": &"rail",
@@ -31,21 +31,25 @@ links = Array[Dictionary]([{
 "room": &"rail",
 "to": &"skyway"
 }, {
-"at": &"from-upper-atmosphere",
-"room": &"upper-atmosphere",
+"at": &"from-rail",
+"room": &"rail",
+"to": &"biome-ocean"
+}, {
+"at": &"from-biome-desert",
+"room": &"biome-desert",
 "to": &"rail"
 }, {
-"at": &"from-upper-atmosphere",
-"room": &"upper-atmosphere",
+"at": &"from-biome-desert",
+"room": &"biome-desert",
 "to": &"wave"
 }, {
-"at": &"from-upper-atmosphere",
-"room": &"upper-atmosphere",
+"at": &"from-biome-desert",
+"room": &"biome-desert",
 "to": &"skyway"
 }, {
 "at": &"from-wave",
 "room": &"wave",
-"to": &"upper-atmosphere"
+"to": &"biome-desert"
 }, {
 "at": &"from-wave",
 "room": &"wave",
@@ -77,7 +81,7 @@ links = Array[Dictionary]([{
 }, {
 "at": &"from-skyway-2",
 "room": &"skyway",
-"to": &"upper-atmosphere"
+"to": &"biome-desert"
 }, {
 "at": &"from-skyway",
 "room": &"skyway",
@@ -87,7 +91,19 @@ links = Array[Dictionary]([{
 "room": &"skyway",
 "to": &"town"
 }, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"biome-ocean"
+}, {
 "at": &"from-the-moon",
 "room": &"the-moon",
+"to": &"skyway"
+}, {
+"at": &"from-biome-ocean",
+"room": &"biome-ocean",
+"to": &"rail"
+}, {
+"at": &"from-biome-ocean",
+"room": &"biome-ocean",
 "to": &"skyway"
 }])

@@ -1,10 +1,10 @@
-[gd_scene format=3 uid="uid://c5cq7rsnamevq"]
+[gd_scene format=3 uid="uid://8urt68w4ytvy"]
 
 [ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_7d24n"]
 [ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_nhr6r"]
 [ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_uah2t"]
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_cb4un"]
-[ext_resource type="Texture2D" uid="uid://dp5svssfuwhek" path="res://img/backdrops/art15.png" id="4_nhr6r"]
+[ext_resource type="Texture2D" uid="uid://d2d3ysverslhs" path="res://img/backdrops/art6.png" id="4_f2xsg"]
 [ext_resource type="Texture2D" uid="uid://24gxohnc8dr6" path="res://img/terrain/big-bg-head-2.png" id="6_cb4un"]
 [ext_resource type="Texture2D" uid="uid://eu7i6p2auc6r" path="res://img/terrain/big-bg-arm.png" id="6_nhr6r"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_pjt48"]
@@ -20,22 +20,22 @@ script = ExtResource("2_nhr6r")
 background_strength = 14
 foreground_strength = 20
 
-[node name="upper_atmosphere" type="Node2D" unique_id=1343575783]
+[node name="biome-desert" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
 Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
 To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200)."
 script = ExtResource("1_7d24n")
-id = &"upper-atmosphere"
+id = &"biome-desert"
 title = "Biome Desert"
 size = Vector2(3600, 2400)
 atmosphere = SubResource("Resource_1ajlw")
-weather_override = 2
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
 layer = -10
 script = ExtResource("3_uah2t")
 color = Color(0, 0.07136415, 0.14648438, 1)
-texture = ExtResource("4_nhr6r")
+texture = ExtResource("4_f2xsg")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
@@ -110,41 +110,41 @@ script = ExtResource("4_cb4un")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=543701588]
+[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=1756477162]
 position = Vector2(300, 1200)
 script = ExtResource("6_pjt48")
 id = &"from-rail"
 
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=56353158]
+[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1530406776]
 position = Vector2(0, 200)
 script = ExtResource("7_f2xsg")
 to = &"rail"
-at = &"from-upper-atmosphere"
+at = &"from-biome-desert"
 size = Vector2(200, 2000)
 
-[node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=2146977503]
+[node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=1731042636]
 position = Vector2(3300, 1200)
 script = ExtResource("6_pjt48")
 id = &"from-wave"
 face = -1
 
-[node name="Exit_wave" type="Node2D" parent="Pieces" unique_id=1193020988]
+[node name="Exit_wave" type="Node2D" parent="Pieces" unique_id=477127055]
 position = Vector2(3400, 200)
 script = ExtResource("7_f2xsg")
 to = &"wave"
-at = &"from-upper-atmosphere"
+at = &"from-biome-desert"
 size = Vector2(200, 2000)
 
-[node name="Entrance_from_skyway_2" type="Node2D" parent="Pieces" unique_id=1137762186]
+[node name="Entrance_from_skyway_2" type="Node2D" parent="Pieces" unique_id=331060394]
 position = Vector2(1890, 300)
 script = ExtResource("6_pjt48")
 id = &"from-skyway-2"
 
-[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1813561781]
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=710484753]
 position = Vector2(200, 0)
 script = ExtResource("7_f2xsg")
 to = &"skyway"
-at = &"from-upper-atmosphere"
+at = &"from-biome-desert"
 size = Vector2(3200, 200)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]

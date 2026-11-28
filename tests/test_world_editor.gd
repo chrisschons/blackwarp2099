@@ -64,6 +64,24 @@ func test_new_rooms_and_a_passage_survive_save() -> void:
 	again.free_rooms()
 
 
+func test_hyphenated_file_name_is_followed() -> void:
+	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	m.load_all()
+	m.new_room(&"west-room", Vector2(0, 0))
+	m.new_room(&"east-room", Vector2(400, 50))
+	m.save()
+	m.free_rooms()
+	DirAccess.rename_absolute(DIR + "east_room.tscn", DIR + "far-room.tscn")
+
+	var again: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
+	again.load_all()
+	assert_array(again.missing).is_empty()
+	assert_array(again.ids()).contains_exactly([&"west-room", &"far-room"])
+	assert_bool(FileAccess.file_exists(DIR + "far_room.tscn")).is_true()
+	assert_bool(FileAccess.file_exists(DIR + "far-room.tscn")).is_false()
+	again.free_rooms()
+
+
 func test_renamed_file_keeps_its_place() -> void:
 	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
 	m.load_all()
@@ -84,6 +102,9 @@ func test_renamed_file_keeps_its_place() -> void:
 	assert_str(String(again.world.start)).is_equal("far-room")
 	assert_str(String(again.room(&"far-room").id)).is_equal("far-room")
 	assert_str(String(again.exits(&"west-room")[0].to)).is_equal("far-room")
+	var names: Array = again.entrances(&"west-room").map(func(e: Entrance) -> StringName: return e.id)
+	assert_array(names).contains([&"from-far-room"]).not_contains([&"from-east-room"])
+	assert_str(String(again.exits(&"far-room")[0].at)).is_equal("from-far-room")
 	again.save()
 	assert_int(again.world.links.filter(func(l: Dictionary) -> bool: return l.to == &"far-room").size()).is_equal(1)
 	again.free_rooms()

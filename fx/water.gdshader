@@ -1,6 +1,7 @@
 // A body of water (plans/water.md SW1, areas/pieces/water.gd). The mesh's UV.y is how far below
 // the surface a pixel is (world px). The water darkens from the surface colour to the deep colour
-// in `bands` bands with halftone fringes between them, shows what's behind it bent (more clearly
+// over `bands` tones: a depth gradient plus a slowly drifting noise field (tone_noise), halftoned
+// from tone to tone (band_edge 1: no flat bands; less: bands with fringes; 0 with cel), shows what's behind it bent (more clearly
 // near the surface), and has a lighter band just under the surface line. Its layer's look (same
 // uniform names as fx/depth.gdshader, fed by Area.track_look) lights and hazes the water's own
 // colour only: what shows through was already drawn lit.
@@ -16,8 +17,13 @@ uniform vec4 surface_color : source_color = vec4(0.42, 0.66, 0.70, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.07, 0.13, 0.22, 1.0);
 uniform float deep_at = 240.0;      // px below the surface where it's fully deep
 uniform float bands = 3.0;
-uniform float band_edge = 0.4;      // share of each band that's a halftone fringe (0 with cel)
+uniform float band_edge = 1.0;      // share of each band that's a halftone fringe (1: no flat bands; 0 with cel)
+uniform float tone_noise = 0.25;    // how far the drifting noise shifts the depth gradient (0: none)
+uniform float tone_noise_size = 220.0; // px of the noise's blobs (world space)
+uniform float tone_noise_speed = 0.03; // how fast it drifts
 uniform bool cel = false;           // flat: no halftone in the bands or the foam line
+uniform float tone_center = 0.5;    // share of deep_at where the tone is halfway between surface and deep
+uniform float halftone_angle = 0.0; // degrees the dot grid is turned
 uniform float halftone_size = 6.0;  // px of the water's own space (stays put as the camera moves)
 uniform float clear = 0.55;         // how much of what's behind shows at the surface
 uniform float clear_deep = 0.08;    // and in the deep
@@ -65,10 +71,30 @@ float water_film_share(float d) {
 	return clamp(film_amount, 0.0, 1.0) * (1.0 - smoothstep(0.0, max(film_depth, 1.0), d));
 }
 
+// Water.depth_tone: 1 at the surface, 0 at deep_at, 0.5 at tone_center of the way down.
+float water_depth_tone(float t, float c) {
+	c = clamp(c, 0.01, 0.99);
+	t = clamp(t, 0.0, 1.0);
+	return 1.0 - (t < c ? 0.5 * t / c : 0.5 + 0.5 * (t - c) / (1.0 - c));
+}
+
+// Water.tone: the depth gradient f (1 at the surface) shifted by noise n (0..1, 0.5: none).
+float water_tone(float f, float n, float k) {
+	return clamp(f + (n - 0.5) * 2.0 * k, 0.0, 1.0);
+}
+
 void fragment() {
 	float d = max(UV.y, 0.0);
-	float r = cel ? 0.5 : dot_r(local, halftone_size);
-	float b = banded(1.0 - clamp(d / deep_at, 0.0, 1.0), max(bands, 1.0), band_edge, r);
+	float ha = radians(halftone_angle);
+	vec2 hp = mat2(vec2(cos(ha), sin(ha)), vec2(-sin(ha), cos(ha))) * local;
+	float r = cel ? 0.5 : dot_r(hp, halftone_size);
+	float f = water_depth_tone(d / deep_at, tone_center);
+	if (tone_noise > 0.0) {
+		vec2 nq = world / max(tone_noise_size, 1.0);
+		float n = fbm(nq + vec2(time * tone_noise_speed, -0.6 * time * tone_noise_speed));
+		f = water_tone(f, n, tone_noise);
+	}
+	float b = banded(f, max(bands, 1.0), band_edge, r);
 	vec3 water = mix(deep_color.rgb, surface_color.rgb, b);
 	float foam = step(d, foam_width * (0.75 + 0.5 * r));
 	water = mix(water, foam_color.rgb, foam);

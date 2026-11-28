@@ -7,16 +7,18 @@
 [ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_ggqer"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_md8i7"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_f123h"]
-[ext_resource type="Script" uid="uid://e3gr37rmmouw" path="res://areas/pieces/cloud_field.gd" id="8_cfld"]
-[ext_resource type="Resource" uid="uid://c2668qqqc3iax" path="res://content/clouds/bank.tres" id="9_bank"]
-[ext_resource type="Resource" path="res://content/clouds/streak.tres" id="10_strk"]
-[ext_resource type="Resource" uid="uid://cwcwu0124qax3" path="res://content/clouds/heap.tres" id="11_heap"]
+[ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="9_m8w4v"]
+[ext_resource type="Texture2D" uid="uid://24gxohnc8dr6" path="res://img/terrain/big-bg-head-2.png" id="9_mqnuf"]
+[ext_resource type="Texture2D" uid="uid://ctwhxruer75a5" path="res://img/terrain/bone-2.png" id="10_mqnuf"]
+[ext_resource type="Texture2D" uid="uid://cwojic0y3h0ol" path="res://img/terrain/bone-1.png" id="12_4v7wh"]
 [ext_resource type="Resource" uid="uid://dcwumqp73vsyg" path="res://content/sky/sun.tres" id="12_sun"]
 [ext_resource type="Resource" uid="uid://b6j5phurtj5bp" path="res://content/sky/moon.tres" id="13_moon"]
 [ext_resource type="Resource" uid="uid://cybkdidcduo1f" path="res://content/sky/small_moon.tres" id="14_smoon"]
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="15_4v7wh"]
-[ext_resource type="Script" uid="uid://b871ofmsuf4nh" path="res://defs/cloud_def.gd" id="15_cdef"]
 [ext_resource type="Script" uid="uid://dn4hd7ttx1hkh" path="res://defs/sky_body_def.gd" id="16_sbdef"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="18_glx7m"]
+[ext_resource type="Script" uid="uid://ciyo04yt4iduh" path="res://areas/pieces/water_backdrop.gd" id="20_wbd"]
+[ext_resource type="Script" uid="uid://ch3nju47n1byx" path="res://areas/pieces/far_sea.gd" id="21_fsea"]
 
 [sub_resource type="Gradient" id="Gradient_haze"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -26,11 +28,19 @@ colors = PackedColorArray(0.6, 0.74, 0.9, 1, 0.76, 0.86, 0.94, 1, 0.86, 0.91, 0.
 script = ExtResource("2_hjd4e")
 background = Color(0.74, 0.85, 0.94, 1)
 background_gradient = SubResource("Gradient_haze")
-background_strength = 55
+background_strength = 36
 foreground = Color(0.04, 0.06, 0.1, 1)
+sun_rim = 0.0
 sky_top = Color(0.3, 0.52, 0.84, 1)
 sky_middle = Color(0.52, 0.72, 0.92, 1)
 sky_horizon = Color(0.84, 0.9, 0.96, 1)
+
+[sub_resource type="Gradient" id="Gradient_158mj"]
+colors = PackedColorArray(0.019172668, 0.18180928, 0.3120718, 1, 0.31738588, 0.60650694, 0.79122156, 1)
+
+[sub_resource type="Gradient" id="Gradient_under"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.12156863, 0.23921569, 0.33333334, 1, 0.24313726, 0.44313726, 0.5372549, 1, 0.039215688, 0.08235294, 0.14117648, 1)
 
 [node name="biome_ocean" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -47,11 +57,15 @@ gust_scale = 900.0
 gust_speed = 60.0
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
 layer = -10
 script = ExtResource("3_u62vn")
 color = Color(0.52, 0.72, 0.92, 1)
 open_sky = true
 bodies = Array[ExtResource("16_sbdef")]([ExtResource("12_sun"), ExtResource("13_moon"), ExtResource("14_smoon")])
+horizon_on = true
+horizon_y = 826.0
+horizon_anchor = NodePath("../Layers/-1000 backdrop/FarSea")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
@@ -59,61 +73,69 @@ bodies = Array[ExtResource("16_sbdef")]([ExtResource("12_sun"), ExtResource("13_
 z_index = -200
 script = ExtResource("4_hmkgt")
 
-[node name="Clouds" type="Node2D" parent="Layers/-1000 backdrop" unique_id=1899667761]
-script = ExtResource("8_cfld")
-defs = Array[ExtResource("15_cdef")]([ExtResource("10_strk"), ExtResource("9_bank")])
-weights = PackedFloat32Array(3, 1)
-cover = 0.75
-max_count = 16
-y_min = 180.0
-y_max = 460.0
-scale_min = 0.45
-scale_max = 0.8
-min_gap = 30.0
-drift = 0.15
-creep_rate = 0.6
-ink = 0
-seed = 11
+[node name="FarSea" type="Node2D" parent="Layers/-1000 backdrop" unique_id=874509991]
+editor_description = "The far sea: open water seen from far off (surface, streaks, the sun's or moon's glitter path). The -1000 sky's horizon_anchor; the UnderwaterBackdrop and the near Water in 200 cover it below."
+script = ExtResource("21_fsea")
+surface_y = 826.0
+depth = 181.0
+gradient = SubResource("Gradient_158mj")
+line_px = 6.0
+line_color = Color(0, 0, 0, 1)
+haze = 0.82
+streak_color = Color(0.7336863, 0.85372454, 0.9244352, 1)
+rows = 6.0
+streak_amount = 0.09
+streak_length = 1000.0
+streak_thick = 0.19
+streak_speed = 52.5
+sparkle = 0.0
+column_width = 0.55
+ripple = 0.19
+ripple_rows = 12.0
+ripple_speed = 1.05
+column_length = 1.0
+ripple_lines = 0.0
 
 [node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
 z_index = -199
 script = ExtResource("4_hmkgt")
 
-[node name="Clouds" type="Node2D" parent="Layers/-600" unique_id=439404597]
-script = ExtResource("8_cfld")
-defs = Array[ExtResource("15_cdef")]([ExtResource("9_bank"), ExtResource("11_heap")])
-weights = PackedFloat32Array(3, 1)
-cover = 0.6
-max_count = 10
-y_min = 320.0
-y_max = 620.0
-scale_max = 0.9
-min_gap = 60.0
-ink = 0
-seed = 23
+[node name="BigBgHead3" type="Sprite2D" parent="Layers/-600" unique_id=1600051461]
+position = Vector2(2289.7104, 729.68146)
+rotation = 3.1415925
+scale = Vector2(0.2122862, -0.21243566)
+texture = ExtResource("9_m8w4v")
+
+[node name="UnderwaterBackdrop" type="Node2D" parent="Layers/-600" unique_id=596621872]
+process_priority = 1001
+editor_description = "Deep water seen from below: covers the far sea's horizon and the sky under the near Water's surface; the layers in front (-600 and nearer) still show over it."
+scale = Vector2(1, 0.99999994)
+script = ExtResource("20_wbd")
+water = NodePath("../../200/Water")
+gradient = SubResource("Gradient_under")
+
+[node name="BigBgHead2" type="Sprite2D" parent="Layers/-600" unique_id=205822794]
+position = Vector2(1276.4663, 901.21533)
+scale = Vector2(0.5317827, 0.5317827)
+texture = ExtResource("9_mqnuf")
 
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
 script = ExtResource("4_hmkgt")
 
-[node name="Clouds" type="Node2D" parent="Layers/-300" unique_id=1393815409]
-script = ExtResource("8_cfld")
-defs = Array[ExtResource("15_cdef")]([ExtResource("9_bank"), ExtResource("11_heap")])
-weights = PackedFloat32Array(1, 1)
-cover = 0.75
-max_count = 4
-y_min = 560.0
-y_max = 860.0
-scale_min = 0.9
-scale_max = 1.2
-min_gap = 120.0
-drift = 0.8
-creep_rate = 1.2
-seed = 37
+[node name="BigBgHead1" type="Sprite2D" parent="Layers/-300" unique_id=762023855]
+position = Vector2(1278.7958, 900.25385)
+scale = Vector2(0.4892915, 0.4892915)
+texture = ExtResource("9_m8w4v")
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197
 script = ExtResource("4_hmkgt")
+
+[node name="Bone2" type="Sprite2D" parent="Layers/-100" unique_id=118833710]
+position = Vector2(292.38446, 1114.9669)
+scale = Vector2(0.6073531, 0.6073531)
+texture = ExtResource("10_mqnuf")
 
 [node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
 z_index = -60
@@ -121,21 +143,36 @@ script = ExtResource("4_hmkgt")
 true_depth = true
 
 [node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=1882070094]
+position = Vector2(1501.9907, 1438.4763)
+rotation = -0.15707965
+scale = Vector2(0.49999994, 0.49999994)
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 40, 0, 40)
+polygon = PackedVector2Array(0, 0, 1182.1599, -156.99512, 2400, 0, 2400, 40, 2102, 37, 2053.4507, 34.20175, 1906.4316, 19.974854, 283.83447, 39.721832, 0, 40, 0, 16.408508)
 script = ExtResource("5_ggqer")
 solid = true
 outlined = true
 
-[node name="Water" type="Node2D" parent="Layers/0 play" unique_id=32838484]
-position = Vector2(1.0866193, 1256.2457)
-scale = Vector2(2.6211736, 0.48583987)
-script = ExtResource("15_4v7wh")
-metadata/_custom_type_script = "uid://b2e14mm6adrum"
-
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_hmkgt")
+
+[node name="Bone1" type="Sprite2D" parent="Layers/200" unique_id=1895413667]
+position = Vector2(491.00003, 956)
+scale = Vector2(0.6073531, 0.6073531)
+texture = ExtResource("12_4v7wh")
+
+[node name="Water" type="Node2D" parent="Layers/200" unique_id=32838484]
+position = Vector2(1.0866193, 825.7456)
+scale = Vector2(2.6211736, 1.9208394)
+script = ExtResource("15_4v7wh")
+deep_at = 268.0
+halftone_angle = 26.0
+tone_noise_size = 212.0
+tone_noise_speed = 0.115
+halftone_size = 3.0
+clear_deep = 0.22
+film_depth = 32.0
+metadata/_custom_type_script = "uid://b2e14mm6adrum"
 
 [node name="600" type="Node2D" parent="Layers" unique_id=141837405]
 z_index = 201
@@ -143,9 +180,34 @@ script = ExtResource("4_hmkgt")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=891041258]
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1700131071]
 position = Vector2(200, 600)
 script = ExtResource("6_md8i7")
+
+[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=1665134661]
+position = Vector2(2300, 777)
+script = ExtResource("6_md8i7")
+id = &"from-rail"
+face = -1
+
+[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1411784446]
+position = Vector2(2400, 200)
+script = ExtResource("18_glx7m")
+to = &"rail"
+at = &"from-biome-ocean"
+size = Vector2(200, 1000)
+
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=878270330]
+position = Vector2(2093, 300)
+script = ExtResource("6_md8i7")
+id = &"from-skyway"
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=498511665]
+position = Vector2(200, 0)
+script = ExtResource("18_glx7m")
+to = &"skyway"
+at = &"from-biome-ocean"
+size = Vector2(2200, 200)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

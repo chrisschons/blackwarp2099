@@ -192,15 +192,15 @@ script = ExtResource("5_n60de")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=818942424]
+[node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=818942424]
 position = Vector2(300, 540)
 script = ExtResource("6_go6pi")
-id = &"from-upper-atmosphere"
+id = &"from-biome-desert"
 
-[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=244018846]
+[node name="Exit_biome_desert" type="Node2D" parent="Pieces" unique_id=244018846]
 position = Vector2(0, 200)
 script = ExtResource("7_tqkw6")
-to = &"upper-atmosphere"
+to = &"biome-desert"
 at = &"from-wave"
 size = Vector2(200, 680)
 

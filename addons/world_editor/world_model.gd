@@ -42,6 +42,7 @@ func load_all() -> void:
 	world_dirty = false
 	missing.clear()
 	renamed.clear()
+	_fix_file_names()
 	_find_renames()
 	for id: StringName in world.order:
 		var path: String = scene_path(id)
@@ -58,6 +59,23 @@ func load_all() -> void:
 		_saved_world = ""
 	checkpoint("Fit edge exits")
 	fitted = fit_all_edges()
+
+
+## Area files named with hyphens (`biome-desert.tscn`) get the underscore name the game looks
+## for (`biome_desert.tscn`); the editor is told to rescan. One already taken is left alone.
+func _fix_file_names() -> void:
+	var moved: bool = false
+	for f: String in DirAccess.get_files_at(rooms_dir):
+		if f.get_extension() != "tscn" or f.begins_with("_") or not f.contains("-"):
+			continue
+		var to: String = rooms_dir + f.replace("-", "_")
+		if FileAccess.file_exists(to):
+			push_warning("World editor: %s and %s both exist; rename one" % [f, to.get_file()])
+			continue
+		if DirAccess.rename_absolute(rooms_dir + f, to) == OK:
+			moved = true
+	if moved and Engine.is_editor_hint():
+		EditorInterface.get_resource_filesystem().scan.call_deferred()
 
 
 ## Old id → new id: areas whose scene file was renamed since the world was saved (found on load).
@@ -91,7 +109,8 @@ func _find_renames() -> void:
 		push_warning("World editor: renamed %s (file renamed; Save to keep it)" % ", ".join(renamed.keys().map(func(o: StringName) -> String: return "%s → %s" % [o, renamed[o]])))
 
 
-## Exits that led to a renamed area lead to its new id.
+## Exits that led to a renamed area lead to its new id, and entrances named after it
+## ("from-<old>", "from-<old>-2") take the new name.
 func _follow_renames() -> void:
 	if renamed.is_empty():
 		return
@@ -100,6 +119,21 @@ func _follow_renames() -> void:
 			if renamed.has(x.to):
 				x.to = renamed[x.to]
 				dirty[id] = true
+	for old: StringName in renamed:
+		rename_from_entrances(old, renamed[old])
+
+
+## Entrances named after area `old` ("from-<old>", "from-<old>-2") are renamed after `new_id`;
+## exits that lead to them follow.
+func rename_from_entrances(old: StringName, new_id: StringName) -> void:
+	var base: String = "from-" + String(old)
+	for id: StringName in rooms:
+		var es: Array[Entrance] = entrances(id)
+		for i: int in es.size():
+			var eid: String = String(es[i].id)
+			var rest: String = eid.substr(base.length())
+			if eid.begins_with(base) and (rest == "" or (rest.begins_with("-") and rest.substr(1).is_valid_int())):
+				rename_entrance(id, i, StringName("from-" + String(new_id) + rest))
 
 
 ## An area's root `id` is its file's (the game finds areas by it): a mismatch is put right.

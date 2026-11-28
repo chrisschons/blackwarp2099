@@ -78,51 +78,63 @@ script = ExtResource("4_42d45")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=1332125655]
+[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=862371683]
 position = Vector2(1065, 339)
 script = ExtResource("6_s6py8")
 id = &"from-rail"
 
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1553986028]
+[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=592797307]
 position = Vector2(1031, 447)
 script = ExtResource("8_irql0")
 to = &"rail"
 at = &"from-skyway"
 door = true
 
-[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1636633469]
+[node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=495996428]
 position = Vector2(1574, 323)
 script = ExtResource("6_s6py8")
-id = &"from-upper-atmosphere"
+id = &"from-biome-desert"
 
-[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1556532365]
+[node name="Exit_biome_desert" type="Node2D" parent="Pieces" unique_id=1114112842]
 position = Vector2(1543, 443)
 script = ExtResource("8_irql0")
-to = &"upper-atmosphere"
+to = &"biome-desert"
 at = &"from-skyway-2"
 door = true
 
-[node name="Entrance_from_the_moon" type="Node2D" parent="Pieces" unique_id=1943583372]
+[node name="Entrance_from_the_moon" type="Node2D" parent="Pieces" unique_id=1790273560]
 position = Vector2(1495, 275)
 script = ExtResource("6_s6py8")
 id = &"from-the-moon"
 
-[node name="Exit_the_moon" type="Node2D" parent="Pieces" unique_id=596406126]
+[node name="Exit_the_moon" type="Node2D" parent="Pieces" unique_id=347975006]
 position = Vector2(200, 0)
 script = ExtResource("8_irql0")
 to = &"the-moon"
 at = &"from-skyway"
 size = Vector2(2400, 175)
 
-[node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=650093509]
+[node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=1987872489]
 position = Vector2(2236, 395)
 script = ExtResource("6_s6py8")
 id = &"from-town"
 
-[node name="Exit_town" type="Node2D" parent="Pieces" unique_id=416898215]
+[node name="Exit_town" type="Node2D" parent="Pieces" unique_id=332334735]
 position = Vector2(2195, 471)
 script = ExtResource("8_irql0")
 to = &"town"
+at = &"from-skyway"
+door = true
+
+[node name="Entrance_from_biome_ocean" type="Node2D" parent="Pieces" unique_id=868658555]
+position = Vector2(215, 327)
+script = ExtResource("6_s6py8")
+id = &"from-biome-ocean"
+
+[node name="Exit_biome_ocean" type="Node2D" parent="Pieces" unique_id=476529865]
+position = Vector2(567, 445)
+script = ExtResource("8_irql0")
+to = &"biome-ocean"
 at = &"from-skyway"
 door = true
 

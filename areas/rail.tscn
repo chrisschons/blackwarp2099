@@ -145,6 +145,7 @@ gust_scale = 500.0
 gust_speed = 240.0
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
 layer = -10
 script = ExtResource("3_cdi6w")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
@@ -156,12 +157,6 @@ scroll = 0.15
 [node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
 z_index = -200
 script = ExtResource("4_k7clw")
-
-[node name="BigBgArm2" type="Sprite2D" parent="Layers/-1000 backdrop" unique_id=41932671]
-position = Vector2(6251, 364)
-rotation = -3.13161
-scale = Vector2(0.6179487, 0.6179487)
-texture = ExtResource("53_occ_vines")
 
 [node name="RockFloatSkull" type="Sprite2D" parent="Layers/-1000 backdrop" unique_id=1831788925]
 position = Vector2(1748, 360.00003)
@@ -380,11 +375,17 @@ surface_y = 800.0
 depth = 100.0
 spacing = 12.0
 feel = ExtResource("44_calm")
-deep_at = 55.0
-bands = 6
-halftone_size = 8.5
-refraction = 18.5
-clear = 0.47
+deep_at = 88.0
+bands = 1
+tone_center = 0.51
+halftone_angle = 32.0
+tone_noise = 0.18
+tone_noise_size = 103.0
+tone_noise_speed = 0.415
+halftone_size = 5.0
+refraction = 12.0
+clear = 0.22
+clear_deep = 0.28
 foam_width = 6.0
 skim_height = 10.0
 
@@ -517,7 +518,7 @@ script = ExtResource("55_occluder")
 mode = 2
 
 [node name="LampLight" type="PointLight2D" parent="Layers/200" unique_id=181057237]
-position = Vector2(7023.9995, 270.00006)
+position = Vector2(7033.743, 269.0257)
 scale = Vector2(1.228126, 1.0437499)
 color = Color(0.8627451, 0.95686275, 0.29803923, 1)
 range_item_cull_mask = 2
@@ -576,16 +577,16 @@ texture = ExtResource("16_7x3me")
 position = Vector2(6513, 384)
 script = ExtResource("6_gejbu")
 
-[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1350945235]
+[node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=1350945235]
 position = Vector2(6900, 600)
 script = ExtResource("6_gejbu")
-id = &"from-upper-atmosphere"
+id = &"from-biome-desert"
 face = -1
 
-[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1738670625]
+[node name="Exit_biome_desert" type="Node2D" parent="Pieces" unique_id=1738670625]
 position = Vector2(7000, 200)
 script = ExtResource("7_tcy1h")
-to = &"upper-atmosphere"
+to = &"biome-desert"
 at = &"from-rail"
 size = Vector2(200, 500)
 
@@ -643,10 +644,34 @@ to = &"skyway"
 at = &"from-rail"
 size = Vector2(6800, 200)
 
+[node name="Entrance_from_biome_ocean" type="Node2D" parent="Pieces" unique_id=254893064]
+position = Vector2(300, 587)
+script = ExtResource("6_gejbu")
+id = &"from-biome-ocean"
+
+[node name="Exit_biome_ocean" type="Node2D" parent="Pieces" unique_id=1502408307]
+position = Vector2(0, 200)
+script = ExtResource("7_tcy1h")
+to = &"biome-ocean"
+at = &"from-rail"
+size = Vector2(200, 500)
+
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 
 [node name="Demo_taken_drifter" type="Node2D" parent="Enemies" unique_id=1715132]
 position = Vector2(950, 420)
+script = ExtResource("58_enemy")
+def = ExtResource("60_taken")
+
+[node name="Demo_taken_drifter2" type="Node2D" parent="Enemies" unique_id=149689747]
+position = Vector2(864.08997, 320.175)
+script = ExtResource("58_enemy")
+def = ExtResource("60_taken")
+
+[node name="Demo_taken_drifter3" type="Node2D" parent="Enemies" unique_id=1317643372]
+position = Vector2(936.6898, 333.48502)
+rotation = 2.2863812
+scale = Vector2(0.99999994, 0.99999994)
 script = ExtResource("58_enemy")
 def = ExtResource("60_taken")
 

@@ -1,17 +1,13 @@
-[gd_resource type="Resource" script_class="SkyBodyDef" format=3]
+[gd_resource type="Resource" script_class="SkyBodyDef" format=3 uid="uid://dcwumqp73vsyg"]
 
-[ext_resource type="Script" path="res://defs/sky_body_def.gd" id="1"]
+[ext_resource type="Script" uid="uid://dn4hd7ttx1hkh" path="res://defs/sky_body_def.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
-kind = 0
 size = 90.0
 color = Color(1, 0.96, 0.8, 1)
 low_color = Color(1, 0.3, 0.16, 1)
 glow = Color(1, 0.9, 0.62, 0.5)
 glow_size = 95.0
-appear_hour = 13.0
-set_hour = 18.75
-path_x = Vector2(0.28, 0.6)
-light = 0.6
+path_x = Vector2(0.5, 0.5)
 light_color = Color(1, 0.92, 0.78, 1)

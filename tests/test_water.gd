@@ -561,3 +561,31 @@ func test_water_effects_draw_on_their_budgets() -> void:
 		w.particle_hit(Vector2(200.0, 0.0), Vector2(0.0, 300.0))
 	assert_float(w.drop_fx.tokens).is_less(1.0)
 	assert_float(w.springs.v[25]).is_greater(0.0)
+
+
+func test_smooth_tone_has_no_flat_bands() -> void:
+	# All halftone: between band levels the halftone cell always matters.
+	var n: int = 3
+	for i: int in range(1, 49):
+		var f: float = i / 49.0
+		if fmod(f * n, 1.0) < 0.02:
+			continue
+		assert_float(Water.band_value(f, n, false, 0.0, false)).is_not_equal(Water.band_value(f, n, false, 0.999, false))
+	assert_float(Water.band_edge(true, false)).is_equal(0.0)  # cel stays flat
+
+
+func test_tone_noise_shifts_the_gradient() -> void:
+	assert_float(Water.tone(0.4, 0.5, 0.3)).is_equal_approx(0.4, EPS)  # mid noise: plain gradient
+	assert_float(Water.tone(0.4, 1.0, 0.3)).is_equal_approx(0.7, EPS)
+	assert_float(Water.tone(0.4, 0.0, 0.3)).is_equal_approx(0.1, EPS)
+	assert_float(Water.tone(0.9, 1.0, 0.3)).is_equal(1.0)  # clamped
+	assert_float(Water.tone(0.4, 0.9, 0.0)).is_equal_approx(0.4, EPS)  # off
+
+
+func test_depth_tone_is_halfway_at_its_center() -> void:
+	for c: float in [0.2, 0.5, 0.8]:
+		assert_float(Water.depth_tone(0.0, c)).is_equal_approx(1.0, EPS)
+		assert_float(Water.depth_tone(c, c)).is_equal_approx(0.5, EPS)
+		assert_float(Water.depth_tone(1.0, c)).is_equal_approx(0.0, EPS)
+	assert_float(Water.depth_tone(0.25, 0.5)).is_equal_approx(0.75, EPS)  # 0.5: a plain line
+	assert_float(Water.depth_tone(2.0, 0.5)).is_equal(0.0)  # past deep_at

@@ -70,9 +70,41 @@ const CALM: float = 0.05
 	set(v):
 		deep_at = v
 		_look()
+## Tones from the surface colour to the deep colour, halftoned from one to the next.
 @export_range(1, 6, 1) var bands: int = 3:
 	set(v):
 		bands = v
+		_look()
+## Flat bands with halftone fringes between them (the old look). Off: the tones blend smoothly,
+## all halftone. Cel is always banded.
+@export var banded: bool = false:
+	set(v):
+		banded = v
+		_look()
+## How far down (share of deep_at) the tone is halfway between surface and deep colour.
+@export_range(0.01, 0.99, 0.01) var tone_center: float = 0.5:
+	set(v):
+		tone_center = v
+		_look()
+## Degrees the halftone dot grid is turned.
+@export_range(0, 90, 1, "suffix:°") var halftone_angle: float = 0.0:
+	set(v):
+		halftone_angle = v
+		_look()
+## How far a slowly drifting noise field shifts the depth gradient (0: a plain gradient).
+@export_range(0, 1, 0.01) var tone_noise: float = 0.25:
+	set(v):
+		tone_noise = v
+		_look()
+## Size of the noise's blobs (world px).
+@export_range(20, 2000, 1, "suffix:px") var tone_noise_size: float = 220.0:
+	set(v):
+		tone_noise_size = v
+		_look()
+## How fast the noise drifts.
+@export_range(0, 1, 0.005) var tone_noise_speed: float = 0.03:
+	set(v):
+		tone_noise_speed = v
 		_look()
 ## Flat colour, cel shaded: hard-edged bands and foam line, no halftone fringe (under a flat
 ## waterfall, plans/waterfall.md WF2).
@@ -358,8 +390,29 @@ static func stir_wave(x: float, t: float, cx: float, width: float, amp: float) -
 
 ## The band value (0..1) the shader gives for f (1 at the surface, 0 deep) with `n` bands at
 ## halftone cell value r: with cel, only k / n (no fringe), whatever r is.
-static func band_value(f: float, n: int, cel_on: bool, r: float) -> float:
-	return LampLight.banded(f, float(n), 0.0 if cel_on else BAND_EDGE, r)
+static func band_value(f: float, n: int, cel_on: bool, r: float, banded_on: bool = true) -> float:
+	return LampLight.banded(f, float(n), band_edge(cel_on, banded_on), r)
+
+
+## The shader's band_edge: 0 with cel (flat), BAND_EDGE banded, 1 smooth (all halftone, no flat bands).
+static func band_edge(cel_on: bool, banded_on: bool) -> float:
+	if cel_on:
+		return 0.0
+	return BAND_EDGE if banded_on else 1.0
+
+
+## The depth gradient (the shader's water_depth_tone): 1 at the surface, 0 at t = 1 (deep_at),
+## 0.5 at t = c, straight lines either side.
+static func depth_tone(t: float, c: float) -> float:
+	c = clampf(c, 0.01, 0.99)
+	t = clampf(t, 0.0, 1.0)
+	return 1.0 - (0.5 * t / c if t < c else 0.5 + 0.5 * (t - c) / (1.0 - c))
+
+
+## The tone the shader halftones: the depth gradient f (1 at the surface) shifted by noise n
+## (0..1, 0.5 shifts nothing) by up to ±k (the shader's water_tone).
+static func tone(f: float, n: float, k: float) -> float:
+	return clampf(f + (n - 0.5) * 2.0 * k, 0.0, 1.0)
 
 
 ## A churn on the film where a fall lands (global x, radius px, strength 0..1; strength 0: none).
@@ -791,7 +844,12 @@ func _look() -> void:
 	_mat.set_shader_parameter(&"deep_color", deep_color)
 	_mat.set_shader_parameter(&"deep_at", deep_at)
 	_mat.set_shader_parameter(&"bands", float(bands))
-	_mat.set_shader_parameter(&"band_edge", 0.0 if cel else BAND_EDGE)
+	_mat.set_shader_parameter(&"band_edge", band_edge(cel, banded))
+	_mat.set_shader_parameter(&"tone_center", tone_center)
+	_mat.set_shader_parameter(&"halftone_angle", halftone_angle)
+	_mat.set_shader_parameter(&"tone_noise", tone_noise)
+	_mat.set_shader_parameter(&"tone_noise_size", tone_noise_size)
+	_mat.set_shader_parameter(&"tone_noise_speed", tone_noise_speed)
 	_mat.set_shader_parameter(&"cel", cel)
 	_mat.set_shader_parameter(&"halftone_size", halftone_size)
 	_mat.set_shader_parameter(&"refraction", refraction)
