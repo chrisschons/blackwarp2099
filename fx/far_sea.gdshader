@@ -156,7 +156,7 @@ void fragment() {
 			float cut = smoothstep(0.7, 0.95, -wave) * (1.0 - smoothstep(0.0, 0.5, v)) * 0.9 * lines;
 			float down = 1.0 - smoothstep(column_length * 0.4, column_length, v);
 			float a = across * (1.0 - cut) * down * lv2;
-			vec3 hot = mix(glint_color.rgb, vec3(1.0, 0.98, 0.9), 0.7) * shade;
+			vec3 hot = mix(glint_color.rgb, vec3(1.0), 0.2) * shade; // the disc's colour, a touch brighter
 			// A soft glow around it, then the column.
 			float halo = exp(-pow(x / (cw * 2.5), 2.0)) * 0.45 * down * lv2;
 			c = mix(c, glint_color.rgb, clamp(halo, 0.0, 1.0));

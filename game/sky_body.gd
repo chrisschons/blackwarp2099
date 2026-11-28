@@ -101,9 +101,24 @@ static func glint(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: flo
 		var s: float = b.light * lit_share(phase(b, day, hour)) * float(at.fade)
 		if s > 0.0 and (best.is_empty() or s > float(best.strength)):
 			var low: float = smoothstep(0.6, 1.0, float(at.t))
-			best = { "uv": at.uv, "strength": s, "color": b.light_color.lerp(b.low_color, low * 0.7),
+			best = { "uv": at.uv, "strength": s, "color": disc_color(b, float(at.t)),
 				"radius": b.size / 540.0 }
 	return best
+
+
+## The colour its disc shows `t` of its way down (fx/sky.gdshader's twin): the sun warms, then
+## reddens into its low colour near the horizon; a moon tints toward its low colour.
+static func disc_color(def: SkyBodyDef, t: float) -> Color:
+	var c: Color = def.color
+	var lo: Color = def.low_color
+	if def.kind == SkyBodyDef.Kind.SUN:
+		var warm: Color = c.lerp(lo, 0.55) * Color(1.05, 0.95, 0.85)
+		c = c.lerp(warm, smoothstep(0.45, 0.8, t))
+		c = c.lerp(lo, smoothstep(0.8, 1.0, t))
+	else:
+		var lum: float = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+		c = c.lerp(lo * (0.6 + 0.4 * lum), smoothstep(0.55, 1.0, t) * 0.75)
+	return Color(c, 1.0)
 
 
 ## `look` with its rim aimed by the brightest body up (applied after the day cycle, so the keys

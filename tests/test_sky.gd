@@ -388,3 +388,15 @@ func test_glint_fades_with_its_body() -> void:
 	var late: float = float(SkyBody.glint(bodies, 17.9, 0, 0.8).strength)
 	assert_float(late).is_less(mid * 0.2)
 	assert_float(late).is_greater(0.0)
+
+
+func test_glint_takes_the_disc_colour() -> void:
+	var sun: SkyBodyDef = SkyBodyDef.new()
+	sun.appear_hour = 6.0
+	sun.set_hour = 18.0
+	sun.fade_hours = 0.0
+	var bodies: Array[SkyBodyDef] = [sun]
+	assert_that(SkyBody.glint(bodies, 7.0, 0, 0.8).color).is_equal(SkyBody.disc_color(sun, 1.0 / 12.0))
+	# High up: its own colour; at the horizon: its low colour.
+	assert_that(SkyBody.disc_color(sun, 0.1)).is_equal(Color(sun.color, 1.0))
+	assert_that(SkyBody.disc_color(sun, 1.0)).is_equal(Color(sun.low_color, 1.0))
