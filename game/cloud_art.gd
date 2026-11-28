@@ -30,10 +30,10 @@ static func under_k(h: float, under_h: float, edge: float, r: float) -> float:
 	return 1.0 - tone_cover(clampf((h - under_h) / edge, 0.0, 1.0), r)
 
 
-## One pixel's colour: body, tone over it, the underside over that, all × tint; then ink over it
-## all. `colours`: body, tone, under, ink, and optionally tint.
+## One pixel's colour: body, tone over it (× tone_opacity), the underside over that, all × tint;
+## then ink over it all. `colours`: body, tone, under, ink, optionally tint and tone_opacity.
 static func compose(ink: float, tone: float, under: float, colours: Dictionary) -> Color:
-	var c: Color = (colours.body as Color).lerp(colours.tone as Color, tone)
+	var c: Color = (colours.body as Color).lerp(colours.tone as Color, tone * float(colours.get("tone_opacity", 1.0)))
 	c = c.lerp(colours.under as Color, under)
 	c *= colours.get("tint", Color.WHITE) as Color
 	c = c.lerp(colours.ink as Color, ink)

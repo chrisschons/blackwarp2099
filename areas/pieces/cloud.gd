@@ -106,6 +106,7 @@ func _rebuild() -> void:
 	_mat.set_shader_parameter(&"body_color", d.body)
 	_mat.set_shader_parameter(&"under_color", d.under)
 	_mat.set_shader_parameter(&"ink_color", d.ink_color)
+	_mat.set_shader_parameter(&"tone_opacity", d.tone_opacity)
 	_mat.set_shader_parameter(&"under_h", d.under_h)
 	_mat.set_shader_parameter(&"dot_px", d.dot)
 	_mat.set_shader_parameter(&"dot_edge", d.dot_edge if d.dot > 0.0 else 0.0)

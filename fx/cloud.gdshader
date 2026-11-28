@@ -55,6 +55,7 @@ uniform float dot_px = 5.0;
 uniform float dot_edge = 0.12;
 uniform float rim_k = 0.25; // rim_px / 48: the rim's share of B
 uniform float tone_bias = 0.0;
+uniform float tone_opacity = 1.0; // how strongly the tone covers the white (the cloud stays opaque)
 uniform float scale = 1.0; // the cloud's scale (its dots stay this many screen-ish px)
 uniform float silver = 1.0; // × the silver lining
 uniform int channel = 0; // 0 normal, 1 ink, 2 tone, 3 rim, 4 alpha (the Sky bench's channel view)
@@ -103,7 +104,7 @@ void fragment() {
 			under = step(h, under_h);
 		}
 		vec3 under_c = mix(under_color.rgb, under_color.rgb * cloud_under.rgb, cloud_under.a);
-		vec3 c0 = mix(body_color.rgb, under_color.rgb, tone);
+		vec3 c0 = mix(body_color.rgb, under_color.rgb, tone * tone_opacity);
 		c0 = mix(c0, under_c, under) * cloud_tint.rgb;
 		vec3 c = c0;
 		if (lit) {

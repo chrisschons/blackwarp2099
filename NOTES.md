@@ -2346,3 +2346,4 @@ At your request ("remove the old clouds and any settings, we only need the image
 - **Sky bench:** its three rows all show `cumulus_art` when opened on a sky body.
 - **Tests:** `test_cloud_art.gd` 11 (new: a cloud's size and breathing), `test_sky.gd` 30, both pass. Full suite: 9 failures and 2 errors, none in clouds or sky (sky gradient in `test_light`, `test_sfx` music, `test_waves`, and the ones already listed under SK1–SK7).
 - **Close and reopen** any scene with clouds in the editor so it drops the old script state.
+- **Your note:** tone opacity. `CloudDef.tone_opacity` (0–1, default 1, Look group): how strongly the grey tone covers the white, fading it toward `body`. The cloud itself stays opaque (the sky never shows through). In the shader, `CloudArt.compose` and a test.

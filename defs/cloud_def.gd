@@ -59,6 +59,12 @@ enum ArtTail { LEFT, RIGHT, NONE }
 	set(v):
 		dot_edge = v
 		emit_changed()
+## How strongly the tone covers the white (0: no tone, 1: the full `under` colour). The cloud stays
+## opaque; this only fades the tone toward `body`.
+@export_range(0, 1, 0.01) var tone_opacity: float = 1.0:
+	set(v):
+		tone_opacity = v
+		emit_changed()
 ## Shifts the tone's soft edges: up grows the shading, down shrinks it (0 and 1 stay put).
 @export_range(-0.5, 0.5, 0.01) var tone_bias: float = 0.0:
 	set(v):

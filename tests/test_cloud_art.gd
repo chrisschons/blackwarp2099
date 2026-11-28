@@ -105,3 +105,12 @@ func test_cloud_size_and_breathing() -> void:
 	assert_float(absf(after - before)).is_greater(0.0)
 	assert_float(absf(after - c.def.tone_bias)).is_less_equal(CloudArt.BREATHE + 0.0001)
 	assert_float(c.width()).is_equal_approx(float(tex.get_width()) * c.def.art_scale, 0.001)
+
+
+func test_tone_opacity_fades_tone_toward_body() -> void:
+	var cols: Dictionary = { "body": Color.WHITE, "tone": Color(0.6, 0.6, 0.6), "under": Color.RED, "ink": Color.BLACK }
+	assert_bool(CloudArt.compose(0.0, 1.0, 0.0, cols).is_equal_approx(Color(0.6, 0.6, 0.6))).is_true()
+	cols["tone_opacity"] = 0.0
+	assert_bool(CloudArt.compose(0.0, 1.0, 0.0, cols).is_equal_approx(Color.WHITE)).is_true()
+	cols["tone_opacity"] = 0.5
+	assert_float(CloudArt.compose(0.0, 1.0, 0.0, cols).r).is_equal_approx(0.8, 0.001)
