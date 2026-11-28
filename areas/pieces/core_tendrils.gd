@@ -149,6 +149,21 @@ static func _fits(cs: Array[Dictionary], taken: Array[Dictionary], def: TendrilD
 	return true
 
 
+## How much of a ring at `depth` is drawn toward the globe (0 at the play layer and in front, 1 at
+## the root depth).
+static func pull_at(depth: float, root_depth: float, pull: float, power: float) -> float:
+	if depth >= 0.0:
+		return 0.0
+	return pull * pow(clampf(depth / minf(root_depth, -1.0), 0.0, 1.0), power)
+
+
+## A tendril's visibility by where its anchor's copy is from the camera (`rel`, world px) in an area
+## `size` big: 1 up to fade.x of the size, 0 from fade.y on (the farther axis counts).
+static func loop_alpha(rel: Vector2, size: Vector2, fade: Vector2) -> float:
+	var f: float = maxf(absf(rel.x) / maxf(size.x, 1.0), absf(rel.y) / maxf(size.y, 1.0))
+	return 1.0 - smoothstep(fade.x, fade.y, f)
+
+
 ## The space between two crossings round the loop (edge to edge, each taken as a circle as big as
 ## its long axis: on the safe side).
 static func gap_between(a: Dictionary, b: Dictionary, size: Vector2) -> float:
@@ -182,7 +197,7 @@ static func crossings_of(t: Dictionary, def: TendrilDef, swell: PackedFloat32Arr
 		var flat_len: float = Vector2(tan3.x, tan3.y).length()
 		var dir: Vector2 = Vector2(tan3.x, tan3.y) / flat_len if flat_len > 0.0001 else Vector2.RIGHT
 		var along: float = absf(tan3.z) / maxf(tan3.length(), 0.0001)  # (1: straight through)
-		out.append({ "at": at, "r": r, "dir": dir, "half_long": r / maxf(along, 0.05),
+		out.append({ "at": at, "r": r, "dir": dir, "half_long": r if def.circles else r / maxf(along, 0.05),
 			"cap": def.max_crossing_length * 0.5, "ring": i, "f": f })
 	return out
 

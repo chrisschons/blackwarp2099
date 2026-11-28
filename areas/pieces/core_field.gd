@@ -40,6 +40,8 @@ signal big_pulse
 			tendrils.changed.connect(_queue_build)
 		_queue_build()
 
+## The globe the tendrils' roots gather on (CoreGlobe). Missing: the middle of the screen.
+@export var globe: NodePath = ^"../CoreGlobe"
 ## How they move: sway, pulses, the big pulse (content/core/pulse.tres). Empty: still.
 @export var pulse: PulseDef
 
@@ -563,6 +565,10 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	var near_to: float = minf(def.max_scale, scale_at(def.front_depth, v) * 0.97)
 	var near_from: float = lerpf(1.0, near_to, 0.35)
 	var hot: Color = pulse.hot if pulse != null else Color.WHITE
+	var fd_root: float = minf(def.root_depth, -1.0)
+	var gd: Array = _globe_disc(c, half * 2.0)
+	var g_at: Vector2 = gd[0]
+	var g_r: float = gd[1]
 	# Project every ring, then cut the tube into segments by depth band.
 	var segs: Dictionary = {}  # band → Array of [depth, tendril, ring]
 	var proj: Array = []  # per tendril: [screen points, screen radii, valid, normals, colours]
@@ -571,9 +577,11 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var pts: PackedVector3Array = t.pts
 		var n: int = pts.size()
 		var off: Vector2 = (Area.nearest_copy(t.anchor, c, size) - (t.anchor as Vector2)) if looping else Vector2.ZERO
-		if not _may_show(t, off, c, v, view, def.max_scale):
+		var seen: float = CoreTendrils.loop_alpha((t.anchor as Vector2) + off - c, size, def.loop_fade) if looping else 1.0
+		if seen <= 0.0:
 			proj.append(null)
 			continue
+		var root_at: Vector2 = g_at + (t.root_off as Vector2) * g_r * def.root_area
 		var sp: PackedVector2Array = PackedVector2Array()
 		var sr: PackedFloat32Array = PackedFloat32Array()
 		var ok: PackedByteArray = PackedByteArray()
@@ -593,6 +601,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			var k: float = cam_d / maxf(cam_d - p.z * zpar, 1.0)  # (scale_at, inlined)
 			ok[i] = 1 if k > 0.0 and k <= def.max_scale else 0
 			sp[i] = c + (Vector2(p.x, p.y) + off - c) * k
+			if p.z < 0.0:  # (the deep part drawn toward the globe)
+				sp[i] = sp[i].lerp(root_at, CoreTendrils.pull_at(p.z, def.root_depth, def.pull, def.pull_power))
 			sr[i] = radii[i] * swells[i] * k
 			var fc: Color = far_c
 			var fa: float = far_a * clampf(p.z / fd, 0.0, 1.0)
@@ -600,7 +610,9 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 				fc = front_c
 				fa = front_a * clampf(p.z / AtmosphereDef.FRONT_FULL, 0.0, 1.0)
 			var tint: Color = base.lerp(hot, heats[i]).lerp(fc, fa)
-			tint.a = 1.0 - smoothstep(near_from, near_to, k)  # (near_alpha, inlined)
+			tint.a = (1.0 - smoothstep(near_from, near_to, k)) * seen  # (near_alpha, inlined)
+			if p.z < 0.0:  # (the root end melts into the globe)
+				tint.a *= 1.0 - smoothstep(def.root_fade, 1.0, p.z / fd_root)
 			col[i] = tint
 			lcol[i] = line_color(tint, clampf(p.z / fd, 0.0, 1.0))
 		var nrm: PackedVector2Array = PackedVector2Array()
@@ -629,6 +641,14 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		_band_drawer(band)
 	for b: int in _drawers:
 		(_drawers[b] as Node2D).queue_redraw()
+
+
+## The globe now: [centre, radius] in the world (none: the camera's middle, a third of the view).
+func _globe_disc(c: Vector2, view_size: Vector2) -> Array:
+	var g: Node = get_node_or_null(globe)
+	if g is CoreGlobe:
+		return (g as CoreGlobe).world_disc(c, view_size)
+	return [c, view_size.y / 3.0]
 
 
 ## What a band draws: the bodies (triangles), the outlines, the rings' near and far halves, in the
@@ -689,10 +709,10 @@ func _band_geometry(list: Array, proj: Array, px: float, def: TendrilDef) -> Dic
 		line_cols.append(lcol[i])
 		line_cols.append(lcol[i])
 		if sr[i] > min_r and (i == 0 or i % 2 == 0 or sp[i].distance_squared_to(sp[i - 1]) > close):
-			_add_ring(t.pts, sp, sr, lcol, i, dw, ring_w, def.back_rings, near, near_cols, far, far_cols)
+			_add_ring(t.pts, sp, sr, lcol, i, dw, ring_w, def.back_rings, near, near_cols, far, far_cols, def.circles)
 		var last: int = sp.size() - 1
 		if i + 1 == last:
-			_add_ring(t.pts, sp, sr, lcol, last, dw, ring_w, def.back_rings, near, near_cols, far, far_cols)
+			_add_ring(t.pts, sp, sr, lcol, last, dw, ring_w, def.back_rings, near, near_cols, far, far_cols, def.circles)
 			if t.knob:
 				_add_cap(pts, cols, idx, lines, line_cols, b, sr[last],
 					(b - a).normalized() if a.distance_squared_to(b) > 0.0001 else Vector2.RIGHT, cb, lcol[last])
@@ -718,14 +738,14 @@ static func line_color(body: Color, far: float) -> Color:
 ## Ring i as seen: its near half into `near`, its far half (faint) into `far`, as line segments.
 static func _add_ring(pts3: PackedVector3Array, sp: PackedVector2Array, sr: PackedFloat32Array, lcol: PackedColorArray,
 		i: int, dw: float, ring_w: float, back: float, near: PackedVector2Array, near_cols: PackedColorArray,
-		far: PackedVector2Array, far_cols: PackedColorArray) -> void:
+		far: PackedVector2Array, far_cols: PackedColorArray, circles: bool = true) -> void:
 	var n: int = sp.size()
 	var p0: Vector3 = pts3[maxi(0, i - 1)]
 	var p1: Vector3 = pts3[mini(n - 1, i + 1)]
 	var tan3: Vector3 = Vector3(p1.x - p0.x, p1.y - p0.y, (p1.z - p0.z) * dw)
 	var dd: Vector2 = sp[mini(n - 1, i + 1)] - sp[maxi(0, i - 1)]
 	var dir: Vector2 = dd.normalized() if dd.length_squared() > 0.0001 else Vector2.RIGHT
-	var axes: Vector2 = CoreTendrils.ring_axes(tan3, sr[i])
+	var axes: Vector2 = Vector2(sr[i], sr[i]) if circles else CoreTendrils.ring_axes(tan3, sr[i])
 	var side: float = CoreTendrils.near_side(tan3)
 	var steps: int = clampi(int(axes.x / maxf(1.0, ring_w) * 0.25), 4, 12)
 	var c: Vector2 = sp[i]
@@ -741,6 +761,8 @@ static func _add_ring(pts3: PackedVector3Array, sp: PackedVector2Array, sr: Pack
 		near.append(q)
 		near_cols.append(lc)
 		prev = q
+	if circles:  # (a plain circle: both halves alike)
+		back = 1.0
 	if back > 0.0 and axes.x > ring_w * 6.0:
 		var fc: Color = lc
 		fc.a *= back
@@ -811,6 +833,7 @@ func _prepare_motion(t: Dictionary, made: Array[Dictionary], rng: RandomNumberGe
 	var d: Vector2 = Vector2(b.x - a.x, b.y - a.y)
 	t.kick_dir = d.normalized().rotated(rng.randf_range(-0.6, 0.6)) if d.length_squared() > 1.0 else Vector2.RIGHT
 	t.s_off = float(made[t.parent].length) if t.parent >= 0 else 0.0
+	t.root_off = Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) if t.parent < 0 else made[t.parent].root_off
 	var us: PackedFloat32Array = t.u
 	var seg: PackedInt32Array = PackedInt32Array()
 	var tt: PackedFloat32Array = PackedFloat32Array()
@@ -863,7 +886,7 @@ func _move_tendrils(delta: float) -> void:
 		# Off screen: every fourth frame (staggered) is enough; the lumps go with their tendril.
 		if (_cross_frame + main) % 4 != 0:
 			var off_now: Vector2 = (Area.nearest_copy(t.anchor, c, size) - (t.anchor as Vector2)) if looping else Vector2.ZERO
-			if not _may_show(t, off_now, c, v, view, tendrils.max_scale):
+			if CoreTendrils.loop_alpha((t.anchor as Vector2) + off_now - c, size, tendrils.loop_fade) <= 0.0 if looping else not _may_show(t, off_now, c, v, view, tendrils.max_scale):
 				if t.parent < 0:
 					tip_off[ti] = t.get("tip_off", Vector2.ZERO)
 				continue

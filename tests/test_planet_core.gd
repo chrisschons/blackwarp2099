@@ -332,3 +332,28 @@ func test_the_globe_flares_and_drifts_without_a_seam() -> void:
 	var d1: Vector2 = CoreGlobe.drift(Vector2(-20, 3000), SIZE, 0.02)
 	var d2: Vector2 = CoreGlobe.drift(Vector2(-20 + SIZE.x, 3000 - SIZE.y), SIZE, 0.02)
 	assert_vector(d1).is_equal_approx(d2, Vector2(EPS, EPS))
+
+
+func test_the_pull_toward_the_globe_grows_with_depth() -> void:
+	assert_float(CoreTendrils.pull_at(0.0, -6000.0, 1.0, 1.5)).is_equal(0.0)
+	assert_float(CoreTendrils.pull_at(400.0, -6000.0, 1.0, 1.5)).is_equal(0.0)
+	assert_float(CoreTendrils.pull_at(-6000.0, -6000.0, 0.8, 1.5)).is_equal_approx(0.8, 0.0001)
+	assert_float(CoreTendrils.pull_at(-3000.0, -6000.0, 1.0, 1.0)).is_equal_approx(0.5, 0.0001)
+
+
+func test_tendrils_fade_by_distance_round_the_loop() -> void:
+	var size: Vector2 = Vector2(8640, 3240)
+	var fade: Vector2 = Vector2(0.28, 0.46)
+	assert_float(CoreTendrils.loop_alpha(Vector2(1000, 0), size, fade)).is_equal(1.0)
+	assert_float(CoreTendrils.loop_alpha(Vector2(0, 1600), size, fade)).is_equal(0.0)
+	var mid: float = CoreTendrils.loop_alpha(Vector2(0.37 * 8640.0, 0), size, fade)
+	assert_float(mid).is_between(0.1, 0.9)
+
+
+func test_circle_crossings_are_round() -> void:
+	var def: TendrilDef = load("res://content/core/tendrils.tres")
+	assert_bool(def.circles).is_true()
+	var t: Array[Dictionary] = CoreTendrils.make(2811, def, Vector2(8640, 3240))
+	for one: Dictionary in t:
+		for x: Dictionary in CoreTendrils.crossings_of(one, def):
+			assert_float(float(x.half_long)).is_equal_approx(float(x.r), 0.001)

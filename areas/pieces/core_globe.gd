@@ -13,34 +13,39 @@ const SHADER: Shader = preload("res://fx/core_globe.gdshader")
 
 ## The CoreField whose big pulse it follows.
 @export var field: NodePath = ^"../CoreField"
-## Where it sits on screen (0–1) and its radius (share of the screen's height).
-@export var center: Vector2 = Vector2(0.5, 0.48):
+## Where it sits on screen (0–1) and how wide it is (its diameter, share of the screen's width).
+@export var center: Vector2 = Vector2(0.5, 0.5):
 	set(v):
 		center = v
 		_feed()
-@export_range(0.01, 1, 0.005) var radius: float = 0.2:
+@export_range(0.05, 2, 0.01) var width: float = 0.6:
 	set(v):
-		radius = v
+		width = v
+		_feed()
+## How bright the face is (1: its colours as they are; more blows them out toward white).
+@export_range(0, 4, 0.05) var brightness: float = 1.6:
+	set(v):
+		brightness = v
 		_feed()
 ## How far it drifts on screen as you circle (share of the screen's height, each way).
 @export_range(0, 0.2, 0.001) var parallax: float = 0.02
-@export var core_color: Color = Color("#ffdb8c"):
+@export var core_color: Color = Color("#fff4cf"):
 	set(v):
 		core_color = v
 		_feed()
-@export var rim_color: Color = Color("#ff5c29"):
+@export var rim_color: Color = Color("#ff8a33"):
 	set(v):
 		rim_color = v
 		_feed()
-@export var halo_color: Color = Color("#f2402e"):
+@export var halo_color: Color = Color("#ff5a2e"):
 	set(v):
 		halo_color = v
 		_feed()
-@export_range(0, 6, 0.05) var halo: float = 1.8:
+@export_range(0, 6, 0.05) var halo: float = 0.55:
 	set(v):
 		halo = v
 		_feed()
-@export_range(0, 2, 0.01) var halo_strength: float = 0.55:
+@export_range(0, 2, 0.01) var halo_strength: float = 0.85:
 	set(v):
 		halo_strength = v
 		_feed()
@@ -54,6 +59,20 @@ var _rect: ColorRect
 var _mat: ShaderMaterial
 var _flare: float = 0.0
 var _t: float = 0.0
+var _drift: Vector2 = Vector2.ZERO  ## its drift now (share of the screen's height)
+
+
+## Its radius as a share of the screen's height, for a screen this wide (width / height).
+func radius_for(aspect: float) -> float:
+	return width * aspect * 0.5
+
+
+## Where it is now and how big, in the world, for a camera centred on `cam` showing `view_size`
+## world units: [centre, radius]. The tendrils' roots gather on it.
+func world_disc(cam: Vector2, view_size: Vector2) -> Array:
+	var aspect: float = view_size.x / maxf(view_size.y, 1.0)
+	var uv: Vector2 = center + Vector2(_drift.x / aspect, _drift.y)
+	return [cam + (uv - Vector2(0.5, 0.5)) * view_size, radius_for(aspect) * view_size.y]
 
 
 func _enter_tree() -> void:
@@ -103,11 +122,12 @@ func _process(delta: float) -> void:
 	var a: Area = get_parent() as Area
 	if a != null and a.is_inside_tree():
 		off = drift(a.view_rect().get_center(), a.size, parallax)
+	_drift = off
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var aspect: float = vp.x / maxf(vp.y, 1.0)
 	_mat.set_shader_parameter(&"center", center + Vector2(off.x / aspect, off.y))
 	_mat.set_shader_parameter(&"aspect", aspect)
-	_mat.set_shader_parameter(&"radius", radius * (1.0 + pulse_swell * _flare))
+	_mat.set_shader_parameter(&"radius", radius_for(aspect) * (1.0 + pulse_swell * _flare))
 	_mat.set_shader_parameter(&"flare", _flare)
 	_mat.set_shader_parameter(&"time", _t)
 	_mat.set_shader_parameter(&"look", look)
@@ -117,7 +137,8 @@ func _feed() -> void:
 	if _mat == null:
 		return
 	_mat.set_shader_parameter(&"center", center)
-	_mat.set_shader_parameter(&"radius", radius)
+	_mat.set_shader_parameter(&"radius", radius_for(16.0 / 9.0))
+	_mat.set_shader_parameter(&"brightness", brightness)
 	_mat.set_shader_parameter(&"core_color", core_color)
 	_mat.set_shader_parameter(&"rim_color", rim_color)
 	_mat.set_shader_parameter(&"halo_color", halo_color)

@@ -18,7 +18,7 @@ extends Resource
 ## than max_scale on screen).
 @export_range(0, 5000, 10) var front_depth: float = 1600.0
 ## How far a tendril reaches across the area from its root to its end (world px), a pick between.
-@export var reach: Vector2 = Vector2(1200, 3200)
+@export var reach: Vector2 = Vector2(400, 1600)
 ## How much it bends (world px sideways at its middle control points).
 @export_range(0, 4000, 10) var curl: float = 900.0
 ## Share ending in a knob (the rest run out past the camera)...
@@ -33,6 +33,21 @@ extends Resource
 ## The knob is this much fatter than the tube just before it.
 @export_range(1, 2, 0.01) var knob_swell: float = 1.25
 
+@export_group("Toward the core")
+## The deep part of every tendril is drawn toward the globe on screen, so they all reach out of
+## the core whichever way you fly: none at the play layer, all of it at the root (`pull`), rising
+## with depth (`pull_power`: higher keeps more of the tube where it is in the world).
+@export_range(0, 1, 0.01) var pull: float = 1.0
+@export_range(0.2, 6, 0.05) var pull_power: float = 1.5
+## The root end fades out into the globe from this share of the root depth on (1: no fade).
+@export_range(0, 1, 0.01) var root_fade: float = 0.6
+## Where on the globe the roots gather: within this share of its radius from its middle.
+@export_range(0, 1.5, 0.01) var root_area: float = 0.55
+## A tendril fades in and out by how far its play-layer end is from the camera round the loop
+## (share of the area's size, the farther axis): full up to .x, gone at .y. So new ones fade in as
+## you fly, and the copy it shows at can change while it's invisible.
+@export var loop_fade: Vector2 = Vector2(0.28, 0.46)
+
 @export_group("Crossings")
 ## Where a tendril passes through the play layer it's solid (PC3): the ellipse it cuts there. The
 ## generator keeps crossings this far apart edge to edge (round the loop), so there's always a way
@@ -46,6 +61,9 @@ extends Resource
 @export_range(6, 32) var crossing_points: int = 14
 
 @export_group("Rings")
+## Rings as plain circles (on for now; off: ellipses foreshortened by how much the tube points at
+## the camera, and crossings cut to match).
+@export var circles: bool = true
 ## Space between rings along the tube (world px, depth counted in world px the way the
 ## projection sees it).
 @export_range(10, 600, 1) var ring_spacing: float = 85.0

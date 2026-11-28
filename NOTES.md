@@ -2436,3 +2436,15 @@ At your request ("remove the old clouds and any settings, we only need the image
 - **Try:** watch the globe flare on a big pulse (every ~24 s). Fire lobbed shots and blasts: sparks and chips drift down slowly. Then tune with me: tendril count, radius, colour drift, pulse speeds, globe size, gravity.
 - Tests: default gravity pulls as before (effects step exactly as they did), scaling scales the fall (and sideways), no area → straight down, the player doesn't read gravity, the globe's flare and seam-free drift.
 - **Open (from the plan):** roots that stay put vs aim at the globe (as built: they stay put and fade into the haze), the globe's effect, gravity changes, heat, enemies / solid landmarks, objects from other areas, sound.
+
+## Planet core: look pass 1 (globe and tendrils)
+
+- **Globe:** much bigger and brighter. Its diameter is 60% of the screen width (`CoreGlobe.width`), it sits in the middle, and the new `brightness` is 1.6.
+- **Tendrils:**
+  - The rings are plain 2D circles (`TendrilDef.circles`, on). Crossings are circles too.
+  - The deep part of every tendril is drawn toward the globe on screen (`pull`, `pull_power`; roots spread over `root_area` of the globe). They all reach out of the core whichever way you fly, and the play-layer crossings stay where they are.
+  - The root end melts into the glow (`root_fade`).
+  - The reach is shorter (400–1600).
+- **Fading in:** a tendril fades in and out by how far its play-layer end is round the loop from the camera (`loop_fade`), so new ones fade in as you fly.
+- **Try:** fly around and look for any tendril popping in or out. Tune `pull`, `root_area`, `loop_fade` and the globe's `width` and `brightness` in the inspector.
+- **Next:** refining the tendril shape.

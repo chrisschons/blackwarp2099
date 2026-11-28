@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b1hyjjirrw4mw"]
 
 [ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_area"]
 [ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_air"]
@@ -8,13 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_play"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="8_exit"]
 [ext_resource type="Script" uid="uid://bm0w6rerox7se" path="res://areas/pieces/tear.gd" id="9_tear"]
-[ext_resource type="Script" path="res://areas/pieces/core_field.gd" id="10_core"]
+[ext_resource type="Script" uid="uid://cd2auih6cabsq" path="res://areas/pieces/core_field.gd" id="10_core"]
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/terrain/float_rock_001.tscn" id="11_r1"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="12_r2"]
 [ext_resource type="PackedScene" uid="uid://b4g0h3dl6wnx8" path="res://areas/terrain/float_rock_005.tscn" id="13_r5"]
 [ext_resource type="Resource" path="res://content/core/tendrils.tres" id="14_tend"]
 [ext_resource type="Resource" path="res://content/core/pulse.tres" id="15_pulse"]
-[ext_resource type="Script" path="res://areas/pieces/core_globe.gd" id="16_globe"]
+[ext_resource type="Script" uid="uid://dqjjflmtnaguq" path="res://areas/pieces/core_globe.gd" id="16_globe"]
 
 [sub_resource type="Resource" id="Resource_core_air"]
 script = ExtResource("2_air")
@@ -32,7 +32,6 @@ size = Vector2(8640, 3240)
 view = 810.0
 atmosphere = SubResource("Resource_core_air")
 time = 2
-category = 1
 debris = false
 loop = true
 gravity = Vector2(0, 180)
