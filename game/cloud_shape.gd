@@ -22,6 +22,8 @@ const WOBBLE: float = 0.2
 ## points, width, height }.
 ## `opts`: creep (noise offset, in facets: the slow reshaping), tail_k (× the tail share: wind).
 static func build(def: CloudDef, seed: int, wind_side: int = 1, opts: Dictionary = {}) -> Dictionary:
+	if def.style == CloudDef.Style.PUFFY:
+		return puffy(def, seed, wind_side)
 	var creep: float = float(opts.get("creep", 0.0))
 	var tail_k: float = float(opts.get("tail_k", 1.0))
 	var w: float = maxf(def.facet * 2.0, roundf(def.width_for(seed) / def.facet) * def.facet)
@@ -89,7 +91,177 @@ static func build(def: CloudDef, seed: int, wind_side: int = 1, opts: Dictionary
 		top = mirror(top)
 		base = mirror(base)
 	return { "pieces": pieces, "heights": heights, "globals": globals, "bases": bases, "kinds": kinds,
-		"top": top, "base": base, "width": w, "height": h }
+		"top": top, "base": base, "width": w, "height": h, "lines": [] }
+
+
+# ---------------- puffy (cumulus) ----------------
+
+## Segments per puff circle.
+const PUFF_SIDES: int = 20
+
+
+## A cumulus: round puffs along a dome (the envelope, with lumps) on a flat base at y = 0, merged
+## into one outline; a shadow crescent on each puff's lower right (kind &"shade": drawn in the
+## underside colour, no rim or ink); broken ink arcs on the upper edge of inner puffs (`lines`).
+static func puffy(def: CloudDef, seed: int, wind_side: int = 1) -> Dictionary:
+	var w: float = maxf(def.facet * 2.0, def.width_for(seed))
+	var h: float = w * def.height
+	var x0: float = -w * 0.5
+	var hl: float = lerpf(0.3, 0.06, def.head)
+	var u0: float = 1.0 - def.tail
+	var pr: float = def.facet * def.puff_size  # a typical puff's radius
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed
+	var height_at: Callable = func(u: float) -> float:
+		var lump: float = 1.0 - def.lumps * 0.4 + def.lumps * 0.8 * value_noise(seed + 3, u * w / (pr * 2.5))
+		return maxf(def.tail_thin, h * envelope(u, hl, u0, def.head) * lump)
+	var puffs: Array[Vector3] = []  # x, y, r
+	# The skyline: puffs whose tops sit on the dome.
+	var x: float = x0 + pr * 0.4
+	while x < x0 + w - pr * 0.2:
+		var u: float = (x - x0) / w
+		var hx: float = height_at.call(u)
+		var r: float = minf(pr * rng.randf_range(0.7, 1.2), hx * 0.55)
+		if r > 2.0:
+			puffs.append(Vector3(x, -(hx - r), r))
+		x += maxf(r, pr * 0.3) * rng.randf_range(0.9, 1.4)
+	var skyline: int = puffs.size()
+	# Inner puffs (their shadows and arcs give the body its lumps).
+	var inner: int = roundi(w * h / (pr * pr) * def.puff_fill * 0.5)
+	for i: int in inner:
+		var u: float = rng.randf_range(0.05, 0.95)
+		var hx: float = height_at.call(u)
+		var r: float = minf(pr * rng.randf_range(0.55, 1.0), hx * 0.45)
+		if r < 4.0 or hx - r < r * 0.6:
+			continue
+		puffs.append(Vector3(x0 + u * w, -rng.randf_range(r * 0.6, hx - r * 0.9), r))
+	# One outline: a core under the skyline, every puff merged in, cut flat at the base.
+	var core: PackedVector2Array = []
+	for i: int in skyline:
+		var p: Vector3 = puffs[i]
+		core.append(Vector2(p.x, p.y + p.z * 0.2))
+	if core.size() < 2:
+		core = PackedVector2Array([Vector2(x0, -h * 0.5), Vector2(x0 + w, -h * 0.5)])
+	core.append(Vector2(core[core.size() - 1].x, pr))
+	core.append(Vector2(core[0].x, pr))
+	var body: PackedVector2Array = core
+	for i: int in puffs.size():
+		body = _merge_into(body, circle(puffs[i]))
+	var cut: PackedVector2Array = PackedVector2Array([Vector2(x0 - w, -h * 4.0), Vector2(x0 + w * 2.0, -h * 4.0),
+		Vector2(x0 + w * 2.0, 0.0), Vector2(x0 - w, 0.0)])
+	body = _largest(Geometry2D.intersect_polygons(body, cut))
+	var top_y: float = 0.0
+	for v: Vector2 in body:
+		top_y = minf(top_y, v.y)
+	var total_h: float = maxf(-top_y, 1.0)
+	var pieces: Array[PackedVector2Array] = [body]
+	var kinds: Array[StringName] = [&"core"]
+	# Painted back to front (higher puffs first, lower ones in front): each puff a disc, its shadow
+	# (the disc minus itself moved up and left: the lower right) and a broken ink arc on its upper
+	# edge where that lies inside the body. Front puffs cover what's behind, so the arcs and shadows
+	# show as scallops.
+	var order: Array[Vector3] = puffs.duplicate()
+	order.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.y + a.z < b.y + b.z)
+	var inside: PackedVector2Array = _largest(Geometry2D.offset_polygon(body, -maxf(3.0, pr * 0.08)))
+	for p: Vector3 in order:
+		for d: PackedVector2Array in Geometry2D.intersect_polygons(circle(p), cut):
+			if not Geometry2D.is_polygon_clockwise(d) and d.size() >= 3:
+				pieces.append(d)
+				kinds.append(&"puff")
+		if def.shade > 0.0:
+			var lit: Vector3 = Vector3(p.x - p.z * def.shade * 0.7, p.y - p.z * def.shade, p.z * 1.04)
+			for c: PackedVector2Array in Geometry2D.clip_polygons(circle(p), circle(lit)):
+				if Geometry2D.is_polygon_clockwise(c):
+					continue
+				for d: PackedVector2Array in Geometry2D.intersect_polygons(c, cut):
+					if not Geometry2D.is_polygon_clockwise(d) and d.size() >= 3:
+						pieces.append(d)
+						kinds.append(&"shade")
+		if def.inner_lines > 0.0 and rng.randf() < def.inner_lines and not inside.is_empty():
+			var a0: float = PI * rng.randf_range(0.85, 1.1)
+			var a1: float = PI * rng.randf_range(1.75, 2.1)
+			var steps: int = 16
+			var run: PackedVector2Array = []
+			for k: int in steps + 1:
+				var a: float = lerpf(a0, a1, float(k) / float(steps))
+				var q: Vector2 = Vector2(p.x, p.y) + Vector2(cos(a), sin(a)) * p.z
+				if Geometry2D.is_point_in_polygon(q, inside) and rng.randf() > 0.1:
+					run.append(q)
+				else:
+					if run.size() >= 2:
+						pieces.append(run)
+						kinds.append(&"arc")
+					run = PackedVector2Array()
+			if run.size() >= 2:
+				pieces.append(run)
+				kinds.append(&"arc")
+	# The outline on top: its rim and ink.
+	pieces.append(body)
+	kinds.append(&"edge")
+	var heights: Array[PackedFloat32Array] = []
+	var globals: Array[PackedFloat32Array] = []
+	var bases: Array[float] = []
+	for k: int in pieces.size():
+		var hs: PackedFloat32Array = []
+		var gs: PackedFloat32Array = []
+		for v: Vector2 in pieces[k]:
+			var g: float = clampf(-v.y / total_h, 0.0, 1.0)
+			gs.append(g)
+			hs.append(0.0 if kinds[k] == &"shade" else g)
+		heights.append(hs)
+		globals.append(gs)
+		bases.append(0.0 if k == 0 else NAN)
+	var lines: Array[PackedVector2Array] = []
+	if wind_side < 0:
+		for k: int in pieces.size():
+			pieces[k] = mirror(pieces[k])
+			heights[k].reverse()
+			globals[k].reverse()
+	var base: PackedVector2Array = []
+	for v: Vector2 in pieces[0]:
+		if absf(v.y) < 0.01:
+			base.append(v)
+	return { "pieces": pieces, "heights": heights, "globals": globals, "bases": bases, "kinds": kinds,
+		"top": PackedVector2Array(), "base": base, "width": w, "height": total_h, "lines": lines,
+		"puffs": puffs.size() }
+
+
+## A puff (x, y, r) as a polygon.
+static func circle(p: Vector3) -> PackedVector2Array:
+	var out: PackedVector2Array = []
+	for i: int in PUFF_SIDES:
+		var a: float = TAU * float(i) / float(PUFF_SIDES)
+		out.append(Vector2(p.x, p.y) + Vector2(cos(a), sin(a)) * p.z)
+	return out
+
+
+static func _merge_into(body: PackedVector2Array, c: PackedVector2Array) -> PackedVector2Array:
+	var m: Array[PackedVector2Array] = Geometry2D.merge_polygons(body, c)
+	var best: PackedVector2Array = _largest(m)
+	return best if best.size() >= 3 else body
+
+
+## The biggest outer (not a hole) polygon of a list.
+static func _largest(list: Array[PackedVector2Array]) -> PackedVector2Array:
+	var best: PackedVector2Array = []
+	var best_a: float = -1.0
+	for p: PackedVector2Array in list:
+		if p.size() < 3 or Geometry2D.is_polygon_clockwise(p):
+			continue
+		var a: float = absf(_area(p))
+		if a > best_a:
+			best_a = a
+			best = p
+	return best
+
+
+static func _area(p: PackedVector2Array) -> float:
+	var s: float = 0.0
+	for i: int in p.size():
+		var a: Vector2 = p[i]
+		var b: Vector2 = p[(i + 1) % p.size()]
+		s += a.x * b.y - b.x * a.y
+	return s * 0.5
 
 
 ## The lowest tier's outline (the base, then the faceted top back across).

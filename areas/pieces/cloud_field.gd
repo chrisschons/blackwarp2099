@@ -229,6 +229,8 @@ func _process(delta: float) -> void:
 			c.wind_side = -1 if wx < 0.0 else 1
 			c.position = Vector2(wr.x, _rng.randf_range(y_min, y_max))
 		c.creep += creep_rate / 60.0 * delta
+		if c.the_def().style == CloudDef.Style.PUFFY:
+			continue  # puffy clouds keep their shape (rebuilding them is costly)
 		if absf(c.creep - float(_built.get(c, 0.0))) >= CREEP_STEP or absf(c.tail_k - tail_k) > 0.05:
 			_built[c] = c.creep
 			c.reshape(c.creep, tail_k)

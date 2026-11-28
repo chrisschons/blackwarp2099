@@ -4,10 +4,15 @@
 
 [resource]
 script = ExtResource("1")
+style = 1
+height = 0.3
+facet = 40.0
+ink_color = Color(0.35, 0.38, 0.45, 1)
+puff_size = 1.3
+under_h = 0.12
+inner_lines = 0.85
 width_min = 520.0
 width_max = 820.0
-height = 0.12
-facet = 36.0
 lumps = 0.75
 flat_base = 0.92
 head = 0.65

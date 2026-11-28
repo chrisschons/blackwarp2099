@@ -5,8 +5,15 @@ extends GdUnitTestSuite
 const EPS: float = 0.001
 
 
+## The bank preset as a faceted cloud (the faceted outline's tests).
 func _bank() -> CloudDef:
-	return load("res://content/clouds/bank.tres") as CloudDef
+	var d: CloudDef = (load("res://content/clouds/bank.tres") as CloudDef).duplicate()
+	d.style = CloudDef.Style.FACETED
+	return d
+
+
+func _heap() -> CloudDef:
+	return load("res://content/clouds/heap.tres") as CloudDef
 
 
 func _plain() -> CloudDef:
@@ -121,8 +128,64 @@ func test_geometry_triangulates_every_piece() -> void:
 		var d: CloudDef = load("res://content/clouds/%s.tres" % path)
 		for seed: int in [1, 2, 3, 4, 5, 6, 7, 8]:
 			var b: Dictionary = CloudShape.build(d, seed)
-			for p: PackedVector2Array in (b.pieces as Array):
-				assert_bool(Geometry2D.triangulate_polygon(p).is_empty()).is_false()
+			for k: int in (b.pieces as Array).size():
+				if b.kinds[k] == &"arc":  # an open ink line, not a fill
+					continue
+				assert_bool(Geometry2D.triangulate_polygon(b.pieces[k]).is_empty()).is_false()
+
+
+func test_puffy_base_is_flat_and_nothing_hangs_below() -> void:
+	for seed: int in [1, 2, 3, 44, 900]:
+		var b: Dictionary = CloudShape.build(_heap(), seed)
+		assert_int((b.base as PackedVector2Array).size()).is_greater_equal(2)
+		for p: PackedVector2Array in (b.pieces as Array):
+			for v: Vector2 in p:
+				assert_float(v.y).is_less_equal(EPS)
+
+
+func test_puffy_is_the_same_for_a_seed() -> void:
+	var a: Dictionary = CloudShape.build(_heap(), 31)
+	var b: Dictionary = CloudShape.build(_heap(), 31)
+	assert_int((a.pieces as Array).size()).is_equal((b.pieces as Array).size())
+	assert_array(Array(a.pieces[0])).is_equal(Array(b.pieces[0]))
+
+
+func test_puffy_draws_puffs_back_to_front_with_the_edge_last() -> void:
+	var b: Dictionary = CloudShape.build(_heap(), 5)
+	var kinds: Array = b.kinds
+	assert_that(kinds[0]).is_equal(&"core")
+	assert_that(kinds[kinds.size() - 1]).is_equal(&"edge")
+	assert_int(kinds.count(&"puff")).is_greater(4)
+	assert_int(kinds.count(&"shade")).is_greater(0)
+	# Shades sit in the underside colour (own height 0).
+	for k: int in kinds.size():
+		if kinds[k] == &"shade":
+			for h: float in (b.heights[k] as PackedFloat32Array):
+				assert_float(h).is_equal(0.0)
+
+
+func test_puffy_wind_side_mirrors() -> void:
+	var r: Dictionary = CloudShape.build(_heap(), 8, 1)
+	var l: Dictionary = CloudShape.build(_heap(), 8, -1)
+	var rx: float = 0.0
+	var lx: float = 0.0
+	for v: Vector2 in (r.pieces[0] as PackedVector2Array):
+		rx = maxf(rx, v.x)
+	for v: Vector2 in (l.pieces[0] as PackedVector2Array):
+		lx = minf(lx, v.x)
+	assert_float(lx).is_equal_approx(-rx, EPS)
+
+
+func test_geometry_draws_shades_without_ink() -> void:
+	var b: Dictionary = CloudShape.build(_heap(), 5)
+	var only_fills: Dictionary = { "pieces": [], "heights": [], "globals": [], "kinds": [] }
+	for k: int in (b.kinds as Array).size():
+		if b.kinds[k] == &"shade":
+			for key: String in ["pieces", "heights", "globals", "kinds"]:
+				(only_fills[key] as Array).append(b[key][k])
+	var g: Dictionary = Cloud.geometry(only_fills, 6.0, 2.0, Color.BLACK)
+	for uv: Vector2 in (g.uvs as PackedVector2Array):
+		assert_float(uv.x).is_greater_equal(0.0)  # no rim (−2) or ink (−1)
 
 
 # ---------------- SK2: the field ----------------

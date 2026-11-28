@@ -7,6 +7,15 @@ extends Resource
 ## CloudShape, drawn by Cloud (areas/pieces/cloud.gd) with fx/cloud.gdshader. Sizes in world px.
 
 enum Ink { NONE, THIN, HEAVY }
+## FACETED: straight segments between noise samples (streaks, flat banks). PUFFY: a cumulus of
+## overlapping round puffs on a flat base, each with a shadow crescent on its lower right and
+## broken inner ink arcs where puffs overlap (the comic-book look).
+enum Style { FACETED, PUFFY }
+
+@export var style: Style = Style.FACETED:
+	set(v):
+		style = v
+		emit_changed()
 
 @export_group("Shape")
 ## Width of the lowest tier (a random pick between min and max per seed).
@@ -113,6 +122,30 @@ enum Ink { NONE, THIN, HEAVY }
 @export var ink: Ink = Ink.THIN:
 	set(v):
 		ink = v
+		emit_changed()
+@export var ink_color: Color = Color("#0b0a12"):
+	set(v):
+		ink_color = v
+		emit_changed()
+
+@export_group("Puffs")
+## PUFFY: how big puffs are (× facet), how much of the inside gets puffs (shadows and inner arcs),
+## the shadow crescent's width (share of a puff's radius) and the inner ink arcs' amount.
+@export_range(0.5, 3, 0.05) var puff_size: float = 1.2:
+	set(v):
+		puff_size = v
+		emit_changed()
+@export_range(0, 1, 0.01) var puff_fill: float = 0.4:
+	set(v):
+		puff_fill = v
+		emit_changed()
+@export_range(0, 0.8, 0.01) var shade: float = 0.32:
+	set(v):
+		shade = v
+		emit_changed()
+@export_range(0, 1, 0.01) var inner_lines: float = 0.6:
+	set(v):
+		inner_lines = v
 		emit_changed()
 
 
