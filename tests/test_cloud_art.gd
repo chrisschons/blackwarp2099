@@ -1,0 +1,92 @@
+extends GdUnitTestSuite
+## plans/cloud-art.md CA1: painted clouds' maths (CloudArt) and the packed cumulus.
+
+const PACKED: String = "res://img/clouds/cumulus.png"
+
+
+func test_tone_cover_full_tone_covers_every_dot() -> void:
+	for r: float in [0.0, 0.3, 0.7, 0.99, 1.0]:
+		assert_float(CloudArt.tone_cover(1.0, r)).is_equal(1.0)
+		assert_float(CloudArt.tone_cover(0.0, r)).is_equal(0.0)
+
+
+func test_tone_cover_grows_with_tone() -> void:
+	var last: float = -1.0
+	for t: float in [0.1, 0.3, 0.5, 0.7, 0.9]:
+		var n: float = 0.0
+		for i: int in 100:
+			n += CloudArt.tone_cover(t, float(i) / 100.0)
+		assert_float(n).is_greater(last)
+		last = n
+
+
+func test_tone_bias_keeps_the_ends() -> void:
+	for b: float in [-0.3, 0.0, 0.3]:
+		assert_float(CloudArt.tone_value(0.0, b)).is_equal(0.0)
+		assert_float(CloudArt.tone_value(1.0, b)).is_equal(1.0)
+	assert_float(CloudArt.tone_value(0.5, 0.08)).is_greater(0.5)
+
+
+func test_pick_art_is_stable_and_in_range() -> void:
+	for s: int in [0, 1, 7, 12345, -3]:
+		var i: int = CloudArt.pick_art(s, 3)
+		assert_int(i).is_between(0, 2)
+		assert_int(CloudArt.pick_art(s, 3)).is_equal(i)
+	assert_int(CloudArt.pick_art(5, 0)).is_equal(-1)
+
+
+func test_flip_for_tail() -> void:
+	assert_bool(CloudArt.flip_for(CloudDef.ArtTail.RIGHT, -1)).is_true()
+	assert_bool(CloudArt.flip_for(CloudDef.ArtTail.RIGHT, 1)).is_false()
+	assert_bool(CloudArt.flip_for(CloudDef.ArtTail.LEFT, 1)).is_true()
+	assert_bool(CloudArt.flip_for(CloudDef.ArtTail.NONE, 1)).is_false()
+	assert_bool(CloudArt.flip_for(CloudDef.ArtTail.NONE, -1)).is_false()
+
+
+func test_art_width_scales() -> void:
+	var tex: ImageTexture = ImageTexture.create_from_image(Image.create(400, 100, false, Image.FORMAT_RGBA8))
+	var d: CloudDef = CloudDef.new()
+	d.art_scale = 0.5
+	assert_float(CloudArt.art_width(d, tex)).is_equal(200.0)
+	d.art_scale = 2.0
+	assert_float(CloudArt.art_width(d, tex)).is_equal(800.0)
+	assert_float(CloudArt.art_width(d, null)).is_equal(0.0)
+
+
+func test_compose_full_ink_is_the_ink() -> void:
+	var cols: Dictionary = { "body": Color.WHITE, "tone": Color(0.7, 0.7, 0.8), "under": Color(1, 0.5, 0.4),
+		"ink": Color(0.05, 0.0, 0.1), "tint": Color(0.5, 0.6, 0.9) }
+	for tone: float in [0.0, 0.5, 1.0]:
+		var c: Color = CloudArt.compose(1.0, tone, 0.5, cols)
+		assert_bool(c.is_equal_approx(Color(0.05, 0.0, 0.1))).is_true()
+	assert_bool(CloudArt.compose(0.0, 0.0, 0.0, { "body": Color.WHITE, "tone": Color.GRAY, "under": Color.RED,
+		"ink": Color.BLACK }).is_equal_approx(Color.WHITE)).is_true()
+
+
+func test_under_k_bottom_and_top() -> void:
+	for r: float in [0.0, 0.5, 0.99]:
+		assert_float(CloudArt.under_k(0.0, 0.2, 0.1, r)).is_equal(1.0)
+		assert_float(CloudArt.under_k(0.31, 0.2, 0.1, r)).is_equal(0.0)
+
+
+func test_rim_facing() -> void:
+	assert_float(CloudArt.rim_facing(Vector2.LEFT, Vector2.RIGHT)).is_equal(0.0)
+	assert_float(CloudArt.rim_facing(Vector2.RIGHT, Vector2.RIGHT)).is_equal(1.0)
+
+
+## The packed cumulus: no ink outside the silhouette, and the tone has a feathered edge.
+func test_packed_cumulus() -> void:
+	var img: Image = Image.load_from_file(ProjectSettings.globalize_path(PACKED))
+	assert_object(img).is_not_null()
+	img.convert(Image.FORMAT_RGBA8)
+	var stray: int = 0
+	var soft: int = 0
+	for y: int in range(0, img.get_height(), 3):
+		for x: int in range(0, img.get_width(), 3):
+			var c: Color = img.get_pixel(x, y)
+			if c.a == 0.0 and c.r > 0.0:
+				stray += 1
+			if c.g > 0.05 and c.g < 0.95:
+				soft += 1
+	assert_int(stray).is_equal(0)
+	assert_int(soft).is_greater(100)

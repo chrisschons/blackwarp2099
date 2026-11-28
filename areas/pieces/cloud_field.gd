@@ -164,6 +164,8 @@ func cover_now() -> float:
 
 ## A cloud's size (w, h) in the field (its scale applied).
 func _box(c: Cloud) -> Vector2:
+	if c.is_art():
+		return c.art_size() * absf(c.scale.x)
 	var b: Dictionary = CloudShape.build(c.the_def(), c.seed, c.wind_side)
 	var top: float = 0.0
 	for p: PackedVector2Array in (b.pieces as Array):

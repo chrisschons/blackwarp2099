@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CloudDef" format=3]
+
+[ext_resource type="Script" uid="uid://b871ofmsuf4nh" path="res://defs/cloud_def.gd" id="1"]
+[ext_resource type="Texture2D" path="res://img/clouds/cumulus.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+style = 2
+under_h = 0.12
+dot = 5.0
+dot_edge = 0.12
+ink_color = Color(0, 0, 0, 1)
+art = Array[Texture2D]([ExtResource("2")])
+art_scale = 0.5
+art_tail = 1
+rim_px = 12.0

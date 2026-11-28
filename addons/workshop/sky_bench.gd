@@ -8,6 +8,8 @@ extends "res://addons/workshop/workspace.gd"
 ## a body (content/sky/) the clouds are the three presets and the bodies come from content/sky/
 ## (that one edited live). Time and day sliders, Reroll, the wind side, a phase override and a
 ## Shooting star button. With "Aim light" the brightest body up aims the clouds' rims, as in game.
+## Painted clouds (style ART, plans/cloud-art.md) show smaller, and the Channels menu shows one of
+## their packed channels (ink, tone, rim, alpha) as grey for checking an image.
 
 const OCEAN: String = "res://areas/biome_ocean.tscn"
 const PRESETS: PackedStringArray = ["res://content/clouds/streak.tres", "res://content/clouds/bank.tres",
@@ -17,6 +19,9 @@ const BODIES: PackedStringArray = ["res://content/sky/sun.tres", "res://content/
 ## Stand-in depths for the bench's three rows of clouds (their haze comes from the look at these).
 const DEPTHS: Array[float] = [-1000.0, -600.0, -300.0]
 const HORIZON: float = 0.78
+## Painted clouds are big (a 2048 px image at art_scale 0.5): the bench shows them at this share.
+const ART_K: float = 0.4
+const CHANNELS: PackedStringArray = ["Normal", "Ink (R)", "Tone (G)", "Rim (B)", "Alpha"]
 
 var _box: Control
 var _grad: Gradient
@@ -73,6 +78,13 @@ func fill_toolbar(bar: HBoxContainer) -> void:
 	_button(bar, "Reroll", "", _reroll, "New seeds for the clouds")
 	_button(bar, "Flip wind", "", func() -> void: _put("sky_wind", -int(_opt("sky_wind", 1))); _rebuild_clouds(), "Tails the other way")
 	_button(bar, "Shooting star", "", _meteor, "One now (the night look's stars must be out)")
+	var ch: OptionButton = OptionButton.new()
+	for t: String in CHANNELS:
+		ch.add_item(t)
+	ch.tooltip_text = "Painted clouds: show one packed channel as grey"
+	ch.selected = clampi(int(_opt("sky_channel", 0)), 0, CHANNELS.size() - 1) if view != null else 0
+	ch.item_selected.connect(func(i: int) -> void: _put("sky_channel", i))
+	bar.add_child(ch)
 	super(bar)
 
 
@@ -158,7 +170,7 @@ func _rebuild_clouds() -> void:
 			c.seed = _seed * 101 + r * 13 + i
 			c.wind_side = int(_opt("sky_wind", 1))
 			c.ink = 0 if r == 0 else -1
-			var k: float = float(rows[r][1])
+			var k: float = float(rows[r][1]) * (ART_K if defs[r].style == CloudDef.Style.ART else 1.0)
 			c.scale = Vector2(k, k)
 			c.set_meta(&"row", r)
 			c.set_meta(&"spot", Vector2((float(i) + 0.5 + 0.15 * float(r)) / float(rows[r][2]), float(rows[r][0])))
@@ -237,6 +249,8 @@ func _process(delta: float) -> void:
 		var mat: ShaderMaterial = c.material_of()
 		if mat != null:
 			AtmosphereDef.set_look(mat, look.look(DEPTHS[int(c.get_meta(&"row"))]))
+			if c.is_art():
+				mat.set_shader_parameter(&"channel", int(_opt("sky_channel", 0)))
 
 
 func _row() -> HBoxContainer:

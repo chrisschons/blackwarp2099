@@ -10,7 +10,11 @@ enum Ink { NONE, THIN, HEAVY }
 ## FACETED: straight segments between noise samples (streaks, flat banks). PUFFY: a cumulus of
 ## overlapping round puffs on a flat base, each with a shadow crescent on its lower right and
 ## broken inner ink arcs where puffs overlap (the comic-book look).
-enum Style { FACETED, PUFFY }
+## ART: a painted image (plans/cloud-art.md), packed by tools/pack_cloud.py and drawn by
+## fx/cloud_art.gdshader; uses the Art group, not the shape fields.
+enum Style { FACETED, PUFFY, ART }
+## Which way a drawing's tail already points (Cloud flips it to trail downwind).
+enum ArtTail { LEFT, RIGHT, NONE }
 
 @export var style: Style = Style.FACETED:
 	set(v):
@@ -152,6 +156,36 @@ enum Style { FACETED, PUFFY }
 @export_range(0, 1, 0.01) var inner_lines: float = 0.6:
 	set(v):
 		inner_lines = v
+		emit_changed()
+
+
+@export_group("Art")
+## Packed images (img/clouds/, see its README.md): R ink, G tone, B rim distance, A coverage.
+## The seed picks one. Painting rules: pure black lines, white, one flat grey (#c3c3c3) for tone,
+## no gradients (the packer feathers the tone), transparent outside, the flat base at the bottom,
+## any tail on one side (set art_tail), drawn about 3000–4000 px wide, tone shapes wider than 3 px.
+@export var art: Array[Texture2D] = []:
+	set(v):
+		art = v
+		emit_changed()
+## Local px per texture px.
+@export_range(0.05, 4, 0.01) var art_scale: float = 0.5:
+	set(v):
+		art_scale = v
+		emit_changed()
+@export var art_tail: ArtTail = ArtTail.NONE:
+	set(v):
+		art_tail = v
+		emit_changed()
+## The rim's width in the drawing's own px (the packer's rim distance runs 48 of them).
+@export_range(0, 48, 0.5, "suffix:px") var rim_px: float = 12.0:
+	set(v):
+		rim_px = v
+		emit_changed()
+## Shifts the tone's soft edges: up grows the shading, down shrinks it (0 and 1 stay put).
+@export_range(-0.5, 0.5, 0.01) var tone_bias: float = 0.0:
+	set(v):
+		tone_bias = v
 		emit_changed()
 
 
