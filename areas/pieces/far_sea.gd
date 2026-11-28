@@ -99,6 +99,33 @@ const SHADER: Shader = preload("res://fx/far_sea.gdshader")
 	set(v):
 		glitter_spread = v
 		_param(&"glitter_spread", v)
+@export_subgroup("Column")
+## The body's mirror image: a bright column as wide as its disc (× this), broken into rippling
+## horizontal bands that crowd toward the horizon (0: none, only the glitter).
+@export_range(0, 4, 0.05) var column_width: float = 1.0:
+	set(v):
+		column_width = v
+		_param(&"column_width", v)
+## How far the bands slide sideways (share of the column's width).
+@export_range(0, 1, 0.01) var ripple: float = 0.3:
+	set(v):
+		ripple = v
+		_param(&"ripple", v)
+## Bands from the horizon to the band's bottom.
+@export_range(4, 120, 1) var ripple_rows: float = 34.0:
+	set(v):
+		ripple_rows = v
+		_param(&"ripple_rows", v)
+## How fast the bands sway.
+@export_range(0, 8, 0.05) var ripple_speed: float = 1.2:
+	set(v):
+		ripple_speed = v
+		_param(&"ripple_speed", v)
+## How far down it reaches before fading out (share of the band's depth).
+@export_range(0.05, 1, 0.01) var column_length: float = 0.85:
+	set(v):
+		column_length = v
+		_param(&"column_length", v)
 
 var _mat: ShaderMaterial
 var _drawer: Node2D
@@ -113,7 +140,7 @@ func _ready() -> void:
 	_set_gradient()
 	for p: StringName in [&"line_px", &"line_color", &"haze", &"streak_color", &"rows",
 			&"streak_amount", &"streak_length", &"streak_thick", &"streak_speed", &"glitter", &"glitter_width",
-			&"glitter_spread"]:
+			&"glitter_spread", &"column_width", &"ripple", &"ripple_rows", &"ripple_speed", &"column_length"]:
 		_mat.set_shader_parameter(p, get(p))
 	# An internal child draws it (never saved; the area's light skips internal children, so it keeps
 	# its shader and gets the look through track_look).
@@ -141,6 +168,7 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter(&"glint_uv", g.uv)
 	_mat.set_shader_parameter(&"glint_strength", g.strength)
 	_mat.set_shader_parameter(&"glint_color", g.color)
+	_mat.set_shader_parameter(&"glint_radius", float(g.get("radius", 0.05)))
 
 
 func _backdrop() -> Backdrop:

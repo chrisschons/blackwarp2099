@@ -2,7 +2,8 @@
 // the horizon (UV.y 0) down `depth` (UV.y 1): the base gradient (FarSea.gradient); long thin
 // streaks in rows that crowd toward the horizon and stretch nearer (drifting slowly); a glitter
 // path under the brightest sky body above the horizon (glint_*, from Backdrop.glint each frame)
-// that widens toward the viewer. The body and streaks take the look's light step
+// that widens toward the viewer, and the body's mirror image in it: a column as wide as its disc,
+// broken into horizontal bands that slide and sway (crowded and gappy near the horizon, solid near). The body and streaks take the look's light step
 // and `haze` × the layer's haze (set_look); the glitter is light, so it skips both.
 // GDScript twins: FarSea.row_at, FarSea.glitter_width.
 shader_type canvas_item;
@@ -36,6 +37,11 @@ uniform float streak_speed = 6.0; // px a second, nearest row
 uniform float glitter = 1.0; // the reflection's strength (× the body's)
 uniform float glitter_width = 0.05; // half width at the horizon, screen heights (it widens down)
 uniform float glitter_spread = 4.0; // how much wider it is at the band's bottom than at the horizon
+uniform float column_width = 1.0; // × the body's disc radius (0: no column)
+uniform float ripple = 0.3; // sideways slide of the bands, share of the column's width
+uniform float ripple_rows = 34.0;
+uniform float ripple_speed = 1.2;
+uniform float column_length = 0.85; // share of the band's depth before it fades out
 uniform float scale = 1.0; // × local px for streak sizes
 uniform float surface = 0.0; // the horizon's local y
 uniform float haze = 0.4; // × the layer's haze (the far sea keeps more of its own colour)
@@ -44,6 +50,7 @@ uniform float haze = 0.4; // × the layer's haze (the far sea keeps more of its 
 uniform vec2 glint_uv = vec2(0.5, 0.0);
 uniform float glint_strength = 0.0;
 uniform vec4 glint_color : source_color = vec4(1.0, 0.85, 0.6, 1.0);
+uniform float glint_radius = 0.05; // the body's disc radius, share of the screen height
 
 varying vec2 local;
 
@@ -120,6 +127,30 @@ void fragment() {
 			float glow = k * k * 0.25;
 			float lv = clamp(glint_strength * glitter, 0.0, 1.0);
 			c = mix(c, glint_color.rgb, clamp((g * k + glow) * lv, 0.0, 1.0));
+		}
+		// The mirror image: rippling bands as wide as the disc.
+		if (column_width > 0.0) {
+			float lv2 = clamp(glint_strength * glitter * 2.5, 0.0, 1.0);
+			float cw = glint_radius * column_width * (0.85 + 0.3 * v);
+			float rb = ripple_rows * sqrt(v);
+			float i = floor(rb);
+			float fy = fract(rb);
+			float sway = sin(TIME * ripple_speed + i * 1.7) * 0.5 + (hash12(vec2(i, 11.0)) - 0.5) * 1.4;
+			float sx = (SCREEN_UV.x - glint_uv.x) * aspect + sway * ripple * cw;
+			float wi = cw * (0.7 + 0.5 * hash12(vec2(i, 23.0)));
+			float aa = SCREEN_PIXEL_SIZE.y * 1.5;
+			float across = 1.0 - smoothstep(wi - aa, wi + aa, abs(sx));
+			// Gaps between bands: wide near the horizon, thin near.
+			float gap = mix(0.4, 0.05, sqrt(v));
+			float faa = fwidth(rb) + 0.001;
+			float band = smoothstep(gap - faa, gap + faa, fy);
+			float down = 1.0 - smoothstep(column_length * 0.4, column_length, v);
+			float a = across * band * down * lv2;
+			vec3 hot = mix(glint_color.rgb, vec3(1.0, 0.98, 0.9), 0.7);
+			// A soft glow around it, then the bands.
+			float halo = exp(-pow(abs(SCREEN_UV.x - glint_uv.x) * aspect / (cw * 2.5), 2.0)) * 0.45 * down * lv2;
+			c = mix(c, glint_color.rgb, clamp(halo, 0.0, 1.0));
+			c = mix(c, hot, clamp(a, 0.0, 1.0));
 		}
 	}
 	COLOR = vec4(c, 1.0);
