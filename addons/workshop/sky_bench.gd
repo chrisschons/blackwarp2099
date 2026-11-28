@@ -10,7 +10,9 @@ extends "res://addons/workshop/workspace.gd"
 ## Shooting star button. With "Aim light" the brightest body up aims the clouds' rims, as in game.
 ## Painted clouds (style ART, plans/cloud-art.md) show smaller, and the Channels menu shows one of
 ## their packed channels (ink, tone, rim, alpha) as grey for checking an image. The wheel zooms the
-## clouds around the mouse, dragging pans them, "Reset view" puts them back (the sky stays put).
+## clouds around the mouse (trackpad: pinch, or Cmd / Ctrl + two-finger scroll; two-finger scroll
+## alone pans), dragging pans them, − / + zoom on the middle, "Reset view" puts them back (the sky
+## stays put).
 
 const OCEAN: String = "res://areas/biome_ocean.tscn"
 const PRESETS: PackedStringArray = ["res://content/clouds/streak.tres", "res://content/clouds/bank.tres",
@@ -83,7 +85,10 @@ func _ocean_air() -> AtmosphereDef:
 func fill_toolbar(bar: HBoxContainer) -> void:
 	_button(bar, "Reroll", "", _reroll, "New seeds for the clouds")
 	_button(bar, "Flip wind", "", func() -> void: _put("sky_wind", -int(_opt("sky_wind", 1))); _rebuild_clouds(), "Tails the other way")
-	_button(bar, "Reset view", "", _reset_view, "Zoom 1, no pan (wheel zooms, drag pans)")
+	_button(bar, "−", "", func() -> void: _zoom_at(_box.size * 0.5, 1.0 / 1.25), "Zoom out")
+	_button(bar, "+", "", func() -> void: _zoom_at(_box.size * 0.5, 1.25), "Zoom in")
+	_button(bar, "Reset view", "", _reset_view,
+		"Zoom 1, no pan (wheel or pinch zooms, two-finger scroll or drag pans)")
 	_zoom_label = Label.new()
 	_zoom_label.modulate = DIM
 	_zoom_label.text = "100%"
@@ -194,17 +199,35 @@ func _rebuild_clouds() -> void:
 func _on_box_input(e: InputEvent) -> void:
 	var mb: InputEventMouseButton = e as InputEventMouseButton
 	if mb != null and mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
-		var f: float = 1.15 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15
-		var z: float = clampf(_zoom * f, ZOOM_MIN, ZOOM_MAX)
-		var w: Vector2 = (mb.position - _pan) / _zoom
-		_zoom = z
-		_pan = mb.position - w * z
+		_zoom_at(mb.position, 1.15 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15)
+		_box.accept_event()
+		return
+	# Trackpad: pinch zooms; two-finger scroll pans, or zooms with Cmd / Ctrl held.
+	var mg: InputEventMagnifyGesture = e as InputEventMagnifyGesture
+	if mg != null:
+		_zoom_at(mg.position, mg.factor)
+		_box.accept_event()
+		return
+	var pg: InputEventPanGesture = e as InputEventPanGesture
+	if pg != null:
+		if pg.meta_pressed or pg.ctrl_pressed:
+			_zoom_at(pg.position, pow(1.1, -pg.delta.y))
+		else:
+			_pan -= pg.delta * 12.0
 		_box.accept_event()
 		return
 	var mm: InputEventMouseMotion = e as InputEventMouseMotion
 	if mm != null and mm.button_mask != 0:
 		_pan += mm.relative
 		_box.accept_event()
+
+
+## Zooms by `f` keeping the point `at` (box px) still.
+func _zoom_at(at: Vector2, f: float) -> void:
+	var z: float = clampf(_zoom * f, ZOOM_MIN, ZOOM_MAX)
+	var w: Vector2 = (at - _pan) / _zoom
+	_zoom = z
+	_pan = at - w * z
 
 
 func _reset_view() -> void:
