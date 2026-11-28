@@ -400,3 +400,16 @@ func test_glint_takes_the_disc_colour() -> void:
 	# High up: its own colour; at the horizon: its low colour.
 	assert_that(SkyBody.disc_color(sun, 0.1)).is_equal(Color(sun.color, 1.0))
 	assert_that(SkyBody.disc_color(sun, 1.0)).is_equal(Color(sun.low_color, 1.0))
+
+
+func test_reflect_span_mirrors_the_lit_part() -> void:
+	var sun: SkyBodyDef = SkyBodyDef.new()
+	assert_vector(SkyBody.reflect_span(sun, 0.5, 0.5)).is_equal_approx(Vector2(0, 1), Vector2(EPS, EPS))
+	assert_float(SkyBody.reflect_span(sun, 1.0, 0.5).y).is_equal_approx(1.08, EPS)  # squashed wider at the horizon
+	var moon: SkyBodyDef = SkyBodyDef.new()
+	moon.kind = SkyBodyDef.Kind.MOON
+	moon.phase_days = 8.0
+	assert_vector(SkyBody.reflect_span(moon, 0.5, 0.5)).is_equal_approx(Vector2(0, 1), Vector2(EPS, EPS))  # full
+	assert_vector(SkyBody.reflect_span(moon, 0.5, 0.25)).is_equal_approx(Vector2(0.5, 0.5), Vector2(EPS, EPS))  # waxing half: right
+	assert_vector(SkyBody.reflect_span(moon, 0.5, 0.75)).is_equal_approx(Vector2(-0.5, 0.5), Vector2(EPS, EPS))  # waning half: left
+	assert_float(SkyBody.reflect_span(moon, 0.5, 0.0).y).is_equal_approx(0.0, EPS)  # new: nothing

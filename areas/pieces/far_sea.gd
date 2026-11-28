@@ -105,8 +105,9 @@ const SHADER: Shader = preload("res://fx/far_sea.gdshader")
 		glitter_spread = v
 		_param(&"glitter_spread", v)
 @export_subgroup("Column")
-## The body's mirror image: one bright column as wide as its disc (× this), its edges warped by
-## slow waves, with soft ripple lines across it (0: none, only the glitter).
+## The body's mirror image: one bright column, this × the disc's width while it's high, widening
+## to exactly the disc (a moon: its lit part) as it reaches the horizon; its edges warped by slow
+## waves, with soft ripple lines across it (0: none, only the glitter).
 @export_range(0, 4, 0.05) var column_width: float = 1.0:
 	set(v):
 		column_width = v
@@ -179,6 +180,8 @@ func _process(_delta: float) -> void:
 	_mat.set_shader_parameter(&"glint_strength", g.strength)
 	_mat.set_shader_parameter(&"glint_color", g.color)
 	_mat.set_shader_parameter(&"glint_radius", float(g.get("radius", 0.05)))
+	_mat.set_shader_parameter(&"glint_span", g.get("span", Vector2(0.0, 1.0)))
+	_mat.set_shader_parameter(&"glint_t", float(g.get("t", 0.0)))
 
 
 func _backdrop() -> Backdrop:

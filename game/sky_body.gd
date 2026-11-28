@@ -89,7 +89,9 @@ static func brightest(bodies: Array[SkyBodyDef], hour: float, day: int, horizon:
 ## The brightest body above the horizon for a reflection on the sea: like `brightest`, but without
 ## the dimming as it sets (a glitter path is strongest at sunset), its colour warming toward its low
 ## colour near the horizon; it fades in and out with the body (`fade_hours`). { uv, strength,
-## color, radius } (radius: the disc's, a share of the screen height), or {} when none is up.
+## color, radius, span, t } (radius: the disc's, a share of the screen height; span: the lit part's
+## middle and half width across the disc, in radii (reflect_span); t: its share of the way down), or
+## {} when none is up.
 static func glint(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float, top: float = 0.0) -> Dictionary:
 	var best: Dictionary = {}
 	for b: SkyBodyDef in bodies:
@@ -102,8 +104,23 @@ static func glint(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: flo
 		if s > 0.0 and (best.is_empty() or s > float(best.strength)):
 			var low: float = smoothstep(0.6, 1.0, float(at.t))
 			best = { "uv": at.uv, "strength": s, "color": disc_color(b, float(at.t)),
-				"radius": b.size / 540.0 }
+				"radius": b.size / 540.0, "span": reflect_span(b, float(at.t), phase(b, day, hour)),
+				"t": float(at.t) }
 	return best
+
+
+## The part of its disc a reflection mirrors, across it: (middle, half width) in radii. The sun: all
+## of it, a little wider as it squashes setting (fx/sky.gdshader). A moon: its lit part at its widest
+## row (phase < 0.5 lit on the right from cos(phase), after full on the left), so a half moon's
+## reflection is half as wide and under its lit half.
+static func reflect_span(def: SkyBodyDef, t: float, ph: float) -> Vector2:
+	if def.kind == SkyBodyDef.Kind.SUN or def.phase_days <= 0.0:
+		var sq: float = smoothstep(0.88, 1.0, t)
+		return Vector2(0.0, 1.0 + 0.08 * sq if def.kind == SkyBodyDef.Kind.SUN else 1.0)
+	var c: float = cos(ph * TAU)
+	var lo: float = c if ph < 0.5 else -1.0
+	var hi: float = 1.0 if ph < 0.5 else -c
+	return Vector2((lo + hi) * 0.5, maxf(0.0, (hi - lo) * 0.5))
 
 
 ## The colour its disc shows `t` of its way down (fx/sky.gdshader's twin): the sun warms, then

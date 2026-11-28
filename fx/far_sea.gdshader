@@ -54,6 +54,8 @@ uniform vec2 glint_uv = vec2(0.5, 0.0);
 uniform float glint_strength = 0.0;
 uniform vec4 glint_color : source_color = vec4(1.0, 0.85, 0.6, 1.0);
 uniform float glint_radius = 0.05; // the body's disc radius, share of the screen height
+uniform vec2 glint_span = vec2(0.0, 1.0); // the part of the disc it mirrors: middle, half width (radii)
+uniform float glint_t = 0.0; // the body's share of its way down (1: at the horizon)
 
 varying vec2 local;
 
@@ -136,14 +138,16 @@ void fragment() {
 		// that drift toward the viewer and break it a little near the horizon.
 		if (column_width > 0.0) {
 			float lv2 = clamp(glint_strength * glitter * 2.5, 0.0, 1.0);
-			float cw = glint_radius * column_width * (0.85 + 0.3 * v);
+			// As wide as the mirrored part × column_width while high, exactly that as it reaches the horizon.
+			float reach = smoothstep(0.6, 1.0, glint_t);
+			float cw = glint_radius * glint_span.y * mix(column_width, 1.0, reach) * (1.0 + 0.3 * v);
 			float rb = ripple_rows * sqrt(v); // perspective: waves crowd toward the horizon
 			float t = TIME * ripple_speed;
 			float amp = ripple * cw;
 			float sway = sin(rb * 0.45 - t * 0.7) * 0.6;
 			float dl = sin(rb * 1.1 - t) * 0.5 + (vnoise(vec2(rb * 0.8, t * 0.5)) - 0.5) * 1.6;
 			float dr = sin(rb * 1.3 - t * 1.2 + 2.0) * 0.5 + (vnoise(vec2(rb * 0.8 + 17.0, t * 0.5)) - 0.5) * 1.6;
-			float x = (SCREEN_UV.x - glint_uv.x) * aspect + sway * amp;
+			float x = (SCREEN_UV.x - glint_uv.x) * aspect - glint_span.x * glint_radius + sway * amp;
 			float aa = SCREEN_PIXEL_SIZE.y * 1.5;
 			float left = -cw - dl * amp;
 			float right = cw + dr * amp;
