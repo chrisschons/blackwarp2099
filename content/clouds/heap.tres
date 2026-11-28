@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CloudDef" format=3]
+
+[ext_resource type="Script" path="res://defs/cloud_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+width_min = 420.0
+width_max = 600.0
+height = 0.22
+facet = 56.0
+lumps = 0.7
+flat_base = 0.95
+head = 0.8
+tail = 0.18
+tail_thin = 4.0
+strands = 1
+tiers = 3
+tier_offset = 0.18
+
+top_h = 0.68
+rim = 6.0

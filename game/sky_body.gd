@@ -1,0 +1,162 @@
+class_name SkyBody
+extends RefCounted
+## Where the sun and moons are and the light they give (plans/sky.md SK3), plus the star rules the
+## sky pass shares (SK5). Plain and static so the tests can check them. Screen uv: 0..1 across and
+## down (y 0 the top of the screen). They only ever go down: we look west.
+
+
+## The times a body comes over the top and meets the horizon on `day`: (appear, set), 0–24.
+static func times(def: SkyBodyDef, day: int) -> Vector2:
+	var drift: float = def.drift_per_day * float(day)
+	return Vector2(fposmod(def.appear_hour + drift, 24.0), fposmod(def.set_hour + drift, 24.0))
+
+
+## Where `def` is at `hour` on `day`, with the horizon at screen height `horizon`: { visible, uv,
+## t } (t: 0 at the top, 1 at the horizon; the share of its way down). Wraps past midnight.
+## Outside its appear–set window it isn't up (t past 1).
+static func place(def: SkyBodyDef, hour: float, day: int, horizon: float = 0.78) -> Dictionary:
+	# Pass n starts at n × (24 + drift) + appear hours from day 0's midnight; check the latest two.
+	var period: float = 24.0 + def.drift_per_day
+	var span: float = fposmod(def.set_hour - def.appear_hour, 24.0)
+	if span <= 0.0:
+		span = 24.0
+	var abs_h: float = float(day) * 24.0 + hour
+	var n: int = floori((abs_h - def.appear_hour) / maxf(period, 0.001))
+	for k: int in [n, n - 1]:
+		var since: float = abs_h - (float(k) * period + def.appear_hour)
+		if since >= 0.0 and since <= span:
+			var t: float = since / span
+			var uv: Vector2 = Vector2(lerpf(def.path_x.x, def.path_x.y, t), lerpf(0.0, horizon, t))
+			return { "visible": true, "uv": uv, "t": t }
+	return { "visible": false, "uv": Vector2(def.path_x.y, horizon), "t": 2.0 }
+
+
+## Its phase (0 new, 0.5 full) on `day` at `hour`. No phases: full.
+static func phase(def: SkyBodyDef, day: int, hour: float = 0.0) -> float:
+	if def.phase_days <= 0.0:
+		return 0.5
+	return fposmod((float(day) + hour / 24.0) / def.phase_days + def.phase_offset, 1.0)
+
+
+## How much of the disc is lit at a phase: 0 new, 1 full.
+static func lit_share(ph: float) -> float:
+	return 0.5 - 0.5 * cos(ph * TAU)
+
+
+## How much light it gives now (0 when not up): its light × its lit share, fading in the last
+## stretch before it sets.
+static func strength(def: SkyBodyDef, at: Dictionary, ph: float) -> float:
+	if not at.visible:
+		return 0.0
+	var fade: float = 1.0 - smoothstep(0.92, 1.0, float(at.t))
+	return def.light * lit_share(ph) * fade
+
+
+## The direction its light travels on screen: from the body toward the middle of the screen
+## (degrees, 0 right, 90 down), aspect-correct.
+static func light_dir(uv: Vector2, aspect: float) -> float:
+	var d: Vector2 = (Vector2(0.5, 0.5) - uv) * Vector2(aspect, 1.0)
+	if d.length() < 0.0001:
+		return 90.0
+	return rad_to_deg(d.angle())
+
+
+## The brightest body up: { def, at, phase, strength } (empty: none up).
+static func brightest(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float) -> Dictionary:
+	var best: Dictionary = {}
+	for b: SkyBodyDef in bodies:
+		if b == null:
+			continue
+		var at: Dictionary = place(b, hour, day, horizon)
+		var ph: float = phase(b, day, hour)
+		var s: float = strength(b, at, ph)
+		if s > 0.0 and (best.is_empty() or s > float(best.strength)):
+			best = { "def": b, "at": at, "phase": ph, "strength": s }
+	return best
+
+
+## `look` with its rim aimed by the brightest body up (applied after the day cycle, so the keys
+## still set the overall light): the sun direction from the body toward the screen's middle, the
+## strength at least the body's, the colour the body's (warmer as it sets). No body up: `look`.
+static func aim(look: AtmosphereDef, bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float,
+		aspect: float) -> AtmosphereDef:
+	var b: Dictionary = brightest(bodies, hour, day, horizon)
+	if b.is_empty():
+		return look
+	var def: SkyBodyDef = b.def
+	var out: AtmosphereDef = look.duplicate()
+	out.sun_direction = light_dir(b.at.uv, aspect)
+	out.sun_strength = maxf(look.sun_strength, float(b.strength))
+	out.sun_color = def.light_color.lerp(def.low_color, smoothstep(0.6, 1.0, float(b.at.t)) * 0.6)
+	return out
+
+
+## The shader's uniforms for up to 3 bodies (fx/sky.gdshader body_*).
+static func uniforms(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float, night: float) -> Dictionary:
+	var pos: Array[Vector4] = []
+	var col: Array[Vector4] = []
+	var low: Array[Vector4] = []
+	var glw: Array[Vector4] = []
+	var info: Array[Vector4] = []
+	var extra: Array[Vector4] = []
+	var path: Array[Vector4] = []
+	for i: int in 3:
+		var b: SkyBodyDef = bodies[i] if i < bodies.size() else null
+		var at: Dictionary = place(b, hour, day, horizon) if b != null else { "visible": false }
+		if b == null or not at.visible:
+			for a: Array in [pos, col, low, glw, info, extra, path]:
+				a.append(Vector4.ZERO)
+			continue
+		var uv: Vector2 = at.uv
+		pos.append(Vector4(uv.x, uv.y, b.size, float(b.kind) + 1.0))
+		col.append(_v4(b.color))
+		low.append(_v4(b.low_color))
+		glw.append(_v4(b.glow))
+		var opacity: float = lerpf(b.day_opacity, 1.0, clampf(night, 0.0, 1.0))
+		info.append(Vector4(b.glow_size, phase(b, day, hour), float(at.t), opacity))
+		extra.append(Vector4(deg_to_rad(b.bite_angle), b.bite_size, float(b.fragments), b.outline))
+		var dir: Vector2 = Vector2((b.path_x.y - b.path_x.x) * 16.0 / 9.0, horizon).normalized()
+		path.append(Vector4(dir.x, dir.y, 0.0, 0.0))
+	return { "body_pos": pos, "body_color": col, "body_low": low, "body_glow": glw, "body_info": info,
+		"body_extra": extra, "body_path": path }
+
+
+static func _v4(c: Color) -> Vector4:
+	return Vector4(c.r, c.g, c.b, c.a)
+
+
+# ---------------- the stars (fx/sky.gdshader twins) ----------------
+
+## The stars' strength at screen height `y` (0 top) for a sky strength `s`: 0 below the fade line
+## (fade × s), rising toward the top.
+static func star_at(y: float, s: float, fade: float) -> float:
+	var line: float = fade * s
+	if y >= line or s <= 0.0:
+		return 0.0
+	return s * clampf((line - y) / maxf(0.35 * fade, 0.001), 0.0, 1.0)
+
+
+## Where the stars stop at strength `s`: the fade line.
+static func star_line(s: float, fade: float) -> float:
+	return fade * clampf(s, 0.0, 1.0)
+
+
+## Fewer stars near a lit moon (`d` in moon widths, `lit` its lit share × opacity).
+static func moon_thin(d: float, lit: float) -> float:
+	return 1.0 - lit * 0.85 * (1.0 - smoothstep(1.5, 5.0, d))
+
+
+## The silver lining on a cloud's rim `dist` from the brightest body (screen heights), its radius
+## `r` (screen heights) and strength `s`: strongest at the body, 0 past seven radii
+## (fx/cloud.gdshader).
+static func silver(dist: float, r: float, s: float) -> float:
+	return (1.0 - smoothstep(r, r * 7.0, dist)) * s * 1.6
+
+
+## The horizon glow's alpha at screen height `y` (fx/sky.gdshader): a band `glow.a` strong just
+## above the horizon, gone `height` above it; nothing below the horizon or at alpha 0.
+static func glow_at(y: float, horizon: float, glow: Color, height: float) -> float:
+	if y > horizon or glow.a <= 0.0:
+		return 0.0
+	var g: float = 1.0 - smoothstep(0.0, maxf(height, 0.001), horizon - y)
+	return g * g * glow.a

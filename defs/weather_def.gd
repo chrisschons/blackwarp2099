@@ -151,7 +151,7 @@ static func channel(def: WeatherDef, t: float, which: int) -> float:
 	var prev: float = 0.0
 	for p: WeatherPhase in def.phases:
 		var dur: float = p.minutes * 60.0
-		var v: float = p.level if which == 0 else (p.wind_level() if which == 1 else p.size_bias)
+		var v: float = p.level if which == 0 else (p.wind_level() if which == 1 else (p.size_bias if which == 2 else p.cloud_level()))
 		if t < acc + dur:
 			return lerpf(prev, v, WeatherPhase.eased((t - acc) / maxf(dur, 0.0001), p.ease))
 		acc += dur
@@ -173,6 +173,11 @@ static func rain_at(def: WeatherDef, t: float) -> float:
 ## The storm's wind at t (0–1; it can lead the rain: a gust front).
 static func wind_level_at(def: WeatherDef, t: float) -> float:
 	return clampf(channel(def, t, 1), 0.0, 1.0)
+
+
+## The sky's cloud cover at t (0–1).
+static func cloud_cover_at(def: WeatherDef, t: float) -> float:
+	return clampf(channel(def, t, 3), 0.0, 1.0)
 
 
 static func size_bias_at(def: WeatherDef, t: float) -> float:

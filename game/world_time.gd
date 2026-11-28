@@ -19,6 +19,30 @@ static func set_hour(h: float) -> void:
 	Progress.hour = fposmod(h, 24.0)
 
 
+## Days gone by (Progress.day).
+static func day() -> int:
+	return Progress.day
+
+
+## The hour and days as one running number of hours (stars wheel by it without a jump at midnight).
+static func hours_total() -> float:
+	return float(Progress.day) * 24.0 + Progress.hour
+
+
+## The clock goes forward to hour `h` (resting): past midnight is the next day.
+static func forward_to(h: float) -> void:
+	var now: float = hour()
+	h = fposmod(h, 24.0)
+	if h < now:
+		Progress.day += 1
+	set_hour(h)
+
+
+## The days `h` → `next` adds (the clock only goes forward: a smaller hour is the next day).
+static func days_passed(h: float, next: float) -> int:
+	return 1 if next < h else 0
+
+
 ## A held area has the clock.
 static func held() -> bool:
 	return _holder != null and is_instance_valid(_holder)
@@ -34,7 +58,10 @@ static func advance(h: float, delta: float, minutes: float) -> float:
 ## Moves the clock on by `delta` real seconds, unless a held area has it.
 static func step(delta: float) -> void:
 	if not held():
-		set_hour(advance(hour(), delta, Tune.day_minutes))
+		var h: float = hour()
+		var next: float = advance(h, delta, Tune.day_minutes)
+		Progress.day += days_passed(h, next)
+		set_hour(next)
 
 
 ## step(), once a frame however many call it.

@@ -7,9 +7,29 @@
 [ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_ggqer"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_md8i7"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_f123h"]
+[ext_resource type="Script" path="res://areas/pieces/cloud_field.gd" id="8_cfld"]
+[ext_resource type="Resource" path="res://content/clouds/bank.tres" id="9_bank"]
+[ext_resource type="Resource" path="res://content/clouds/streak.tres" id="10_strk"]
+[ext_resource type="Resource" path="res://content/clouds/heap.tres" id="11_heap"]
+[ext_resource type="Resource" path="res://content/sky/sun.tres" id="12_sun"]
+[ext_resource type="Resource" path="res://content/sky/moon.tres" id="13_moon"]
+[ext_resource type="Resource" path="res://content/sky/small_moon.tres" id="14_smoon"]
+[ext_resource type="Script" path="res://defs/cloud_def.gd" id="15_cdef"]
+[ext_resource type="Script" path="res://defs/sky_body_def.gd" id="16_sbdef"]
+
+[sub_resource type="Gradient" id="Gradient_haze"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.6, 0.74, 0.9, 1, 0.76, 0.86, 0.94, 1, 0.86, 0.91, 0.95, 1)
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_hjd4e")
+background = Color(0.74, 0.85, 0.94, 1)
+background_gradient = SubResource("Gradient_haze")
+background_strength = 55
+foreground = Color(0.04, 0.06, 0.1, 1)
+sky_top = Color(0.3, 0.52, 0.84, 1)
+sky_middle = Color(0.52, 0.72, 0.92, 1)
+sky_horizon = Color(0.84, 0.9, 0.96, 1)
 
 [node name="biome_ocean" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -20,10 +40,17 @@ script = ExtResource("1_x187n")
 id = &"biome-ocean"
 size = Vector2(2600, 1400)
 atmosphere = SubResource("Resource_idf1s")
+wind_strength = 40.0
+gust_strength = 0.3
+gust_scale = 900.0
+gust_speed = 60.0
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 script = ExtResource("3_u62vn")
-color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+color = Color(0.52, 0.72, 0.92, 1)
+open_sky = true
+bodies = Array[ExtResource("16_sbdef")]([ExtResource("12_sun"), ExtResource("13_moon"), ExtResource("14_smoon")])
+horizon = 0.78
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
@@ -31,13 +58,59 @@ color = Color(0.101960786, 0.09019608, 0.14901961, 1)
 z_index = -200
 script = ExtResource("4_hmkgt")
 
+[node name="Clouds" type="Node2D" parent="Layers/-1000 backdrop"]
+script = ExtResource("8_cfld")
+defs = Array[ExtResource("15_cdef")]([ExtResource("10_strk"), ExtResource("9_bank")])
+weights = PackedFloat32Array(3, 1)
+cover = 0.75
+max_count = 16
+y_min = 180.0
+y_max = 460.0
+scale_min = 0.45
+scale_max = 0.8
+min_gap = 30.0
+drift = 0.15
+creep_rate = 0.6
+ink = 0
+seed = 11
+
 [node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
 z_index = -199
 script = ExtResource("4_hmkgt")
 
+[node name="Clouds" type="Node2D" parent="Layers/-600"]
+script = ExtResource("8_cfld")
+defs = Array[ExtResource("15_cdef")]([ExtResource("9_bank"), ExtResource("11_heap")])
+weights = PackedFloat32Array(3, 1)
+cover = 0.6
+max_count = 10
+y_min = 320.0
+y_max = 620.0
+scale_min = 0.6
+scale_max = 0.9
+min_gap = 60.0
+drift = 0.4
+ink = 0
+seed = 23
+
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
 script = ExtResource("4_hmkgt")
+
+[node name="Clouds" type="Node2D" parent="Layers/-300"]
+script = ExtResource("8_cfld")
+defs = Array[ExtResource("15_cdef")]([ExtResource("9_bank"), ExtResource("11_heap")])
+weights = PackedFloat32Array(1, 1)
+cover = 0.75
+max_count = 4
+y_min = 560.0
+y_max = 860.0
+scale_min = 0.9
+scale_max = 1.2
+min_gap = 120.0
+drift = 0.8
+creep_rate = 1.2
+seed = 37
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197

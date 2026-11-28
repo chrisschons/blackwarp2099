@@ -30,6 +30,8 @@ var flags: Dictionary = {}
 var cleared: Dictionary = {}
 ## The world clock's hour, 0–24 (WorldTime runs it).
 var hour: float = START_HOUR
+## Days gone by on the world clock (WorldTime counts them; the moons' phases read it).
+var day: int = 0
 ## The world's weather (WorldWeather runs it): { id, t, dry }. Empty: a new game.
 var weather: Dictionary = {}
 ## Where it saves (tests point it elsewhere).
@@ -88,6 +90,7 @@ func reset() -> void:
 	flags = {}
 	cleared = {}
 	hour = START_HOUR
+	day = 0
 	weather = {}
 	changed.emit()
 
@@ -129,6 +132,7 @@ func to_dict() -> Dictionary:
 		"flags": flags,
 		"cleared": cleared,
 		"hour": hour,
+		"day": day,
 		"weather": weather,
 	}
 
@@ -144,6 +148,7 @@ func from_dict(d: Dictionary) -> void:
 	at = str(d.get("at", ""))
 	visited = _strings(d.get("visited", []))
 	hour = fposmod(float(d.get("hour", START_HOUR)), 24.0)
+	day = maxi(0, int(d.get("day", 0)))
 	var w: Variant = d.get("weather", {})
 	weather = { "id": str(w.get("id", "")), "t": float(w.get("t", 0.0)), "dry": float(w.get("dry", -1.0)),
 		"wet": float(w.get("wet", 0.0)) } \

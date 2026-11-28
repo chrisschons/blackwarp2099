@@ -25,9 +25,11 @@ const LIGHT_FIELDS: PackedStringArray = [
 	"light_tint", "light_gradient", "light_from_sky", "light_brightness", "light_saturation",
 	"light_shadow", "shadow_color", "glow", "sun_direction", "sun_color", "sun_strength", "sun_rim", "sun_rims",
 	"sky_top", "sky_middle", "sky_horizon",
+	"cloud_under", "cloud_tint", "cloud_rim", "stars", "star_fade", "sky_glow", "sky_glow_height",
 ]
 ## Colours whose alpha means "how much" (alpha 0: unset).
-const UNSET_COLORS: PackedStringArray = ["sky_top", "sky_middle", "sky_horizon", "shadow_color"]
+const UNSET_COLORS: PackedStringArray = ["sky_top", "sky_middle", "sky_horizon", "shadow_color", "sky_glow"]
+const CLOUD_SHADER: String = "res://fx/cloud.gdshader"
 
 @export_group("Haze")
 ## Behind: light, atmospheric.
@@ -169,6 +171,46 @@ const UNSET_COLORS: PackedStringArray = ["sky_top", "sky_middle", "sky_horizon",
 		sky_horizon = v
 		emit_changed()
 
+## A faint band of glow just above the horizon (alpha: how much; 0 none), drawn by the backdrop's
+## sky pass (plans/sky.md SK5). Height: how far up it reaches, as a share of the screen.
+@export var sky_glow: Color = Color(0, 0, 0, 0):
+	set(v):
+		sky_glow = v
+		emit_changed()
+@export_range(0, 1, 0.01) var sky_glow_height: float = 0.12:
+	set(v):
+		sky_glow_height = v
+		emit_changed()
+## Stars in the backdrop's sky (0–1; plans/sky.md SK5): night 1, dusk about 0.15, day 0. They come
+## out from the top of the sky down as it rises, brightest first.
+@export_range(0, 1, 0.01) var stars: float = 0.0:
+	set(v):
+		stars = v
+		emit_changed()
+## How far down the sky the stars reach at full strength (share of the screen height from the top).
+@export_range(0, 1, 0.01) var star_fade: float = 0.75:
+	set(v):
+		star_fade = v
+		emit_changed()
+
+@export_group("Clouds")
+## Multiplies the clouds' underside band (alpha: how much; plans/sky.md SK4). Day: a cool grey
+## shadow; dusk: hot pink to orange (lit from below); night: deep navy.
+@export var cloud_under: Color = Color(0.86, 0.88, 0.96, 1.0):
+	set(v):
+		cloud_under = v
+		emit_changed()
+## Multiplies the whole cloud (alpha: how much): night darkens them to silhouettes.
+@export var cloud_tint: Color = Color(1, 1, 1, 1):
+	set(v):
+		cloud_tint = v
+		emit_changed()
+## The clouds' rim from the sun (or the brightest moon), × the light's strength.
+@export_range(0, 3, 0.01) var cloud_rim: float = 1.0:
+	set(v):
+		cloud_rim = v
+		emit_changed()
+
 var _baked: Dictionary = {}  ## cached: "light" / "haze" → Gradient or null
 
 
@@ -202,6 +244,8 @@ func look(d: float) -> Dictionary:
 		"shadow_color": LightStep.shadow_rgb(shadow_color), "line_lum": line_lum,
 		"line_sat": line_sat, "glow": glow, "sun_dir": -sun_vector(), "sun_color": sun_color,
 		"sun_strength": sun_strength if sun_rims_at(d) else 0.0, "sun_rim": sun_rim, "haze_grad": null,
+		"cloud_under": cloud_under, "cloud_tint": cloud_tint, "cloud_rim": cloud_rim,
+		"rim_strength": sun_strength,
 	}
 	if d < 0.0:
 		l.color = background
@@ -478,6 +522,18 @@ static func set_look(m: ShaderMaterial, l: Dictionary, unlit: bool = false) -> v
 		m.set_shader_parameter(&"sun_rim", l.sun_rim)
 		m.set_shader_parameter(&"line_lum", l.line_lum)
 		m.set_shader_parameter(&"line_sat", l.line_sat)
+	if m.shader != null and m.shader.resource_path == CLOUD_SHADER:
+		set_cloud_look(m, l)
+
+
+## The cloud shader's own part of a look: its colours and the sun's rim on every layer.
+static func set_cloud_look(m: ShaderMaterial, l: Dictionary) -> void:
+	m.set_shader_parameter(&"cloud_under", l.get("cloud_under", Color.WHITE))
+	m.set_shader_parameter(&"cloud_tint", l.get("cloud_tint", Color.WHITE))
+	m.set_shader_parameter(&"cloud_rim", float(l.get("cloud_rim", 1.0)))
+	m.set_shader_parameter(&"rim_strength", float(l.get("rim_strength", 0.0)))
+	m.set_shader_parameter(&"rim_dir", l.get("sun_dir", Vector2(-1, 0)))
+	m.set_shader_parameter(&"rim_color", l.get("sun_color", Color.WHITE))
 
 
 ## Nodes in this group skip the light step, with their children (lamps, windows, shots, effects).

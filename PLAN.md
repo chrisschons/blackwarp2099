@@ -18,6 +18,7 @@ One file per piece of work in `plans/`; finished ones move to `plans/complete/`.
 | 12 | `plans/waterfall.md`: flat colour, cel shaded waterfalls (WF1 the fall: Waterfall piece, FallDef, fall shader; WF2 foam, mist, spray and the pool, a cel option on the water; WF3 flying through it, sizes, far falls, sound; built so lava is a second look) | WF1–WF3 done |
 | 13 | `plans/underground.md`: the underworld (UG1 depth-driven looks instead of time, UG2 the player's own light and light zones for crystal caverns and lava lakes, UG3 **lava falls and lava pools** on the waterfall and water pieces, to plan) | UG1–UG2 done |
 | 14 | `plans/oil-and-tears.md`: oil slicks (OS1 the film on water and floors), oil falls and pools (OS2 creep, seam, churn, pollution), tears in reality (TR1 the tear, TR2 halo, motes, hum, cost); all in `areas/down.tscn` | OS1–OS2, TR1–TR2 done |
+| 15 | `plans/sky.md`: sky over the ocean, in `areas/biome_ocean.tscn` (SK1 cloud shape, Cloud piece and Sky bench, SK2 drifting cloud field, SK3 the sun and two moons, setting only, SK4 clouds through the day, SK5 night sky and stars, SK6 shooting stars, SK7 tuning) | SK1–SK7 done |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/pieces/cloud_field.gd" id="1_cf"]
+[ext_resource type="Script" path="res://defs/cloud_def.gd" id="2_cd"]
+[ext_resource type="Resource" path="res://content/clouds/bank.tres" id="9_bank"]
+[ext_resource type="Resource" path="res://content/clouds/streak.tres" id="10_strk"]
+[ext_resource type="Resource" path="res://content/clouds/heap.tres" id="11_heap"]
+
+[node name="Clouds_overcast" type="Node2D"]
+editor_description = "A cloud field preset (plans/sky.md SK7): drop it into a depth layer (-1000 backdrop, -600 or -300) of an outdoor area and set y_min / y_max to the sky's band there. The drift suits a far layer; raise it for nearer ones (-600: 0.4, -300: 0.8)."
+script = ExtResource("1_cf")
+defs = Array[ExtResource("2_cd")]([ExtResource("9_bank"),ExtResource("11_heap")])
+weights = PackedFloat32Array(4,1)
+cover = 0.95
+max_count = 14
+y_min = 120.0
+y_max = 460.0
+scale_min = 0.5
+scale_max = 0.85
+drift = 0.25
+ink = 0

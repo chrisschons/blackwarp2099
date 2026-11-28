@@ -382,10 +382,11 @@ func show_air(to: AtmosphereDef, w: float) -> void:
 	HitchLog.note(&"air", "redraw")
 	var now: AtmosphereDef = air() if w <= 0.0 else (to if w >= 1.0 else AtmosphereDef.mix(air(), to, w))
 	now = RainLook.rained(now, _haze_drawn, _dark_drawn, weather_now())
+	now = aimed(now)
 	for layer: Node in _air_mats:
 		AtmosphereDef.set_look(_air_mats[layer], now.look(depth_of(layer)))
 		if layer is Backdrop:
-			(layer as Backdrop).set_sky(now.sky((layer as Backdrop).color))
+			(layer as Backdrop).set_air(now)
 	if _play_mat != null:
 		AtmosphereDef.set_look(_play_mat, now.look(0.0))
 	for layer: Node in _glow_mats:
@@ -396,6 +397,19 @@ func show_air(to: AtmosphereDef, w: float) -> void:
 	for m: ShaderMaterial in _looks:
 		AtmosphereDef.set_look(m, now.look(_looks[m]))
 	_glow_now = now.glow
+
+
+## `now` with its rim aimed by the backdrop's sun or moon while one is up (plans/sky.md SK3;
+## SkyBody.aim), when the backdrop has bodies and `bodies_aim_light` on.
+func aimed(now: AtmosphereDef) -> AtmosphereDef:
+	for b: Node in find_children("*", "Backdrop", true, false):
+		var bd: Backdrop = b
+		if bd.bodies.is_empty() or not bd.bodies_aim_light:
+			continue
+		var tm: Vector2 = bd.sky_time()
+		var vp: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
+		return SkyBody.aim(now, bd.bodies, tm.x, int(tm.y), bd.horizon, vp.x / maxf(vp.y, 1.0))
+	return now
 
 
 ## `item` (with its own depth material, `masked` on) keeps its layer's look and light from now on
@@ -467,7 +481,7 @@ func apply_air() -> void:
 	for layer: Node in find_children("*", "DepthLayer") + find_children("*", "Parallax2D") + find_children("*", "Backdrop"):
 		var d: float = depth_of(layer)
 		if layer is Backdrop:
-			(layer as Backdrop).set_sky(air().sky((layer as Backdrop).color))
+			(layer as Backdrop).set_air(air())
 		if d == 0.0:
 			continue
 		var m: ShaderMaterial = AtmosphereDef.material(air().look(d))

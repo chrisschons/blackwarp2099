@@ -1,0 +1,267 @@
+@tool
+extends "res://addons/workshop/workspace.gd"
+## The Sky bench (plans/sky.md): the open sky as the ocean shows it, without an area. A sky
+## gradient and the sky pass (fx/sky.gdshader: the sun and two moons, stars, a horizon) behind a few
+## clouds in three stand-in depths (far, mid, near), all through the day cycle's look at the bench's
+## hour on an open-ocean day (content/day_cycle.tres over the ocean's own base). Opened on a cloud
+## (content/clouds/) the clouds are that def, edited live from the inspector beside this; opened on
+## a body (content/sky/) the clouds are the three presets and the bodies come from content/sky/
+## (that one edited live). Time and day sliders, Reroll, the wind side, a phase override and a
+## Shooting star button. With "Aim light" the brightest body up aims the clouds' rims, as in game.
+
+const OCEAN: String = "res://areas/biome_ocean.tscn"
+const PRESETS: PackedStringArray = ["res://content/clouds/streak.tres", "res://content/clouds/bank.tres",
+	"res://content/clouds/heap.tres"]
+const BODIES: PackedStringArray = ["res://content/sky/sun.tres", "res://content/sky/moon.tres",
+	"res://content/sky/small_moon.tres"]
+## Stand-in depths for the bench's three rows of clouds (their haze comes from the look at these).
+const DEPTHS: Array[float] = [-1000.0, -600.0, -300.0]
+const HORIZON: float = 0.78
+
+var _box: Control
+var _grad: Gradient
+var _fill: TextureRect
+var _sky: ColorRect
+var _sky_mat: ShaderMaterial
+var _world: Node2D
+var _clouds: Array[Cloud] = []
+var _sliders: Dictionary = {}
+var _label_t: Label
+var _aim: CheckBox
+var _phase: CheckBox
+var _base: AtmosphereDef
+var _bodies: Array[SkyBodyDef] = []
+var _meteors: Dictionary = { "events": [], "next": -1.0, "n": 0, "seed": 3 }
+var _clock: float = 0.0
+var _seed: int = 1
+
+
+func _ready() -> void:
+	super()
+	if view == null:
+		return
+	_seed = int(_opt("sky_seed", 1))
+	_base = _ocean_air()
+	for p: String in BODIES:
+		var b: SkyBodyDef = load(p) as SkyBodyDef
+		if p == path:
+			b = load(path) as SkyBodyDef
+		_bodies.append(b)
+	_build()
+
+
+func _opt(key: String, default: Variant) -> Variant:
+	return (view.get(&"bench") as Dictionary).get(key, default)
+
+
+func _put(key: String, value: Variant) -> void:
+	(view.get(&"bench") as Dictionary)[key] = value
+	view.call(&"save_bench")
+
+
+## The ocean's own atmosphere (its day), else a default.
+func _ocean_air() -> AtmosphereDef:
+	if ResourceLoader.exists(OCEAN):
+		var st: SceneState = (load(OCEAN) as PackedScene).get_state()
+		for i: int in st.get_node_property_count(0):
+			if st.get_node_property_name(0, i) == &"atmosphere":
+				return st.get_node_property_value(0, i) as AtmosphereDef
+	return AtmosphereDef.new()
+
+
+func fill_toolbar(bar: HBoxContainer) -> void:
+	_button(bar, "Reroll", "", _reroll, "New seeds for the clouds")
+	_button(bar, "Flip wind", "", func() -> void: _put("sky_wind", -int(_opt("sky_wind", 1))); _rebuild_clouds(), "Tails the other way")
+	_button(bar, "Shooting star", "", _meteor, "One now (the night look's stars must be out)")
+	super(bar)
+
+
+func _build() -> void:
+	var row: HBoxContainer = _row()
+	_slider(row, "Hour", "sky_hour", 0.0, 24.0, 0.05, 15.0)
+	_slider(row, "Day", "sky_day", 0.0, 32.0, 1.0, 0.0)
+	_label_t = Label.new()
+	_label_t.modulate = DIM
+	_label_t.custom_minimum_size = Vector2(150, 0)
+	row.add_child(_label_t)
+	var row2: HBoxContainer = _row()
+	_aim = CheckBox.new()
+	_aim.text = "Aim light"
+	_aim.tooltip_text = "The brightest body up aims the rims (as bodies_aim_light in an area)"
+	_aim.button_pressed = bool(_opt("sky_aim", true))
+	_aim.toggled.connect(func(on: bool) -> void: _put("sky_aim", on))
+	row2.add_child(_aim)
+	_phase = CheckBox.new()
+	_phase.text = "Hold phase"
+	_phase.tooltip_text = "The moons at the phase slider instead of the day's"
+	_phase.button_pressed = bool(_opt("sky_hold_phase", false))
+	_phase.toggled.connect(func(on: bool) -> void: _put("sky_hold_phase", on))
+	row2.add_child(_phase)
+	_slider(row2, "Phase", "sky_phase", 0.0, 1.0, 0.01, 0.5)
+	_slider(row2, "Sun dir", "sky_sun", -180.0, 180.0, 1.0, 30.0)
+
+	_box = Control.new()
+	_box.custom_minimum_size = Vector2(0, 380)
+	_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_box.clip_contents = true
+	add_child(_box)
+	_grad = Gradient.new()
+	_grad.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	var tex: GradientTexture2D = GradientTexture2D.new()
+	tex.gradient = _grad
+	tex.width = 4
+	tex.height = 256
+	tex.fill_to = Vector2(0, 1)
+	_fill = TextureRect.new()
+	_fill.texture = tex
+	_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fill.stretch_mode = TextureRect.STRETCH_SCALE
+	_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_child(_fill)
+	_sky_mat = ShaderMaterial.new()
+	_sky_mat.shader = load("res://fx/sky.gdshader")
+	_sky = ColorRect.new()
+	_sky.material = _sky_mat
+	_sky.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box.add_child(_sky)
+	_world = Node2D.new()
+	_box.add_child(_world)
+	_rebuild_clouds()
+
+
+func _defs() -> Array[CloudDef]:
+	var out: Array[CloudDef] = []
+	if WorkshopLibrary.kind_of(path) == &"clouds":
+		var d: CloudDef = load(path) as CloudDef
+		out = [d, d, d]
+	else:
+		for p: String in PRESETS:
+			out.append(load(p) as CloudDef)
+	return out
+
+
+## Three rows: far (small, no ink), mid, near (big).
+func _rebuild_clouds() -> void:
+	if _world == null:
+		return
+	for c: Cloud in _clouds:
+		c.queue_free()
+	_clouds.clear()
+	var defs: Array[CloudDef] = _defs()
+	var rows: Array = [[0.22, 0.45, 3], [0.42, 0.7, 2], [0.66, 1.0, 2]]
+	for r: int in rows.size():
+		for i: int in int(rows[r][2]):
+			var c: Cloud = Cloud.new()
+			c.def = defs[r]
+			c.seed = _seed * 101 + r * 13 + i
+			c.wind_side = int(_opt("sky_wind", 1))
+			c.ink = 0 if r == 0 else -1
+			var k: float = float(rows[r][1])
+			c.scale = Vector2(k, k)
+			c.set_meta(&"row", r)
+			c.set_meta(&"spot", Vector2((float(i) + 0.5 + 0.15 * float(r)) / float(rows[r][2]), float(rows[r][0])))
+			_world.add_child(c)
+			_clouds.append(c)
+
+
+func _reroll() -> void:
+	_seed = randi() % 10000
+	_put("sky_seed", _seed)
+	_rebuild_clouds()
+
+
+func _meteor() -> void:
+	var n: int = int(_meteors.n) + 1
+	_meteors.n = n
+	var aspect: float = _box.size.x / maxf(_box.size.y, 1.0)
+	var evs: Array = _meteors.events
+	if evs.size() >= ShootingStars.MAX:
+		evs.pop_front()
+	evs.append(ShootingStars.make(n * 31 + _seed, _clock, aspect, 35.0, 0.3))
+
+
+func _process(delta: float) -> void:
+	if _box == null or not is_visible_in_tree():
+		return
+	_clock += delta
+	var hour: float = _value("sky_hour")
+	var day: int = int(_value("sky_day"))
+	var cyc: DayCycleDef = DayCycleDef.main()
+	var look: AtmosphereDef = cyc.look_at(hour, _base) if cyc != null else _base
+	var aspect: float = _box.size.x / maxf(_box.size.y, 1.0)
+	if _aim.button_pressed:
+		look = SkyBody.aim(look, _bodies, hour, day, HORIZON, aspect)
+	else:
+		look = look.duplicate()
+		look.sun_direction = _value("sky_sun")
+		look.sun_strength = maxf(look.sun_strength, 0.6)
+	var sky: Array[Color] = look.sky(Color("#85b8eb"))
+	_grad.colors = PackedColorArray(sky)
+	_label_t.text = "%02d:%02d  day %d" % [int(hour), int(fmod(hour, 1.0) * 60.0), day]
+	# The sky pass.
+	var m: ShaderMaterial = _sky_mat
+	m.set_shader_parameter(&"screen", _box.size)
+	m.set_shader_parameter(&"horizon", HORIZON)
+	m.set_shader_parameter(&"stars", look.stars)
+	m.set_shader_parameter(&"star_fade", look.star_fade)
+	m.set_shader_parameter(&"glow_color", look.sky_glow)
+	m.set_shader_parameter(&"glow_height", look.sky_glow_height)
+	m.set_shader_parameter(&"star_offset", Vector2((float(day) * 24.0 + hour) * 0.12, 0.0))
+	var u: Dictionary = SkyBody.uniforms(_bodies, hour, day, HORIZON, clampf(look.stars * 1.6, 0.0, 1.0))
+	if _phase.button_pressed:
+		var info: Array = u.body_info
+		for i: int in info.size():
+			var v: Vector4 = info[i]
+			info[i] = Vector4(v.x, _value("sky_phase"), v.z, v.w)
+	for k: String in u:
+		m.set_shader_parameter(StringName(k), u[k])
+	ShootingStars.step(_meteors, _clock, 0.0, aspect)
+	var mu: Dictionary = ShootingStars.uniforms(_meteors.events, _clock, aspect)
+	for k: String in mu:
+		m.set_shader_parameter(StringName(k), mu[k])
+	# The brightest body for the clouds' silver linings, in the editor's screen uv.
+	var b: Dictionary = SkyBody.brightest(_bodies, hour, day, HORIZON)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	if b.is_empty() or not _aim.button_pressed:
+		RenderingServer.global_shader_parameter_set(&"sky_light", Vector4(0.5, 0.0, 0.0, 0.0))
+	else:
+		var p: Vector2 = (_box.global_position + (b.at.uv as Vector2) * _box.size) / vp
+		RenderingServer.global_shader_parameter_set(&"sky_light",
+			Vector4(p.x, p.y, (b.def as SkyBodyDef).size / 540.0 * _box.size.y / vp.y, float(b.strength)))
+		RenderingServer.global_shader_parameter_set(&"sky_light_color", (b.def as SkyBodyDef).light_color)
+	# The clouds at their spots, lit by the look at their stand-in depth.
+	for c: Cloud in _clouds:
+		var spot: Vector2 = c.get_meta(&"spot")
+		c.position = spot * _box.size
+		var mat: ShaderMaterial = c.material_of()
+		if mat != null:
+			AtmosphereDef.set_look(mat, look.look(DEPTHS[int(c.get_meta(&"row"))]))
+
+
+func _row() -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	add_child(row)
+	return row
+
+
+func _slider(row: HBoxContainer, text: String, key: String, lo: float, hi: float, step: float, default: float) -> void:
+	var l: Label = Label.new()
+	l.text = text
+	l.modulate = DIM
+	row.add_child(l)
+	var s: HSlider = HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = float(_opt(key, default))
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.value_changed.connect(func(v: float) -> void: _put(key, v))
+	row.add_child(s)
+	_sliders[key] = s
+
+
+func _value(key: String) -> float:
+	return (_sliders[key] as HSlider).value

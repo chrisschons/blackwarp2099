@@ -26,6 +26,8 @@ const WORKSPACES: Dictionary = {
 	&"weather": preload("res://addons/workshop/rain_bench.gd"),
 	&"falls": preload("res://addons/workshop/fall_bench.gd"),
 	&"tears": preload("res://addons/workshop/tear_bench.gd"),
+	&"clouds": preload("res://addons/workshop/sky_bench.gd"),
+	&"sky": preload("res://addons/workshop/sky_bench.gd"),
 	&"water": preload("res://addons/workshop/water_bench.gd"),
 	&"music": preload("res://addons/workshop/audio_bench.gd"),
 	&"sounds": preload("res://addons/workshop/audio_bench.gd"),

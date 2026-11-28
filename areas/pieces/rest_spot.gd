@@ -39,7 +39,7 @@ func use() -> void:
 	var a: Area = Area.current(self)
 	if a == null:
 		return
-	WorldTime.set_hour(wake_at(WorldTime.hour()))
+	WorldTime.forward_to(wake_at(WorldTime.hour()))
 	Areas.go(a.id, at)
 
 

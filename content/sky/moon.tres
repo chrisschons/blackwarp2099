@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkyBodyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/sky_body_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 1
+size = 24.0
+color = Color(0.86, 0.86, 0.83, 1)
+low_color = Color(1, 0.72, 0.42, 1)
+glow = Color(0.7, 0.78, 1, 0.5)
+glow_size = 60.0
+appear_hour = 20.5
+set_hour = 5.0
+path_x = Vector2(0.72, 0.42)
+drift_per_day = 0.8
+phase_days = 8.0
+phase_offset = 0.5
+outline = 1.0
+day_opacity = 0.45
+light = 0.35
+light_color = Color(0.72, 0.8, 1, 1)

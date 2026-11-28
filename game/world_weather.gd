@@ -56,6 +56,14 @@ static func rain() -> float:
 	return debug_rain if debug_rain >= 0.0 else rain_of(state())
 
 
+## The sky's cloud cover now (0–1; plans/sky.md SK4).
+static func cloud_cover() -> float:
+	if debug_rain >= 0.0:
+		return debug_rain
+	var w: WeatherDef = current()
+	return WeatherDef.cloud_cover_at(w, elapsed()) if w != null else 0.0
+
+
 ## The storm's wind now (0–1).
 static func wind_level() -> float:
 	if debug_rain >= 0.0:

@@ -15,6 +15,10 @@ enum Ease { SMOOTH, LINEAR, IN, OUT }
 @export_range(-1, 1, 0.01) var wind: float = -1.0
 ## Bigger drops than the level would give (a storm's first fat drops), at the end of the phase.
 @export_range(0, 1, 0.01) var size_bias: float = 0.0
+## The sky's cloud cover at the end of the phase (0–1; CloudField takes the more of this and its
+## own; plans/sky.md SK4). Negative: the same as `level` (clouds come and go with the rain); set it
+## higher than the level in the phases around the rain so the clouds arrive first and leave after.
+@export_range(-1, 1, 0.01) var cloud_cover: float = -1.0
 ## × the weather's pulse amount while in this phase.
 @export_range(0, 4, 0.05) var pulse: float = 1.0
 ## SMOOTH: eases in and out. IN: starts slow. OUT: starts fast.
@@ -36,6 +40,10 @@ static func make(n: String, mins: float, lvl: float, w: float = -1.0, bias: floa
 
 func wind_level() -> float:
 	return level if wind < 0.0 else wind
+
+
+func cloud_level() -> float:
+	return level if cloud_cover < 0.0 else cloud_cover
 
 
 static func eased(k: float, e: Ease) -> float:
