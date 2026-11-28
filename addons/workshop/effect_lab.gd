@@ -49,11 +49,6 @@ func _ready() -> void:
 	_build_preview()
 	_build_settings()
 	_build_timeline()
-	var note: Label = Label.new()
-	note.text = "Effects must work on the Compatibility renderer: check a web export after adding a shader layer."
-	note.modulate = DIM
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(note)
 	visibility_changed.connect(_on_visibility)
 	_apply()
 

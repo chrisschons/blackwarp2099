@@ -49,6 +49,9 @@ const DEFAULT_DEF: TearDef = preload("res://content/tears/warp.tres")
 ## Debug builds: this key opens and closes it (KEY_NONE: no key).
 @export var debug_key: Key = KEY_T
 
+## Falls or water the halo cuts besides its area's (the Workshop's Tears bench, which has no area).
+var cut_pieces: Array[Node2D] = []
+
 var _mat: ShaderMaterial
 var _drawer: Node2D
 var _tween: Tween
@@ -123,10 +126,12 @@ func _feed_cuts() -> void:
 	var mine: Rect2 = cut_box(global_transform, occlusion_rect())
 	var rects: Array[Rect2] = []
 	var min_z: float = INF
-	if a != null:
+	if a != null or not cut_pieces.is_empty():
 		var pieces: Array = []
-		pieces.append_array(a.falls)
-		pieces.append_array(a.waters)
+		if a != null:
+			pieces.append_array(a.falls)
+			pieces.append_array(a.waters)
+		pieces.append_array(cut_pieces)
 		for n: Node2D in pieces:
 			if not is_instance_valid(n):
 				continue

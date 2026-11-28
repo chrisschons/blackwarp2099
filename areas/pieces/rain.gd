@@ -19,6 +19,9 @@ extends Node2D
 ## a sheet, muffled when the area is only partly exposed). Splashes and drips share one cap.
 
 const SHADER: Shader = preload("res://fx/rain.gdshader")
+const BLUR_SHADER: Shader = preload("res://fx/rain_blur.gdshader")
+## Below this many px the blur isn't drawn.
+const BLUR_MIN: float = 0.1
 ## `fall` wraps after this many cell heights: the shader's row hash repeats every 64 rows and the
 ## column speeds are twentieths, so every column lands on the same pattern.
 const ROW_PERIOD: float = 64.0 * 20.0
@@ -47,6 +50,8 @@ const BUS: StringName = &"Rain"
 @export var def: WeatherDef
 ## The depth bands. Empty: far -800, mid -150, near +200 (RainBand.defaults).
 @export var bands: Array[RainBand] = []
+## The rain blurs every layer behind the play layer (depth < 0) by the weather's `blur_max`.
+@export var blur_back: bool = true
 
 ## How hard it rains here now (0 dry, ~0.15 drizzle, ~0.4 moderate, ~0.7 heavy, 1 the worst).
 var intensity: float = 0.0
@@ -56,6 +61,8 @@ var _bands: Array[Band] = []
 var _items: Array[Node2D] = []
 var _rect: Rect2
 var _area: Area
+var _blur: Node2D  ## the blur over the layers behind 0 (null: none)
+var _blur_mat: ShaderMaterial
 var _splash: AmbientEffect
 var _mist: AmbientEffect
 var _drips: AmbientEffect
@@ -150,13 +157,15 @@ func _ready() -> void:
 		var item: Node2D = Node2D.new()
 		item.name = "Band %d" % roundi(b.depth)
 		item.z_as_relative = false
-		item.z_index = z_for(b.depth, layers)
+		item.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 1 if b.over_all else z_for(b.depth, layers)
 		item.material = band.mat
 		item.draw.connect(_draw_band.bind(item))
 		add_child(item)
 		_items.append(item)
 		if _area != null:
 			_area.track_look_at(band.mat, b.depth)
+	if blur_back:
+		_make_blur(layers)
 	_splash = _surface(SPLASH, 400)
 	_mist = _surface(MIST, 120)
 	_drips = _surface(DRIPS, 200)
@@ -183,7 +192,11 @@ func _process(delta: float) -> void:
 	_sound(weather, intensity)
 	var raining: bool = intensity > 0.0
 	for i: int in _items.size():
-		_items[i].visible = raining and _bands[i].def.on
+		_items[i].visible = raining and _bands[i].def.on and RainBand.fade(_bands[i].def, intensity) > 0.0
+	var blur: float = RainLook.blur(weather, intensity) if raining else 0.0
+	if _blur != null:
+		_blur.visible = blur >= BLUR_MIN
+		_blur_mat.set_shader_parameter(&"radius", blur)
 	if not raining:
 		return
 	_on_water(delta, weather, intensity, r)
@@ -194,11 +207,15 @@ func _process(delta: float) -> void:
 	var bias: float = _area.size_bias_now()
 	look = RainLook.settings(weather, intensity, Area.wind_from(wind, r.get_center(), t).x, bias)
 	_rect = r.grow(MARGIN)
+	if _blur != null and _blur.visible:
+		_blur.queue_redraw()
 	for i: int in _bands.size():
 		var b: Band = _bands[i]
-		if b.def.on:
+		if _items[i].visible:
 			b.step(delta, weather, intensity, wind, r, band_scale(b.def.depth, v, Tune.parallax), t, bias, _area.waters)
 			_items[i].queue_redraw()
+		else:
+			b.has_center = false  # coming back, the shear starts fresh instead of jumping
 
 
 ## Splashes (and mist) on edges facing up by the rain, drips under overhangs by how wet it is.
@@ -288,6 +305,39 @@ static func _muffle(hz: float) -> void:
 	var lp: AudioEffectLowPassFilter = AudioServer.get_bus_effect(i, 0) as AudioEffectLowPassFilter
 	if lp != null and not is_equal_approx(lp.cutoff_hz, hz):
 		lp.cutoff_hz = hz
+
+
+## The blur: a fresh screen copy, then a quad reading it, both at the z of the nearest layer behind
+## the play layer (later in the tree than the layers, so they draw just after it). No layer behind
+## 0: no blur.
+func _make_blur(layers: Array) -> void:
+	var z: Variant = blur_z(layers)
+	if z == null:
+		return
+	var copy: BackBufferCopy = BackBufferCopy.new()
+	copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+	copy.z_as_relative = false
+	copy.z_index = int(z)
+	add_child(copy, false, INTERNAL_MODE_FRONT)
+	_blur_mat = ShaderMaterial.new()
+	_blur_mat.shader = BLUR_SHADER
+	_blur = Node2D.new()
+	_blur.name = "Blur"
+	_blur.z_as_relative = false
+	_blur.z_index = int(z)
+	_blur.material = _blur_mat
+	_blur.visible = false
+	_blur.draw.connect(_draw_band.bind(_blur))
+	add_child(_blur, false, INTERNAL_MODE_FRONT)
+
+
+## The z the blur draws at: the nearest layer's with depth < 0 (`layers`: [depth, z]); null: none.
+static func blur_z(layers: Array) -> Variant:
+	var best: Variant = null
+	for l: Array in layers:
+		if float(l[0]) < 0.0 and (best == null or float(l[0]) > float(best[0])):
+			best = l
+	return int(best[1]) if best != null else null
 
 
 func _draw_band(item: Node2D) -> void:

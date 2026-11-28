@@ -33,3 +33,5 @@ brush_width = 32.0
 brush_out = 12.0
 brush_thin = 6.0
 brush_long = 90.0
+refract = 10.0
+refract_shear = 0.8

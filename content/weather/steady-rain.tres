@@ -25,5 +25,7 @@ ease = 1
 script = ExtResource("1_wd")
 phases = Array[ExtResource("2_ph")]([SubResource("onset"), SubResource("hold"), SubResource("ease")])
 pulse_amount = 0.3
+ink = Color(0.39800316, 0.74630404, 0.82531863, 0.9019608)
+blur_max = 6.0
 wind_boost = 60.0
 gust_boost = 0.2

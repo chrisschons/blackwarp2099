@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://cuu2t8q2at6la"]
+
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_x187n"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_hjd4e"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_u62vn"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_hmkgt"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_ggqer"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_md8i7"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_f123h"]
+
+[sub_resource type="Resource" id="Resource_idf1s"]
+script = ExtResource("2_hjd4e")
+
+[node name="biome_ocean" type="Node2D" unique_id=1343575783]
+editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200).
+Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
+script = ExtResource("1_x187n")
+id = &"biome-ocean"
+size = Vector2(2600, 1400)
+atmosphere = SubResource("Resource_idf1s")
+
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+script = ExtResource("3_u62vn")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
+z_index = -200
+script = ExtResource("4_hmkgt")
+
+[node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
+z_index = -199
+script = ExtResource("4_hmkgt")
+
+[node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -198
+script = ExtResource("4_hmkgt")
+
+[node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
+z_index = -197
+script = ExtResource("4_hmkgt")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+z_index = -60
+script = ExtResource("4_hmkgt")
+true_depth = true
+
+[node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=1882070094]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 40, 0, 40)
+script = ExtResource("5_ggqer")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=494692436]
+color = Color(0.23921569, 0.21176471, 0.32941177, 1)
+polygon = PackedVector2Array(0, 1140, 2400, 1140, 2400, 1200, 0, 1200)
+script = ExtResource("5_ggqer")
+solid = true
+outlined = true
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("4_hmkgt")
+
+[node name="600" type="Node2D" parent="Layers" unique_id=141837405]
+z_index = 201
+script = ExtResource("4_hmkgt")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=891041258]
+position = Vector2(200, 600)
+script = ExtResource("6_md8i7")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_f123h")]

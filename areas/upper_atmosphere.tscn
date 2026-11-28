@@ -17,8 +17,7 @@
 
 [sub_resource type="Resource" id="Resource_1ajlw"]
 script = ExtResource("2_nhr6r")
-background = Color(0.19995832, 0.0532374, 0.40226293, 1)
-background_strength = 74
+background_strength = 14
 foreground_strength = 20
 
 [node name="upper_atmosphere" type="Node2D" unique_id=1343575783]
@@ -27,7 +26,7 @@ Layers: the number a layer's name starts with is its depth (0 play, negative beh
 To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200)."
 script = ExtResource("1_7d24n")
 id = &"upper-atmosphere"
-title = "Upper atmosphere"
+title = "Biome Desert"
 size = Vector2(3600, 2400)
 atmosphere = SubResource("Resource_1ajlw")
 
@@ -110,29 +109,42 @@ script = ExtResource("4_cb4un")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=814271402]
-position = Vector2(120, 1200)
+[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=543701588]
+position = Vector2(300, 1200)
 script = ExtResource("6_pjt48")
 id = &"from-rail"
 
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=664251018]
+[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=56353158]
+position = Vector2(0, 200)
 script = ExtResource("7_f2xsg")
 to = &"rail"
 at = &"from-upper-atmosphere"
-size = Vector2(100, 2400)
+size = Vector2(200, 2000)
 
-[node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=21408818]
-position = Vector2(3480, 1200)
+[node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=2146977503]
+position = Vector2(3300, 1200)
 script = ExtResource("6_pjt48")
 id = &"from-wave"
 face = -1
 
-[node name="Exit_wave" type="Node2D" parent="Pieces" unique_id=337123510]
-position = Vector2(3500, 0)
+[node name="Exit_wave" type="Node2D" parent="Pieces" unique_id=1193020988]
+position = Vector2(3400, 200)
 script = ExtResource("7_f2xsg")
 to = &"wave"
 at = &"from-upper-atmosphere"
-size = Vector2(100, 2400)
+size = Vector2(200, 2000)
+
+[node name="Entrance_from_skyway_2" type="Node2D" parent="Pieces" unique_id=1137762186]
+position = Vector2(1890, 300)
+script = ExtResource("6_pjt48")
+id = &"from-skyway-2"
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1813561781]
+position = Vector2(200, 0)
+script = ExtResource("7_f2xsg")
+to = &"skyway"
+at = &"from-upper-atmosphere"
+size = Vector2(3200, 200)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

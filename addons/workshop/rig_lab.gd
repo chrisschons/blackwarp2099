@@ -50,7 +50,6 @@ var _target_pick: OptionButton
 var _sets_row: HBoxContainer
 var _live_row: HBoxContainer
 var _edit_rows: Array[Control] = []
-var _status: Label
 var _framed: bool = false
 
 
@@ -67,10 +66,6 @@ func _ready() -> void:
 	_build_bar()
 	_build_main()
 	_build_lower()
-	_status = Label.new()
-	_status.modulate = DIM
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(_status)
 	var ur: EditorUndoRedoManager = EditorInterface.get_editor_undo_redo()
 	ur.version_changed.connect(_queue_rebuild)
 	ur.history_changed.connect(_queue_rebuild)
@@ -232,9 +227,9 @@ func _build_lower() -> void:
 	_button(_live_row, "Reset", "reload", func() -> void: _rebuild = true)
 
 
+## Messages go to the toolbar's status line (no second status line under the panel).
 func _say(s: String) -> void:
-	if _status != null:
-		_status.text = s
+	view.call(&"say", s)
 
 
 # ---------------- the copy on the canvas ----------------

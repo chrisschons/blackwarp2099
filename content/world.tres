@@ -4,13 +4,17 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"upper-atmosphere", &"wave", &"town", &"room", &"down"])
+order = Array[StringName]([&"rail", &"upper-atmosphere", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean"])
 positions = {
+&"biome-jungle": Vector2(35, 150),
+&"biome-ocean": Vector2(199, 154),
 &"down": Vector2(579, 120),
 &"rail": Vector2(9, -12),
 &"room": Vector2(1812, 140),
+&"skyway": Vector2(593, -217),
+&"the-moon": Vector2(547, -520),
 &"town": Vector2(1512, 0),
-&"upper-atmosphere": Vector2(800, 0),
+&"upper-atmosphere": Vector2(780, -16),
 &"wave": Vector2(1244, 41)
 }
 start = &"rail"
@@ -23,6 +27,10 @@ links = Array[Dictionary]([{
 "room": &"rail",
 "to": &"down"
 }, {
+"at": &"from-rail",
+"room": &"rail",
+"to": &"skyway"
+}, {
 "at": &"from-upper-atmosphere",
 "room": &"upper-atmosphere",
 "to": &"rail"
@@ -30,6 +38,10 @@ links = Array[Dictionary]([{
 "at": &"from-upper-atmosphere",
 "room": &"upper-atmosphere",
 "to": &"wave"
+}, {
+"at": &"from-upper-atmosphere",
+"room": &"upper-atmosphere",
+"to": &"skyway"
 }, {
 "at": &"from-wave",
 "room": &"wave",
@@ -47,6 +59,10 @@ links = Array[Dictionary]([{
 "room": &"town",
 "to": &"wave"
 }, {
+"at": &"from-town",
+"room": &"town",
+"to": &"skyway"
+}, {
 "at": &"from-room",
 "room": &"room",
 "to": &"town"
@@ -54,4 +70,24 @@ links = Array[Dictionary]([{
 "at": &"start",
 "room": &"down",
 "to": &"rail"
+}, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"rail"
+}, {
+"at": &"from-skyway-2",
+"room": &"skyway",
+"to": &"upper-atmosphere"
+}, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"the-moon"
+}, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"town"
+}, {
+"at": &"from-the-moon",
+"room": &"the-moon",
+"to": &"skyway"
 }])

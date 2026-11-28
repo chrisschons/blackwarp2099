@@ -305,6 +305,59 @@ func test_rain_haze_adds_to_the_background() -> void:
 	assert_int(base.background_strength).is_equal(60)  # the base isn't changed
 
 
+func test_rain_darkens_the_day() -> void:
+	var d: WeatherDef = WeatherDef.new()
+	var day: AtmosphereDef = AtmosphereDef.new()
+	day.sun_strength = 1.0
+	assert_float(RainLook.darkness(d, 0.0)).is_equal(0.0)
+	assert_float(RainLook.darkness(d, 1.0)).is_equal_approx(d.darkness_max, 0.0001)
+	var wet: AtmosphereDef = RainLook.rained(day, 0.0, RainLook.darkness(d, 1.0), d)
+	var want: float = lerpf(1.0, d.storm_light, d.darkness_max)
+	assert_float(RainLook.daylight(wet)).is_equal_approx(want, 0.001)
+	assert_float(wet.light_shadow).is_greater(day.light_shadow)
+	assert_float(wet.sun_strength).is_less(day.sun_strength)
+	assert_float(wet.sky_top.a).is_greater(0.0)
+	# Harder rain is darker.
+	var light_rain: AtmosphereDef = RainLook.rained(day, 0.0, RainLook.darkness(d, 0.3), d)
+	assert_float(RainLook.daylight(light_rain)).is_greater(RainLook.daylight(wet))
+	assert_float(day.light_brightness).is_equal(1.0)  # the base isn't changed
+
+
+func test_rain_leaves_the_night_alone() -> void:
+	var d: WeatherDef = WeatherDef.new()
+	var night: AtmosphereDef = AtmosphereDef.new()
+	night.light_tint = Color(0.4, 0.45, 0.7)
+	var lum: float = RainLook.daylight(night)
+	assert_float(lum).is_less(d.storm_light)
+	var wet: AtmosphereDef = RainLook.rained(night, 0.0, 1.0, d)
+	assert_float(RainLook.daylight(wet)).is_equal_approx(lum, 0.0001)
+	assert_object(wet.light_tint).is_equal(night.light_tint)
+
+
+func test_screen_band_fades_in_with_heavy_rain() -> void:
+	var screen: RainBand = RainBand.defaults()[3]
+	assert_bool(screen.over_all).is_true()
+	assert_float(RainBand.fade(screen, 0.3)).is_equal(0.0)
+	assert_float(RainBand.fade(screen, 0.7)).is_between(0.01, 0.99)
+	assert_float(RainBand.fade(screen, 1.0)).is_equal(1.0)
+	assert_float(RainBand.fade(RainBand.defaults()[1], 0.1)).is_equal(1.0)
+	var s: Dictionary = RainLook.settings(null, 0.3, 0.0)
+	assert_float(RainLook.band(s, screen).density).is_equal(0.0)
+
+
+func test_rain_blur_grows_from_its_start() -> void:
+	var d: WeatherDef = WeatherDef.new()
+	assert_float(RainLook.blur(d, 0.0)).is_equal(0.0)
+	assert_float(RainLook.blur(d, d.blur_from)).is_equal(0.0)
+	assert_float(RainLook.blur(d, 1.0)).is_equal_approx(d.blur_max, 0.0001)
+	assert_float(RainLook.blur(d, 0.6)).is_less(RainLook.blur(d, 0.9))
+
+
+func test_rain_blur_draws_after_the_nearest_back_layer() -> void:
+	assert_int(Rain.blur_z([[-1000.0, -200], [-100.0, -197], [0.0, -60], [200.0, 200]])).is_equal(-197)
+	assert_that(Rain.blur_z([[0.0, -60], [200.0, 200]])).is_null()
+
+
 # ---------------- RN4: splashes, water, drips, sound; the water cut ----------------
 
 func test_splash_rate_grows_with_rain() -> void:

@@ -797,7 +797,7 @@ lines = PackedStringArray("I\'m waiting for something. I forget what.", "If it c
 portrait = ExtResource("13_npcwa")
 portrait_align = "bottom_right"
 
-[node name="Exit_room" type="Node2D" parent="Pieces" unique_id=1538180582]
+[node name="Exit_room" type="Node2D" parent="Pieces" unique_id=1985982014]
 position = Vector2(2960, 860)
 script = ExtResource("7_a0awo")
 to = &"room"
@@ -805,28 +805,28 @@ at = &"from-town"
 door = true
 label = "Go in"
 
-[node name="ActiveWhen" type="Node" parent="Pieces/Exit_room" unique_id=786688713]
+[node name="ActiveWhen" type="Node" parent="Pieces/Exit_room" unique_id=1736215142]
 process_mode = 1
 script = ExtResource("aw")
 when = 5
 hide = false
 
-[node name="Entrance_from_room" type="Node2D" parent="Pieces" unique_id=1882902504]
+[node name="Entrance_from_room" type="Node2D" parent="Pieces" unique_id=1499097164]
 position = Vector2(3000, 960)
 script = ExtResource("8_16p6i")
 id = &"from-room"
 
-[node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=128189806]
-position = Vector2(120, 800)
+[node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=2062629611]
+position = Vector2(300, 800)
 script = ExtResource("8_16p6i")
 id = &"from-wave"
 
-[node name="Exit_wave" type="Node2D" parent="Pieces" unique_id=1376068283]
-position = Vector2(0, 600)
+[node name="Exit_wave" type="Node2D" parent="Pieces" unique_id=839937025]
+position = Vector2(0, 200)
 script = ExtResource("7_a0awo")
 to = &"wave"
 at = &"from-town"
-size = Vector2(20, 400)
+size = Vector2(200, 800)
 
 [node name="ClosedSign" type="Label" parent="Pieces" unique_id=1840801977]
 offset_left = 2950.0
@@ -851,7 +851,7 @@ lines = PackedStringArray("Shops are shut. Go home, or go somewhere.", "Things w
 process_mode = 1
 script = ExtResource("aw")
 
-[node name="Entrance_inn" type="Node2D" parent="Pieces" unique_id=1996973305]
+[node name="Entrance_inn" type="Node2D" parent="Pieces" unique_id=630633154]
 position = Vector2(1280, 960)
 script = ExtResource("8_16p6i")
 id = &"inn"
@@ -870,6 +870,18 @@ then_at = &"inn"
 process_mode = 1
 script = ExtResource("aw")
 when = 6
+
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=98719696]
+position = Vector2(1511, 300)
+script = ExtResource("8_16p6i")
+id = &"from-skyway"
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1409667443]
+position = Vector2(200, 0)
+script = ExtResource("7_a0awo")
+to = &"skyway"
+at = &"from-town"
+size = Vector2(4400, 200)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

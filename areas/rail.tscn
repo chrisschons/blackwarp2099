@@ -29,8 +29,14 @@
 [ext_resource type="Script" uid="uid://c0dlq5waqx2i8" path="res://areas/pieces/active_when.gd" id="25_aw"]
 [ext_resource type="Resource" uid="uid://dbw7r3oka4k7n" path="res://content/effects/smoke-column.tres" id="26_smoke"]
 [ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="27_water"]
+[ext_resource type="Resource" uid="uid://e8lr85qg4ujy" path="res://content/effects/fall-foam.tres" id="28_v07yr"]
+[ext_resource type="Resource" uid="uid://cvrkuenncs0e8" path="res://content/effects/splash.tres" id="29_7aq15"]
 [ext_resource type="PackedScene" uid="uid://b4g0h3dl6wnx8" path="res://areas/terrain/float_rock_005.tscn" id="29_of17g"]
+[ext_resource type="Resource" uid="uid://cekiwwowbq8tc" path="res://content/effects/fall-landing.tres" id="30_ab44e"]
+[ext_resource type="Script" uid="uid://c14yuelgwmvq2" path="res://defs/fall_def.gd" id="31_ct1bj"]
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/terrain/float_rock_001.tscn" id="32_fvnig"]
+[ext_resource type="Resource" uid="uid://cc476vu516caa" path="res://content/effects/spray.tres" id="32_kmdmg"]
+[ext_resource type="Resource" uid="uid://bqwk6tlryea5j" path="res://content/effects/fall-spray.tres" id="33_1kp0n"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="33_m52kc"]
 [ext_resource type="Script" uid="uid://bhb1e5sf5vrat" path="res://areas/pieces/floater.gd" id="40_floater"]
 [ext_resource type="Texture2D" uid="uid://cwojic0y3h0ol" path="res://img/terrain/bone-1.png" id="41_bone1"]
@@ -61,6 +67,34 @@
 script = ExtResource("2_0guks")
 background = Color(0.9288364, 0.5422375, 0.8782504, 1)
 background_strength = 50
+
+[sub_resource type="Resource" id="Resource_7xgi0"]
+script = ExtResource("31_ct1bj")
+foam = Color(0.918, 0.973, 0.965, 1)
+base = Color(0, 0.35503322, 0.58213884, 1)
+base_alpha = 0.78
+top_fade = 0.0
+speed = 130.0
+accel = 601.0
+foam_layers = 2
+foam_cut = 0.66
+foam_width = 21.0
+foam_effect = ExtResource("28_v07yr")
+spray_effect = ExtResource("33_1kp0n")
+landing_effect = ExtResource("30_ab44e")
+band_rate = 13.0
+enter_effect = ExtResource("29_7aq15")
+body_foam_effect = ExtResource("28_v07yr")
+shot_effect = ExtResource("32_kmdmg")
+under_alpha = 0.23
+light = Color(0.624, 0.878, 0.902, 1)
+under_speed = 0.6
+brush_width = 32.0
+brush_out = 12.0
+brush_thin = 6.0
+brush_long = 90.0
+refract = 10.0
+refract_shear = 0.8
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_f7gxf"]
 shader = ExtResource("52_xrveq")
@@ -354,14 +388,41 @@ clear = 0.47
 foam_width = 6.0
 skim_height = 10.0
 
+[node name="RockFloatSkull" type="Sprite2D" parent="Layers/0 play" unique_id=1629165920]
+position = Vector2(6741.644, 172.62103)
+rotation = 0.52359873
+scale = Vector2(0.5873818, 0.5855806)
+texture = ExtResource("6_cdi6w")
+
 [node name="Waterfall" type="Node2D" parent="Layers/0 play" unique_id=2018889192]
-position = Vector2(6619, 362)
+position = Vector2(6553.4004, 395.011)
+scale = Vector2(0.6409792, 0.9999998)
 script = ExtResource("wf1_script")
-width = 470.0
+width = 250.0
 length = 585.0
 spread = 0.0
 lip_push = 0.0
 look = ExtResource("wf1_water")
+
+[node name="Waterfall2" type="Node2D" parent="Layers/0 play" unique_id=140808584]
+position = Vector2(6793.201, 202.57033)
+scale = Vector2(0.6409791, 1.119385)
+script = ExtResource("wf1_script")
+width = 75.0
+length = 585.0
+spread = 0.0
+lip_push = 0.0
+look = ExtResource("wf1_water")
+
+[node name="Waterfall3" type="Node2D" parent="Layers/0 play" unique_id=458819810]
+position = Vector2(6714.2617, 379.58594)
+scale = Vector2(0.6409791, 1.119385)
+script = ExtResource("wf1_script")
+width = 35.0
+length = 585.0
+spread = 0.0
+lip_push = 0.0
+look = SubResource("Resource_7xgi0")
 
 [node name="Bone_floating" type="Sprite2D" parent="Layers/0 play" unique_id=250043281]
 position = Vector2(1800, 808)
@@ -455,12 +516,6 @@ texture = ExtResource("54_occ_front")
 script = ExtResource("55_occluder")
 mode = 2
 
-[node name="RockFloatSkull" type="Sprite2D" parent="Layers/200" unique_id=1629165920]
-position = Vector2(6036.173, 690.9479)
-rotation = 0.5235988
-scale = Vector2(0.5873818, 0.5855806)
-texture = ExtResource("6_cdi6w")
-
 [node name="LampLight" type="PointLight2D" parent="Layers/200" unique_id=181057237]
 position = Vector2(7023.9995, 270.00006)
 scale = Vector2(1.228126, 1.0437499)
@@ -517,22 +572,22 @@ texture = ExtResource("16_7x3me")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=984489123]
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1583703208]
 position = Vector2(6513, 384)
 script = ExtResource("6_gejbu")
 
-[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1112776842]
-position = Vector2(7080, 600)
+[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1350945235]
+position = Vector2(6900, 600)
 script = ExtResource("6_gejbu")
 id = &"from-upper-atmosphere"
 face = -1
 
-[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=745504912]
-position = Vector2(7100, 0)
+[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1738670625]
+position = Vector2(7000, 200)
 script = ExtResource("7_tcy1h")
 to = &"upper-atmosphere"
 at = &"from-rail"
-size = Vector2(100, 900)
+size = Vector2(200, 500)
 
 [node name="Npc_sequins" type="Node2D" parent="Pieces" unique_id=1619664911]
 position = Vector2(260, 520)
@@ -569,12 +624,24 @@ position = Vector2(3700, 440)
 script = ExtResource("56_thing")
 def = ExtResource("57_test_npc")
 
-[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=952099986]
+[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=676950499]
 position = Vector2(6058, 583)
 script = ExtResource("7_tcy1h")
 to = &"down"
 at = &"start"
 door = true
+
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=21686200]
+position = Vector2(5830, 300)
+script = ExtResource("6_gejbu")
+id = &"from-skyway"
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1156473792]
+position = Vector2(200, 0)
+script = ExtResource("7_tcy1h")
+to = &"skyway"
+at = &"from-rail"
+size = Vector2(6800, 200)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

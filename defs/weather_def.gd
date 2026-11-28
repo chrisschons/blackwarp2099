@@ -46,6 +46,24 @@ extends Resource
 @export var edge: Color = Color(0.9, 0.92, 0.97, 0.6)
 @export_range(0, 4, 0.1, "suffix:px") var edge_width: float = 0.8
 
+@export_group("Sky")
+## How far a full rain pulls the light toward `storm_light` (RainLook.darkness: × smoothstep of
+## the rain). 0: the rain never darkens the light.
+@export_range(0, 1, 0.01) var darkness_max: float = 0.8
+## How bright the light gets under the heaviest rain (the light step's luminance; day is about 1).
+## Light already this dark or darker (night, caves) is left as it is, so rain darkens the day only.
+@export_range(0, 1, 0.01) var storm_light: float = 0.55
+## The storm's colour on the light (multiplied into the tint), the darks it deepens toward, how
+## much they deepen, and the grey the sky turns. All weighted by how much day there is to darken.
+@export var storm_tint: Color = Color(0.8, 0.86, 0.94)
+@export var storm_shadow: Color = Color(0.08, 0.1, 0.16, 1)
+@export_range(0, 1, 0.01) var storm_shade: float = 0.35
+@export var storm_sky: Color = Color(0.5, 0.55, 0.62)
+## The layers behind the play layer (depth < 0) blur by up to this much at rain 1 (px at 720 high),
+## from `blur_from` on (RainLook.blur).
+@export_range(0, 12, 0.1, "suffix:px") var blur_max: float = 2.5
+@export_range(0, 1, 0.01) var blur_from: float = 0.25
+
 @export_group("Sheets")
 ## Above this `rain`, the gusts carry sheets: density and lean × the gust factor, growing to
 ## `sheet_max` at rain 1 (RainLook.sheet_strength).

@@ -118,9 +118,11 @@ var _outlined: Dictionary = {}  ## DepthLayer → Array[AreaShape] with outlines
 const AIR_EASE: float = 0.6
 var _air_zone: ZoomZone
 var _air_k: float = 0.0
-var _air_drawn: Array = [null, -1.0, -1.0]  ## the zone, k and rain haze last put on the layers
+var _air_drawn: Array = [null, -1.0, -1.0, -1.0]  ## the zone, k, rain haze and darkness last put on the layers
 ## The rain's haze in use (RainLook.haze_add, in steps of HAZE_STEP).
 var _haze_drawn: float = 0.0
+## The rain's darkness in use (RainLook.darkness, in steps of HAZE_STEP).
+var _dark_drawn: float = 0.0
 ## The rain haze moves this much before the look is redrawn.
 const HAZE_STEP: float = 0.01
 var _default_air: AtmosphereDef
@@ -291,11 +293,15 @@ func _ease_air(delta: float) -> void:
 			_air_zone = want
 	elif _air_zone != null:
 		_air_k = minf(1.0, _air_k + delta / AIR_EASE)
-	var haze: float = snappedf(RainLook.haze_add(weather_now(), rain_now()), HAZE_STEP)
-	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k) and is_equal_approx(_air_drawn[2], haze):
+	var rain: float = rain_now()
+	var haze: float = snappedf(RainLook.haze_add(weather_now(), rain), HAZE_STEP)
+	var dark: float = snappedf(RainLook.darkness(weather_now(), rain), HAZE_STEP)
+	if _air_drawn[0] == _air_zone and is_equal_approx(_air_drawn[1], _air_k) and is_equal_approx(_air_drawn[2], haze) \
+			and is_equal_approx(_air_drawn[3], dark):
 		return
-	_air_drawn = [_air_zone, _air_k, haze]
+	_air_drawn = [_air_zone, _air_k, haze, dark]
 	_haze_drawn = haze
+	_dark_drawn = dark
 	show_air(_air_zone.atmosphere if _air_zone != null else air(), _air_k)
 
 
@@ -305,7 +311,7 @@ func _follow_time() -> void:
 		return
 	if absf(angle_difference(WorldTime.hour() * TAU / 24.0, _time_hour * TAU / 24.0)) * 24.0 / TAU >= TIME_STEP:
 		_time_air = null
-		_air_drawn = [null, -1.0, -1.0]
+		_air_drawn = [null, -1.0, -1.0, -1.0]
 
 
 ## Depth areas: the followed height eases toward the player's (or the view's middle); when the
@@ -320,7 +326,7 @@ func _follow_depth(delta: float) -> void:
 	var at: Array = _depth_at(_depth_y)
 	if at[0] != _depth_drawn[0] or at[1] != _depth_drawn[1] or not is_equal_approx(at[2], _depth_drawn[2]):
 		_depth_air = null
-		_air_drawn = [null, -1.0, -1.0]
+		_air_drawn = [null, -1.0, -1.0, -1.0]
 
 
 ## The height the depth look follows now (world y in the area; NAN: nothing to follow).
@@ -375,7 +381,7 @@ func glow_now() -> float:
 func show_air(to: AtmosphereDef, w: float) -> void:
 	HitchLog.note(&"air", "redraw")
 	var now: AtmosphereDef = air() if w <= 0.0 else (to if w >= 1.0 else AtmosphereDef.mix(air(), to, w))
-	now = RainLook.rained(now, _haze_drawn)
+	now = RainLook.rained(now, _haze_drawn, _dark_drawn, weather_now())
 	for layer: Node in _air_mats:
 		AtmosphereDef.set_look(_air_mats[layer], now.look(depth_of(layer)))
 		if layer is Backdrop:
@@ -483,7 +489,7 @@ func apply_air() -> void:
 	for root: CanvasItem in play_roots(self):
 		light_tree(root, _play_mat, true)
 		_play_roots[root] = true
-	_air_drawn = [null, -1.0, -1.0]
+	_air_drawn = [null, -1.0, -1.0, -1.0]
 
 
 ## The play layer's top items under `n`: depth-0 layers, and every other CanvasItem branch that

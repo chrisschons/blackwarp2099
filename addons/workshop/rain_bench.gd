@@ -25,7 +25,6 @@ var _box: Control
 var _sky: ColorRect
 var _art: TextureRect
 var _back: OptionButton
-var _readout: Label
 var _rain_label: Label
 var _sliders: Dictionary = {}  ## key → HSlider
 var _bands: Array = []  ## Rain.Band
@@ -152,9 +151,6 @@ func _build() -> void:
 		_box.add_child(r)
 		_rects.append(r)
 
-	_readout = _label("")
-	_readout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(_readout)
 
 
 func _row() -> HBoxContainer:
@@ -246,7 +242,8 @@ func _process(delta: float) -> void:
 		band.mat.set_shader_parameter(&"color", haze)
 		band.mat.set_shader_parameter(&"amount", HAZE[i])
 	var s: Dictionary = RainLook.settings(_def, rain, Area.wind_from(wind, area.get_center(), t).x, bias)
-	_readout.text = RainLook.describe(s) + "\nwind across now %.0f px/s (storm +%.0f)   sheets %.2f%s" % [
+	# The derived numbers, on hover over the preview (they were a panel under it).
+	_box.tooltip_text = RainLook.describe(s) + "\nwind across now %.0f px/s (storm +%.0f)   sheets %.2f%s" % [
 		Area.wind_from(wind, area.get_center(), t).x, _def.wind_boost * minf(level, 1.0),
 		RainLook.sheet_strength(_def, rain), "   gust passing" if _gust_on else ""]
 

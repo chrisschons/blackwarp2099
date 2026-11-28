@@ -280,7 +280,7 @@ func _build_readouts() -> void:
 	_procs.custom_minimum_size.x = 140
 	_frame = Label.new()
 	_frame.modulate = DIM
-	_frame.text = "Demo isn't running."
+	_frame.visible = false  # until Demo sends numbers (the toolbar's dot says whether it runs)
 	box.add_child(_frame)
 
 
@@ -294,5 +294,6 @@ func _on_stats(d: Dictionary) -> void:
 	for id: Variant in p:
 		parts.append("%s %d" % [id, p[id]])
 	_procs.text = ", ".join(parts) if not parts.is_empty() else ("—" if a.is_empty() else "none")
+	_frame.visible = true
 	_frame.text = "Demo: %.2f ms a frame, %d fps, %.1f s since the last reset" % [float(d.get("frame_ms", 0.0)),
 		int(d.get("fps", 0)), float(a.get("time", 0.0))]

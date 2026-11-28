@@ -172,9 +172,7 @@ func _build() -> void:
 	box.add_child(marks)
 	_pic.set_meta(&"marks", marks)
 
-	var help: Label = _label(HELP)
-	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	add_child(help)
+	box.tooltip_text = HELP
 
 
 ## Weight, mirror and depth for the time-of-day mode (they edit LightBenchDef).

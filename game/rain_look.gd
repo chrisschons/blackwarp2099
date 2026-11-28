@@ -152,6 +152,7 @@ static func settings(def: WeatherDef, rain: float, wind_x: float, bias: float = 
 		"rain": rain, "size": size(d, rain, bias), "density": density(d, rain), "fall_speed": speed,
 		"length": length(speed, d.shutter), "thickness": thickness(d, rain, bias), "opacity": opacity(d, rain, bias),
 		"drift": drift(d, rain, bias), "slant": lean, "splash_rate": splash_rate(d, rain), "haze": haze_add(d, rain),
+		"darkness": darkness(d, rain), "blur": blur(d, rain),
 		"ink": d.ink, "edge": d.edge, "edge_width": d.edge_width, "shutter": d.shutter,
 	}
 
@@ -181,9 +182,10 @@ static func sheet_strength(def: WeatherDef, rain: float) -> float:
 ## The settings for one depth band: its multipliers, its opacity never over its cap.
 static func band(s: Dictionary, b: RainBand) -> Dictionary:
 	var out: Dictionary = s.duplicate()
-	out.density = minf(1.0, s.density * b.density)
+	var f: float = RainBand.fade(b, float(s.get("rain", 1.0)))
+	out.density = minf(1.0, s.density * b.density) * f
 	out.thickness = s.thickness * b.thickness
-	out.opacity = minf(s.opacity * b.opacity, b.opacity_max)
+	out.opacity = minf(s.opacity * b.opacity, b.opacity_max) * f
 	out.shutter = s.shutter * b.length
 	out.length = s.length * b.length
 	out.soft = b.soft
@@ -192,20 +194,72 @@ static func band(s: Dictionary, b: RainBand) -> Dictionary:
 	return out
 
 
-## The area's air with the rain's haze on top: `haze` more background haze (0–1 of full) and a
-## little less colour; `darkness` (0 for now; clouds later) dims the light.
-static func rained(base: AtmosphereDef, haze: float, darkness: float = 0.0) -> AtmosphereDef:
+## How dark the rain makes the light (0–1 of the way to the weather's `storm_light`).
+static func darkness(def: WeatherDef, rain: float) -> float:
+	return _def(def).darkness_max * smoothstep(0.0, 1.0, clampf(rain, 0.0, 1.0))
+
+
+## How much the layers behind the play layer blur (px at 720 high): 0 up to `blur_from`.
+static func blur(def: WeatherDef, rain: float) -> float:
+	var d: WeatherDef = _def(def)
+	if rain <= d.blur_from:
+		return 0.0
+	return d.blur_max * clampf((rain - d.blur_from) / maxf(1.0 - d.blur_from, 0.0001), 0.0, 1.0)
+
+
+## How bright an atmosphere's light step is: the tint's luminance × the light gradient's (its
+## middle) × the brightness. A plain day is 1.
+static func daylight(a: AtmosphereDef) -> float:
+	var lum: float = a.light_tint.get_luminance() * a.light_brightness
+	if a.light_gradient != null:
+		lum *= a.light_gradient.sample(0.5).get_luminance()
+	return lum
+
+
+## How much day there is for the rain to darken: 0 at `storm_light` or darker, 1 at full day.
+static func day_share(lum: float, storm_light: float) -> float:
+	return clampf((lum - storm_light) / maxf(1.0 - storm_light, 0.01), 0.0, 1.0)
+
+
+const SKY_FIELDS: Array[StringName] = [&"sky_top", &"sky_middle", &"sky_horizon"]
+
+
+## The area's air with the rain on top: `haze` more background haze (0–1 of full) and a little
+## less colour; `darkness` (RainLook.darkness) pulls bright light down toward the weather's
+## `storm_light`, greys the tint, deepens the darks, dims the sun and greys the sky. Light already
+## at or under `storm_light` (night, caves) keeps its brightness and colour.
+static func rained(base: AtmosphereDef, haze: float, darkness: float = 0.0, def: WeatherDef = null) -> AtmosphereDef:
 	if haze <= 0.0 and darkness <= 0.0:
 		return base
 	var out: AtmosphereDef = base.duplicate()
 	out.background_strength = mini(100, base.background_strength + roundi(haze * 100.0))
 	out.light_saturation = base.light_saturation * (1.0 - 0.6 * haze)
-	out.light_brightness = base.light_brightness * (1.0 - 0.5 * clampf(darkness, 0.0, 1.0))
+	var dark: float = clampf(darkness, 0.0, 1.0)
+	if dark <= 0.0:
+		return out
+	var d: WeatherDef = _def(def)
+	var lum: float = daylight(base)
+	var w: float = dark * day_share(lum, d.storm_light)
+	if w <= 0.0:
+		return out
+	out.light_tint = base.light_tint.lerp(base.light_tint * d.storm_tint, w)
+	out.light_shadow = lerpf(base.light_shadow, maxf(base.light_shadow, d.storm_shade), w)
+	out.shadow_color = base.shadow_color.lerp(d.storm_shadow, w)
+	out.sun_strength = base.sun_strength * (1.0 - w)
+	for f: StringName in SKY_FIELDS:
+		var c: Color = base.get(f)
+		var rgb: Color = Color(c.r, c.g, c.b).lerp(d.storm_sky, w) if c.a > 0.0 else d.storm_sky
+		out.set(f, Color(rgb, maxf(c.a, w)))
+	# The brightness lands the light on its target, counting what the tint already took.
+	var target: float = lerpf(lum, d.storm_light, dark)
+	var tinted: float = daylight(out)
+	if tinted > 0.0001:
+		out.light_brightness = base.light_brightness * target / tinted
 	return out
 
 
 ## The bench's and the HUD's readout of the settings.
 static func describe(s: Dictionary) -> String:
-	return "rain %.2f   size %.2f   density %.2f   fall %d px/s   streak %.0f px   thick %.1f px   opacity %.2f   lean %.1f°   splash %.1f   haze +%.2f" % [
+	return "rain %.2f   size %.2f   density %.2f   fall %d px/s   streak %.0f px   thick %.1f px   opacity %.2f   lean %.1f°   splash %.1f   haze +%.2f   dark %.2f   blur %.1f px" % [
 		s.rain, s.size, s.density, roundi(s.fall_speed), s.length, s.thickness, s.opacity, rad_to_deg(s.slant),
-		s.splash_rate, s.haze]
+		s.splash_rate, s.haze, s.get("darkness", 0.0), s.get("blur", 0.0)]

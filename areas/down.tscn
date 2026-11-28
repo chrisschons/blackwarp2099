@@ -132,6 +132,7 @@ script = ExtResource("5_ww5g4")
 outlined = true
 
 [node name="RightLedge" type="Polygon2D" parent="Layers/0 play" unique_id=1180640293]
+position = Vector2(0, -1287.6975)
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
 polygon = PackedVector2Array(620, 2240, 700, 2240, 716, 2330, 1070, 2330, 1084, 2240, 1100, 2240, 1100, 2400, 700, 2400, 640, 2300)
 script = ExtResource("5_ww5g4")
@@ -139,8 +140,10 @@ solid = true
 outlined = true
 
 [node name="OilLip" type="Polygon2D" parent="Layers/0 play" unique_id=1129072707]
+position = Vector2(-7.000004, -1368)
+scale = Vector2(0.99999994, 0.99999994)
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(960, 1930, 1100, 1930, 1100, 1975, 990, 1975, 965, 1958)
+polygon = PackedVector2Array(960, 1930, 1100, 1930, 1100, 1975, 1062.1401, 1967.1293, 990, 1975, 965, 1958)
 script = ExtResource("5_ww5g4")
 solid = true
 outlined = true
@@ -173,15 +176,16 @@ script = ExtResource("4_ut60c")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=891041258]
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1003710597]
 position = Vector2(523, 216)
 script = ExtResource("6_oaxhq")
 
-[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=1134116142]
+[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=459571608]
+position = Vector2(200, 0)
 script = ExtResource("7_ao0wv")
 to = &"rail"
 at = &"start"
-size = Vector2(1100, 150)
+size = Vector2(700, 200)
 
 [node name="PlayerLight" type="PointLight2D" parent="Pieces" unique_id=2057311685]
 position = Vector2(523, 216)
@@ -266,33 +270,39 @@ effect = ExtResource("17_haze")
 cap = 60
 
 [node name="OilPool" type="Node2D" parent="Pieces" unique_id=228290989]
+position = Vector2(0, -1291.1777)
+scale = Vector2(0.9999998, 0.9999998)
 script = ExtResource("18_water")
 left = 700.0
 right = 1084.0
 surface_y = 2252.0
 depth = 80.0
-surface_color = Color(0.06, 0.045, 0.08, 1)
+surface_color = Color(0.101960786, 0, 0.16078432, 1)
 deep_color = Color(0.02, 0.015, 0.03, 1)
 deep_at = 70.0
 cel = true
 clear = 0.2
 clear_deep = 0.08
-foam_color = Color(0.62, 0.34, 0.88, 1)
+foam_color = Color(0, 0, 0, 1)
 foam_width = 4.0
+space_from = ExtResource("22_oilfall")
+star_refract = 1.0
 
 [node name="OilFall" type="Node2D" parent="Pieces" unique_id=1462266368]
-position = Vector2(975, 1945)
-scale = Vector2(-1, 1)
+position = Vector2(993.3721, 596.3546)
+rotation = 3.1415925
+scale = Vector2(1, -1.0182287)
 script = ExtResource("21_fall")
-width = 36.0
-spread = 14.0
-lip_push = 10.0
+width = 192.0
+length = 10.0
+spread = 0.0
+lip_push = 0.0
 look = ExtResource("22_oilfall")
 
 [node name="OilFall2" type="Node2D" parent="Pieces" unique_id=598457129]
-position = Vector2(756, 113)
+position = Vector2(727.3817, 417.265)
 rotation = 3.1415925
-scale = Vector2(1.0000001, -1.0000001)
+scale = Vector2(1, -1)
 script = ExtResource("21_fall")
 width = 75.0
 length = 264.0
@@ -322,7 +332,7 @@ color = Color(0.1, 0.1, 0.12, 0.4)
 polygon = PackedVector2Array(40, 1140, 90, 1124, 190, 1118, 300, 1121, 390, 1128, 420, 1140, 300, 1146, 150, 1146)
 
 [node name="Tear" type="Node2D" parent="Pieces" unique_id=6026660]
-position = Vector2(560, 820)
+position = Vector2(849.1538, 860.2301)
 script = ExtResource("24_tear")
 size = Vector2(380, 380)
 open_amount = 0.75

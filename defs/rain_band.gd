@@ -21,6 +21,11 @@ extends Resource
 ## The shader's grid (px in the band): one drop per cell at most.
 @export var cell: Vector2 = Vector2(9, 90)
 @export var pattern_seed: float = 0.0
+## The band fades in from this `rain` (0: always there) to full at `full` (RainBand.fade).
+@export_range(0, 1, 0.01) var from: float = 0.0
+@export_range(0, 1, 0.01) var full: float = 1.0
+## Draws over everything (the play layer and the foreground too), not just in front of its depth.
+@export var over_all: bool = false
 
 
 static func make(d: float, dens: float, thick: float, opac: float, cap: float, cell_size: Vector2, s: float) -> RainBand:
@@ -35,7 +40,17 @@ static func make(d: float, dens: float, thick: float, opac: float, cap: float, c
 	return b
 
 
-## Far (fine, faint, dense, hazed), mid (behind the play layer) and near (thick, few, soft, dark).
+## How much of the band shows at this `rain`: 0 up to `from`, 1 from `full` on, smooth between.
+static func fade(b: RainBand, rain: float) -> float:
+	if b.from <= 0.0:
+		return 1.0
+	if rain <= b.from:
+		return 0.0
+	return smoothstep(b.from, maxf(b.full, b.from + 0.0001), rain)
+
+
+## Far (fine, faint, dense, hazed), mid (behind the play layer), near (thick, few, soft, dark) and
+## the heavy-rain screen: over everything, half the mid band's drops, fading in from rain 0.5.
 static func defaults() -> Array[RainBand]:
 	var far: RainBand = make(-800.0, 1.5, 0.6, 0.6, 1.0, Vector2(7, 70), 11.0)
 	far.length = 0.8
@@ -43,4 +58,10 @@ static func defaults() -> Array[RainBand]:
 	var near: RainBand = make(200.0, 0.2, 2.2, 1.0, 0.5, Vector2(16, 160), 37.0)
 	near.soft = 1.0
 	near.ink_dark = 0.5
-	return [far, mid, near]
+	var screen: RainBand = make(400.0, 0.5, 1.6, 0.9, 0.45, Vector2(12, 120), 53.0)
+	screen.soft = 0.6
+	screen.ink_dark = 0.3
+	screen.from = 0.5
+	screen.full = 0.85
+	screen.over_all = true
+	return [far, mid, near, screen]

@@ -192,29 +192,30 @@ script = ExtResource("5_n60de")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1103064904]
-position = Vector2(120, 540)
+[node name="Entrance_from_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=818942424]
+position = Vector2(300, 540)
 script = ExtResource("6_go6pi")
 id = &"from-upper-atmosphere"
 
-[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=1461182608]
+[node name="Exit_upper_atmosphere" type="Node2D" parent="Pieces" unique_id=244018846]
+position = Vector2(0, 200)
 script = ExtResource("7_tqkw6")
 to = &"upper-atmosphere"
 at = &"from-wave"
-size = Vector2(100, 1080)
+size = Vector2(200, 680)
 
-[node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=1531828916]
-position = Vector2(1800, 540)
+[node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=280407108]
+position = Vector2(1620, 540)
 script = ExtResource("6_go6pi")
 id = &"from-town"
 face = -1
 
-[node name="Exit_town" type="Node2D" parent="Pieces" unique_id=1419144851]
-position = Vector2(1820, 0)
+[node name="Exit_town" type="Node2D" parent="Pieces" unique_id=1731286684]
+position = Vector2(1720, 200)
 script = ExtResource("7_tqkw6")
 to = &"town"
 at = &"from-wave"
-size = Vector2(100, 1080)
+size = Vector2(200, 680)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

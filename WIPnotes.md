@@ -1,4 +1,5 @@
 ongoing trains of thought
+- rain should effect world tint and shade, if raining during the day it gets dark
 - note, i turned a waterfall 90 degress, it will make a greate weapon or super effect, or boss attack
 - next up, clean up levels, 
 - set up skyway, hollowearth, and a few biomes (
@@ -14,12 +15,7 @@ in space upper atmosphere, should terrain be influenced by shots? slight rotatio
 - oil shimmering effect
 - screen space space/dimensional effect on a halftone metablob. dripping maybes
 
-- quake needs clouds removed
-- no debris for bombs, or lessen chance of debris, tbd what might trigger debris
-- level flag for whether there should be debris? example space level?
-- ink xp tracking off.
-- rp-texture error still triggereing
-- remove level? - less health, build in regeneration
+
 - no joypad confirm/enter for menus
 
 - taken! copy taken effect, reuse enemies with cool effect
@@ -35,9 +31,7 @@ in space upper atmosphere, should terrain be influenced by shots? slight rotatio
   - castlevania
   - drone electronic
 
-- ditch 2 person npc screen, just the npc facing us
-
-- drill spears need to be more like old drill launcher. bring back plain drill
+- l
 
 - boost, include chance to dodge, invulnerable, cooldown when in hazardous or combat scenes?
 
