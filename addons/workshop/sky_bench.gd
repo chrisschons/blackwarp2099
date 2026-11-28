@@ -208,7 +208,6 @@ func _process(delta: float) -> void:
 	m.set_shader_parameter(&"star_fade", look.star_fade)
 	m.set_shader_parameter(&"glow_color", look.sky_glow)
 	m.set_shader_parameter(&"glow_height", look.sky_glow_height)
-	m.set_shader_parameter(&"star_offset", Vector2((float(day) * 24.0 + hour) * 0.12, 0.0))
 	var u: Dictionary = SkyBody.uniforms(_bodies, hour, day, HORIZON, clampf(look.stars * 1.6, 0.0, 1.0))
 	if _phase.button_pressed:
 		var info: Array = u.body_info

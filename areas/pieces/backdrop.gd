@@ -48,8 +48,6 @@ const DEFAULT_DEPTH: float = -1000.0
 @export var star_halftone: bool = false
 ## A faint diagonal band of denser stars (0: off).
 @export_range(0, 1, 0.01) var star_band: float = 0.0
-## How far the stars wheel per hour (screen heights).
-@export_range(0, 1, 0.005) var star_wheel: float = 0.12
 @export_subgroup("Shooting stars")
 ## Per minute at full night (× the look's star strength: none by day).
 @export_range(0, 30, 0.1) var meteor_rate: float = 3.0
@@ -250,12 +248,7 @@ func _sky_pass(delta: float) -> void:
 	m.set_shader_parameter(&"star_density", star_density)
 	m.set_shader_parameter(&"star_halftone", star_halftone)
 	m.set_shader_parameter(&"star_band", star_band)
-	var cam: Vector2 = Vector2.ZERO
-	var room: Area = get_parent() as Area
-	if room != null and not Engine.is_editor_hint() and is_inside_tree():
-		cam = room.view_rect().get_center() / maxf(vp.y, 1.0) * 0.004
-	var hours: float = float(day) * 24.0 + tm.x
-	m.set_shader_parameter(&"star_offset", Vector2(hours * star_wheel, 0.0) + cam)
+	m.set_shader_parameter(&"star_offset", Vector2.ZERO)  # a static field, fixed to the screen
 	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, horizon, clampf(st * 1.6, 0.0, 1.0))
 	for k: String in u:
 		m.set_shader_parameter(StringName(k), u[k])
