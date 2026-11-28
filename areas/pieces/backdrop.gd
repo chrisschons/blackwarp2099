@@ -7,8 +7,10 @@ extends CanvasLayer
 ## Named by depth like a layer (`-1000 sky`, `-700 sky`); without a number it counts as -1000. The
 ## area's atmosphere tints the sky colour and the picture alike, as for any layer at that depth.
 ## The sky pass (plans/sky.md SK3, SK5, SK6; fx/sky.gdshader) draws between the two, untinted, over
-## the whole screen: the sun and moons (`bodies`, going down past the bottom edge), the stars (the
-## look's `stars`), the low glow and shooting stars. No horizon: that is the area's art, in front.
+## the whole screen: the sun and moons (`bodies`), the stars (the look's `stars`), the low glow and
+## shooting stars. With a horizon (`horizon_on`, at `horizon_y` in the area, e.g. the water level)
+## the bodies set onto it and nothing is drawn below it (underwater is the area's own art); without
+## one the sky covers the screen and the bodies go down past its bottom edge.
 ## While a body is up it aims the area's rim light (`bodies_aim_light`) and sets the `sky_light`
 ## shader global that clouds read for their silver linings.
 
@@ -39,6 +41,20 @@ const DEFAULT_DEPTH: float = -1000.0
 ## The sun and moons (content/sky/), at most 3. They go down past the screen's bottom edge (the
 ## art in front hides them first).
 @export var bodies: Array[SkyBodyDef] = []
+## A horizon in the area: the bodies set onto it (so its height sets where the sun is at sunset) and
+## the backdrop stops there: nothing below it.
+@export var horizon_on: bool = false:
+	set(v):
+		horizon_on = v
+		_redraw_area()
+## The horizon's height in the area (px, the play layer's space: the ocean's water surface).
+@export var horizon_y: float = 0.0:
+	set(v):
+		horizon_y = v
+		_redraw_area()
+## How far above the horizon the bodies' paths start (screen heights): how high they ride at the
+## top of their way.
+@export_range(0.1, 2.0, 0.01) var sky_arc: float = 0.78
 ## While a body is up, it aims the area's rim light (from the body toward the screen's middle).
 @export var bodies_aim_light: bool = true
 ## The day the editor shows the moons at (their phases and set times).
@@ -57,7 +73,9 @@ const DEFAULT_DEPTH: float = -1000.0
 ## Their angle below the horizontal: from 15° to 15° + this.
 @export_range(0, 60, 1, "suffix:°") var meteor_angle_range: float = 35.0
 
-var _fill: TextureRect  ## the sky: a vertical gradient (one colour when the air sets no sky)
+var _clip: Control  ## holds the sky colour and the picture, cut off at the horizon
+var _top: ColorRect  ## the sky's top colour above the gradient (when the horizon is below the screen)
+var _fill: TextureRect  ## the sky: a vertical gradient one screen tall ending at the horizon
 var _grad: Gradient
 var _sky: Array[Color] = []  ## [top, middle, horizon] from the area's air; empty: `color`
 var _pic: Sprite2D
@@ -69,6 +87,40 @@ var _meteors: Dictionary = { "events": [], "next": -1.0, "n": 0, "seed": 1 }
 var _meteor_clock: float = 0.0
 
 const SKY_SHADER: Shader = preload("res://fx/sky.gdshader")
+
+## The horizon's screen height (share, from the top) for its global y `gy` and the world rect the
+## camera shows.
+static func horizon_uv(gy: float, view: Rect2) -> float:
+	return (gy - view.position.y) / maxf(view.size.y, 0.001)
+
+
+## The horizon's screen height now (share from the top; NAN without a horizon). The editor: as the
+## backdrop draws there, a screen at the area's origin.
+func horizon_now() -> float:
+	if not horizon_on:
+		return NAN
+	var room: Node2D = get_parent() as Node2D
+	var gy: float = room.to_global(Vector2(0.0, horizon_y)).y if room != null else horizon_y
+	if Engine.is_editor_hint() or room == null or not (room is Area) or not room.is_inside_tree():
+		var origin: float = room.global_position.y if room != null else 0.0
+		return horizon_uv(gy, Rect2(Vector2(0.0, origin), _screen()))
+	return horizon_uv(gy, (room as Area).view_rect())
+
+
+## The bodies' path on screen: (top, bottom) as shares of the screen height. With a horizon they end
+## on it, starting `sky_arc` above; without, from the top to below the bottom edge.
+func body_path() -> Vector2:
+	var h: float = horizon_now()
+	if is_nan(h):
+		return Vector2(0.0, BODY_SET)
+	return Vector2(h - sky_arc, h)
+
+
+func _redraw_area() -> void:
+	var a: Node = get_parent()
+	if a != null and a.has_method(&"redraw_bounds"):
+		a.call(&"redraw_bounds")
+
 
 ## The depth, from the name (DEFAULT_DEPTH without a number).
 var depth: float:
@@ -103,6 +155,7 @@ func _ready() -> void:
 func tint(m: ShaderMaterial) -> void:
 	_mat = m
 	_build()
+	_top.material = m
 	_fill.material = m
 	_pic.material = m
 
@@ -147,6 +200,7 @@ func _paint() -> void:
 		return
 	var c: Array[Color] = sky_colors()
 	_grad.colors = PackedColorArray([c[0], c[1], c[2]])
+	_top.color = c[0]
 
 
 func _build() -> void:
@@ -160,14 +214,20 @@ func _build() -> void:
 	tex.height = 256
 	tex.fill_from = Vector2(0, 0)
 	tex.fill_to = Vector2(0, 1)
-	_paint()
+	_clip = Control.new()
+	_clip.clip_contents = true
+	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_clip, false, INTERNAL_MODE_FRONT)
+	_top = ColorRect.new()
+	_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_clip.add_child(_top)
 	_fill = TextureRect.new()
 	_fill.texture = tex
 	_fill.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_fill.stretch_mode = TextureRect.STRETCH_SCALE
-	_fill.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_fill, false, INTERNAL_MODE_FRONT)
+	_clip.add_child(_fill)
+	_paint()
 	_sky_mat = ShaderMaterial.new()
 	_sky_mat.shader = SKY_SHADER
 	_sky_rect = ColorRect.new()
@@ -178,10 +238,12 @@ func _build() -> void:
 	_pic = Sprite2D.new()
 	_pic.centered = false
 	_pic.texture = texture
-	add_child(_pic, false, INTERNAL_MODE_FRONT)
+	_clip.add_child(_pic)
+	_layout()
 
 
 func _process(delta: float) -> void:
+	_layout()
 	_sky_pass(delta)
 	_pic.visible = texture != null
 	if texture == null:
@@ -201,6 +263,21 @@ func _process(delta: float) -> void:
 			f.y = clampf(view.position.y / (room.size.y - view.size.y), 0.0, 1.0)
 	_pic.scale = Vector2(k, k)
 	_pic.position = -(size - vp) * f
+
+
+## Cuts the sky colour and the picture off at the horizon; the gradient runs one screen tall down to
+## it (the top colour above), so the horizon colour always meets the horizon.
+func _layout() -> void:
+	var vp: Vector2 = _screen()
+	var h: float = horizon_now()
+	var bottom: float = vp.y if is_nan(h) else h * vp.y
+	_clip.position = Vector2.ZERO
+	_clip.size = Vector2(vp.x, clampf(bottom, 0.0, vp.y))
+	_clip.visible = bottom > 0.0
+	_fill.position = Vector2(0.0, bottom - vp.y)
+	_fill.size = vp
+	_top.position = Vector2.ZERO
+	_top.size = Vector2(vp.x, maxf(0.0, bottom - vp.y))
 
 
 ## The screen it covers: the game's viewport; in the editor, the project's base size (where the
@@ -230,6 +307,7 @@ func sky_time() -> Vector2:
 ## brightest body as the sky_light global (clouds' silver linings).
 func _sky_pass(delta: float) -> void:
 	var a: AtmosphereDef = _air
+	var path: Vector2 = body_path()
 	var st: float = a.stars if a != null and open_sky else 0.0
 	var on: bool = not bodies.is_empty() or st > 0.0 or (open_sky and a != null and a.sky_glow.a > 0.0)
 	_sky_rect.visible = on
@@ -241,6 +319,7 @@ func _sky_pass(delta: float) -> void:
 	var vp: Vector2 = _screen()
 	var m: ShaderMaterial = _sky_mat
 	m.set_shader_parameter(&"screen", vp)
+	m.set_shader_parameter(&"horizon", path.y if horizon_on else 1.0)
 	m.set_shader_parameter(&"stars", st)
 	if a != null:
 		m.set_shader_parameter(&"star_fade", a.star_fade)
@@ -250,10 +329,10 @@ func _sky_pass(delta: float) -> void:
 	m.set_shader_parameter(&"star_halftone", star_halftone)
 	m.set_shader_parameter(&"star_band", star_band)
 	m.set_shader_parameter(&"star_offset", Vector2.ZERO)  # a static field, fixed to the screen
-	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, BODY_SET, clampf(st * 1.6, 0.0, 1.0))
+	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, path.y, clampf(st * 1.6, 0.0, 1.0), path.x)
 	for k: String in u:
 		m.set_shader_parameter(StringName(k), u[k])
-	var b: Dictionary = SkyBody.brightest(bodies, tm.x, day, BODY_SET)
+	var b: Dictionary = SkyBody.brightest(bodies, tm.x, day, path.y, path.x)
 	if b.is_empty():
 		RenderingServer.global_shader_parameter_set(&"sky_light", Vector4(0.5, 0.0, 0.0, 0.0))
 	else:

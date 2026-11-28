@@ -2,16 +2,16 @@
 // sky gradient and under the backdrop's picture, screen-fixed (at infinity), so clouds in the depth
 // layers pass in front of it. Not tinted by the area (the light and haze are for things in the air).
 // In order: the low glow, the stars, shooting stars, then the sun and moons (opaque discs cover the
-// stars). Covers the whole screen: no horizon (that is the area's art, in front); the bodies go
-// down past the bottom edge.
+// stars). Nothing below `horizon` (the backdrop's horizon, e.g. the water level; 1 without one).
 shader_type canvas_item;
 #include "res://fx/noise.gdshaderinc"
 #include "res://fx/stars.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
 
 uniform vec2 screen = vec2(1280.0, 720.0); // px
+uniform float horizon = 1.0; // share of the screen height from the top
 // The low glow (AtmosphereDef.sky_glow: alpha is how much; height a share of the screen, up from
-// the bottom edge).
+// the horizon).
 uniform vec4 glow_color : source_color = vec4(0.0);
 uniform float glow_height = 0.12;
 // The stars (AtmosphereDef.stars, star_fade; Backdrop's star settings).
@@ -260,10 +260,12 @@ void fragment() {
 	vec2 px = uv * screen;
 	float aspect = screen.x / max(screen.y, 1.0);
 	float k = screen.y / 540.0;
-	{
+	if (uv.y > horizon) {
+		COLOR = vec4(0.0);
+	} else {
 		vec4 o = vec4(0.0);
 		if (glow_color.a > 0.0) {
-			float g = 1.0 - smoothstep(0.0, max(glow_height, 0.001), 1.0 - uv.y);
+			float g = 1.0 - smoothstep(0.0, max(glow_height, 0.001), horizon - uv.y);
 			o = vec4(glow_color.rgb, g * g * glow_color.a);
 		}
 		// Stars, thinned near lit moons.

@@ -487,3 +487,24 @@ func test_streak_life_and_motion() -> void:
 	assert_float(moved.normalized().dot(e.dir)).is_greater(0.999)
 	assert_float(a.bright).is_greater(0.0)
 	assert_float((e.dir as Vector2).y).is_greater(0.0)  # heads down
+
+
+# ---------------- the horizon ----------------
+
+func test_path_runs_from_top_to_the_horizon() -> void:
+	var d: SkyBodyDef = SkyBodyDef.new()
+	d.appear_hour = 6.0
+	d.set_hour = 18.0
+	var at_top: Dictionary = SkyBody.place(d, 6.0, 0, 0.9, 0.2)
+	var at_set: Dictionary = SkyBody.place(d, 18.0, 0, 0.9, 0.2)
+	var half: Dictionary = SkyBody.place(d, 12.0, 0, 0.9, 0.2)
+	assert_float((at_top.uv as Vector2).y).is_equal_approx(0.2, EPS)
+	assert_float((at_set.uv as Vector2).y).is_equal_approx(0.9, EPS)
+	assert_float((half.uv as Vector2).y).is_equal_approx(0.55, EPS)
+
+
+func test_horizon_uv_follows_the_camera() -> void:
+	# Water at y 826; a 540-tall view from y 400 puts it at (826 − 400) / 540 down the screen.
+	assert_float(Backdrop.horizon_uv(826.0, Rect2(0, 400, 960, 540))).is_equal_approx(426.0 / 540.0, EPS)
+	# The camera underwater: the horizon is above the screen (negative).
+	assert_float(Backdrop.horizon_uv(826.0, Rect2(0, 900, 960, 540))).is_less(0.0)

@@ -147,6 +147,7 @@ var _glow_now: float = 0.0
 var _bounds: Node2D
 
 const BOUNDS_COLOR: Color = Color(1.0, 0.35, 0.75, 0.9)
+const HORIZON_COLOR: Color = Color(0.35, 0.75, 1.0, 0.9)
 
 
 func _ready() -> void:
@@ -184,6 +185,12 @@ func _ready() -> void:
 
 
 ## Editor only: an outline of (0, 0)–size on top of the room's layers, with the size at the corner.
+## Redraws the bounds and the horizon line (editor).
+func redraw_bounds() -> void:
+	if _bounds != null:
+		_bounds.queue_redraw()
+
+
 func _add_bounds() -> void:
 	_bounds = Node2D.new()
 	_bounds.name = "_Bounds"
@@ -193,7 +200,14 @@ func _add_bounds() -> void:
 		_bounds.draw_rect(r, BOUNDS_COLOR, false, -1.0)  # (a hairline: 1 px at any zoom)
 		_bounds.draw_rect(r.grow(-6.0), Color(BOUNDS_COLOR, 0.35), false, 12.0)
 		_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, 44), "%d × %d" % [size.x, size.y],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 32, BOUNDS_COLOR))
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 32, BOUNDS_COLOR)
+		# The backdrop's horizon (where the sky stops and the bodies set).
+		for b: Node in find_children("*", "Backdrop", false, false):
+			var bd: Backdrop = b
+			if bd.horizon_on:
+				_bounds.draw_dashed_line(Vector2(0.0, bd.horizon_y), Vector2(size.x, bd.horizon_y), HORIZON_COLOR, -1.0, 24.0)
+				_bounds.draw_string(ThemeDB.fallback_font, Vector2(16, bd.horizon_y - 10.0), "horizon",
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 28, HORIZON_COLOR))
 	add_child(_bounds, false, Node.INTERNAL_MODE_FRONT)
 
 
@@ -408,7 +422,8 @@ func aimed(now: AtmosphereDef) -> AtmosphereDef:
 			continue
 		var tm: Vector2 = bd.sky_time()
 		var vp: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(16, 9)
-		return SkyBody.aim(now, bd.bodies, tm.x, int(tm.y), Backdrop.BODY_SET, vp.x / maxf(vp.y, 1.0))
+		var path: Vector2 = bd.body_path()
+		return SkyBody.aim(now, bd.bodies, tm.x, int(tm.y), path.y, vp.x / maxf(vp.y, 1.0), path.x)
 	return now
 
 

@@ -11,10 +11,10 @@ static func times(def: SkyBodyDef, day: int) -> Vector2:
 	return Vector2(fposmod(def.appear_hour + drift, 24.0), fposmod(def.set_hour + drift, 24.0))
 
 
-## Where `def` is at `hour` on `day`, with the horizon at screen height `horizon`: { visible, uv,
-## t } (t: 0 at the top, 1 at the horizon; the share of its way down). Wraps past midnight.
-## Outside its appear–set window it isn't up (t past 1).
-static func place(def: SkyBodyDef, hour: float, day: int, horizon: float = 0.78) -> Dictionary:
+## Where `def` is at `hour` on `day`, its path running down from screen height `top` to the horizon
+## at `horizon`: { visible, uv, t } (t: 0 at the top, 1 at the horizon; the share of its way down).
+## Wraps past midnight. Outside its appear–set window it isn't up (t past 1).
+static func place(def: SkyBodyDef, hour: float, day: int, horizon: float = 0.78, top: float = 0.0) -> Dictionary:
 	# Pass n starts at n × (24 + drift) + appear hours from day 0's midnight; check the latest two.
 	var period: float = 24.0 + def.drift_per_day
 	var span: float = fposmod(def.set_hour - def.appear_hour, 24.0)
@@ -26,7 +26,7 @@ static func place(def: SkyBodyDef, hour: float, day: int, horizon: float = 0.78)
 		var since: float = abs_h - (float(k) * period + def.appear_hour)
 		if since >= 0.0 and since <= span:
 			var t: float = since / span
-			var uv: Vector2 = Vector2(lerpf(def.path_x.x, def.path_x.y, t), lerpf(0.0, horizon, t))
+			var uv: Vector2 = Vector2(lerpf(def.path_x.x, def.path_x.y, t), lerpf(top, horizon, t))
 			return { "visible": true, "uv": uv, "t": t }
 	return { "visible": false, "uv": Vector2(def.path_x.y, horizon), "t": 2.0 }
 
@@ -62,12 +62,12 @@ static func light_dir(uv: Vector2, aspect: float) -> float:
 
 
 ## The brightest body up: { def, at, phase, strength } (empty: none up).
-static func brightest(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float) -> Dictionary:
+static func brightest(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float, top: float = 0.0) -> Dictionary:
 	var best: Dictionary = {}
 	for b: SkyBodyDef in bodies:
 		if b == null:
 			continue
-		var at: Dictionary = place(b, hour, day, horizon)
+		var at: Dictionary = place(b, hour, day, horizon, top)
 		var ph: float = phase(b, day, hour)
 		var s: float = strength(b, at, ph)
 		if s > 0.0 and (best.is_empty() or s > float(best.strength)):
@@ -79,8 +79,8 @@ static func brightest(bodies: Array[SkyBodyDef], hour: float, day: int, horizon:
 ## still set the overall light): the sun direction from the body toward the screen's middle, the
 ## strength at least the body's, the colour the body's (warmer as it sets). No body up: `look`.
 static func aim(look: AtmosphereDef, bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float,
-		aspect: float) -> AtmosphereDef:
-	var b: Dictionary = brightest(bodies, hour, day, horizon)
+		aspect: float, top: float = 0.0) -> AtmosphereDef:
+	var b: Dictionary = brightest(bodies, hour, day, horizon, top)
 	if b.is_empty():
 		return look
 	var def: SkyBodyDef = b.def
@@ -92,7 +92,8 @@ static func aim(look: AtmosphereDef, bodies: Array[SkyBodyDef], hour: float, day
 
 
 ## The shader's uniforms for up to 3 bodies (fx/sky.gdshader body_*).
-static func uniforms(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float, night: float) -> Dictionary:
+static func uniforms(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: float, night: float,
+		top: float = 0.0) -> Dictionary:
 	var pos: Array[Vector4] = []
 	var col: Array[Vector4] = []
 	var low: Array[Vector4] = []
@@ -102,7 +103,7 @@ static func uniforms(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: 
 	var path: Array[Vector4] = []
 	for i: int in 3:
 		var b: SkyBodyDef = bodies[i] if i < bodies.size() else null
-		var at: Dictionary = place(b, hour, day, horizon) if b != null else { "visible": false }
+		var at: Dictionary = place(b, hour, day, horizon, top) if b != null else { "visible": false }
 		if b == null or not at.visible:
 			for a: Array in [pos, col, low, glw, info, extra, path]:
 				a.append(Vector4.ZERO)
@@ -115,7 +116,7 @@ static func uniforms(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: 
 		var opacity: float = lerpf(b.day_opacity, 1.0, clampf(night, 0.0, 1.0))
 		info.append(Vector4(b.glow_size, phase(b, day, hour), float(at.t), opacity))
 		extra.append(Vector4(deg_to_rad(b.bite_angle), b.bite_size, float(b.fragments), b.outline))
-		var dir: Vector2 = Vector2((b.path_x.y - b.path_x.x) * 16.0 / 9.0, horizon).normalized()
+		var dir: Vector2 = Vector2((b.path_x.y - b.path_x.x) * 16.0 / 9.0, horizon - top).normalized()
 		path.append(Vector4(dir.x, dir.y, 0.0, 0.0))
 	return { "body_pos": pos, "body_color": col, "body_low": low, "body_glow": glw, "body_info": info,
 		"body_extra": extra, "body_path": path }

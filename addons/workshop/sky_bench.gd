@@ -16,7 +16,7 @@ const BODIES: PackedStringArray = ["res://content/sky/sun.tres", "res://content/
 	"res://content/sky/small_moon.tres"]
 ## Stand-in depths for the bench's three rows of clouds (their haze comes from the look at these).
 const DEPTHS: Array[float] = [-1000.0, -600.0, -300.0]
-const HORIZON: float = Backdrop.BODY_SET
+const HORIZON: float = 0.78
 
 var _box: Control
 var _grad: Gradient
@@ -203,6 +203,7 @@ func _process(delta: float) -> void:
 	# The sky pass.
 	var m: ShaderMaterial = _sky_mat
 	m.set_shader_parameter(&"screen", _box.size)
+	m.set_shader_parameter(&"horizon", HORIZON)
 	m.set_shader_parameter(&"stars", look.stars)
 	m.set_shader_parameter(&"star_fade", look.star_fade)
 	m.set_shader_parameter(&"glow_color", look.sky_glow)
