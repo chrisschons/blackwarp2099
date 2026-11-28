@@ -103,9 +103,11 @@ func _rebuild() -> void:
 	_art = d.art[i] if i >= 0 else null
 	_mat.set_shader_parameter(&"art", _art)
 	_mat.set_shader_parameter(&"flip", CloudArt.flip_for(d.art_tail, wind_side))
-	_mat.set_shader_parameter(&"body_color", d.body)
-	_mat.set_shader_parameter(&"under_color", d.under)
-	_mat.set_shader_parameter(&"ink_color", d.ink_color)
+	for id: StringName in [&"day", &"sunset", &"night"]:
+		var l: CloudLook = d.state(id)
+		_mat.set_shader_parameter(StringName("body_" + id), l.body)
+		_mat.set_shader_parameter(StringName("under_" + id), l.under)
+		_mat.set_shader_parameter(StringName("ink_" + id), l.ink)
 	_mat.set_shader_parameter(&"tone_opacity", d.tone_opacity)
 	_mat.set_shader_parameter(&"under_h", d.under_h)
 	_mat.set_shader_parameter(&"dot_px", d.dot)

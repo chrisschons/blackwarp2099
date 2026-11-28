@@ -12,10 +12,11 @@ extends "res://addons/workshop/workspace.gd"
 ## one of their packed channels (ink, tone, rim, alpha) as grey for checking an image. The wheel zooms the
 ## clouds around the mouse (trackpad: pinch, or Cmd / Ctrl + two-finger scroll; two-finger scroll
 ## alone pans), dragging pans them, − / + zoom on the middle, "Reset view" puts them back (the sky
-## stays put). The State row: Day, Sunset and Night jump the hour to that state and put its
-## atmosphere in the inspector beside this (Day: the ocean's own, edited in the open ocean scene,
-## saved with it; Sunset and Night: the cycle's dusk and night files, Save saves them); Cloud puts
-## the cloud back. Play runs the hour on to watch the transitions.
+## stays put). Two rows of state buttons: Cloud (Settings: the cloud def; Day, Sunset, Night: its
+## colours in that state) and Sky (Day, Sunset, Night: that state's atmosphere; Day is the ocean's
+## own, edited in the open ocean scene and saved with it; Sunset and Night are the cycle's dusk and
+## night files). Each jumps the hour to its state and puts what it edits in the inspector beside
+## this. Play runs the hour on to watch the transitions.
 
 const OCEAN: String = "res://areas/biome_ocean.tscn"
 const PRESETS: PackedStringArray = ["res://content/clouds/cumulus_art.tres",
@@ -50,7 +51,7 @@ var _seed: int = 1
 var _zoom: float = 1.0
 var _pan: Vector2 = Vector2.ZERO
 var _zoom_label: Label
-var _state: StringName = &"cloud"
+var _state: StringName = &"settings"
 var _state_buttons: Dictionary = {}
 var _play: Button
 var _play_hour: float = 0.0
@@ -129,26 +130,16 @@ func _build() -> void:
 	_label_t.modulate = DIM
 	_label_t.custom_minimum_size = Vector2(150, 0)
 	row.add_child(_label_t)
-	var row_s: HBoxContainer = _row()
-	var sl: Label = Label.new()
-	sl.text = "State"
-	sl.modulate = DIM
-	row_s.add_child(sl)
 	var group: ButtonGroup = ButtonGroup.new()
-	for st: Array in [[&"cloud", "Cloud", "The cloud's own settings in the inspector"],
-			[&"day", "Day", "Noon on the ocean's own atmosphere; edit it in the inspector"],
-			[&"sunset", "Sunset", "The cycle's dusk key; edit content/atmospheres/dusk in the inspector"],
-			[&"night", "Night", "The cycle's night key; edit content/atmospheres/night in the inspector"]]:
-		var b: Button = Button.new()
-		b.text = st[1]
-		b.tooltip_text = st[2]
-		b.toggle_mode = true
-		b.button_group = group
-		b.button_pressed = st[0] == &"cloud"
-		var id: StringName = st[0]
-		b.pressed.connect(func() -> void: _set_state(id))
-		row_s.add_child(b)
-		_state_buttons[id] = b
+	var row_c: HBoxContainer = _row()
+	_state_row(row_c, group, "Cloud", [[&"settings", "Settings", "The cloud's image and look settings"],
+		[&"cloud_day", "Day", "The cloud's day colours, at noon"],
+		[&"cloud_sunset", "Sunset", "The cloud's sunset colours, at the dusk key"],
+		[&"cloud_night", "Night", "The cloud's night colours, at the night key"]])
+	var row_s: HBoxContainer = _row()
+	_state_row(row_s, group, "Sky", [[&"sky_day", "Day", "Noon on the ocean's own atmosphere"],
+		[&"sky_sunset", "Sunset", "The cycle's dusk key: content/atmospheres/dusk"],
+		[&"sky_night", "Night", "The cycle's night key: content/atmospheres/night"]])
 	_play = Button.new()
 	_play.text = "Play"
 	_play.toggle_mode = true
@@ -311,30 +302,61 @@ func _state_key(st: StringName) -> Array:
 	return [evening[i].hour, evening[i].atmosphere]
 
 
+## A labelled row of state buttons, all in one group (one state at a time).
+func _state_row(row: HBoxContainer, group: ButtonGroup, text: String, states: Array) -> void:
+	var l: Label = Label.new()
+	l.text = text
+	l.modulate = DIM
+	l.custom_minimum_size = Vector2(40, 0)
+	row.add_child(l)
+	for st: Array in states:
+		var b: Button = Button.new()
+		b.text = st[1]
+		b.tooltip_text = st[2]
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = st[0] == _state
+		var id: StringName = st[0]
+		b.pressed.connect(func() -> void: _set_state(id))
+		row.add_child(b)
+		_state_buttons[id] = b
+
+
+## The cloud the Cloud row edits: the open one, else the bench's first preset.
+func _cloud_def() -> CloudDef:
+	if WorkshopLibrary.kind_of(path) == &"clouds":
+		return load(path) as CloudDef
+	return load(PRESETS[0]) as CloudDef
+
+
 func _set_state(st: StringName) -> void:
 	_state = st
-	if st == &"cloud":
-		var res: Resource = load(path) if path != "" else null
-		view.call(&"inspect", res, path.get_file())
+	var d: CloudDef = _cloud_def()
+	if st == &"settings":
+		view.call(&"inspect", d, d.resource_path.get_file())
 		return
-	if st == &"day":
+	var which: StringName = StringName(String(st).get_slice("_", 1))  # day, sunset, night
+	if st == &"sky_day":
 		_base = _ocean_air()
-	var k: Array = _state_key(st)
+	var k: Array = _state_key(which)
 	if k.is_empty():
-		view.call(&"say", "No %s key in content/day_cycle.tres" % st)
+		view.call(&"say", "No %s key in content/day_cycle.tres" % which)
 		return
 	_play.button_pressed = false
 	(_sliders["sky_hour"] as HSlider).value = float(k[0])
+	if String(st).begins_with("cloud_"):
+		view.call(&"inspect", d.state(which), "%s: %s" % [d.resource_path.get_file(), String(which).capitalize()])
+		return
 	var atmo: AtmosphereDef = k[1]
 	var title: String = atmo.resource_path.get_file()
-	if st == &"day":
+	if st == &"sky_day":
 		title = "Day: the ocean's atmosphere" + ("" if _day_is_scene else " (open the ocean scene to keep edits)")
 	view.call(&"inspect", atmo, title)
 
 
 ## Day edits live in the open ocean scene: the scene saves them (Cmd+S), not the Workshop.
 func _on_edited() -> void:
-	if _state != &"day":
+	if _state != &"sky_day":
 		return
 	view.call(&"forget_dirty", OCEAN)
 	var cur: Node = EditorInterface.get_edited_scene_root()

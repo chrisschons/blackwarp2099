@@ -28,3 +28,4 @@ star_fade = 0.8
 cloud_under = Color(0.3, 0.34, 0.55, 1)
 cloud_tint = Color(0.26, 0.28, 0.4, 1)
 cloud_rim = 1.4
+cloud_night = 1.0

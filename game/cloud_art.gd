@@ -41,6 +41,16 @@ static func compose(ink: float, tone: float, under: float, colours: Dictionary) 
 	return c
 
 
+## A colour by the look's state: day × (1 − sunset − night) + sunset × `ks` + night × `kn` (kn is
+## capped so the weights never pass 1).
+static func state_mix(day: Color, sunset: Color, night: Color, ks: float, kn: float) -> Color:
+	ks = clampf(ks, 0.0, 1.0)
+	kn = clampf(kn, 0.0, 1.0 - ks)
+	var c: Color = day * (1.0 - ks - kn) + sunset * ks + night * kn
+	c.a = 1.0
+	return c
+
+
 ## How much an edge with outward `normal` is lit by a light toward `to_light` (both unit).
 static func rim_facing(normal: Vector2, to_light: Vector2) -> float:
 	return smoothstep(0.05, 0.55, normal.dot(to_light))

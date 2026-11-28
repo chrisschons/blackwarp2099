@@ -1,7 +1,8 @@
 // A painted cloud (plans/cloud-art.md; areas/pieces/cloud.gd). One
 // quad over a packed image whose channels are data, not colour (tools/pack_cloud.py):
 //   R ink, G tone, B distance in from the silhouette's edge (1 at 48 source px), A coverage.
-// Every colour comes from the def × the look, so one image works at every hour:
+// Every colour comes from the def × the look, so one image works at every hour. The def's three
+// states (day, sunset, night) blend by the look's cloud_sunset and cloud_night (CloudArt.state_mix):
 //   tone as halftone by dot size (dots in the cloud's own space, so they drift with it), never by
 //     transparency; white is the def's body, tone its under;
 //   the underside by height inside the art (the def's under_h with a halftone fringe) × cloud_under;
@@ -47,9 +48,18 @@ uniform float rim_strength = 0.0;
 // The cloud (CloudDef, Cloud).
 uniform sampler2D art : filter_linear_mipmap, repeat_disable;
 uniform bool flip = false;
-uniform vec4 body_color : source_color = vec4(0.95, 0.95, 0.93, 1.0);
-uniform vec4 under_color : source_color = vec4(0.79, 0.8, 0.85, 1.0);
-uniform vec4 ink_color : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+uniform vec4 body_day : source_color = vec4(0.95, 0.95, 0.93, 1.0);
+uniform vec4 under_day : source_color = vec4(0.79, 0.8, 0.85, 1.0);
+uniform vec4 ink_day : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+uniform vec4 body_sunset : source_color = vec4(0.95, 0.95, 0.93, 1.0);
+uniform vec4 under_sunset : source_color = vec4(0.79, 0.8, 0.85, 1.0);
+uniform vec4 ink_sunset : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+uniform vec4 body_night : source_color = vec4(0.95, 0.95, 0.93, 1.0);
+uniform vec4 under_night : source_color = vec4(0.79, 0.8, 0.85, 1.0);
+uniform vec4 ink_night : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+// The look's state (AtmosphereDef cloud_sunset, cloud_night; both 0: day).
+uniform float cloud_sunset = 0.0;
+uniform float cloud_night = 0.0;
 uniform float under_h = 0.2;
 uniform float dot_px = 5.0;
 uniform float dot_edge = 0.12;
@@ -65,6 +75,13 @@ global uniform vec4 sky_light;
 global uniform vec4 sky_light_color;
 
 varying vec2 local;
+
+// CloudArt.state_mix: day × (1 − sunset − night) + sunset × sunset + night × night.
+vec3 state_mix(vec4 d, vec4 s, vec4 n) {
+	float ks = clamp(cloud_sunset, 0.0, 1.0);
+	float kn = clamp(cloud_night, 0.0, 1.0 - ks);
+	return d.rgb * (1.0 - ks - kn) + s.rgb * ks + n.rgb * kn;
+}
 
 void vertex() {
 	local = VERTEX * scale;
@@ -89,6 +106,9 @@ void fragment() {
 		COLOR = vec4(vec3(v), 1.0);
 	} else {
 		float a = p.a;
+		vec3 body_color = state_mix(body_day, body_sunset, body_night);
+		vec3 under_color = state_mix(under_day, under_sunset, under_night);
+		vec3 ink_color = state_mix(ink_day, ink_sunset, ink_night);
 		float dp = max(dot_px, 1.0);
 		float r = dot_r45(local, dp);
 		// r changes about 1.41 per cell; its change per screen px is the AA width.
@@ -103,8 +123,8 @@ void fragment() {
 		} else {
 			under = step(h, under_h);
 		}
-		vec3 under_c = mix(under_color.rgb, under_color.rgb * cloud_under.rgb, cloud_under.a);
-		vec3 c0 = mix(body_color.rgb, under_color.rgb, tone * tone_opacity);
+		vec3 under_c = mix(under_color, under_color * cloud_under.rgb, cloud_under.a);
+		vec3 c0 = mix(body_color, under_color, tone * tone_opacity);
 		c0 = mix(c0, under_c, under) * cloud_tint.rgb;
 		vec3 c = c0;
 		if (lit) {
@@ -141,7 +161,7 @@ void fragment() {
 				c = mix(c, rc, clamp(s * facing, 0.0, 1.0) * inside);
 			}
 		}
-		c = mix(c, ink_color.rgb, p.r);
+		c = mix(c, ink_color, p.r);
 		vec3 hz = use_haze_tex ? texture(haze_tex, vec2(SCREEN_UV.y, 0.5)).rgb : color.rgb;
 		c = mix(c, hz, amount);
 		COLOR = vec4(c, a);

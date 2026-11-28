@@ -114,3 +114,36 @@ func test_tone_opacity_fades_tone_toward_body() -> void:
 	assert_bool(CloudArt.compose(0.0, 1.0, 0.0, cols).is_equal_approx(Color.WHITE)).is_true()
 	cols["tone_opacity"] = 0.5
 	assert_float(CloudArt.compose(0.0, 1.0, 0.0, cols).r).is_equal_approx(0.8, 0.001)
+
+
+func test_state_mix() -> void:
+	var d: Color = Color.WHITE
+	var s: Color = Color(1, 0.5, 0.2)
+	var n: Color = Color(0.1, 0.1, 0.3)
+	assert_bool(CloudArt.state_mix(d, s, n, 0.0, 0.0).is_equal_approx(d)).is_true()
+	assert_bool(CloudArt.state_mix(d, s, n, 1.0, 0.0).is_equal_approx(s)).is_true()
+	assert_bool(CloudArt.state_mix(d, s, n, 0.0, 1.0).is_equal_approx(n)).is_true()
+	assert_bool(CloudArt.state_mix(d, s, n, 0.5, 0.5).is_equal_approx(Color(0.55, 0.3, 0.25))).is_true()
+	# Night is capped so the weights never pass 1.
+	assert_bool(CloudArt.state_mix(d, s, n, 1.0, 1.0).is_equal_approx(s)).is_true()
+
+
+## The cycle's look says which state the clouds are in: day at noon, sunset at the dusk key, night
+## at the night key, halfway between dusk and night.
+func test_cycle_gives_cloud_states() -> void:
+	var cyc: DayCycleDef = DayCycleDef.main()
+	var base: AtmosphereDef = AtmosphereDef.new()
+	var noon: AtmosphereDef = cyc.look_at(12.5, base)
+	assert_float(noon.cloud_sunset).is_equal(0.0)
+	assert_float(noon.cloud_night).is_equal(0.0)
+	assert_float(cyc.look_at(18.5, base).cloud_sunset).is_equal_approx(1.0, 0.001)
+	assert_float(cyc.look_at(21.0, base).cloud_night).is_equal_approx(1.0, 0.001)
+	var mid: AtmosphereDef = cyc.look_at(19.75, base)
+	assert_float(mid.cloud_sunset).is_equal_approx(0.5, 0.01)
+	assert_float(mid.cloud_night).is_equal_approx(0.5, 0.01)
+
+
+func test_def_makes_missing_states() -> void:
+	var d: CloudDef = CloudDef.new()
+	assert_object(d.state(&"sunset")).is_not_null()
+	assert_object(d.sunset).is_same(d.state(&"sunset"))

@@ -25,7 +25,7 @@ const LIGHT_FIELDS: PackedStringArray = [
 	"light_tint", "light_gradient", "light_from_sky", "light_brightness", "light_saturation",
 	"light_shadow", "shadow_color", "glow", "sun_direction", "sun_color", "sun_strength", "sun_rim", "sun_rims",
 	"sky_top", "sky_middle", "sky_horizon",
-	"cloud_under", "cloud_tint", "cloud_rim", "stars", "star_fade", "sky_glow", "sky_glow_height",
+	"cloud_under", "cloud_tint", "cloud_rim", "cloud_sunset", "cloud_night", "stars", "star_fade", "sky_glow", "sky_glow_height",
 ]
 ## Colours whose alpha means "how much" (alpha 0: unset).
 const UNSET_COLORS: PackedStringArray = ["sky_top", "sky_middle", "sky_horizon", "shadow_color", "sky_glow"]
@@ -210,6 +210,17 @@ const CLOUD_SHADER: String = "res://fx/cloud.gdshader"
 	set(v):
 		cloud_rim = v
 		emit_changed()
+## Which of a cloud's colour states this look is (plans/cloud-art.md; CloudDef day / sunset / night):
+## both 0 is day; the dusk preset sets sunset 1, the night preset night 1. They blend with the cycle,
+## so clouds move between their states' colours as the hour runs.
+@export_range(0, 1, 0.01) var cloud_sunset: float = 0.0:
+	set(v):
+		cloud_sunset = v
+		emit_changed()
+@export_range(0, 1, 0.01) var cloud_night: float = 0.0:
+	set(v):
+		cloud_night = v
+		emit_changed()
 
 var _baked: Dictionary = {}  ## cached: "light" / "haze" → Gradient or null
 
@@ -245,6 +256,7 @@ func look(d: float) -> Dictionary:
 		"line_sat": line_sat, "glow": glow, "sun_dir": -sun_vector(), "sun_color": sun_color,
 		"sun_strength": sun_strength if sun_rims_at(d) else 0.0, "sun_rim": sun_rim, "haze_grad": null,
 		"cloud_under": cloud_under, "cloud_tint": cloud_tint, "cloud_rim": cloud_rim,
+		"cloud_sunset": cloud_sunset, "cloud_night": cloud_night,
 		"rim_strength": sun_strength,
 	}
 	if d < 0.0:
@@ -531,6 +543,8 @@ static func set_cloud_look(m: ShaderMaterial, l: Dictionary) -> void:
 	m.set_shader_parameter(&"cloud_under", l.get("cloud_under", Color.WHITE))
 	m.set_shader_parameter(&"cloud_tint", l.get("cloud_tint", Color.WHITE))
 	m.set_shader_parameter(&"cloud_rim", float(l.get("cloud_rim", 1.0)))
+	m.set_shader_parameter(&"cloud_sunset", float(l.get("cloud_sunset", 0.0)))
+	m.set_shader_parameter(&"cloud_night", float(l.get("cloud_night", 0.0)))
 	m.set_shader_parameter(&"rim_strength", float(l.get("rim_strength", 0.0)))
 	m.set_shader_parameter(&"rim_dir", l.get("sun_dir", Vector2(-1, 0)))
 	m.set_shader_parameter(&"rim_color", l.get("sun_color", Color.WHITE))

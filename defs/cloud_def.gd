@@ -3,8 +3,8 @@ class_name CloudDef
 extends Resource
 ## A kind of cloud (plans/cloud-art.md): painted images, packed by tools/pack_cloud.py
 ## (img/clouds/README.md), drawn by Cloud (areas/pieces/cloud.gd) with fx/cloud.gdshader. No colour
-## is baked in: white, tone, underside and ink come from here × the area's look, so one image works
-## at every hour.
+## is baked in: white, tone and ink come from the States (day, sunset, night, blended by the look's
+## cloud_sunset and cloud_night) × the area's look, so one image works at every hour.
 ##
 ## Painting rules: pure black lines, white, one flat grey (#c3c3c3) for tone, no gradients (the
 ## packer feathers the tone), transparent outside, the flat base at the bottom, any tail on one side
@@ -29,21 +29,19 @@ enum ArtTail { LEFT, RIGHT, NONE }
 		art_tail = v
 		emit_changed()
 
+@export_group("States")
+## The colours by day, at sunset and at night (each a CloudLook: body, under, ink).
+@export var day: CloudLook:
+	set(v):
+		day = _hook(day, v)
+@export var sunset: CloudLook:
+	set(v):
+		sunset = _hook(sunset, v)
+@export var night: CloudLook:
+	set(v):
+		night = _hook(night, v)
+
 @export_group("Look")
-## White in the drawing (the area's light and haze go over it).
-@export var body: Color = Color("#f2f1ee"):
-	set(v):
-		body = v
-		emit_changed()
-## The tone (grey in the drawing) and the underside (the atmosphere's cloud_under multiplies it).
-@export var under: Color = Color("#c9ccd8"):
-	set(v):
-		under = v
-		emit_changed()
-@export var ink_color: Color = Color("#0b0a12"):
-	set(v):
-		ink_color = v
-		emit_changed()
 ## The underside's height as a share of the image's (0: none).
 @export_range(0, 1, 0.01) var under_h: float = 0.2:
 	set(v):
@@ -75,3 +73,22 @@ enum ArtTail { LEFT, RIGHT, NONE }
 	set(v):
 		rim_px = v
 		emit_changed()
+
+
+## A state's colours ("day", "sunset", "night"); made (as a day copy) if it's missing.
+func state(id: StringName) -> CloudLook:
+	var l: CloudLook = get(id) as CloudLook
+	if l == null:
+		l = CloudLook.new()
+		set(id, l)
+	return l
+
+
+## Re-emits a state's edits as this def's.
+func _hook(old: CloudLook, new: CloudLook) -> CloudLook:
+	if old != null and old.changed.is_connected(emit_changed):
+		old.changed.disconnect(emit_changed)
+	if new != null and not new.changed.is_connected(emit_changed):
+		new.changed.connect(emit_changed)
+	emit_changed()
+	return new
