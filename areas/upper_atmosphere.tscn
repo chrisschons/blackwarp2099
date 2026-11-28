@@ -29,6 +29,7 @@ id = &"upper-atmosphere"
 title = "Biome Desert"
 size = Vector2(3600, 2400)
 atmosphere = SubResource("Resource_1ajlw")
+weather_override = 2
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
 layer = -10
