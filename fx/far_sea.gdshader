@@ -38,6 +38,8 @@ uniform float streak_speed = 6.0; // px a second, nearest row
 uniform float glitter = 1.0; // the reflection's strength (× the body's)
 uniform float glitter_width = 0.05; // half width at the horizon, screen heights (it widens down)
 uniform float glitter_spread = 4.0; // how much wider it is at the band's bottom than at the horizon
+uniform float sparkle = 1.0; // the glitter streaks in the path (× glitter; 0: none)
+uniform float ripple_lines = 1.0; // the soft ripple lines across the column (0: a solid shape)
 uniform float column_width = 1.0; // × the body's disc radius (0: no column)
 uniform float ripple = 0.3; // sideways slide of the bands, share of the column's width
 uniform float ripple_rows = 34.0;
@@ -123,11 +125,11 @@ void fragment() {
 		float dx = abs(SCREEN_UV.x - glint_uv.x) * aspect;
 		float w = glitter_width * (1.0 + (glitter_spread - 1.0) * v);
 		float k = 1.0 - smoothstep(w * 0.4, w, dx);
-		if (k > 0.0) {
+		if (k > 0.0 && sparkle > 0.0) {
 			float g = streaks(r * 1.6, local.x * scale, near, 0.25 + 0.6 * k, streak_length * 0.35, streak_thick * 1.4, 5.0);
 			float glow = k * k * 0.25;
 			float lv = clamp(glint_strength * glitter, 0.0, 1.0);
-			c = mix(c, glint_color.rgb, clamp((g * k + glow) * lv, 0.0, 1.0));
+			c = mix(c, glint_color.rgb, clamp((g * k + glow) * lv * sparkle, 0.0, 1.0));
 		}
 		// The mirror image: one column as wide as the disc, its edges pushed about by slow waves (each
 		// side on its own, so the shape warps rather than slides), with soft ripple lines across it
@@ -148,8 +150,10 @@ void fragment() {
 			float across = smoothstep(left - aa, left + aa, x) * (1.0 - smoothstep(right - aa, right + aa, x));
 			// Soft ripple lines across it (darker, not gaps), cutting through only near the horizon.
 			float wave = sin(rb * 6.2831853 - t * 2.0 + vnoise(vec2(x * 30.0, rb)) * 2.5);
-			float shade = 0.82 + 0.18 * wave;
-			float cut = smoothstep(0.7, 0.95, -wave) * (1.0 - smoothstep(0.0, 0.5, v)) * 0.9;
+			// Fade the lines where they get thinner than a few px (they'd flicker).
+			float lines = ripple_lines * (1.0 - smoothstep(0.15, 0.4, fwidth(rb)));
+			float shade = 1.0 - 0.18 * lines * (1.0 - wave);
+			float cut = smoothstep(0.7, 0.95, -wave) * (1.0 - smoothstep(0.0, 0.5, v)) * 0.9 * lines;
 			float down = 1.0 - smoothstep(column_length * 0.4, column_length, v);
 			float a = across * (1.0 - cut) * down * lv2;
 			vec3 hot = mix(glint_color.rgb, vec3(1.0, 0.98, 0.9), 0.7) * shade;

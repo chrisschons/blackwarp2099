@@ -84,11 +84,16 @@ const SHADER: Shader = preload("res://fx/far_sea.gdshader")
 		_param(&"streak_speed", v)
 
 @export_group("Reflection")
-## The glitter path's strength (× the sun's or moon's).
+## The reflection's strength (glitter and column; × the sun's or moon's).
 @export_range(0, 2, 0.01) var glitter: float = 1.0:
 	set(v):
 		glitter = v
 		_param(&"glitter", v)
+## The glitter streaks in the path (they move with the streaks; 0: none, only the column).
+@export_range(0, 2, 0.01) var sparkle: float = 1.0:
+	set(v):
+		sparkle = v
+		_param(&"sparkle", v)
 ## Half width at the horizon (screen heights).
 @export_range(0.005, 0.5, 0.005) var glitter_width: float = 0.04:
 	set(v):
@@ -126,6 +131,11 @@ const SHADER: Shader = preload("res://fx/far_sea.gdshader")
 	set(v):
 		column_length = v
 		_param(&"column_length", v)
+## The soft ripple lines across it (0: a solid shape).
+@export_range(0, 1, 0.01) var ripple_lines: float = 1.0:
+	set(v):
+		ripple_lines = v
+		_param(&"ripple_lines", v)
 
 var _mat: ShaderMaterial
 var _drawer: Node2D
@@ -140,7 +150,7 @@ func _ready() -> void:
 	_set_gradient()
 	for p: StringName in [&"line_px", &"line_color", &"haze", &"streak_color", &"rows",
 			&"streak_amount", &"streak_length", &"streak_thick", &"streak_speed", &"glitter", &"glitter_width",
-			&"glitter_spread", &"column_width", &"ripple", &"ripple_rows", &"ripple_speed", &"column_length"]:
+			&"glitter_spread", &"column_width", &"ripple", &"ripple_rows", &"ripple_speed", &"column_length", &"ripple_lines", &"sparkle"]:
 		_mat.set_shader_parameter(p, get(p))
 	# An internal child draws it (never saved; the area's light skips internal children, so it keeps
 	# its shader and gets the look through track_look).
