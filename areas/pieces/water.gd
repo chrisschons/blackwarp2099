@@ -35,6 +35,9 @@ const CALM: float = 0.05
 	set(v):
 		depth = v
 		_redraw()
+## Off: scenery only (a far sea in a back layer): never in the water group, so swimming, splashes
+## and waterfall pools ignore it.
+@export var interactive: bool = true
 
 @export_group("Springs")
 ## Room between columns (smaller: smoother waves, more work).
@@ -232,7 +235,8 @@ const BAND_EDGE: float = 0.4
 
 
 func _ready() -> void:
-	add_to_group(GROUP)
+	if interactive:
+		add_to_group(GROUP)
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	# The body and the ink line are internal children: never saved, and the area's light
@@ -644,7 +648,7 @@ func _update_chop(w: Vector2i) -> void:
 ## splash), a wake while just under it, and a spray trail while skimming just above it.
 func _watch(delta: float) -> void:
 	var c: Combat = Combat.current
-	if c == null:
+	if c == null or not interactive:
 		return
 	var seen: Dictionary = {}
 	var skim: float = 0.0

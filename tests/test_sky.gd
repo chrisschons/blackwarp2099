@@ -342,6 +342,11 @@ func test_horizon_rides_its_anchor() -> void:
 	assert_float(bd.horizon_now()).is_equal_approx(screen_y / bd.get_viewport().get_visible_rect().size.y, EPS)
 	layer.position.y += 30.0  # the layer parallaxes: the horizon follows
 	assert_float(bd.horizon_now()).is_equal_approx((screen_y + 30.0) / bd.get_viewport().get_visible_rect().size.y, EPS)
+	# The stars drift sideways with the anchor.
+	var h: float = bd.get_viewport().get_visible_rect().size.y
+	var d0: float = bd.star_drift()
+	layer.position.x += 40.0
+	assert_float(bd.star_drift() - d0).is_equal_approx(-40.0 / h, EPS)
 
 
 ## The stars ride the horizon: no shift with it at the bottom edge, and as the camera rises (the

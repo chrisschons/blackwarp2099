@@ -143,6 +143,16 @@ static func star_shift(h: float) -> float:
 	return 0.0 if is_nan(h) else 1.0 - h
 
 
+## How far the stars drift sideways (screen heights): with an anchor they follow its x on screen
+## (a far layer's sideways parallax), else 0.
+func star_drift() -> float:
+	var a: Node2D = anchor_node()
+	if a == null or Engine.is_editor_hint() or not a.is_inside_tree():
+		return 0.0
+	var p: Vector2 = a.get_global_transform_with_canvas() * Vector2.ZERO
+	return -p.x / maxf(_screen().y, 0.001)
+
+
 ## The bodies' path on screen: (top, bottom) as shares of the screen height. With a horizon they end
 ## on it, starting `sky_arc` above; without, from the top to below the bottom edge.
 func body_path() -> Vector2:
@@ -365,7 +375,7 @@ func _sky_pass(delta: float) -> void:
 	m.set_shader_parameter(&"star_density", star_density)
 	m.set_shader_parameter(&"star_halftone", star_halftone)
 	m.set_shader_parameter(&"star_band", star_band)
-	m.set_shader_parameter(&"star_offset", Vector2(0.0, star_shift(horizon_now())))
+	m.set_shader_parameter(&"star_offset", Vector2(star_drift(), star_shift(horizon_now())))
 	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, path.y, clampf(st * 1.6, 0.0, 1.0), path.x)
 	for k: String in u:
 		m.set_shader_parameter(StringName(k), u[k])
