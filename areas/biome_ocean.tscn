@@ -129,8 +129,8 @@ solid = true
 outlined = true
 
 [node name="Water" type="Node2D" parent="Layers/0 play" unique_id=32838484]
-position = Vector2(-11.138339, 1004.20636)
-scale = Vector2(1.9444306, 0.30721518)
+position = Vector2(1.0866193, 1256.2457)
+scale = Vector2(2.6211736, 0.48583987)
 script = ExtResource("15_4v7wh")
 metadata/_custom_type_script = "uid://b2e14mm6adrum"
 

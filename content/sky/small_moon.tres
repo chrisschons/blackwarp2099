@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="SkyBodyDef" format=3]
+[gd_resource type="Resource" script_class="SkyBodyDef" format=3 uid="uid://cybkdidcduo1f"]
 
-[ext_resource type="Script" path="res://defs/sky_body_def.gd" id="1"]
+[ext_resource type="Script" uid="uid://dn4hd7ttx1hkh" path="res://defs/sky_body_def.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
@@ -16,7 +16,6 @@ path_x = Vector2(0.14, 0.34)
 phase_days = 3.0
 phase_offset = 0.35
 outline = 1.0
-bite_angle = -35.0
 bite_size = 0.55
 fragments = 4
 day_opacity = 0.35

@@ -162,7 +162,13 @@ vec4 draw_body(int i, vec2 px, float k, float night) {
 		}
 		wall = 1.0 - smoothstep(0.0, 0.14, sd);
 	}
-	float lit = phase_lit(q, ph, 0.08);
+	// The phase's shadow in halftone: across a wide terminator, dark dots (on a grid riding with
+	// the disc) grow until they merge into the dark side.
+	float dark_k = 1.0 - phase_lit(q, ph, 0.35);
+	float cell = max(r / 16.0, 3.0 * k);
+	float dr = dot_r(p, cell);
+	float edge = 1.5 / cell;
+	float lit = dark_k <= 0.0 ? 1.0 : smoothstep(dark_k * 1.15 - edge, dark_k * 1.15 + edge, dr);
 	vec3 dark = vec3(0.045, 0.05, 0.08) + base * 0.04;
 	vec3 shade = mix(dark, col, lit);
 	shade = mix(shade, shade * 0.5, wall * 0.8);
