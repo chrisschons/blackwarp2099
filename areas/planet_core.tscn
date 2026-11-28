@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://b4g0h3dl6wnx8" path="res://areas/terrain/float_rock_005.tscn" id="13_r5"]
 [ext_resource type="Resource" path="res://content/core/tendrils.tres" id="14_tend"]
 [ext_resource type="Resource" path="res://content/core/pulse.tres" id="15_pulse"]
+[ext_resource type="Script" path="res://areas/pieces/core_globe.gd" id="16_globe"]
 
 [sub_resource type="Resource" id="Resource_core_air"]
 script = ExtResource("2_air")
@@ -34,6 +35,7 @@ time = 2
 category = 1
 debris = false
 loop = true
+gravity = Vector2(0, 180)
 rain_exposure = 0.0
 weather_override = 2
 
@@ -41,6 +43,10 @@ weather_override = 2
 layer = -10
 script = ExtResource("3_back")
 color = Color(0.13, 0.035, 0.05, 1)
+
+[node name="CoreGlobe" type="CanvasLayer" parent="." unique_id=420815005]
+layer = -9
+script = ExtResource("16_globe")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 

@@ -271,3 +271,64 @@ func test_the_kick_swings_out_and_back() -> void:
 	assert_float(p.kick(0.0)).is_equal(0.0)
 	assert_float(p.kick(0.6)).is_equal_approx(1.0, EPS)
 	assert_float(p.kick(0.6 + p.big_ease)).is_equal_approx(0.0, EPS)
+
+
+# ---------------- PC5: the globe and low gravity ----------------
+
+func _falling(g: float) -> Array:
+	var L: EffectLayer = EffectLayer.new()
+	L.gravity = g
+	var q: Dictionary = { "p": Vector2.ZERO, "v": Vector2.ZERO, "r": 2.0, "life": 1.0, "max": 1.0, "grow": 0.0, "L": L,
+		"rot": 0.0, "spin": 0.0, "hits": 0, "rest": false }
+	return [q, L]
+
+
+func test_default_gravity_pulls_as_before() -> void:
+	assert_vector(Area.pull(600.0, Vector2(0, Area.NORMAL_GRAVITY))).is_equal(Vector2(0, 600))
+	assert_vector(Area.pull(-250.0, Vector2(0, Area.NORMAL_GRAVITY))).is_equal_approx(Vector2(0, -250), Vector2(EPS, EPS))
+	assert_float(Area.NORMAL_GRAVITY).is_equal(Rig.GRAVITY)
+	# An area at its default: effects fall exactly as they did (v.y += gravity × delta).
+	var a: Area = auto_free(Area.new())
+	var was: Area = Area._live
+	Area._live = a
+	var f: Array = _falling(600.0)
+	var landed: Array[Dictionary] = []
+	Fx.step_particle(f[0], f[1], 0.1, 0.0, null, landed)
+	Area._live = was
+	assert_vector(f[0].v).is_equal_approx(Vector2(0, 60), Vector2(EPS, EPS))
+
+
+func test_scaling_gravity_scales_the_fall() -> void:
+	assert_vector(Area.pull(600.0, Vector2(0, 180))).is_equal_approx(Vector2(0, 120), Vector2(EPS, EPS))
+	assert_vector(Area.pull(600.0, Vector2(90, 0))).is_equal_approx(Vector2(60, 0), Vector2(EPS, EPS))
+	var a: Area = auto_free(Area.new())
+	a.gravity = Vector2(0, 180)
+	var was: Area = Area._live
+	Area._live = a
+	var f: Array = _falling(600.0)
+	var landed: Array[Dictionary] = []
+	Fx.step_particle(f[0], f[1], 0.1, 0.0, null, landed)
+	assert_vector(Area.pull_at(600.0, Vector2.ZERO)).is_equal_approx(Vector2(0, 120), Vector2(EPS, EPS))
+	Area._live = was
+	assert_vector(f[0].v).is_equal_approx(Vector2(0, 12), Vector2(EPS, EPS))
+	# No area being played: straight down at the thing's own gravity.
+	Area._live = null
+	assert_vector(Area.pull_at(600.0, Vector2.ZERO)).is_equal(Vector2(0, 600))
+	Area._live = was
+
+
+func test_the_player_ignores_gravity() -> void:
+	# The player's flight has no pull in it at all: nothing in player.gd reads the area's gravity.
+	var src: String = (load("res://game/player.gd") as GDScript).source_code
+	assert_bool(src.contains("pull_at")).is_false()
+	assert_bool(src.contains("gravity_at")).is_false()
+	assert_bool(src.contains(".gravity")).is_false()
+
+
+func test_the_globe_flares_and_drifts_without_a_seam() -> void:
+	assert_float(CoreGlobe.flare_at(0.0, 1.2)).is_equal_approx(1.0, EPS)
+	assert_float(CoreGlobe.flare_at(3.0, 1.2)).is_less(0.01)
+	# Its drift is the same on both sides of the seam (a camera a whole size apart).
+	var d1: Vector2 = CoreGlobe.drift(Vector2(-20, 3000), SIZE, 0.02)
+	var d2: Vector2 = CoreGlobe.drift(Vector2(-20 + SIZE.x, 3000 - SIZE.y), SIZE, 0.02)
+	assert_vector(d1).is_equal_approx(d2, Vector2(EPS, EPS))
