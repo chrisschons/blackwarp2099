@@ -1,5 +1,5 @@
 // The far sea (areas/pieces/far_sea.gd): open water seen from far off, only its surface. A band from
-// the horizon (UV.y 0) down `depth` (UV.y 1): the horizon colour to the near colour; long thin
+// the horizon (UV.y 0) down `depth` (UV.y 1): the base gradient (FarSea.gradient); long thin
 // streaks in rows that crowd toward the horizon and stretch nearer (drifting slowly); a glitter
 // path under the brightest sky body above the horizon (glint_*, from Backdrop.glint each frame)
 // that widens toward the viewer. The body and streaks take the look's light step
@@ -24,8 +24,7 @@ uniform vec4 shadow_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform vec2 line_lum = vec2(0.05, 0.25);
 uniform vec2 line_sat = vec2(0.10, 0.30);
 // The sea (FarSea).
-uniform vec4 horizon_color : source_color = vec4(0.62, 0.74, 0.82, 1.0);
-uniform vec4 near_color : source_color = vec4(0.17, 0.33, 0.45, 1.0);
+uniform sampler2D base_tex : source_color, filter_linear, repeat_disable; // the base gradient, horizon (u 0) to bottom (u 1)
 uniform vec4 streak_color : source_color = vec4(0.82, 0.9, 0.95, 1.0);
 uniform vec4 line_color : source_color = vec4(0.1, 0.12, 0.2, 1.0);
 uniform float line_px = 1.5; // the ink line along the horizon (screen-ish px; 0: none)
@@ -89,7 +88,7 @@ void fragment() {
 	float near = v;
 	// Rows crowd toward the horizon (perspective).
 	float r = rows * sqrt(v);
-	vec3 c0 = mix(horizon_color.rgb, near_color.rgb, smoothstep(0.0, 1.0, v));
+	vec3 c0 = texture(base_tex, vec2(v, 0.5)).rgb;
 	float s = streaks(r, local.x * scale, near, streak_amount, streak_length, streak_thick, 1.0);
 	c0 = mix(c0, streak_color.rgb, s * (0.35 + 0.65 * near));
 	vec3 c = c0;

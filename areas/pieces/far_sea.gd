@@ -2,7 +2,7 @@
 class_name FarSea
 extends Node2D
 ## Open water seen from far off: only its surface (fx/far_sea.gdshader). A band from the horizon
-## (`surface_y`, its own space) down `depth`: the horizon colour to the near colour, long thin streaks
+## (`surface_y`, its own space) down `depth`: the base gradient (top to bottom), long thin streaks
 ## in rows that crowd toward the horizon, and a glitter path under the brightest sun or moon above
 ## the horizon (the area's Backdrop.glint, read each frame). Put it in a far layer (`-1000 backdrop`), anchor the Backdrop's horizon to
 ## it (horizon_y = surface_y), and keep the near Water in front. Scenery only: nothing swims in it.
@@ -31,14 +31,11 @@ const SHADER: Shader = preload("res://fx/far_sea.gdshader")
 		_redraw()
 
 @export_group("Look")
-@export var horizon_color: Color = Color("#9ebdd1"):
+## The base colour from the horizon (left, the top) to the band's bottom (right).
+@export var gradient: Gradient:
 	set(v):
-		horizon_color = v
-		_param(&"horizon_color", v)
-@export var near_color: Color = Color("#2b5473"):
-	set(v):
-		near_color = v
-		_param(&"near_color", v)
+		gradient = v
+		_set_gradient()
 ## The horizon's ink line (px; 0: none).
 @export_range(0, 8, 0.25, "suffix:px") var line_px: float = 1.5:
 	set(v):
@@ -111,7 +108,10 @@ var _area: Area
 func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
-	for p: StringName in [&"horizon_color", &"near_color", &"line_px", &"line_color", &"haze", &"streak_color", &"rows",
+	if gradient == null:
+		gradient = default_gradient()
+	_set_gradient()
+	for p: StringName in [&"line_px", &"line_color", &"haze", &"streak_color", &"rows",
 			&"streak_amount", &"streak_length", &"streak_thick", &"streak_speed", &"glitter", &"glitter_width",
 			&"glitter_spread"]:
 		_mat.set_shader_parameter(p, get(p))
@@ -156,6 +156,25 @@ func _backdrop() -> Backdrop:
 func _exit_tree() -> void:
 	if _area != null and _mat != null and not Engine.is_editor_hint():
 		_area.untrack_look(_mat)
+
+
+## Horizon #9ebdd1 at the top to #2b5473 at the bottom.
+static func default_gradient() -> Gradient:
+	var g: Gradient = Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 1.0])
+	g.colors = PackedColorArray([Color("#9ebdd1"), Color("#2b5473")])
+	return g
+
+
+func _set_gradient() -> void:
+	if _mat == null:
+		return
+	var t: GradientTexture1D = _mat.get_shader_parameter(&"base_tex") as GradientTexture1D
+	if t == null:
+		t = GradientTexture1D.new()
+		t.width = 256
+		_mat.set_shader_parameter(&"base_tex", t)
+	t.gradient = gradient
 
 
 ## The streak row coordinate at `v` (0 horizon .. 1 the band's bottom): rows crowd toward the

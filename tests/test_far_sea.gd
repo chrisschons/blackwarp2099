@@ -27,3 +27,9 @@ func test_glint_does_not_fade_as_the_sun_sets() -> void:
 	var b: Dictionary = SkyBody.brightest(bodies, low, 0, 0.78)
 	assert_float(float(b.get("strength", 0.0))).is_less(float(g.strength))
 	assert_bool(SkyBody.glint(bodies, sun.set_hour + 1.0, 0, 0.78).is_empty()).is_true()
+
+
+func test_default_gradient_runs_horizon_to_near() -> void:
+	var g: Gradient = FarSea.default_gradient()
+	assert_that(g.sample(0.0)).is_equal(Color("#9ebdd1"))
+	assert_that(g.sample(1.0)).is_equal(Color("#2b5473"))
