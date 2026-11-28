@@ -362,3 +362,18 @@ func test_horizon_uv_follows_the_camera() -> void:
 	assert_float(Backdrop.horizon_uv(826.0, Rect2(0, 400, 960, 540))).is_equal_approx(426.0 / 540.0, EPS)
 	# The camera underwater: the horizon is above the screen (negative).
 	assert_float(Backdrop.horizon_uv(826.0, Rect2(0, 900, 960, 540))).is_less(0.0)
+
+
+func test_bodies_fade_in_and_out() -> void:
+	assert_float(SkyBody.fade_at(0.0, 8.0, 0.75)).is_equal(0.0)
+	assert_float(SkyBody.fade_at(0.375, 8.0, 0.75)).is_equal_approx(0.5, EPS)
+	assert_float(SkyBody.fade_at(4.0, 8.0, 0.75)).is_equal(1.0)
+	assert_float(SkyBody.fade_at(8.0, 8.0, 0.75)).is_equal(0.0)
+	assert_float(SkyBody.fade_at(0.0, 8.0, 0.0)).is_equal(1.0)  # no fade: it pops
+	# Its light fades with it.
+	var d: SkyBodyDef = SkyBodyDef.new()
+	d.appear_hour = 6.0
+	d.set_hour = 18.0
+	var early: float = SkyBody.strength(d, SkyBody.place(d, 6.2, 0), 0.5)
+	var mid: float = SkyBody.strength(d, SkyBody.place(d, 12.0, 0), 0.5)
+	assert_float(early).is_less(mid * 0.5)

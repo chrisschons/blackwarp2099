@@ -55,6 +55,11 @@ enum Kind { SUN, MOON, SMALL_MOON }
 	set(v):
 		drift_per_day = v
 		emit_changed()
+## Hours it takes to fade in after appearing and out before setting (0: it pops).
+@export_range(0, 4, 0.05, "suffix:h") var fade_hours: float = 0.75:
+	set(v):
+		fade_hours = v
+		emit_changed()
 
 @export_group("Phases")
 ## Days for one cycle of phases (0: always full, like the sun).

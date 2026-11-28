@@ -13,7 +13,8 @@ static func times(def: SkyBodyDef, day: int) -> Vector2:
 
 ## Where `def` is at `hour` on `day`, its path running down from screen height `top` to the horizon
 ## at `horizon`: { visible, uv, t } (t: 0 at the top, 1 at the horizon; the share of its way down).
-## Wraps past midnight. Outside its appear–set window it isn't up (t past 1).
+## Wraps past midnight. Outside its appear–set window it isn't up (t past 1). `fade` (0–1) eases it
+## in over `fade_hours` after it appears and out over the same before it sets.
 static func place(def: SkyBodyDef, hour: float, day: int, horizon: float = 0.78, top: float = 0.0) -> Dictionary:
 	# Pass n starts at n × (24 + drift) + appear hours from day 0's midnight; check the latest two.
 	var period: float = 24.0 + def.drift_per_day
@@ -26,9 +27,19 @@ static func place(def: SkyBodyDef, hour: float, day: int, horizon: float = 0.78,
 		var since: float = abs_h - (float(k) * period + def.appear_hour)
 		if since >= 0.0 and since <= span:
 			var t: float = since / span
+			var fade: float = fade_at(since, span, def.fade_hours)
 			var uv: Vector2 = Vector2(lerpf(def.path_x.x, def.path_x.y, t), lerpf(top, horizon, t))
-			return { "visible": true, "uv": uv, "t": t }
-	return { "visible": false, "uv": Vector2(def.path_x.y, horizon), "t": 2.0 }
+			return { "visible": true, "uv": uv, "t": t, "fade": fade }
+	return { "visible": false, "uv": Vector2(def.path_x.y, horizon), "t": 2.0, "fade": 0.0 }
+
+
+## How far faded in it is `since` hours after appearing, on a pass `span` hours long, fading over
+## `hours` at each end (0: always 1).
+static func fade_at(since: float, span: float, hours: float) -> float:
+	if hours <= 0.0:
+		return 1.0
+	var f: float = minf(hours, span * 0.5)
+	return smoothstep(0.0, f, since) * smoothstep(0.0, f, span - since)
 
 
 ## Its phase (0 new, 0.5 full) on `day` at `hour`. No phases: full.
@@ -48,8 +59,8 @@ static func lit_share(ph: float) -> float:
 static func strength(def: SkyBodyDef, at: Dictionary, ph: float) -> float:
 	if not at.visible:
 		return 0.0
-	var fade: float = 1.0 - smoothstep(0.92, 1.0, float(at.t))
-	return def.light * lit_share(ph) * fade
+	var low: float = 1.0 - smoothstep(0.92, 1.0, float(at.t))
+	return def.light * lit_share(ph) * low * float(at.get("fade", 1.0))
 
 
 ## The direction its light travels on screen: from the body toward the middle of the screen
@@ -131,7 +142,7 @@ static func uniforms(bodies: Array[SkyBodyDef], hour: float, day: int, horizon: 
 		col.append(_v4(b.color))
 		low.append(_v4(b.low_color))
 		glw.append(_v4(b.glow))
-		var opacity: float = lerpf(b.day_opacity, 1.0, clampf(night, 0.0, 1.0))
+		var opacity: float = lerpf(b.day_opacity, 1.0, clampf(night, 0.0, 1.0)) * float(at.get("fade", 1.0))
 		info.append(Vector4(b.glow_size, phase(b, day, hour), float(at.t), opacity))
 		extra.append(Vector4(deg_to_rad(b.bite_angle), b.bite_size, float(b.fragments), b.outline))
 		var dir: Vector2 = Vector2((b.path_x.y - b.path_x.x) * 16.0 / 9.0, horizon - top).normalized()
