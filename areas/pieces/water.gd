@@ -35,8 +35,8 @@ const CALM: float = 0.05
 	set(v):
 		depth = v
 		_redraw()
-## Off: scenery only (a far sea in a back layer): never in the water group, so swimming, splashes
-## and waterfall pools ignore it.
+## Off: scenery only (a far sea in a back layer): never in the water group or the area's waters,
+## so swimming, splashes, shots, rain, particles and waterfall pools ignore it.
 @export var interactive: bool = true
 
 @export_group("Springs")
@@ -268,7 +268,7 @@ func _ready() -> void:
 	_area = Area.current(self)
 	if _area != null:
 		_area.track_look(_mat, self)
-		if not _area.waters.has(self):
+		if interactive and not _area.waters.has(self):
 			_area.waters.append(self)
 
 
