@@ -100,23 +100,23 @@ const SHADER: Shader = preload("res://fx/far_sea.gdshader")
 		glitter_spread = v
 		_param(&"glitter_spread", v)
 @export_subgroup("Column")
-## The body's mirror image: a bright column as wide as its disc (× this), broken into rippling
-## horizontal bands that crowd toward the horizon (0: none, only the glitter).
+## The body's mirror image: one bright column as wide as its disc (× this), its edges warped by
+## slow waves, with soft ripple lines across it (0: none, only the glitter).
 @export_range(0, 4, 0.05) var column_width: float = 1.0:
 	set(v):
 		column_width = v
 		_param(&"column_width", v)
-## How far the bands slide sideways (share of the column's width).
+## How far the waves push its edges about (share of the column's width).
 @export_range(0, 1, 0.01) var ripple: float = 0.3:
 	set(v):
 		ripple = v
 		_param(&"ripple", v)
-## Bands from the horizon to the band's bottom.
+## Ripple lines from the horizon to the band's bottom.
 @export_range(4, 120, 1) var ripple_rows: float = 34.0:
 	set(v):
 		ripple_rows = v
 		_param(&"ripple_rows", v)
-## How fast the bands sway.
+## How fast the waves move.
 @export_range(0, 8, 0.05) var ripple_speed: float = 1.2:
 	set(v):
 		ripple_speed = v

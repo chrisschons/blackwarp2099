@@ -3,11 +3,12 @@
 // streaks in rows that crowd toward the horizon and stretch nearer (drifting slowly); a glitter
 // path under the brightest sky body above the horizon (glint_*, from Backdrop.glint each frame)
 // that widens toward the viewer, and the body's mirror image in it: a column as wide as its disc,
-// broken into horizontal bands that slide and sway (crowded and gappy near the horizon, solid near). The body and streaks take the look's light step
+// its edges warped by slow waves, with soft ripple lines across it (it breaks a little near the horizon). The body and streaks take the look's light step
 // and `haze` × the layer's haze (set_look); the glitter is light, so it skips both.
 // GDScript twins: FarSea.row_at, FarSea.glitter_width.
 shader_type canvas_item;
 #include "res://fx/light.gdshaderinc"
+#include "res://fx/noise.gdshaderinc"
 
 // The look (AtmosphereDef.set_look).
 uniform vec4 color : source_color = vec4(0.76, 0.8, 0.85, 1.0);
@@ -128,27 +129,32 @@ void fragment() {
 			float lv = clamp(glint_strength * glitter, 0.0, 1.0);
 			c = mix(c, glint_color.rgb, clamp((g * k + glow) * lv, 0.0, 1.0));
 		}
-		// The mirror image: rippling bands as wide as the disc.
+		// The mirror image: one column as wide as the disc, its edges pushed about by slow waves (each
+		// side on its own, so the shape warps rather than slides), with soft ripple lines across it
+		// that drift toward the viewer and break it a little near the horizon.
 		if (column_width > 0.0) {
 			float lv2 = clamp(glint_strength * glitter * 2.5, 0.0, 1.0);
 			float cw = glint_radius * column_width * (0.85 + 0.3 * v);
-			float rb = ripple_rows * sqrt(v);
-			float i = floor(rb);
-			float fy = fract(rb);
-			float sway = sin(TIME * ripple_speed + i * 1.7) * 0.5 + (hash12(vec2(i, 11.0)) - 0.5) * 1.4;
-			float sx = (SCREEN_UV.x - glint_uv.x) * aspect + sway * ripple * cw;
-			float wi = cw * (0.7 + 0.5 * hash12(vec2(i, 23.0)));
+			float rb = ripple_rows * sqrt(v); // perspective: waves crowd toward the horizon
+			float t = TIME * ripple_speed;
+			float amp = ripple * cw;
+			float sway = sin(rb * 0.45 - t * 0.7) * 0.6;
+			float dl = sin(rb * 1.1 - t) * 0.5 + (vnoise(vec2(rb * 0.8, t * 0.5)) - 0.5) * 1.6;
+			float dr = sin(rb * 1.3 - t * 1.2 + 2.0) * 0.5 + (vnoise(vec2(rb * 0.8 + 17.0, t * 0.5)) - 0.5) * 1.6;
+			float x = (SCREEN_UV.x - glint_uv.x) * aspect + sway * amp;
 			float aa = SCREEN_PIXEL_SIZE.y * 1.5;
-			float across = 1.0 - smoothstep(wi - aa, wi + aa, abs(sx));
-			// Gaps between bands: wide near the horizon, thin near.
-			float gap = mix(0.4, 0.05, sqrt(v));
-			float faa = fwidth(rb) + 0.001;
-			float band = smoothstep(gap - faa, gap + faa, fy);
+			float left = -cw - dl * amp;
+			float right = cw + dr * amp;
+			float across = smoothstep(left - aa, left + aa, x) * (1.0 - smoothstep(right - aa, right + aa, x));
+			// Soft ripple lines across it (darker, not gaps), cutting through only near the horizon.
+			float wave = sin(rb * 6.2831853 - t * 2.0 + vnoise(vec2(x * 30.0, rb)) * 2.5);
+			float shade = 0.82 + 0.18 * wave;
+			float cut = smoothstep(0.7, 0.95, -wave) * (1.0 - smoothstep(0.0, 0.5, v)) * 0.9;
 			float down = 1.0 - smoothstep(column_length * 0.4, column_length, v);
-			float a = across * band * down * lv2;
-			vec3 hot = mix(glint_color.rgb, vec3(1.0, 0.98, 0.9), 0.7);
-			// A soft glow around it, then the bands.
-			float halo = exp(-pow(abs(SCREEN_UV.x - glint_uv.x) * aspect / (cw * 2.5), 2.0)) * 0.45 * down * lv2;
+			float a = across * (1.0 - cut) * down * lv2;
+			vec3 hot = mix(glint_color.rgb, vec3(1.0, 0.98, 0.9), 0.7) * shade;
+			// A soft glow around it, then the column.
+			float halo = exp(-pow(x / (cw * 2.5), 2.0)) * 0.45 * down * lv2;
 			c = mix(c, glint_color.rgb, clamp(halo, 0.0, 1.0));
 			c = mix(c, hot, clamp(a, 0.0, 1.0));
 		}
