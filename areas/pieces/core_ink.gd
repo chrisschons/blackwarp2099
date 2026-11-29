@@ -123,7 +123,12 @@ static func screen_at(p_rel: Vector2, u: float, g: Vector2, d: Vector2, def: Ink
 
 
 ## A tendril's visibility by how stretched it is (its delta): 1 up to max_stretch.x, 0 from .y on.
-static func stretch_alpha(d: Vector2, def: InkTendrilDef) -> float:
+## With stretch_fade off: 1 until just before the spawn point's copy flips (half the area's smaller
+## side away, which makes the delta (1 − origin_parallax) of that), then 0.
+static func stretch_alpha(d: Vector2, def: InkTendrilDef, size: Vector2 = Vector2.ZERO) -> float:
+	if not def.stretch_fade and size != Vector2.ZERO:
+		var flip: float = minf(size.x, size.y) * 0.5 * (1.0 - def.origin_parallax)
+		return 1.0 if d.length() < flip * 0.97 else 0.0
 	return 1.0 - smoothstep(def.max_stretch.x, def.max_stretch.y, d.length())
 
 

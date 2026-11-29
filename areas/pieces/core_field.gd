@@ -599,7 +599,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var o: Vector2 = CoreInk.origin_at(t.spawn, c, size, looping, tendrils)
 		var d: Vector2 = CoreInk.delta(t.spawn, c, o, t.a_rel, size, looping)
 		var a: Vector2 = o + (t.a_rel as Vector2) + d
-		var seen: float = CoreInk.stretch_alpha(d, tendrils)
+		var seen: float = CoreInk.stretch_alpha(d, tendrils, size if looping else Vector2.ZERO)
 		var back: Node2D = t.back
 		var front: Node2D = t.front
 		back.visible = seen > 0.0

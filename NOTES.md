@@ -2608,3 +2608,9 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - Fading (the stretch fade, and the start fading in) no longer makes each shape see-through, which showed every overlap.
 - Instead the shader drops whole pixels on one screen-fixed halftone grid (45°, `fade_dot` 4 px), the same for every shape. The tendril fades as one, in the game's print look.
+
+## Planet core: no stretch fade (`stretch_fade` off)
+
+- Tendrils no longer fade in and out as they stretch. Each one shows in full until just before its spawn point's copy flips at the loop's seam, then it's gone.
+- The start still fades in through the halftone (`root_fade`).
+- Many more show at once (~42–47 drawn), and the back halves stretch long across the screen. Turn `stretch_fade` on for the old fade, or lower `count`.
