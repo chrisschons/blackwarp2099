@@ -2657,3 +2657,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - In the core it's on too (`blob` defaults on). It sits at the play layer (u = plane, parallax 1), drawn but not solid: the solid is still the `solid_band` hull. Core tendrils keep their own radii in `tendrils.tres`, so the blobs there are bigger.
 - Try: the bench (Reroll, black/white outlines), then fly the core.
 - Next: review, then decide whether the core's blob should be the solid.
+
+## Planet core: tendrils taper past the player layer
+
+- New `taper` / `taper_to` on InkTendrilDef. With `taper` on, the radius past the plane eases from what it is there down to `taper_to` (1.5) at the end, leaving out `grow`. The start-to-plane sizes are unchanged.
+- The core's `tendrils.tres` turns it on, so the ends nearest the screen come to almost nothing. The bench is unchanged.

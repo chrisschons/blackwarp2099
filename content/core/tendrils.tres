@@ -11,4 +11,5 @@ radius_end = 121.0
 harmonic_steps = PackedFloat32Array(0.06, 0.046, 0.028, 0.012, 0.005)
 line_white = Color(0, 0, 0, 1)
 background = Color(0.13, 0.035, 0.05, 1)
+taper = true
 show_tear = false

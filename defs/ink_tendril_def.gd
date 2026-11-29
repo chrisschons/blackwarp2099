@@ -43,6 +43,11 @@ extends Resource
 @export_range(1, 200, 0.5) var radius_start: float = 11.0
 @export_range(1, 400, 0.5) var radius_end: float = 95.0
 @export_range(0, 200, 0.5) var grow: float = 25.0
+## taper on: past the plane the radius eases from what it is there down to taper_to at the end
+## instead (the start to the plane unchanged; grow left out), so the end nearest the screen comes to
+## almost nothing.
+@export var taper: bool = false
+@export_range(0, 200, 0.5) var taper_to: float = 1.5
 ## × (1 + wobble × noise): a swell or pinch every wobble_period (noise steps over wobble_scale per
 ## length), easing out from wobble_settle on so the end lands on the full size.
 @export_range(0, 1, 0.01) var wobble: float = 0.32
