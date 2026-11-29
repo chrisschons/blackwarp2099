@@ -105,6 +105,9 @@ extends Resource
 @export_range(2, 20, 0.5) var fade_dot: float = 4.0
 ## The shapes in this band of the length make the tendril's solid at the play layer.
 @export var solid_band: Vector2 = Vector2(0.48, 0.52)
+## Ink seeping off the solid's outline at the play layer (an AmbientEffect on each; empty: none).
+@export var seep: EffectDef = preload("res://content/core/ink_seep.tres")
+@export_range(1, 500) var seep_cap: int = 60
 
 @export_group("Tear")
 ## The end is a warp tear (PC8): the last shape at full strength, the tear_before shapes before it
@@ -121,6 +124,14 @@ extends Resource
 ## The other side seen through it (posterized drifting fog and stars).
 @export var tear_fog_a: Color = Color(0.07, 0.04, 0.16)
 @export var tear_fog_b: Color = Color(0.36, 0.17, 0.46)
+## In the core: a warp Tear piece (areas/pieces/tear.gd, as in Down) on each tendril's end, following
+## it as it sways. Its rect is tear_size × the end shape's radius; it opens to tear_open over
+## tear_open_time. tear_def empty: content/tears/warp.tres.
+@export var tear_piece: bool = true
+@export var tear_def: TearDef
+@export_range(0.5, 12, 0.1) var tear_size: float = 4.2
+@export_range(0, 1, 0.01) var tear_open: float = 0.75
+@export_range(0, 10, 0.05, "suffix:s") var tear_open_time: float = 1.35
 
 @export_group("Motion")
 ## The pulse and sway (content/core/pulse.tres, PC9) leave the shapes round the plane alone: no sway

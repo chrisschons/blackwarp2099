@@ -109,3 +109,18 @@ func test_kick_sides_are_across_the_tendril() -> void:
 		var along: Vector2 = (pos[pos.size() - 1] - pos[0]).normalized()
 		assert_float(absf((t.side as Vector2).dot(along))).is_less(EPS)
 		assert_float((t.side as Vector2).length()).is_equal_approx(1.0, EPS)
+
+
+func test_the_end_tear_sits_on_the_end_and_sways_with_it() -> void:
+	var def: InkTendrilDef = _def()
+	var t: Dictionary = CoreInk.make(5, def, Vector2(8000, 8000))[0]
+	var pos: PackedVector2Array = t.s.pos
+	var o: Vector2 = Vector2(100, 50)
+	var d: Vector2 = Vector2(300, -200)
+	var still: Vector2 = CoreInk.end_at(t, o, d, def, null, 0.0, -1.0e9)
+	assert_vector(still).is_equal_approx(o + pos[pos.size() - 1] + d * def.front_parallax, Vector2.ONE * 0.01)
+	var p: PulseDef = PulseDef.new()
+	p.sway = 100.0
+	var swayed: Vector2 = CoreInk.end_at(t, o, d, def, p, 3.0, -1.0e9)
+	assert_vector(swayed - still).is_equal_approx(p.sway_at(1.0, 3.0, t.sway_ph), Vector2.ONE * 0.01)
+	assert_float(CoreInk.end_radius(t)).is_greater(0.0)

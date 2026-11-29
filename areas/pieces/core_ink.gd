@@ -122,6 +122,27 @@ static func screen_at(p_rel: Vector2, u: float, g: Vector2, d: Vector2, def: Ink
 	return g + p_rel + d * parallax(u, def)
 
 
+## Where the tendril `t`'s end shape's middle shows: screen_at for the last shape plus the shader's
+## sway and the big pulse's kick (none round the plane, full at the end), so a Tear can sit on it.
+## since_big: seconds since the last big pulse (negative: none).
+static func end_at(t: Dictionary, o: Vector2, d: Vector2, def: InkTendrilDef, pulse: PulseDef, time: float, since_big: float) -> Vector2:
+	var pos: PackedVector2Array = t.s.pos
+	var p: Vector2 = screen_at(pos[pos.size() - 1], 1.0, o, d, def)
+	if pulse == null:
+		return p
+	var w: float = sway_weight(1.0, def)
+	var length: float = t.get("length", 0.0)
+	var since: float = since_big - length / maxf(pulse.big_speed, 1.0)
+	return p + pulse.sway_at(w, time, t.get("sway_ph", Vector2.ZERO)) \
+		+ (t.get("side", Vector2.ZERO) as Vector2) * pulse.big_shift * pulse.kick(since) * w
+
+
+## The end shape's radius (a Tear's rect is sized from it).
+static func end_radius(t: Dictionary) -> float:
+	var rs: PackedFloat32Array = t.s.r
+	return rs[rs.size() - 1] if not rs.is_empty() else 0.0
+
+
 ## A tendril's visibility by how stretched it is (its delta): 1 up to max_stretch.x, 0 from .y on.
 ## With stretch_fade off: 1 until just before the spawn point's copy flips (half the area's smaller
 ## side away, which makes the delta (1 − origin_parallax) of that), then 0.

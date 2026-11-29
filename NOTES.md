@@ -2614,3 +2614,10 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - Tendrils no longer fade in and out as they stretch. Each one shows in full until just before its spawn point's copy flips at the loop's seam, then it's gone.
 - The start still fades in through the halftone (`root_fade`).
 - Many more show at once (~42–47 drawn), and the back halves stretch long across the screen. Turn `stretch_fade` on for the old fade, or lower `count`.
+
+## Planet core: warp tears on the ends, ink seeping at the play layer
+
+- Each tendril's end now carries Down's warp tear (a `Tear` piece: warp.tres, open 0.75 over 1.35 s, no parallax). It follows the end as the tendril sways and kicks (`CoreInk.end_at`, the shader's maths). Its rect is `tear_size` (4.2) × the end shape's radius. `tear_piece` turns them off.
+- Each tendril's solid now seeps ink: an `AmbientEffect` on its anchor that emits black drops off the solid's outline (`content/core/ink_seep.tres`, `seep` / `seep_cap` on the def).
+- Each tear and seep draws over its own tendril, with nearer tendrils on top. Both are hidden and paused while their tendril is hidden.
+- Try: fly past a few ends (T opens and closes every tear in debug builds), and watch the solids for the drops.

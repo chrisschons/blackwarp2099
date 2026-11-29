@@ -540,7 +540,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["back", "front"]:
+		for k: String in ["back", "front", "tear", "seep"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -556,6 +556,10 @@ func _make_tendrils() -> void:
 			var half: int = t.half
 			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, half), mat, "InkBack")
 			t.front = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, half), mat, "InkFront")
+			if tendrils.tear_piece:
+				t.tear = _end_tear(t)
+			if tendrils.seep != null:
+				t.seep = _seep(t)
 			_tends.append(t)
 	_big_rng.seed = hash([seed, "big"])
 	_big_wait = pulse.next_big(_big_rng) if pulse != null else 0.0
@@ -575,6 +579,37 @@ func _ink_drawer(mesh: ArrayMesh, mat: ShaderMaterial, label: String) -> Node2D:
 			d.draw_mesh(mesh, null))
 	add_child(d, false, INTERNAL_MODE_BACK)
 	return d
+
+
+## Down's warp tear on a tendril's end (CoreField moves it with the end each frame).
+func _end_tear(t: Dictionary) -> Tear:
+	var tr: Tear = Tear.new()
+	tr.name = "EndTear"
+	tr.def = tendrils.tear_def
+	tr.size = Vector2.ONE * CoreInk.end_radius(t) * tendrils.tear_size
+	tr.open_amount = tendrils.tear_open
+	tr.open_time = tendrils.tear_open_time
+	tr.parallax = 0.0
+	tr.z_as_relative = false
+	add_child(tr, false, INTERNAL_MODE_BACK)
+	return tr
+
+
+## Ink seeping off a tendril's solid at the play layer: an AmbientEffect on its anchor, its Polygon2D
+## the solid's outline.
+func _seep(t: Dictionary) -> AmbientEffect:
+	var e: AmbientEffect = AmbientEffect.new()
+	e.name = "InkSeep"
+	e.effect = tendrils.seep
+	e.cap = tendrils.seep_cap
+	e.hit_solids = false
+	e.z_as_relative = false
+	var poly: Polygon2D = Polygon2D.new()
+	poly.polygon = t.solid
+	poly.visible = false
+	e.add_child(poly)
+	add_child(e, false, INTERNAL_MODE_BACK)
+	return e
 
 
 ## The globe now: [centre, radius] in the world (none: the camera's middle, a third of the view).
@@ -604,6 +639,11 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var front: Node2D = t.front
 		back.visible = seen > 0.0
 		front.visible = seen > 0.0
+		for k: String in ["tear", "seep"]:
+			var n: Node2D = t.get(k)
+			if n != null:
+				n.visible = seen > 0.0
+				n.process_mode = Node.PROCESS_MODE_INHERIT if seen > 0.0 else Node.PROCESS_MODE_DISABLED
 		if seen <= 0.0:
 			continue
 		t.delta = d
@@ -619,13 +659,22 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			var box: Rect2 = n.get_meta(&"box")
 			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(reach)
 			RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, moved)
+		if t.get("tear") != null:
+			(t.tear as Node2D).position = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
+		if t.get("seep") != null:
+			(t.seep as Node2D).position = a
 		order.append([c.distance_squared_to(a), t])
 		drawn += 1
 	order.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
 	for k: int in order.size():
 		var t: Dictionary = order[k][1]
 		(t.back as Node2D).z_index = Z_BEHIND - order.size() + k
-		(t.front as Node2D).z_index = Z_FRONT + k
+		# (each tendril's front, then its seeping ink and its end's tear over it, nearer ones on top)
+		(t.front as Node2D).z_index = Z_FRONT + k * 3
+		if t.get("seep") != null:
+			(t.seep as Node2D).z_index = Z_FRONT + k * 3 + 1
+		if t.get("tear") != null:
+			(t.tear as Node2D).z_index = Z_FRONT + k * 3 + 2
 
 
 # ---------------- the depth projection (shared with the tendrils) ----------------

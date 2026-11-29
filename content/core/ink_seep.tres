@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2_d"]
+
+[sub_resource type="Curve" id="Curve_a"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.6, 1), 0.0, -2.5, 1, 1, Vector2(1, 0), -2.5, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_s"]
+_data = [Vector2(0, 0.4), 0.0, 3.0, 1, 1, Vector2(0.2, 1), 3.0, 0.0, 1, 1, Vector2(1, 0.6), -0.4, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_seep"]
+script = ExtResource("1_l")
+has_color = true
+color = Color(0, 0, 0, 1)
+alpha_over = SubResource("Curve_a")
+rate = 24.0
+from = 4
+from_edge = true
+aim = 3
+arc = 0.8
+speed = 25.0
+speed_plus = 70.0
+life = 0.9
+life_plus = 1.1
+size = 3.0
+size_plus = 4.5
+size_over = SubResource("Curve_s")
+drag = 1.5
+gravity = 90.0
+
+[resource]
+script = ExtResource("2_d")
+name = "Ink seep"
+color = Color(0, 0, 0, 1)
+loop = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_seep")])
