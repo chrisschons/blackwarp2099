@@ -118,11 +118,12 @@ func test_the_end_tear_sits_on_the_end_and_sways_with_it() -> void:
 	var o: Vector2 = Vector2(100, 50)
 	var d: Vector2 = Vector2(300, -200)
 	var still: Vector2 = CoreInk.end_at(t, o, d, def, null, 0.0, -1.0e9)
-	assert_vector(still).is_equal_approx(o + pos[pos.size() - 1] + d * def.front_parallax, Vector2.ONE * 0.01)
+	var u: float = (t.s.u as PackedFloat32Array)[pos.size() - 1]
+	assert_vector(still).is_equal_approx(o + pos[pos.size() - 1] + d * CoreInk.parallax(u, def), Vector2.ONE * 0.01)
 	var p: PulseDef = PulseDef.new()
 	p.sway = 100.0
 	var swayed: Vector2 = CoreInk.end_at(t, o, d, def, p, 3.0, -1.0e9)
-	assert_vector(swayed - still).is_equal_approx(p.sway_at(1.0, 3.0, t.sway_ph), Vector2.ONE * 0.01)
+	assert_vector(swayed - still).is_equal_approx(p.sway_at(CoreInk.sway_weight(u, def), 3.0, t.sway_ph), Vector2.ONE * 0.01)
 	assert_float(CoreInk.end_radius(t)).is_greater(0.0)
 
 
