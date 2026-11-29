@@ -47,6 +47,13 @@ signal big_pulse
 @export var globe: NodePath = ^"../CoreGlobe"
 ## How they move: sway, pulses, the big pulse (content/core/pulse.tres). Empty: still.
 @export var pulse: PulseDef
+## A flat veil over the whole screen at the player layer: over everything behind it (the globe, the
+## tendrils' back halves), under the play layer and the tendrils' fronts. Alpha 0: none.
+@export var veil: Color = Color(1.0, 0.82, 0.9, 0.35):
+	set(v):
+		veil = v
+		if _veil != null:
+			_veil.queue_redraw()
 
 @export_group("Landmarks")
 ## The pool of terrain chunks (TerrainPiece scenes); collision is taken off (decor only).
@@ -141,10 +148,12 @@ var _frame: int = 0
 ## it showed.
 var place_usec: int = 0
 var drawn: int = 0
+var _veil: Node2D  ## the veil at the player layer (follows the camera)
 
 
 func _ready() -> void:
 	process_priority = 1000  # after the camera has moved this frame (like the area)
+	_make_veil()
 	_make_debug()
 	build()
 
@@ -363,6 +372,8 @@ func _place_all() -> void:
 		h.scale = Vector2(-k if m.flip else k, k) * float(m.scale)
 		h.rotation = m.rot
 	_frame += 1
+	if _veil != null:
+		_veil.position = c
 	_place_tendrils(c, v, size, looping)
 	if _debug != null and _debug.visible:
 		_debug.queue_redraw()
@@ -449,6 +460,18 @@ func _apply_crossings() -> void:
 
 
 # ---------------- debug views ----------------
+
+## The veil: one big rect just over the tendrils' back halves (Z_BEHIND) and under the play layer.
+func _make_veil() -> void:
+	_veil = Node2D.new()
+	_veil.name = "Veil"
+	_veil.z_as_relative = false
+	_veil.z_index = Z_BEHIND
+	_veil.draw.connect(func() -> void:
+		if veil.a > 0.0:
+			_veil.draw_rect(Rect2(-20000, -20000, 40000, 40000), veil))
+	add_child(_veil, false, INTERNAL_MODE_BACK)
+
 
 func _make_debug() -> void:
 	_debug = Node2D.new()
