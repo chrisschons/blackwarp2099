@@ -182,6 +182,9 @@ extends Resource
 @export var hit_color: Color = Color.WHITE
 @export_range(0, 4000, 10) var break_speed: float = 700.0
 @export_range(0.1, 6, 0.05, "suffix:s") var break_time: float = 1.4
+## Its waves of darters and swarmers, by the midboss's rules, growing as it's hurt (TendrilBrain;
+## empty: none).
+@export var waves: TendrilBrain = preload("res://content/core/tendril_waves.tres")
 
 @export_group("Motion")
 ## The pulse and sway (content/core/pulse.tres, PC9) leave the shapes round the plane alone: no sway

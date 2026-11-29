@@ -27,6 +27,13 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	e.state.drift = e.state.get("drift", 0.0) + delta * (2.6 if rage else 1.0)
 	var wide: float = 1.8 if rage else 1.0
 	e.position = e.home + Vector2(sin(e.state.drift * 0.5) * 40.0, sin(e.state.drift * 0.9) * 24.0) * wide
+	release(e, combat, delta, 2.0 if rage else 1.0)
+
+
+## The waves (shared with TendrilBrain): when you're within sight, every `every` (the first 2.5 s
+## after you arrive) a tell, then a pack of darters or a cloud of swarmers by turns, × mult, never
+## more than most × mult out.
+func release(e: Enemy, combat: Combat, delta: float, mult: float) -> void:
 	if combat.player.position.distance_to(e.position) >= sight:
 		e.tell = 0.0
 		e.state.seen = false
@@ -44,13 +51,12 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		return is_instance_valid(o) and (o as Enemy).alive())
 	e.state.out = out
 	var live: int = out.size()
-	var mult: int = 2 if rage else 1
-	var cap_: int = most * mult
+	var cap_: int = roundi(most * mult)
 	if live >= cap_:
 		return  # enough out already
 	e.state.turn = not e.state.get("turn", false)
 	var kind: EnemyDef = pack_of if e.state.turn else swarm_of
-	var n: int = mini(cap_ - live, (pack if e.state.turn else swarm) * mult)
+	var n: int = mini(cap_ - live, roundi((pack if e.state.turn else swarm) * mult))
 	for i: int in n:
 		var a: float = TAU * i / n
 		var o: Enemy = Enemy.new()
@@ -58,8 +64,14 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		o.respawns = false
 		o.drops = false
 		out.append(o)
-		o.position = e.position + Vector2.from_angle(a) * (e.def.radius + 20.0)
-		e.get_parent().add_child(o)
+		var holder: Node2D = spawn_parent(e)
+		o.position = holder.to_local(e.global_position + Vector2.from_angle(a) * (e.def.radius + 20.0))
+		holder.add_child(o)
 		o.vel = Vector2.from_angle(a) * 260.0  # burst out of it
 	combat.add_shake(4.0)
 	combat.fx.ink(e.position, Vector2.ZERO, e.def.color, 14, 1.4)
+
+
+## Where the waves go (next to it).
+func spawn_parent(e: Enemy) -> Node2D:
+	return e.get_parent() as Node2D

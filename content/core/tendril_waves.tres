@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TendrilBrain" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/tendril_brain.gd" id="1_b"]
+[ext_resource type="Resource" uid="uid://dqrry806x56m" path="res://content/enemies/darter.tres" id="2_d"]
+[ext_resource type="Resource" uid="uid://beaqd1am0udks" path="res://content/enemies/swarmer.tres" id="3_s"]
+
+[resource]
+script = ExtResource("1_b")
+pack_of = ExtResource("2_d")
+swarm_of = ExtResource("3_s")
+sight = 950.0

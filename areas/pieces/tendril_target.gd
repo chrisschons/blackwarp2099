@@ -2,7 +2,8 @@ class_name TendrilTarget
 extends Enemy
 ## A planet core tendril's hit target (CoreField makes one per tendril): an Enemy so every weapon
 ## can hit it, sitting on the tendril's solid at the player layer. It doesn't move, think or hurt
-## on touch; it takes hits (flashing the tendril) and, killed, tells CoreField to break the tendril.
+## on touch; it takes hits (flashing the tendril's blob), lets out waves (its def's brain, a
+## TendrilBrain) and, killed, tells CoreField to break the tendril.
 
 signal broke
 
@@ -11,13 +12,14 @@ var solid: PackedVector2Array = PackedVector2Array()
 
 
 ## The def every tendril's target shares: `hp`, its radius about the solid's reach. No drops.
-static func def_for(hp: float, radius: float) -> EnemyDef:
+static func def_for(hp: float, radius: float, brain: EnemyBrain = null) -> EnemyDef:
 	var d: EnemyDef = EnemyDef.new()
 	d.name = "Tendril"
 	d.color = Color.BLACK
 	d.hp = hp
 	d.radius = radius
 	d.touch_damage = 0.0
+	d.brain = brain
 	return d
 
 
@@ -31,6 +33,8 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint() or Combat.frozen() or def == null or not alive():
 		return
 	flash = maxf(0.0, flash - delta)
+	if def.brain != null and Combat.current != null:
+		def.brain.think(self, Combat.current, delta)
 
 
 ## A circle at p (radius r) touches it if it reaches the solid.

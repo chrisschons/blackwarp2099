@@ -38,3 +38,18 @@ func test_break_offset_starts_at_zero_and_stops_at_break_time() -> void:
 	var later: Vector2 = CoreField.break_offset(p, Vector2.ZERO, def.break_time * 3.0, def)
 	assert_float(later.distance_to(end)).is_equal_approx(0.0, EPS)
 	assert_float(end.length()).is_equal_approx(def.break_speed * def.break_time * 0.7, 0.01)
+
+
+func test_waves_grow_as_hp_drops() -> void:
+	assert_float(TendrilBrain.mult_for(1.0, 2.0)).is_equal_approx(1.0, EPS)
+	assert_float(TendrilBrain.mult_for(0.5, 2.0)).is_equal_approx(1.5, EPS)
+	assert_float(TendrilBrain.mult_for(0.0, 2.0)).is_equal_approx(2.0, EPS)
+	assert_float(TendrilBrain.mult_for(-1.0, 3.0)).is_equal_approx(3.0, EPS)
+
+
+func test_tendril_def_carries_the_waves() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	assert_object(def.waves).is_not_null()
+	assert_object(def.waves.pack_of).is_not_null()
+	assert_object(def.waves.swarm_of).is_not_null()
+	assert_object(TendrilTarget.def_for(60.0, 100.0, def.waves).brain).is_same(def.waves)

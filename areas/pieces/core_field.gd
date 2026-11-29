@@ -640,7 +640,7 @@ func _make_tendrils() -> void:
 			if not Engine.is_editor_hint():
 				var tg: TendrilTarget = TendrilTarget.new()
 				tg.name = "TendrilTarget"
-				tg.def = TendrilTarget.def_for(tendrils.hp, float(t.reach) * 0.7)
+				tg.def = TendrilTarget.def_for(tendrils.hp, float(t.reach) * 0.7, tendrils.waves)
 				tg.solid = t.solid
 				tg.position = t.at
 				tg.broke.connect(_break.bind(t))
@@ -813,6 +813,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			if t.get("blob") != null:
 				((t.blob as Node2D).material as ShaderMaterial).set_shader_parameter(&"hit_flash",
 						tg.flash / 0.07 if tg.alive() else 0.0)
+				# (a wave's tell swells it)
+				(t.blob as Node2D).scale = Vector2.ONE * (1.0 + 0.35 * tg.tell if tg.alive() else 1.0)
 		for n: Node2D in [t.root as Node2D, back, front]:
 			n.position = o
 			# (the shader moves the mesh, so tell the culling where it can reach)

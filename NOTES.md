@@ -2725,3 +2725,14 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - its solid goes, and its seep and end ink stop.
 - The numbers are in the tendril def's new Break group.
 - Try: shoot a tendril's crossing until it breaks.
+
+## Planet core: tendrils let out darters and swarmers
+
+- Each tendril now lets out waves by the midboss's rules (`TendrilBrain`, sharing `MidbossBrain.release`):
+  - within `sight` (950) of its crossing, the first wave comes 2.5 s after you arrive, then one every `every` (6 s);
+  - before each, a `tell` (0.9 s) swells its pink blob;
+  - waves are a pack of darters (6) or a cloud of swarmers (10), by turns, never more than `most` (18) out.
+- Instead of doubling below half health, the waves and the cap grow as it's hurt: × 1 at full hp, up to `max_mult` (2) near dead.
+- They go in the area's Enemies node, drop nothing and don't respawn.
+- Settings: `content/core/tendril_waves.tres`, set as the tendril def's `waves` (empty: none).
+- Try: stand near a tendril's crossing, then hurt it and watch the waves grow.
