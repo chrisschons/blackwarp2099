@@ -9,6 +9,7 @@ extends Node2D
 
 const HARMONICS: int = 5  # harmonics 2–6
 const SHADER: Shader = preload("res://fx/ink_tendril.gdshader")
+const BLOB_SHADER: Shader = preload("res://fx/ink_blob.gdshader")
 
 @export var def: InkTendrilDef:
 	set(v):
@@ -43,7 +44,9 @@ const SHADER: Shader = preload("res://fx/ink_tendril.gdshader")
 		white_lines = v
 		_queue_build()
 
-var _mesh: ArrayMesh
+var _mesh: ArrayMesh  ## the shapes before the blob (all of them with no blob)
+var _front: Node2D  ## the shapes from the blob on, drawn after it
+var _blob: Node2D
 var _queued: bool = false
 var shape_count: int = 0
 var vertex_count: int = 0
@@ -70,13 +73,38 @@ func _build() -> void:
 	if def != null:
 		var walls: Rect2 = Rect2(Vector2.ZERO, frame) if frame != Vector2.ZERO else Rect2()
 		var s: Dictionary = make(seed, def, start, target, walls)
-		_mesh = mesh_of(s, def, white_lines)
 		_ensure_material()
+		_set_parts(s)
 		shape_count = (s.u as PackedFloat32Array).size()
 		if _mesh.get_surface_count() > 0:
 			vertex_count = _mesh.surface_get_array_len(0)
 	build_usec = Time.get_ticks_usec() - t0
 	queue_redraw()
+
+
+## The back mesh here, then the blob (at the plane shape) and the front mesh over it, as children.
+func _set_parts(s: Dictionary) -> void:
+	for n: Node2D in [_blob, _front]:
+		if n != null:
+			n.queue_free()
+	_blob = null
+	_front = null
+	var at: int = s.get("blob_at", -1)
+	if at < 0:
+		_mesh = mesh_of(s, def, white_lines)
+		return
+	_mesh = mesh_of(s, def, white_lines, 0, at)
+	_blob = blob_drawer(def, s.blob_spec, white_lines)
+	_blob.position = (s.pos as PackedVector2Array)[at]
+	add_child(_blob, false, INTERNAL_MODE_BACK)
+	var front_mesh: ArrayMesh = mesh_of(s, def, white_lines, at)
+	_front = Node2D.new()
+	_front.name = "Front"
+	_front.use_parent_material = true
+	_front.draw.connect(func() -> void:
+		if front_mesh.get_surface_count() > 0:
+			_front.draw_mesh(front_mesh, null))
+	add_child(_front, false, INTERNAL_MODE_BACK)
 
 
 func _draw() -> void:
@@ -258,11 +286,11 @@ static func make(seed: int, def: InkTendrilDef, from: Vector2, to: Vector2, wall
 		rs.append(radius_at(u, noise_at(table, u * def.wobble_scale / def.wobble_period), def))
 		for k: int in HARMONICS * 2:
 			coef.append(walk[k] * env * def.deform_amount)
-	var out: Dictionary = { "path": path, "pos": pos, "u": us, "r": rs, "coef": coef, "blob": [] }
+	var out: Dictionary = { "path": path, "pos": pos, "u": us, "r": rs, "coef": coef }
 	if def.blob and us.size() > 0:
 		var half: int = plane_index(us, def.plane)
 		out.blob_at = half
-		out.blob = blob_contour(blob_balls(seed, pos[half], rs[half] * def.blob_size))
+		out.blob_spec = blob_spec(seed, rs[half] * def.blob_size)
 	return out
 
 
@@ -276,18 +304,64 @@ static func plane_index(us: PackedFloat32Array, plane: float) -> int:
 
 # ---------------- the metablob (PC6b) ----------------
 
-## The metablob's balls (x, y, radius) round `c` for a shape of radius r: one of 1.5 r on it and 5
-## of 0.6–1.0 r spread evenly round it (± 0.4 rad), 1.6–2.4 r out. From the tendril's seed.
-static func blob_balls(seed: int, c: Vector2, r: float) -> Array[Vector3]:
+## The metablob's balls for a shape of radius r, from the tendril's seed: (angle, distance, radius,
+## phase) each, the first on the shape (1.5 r), then 5 of 0.6–1.0 r spread evenly round it (± 0.4
+## rad), 1.6–2.4 r out. fx/ink_blob.gdshader drifts them round from there.
+static func blob_spec(seed: int, r: float) -> Array[Vector4]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([seed, "blob"])
-	var out: Array[Vector3] = [Vector3(c.x, c.y, r * 1.5)]
+	var out: Array[Vector4] = [Vector4(0.0, 0.0, r * 1.5, 0.0)]
 	var a0: float = rng.randf() * TAU
 	for k: int in 5:
 		var a: float = a0 + k * TAU / 5.0 + rng.randf_range(-0.4, 0.4)
-		var p: Vector2 = c + Vector2.from_angle(a) * r * rng.randf_range(1.6, 2.4)
-		out.append(Vector3(p.x, p.y, r * rng.randf_range(0.6, 1.0)))
+		out.append(Vector4(a, r * rng.randf_range(1.6, 2.4), r * rng.randf_range(0.6, 1.0), 0.0))
+	for k: int in out.size():
+		out[k].w = rng.randf() * TAU
 	return out
+
+
+## The balls (x, y, radius) at rest round `c` (blob_spec's, unmoved).
+static func blob_balls(seed: int, c: Vector2, r: float) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for b: Vector4 in blob_spec(seed, r):
+		var p: Vector2 = c + Vector2.from_angle(b.x) * b.y
+		out.append(Vector3(p.x, p.y, b.z))
+	return out
+
+
+## How far from its middle the blob can reach as it moves (half its quad's side).
+static func blob_extent(spec: Array[Vector4], motion: float) -> float:
+	var e: float = 0.0
+	for b: Vector4 in spec:
+		e = maxf(e, b.y * (1.0 + motion) + b.z * (1.0 + motion) * 2.0)
+	return e
+
+
+## The material that draws a tendril's animated blob (fx/ink_blob.gdshader).
+static func blob_material(def: InkTendrilDef, spec: Array[Vector4], white: bool) -> ShaderMaterial:
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = BLOB_SHADER
+	var packed: PackedVector4Array = PackedVector4Array()
+	for b: Vector4 in spec:
+		packed.append(b)
+	packed.resize(6)
+	mat.set_shader_parameter(&"balls", packed)
+	mat.set_shader_parameter(&"speed", def.blob_speed)
+	mat.set_shader_parameter(&"motion", def.blob_motion)
+	mat.set_shader_parameter(&"fill", def.blob_color)
+	mat.set_shader_parameter(&"line", def.line_white if white else def.line)
+	mat.set_shader_parameter(&"line_width", def.blob_line)
+	return mat
+
+
+## A node that draws a blob (spec, at its own origin) with blob_material.
+static func blob_drawer(def: InkTendrilDef, spec: Array[Vector4], white: bool) -> Node2D:
+	var n: Node2D = Node2D.new()
+	n.name = "Blob"
+	n.material = blob_material(def, spec, white)
+	var e: float = blob_extent(spec, def.blob_motion)
+	n.draw.connect(func() -> void: n.draw_rect(Rect2(-e, -e, e * 2.0, e * 2.0), Color.WHITE))
+	return n
 
 
 ## The metaball field at p: Σ rᵢ² / dᵢ² (the edge is at 1).
@@ -409,28 +483,7 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 	var back: Color = def.background if bg.a <= 0.0 else Color(bg, 1.0)
 	var faded_fill: Color = def.fill.lerp(back, def.plane_fade)
 	var faded_line: Color = line_c.lerp(back, def.plane_fade)
-	var blob_at: int = s.get("blob_at", -1)
 	for i: int in range(maxi(from, 0), stop):
-		if i == blob_at:
-			# (the metablob: its outline grown by half the line, then its fill shrunk by half)
-			var hw: float = def.blob_line * 0.5
-			for loop: PackedVector2Array in s.blob as Array:
-				for pass_i: int in 2:
-					if pass_i == 0 and hw <= 0.0:
-						continue
-					var grown: Array[PackedVector2Array] = Geometry2D.offset_polygon(loop, hw if pass_i == 0 else -hw)
-					for poly: PackedVector2Array in grown:
-						if Geometry2D.is_polygon_clockwise(poly) != Geometry2D.is_polygon_clockwise(loop):
-							continue  # (a hole)
-						var tri: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
-						var base_b: int = verts.size()
-						for q: Vector2 in poly:
-							verts.append(q)
-							cols.append(line_c if pass_i == 0 else def.blob_color)
-							uvs.append(Vector2(us[i], 0.0))
-							custom.append_array([pos[i].x, pos[i].y, us[i], 0.0])
-						for t: int in tri:
-							idx.append(base_b + t)
 		var last: bool = i == m - 1
 		var before: bool = us[i] < def.plane
 		var fc: Color = def.fill if tears[i] > 0.0 or not before else faded_fill

@@ -564,7 +564,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["back", "front", "tear", "seep"]:
+		for k: String in ["back", "front", "tear", "seep", "blob"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -580,6 +580,11 @@ func _make_tendrils() -> void:
 			var half: int = t.half
 			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, half), mat, "InkBack")
 			t.front = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, half), mat, "InkFront")
+			if (t.s as Dictionary).has("blob_spec"):
+				var b: Node2D = InkTendril.blob_drawer(tendrils, t.s.blob_spec, true)
+				b.z_as_relative = false
+				add_child(b, false, INTERNAL_MODE_BACK)
+				t.blob = b
 			if tendrils.tear_piece:
 				t.tear = _end_tear(t)
 			if tendrils.seep != null:
@@ -684,7 +689,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		t.was_seen = seen > 0.0
 		back.visible = show
 		front.visible = show
-		for k: String in ["tear", "seep"]:
+		for k: String in ["tear", "seep", "blob"]:
 			var n: Node2D = t.get(k)
 			if n != null:
 				n.visible = show
@@ -706,6 +711,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, moved)
 		if t.get("tear") != null:
 			(t.tear as Node2D).position = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
+		if t.get("blob") != null:
+			(t.blob as Node2D).position = a
 		if t.get("seep") != null:
 			(t.seep as Node2D).position = CoreInk.shape_at(t, CoreInk.cut_index(t, tendrils), o, d, tendrils, pulse, _t, since_big)
 		if not show:
@@ -718,7 +725,9 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		(t.back as Node2D).z_index = Z_BEHIND - order.size() + k
 		# (each tendril's front, then its end's tear over it (its seeping ink with its back half), nearer
 		# ones on top)
-		(t.front as Node2D).z_index = Z_FRONT + k * 3
+		if t.get("blob") != null:
+			(t.blob as Node2D).z_index = Z_FRONT + k * 3
+		(t.front as Node2D).z_index = Z_FRONT + k * 3 + 1
 		if t.get("seep") != null:
 			(t.seep as Node2D).z_index = (t.back as Node2D).z_index
 		if t.get("tear") != null:

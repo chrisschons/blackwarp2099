@@ -78,11 +78,15 @@ extends Resource
 ## The pink metablob at the player layer (PC6b): drawn at the plane, after the faded shapes and
 ## before the full-strength ones. A ball of 1.5 r on the plane shape (r its radius) and 5 of
 ## 0.6–1.0 r round it, 1.6–2.4 r out, merged (Σ rᵢ² / dᵢ², edge at 1), × blob_size. Filled
-## blob_color, outlined in the line colour blob_line px wide.
+## blob_color, outlined in the line colour blob_line px wide (screen px).
 @export var blob: bool = true
 @export var blob_color: Color = Color("#ff5cb8")
 @export_range(0.1, 4, 0.05) var blob_size: float = 1.0
 @export_range(0, 12, 0.5) var blob_line: float = 4.0
+## It's animated: the balls round the middle drift (blob_motion of their angle and distance, a
+## little of their size) at blob_speed (rad/s), each on its own phase.
+@export_range(0, 10, 0.05) var blob_speed: float = 1.2
+@export_range(0, 1, 0.01) var blob_motion: float = 0.25
 ## The last shape's outline width (it's the warp tear, PC8).
 @export_range(0, 20, 0.5) var cap_line: float = 5.0
 ## Points round each outline: radius × points_per_px (× circle_points for round ones), min, max.

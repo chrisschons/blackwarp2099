@@ -113,15 +113,20 @@ func test_the_blob_wraps_the_plane_shape_and_follows_the_seed() -> void:
 	var a: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
 	var b: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
 	var c: Dictionary = InkTendril.make(13, def, FROM, TO, WALLS)
+	assert_float((a.u as PackedFloat32Array)[a.blob_at]).is_greater_equal(def.plane)
+	assert_array(a.blob_spec).is_equal(b.blob_spec)
+	assert_bool(a.blob_spec == c.blob_spec).is_false()
 	var mid: Vector2 = (a.pos as PackedVector2Array)[a.blob_at]
+	var r: float = (a.r as PackedFloat32Array)[a.blob_at]
 	var inside: bool = false
-	for loop: PackedVector2Array in a.blob as Array:
+	for loop: PackedVector2Array in InkTendril.blob_contour(InkTendril.blob_balls(12, mid, r)):
 		inside = inside or Geometry2D.is_point_in_polygon(mid, loop)
 	assert_bool(inside).is_true()
-	assert_float((a.u as PackedFloat32Array)[a.blob_at]).is_greater_equal(def.plane)
-	assert_int((a.blob as Array).size()).is_equal((b.blob as Array).size())
-	assert_array((a.blob as Array)[0]).is_equal((b.blob as Array)[0])
-	assert_bool((a.blob as Array)[0] == (c.blob as Array)[0]).is_false()
+	# (its quad holds every ball as it moves)
+	var spec: Array[Vector4] = a.blob_spec
+	var e: float = InkTendril.blob_extent(spec, def.blob_motion)
+	for k: Vector4 in spec:
+		assert_float(k.y * (1.0 + def.blob_motion) + k.z * 1.5).is_less_equal(e)
 
 
 func test_radius_runs_start_to_plane_to_end() -> void:

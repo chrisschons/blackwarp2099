@@ -2676,3 +2676,11 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 ## Planet core: a pink veil at the player layer
 
 - CoreField draws a flat, screen-fixed light pink veil (`veil`, Color(1, 0.82, 0.9, 0.35); alpha 0 turns it off) at the player layer. It sits over everything behind (the globe, the tendrils' back halves and their seeping ink) and under the play layer and the tendrils' fronts.
+
+## Tendrils: the metablob is animated
+
+- The blob is now drawn by its own shader (`fx/ink_blob.gdshader`) on a quad at the plane shape, instead of being contoured into the mesh.
+  - Its five outer balls drift round the middle one, each on its own phase: angle and distance swing by `blob_motion` (0.25) and size a little, at `blob_speed` (1.2 rad/s). So it slowly changes shape.
+  - The edge and outline are worked out per pixel (field capped flat inside, so no marks at the balls' middles).
+- `InkTendril.blob_spec` holds the seeded balls as (angle, distance, radius, phase). `blob_contour` stays for tests.
+- Bench: the tendril draws its back mesh, then the blob, then its front mesh. Core: each tendril has a blob drawer on its anchor, just under its front.
