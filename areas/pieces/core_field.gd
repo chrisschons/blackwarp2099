@@ -136,10 +136,9 @@ var _big_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _big_wait: float = 0.0  ## seconds to the next big pulse
 var _big_t: float = -1.0e9  ## when the last big pulse started (_t)
 var _frame: int = 0
-## How long the last frame's placing took (µs; for keeping an eye on the cost), and how many rings
-## and chunks it drew.
+## How long the last frame's placing took (µs; for keeping an eye on the cost) and how many tendrils
+## it showed.
 var place_usec: int = 0
-var move_usec: int = 0
 var drawn: int = 0
 
 
@@ -550,6 +549,10 @@ func _make_tendrils() -> void:
 		var doors: Array[Vector2] = _doors()
 		for t: Dictionary in CoreInk.make(seed, tendrils, _loop_size(), gr, doors):
 			var mat: ShaderMaterial = InkTendril.material_for(tendrils)
+			InkTendril.set_pulse(mat, pulse)
+			mat.set_shader_parameter(&"length_px", t.length)
+			mat.set_shader_parameter(&"sway_ph", t.sway_ph)
+			mat.set_shader_parameter(&"side", t.side)
 			t.mat = mat
 			var half: int = t.half
 			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, half), mat, "InkBack")
@@ -595,6 +598,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		vp = get_viewport().get_visible_rect().size
 	var g: Vector2 = _globe_disc(c, Vector2(v * vp.x / vp.y, v))[0]
 	var order: Array = []
+	var since_big: float = _t - _big_t if _big_t > -1.0e8 else -1.0e9
+	var reach: float = 400.0 + (pulse.sway + pulse.big_shift if pulse != null else 0.0)
 	for t: Dictionary in _tends:
 		var a: Vector2 = Area.nearest_copy(t.at, c, size) if looping else (t.at as Vector2)
 		var seen: float = CoreInk.loop_alpha(a - c, size, tendrils.loop_fade) if looping else 1.0
@@ -606,13 +611,16 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			continue
 		var d: Vector2 = a - g - (t.a_rel as Vector2)
 		t.delta = d
-		(t.mat as ShaderMaterial).set_shader_parameter(&"delta", d)
+		var mat: ShaderMaterial = t.mat
+		mat.set_shader_parameter(&"delta", d)
+		mat.set_shader_parameter(&"time", _t)
+		mat.set_shader_parameter(&"big_since", since_big)
 		for n: Node2D in [back, front]:
 			n.position = g
 			n.modulate.a = seen
 			# (the shader moves the mesh, so tell the culling where it can reach)
 			var box: Rect2 = n.get_meta(&"box")
-			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(400.0)
+			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(reach)
 			RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, moved)
 		order.append([c.distance_squared_to(a), t])
 		drawn += 1

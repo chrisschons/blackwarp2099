@@ -4,11 +4,11 @@ extends Resource
 ## How the planet core's tendrils move (plans/planet-core.md PC4, PC9): a slow sway, waves travelling out
 ## from the core along each tendril (colour and/or swelling, each with its own strength: try them
 ## alone and together), and every so often a big pulse that rolls out stronger and kicks the
-## tendrils aside for a few seconds. Read by CoreField.
+## tendrils aside for a few seconds. Read by CoreField, done in fx/ink_tendril.gdshader.
 
 @export_group("Sway")
-## How far the tendrils wander (world px: a root most at its middle, the globe end and the crossing
-## held; the front from the crossing out) and how long one slow swing takes (seconds).
+## How far the tendrils wander (world px at the end; none at the origin and round the plane:
+## CoreInk.sway_weight) and how long one slow swing takes (seconds).
 @export_range(0, 1000, 1, "suffix:px") var sway: float = 110.0
 @export_range(1, 120, 0.5, "suffix:s") var sway_period: float = 16.0
 
@@ -36,8 +36,8 @@ extends Resource
 @export_range(0, 8000, 10, "suffix:px/s") var big_speed: float = 1700.0
 @export_range(50, 5000, 10, "suffix:px") var big_width: float = 600.0
 @export_range(0, 6, 0.05) var big_strength: float = 2.2
-## The kick: the roots swing this far aside as the wave passes (world px at their middle; the
-## front half as far at its tip) and ease back over big_ease seconds.
+## The kick: the tendrils swing this far aside as the wave passes (world px at the end, weighted
+## like the sway) and ease back over big_ease seconds.
 @export_range(0, 3000, 10, "suffix:px") var big_shift: float = 320.0
 @export_range(0.1, 20, 0.1, "suffix:s") var big_ease: float = 4.0
 

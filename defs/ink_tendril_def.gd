@@ -112,3 +112,13 @@ extends Resource
 ## The other side seen through it (posterized drifting fog and stars).
 @export var tear_fog_a: Color = Color(0.07, 0.04, 0.16)
 @export var tear_fog_b: Color = Color(0.36, 0.17, 0.46)
+
+@export_group("Motion")
+## The pulse and sway (content/core/pulse.tres, PC9) leave the shapes round the plane alone: no sway
+## within sway_hold of it (u), and the swell capped at PulseDef.max_crossing_swell there, loosening
+## over swell_ease, so the solid stays true. The colour pulse heats the shapes past the plane
+## heat_front of the way to PulseDef.hot, behind it heat_behind.
+@export_range(0, 0.3, 0.005) var sway_hold: float = 0.03
+@export_range(0.005, 0.5, 0.005) var swell_ease: float = 0.06
+@export_range(0, 1, 0.01) var heat_front: float = 0.4
+@export_range(0, 1, 0.01) var heat_behind: float = 0.3

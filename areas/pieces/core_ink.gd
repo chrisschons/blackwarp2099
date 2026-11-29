@@ -27,9 +27,16 @@ static func make(seed: int, def: InkTendrilDef, size: Vector2, globe_r: float, d
 		var reach: float = 0.0
 		for q: Vector2 in solid:
 			reach = maxf(reach, q.length())
-		var t: Dictionary = { "s": s, "half": half, "a_rel": (s.pos as PackedVector2Array)[half], "solid": solid,
+		var path: PackedVector2Array = s.path
+		var length: float = 0.0
+		for k: int in range(1, path.size()):
+			length += path[k - 1].distance_to(path[k])
+		var pos: PackedVector2Array = s.pos
+		var side: Vector2 = (pos[pos.size() - 1] - pos[0]).normalized().orthogonal()
+		var t: Dictionary = { "s": s, "half": half, "length": length, "a_rel": (s.pos as PackedVector2Array)[half], "solid": solid,
 			"reach": reach, "seed": rng.randi(), "sway_ph": Vector2(rng.randf() * TAU, rng.randf() * TAU),
 			"kick_sign": -1.0 if rng.randf() < 0.5 else 1.0 }
+		t.side = side * float(t.kick_sign)
 		for attempt: int in 10:
 			var at: Vector2 = Vector2(rng.randf() * size.x, rng.randf() * size.y)
 			if fits(at, reach, out, doors, def, size):
@@ -110,3 +117,16 @@ static func screen_at(p_rel: Vector2, u: float, g: Vector2, d: Vector2, def: Ink
 static func loop_alpha(rel: Vector2, size: Vector2, fade: Vector2) -> float:
 	var f: float = maxf(absf(rel.x) / maxf(size.x, 1.0), absf(rel.y) / maxf(size.y, 1.0))
 	return 1.0 - smoothstep(fade.x, fade.y, f)
+
+
+## How much a point at u sways and is kicked (PC9; the shader's twin): none at the origin, more
+## toward the end, and none round the plane (u within sway_hold of it) so the solid stays true.
+static func sway_weight(u: float, def: InkTendrilDef) -> float:
+	var hold: float = smoothstep(def.sway_hold, def.sway_hold * 2.5, absf(u - def.plane))
+	return clampf(u, 0.0, 1.0) * hold
+
+
+## The most a pulse may swell a shape at u (radius ×): max_crossing_swell at the plane, loosening
+## over swell_ease of u either side, so a pulse can't trap the player at the solid.
+static func swell_cap(u: float, def: InkTendrilDef, pulse: PulseDef) -> float:
+	return 1.0 + pulse.max_crossing_swell + smoothstep(0.0, def.swell_ease, absf(u - def.plane)) * 10.0

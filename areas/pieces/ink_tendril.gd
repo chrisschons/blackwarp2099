@@ -377,3 +377,27 @@ static func set_look(mat: ShaderMaterial, def: InkTendrilDef) -> void:
 	mat.set_shader_parameter(&"tear_crawl", def.tear_crawl)
 	mat.set_shader_parameter(&"fog_a", def.tear_fog_a)
 	mat.set_shader_parameter(&"fog_b", def.tear_fog_b)
+	mat.set_shader_parameter(&"sway_hold", def.sway_hold)
+	mat.set_shader_parameter(&"swell_ease", def.swell_ease)
+	mat.set_shader_parameter(&"heat_front", def.heat_front)
+	mat.set_shader_parameter(&"heat_behind", def.heat_behind)
+
+
+## The pulse's settings on a tendril's material (PC9); null: still.
+static func set_pulse(mat: ShaderMaterial, pulse: PulseDef) -> void:
+	mat.set_shader_parameter(&"sway", pulse.sway if pulse != null else 0.0)
+	mat.set_shader_parameter(&"swell", pulse.swell if pulse != null else 0.0)
+	mat.set_shader_parameter(&"pulse_color", pulse.color if pulse != null else 0.0)
+	mat.set_shader_parameter(&"big_shift", pulse.big_shift if pulse != null else 0.0)
+	mat.set_shader_parameter(&"big_strength", pulse.big_strength if pulse != null else 0.0)
+	if pulse == null:
+		return
+	mat.set_shader_parameter(&"sway_period", pulse.sway_period)
+	mat.set_shader_parameter(&"pulse_speed", pulse.pulse_speed)
+	mat.set_shader_parameter(&"pulse_spacing", pulse.pulse_spacing)
+	mat.set_shader_parameter(&"sharpness", pulse.sharpness)
+	mat.set_shader_parameter(&"hot", pulse.hot)
+	mat.set_shader_parameter(&"max_crossing_swell", pulse.max_crossing_swell)
+	mat.set_shader_parameter(&"big_speed", pulse.big_speed)
+	mat.set_shader_parameter(&"big_width", pulse.big_width)
+	mat.set_shader_parameter(&"big_ease", pulse.big_ease)

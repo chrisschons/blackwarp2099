@@ -8,6 +8,10 @@
 // The tear (PC8): a window onto elsewhere (fog and stars, fixed to the screen so it reads as a hole)
 // ringed by a black rim, then halftone dots (more holes, on the world grid) fading out toward the
 // shape's edge; the edges crawl. Weaker tears: a smaller window, fewer dots.
+// Motion (PC9, content/core/pulse.tres; PulseDef's maths): a slow sway and the big pulse's kick
+// (sideways, `side`) added along the tendril (CoreInk.sway_weight: none at the origin or round the
+// plane); waves running out from the core along s = u × length swell each shape about its middle
+// (capped round the plane: CoreInk.swell_cap) and heat its colour toward `hot`.
 shader_type canvas_item;
 #include "res://fx/noise.gdshaderinc"
 #include "res://fx/stars.gdshaderinc"
@@ -22,10 +26,52 @@ uniform float tear_dot = 6.0;
 uniform float tear_crawl = 0.1;
 uniform vec4 fog_a : source_color = vec4(0.07, 0.04, 0.16, 1.0);
 uniform vec4 fog_b : source_color = vec4(0.36, 0.17, 0.46, 1.0);
+// Motion: time (CoreField's clock), this tendril's length, sway phases and kick side.
+uniform float time = 0.0;
+uniform float length_px = 1700.0;
+uniform vec2 sway_ph = vec2(0.0);
+uniform vec2 side = vec2(0.0, 1.0);
+uniform float sway_hold = 0.03;
+uniform float swell_ease = 0.06;
+uniform float heat_front = 0.4;
+uniform float heat_behind = 0.3;
+// PulseDef (zero sway and swell: still).
+uniform float sway = 0.0;
+uniform float sway_period = 16.0;
+uniform float pulse_speed = 700.0;
+uniform float pulse_spacing = 1500.0;
+uniform float sharpness = 8.0;
+uniform float pulse_color = 0.0;
+uniform vec4 hot : source_color = vec4(1.0, 0.95, 0.66, 1.0);
+uniform float swell = 0.0;
+uniform float max_crossing_swell = 0.12;
+uniform float big_since = -1e9;  // seconds since the last big pulse started
+uniform float big_speed = 1700.0;
+uniform float big_width = 600.0;
+uniform float big_strength = 2.2;
+uniform float big_shift = 0.0;
+uniform float big_ease = 4.0;
 
 varying float u_v;
 varying float tear_v;
 varying vec2 world;
+varying float heat_v;
+
+// CoreInk.sway_weight.
+float sway_weight(float u) {
+	return clamp(u, 0.0, 1.0) * smoothstep(sway_hold, sway_hold * 2.5, abs(u - plane));
+}
+
+// PulseDef.kick.
+float kick(float since) {
+	if (since <= 0.0) {
+		return 0.0;
+	}
+	if (since < 0.6) {
+		return smoothstep(0.0, 0.6, since);
+	}
+	return 1.0 - smoothstep(0.6, 0.6 + big_ease, since);
+}
 
 // CoreInk.parallax.
 float parallax(float u) {
@@ -50,12 +96,29 @@ void vertex() {
 	float u = CUSTOM0.z;
 	u_v = u;
 	tear_v = CUSTOM0.w;
+	vec2 mid = CUSTOM0.xy;
+	float s = u * length_px;
+	// The pulse (PulseDef.bump, big_bump): swell about the shape's middle, capped round the plane.
+	float b = pow(0.5 + 0.5 * cos(6.28318 * (s - time * pulse_speed) / pulse_spacing), sharpness);
+	if (big_since >= 0.0) {
+		float d = (s - big_since * big_speed) / big_width;
+		b += exp(-d * d) * big_strength;
+	}
+	float sc = min(1.0 + swell * b, 1.0 + max_crossing_swell + smoothstep(0.0, swell_ease, abs(u - plane)) * 10.0);
+	VERTEX = mid + (VERTEX - mid) * sc;
+	heat_v = clamp(b * pulse_color, 0.0, 1.0) * (u >= plane ? heat_front : heat_behind);
+	// Sway (PulseDef.sway_at) and the big pulse's kick.
+	float a = 6.28318 * time / sway_period;
+	vec2 sw = vec2(sin(a + sway_ph.x) + 0.4 * sin(a * 2.3 + sway_ph.y), cos(a * 0.83 + sway_ph.y) + 0.4 * sin(a * 1.7 + sway_ph.x)) * sway / 1.4;
+	vec2 push = sw + side * big_shift * kick(big_since - s / max(big_speed, 1.0));
+	VERTEX += push * sway_weight(u);
 	VERTEX += delta * parallax(u);
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
 void fragment() {
 	vec4 c = COLOR;
+	c.rgb = mix(c.rgb, hot.rgb, heat_v);
 	if (tear_v > 0.001) {
 		float px = 1.0 / max(length(vec2(dFdx(world.x), dFdy(world.x))), 1e-4);  // screen px per world px
 		float r = UV.y + (vnoise(world / 45.0 + vec2(TIME * 0.35, -TIME * 0.27)) - 0.5) * tear_crawl * 2.0;

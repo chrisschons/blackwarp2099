@@ -2563,3 +2563,19 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - The tear end isn't solid (solids only come from the plane band).
 - **Try:** the bench, then the core: fly to a front and watch its tear.
 - **Review:** I took the tear's look from the Tear piece, simplified: no metablob wobble, the shape is the tendril's own outline. Window size and dots: `tear_window` 0.66, `tear_band` 0.3.
+
+## Planet core PC9 (ink string): sway, pulse and clean-up
+
+- **All in the shader** (`fx/ink_tendril.gdshader`, `content/core/pulse.tres`'s numbers). The meshes are still built once, and placing still costs ~0.2 ms.
+  - **Sway:** slow offsets (`PulseDef.sway_at`), weighted by `CoreInk.sway_weight`: none at the origin, more toward the end, none within `sway_hold` of the plane (so the solid stays true).
+  - **Pulse:** waves along s = u × the tendril's length swell each shape about its own middle. The swell is capped at `max_crossing_swell` round the plane, loosening over `swell_ease`. The waves also heat the colour toward `hot` (`heat_front` 0.4 past the plane, `heat_behind` 0.3).
+  - **Big pulse:** a stronger wave plus a sideways kick (across each tendril, each its own side) that swings out and eases back. CoreField's clock drives it (`time`, `big_since`), and it stays still in the editor.
+- **Clean-up (deleted):** `CoreTendrils`, `TendrilDef`, `TendrilShapesDef`, `CoreShapes`, `fx/core_tendril.gdshader` and `content/core/shapes.tres`. Chris's SVGs stay in `img/svg/`; the baking code is in commit 8b5b8e7 if they come back.
+- `PulseDef` docs follow the new weights.
+- **Try:** wait for a big pulse (~24 s). The pale wave runs out from the core, and the tendrils kick aside and settle. Crossings stay put.
+- **Review (PC6–PC9):**
+  - Sway 110 / kick 320 px, and colour pulse vs swell.
+  - The heat turns the black ink pale yellow; is that the colour pulse you want?
+  - Count (24).
+  - The fade colour behind the plane.
+  - The tear's size.

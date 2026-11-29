@@ -71,3 +71,29 @@ func test_the_solid_sits_on_the_anchor() -> void:
 		var solid: PackedVector2Array = t.solid
 		assert_int(solid.size()).is_greater_equal(3)
 		assert_bool(Geometry2D.is_point_in_polygon(Vector2.ZERO, solid)).is_true()
+
+
+# ---------------- PC9: sway and pulse ----------------
+
+func test_sway_none_at_the_origin_nor_round_the_plane_more_toward_the_end() -> void:
+	var def: InkTendrilDef = _def()
+	assert_float(CoreInk.sway_weight(0.0, def)).is_equal(0.0)
+	assert_float(CoreInk.sway_weight(def.plane, def)).is_equal(0.0)
+	assert_float(CoreInk.sway_weight(0.9, def)).is_greater(CoreInk.sway_weight(0.3, def))
+
+
+func test_pulse_swell_is_capped_at_the_plane() -> void:
+	var def: InkTendrilDef = _def()
+	var p: PulseDef = PulseDef.new()
+	var big: float = p.radius_scale(1.0 + p.big_strength)
+	assert_float(minf(big, CoreInk.swell_cap(def.plane, def, p))).is_equal_approx(1.0 + p.max_crossing_swell, EPS)
+	assert_float(CoreInk.swell_cap(0.9, def, p)).is_greater(big)
+
+
+func test_kick_sides_are_across_the_tendril() -> void:
+	var def: InkTendrilDef = _def()
+	for t: Dictionary in CoreInk.make(4, def, SIZE, 400.0):
+		var pos: PackedVector2Array = t.s.pos
+		var along: Vector2 = (pos[pos.size() - 1] - pos[0]).normalized()
+		assert_float(absf((t.side as Vector2).dot(along))).is_less(EPS)
+		assert_float((t.side as Vector2).length()).is_equal_approx(1.0, EPS)
