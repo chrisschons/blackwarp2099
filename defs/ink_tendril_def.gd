@@ -101,7 +101,8 @@ extends Resource
 
 @export_group("Tear")
 ## The end is a warp tear (PC8): the last shape at full strength, the tear_before shapes before it
-## weaker and weaker, so the tube dissolves into it.
+## weaker and weaker, so the tube dissolves into it. show_tear off: plain shapes to the end.
+@export var show_tear: bool = true
 @export_range(0, 6) var tear_before: int = 2
 ## The window onto elsewhere reaches this share of the shape's radius (× the strength), ringed by a
 ## black rim and, outside it, tear_band (share of the radius) of halftone dots (holes onto the other

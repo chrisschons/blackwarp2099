@@ -72,6 +72,8 @@ seed = 2811
 tendrils = ExtResource("14_tend")
 pulse = ExtResource("15_pulse")
 landmarks = Array[PackedScene]([ExtResource("11_r1"), ExtResource("12_r2"), ExtResource("13_r5")])
+landmark_count = 0
+anchors = 0
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 

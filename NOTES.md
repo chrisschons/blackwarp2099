@@ -2586,3 +2586,11 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - Shorter tendrils: `max_length` 1200 (was 1700), so each sits nearer the globe.
 - More of them: `count` 60 (57 fit with seed 2811), so about 7–11 show at once.
 - **Try:** fly round. If they still read as stretched, lower `max_stretch` (with more `count` to keep the screen full); if the screen is too empty, raise it.
+
+## Planet core: stripped down for testing the tendrils
+
+- Undid "start at the plane" (reverted; it looked off).
+- **Off for testing** (settings, easy to turn back on):
+  - No landmarks: `landmark_count` 0 and `anchors` 0 on CoreField in `planet_core.tscn`.
+  - No warp tear at the ends: new `show_tear` in the def, off in `content/core/tendrils.tres`; the ends are plain shapes.
+  - No colour pulse: `color` 0 in `content/core/pulse.tres`. The swell, sway and big pulse's kick stay.

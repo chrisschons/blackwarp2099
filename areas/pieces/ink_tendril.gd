@@ -353,6 +353,8 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 static func tear_levels(m: int, def: InkTendrilDef) -> PackedFloat32Array:
 	var out: PackedFloat32Array = PackedFloat32Array()
 	out.resize(m)
+	if not def.show_tear:
+		return out
 	for k: int in mini(def.tear_before + 1, m):
 		out[m - 1 - k] = 1.0 - float(k) / float(def.tear_before + 1)
 	return out
