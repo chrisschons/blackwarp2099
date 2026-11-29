@@ -2631,3 +2631,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - On the frame a tendril came into range, it drew with the shader's old `delta` (from when it was last shown, or none yet). So it flashed unstretched near the screen before snapping into place.
 - A tendril (with its tear and seep) now shows from its second frame in range, after its uniforms are already set. Over a 600-frame flight, the worst frame-to-frame flash dropped from 13,000–30,000 pixels to under 3,000, which is ordinary motion.
+
+## Planet core: bigger end tears; ink seeps at the cutoff
+
+- End tears are twice the size (`tear_size` 8.4 × the end shape's radius).
+- The ink seep moved from the play-layer solid to where each tendril starts showing (the shape at `root_fade`, the cutoff). It's a circle of that shape's radius, far back and moving with the tendril (`CoreInk.cut_index`, `shape_at`), and it draws with the tendril's back half.

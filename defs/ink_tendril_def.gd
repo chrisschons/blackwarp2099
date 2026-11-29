@@ -105,7 +105,8 @@ extends Resource
 @export_range(2, 20, 0.5) var fade_dot: float = 4.0
 ## The shapes in this band of the length make the tendril's solid at the play layer.
 @export var solid_band: Vector2 = Vector2(0.48, 0.52)
-## Ink seeping off the solid's outline at the play layer (an AmbientEffect on each; empty: none).
+## Ink seeping out where the tendril starts showing (the shape at root_fade, the cutoff: an
+## AmbientEffect on each, far back with it; empty: none).
 @export var seep: EffectDef = preload("res://content/core/ink_seep.tres")
 @export_range(1, 500) var seep_cap: int = 60
 
@@ -131,7 +132,7 @@ extends Resource
 @export var tear_def: TearDef
 ## Keep its halo (off: it reads the screen as at the first tear drawn, so it cuts away tendrils).
 @export var tear_halo: bool = false
-@export_range(0.5, 12, 0.1) var tear_size: float = 4.2
+@export_range(0.5, 24, 0.1) var tear_size: float = 8.4
 @export_range(0, 1, 0.01) var tear_open: float = 0.75
 @export_range(0, 10, 0.05, "suffix:s") var tear_open_time: float = 1.35
 

@@ -127,12 +127,25 @@ static func screen_at(p_rel: Vector2, u: float, g: Vector2, d: Vector2, def: Ink
 ## since_big: seconds since the last big pulse (negative: none).
 static func end_at(t: Dictionary, o: Vector2, d: Vector2, def: InkTendrilDef, pulse: PulseDef, time: float, since_big: float) -> Vector2:
 	var pos: PackedVector2Array = t.s.pos
-	var p: Vector2 = screen_at(pos[pos.size() - 1], 1.0, o, d, def)
+	return shape_at(t, pos.size() - 1, o, d, def, pulse, time, since_big)
+
+
+## The shape where the tendril starts showing: the first at or past root_fade (the cutoff).
+static func cut_index(t: Dictionary, def: InkTendrilDef) -> int:
+	return half_index(t.s.u, def.root_fade)
+
+
+## Where shape i's middle shows, sway and kick included (end_at for any shape).
+static func shape_at(t: Dictionary, i: int, o: Vector2, d: Vector2, def: InkTendrilDef, pulse: PulseDef, time: float, since_big: float) -> Vector2:
+	var pos: PackedVector2Array = t.s.pos
+	var us: PackedFloat32Array = t.s.u
+	var u: float = us[i]
+	var p: Vector2 = screen_at(pos[i], u, o, d, def)
 	if pulse == null:
 		return p
-	var w: float = sway_weight(1.0, def)
+	var w: float = sway_weight(u, def)
 	var length: float = t.get("length", 0.0)
-	var since: float = since_big - length / maxf(pulse.big_speed, 1.0)
+	var since: float = since_big - u * length / maxf(pulse.big_speed, 1.0)
 	return p + pulse.sway_at(w, time, t.get("sway_ph", Vector2.ZERO)) \
 		+ (t.get("side", Vector2.ZERO) as Vector2) * pulse.big_shift * pulse.kick(since) * w
 

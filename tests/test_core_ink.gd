@@ -124,3 +124,14 @@ func test_the_end_tear_sits_on_the_end_and_sways_with_it() -> void:
 	var swayed: Vector2 = CoreInk.end_at(t, o, d, def, p, 3.0, -1.0e9)
 	assert_vector(swayed - still).is_equal_approx(p.sway_at(1.0, 3.0, t.sway_ph), Vector2.ONE * 0.01)
 	assert_float(CoreInk.end_radius(t)).is_greater(0.0)
+
+
+func test_the_seep_sits_at_the_cutoff() -> void:
+	var def: InkTendrilDef = _def()
+	var t: Dictionary = CoreInk.make(5, def, Vector2(8000, 8000))[0]
+	var us: PackedFloat32Array = t.s.u
+	var i: int = CoreInk.cut_index(t, def)
+	assert_float(us[i]).is_greater_equal(def.root_fade)
+	assert_float(us[i - 1]).is_less(def.root_fade)
+	var pos: PackedVector2Array = t.s.pos
+	assert_vector(CoreInk.shape_at(t, i, Vector2.ZERO, Vector2.ZERO, def, null, 0.0, -1.0e9)).is_equal(pos[i])

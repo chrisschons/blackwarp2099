@@ -608,8 +608,8 @@ func _end_tear_def() -> TearDef:
 	return _tear_def
 
 
-## Ink seeping off a tendril's solid at the play layer: an AmbientEffect on its anchor, its Polygon2D
-## the solid's outline.
+## Ink seeping out where a tendril starts showing (the cutoff): an AmbientEffect on that shape, its
+## Polygon2D a circle of the shape's radius.
 func _seep(t: Dictionary) -> AmbientEffect:
 	var e: AmbientEffect = AmbientEffect.new()
 	e.name = "InkSeep"
@@ -618,7 +618,12 @@ func _seep(t: Dictionary) -> AmbientEffect:
 	e.hit_solids = false
 	e.z_as_relative = false
 	var poly: Polygon2D = Polygon2D.new()
-	poly.polygon = t.solid
+	var rs: PackedFloat32Array = t.s.r
+	var r: float = rs[CoreInk.cut_index(t, tendrils)]
+	var circle: PackedVector2Array = PackedVector2Array()
+	for k: int in 16:
+		circle.append(Vector2.from_angle(TAU * k / 16.0) * r)
+	poly.polygon = circle
 	poly.visible = false
 	e.add_child(poly)
 	add_child(e, false, INTERNAL_MODE_BACK)
@@ -679,7 +684,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		if t.get("tear") != null:
 			(t.tear as Node2D).position = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
 		if t.get("seep") != null:
-			(t.seep as Node2D).position = a
+			(t.seep as Node2D).position = CoreInk.shape_at(t, CoreInk.cut_index(t, tendrils), o, d, tendrils, pulse, _t, since_big)
 		if not show:
 			continue
 		order.append([c.distance_squared_to(a), t])
@@ -688,11 +693,11 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	for k: int in order.size():
 		var t: Dictionary = order[k][1]
 		(t.back as Node2D).z_index = Z_BEHIND - order.size() + k
-		# (each tendril's front, then its seeping ink and its end's tear over it, nearer
+		# (each tendril's front, then its end's tear over it (its seeping ink with its back half), nearer
 		# ones on top)
 		(t.front as Node2D).z_index = Z_FRONT + k * 3
 		if t.get("seep") != null:
-			(t.seep as Node2D).z_index = Z_FRONT + k * 3 + 1
+			(t.seep as Node2D).z_index = (t.back as Node2D).z_index
 		if t.get("tear") != null:
 			(t.tear as Node2D).z_index = Z_FRONT + k * 3 + 2
 
