@@ -71,6 +71,8 @@ extends Resource
 ## background.
 @export_range(0, 1, 0.01) var plane: float = 0.5
 @export_range(0, 1, 0.01) var plane_fade: float = 0.5
+## In the core: draw the faded part before the plane (off: a tendril starts at the plane).
+@export var show_behind: bool = false
 ## The last shape's outline width (it's the warp tear, PC8).
 @export_range(0, 20, 0.5) var cap_line: float = 5.0
 ## Points round each outline: radius × points_per_px (× circle_points for round ones), min, max.
@@ -95,7 +97,7 @@ extends Resource
 ## A tendril fades out as it stretches: by how far the camera is from its reference view (|delta|,
 ## world px), full up to .x, gone at .y. So it's never shown pulled far out of its shape, and it's
 ## gone long before its anchor's copy flips at the loop's seam.
-@export var max_stretch: Vector2 = Vector2(600, 1300)
+@export var max_stretch: Vector2 = Vector2(1000, 1500)
 ## The shapes in this band of the length make the tendril's solid at the play layer.
 @export var solid_band: Vector2 = Vector2(0.48, 0.52)
 
