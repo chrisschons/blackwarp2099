@@ -2478,3 +2478,15 @@ These two landed together: the new paths can't be seen without the new drawing.
   - Keep `behind_share` (0.3)?
   - The front is 3–5 × `key_len` 260 world px: longer than the previews' fronts.
   - The swell and pinch shows as lumps where a tube comes at you.
+
+## Planet core PC8: the front end and its warp tear
+
+- **The tear:** the tube's tip opens into a small warp tear (summit style). It's a teardrop on the summit that grows over the end of the last step (`tear_length` 0.35 of `key_len`) to `tear_size` 0.75 of the radius at the tip.
+  - Inside is the starry other side. A black rim and a band of halftone dots (world grid, 45°) crawl slowly along its edge.
+  - The contour lines fade out as they meet it, so it reads as a hole in the summit, not a patch on top.
+- **Cut style:** `tear_style` 1 (the tube sliced open across, sides keep their outline) is kept as an option. Summit read better on the bench.
+- Ring data no longer carries a separate line fade (`lines` is always 1; the meet fade does the job).
+- **Try:** the bench (`tools/tendril_bench/tendril_bench.tscn`): fly to a crossing and follow the front out; check colour and F10 black-and-white.
+- **Review:**
+  - Most fronts still run off-screen before the tear, because they head out from the globe and 3–5 steps is long. Shorter `front_keys` (2–3) would show more tears.
+  - Tear size and dot size.

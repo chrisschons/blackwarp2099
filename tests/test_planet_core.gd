@@ -203,6 +203,19 @@ func test_rings_run_from_the_root_through_the_plane_to_the_end() -> void:
 				assert_float(us[i]).is_greater(float(t.front_len) - def.key_len)
 
 
+func test_tear_opens_toward_the_tip() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	var fl: float = 1000.0
+	var start: float = fl - def.key_len * def.tear_length
+	assert_float(CoreTendrils.tear_at(start - 1.0, fl, def)).is_equal(0.0)
+	assert_float(CoreTendrils.tear_at(fl, fl, def)).is_equal_approx(1.0, EPS)
+	var last: float = 0.0
+	for k: int in 11:
+		var v: float = CoreTendrils.tear_at(lerpf(start, fl, k / 10.0), fl, def)
+		assert_float(v).is_greater_equal(last)
+		last = v
+
+
 func test_headings_follow_a_line() -> void:
 	var pts: PackedVector2Array = PackedVector2Array()
 	for k: int in 20:

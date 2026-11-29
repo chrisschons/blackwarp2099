@@ -119,9 +119,12 @@ extends Resource
 ## The last step is a warp tear (PC8): 0 summit (its edge breaks into dots all round), 1 cut (the
 ## tube sliced open across, its sides keep their outline).
 @export_range(0, 1) var tear_style: int = 0
-## How big the tear is at the tip (share of the tube's radius; it grows over the last step from
-## nothing, a teardrop), the band of halftone dots along its edge (screen px) and the dots' size.
-@export_range(0.05, 1, 0.01) var tear_size: float = 0.6
+## How big the tear is at the tip (share of the tube's radius): a teardrop on the summit, growing
+## from nothing over the last tear_length of the last step; the contour lines fade out as they
+## meet it.
+@export_range(0.05, 1, 0.01) var tear_size: float = 0.75
+@export_range(0.05, 1, 0.01) var tear_length: float = 0.35
+## The band of halftone dots along its edge (screen px) and the dots' size.
 @export_range(1, 200, 1) var tear_band: float = 14.0
 @export_range(2, 40, 0.5) var tear_dot: float = 6.0
 ## The other side seen through it.

@@ -15,7 +15,7 @@
 //   0: x, y (world), radius (world), height (depth part)
 //   1: rotation (radians), profile row, plane factor f, alpha
 //   2: colour rgb (haze included), tear (0–1)
-//   3: depth fade (0–1), heat (pulse, 0–1), contour lines' opacity, -
+//   3: depth fade (0–1), heat (pulse, 0–1), contour lines' opacity (1), -
 // profiles: 64 samples per profile, 8 profiles a row (R float).
 shader_type canvas_item;
 render_mode blend_mix, unshaded;
@@ -209,13 +209,15 @@ void fragment() {
 		lc = mix(lc, hot.rgb, heat * mix(0.8, 0.25, f));
 		la = mix(1.0 - fade * 0.5, 1.0, f);
 	}
-	float cl = max(ln * la * lines, ol);
+	// (the lines fade out as they meet the tear's edge)
+	float meet = tedge > -1e8 ? smoothstep(-tear_band * 0.5, -tear_band * 2.0, tedge) : 1.0;
+	float cl = max(ln * la * lines * meet, ol);
 	float A = fa * (1.0 - cl) + cl;
 	vec3 C = (fill * fa * (1.0 - cl) + lc * cl) / max(A, 1e-4);
 
 	if (tear > 0.001) {
 		// The tear: halftone dots on the world grid along its edge, a black rim, then the window.
-		float crawl = (vnoise(p / (28.0 * px) + vec2(TIME * 0.35, -TIME * 0.25)) - 0.5) * tear_band * 1.2;
+		float crawl = (vnoise(p / (28.0 * px) + vec2(TIME * 0.35, -TIME * 0.25)) - 0.5) * tear_band * 0.6;
 		float lvl = tear_style == 0
 			? clamp((tedge + crawl) / tear_band, 0.0, 1.0)
 			: clamp(tear * 1.15 - 0.1 + (vnoise(p / (40.0 * px)) - 0.5) * 0.35, 0.0, 1.0);

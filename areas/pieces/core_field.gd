@@ -796,7 +796,6 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var tint0: Color = def.color_at(float(t.hue) + _t * def.drift / 60.0)
 		var prow: int = t.prow
 		var tear: PackedFloat32Array = t.tear
-		var lines: PackedFloat32Array = t.lines
 		var heat: PackedFloat32Array = t.get("heat_now", PackedFloat32Array())
 		var base: int = n_rings
 		data.resize((n_rings + m) * 16)
@@ -827,7 +826,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			data[o + 11] = tear[i]
 			data[o + 12] = fz
 			data[o + 13] = heat[i] if not heat.is_empty() else 0.0
-			data[o + 14] = lines[i]
+			data[o + 14] = 1.0
 			data[o + 15] = 0.0
 		n_rings += m
 		drawn_rings += m

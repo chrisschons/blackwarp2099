@@ -182,9 +182,7 @@ static func noise1(v: PackedFloat32Array, x: float) -> float:
 ## The tendril's rings, laid out once: behind the plane from the root (u 0) to the crossing (u 1),
 ## then past it every few world px to the end. Each: part (0 behind, 1 front), u (behind: fraction;
 ## front: world px past the plane), depth, base radius (world px before the depth scale), s (px
-## along at nominal_reach, for the pulse), key (shape-key coordinate s / key_len), tear (0–1, the
-## last step), lines (the contour lines' opacity: they fade out over the step before the tear),
-## ring_local (behind: the point on the local shape), profiles (the cross-section in its own frame,
+## along at nominal_reach, for the pulse), tear (0–1: the tear at the tip, tear_at), ring_local (behind: the point on the local shape), profiles (the cross-section in its own frame,
 ## twist included) and pmax (its biggest radius). cross: the ring at the plane (behind ones: the
 ## last).
 static func fill_rings(t: Dictionary, def: TendrilDef, view: float = 810.0) -> void:
@@ -194,7 +192,6 @@ static func fill_rings(t: Dictionary, def: TendrilDef, view: float = 810.0) -> v
 	var rad: PackedFloat32Array = PackedFloat32Array()
 	var ss: PackedFloat32Array = PackedFloat32Array()
 	var tear: PackedFloat32Array = PackedFloat32Array()
-	var lines: PackedFloat32Array = PackedFloat32Array()
 	var local: PackedVector2Array = t.local
 	var lus: PackedFloat32Array = arc_fractions(local)
 	var lp: PackedVector2Array = PackedVector2Array()
@@ -212,7 +209,6 @@ static func fill_rings(t: Dictionary, def: TendrilDef, view: float = 810.0) -> v
 		rad.append(rr)
 		ss.append(s)
 		tear.append(0.0)
-		lines.append(1.0)
 		lp.append(point_at(local, lus, u))
 		if u >= 1.0:
 			break
@@ -232,8 +228,7 @@ static func fill_rings(t: Dictionary, def: TendrilDef, view: float = 810.0) -> v
 			depth.append(t.front_depth * w / fl)
 			rad.append(r * (1.0 + def.front_grow * w / fl) * (1.0 + def.swell * noise1(noise, s / def.swell_period)))
 			ss.append(s)
-			tear.append(clampf((w - (fl - def.key_len)) / def.key_len, 0.0, 1.0))
-			lines.append(1.0 - smoothstep(fl - def.key_len * 1.8, fl - def.key_len, w))
+			tear.append(tear_at(w, fl, def))
 			lp.append(Vector2.ZERO)
 	t.part = part
 	t.u = us
@@ -241,7 +236,6 @@ static func fill_rings(t: Dictionary, def: TendrilDef, view: float = 810.0) -> v
 	t.base_r = rad
 	t.s = ss
 	t.tear = tear
-	t.lines = lines
 	t.ring_local = lp
 	var keys: Array = key_runs(t, def)
 	var profiles: Array[PackedFloat32Array] = []
@@ -328,6 +322,12 @@ static func headings(pts: PackedVector2Array, span: float) -> PackedFloat32Array
 		var d: Vector2 = pts[hi] - pts[lo]
 		out[i] = d.angle() if d.length_squared() > 1e-12 else (out[i - 1] if i > 0 else 0.0)
 	return out
+
+
+## How open the tear is `w` px along a front `fl` long (PC8): it lives in the last step, opening
+## over its last tear_length share to full at the tip (a teardrop on the summit).
+static func tear_at(w: float, fl: float, def: TendrilDef) -> float:
+	return smoothstep(fl - def.key_len * def.tear_length, fl, w)
 
 
 ## One ring's dome at `p` (the shader's ring_dome, for tests): its height there (base `h` + radius
