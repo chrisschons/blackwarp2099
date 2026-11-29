@@ -59,6 +59,8 @@ extends Resource
 @export var harmonic_steps: PackedFloat32Array = PackedFloat32Array([0.060, 0.046, 0.028, 0.012, 0.005])
 @export_range(0.8, 1, 0.001) var damp: float = 0.985
 @export_range(0, 1, 0.01) var min_scale: float = 0.35
+## × the harmonics (1: step 18's lumpy end; less is calmer).
+@export_range(0, 2, 0.01) var deform_amount: float = 1.0
 
 @export_group("Look")
 @export var fill: Color = Color.BLACK
@@ -71,6 +73,14 @@ extends Resource
 ## background.
 @export_range(0, 1, 0.01) var plane: float = 0.5
 @export_range(0, 1, 0.01) var plane_fade: float = 0.5
+## The pink metablob at the player layer (PC6b): drawn at the plane, after the faded shapes and
+## before the full-strength ones. A ball of 1.5 r on the plane shape (r its radius) and 5 of
+## 0.6–1.0 r round it, 1.6–2.4 r out, merged (Σ rᵢ² / dᵢ², edge at 1), × blob_size. Filled
+## blob_color, outlined in the line colour blob_line px wide.
+@export var blob: bool = true
+@export var blob_color: Color = Color("#ff5cb8")
+@export_range(0.1, 4, 0.05) var blob_size: float = 1.0
+@export_range(0, 12, 0.5) var blob_line: float = 4.0
 ## The last shape's outline width (it's the warp tear, PC8).
 @export_range(0, 20, 0.5) var cap_line: float = 5.0
 ## Points round each outline: radius × points_per_px (× circle_points for round ones), min, max.

@@ -5,4 +5,8 @@
 
 [resource]
 script = ExtResource("1_itd")
+radius_start = 80.0
+radius_end = 12.0
+grow = 0.0
 harmonic_steps = PackedFloat32Array(0.06, 0.046, 0.028, 0.012, 0.005)
+deform_amount = 0.35

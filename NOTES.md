@@ -2645,3 +2645,15 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 ## Planet core: the globe doesn't pulse
 
 - The globe no longer flares and swells on the big pulse. The new `pulse_flare` on CoreGlobe is off by default.
+
+## PC6b: step 19 drawing tweaks
+
+- **Scales down:** the bench's def (`content/core/ink_tendril.tres`) now goes from radius 80 at the start to 12 at the end, with `grow` 0.
+- **Calmer end:** a new `deform_amount` (Deform group; default 1.0, 0.35 in the bench's def) multiplies the harmonics.
+- **Pink metablob at the player layer:**
+  - Built from one ball of 1.5 r on the plane shape and 5 of 0.6–1.0 r round it, seeded from the tendril's seed (`InkTendril.blob_balls`).
+  - Contoured once per build with marching squares (`blob_contour`) and drawn into the mesh at the plane, after the faded shapes and before the full-strength ones.
+  - Fill `blob_color` (#FF5CB8), outlined `blob_line` (4 px) in the line colour; `blob` / `blob_size` in the Look group.
+- In the core it's on too (`blob` defaults on). It sits at the play layer (u = plane, parallax 1), drawn but not solid: the solid is still the `solid_band` hull. Core tendrils keep their own radii in `tendrils.tres`, so the blobs there are bigger.
+- Try: the bench (Reroll, black/white outlines), then fly the core.
+- Next: review, then decide whether the core's blob should be the solid.

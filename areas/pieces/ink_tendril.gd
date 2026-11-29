@@ -252,8 +252,110 @@ static func make(seed: int, def: InkTendrilDef, from: Vector2, to: Vector2, wall
 		var env: float = deform_at(u, def)
 		rs.append(radius_at(u, noise_at(table, u * def.wobble_scale / def.wobble_period), def))
 		for k: int in HARMONICS * 2:
-			coef.append(walk[k] * env)
-	return { "path": path, "pos": pos, "u": us, "r": rs, "coef": coef }
+			coef.append(walk[k] * env * def.deform_amount)
+	var out: Dictionary = { "path": path, "pos": pos, "u": us, "r": rs, "coef": coef, "blob": [] }
+	if def.blob and us.size() > 0:
+		var half: int = plane_index(us, def.plane)
+		out.blob_at = half
+		out.blob = blob_contour(blob_balls(seed, pos[half], rs[half] * def.blob_size))
+	return out
+
+
+## The first shape at or past the plane.
+static func plane_index(us: PackedFloat32Array, plane: float) -> int:
+	for i: int in us.size():
+		if us[i] >= plane:
+			return i
+	return us.size() - 1
+
+
+# ---------------- the metablob (PC6b) ----------------
+
+## The metablob's balls (x, y, radius) round `c` for a shape of radius r: one of 1.5 r on it and 5
+## of 0.6–1.0 r spread evenly round it (± 0.4 rad), 1.6–2.4 r out. From the tendril's seed.
+static func blob_balls(seed: int, c: Vector2, r: float) -> Array[Vector3]:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([seed, "blob"])
+	var out: Array[Vector3] = [Vector3(c.x, c.y, r * 1.5)]
+	var a0: float = rng.randf() * TAU
+	for k: int in 5:
+		var a: float = a0 + k * TAU / 5.0 + rng.randf_range(-0.4, 0.4)
+		var p: Vector2 = c + Vector2.from_angle(a) * r * rng.randf_range(1.6, 2.4)
+		out.append(Vector3(p.x, p.y, r * rng.randf_range(0.6, 1.0)))
+	return out
+
+
+## The metaball field at p: Σ rᵢ² / dᵢ² (the edge is at 1).
+static func blob_field(balls: Array[Vector3], p: Vector2) -> float:
+	var f: float = 0.0
+	for b: Vector3 in balls:
+		f += b.z * b.z / maxf(p.distance_squared_to(Vector2(b.x, b.y)), 1e-4)
+	return f
+
+
+## The field's edge (1) as closed outlines (marching squares on a grid a tenth of the middle ball's
+## radius fine, the crossings placed linearly): one per island.
+static func blob_contour(balls: Array[Vector3]) -> Array[PackedVector2Array]:
+	var box: Rect2 = Rect2(Vector2(balls[0].x, balls[0].y), Vector2.ZERO)
+	for b: Vector3 in balls:
+		box = box.merge(Rect2(b.x - b.z * 2.0, b.y - b.z * 2.0, b.z * 4.0, b.z * 4.0))
+	var cell: float = maxf(balls[0].z / 10.0, 1.0)
+	var nx: int = int(ceil(box.size.x / cell)) + 1
+	var ny: int = int(ceil(box.size.y / cell)) + 1
+	var f: PackedFloat32Array = PackedFloat32Array()
+	f.resize(nx * ny)
+	for y: int in ny:
+		for x: int in nx:
+			f[y * nx + x] = blob_field(balls, box.position + Vector2(x, y) * cell) - 1.0
+	# (edges keyed by their grid edge: a segment from one crossing to the next, chained into loops)
+	var next: Dictionary = {}
+	var at: Dictionary = {}
+	for y: int in ny - 1:
+		for x: int in nx - 1:
+			var v: Array[float] = [f[y * nx + x], f[y * nx + x + 1], f[(y + 1) * nx + x + 1], f[(y + 1) * nx + x]]
+			var corner: Array[Vector2i] = [Vector2i(x, y), Vector2i(x + 1, y), Vector2i(x + 1, y + 1), Vector2i(x, y + 1)]
+			var cut: Array = []  # [edge key, point] round the cell, where the sign changes
+			for e: int in 4:
+				var a: float = v[e]
+				var b: float = v[(e + 1) % 4]
+				if (a > 0.0) != (b > 0.0):
+					var ca: Vector2i = corner[e]
+					var cb: Vector2i = corner[(e + 1) % 4]
+					var key: Vector4i = Vector4i(mini(ca.x, cb.x), mini(ca.y, cb.y), maxi(ca.x, cb.x), maxi(ca.y, cb.y))
+					var t: float = a / (a - b)
+					cut.append([key, box.position + (Vector2(ca) + Vector2(cb - ca) * t) * cell])
+			# (pair them so the inside stays on one side: going round the cell, each cut that leaves
+			# the inside joins the next that enters it)
+			var n: int = cut.size()
+			if n == 2 or n == 4:
+				var outs: Array[bool] = []
+				for e: int in 4:
+					if (v[e] > 0.0) != (v[(e + 1) % 4] > 0.0):
+						outs.append(v[e] > 0.0)  # leaving the inside here
+				for j: int in n:
+					if outs[j]:
+						continue
+					# (an entering cut joins the next leaving one round the cell)
+					var o: int = (j + 1) % n
+					while not outs[o]:
+						o = (o + 1) % n
+					next[cut[j][0]] = cut[o][0]
+					at[cut[j][0]] = cut[j][1]
+					at[cut[o][0]] = cut[o][1]
+	var loops: Array[PackedVector2Array] = []
+	var seen: Dictionary = {}
+	for k0: Variant in next.keys():
+		if seen.has(k0):
+			continue
+		var loop: PackedVector2Array = PackedVector2Array()
+		var k1: Variant = k0
+		while k1 != null and not seen.has(k1):
+			seen[k1] = true
+			loop.append(at[k1])
+			k1 = next.get(k1)
+		if loop.size() >= 3:
+			loops.append(loop)
+	return loops
 
 
 ## A shape's outline: `n` points round `c` at radius r × (1 + Σ a cos kθ + b sin kθ), k 2–6, never
@@ -302,7 +404,28 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 	var back: Color = def.background if bg.a <= 0.0 else Color(bg, 1.0)
 	var faded_fill: Color = def.fill.lerp(back, def.plane_fade)
 	var faded_line: Color = line_c.lerp(back, def.plane_fade)
+	var blob_at: int = s.get("blob_at", -1)
 	for i: int in range(maxi(from, 0), stop):
+		if i == blob_at:
+			# (the metablob: its outline grown by half the line, then its fill shrunk by half)
+			var hw: float = def.blob_line * 0.5
+			for loop: PackedVector2Array in s.blob as Array:
+				for pass_i: int in 2:
+					if pass_i == 0 and hw <= 0.0:
+						continue
+					var grown: Array[PackedVector2Array] = Geometry2D.offset_polygon(loop, hw if pass_i == 0 else -hw)
+					for poly: PackedVector2Array in grown:
+						if Geometry2D.is_polygon_clockwise(poly) != Geometry2D.is_polygon_clockwise(loop):
+							continue  # (a hole)
+						var tri: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
+						var base_b: int = verts.size()
+						for q: Vector2 in poly:
+							verts.append(q)
+							cols.append(line_c if pass_i == 0 else def.blob_color)
+							uvs.append(Vector2(us[i], 0.0))
+							custom.append_array([pos[i].x, pos[i].y, us[i], 0.0])
+						for t: int in tri:
+							idx.append(base_b + t)
 		var last: bool = i == m - 1
 		var before: bool = us[i] < def.plane
 		var fc: Color = def.fill if tears[i] > 0.0 or not before else faded_fill

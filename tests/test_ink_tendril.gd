@@ -93,3 +93,32 @@ func test_the_tear_is_the_last_shapes_full_only_at_the_end() -> void:
 			assert_float(t[i]).is_less(1.0)
 			assert_float(t[i]).is_less(t[i + 1])
 	assert_int(InkTendril.tear_levels(1, def).size()).is_equal(1)
+
+
+func test_no_deform_amount_keeps_the_outlines_round() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	def.deform_amount = 0.0
+	var s: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	for c: float in s.coef as PackedFloat32Array:
+		assert_float(c).is_equal(0.0)
+	var pos: PackedVector2Array = s.pos
+	var rs: PackedFloat32Array = s.r
+	var last: int = pos.size() - 1
+	for q: Vector2 in InkTendril.outline(pos[last], rs[last], s.coef, last * InkTendril.HARMONICS * 2, 32, def.min_scale):
+		assert_float(q.distance_to(pos[last])).is_equal_approx(rs[last], EPS)
+
+
+func test_the_blob_wraps_the_plane_shape_and_follows_the_seed() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	var a: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	var b: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	var c: Dictionary = InkTendril.make(13, def, FROM, TO, WALLS)
+	var mid: Vector2 = (a.pos as PackedVector2Array)[a.blob_at]
+	var inside: bool = false
+	for loop: PackedVector2Array in a.blob as Array:
+		inside = inside or Geometry2D.is_point_in_polygon(mid, loop)
+	assert_bool(inside).is_true()
+	assert_float((a.u as PackedFloat32Array)[a.blob_at]).is_greater_equal(def.plane)
+	assert_int((a.blob as Array).size()).is_equal((b.blob as Array).size())
+	assert_array((a.blob as Array)[0]).is_equal((b.blob as Array)[0])
+	assert_bool((a.blob as Array)[0] == (c.blob as Array)[0]).is_false()
