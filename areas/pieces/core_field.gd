@@ -715,6 +715,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	var data: PackedFloat32Array = PackedFloat32Array()
 	var n_rings: int = 0
 	var chunks: Dictionary = {}  # band → Array of [depth, quad, uv]
+	var pl: PulseDef = pulse
+	var since_big: float = _t - _big_t
 	for ti: int in _tends.size():
 		var t: Dictionary = _tends[ti]
 		var at: Vector2 = t.at
@@ -747,17 +749,57 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		if not view.intersects(rough) and debug_view != 3:
 			continue
 		var rl: PackedVector2Array = t.ring_local
+		var ss: PackedFloat32Array = t.s
 		var pts: PackedVector2Array = PackedVector2Array()
 		pts.resize(n)
+		# The pulse (PC9): waves roll out along s, swelling the tube (capped near the plane) and
+		# heating its colour; the root sways and the big pulse kicks it aside, both ends held.
+		var heat: PackedFloat32Array = PackedFloat32Array()
+		heat.resize(n)
+		var swl: PackedFloat32Array = PackedFloat32Array()
+		swl.resize(n)
+		swl.fill(1.0)
+		var sway_v: Vector2 = Vector2.ZERO
+		var side: Vector2 = (c_pt - a_pt).normalized().orthogonal() * float(t.kick_sign)
+		var ph: Vector4 = t.sway_ph
+		var kicking: bool = false
+		if pl != null:
+			sway_v = pl.sway_at(1.0, _t, Vector2(ph.x, ph.y))
+			# (CoreTendrils.wave and swell_cap inlined: this runs for every ring every frame)
+			var wt: float = _t * pl.pulse_speed
+			var inv_sp: float = TAU / pl.pulse_spacing
+			var big_at: float = since_big * pl.big_speed
+			var inv_bw: float = 1.0 / pl.big_width
+			var big_on: bool = since_big >= 0.0 and big_at - ss[n - 1] < pl.big_width * 4.0
+			var cap0: float = 1.0 + pl.max_crossing_swell
+			var cap_k: float = pl.swell * (1.0 + pl.big_strength) / 400.0
+			for i: int in n:
+				var b: float = pow(0.5 + 0.5 * cos((ss[i] - wt) * inv_sp), pl.sharpness)
+				if big_on:
+					var d: float = (ss[i] - big_at) * inv_bw
+					b += exp(-d * d) * pl.big_strength
+				heat[i] = minf(b * pl.color, 1.0)
+				swl[i] = minf(1.0 + pl.swell * b, cap0 + absf(depth[i]) * cap_k)
+			kicking = since_big >= 0.0 and since_big < 0.6 + pl.big_ease + ss[n - 1] / maxf(pl.big_speed, 1.0)
+			if not behind:
+				t.cross_swell = swl[cross]
+			var kick_f: float = pl.big_shift * pl.kick(since_big - def.nominal_reach / maxf(pl.big_speed, 1.0))
+			t.front_off = pl.sway_at(1.0, _t, Vector2(ph.z, ph.w)) * 0.6 + Vector2.from_angle(h0).orthogonal() * float(t.kick_sign) * kick_f * 0.5
 		for i: int in cross + 1:
 			pts[i] = xf * rl[i]
+			if pl != null:
+				var w: float = sin(PI * us[i])  # (CoreTendrils.sway_weight)
+				var push: Vector2 = sway_v
+				if kicking:
+					push += side * pl.big_shift * pl.kick(since_big - ss[i] / maxf(pl.big_speed, 1.0))
+				pts[i] += push * (w * cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
 		if n > cross + 1:
 			_place_front(t, pts, cw, c, cam_d, zpar, h0)
 		# Radii (× the depth scale), then which rings to keep: skip ones closer on screen than needed.
 		var rad: PackedFloat32Array = PackedFloat32Array()
 		rad.resize(n)
 		for i: int in n:
-			rad[i] = base_r[i] * float(t.get("swell_now", 1.0)) * (cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
+			rad[i] = base_r[i] * swl[i] * (cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
 		var keep: PackedInt32Array = PackedInt32Array([0])
 		var last: Vector2 = pts[0]
 		for i: int in range(1, n):
@@ -796,7 +838,6 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var tint0: Color = def.color_at(float(t.hue) + _t * def.drift / 60.0)
 		var prow: int = t.prow
 		var tear: PackedFloat32Array = t.tear
-		var heat: PackedFloat32Array = t.get("heat_now", PackedFloat32Array())
 		var base: int = n_rings
 		data.resize((n_rings + m) * 16)
 		for j: int in m:
@@ -825,7 +866,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			data[o + 10] = tint.b
 			data[o + 11] = tear[i]
 			data[o + 12] = fz
-			data[o + 13] = heat[i] if not heat.is_empty() else 0.0
+			data[o + 13] = heat[i]
 			data[o + 14] = 1.0
 			data[o + 15] = 0.0
 		n_rings += m
@@ -880,13 +921,12 @@ func _place_front(t: Dictionary, pts: PackedVector2Array, cw: Vector2, c: Vector
 	var us: PackedFloat32Array = t.u
 	var depth: PackedFloat32Array = t.depth
 	var fl: float = maxf(float(t.front_len), 1.0)
-	var off_w: Array = t.get("front_off", [])
+	var off_w: Vector2 = t.get("front_off", Vector2.ZERO)
 	for i: int in range(cross + 1, us.size()):
 		var x: float = us[i] / def.front_step
 		var j: int = mini(floori(x), walk.size() - 2)
 		var p: Vector2 = walk[j].lerp(walk[j + 1], x - j)
-		if not off_w.is_empty():
-			p += (off_w[0] as Vector2) * (us[i] / fl)
+		p += off_w * (us[i] / fl)
 		pts[i] = c + (p - c) * (cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
 
 

@@ -2490,3 +2490,23 @@ These two landed together: the new paths can't be seen without the new drawing.
 - **Review:**
   - Most fronts still run off-screen before the tear, because they head out from the globe and 3–5 steps is long. Shorter `front_keys` (2–3) would show more tears.
   - Tear size and dot size.
+
+## Planet core PC9: crossings, sway and pulse reconnected
+
+- **Crossings:** each solid is the tendril's cross-section at its crossing ring: its blended profile at the ring's size, turned with the tube's heading there. It's split into convex pieces when a varied shape is concave. A pulse can swell it by no more than `max_crossing_swell`; the cap loosens over ~400 depth px either side of the plane.
+- **Sway:** a root sways most at its middle; the globe end and the crossing stay put (weight sin(πu), scaled by depth). The front sways from the crossing out.
+- **Pulse:**
+  - Waves roll out along each tendril (`s`), swelling it and heating its colour.
+  - The colour heats the fill and lines past the plane, and only the lines behind it (the shader's existing mix).
+  - The big pulse kicks a root sideways (each tendril its own side) as the wave reaches each ring, then eases back. The front swings half as far at its tip.
+- **Loop fade:** kept.
+- **Clean:** nothing of PC2's rings, `circles`, `pull` or the old control points is left; `content/core/tendrils.tres` only carries the shapes.
+- **Cost:**
+  - Planet core: placing ~5–6 ms (was ~4.5; the pulse maths is inlined), crossings ~0.7–0.9 ms every other frame (they're rebuilt as the pulse swells them).
+  - Over the ~4 ms budget. If it's a problem in play: fewer rings (`ring_spacing` 1.3), or the crossings every fourth frame.
+- **Try:** fly round the core and wait for a big pulse (every ~24 s; the globe flares). The roots should swing aside and settle. Crossings should stay solid and turn with their tube (F10 once shows their outlines).
+- **Review (PC6–PC9):**
+  - Front length (fronts mostly run off-screen before the tear).
+  - `behind_share` 0.3.
+  - Sway and kick strength (`content/core/pulse.tres`).
+  - Colour pulse vs swell.

@@ -436,3 +436,28 @@ func test_the_globe_flares_and_drifts_without_a_seam() -> void:
 	var d1: Vector2 = CoreGlobe.drift(Vector2(-20, 3000), SIZE, 0.02)
 	var d2: Vector2 = CoreGlobe.drift(Vector2(-20 + SIZE.x, 3000 - SIZE.y), SIZE, 0.02)
 	assert_vector(d1).is_equal_approx(d2, Vector2(EPS, EPS))
+
+
+# ---------------- PC9: crossings, sway and pulse reconnected ----------------
+
+func test_crossing_from_a_circle_is_round() -> void:
+	var at: Vector2 = Vector2(300, 200)
+	var poly: PackedVector2Array = CoreTendrils.crossing_polygon(at, 50.0, CoreShapes.circle(), 0.7, 32)
+	assert_int(poly.size()).is_equal(32)
+	for q: Vector2 in poly:
+		assert_float(q.distance_to(at)).is_equal_approx(50.0, 0.01)
+	assert_bool(Geometry2D.is_point_in_polygon(at, poly)).is_true()
+
+
+func test_pulse_swell_is_capped_at_the_plane() -> void:
+	var p: PulseDef = PulseDef.new()
+	var big: float = p.radius_scale(1.0 + p.big_strength)
+	assert_float(minf(big, CoreTendrils.swell_cap(p, 0.0))).is_equal_approx(1.0 + p.max_crossing_swell, EPS)
+	assert_float(CoreTendrils.swell_cap(p, -2000.0)).is_greater(big)
+	assert_float(CoreTendrils.wave(p, 0.0, 0.0, -1.0)).is_equal_approx(1.0, EPS)
+
+
+func test_sway_holds_both_ends_of_a_root() -> void:
+	assert_float(CoreTendrils.sway_weight(0.0)).is_equal_approx(0.0, EPS)
+	assert_float(CoreTendrils.sway_weight(1.0)).is_equal_approx(0.0, EPS)
+	assert_float(CoreTendrils.sway_weight(0.5)).is_equal_approx(1.0, EPS)

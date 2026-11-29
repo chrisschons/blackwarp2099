@@ -351,6 +351,23 @@ static func crossing_polygon(c: Vector2, r: float, prof: PackedFloat32Array, rot
 	return out
 
 
+## The pulse's strength at `s` px along a tendril at time `t`, `since` seconds after the last big
+## pulse started (PC9): the regular waves plus the big one × big_strength.
+static func wave(pulse: PulseDef, s: float, t: float, since: float) -> float:
+	return pulse.bump(s, t) + pulse.big_bump(s, since) * pulse.big_strength
+
+
+## The most a pulse may swell a ring at `depth` (radius ×): max_crossing_swell at the play layer,
+## loosening over swell_ease px either side, so a pulse can't trap the player.
+static func swell_cap(pulse: PulseDef, depth: float, swell_ease: float = 400.0) -> float:
+	return 1.0 + pulse.max_crossing_swell + absf(depth) / swell_ease * pulse.swell * (1.0 + pulse.big_strength)
+
+
+## How much a root sways and kicks at `u` (0 at the globe, 1 at the crossing): both ends stay put.
+static func sway_weight(u: float) -> float:
+	return sin(PI * clampf(u, 0.0, 1.0))
+
+
 ## A tendril's visibility by where its crossing's copy is from the camera (`rel`, world px) in an
 ## area `size` big: 1 up to fade.x of the size, 0 from fade.y on (the farther axis counts).
 static func loop_alpha(rel: Vector2, size: Vector2, fade: Vector2) -> float:
