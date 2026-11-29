@@ -2636,3 +2636,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - End tears are twice the size (`tear_size` 8.4 × the end shape's radius).
 - The ink seep moved from the play-layer solid to where each tendril starts showing (the shape at `root_fade`, the cutoff). It's a circle of that shape's radius, far back and moving with the tendril (`CoreInk.cut_index`, `shape_at`), and it draws with the tendril's back half.
+
+## Planet core: no pulse swell, no end tears
+
+- The pulse no longer scales the shapes (`swell` 0 in `content/core/pulse.tres`, which also stops the big pulse's swell). Nothing on the tendrils pulses now; the colour pulse was already off.
+- The end tears are off (`tear_piece` now defaults to off). The code stays, so turning it back on brings them back.

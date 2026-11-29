@@ -128,7 +128,7 @@ extends Resource
 ## In the core: a warp Tear piece (areas/pieces/tear.gd, as in Down) on each tendril's end, following
 ## it as it sways. Its rect is tear_size × the end shape's radius; it opens to tear_open over
 ## tear_open_time. tear_def empty: content/tears/warp.tres.
-@export var tear_piece: bool = true
+@export var tear_piece: bool = false
 @export var tear_def: TearDef
 ## Keep its halo (off: it reads the screen as at the first tear drawn, so it cuts away tendrils).
 @export var tear_halo: bool = false
