@@ -78,3 +78,23 @@ extends Resource
 @export_range(0.05, 4, 0.05) var points_per_px: float = 0.8
 @export_range(0.1, 1, 0.05) var circle_points: float = 0.5
 @export var points: Vector2i = Vector2i(12, 96)
+
+@export_group("In the core")
+## How many tendrils (PC7). Each sprawls out of the globe (its origin within root_area of the
+## globe's radius from the middle, a random way out), its plane point pinned to an anchor in the
+## world; anchors are kept crossing_gap apart edge to edge round the loop (a tendril that won't fit
+## after a few tries is left out) and door_clear from the doors.
+@export_range(0, 80) var count: int = 24
+@export_range(0, 1.5, 0.01) var root_area: float = 0.55
+@export_range(0, 2000, 10) var crossing_gap: float = 280.0
+@export_range(0, 4000, 10) var door_clear: float = 900.0
+## The start fades in over this share of the length (from behind the globe's glow).
+@export_range(0, 0.5, 0.005) var root_fade: float = 0.06
+## How much a point moves with the world: 0 at the origin, 1 at the plane, this at the end (in
+## front of the play layer, leading the world a little).
+@export_range(1, 2, 0.01) var front_parallax: float = 1.15
+## A tendril fades out by how far its anchor is round the loop (share of the area's size, the
+## farther axis): full up to .x, gone at .y (before its copy flips at 0.5).
+@export var loop_fade: Vector2 = Vector2(0.28, 0.46)
+## The shapes in this band of the length make the tendril's solid at the play layer.
+@export var solid_band: Vector2 = Vector2(0.48, 0.52)

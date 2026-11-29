@@ -264,22 +264,30 @@ static func points_for(r: float, round_shape: bool, def: InkTendrilDef) -> int:
 
 # ---------------- drawing ----------------
 
-## The tendril as one mesh, shapes in order (each over the last): per shape an outline fan (the
-## outline grown by half the line width) then the fill fan (shrunk by half). UV.x is the shape's u.
-static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool) -> ArrayMesh:
+## The tendril (shapes from..to − 1; to −1: the end) as one mesh, shapes in order (each over the
+## last): per shape an outline fan (the outline grown by half the line width) then the fill fan
+## (shrunk by half). Per vertex: UV (the shape's u, 0 at its middle → 1 at its edge) and CUSTOM0
+## (its middle x, y, u, tear: 0 none → 1 the full tear; the core's shader moves and swells by it).
+## `bg`: the colour faded toward before the plane (alpha 0: def.background).
+static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 0, to: int = -1,
+		bg: Color = Color(0, 0, 0, 0)) -> ArrayMesh:
 	var pos: PackedVector2Array = s.pos
 	var us: PackedFloat32Array = s.u
 	var rs: PackedFloat32Array = s.r
 	var coef: PackedFloat32Array = s.coef
 	var m: int = us.size()
+	var stop: int = m if to < 0 else mini(to, m)
+	var tears: PackedFloat32Array = tear_levels(m, def)
+	var custom: PackedFloat32Array = PackedFloat32Array()
 	var verts: PackedVector2Array = PackedVector2Array()
 	var cols: PackedColorArray = PackedColorArray()
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var idx: PackedInt32Array = PackedInt32Array()
 	var line_c: Color = def.line_white if white else def.line
-	var faded_fill: Color = def.fill.lerp(def.background, def.plane_fade)
-	var faded_line: Color = line_c.lerp(def.background, def.plane_fade)
-	for i: int in m:
+	var back: Color = def.background if bg.a <= 0.0 else Color(bg, 1.0)
+	var faded_fill: Color = def.fill.lerp(back, def.plane_fade)
+	var faded_line: Color = line_c.lerp(back, def.plane_fade)
+	for i: int in range(maxi(from, 0), stop):
 		var last: bool = i == m - 1
 		var before: bool = us[i] < def.plane
 		var fc: Color = def.cap if last else (faded_fill if before else def.fill)
@@ -297,12 +305,14 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool) -> ArrayMesh
 			verts.append(pos[i])
 			cols.append(col)
 			uvs.append(Vector2(us[i], 0.0))
+			custom.append_array([pos[i].x, pos[i].y, us[i], tears[i]])
 			for j: int in n:
 				var d: Vector2 = ring[j] - pos[i]
 				var l: float = d.length()
 				verts.append(pos[i] + d * (maxf(l + grow_by, 0.0) / maxf(l, 1e-4)))
 				cols.append(col)
 				uvs.append(Vector2(us[i], 1.0))
+				custom.append_array([pos[i].x, pos[i].y, us[i], tears[i]])
 			for j: int in n:
 				idx.append(base)
 				idx.append(base + 1 + j)
@@ -315,6 +325,17 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool) -> ArrayMesh
 	arr[Mesh.ARRAY_VERTEX] = verts
 	arr[Mesh.ARRAY_COLOR] = cols
 	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_CUSTOM0] = custom
 	arr[Mesh.ARRAY_INDEX] = idx
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {},
+		Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	return mesh
+
+
+## How strong the tear is on each of `m` shapes: only the last ones (PC8); 1 the last.
+static func tear_levels(m: int, def: InkTendrilDef) -> PackedFloat32Array:
+	var out: PackedFloat32Array = PackedFloat32Array()
+	out.resize(m)
+	if m > 0:
+		out[m - 1] = 1.0
+	return out

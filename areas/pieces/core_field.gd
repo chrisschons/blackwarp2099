@@ -3,9 +3,9 @@ class_name CoreField
 extends Node2D
 ## The planet core's generator (plans/planet-core.md): one node in the area that owns the seed and
 ## builds everything generated from it at load (and in the editor on any change): the landmarks
-## (chunks of terrain sucked in from across time and space, PC1) and the tendrils (look pass 2,
-## PC6–PC9: roots strung from the globe to where they cross the play layer, drawn as contour lines
-## of a height field by fx/core_tendril.gdshader). Same seed, same core.
+## (chunks of terrain sucked in from across time and space, PC1) and the tendrils (the ink string,
+## PC7–PC9: InkTendril shapes sprawling out of the globe, moved by real parallax in
+## fx/ink_tendril.gdshader; CoreInk has the maths). Same seed, same core.
 ##
 ## Everything it makes is an internal child (never saved into the scene) placed by its own depth
 ## projection each frame, the same rule as DepthLayer (scaled about the camera, Tune.parallax for
@@ -18,12 +18,7 @@ const EDITOR_PARALLAX: float = 6.0
 const Z_BEHIND: int = -61
 const Z_FRONT: int = 61
 const Z_PER_DEPTH: float = 0.25
-const SHADER: Shader = preload("res://fx/core_tendril.gdshader")
-## Rings per row of the ring data texture (4 texels each; the shader's layout).
-const RINGS_PER_ROW: int = 512
-## Segments per drawn chunk, and how far a chunk looks either way for segments reaching it.
-const CHUNK: int = 6
-const MAX_WINDOW: int = 250
+const INK_SHADER: Shader = preload("res://fx/ink_tendril.gdshader")
 
 
 ## The layout's seed. Reroll picks a new one.
@@ -37,7 +32,7 @@ const MAX_WINDOW: int = 250
 signal big_pulse
 
 ## The tendrils' settings (content/core/tendrils.tres). Empty: no tendrils.
-@export var tendrils: TendrilDef:
+@export var tendrils: InkTendrilDef:
 	set(v):
 		if tendrils != null and tendrils.changed.is_connected(_queue_build):
 			tendrils.changed.disconnect(_queue_build)
@@ -121,15 +116,9 @@ var _built: bool = false
 var _build_queued: bool = false
 ## Landmarks as made: { node (the holder), p (home), depth, scale, rot, spin, drift, flip, mat }.
 var _marks: Array[Dictionary] = []
-## Tendrils as made (CoreTendrils.make, fill_rings) plus prow (their first profile's row) and, as
-## placed each frame, cross_rot (the heading at the crossing) and cross_swell.
+## Tendrils as made (CoreInk.make) plus mat (their own material: the shader's delta), back and
+## front (their drawers either side of the play layer) and, as placed each frame, delta.
 var _tends: Array[Dictionary] = []
-var _drawers: Dictionary = {}  ## depth band → its Node2D
-var _geo: Dictionary = {}  ## depth band → [points, uvs, indices, colours] this frame
-var _mat: ShaderMaterial
-var _ring_tex: ImageTexture
-var _ring_rows: int = 0
-var _prof_tex: ImageTexture
 var _t: float = 0.0  ## seconds playing (the colours' drift, the motion)
 ## Where the tendrils cross the play layer: { at (world, home copy), poly }.
 var _crossings: Array[Dictionary] = []
@@ -144,7 +133,6 @@ var debug_view: int = 0:
 var _debug: Node2D  ## the crossings' outlines
 var _dots: Node2D  ## the paths as dots on white
 var _white: CanvasLayer  ## the white page under the black-and-white look
-var _dot_paths: Array = []  ## per drawn tendril: [points, depths, A, C]
 var _big_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _big_wait: float = 0.0  ## seconds to the next big pulse
 var _big_t: float = -1.0e9  ## when the last big pulse started (_t)
@@ -153,8 +141,7 @@ var _frame: int = 0
 ## and chunks it drew.
 var place_usec: int = 0
 var move_usec: int = 0
-var drawn_rings: int = 0
-var drawn_chunks: int = 0
+var drawn: int = 0
 
 
 func _ready() -> void:
@@ -189,10 +176,6 @@ func build() -> void:
 		if is_instance_valid(m.node):
 			(m.node as Node).queue_free()
 	_marks.clear()
-	for b: int in _drawers:
-		(_drawers[b] as Node).queue_free()
-	_drawers.clear()
-	_geo.clear()
 	for d: Dictionary in plan_landmarks():
 		_make_landmark(d)
 	_make_tendrils()
@@ -382,10 +365,6 @@ func _place_all() -> void:
 		h.rotation = m.rot
 	_frame += 1
 	_place_tendrils(c, v, size, looping)
-	var t0: int = Time.get_ticks_usec()
-	if Engine.is_editor_hint() or _frame % 2 == 0:  # (every other frame is plenty for something this slow)
-		_make_crossings()
-	move_usec = Time.get_ticks_usec() - t0
 	if _debug != null and _debug.visible:
 		_debug.queue_redraw()
 	if _dots != null and _dots.visible:
@@ -398,24 +377,12 @@ func _place_all() -> void:
 ## solids (moving shapes: Solids.set_live) and a physics body.
 func _make_crossings() -> void:
 	_crossings.clear()
-	if tendrils != null:
-		for t: Dictionary in _tends:
-			if t.behind:
-				continue
-			var at: Vector2 = t.at
-			var r: float = float(t.r) * float(t.get("cross_swell", 1.0))
-			var rot: float = t.get("cross_rot", 0.0)
-			var cached: Dictionary = t.get("cross_shape", {})
-			if cached.is_empty() or absf(angle_difference(float(cached.rot), rot)) > 0.01 or absf(float(cached.r) - r) > 0.5:
-				var prof: PackedFloat32Array = (t.profiles as Array)[int(t.cross)]
-				var poly: PackedVector2Array = CoreTendrils.crossing_polygon(at, r, prof, rot, tendrils.crossing_points)
-				# A varied shape can be concave: convex pieces for the physics.
-				var pieces: Array[PackedVector2Array] = Geometry2D.decompose_polygon_in_convex(poly)
-				if pieces.is_empty():
-					pieces = [poly]
-				cached = { "rot": rot, "r": r, "poly": poly, "pieces": pieces }
-				t.cross_shape = cached
-			_crossings.append({ "at": at, "poly": cached.poly, "pieces": cached.pieces })
+	for t: Dictionary in _tends:
+		var poly: PackedVector2Array = PackedVector2Array()
+		for q: Vector2 in t.solid as PackedVector2Array:
+			poly.append((t.at as Vector2) + q)
+		if poly.size() >= 3:
+			_crossings.append({ "at": t.at, "poly": poly, "pieces": [poly] })
 	_apply_crossings()
 
 
@@ -519,8 +486,6 @@ func _show_debug() -> void:
 	_debug.visible = debug_view == 1
 	_dots.visible = debug_view == 3
 	_white.visible = debug_view == 2
-	if _mat != null:
-		_mat.set_shader_parameter(&"bw", debug_view == 2)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -546,106 +511,73 @@ func _draw_crossings() -> void:
 		_debug.draw_polyline(pts, Color(0.3, 1.0, 0.5, 0.95), w)
 
 
-## PC6's check: every drawn path as dots on white, red behind the plane, black past it; the root
-## (on the globe) and the crossing ringed.
+## PC7's check: every shown tendril's shapes as dots on white (red before the plane, black past it),
+## its anchor ringed, the globe outlined.
 func _draw_dots() -> void:
 	var cv: Array = camera_now()
 	var c: Vector2 = cv[0]
 	var v: float = cv[1]
 	var px: float = v / 720.0
-	var half: Vector2 = Vector2(v * 16.0 / 9.0, v)
-	_dots.draw_rect(Rect2(c - half, half * 2.0), Color.WHITE)
-	var gd: Array = _globe_disc(c, Vector2(v * 16.0 / 9.0, v))
+	var vs: Vector2 = Vector2(v * 16.0 / 9.0, v)
+	_dots.draw_rect(Rect2(c - vs, vs * 2.0), Color.WHITE)
+	var gd: Array = _globe_disc(c, vs)
 	_dots.draw_arc(gd[0], gd[1], 0.0, TAU, 96, Color(0, 0, 0, 0.15), 2.0 * px)
-	for d: Array in _dot_paths:
-		var pts: PackedVector2Array = d[0]
-		var dep: PackedFloat32Array = d[1]
-		var last: Vector2 = Vector2.INF
-		for i: int in pts.size():
-			if last != Vector2.INF and pts[i].distance_to(last) < 14.0 * px and i != pts.size() - 1:
-				continue
-			last = pts[i]
-			var k: float = scale_at(dep[i], v)
-			_dots.draw_circle(pts[i], 2.6 * k * px, Color(0.85, 0.1, 0.1) if dep[i] < 0.0 else Color.BLACK)
-		_dots.draw_arc(d[2], 6.0 * px, 0.0, TAU, 16, Color(0.85, 0.1, 0.1), 1.5 * px)
-		_dots.draw_arc(d[3], 5.0 * px, 0.0, TAU, 16, Color.BLACK, 1.5 * px)
+	if tendrils == null:
+		return
+	for t: Dictionary in _tends:
+		if not (t.back as Node2D).visible:
+			continue
+		var pos: PackedVector2Array = t.s.pos
+		var us: PackedFloat32Array = t.s.u
+		var d: Vector2 = t.get("delta", Vector2.ZERO)
+		for i: int in range(0, us.size(), 3):
+			var q: Vector2 = CoreInk.screen_at(pos[i], us[i], gd[0], d, tendrils)
+			_dots.draw_circle(q, 2.6 * px, Color(0.85, 0.1, 0.1) if us[i] < tendrils.plane else Color.BLACK)
+		var a: Vector2 = CoreInk.screen_at(t.a_rel, tendrils.plane, gd[0], d, tendrils)
+		_dots.draw_arc(a, 9.0 * px, 0.0, TAU, 20, Color(0.1, 0.5, 1.0), 2.0 * px)
 
 
-# ---------------- tendrils (PC6–PC9) ----------------
+# ---------------- tendrils (PC7–PC9: the ink string) ----------------
 
 func _make_tendrils() -> void:
+	for t: Dictionary in _tends:
+		for k: String in ["back", "front"]:
+			if is_instance_valid(t.get(k)):
+				(t[k] as Node).queue_free()
 	_tends.clear()
-	if tendrils == null:
-		_make_crossings()
-		return
-	var made: Array[Dictionary] = CoreTendrils.make(seed, tendrils, _loop_size())
-	var rows: int = 0
-	for t: Dictionary in made:
-		CoreTendrils.fill_rings(t, tendrils, _area.view if _area != null else 810.0)
-		t.prow = rows
-		rows += (t.profiles as Array).size()
-		_tends.append(t)
-	_make_profiles(rows)
+	if tendrils != null:
+		var v: float = _area.view if _area != null else 810.0
+		var gr: float = _globe_disc(Vector2.ZERO, Vector2(v * 16.0 / 9.0, v))[1]
+		var doors: Array[Vector2] = _doors()
+		for t: Dictionary in CoreInk.make(seed, tendrils, _loop_size(), gr, doors):
+			var mat: ShaderMaterial = ShaderMaterial.new()
+			mat.shader = INK_SHADER
+			mat.set_shader_parameter(&"plane", tendrils.plane)
+			mat.set_shader_parameter(&"front_parallax", tendrils.front_parallax)
+			mat.set_shader_parameter(&"root_fade", tendrils.root_fade)
+			t.mat = mat
+			var half: int = t.half
+			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, half), mat, "InkBack")
+			t.front = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, half), mat, "InkFront")
+			_tends.append(t)
 	_big_rng.seed = hash([seed, "big"])
 	_big_wait = pulse.next_big(_big_rng) if pulse != null else 0.0
 	_make_crossings()
 
 
-## Every ring's cross-section in one float texture (the shader's layout: 64 samples, 8 a row).
-func _make_profiles(rows: int) -> void:
-	var h: int = maxi(1, ceili(rows / 8.0))
-	var data: PackedFloat32Array = PackedFloat32Array()
-	data.resize(512 * h)
-	for t: Dictionary in _tends:
-		var base: int = t.prow
-		var profs: Array = t.profiles
-		for i: int in profs.size():
-			var g: int = base + i
-			var o: int = (g / 8) * 512 + (g % 8) * 64
-			var p: PackedFloat32Array = profs[i]
-			for j: int in 64:
-				data[o + j] = p[j * p.size() / 64]
-	var img: Image = Image.create_from_data(512, h, false, Image.FORMAT_RF, data.to_byte_array())
-	_prof_tex = ImageTexture.create_from_image(img)
-	_ensure_material()
-	_mat.set_shader_parameter(&"profiles", _prof_tex)
-
-
-func _ensure_material() -> void:
-	if _mat == null:
-		_mat = ShaderMaterial.new()
-		_mat.shader = SHADER
-	var def: TendrilDef = tendrils
-	if def == null:
-		return
-	_mat.set_shader_parameter(&"contour_step", def.contour_step)
-	_mat.set_shader_parameter(&"dome", def.dome)
-	_mat.set_shader_parameter(&"profile_max", CoreTendrils.PROFILE_MAX)
-	_mat.set_shader_parameter(&"body_behind", def.body_behind)
-	_mat.set_shader_parameter(&"body_front", def.body_front)
-	_mat.set_shader_parameter(&"line_behind", def.line_behind)
-	_mat.set_shader_parameter(&"line_front", def.line_front)
-	_mat.set_shader_parameter(&"outline_behind", def.outline_behind)
-	_mat.set_shader_parameter(&"outline_front", def.outline_front)
-	_mat.set_shader_parameter(&"front_darken", def.front_darken)
-	_mat.set_shader_parameter(&"tear_style", def.tear_style)
-	_mat.set_shader_parameter(&"tear_band", def.tear_band)
-	_mat.set_shader_parameter(&"tear_size", def.tear_size)
-	_mat.set_shader_parameter(&"tear_dot", def.tear_dot)
-	_mat.set_shader_parameter(&"fog_a", def.tear_fog_a)
-	_mat.set_shader_parameter(&"fog_b", def.tear_fog_b)
-	_mat.set_shader_parameter(&"hot", pulse.hot if pulse != null else Color.WHITE)
-	_mat.set_shader_parameter(&"bw", debug_view == 2)
-
-
-## The depth fade for the tendrils: { far (colour), far_amount, front (colour), front_amount }.
-## The area's haze colour and strength, reached at the tendrils' fade depth instead of -1000 (they
-## run much deeper than layers do); in front, the area's foreground fade as for layers.
-func _fade() -> Dictionary:
-	var air: AtmosphereDef = _area.air() if _area != null else AtmosphereDef.new()
-	var far: Dictionary = air.look(-1.0e9)
-	var front: Dictionary = air.look(AtmosphereDef.FRONT_FULL)
-	return { "far": far.color, "far_amount": far.amount, "front": front.color, "front_amount": front.amount }
+## A drawer for one half of a tendril: draws its mesh once (the shader moves it).
+func _ink_drawer(mesh: ArrayMesh, mat: ShaderMaterial, label: String) -> Node2D:
+	var d: Node2D = Node2D.new()
+	d.name = label
+	d.z_as_relative = false
+	d.material = mat
+	var box: AABB = mesh.get_aabb()
+	d.set_meta(&"box", Rect2(box.position.x, box.position.y, box.size.x, box.size.y))
+	d.draw.connect(func() -> void:
+		if mesh.get_surface_count() > 0:
+			d.draw_mesh(mesh, null))
+	add_child(d, false, INTERNAL_MODE_BACK)
+	return d
 
 
 ## The globe now: [centre, radius] in the world (none: the camera's middle, a third of the view).
@@ -656,343 +588,44 @@ func _globe_disc(c: Vector2, view_size: Vector2) -> Array:
 	return [c, view_size.y / 3.0]
 
 
-func _drawer(b: int) -> Node2D:
-	if _drawers.has(b):
-		return _drawers[b]
-	var d: Node2D = Node2D.new()
-	d.name = "Band%d" % b
-	d.z_as_relative = false
-	d.z_index = z_for((b + 0.5) * tendrils.band)
-	d.material = _mat
-	d.draw.connect(_draw_band.bind(b))
-	add_child(d, false, INTERNAL_MODE_BACK)
-	_drawers[b] = d
-	return d
-
-
-func _draw_band(b: int) -> void:
-	var g: Array = _geo.get(b, [])
-	if g.is_empty() or (g[2] as PackedInt32Array).is_empty():
-		return
-	RenderingServer.canvas_item_add_triangle_array((_drawers[b] as Node2D).get_canvas_item(), g[2], g[0], g[3], g[1])
-
-
-## Where every tendril is this frame: the root strung from the globe (A) to its crossing (C), the
-## front walked on from C in the world and projected; radii scaled by depth; rings closer on screen
-## than they need to be skipped; then the rings go into the data texture and the tendril into
-## chunks (quads), sorted into depth bands.
+## Where every tendril shows this frame: its drawers on the globe's middle, the shader told how far
+## the camera is from its reference view (delta), faded by how far its anchor is round the loop,
+## farther anchors drawn under nearer ones.
 func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void:
-	_geo.clear()
-	_dot_paths.clear()
-	drawn_rings = 0
-	drawn_chunks = 0
+	drawn = 0
 	if tendrils == null or _tends.is_empty():
-		for b: int in _drawers:
-			(_drawers[b] as Node2D).queue_redraw()
 		return
-	var def: TendrilDef = tendrils
 	var vp: Vector2 = Vector2(1920, 1080)
 	if not Engine.is_editor_hint() and is_inside_tree():
 		vp = get_viewport().get_visible_rect().size
-	var px: float = v / vp.y  # world px per screen px
-	var half: Vector2 = Vector2(v * vp.x / vp.y, v) * 0.5
-	var view: Rect2 = Rect2(c - half, half * 2.0).grow(px * 8.0)
-	var fade: Dictionary = _fade()
-	var fdepth: float = def.fade_depth if def.fade_depth < 0.0 else def.root_depth
-	var fd: float = minf(fdepth, -1.0)
-	var far_c: Color = fade.far
-	var far_a: float = fade.far_amount
-	var front_c: Color = fade.front
-	var front_a: float = fade.front_amount
-	var cam_d: float = v / DepthLayer.VIEW_PER_Z
-	var zpar: float = (EDITOR_PARALLAX if Engine.is_editor_hint() else Tune.parallax) / DepthLayer.DEPTH_PER_Z
-	var gd: Array = _globe_disc(c, half * 2.0)
-	var g_at: Vector2 = gd[0]
-	var g_r: float = gd[1]
-	var span: float = def.heading_span * px
-	var hspan: float = def.depth_span / -minf(def.root_depth, -1.0)
-	var root_d: float = minf(def.root_depth, -1.0)
-	var data: PackedFloat32Array = PackedFloat32Array()
-	var n_rings: int = 0
-	var chunks: Dictionary = {}  # band → Array of [depth, quad, uv]
-	var pl: PulseDef = pulse
-	var since_big: float = _t - _big_t
-	for ti: int in _tends.size():
-		var t: Dictionary = _tends[ti]
-		var at: Vector2 = t.at
-		var off: Vector2 = (Area.nearest_copy(at, c, size) - at) if looping else Vector2.ZERO
-		var seen: float = CoreTendrils.loop_alpha(at + off - c, size, def.loop_fade) if looping else 1.0
+	var g: Vector2 = _globe_disc(c, Vector2(v * vp.x / vp.y, v))[0]
+	var order: Array = []
+	for t: Dictionary in _tends:
+		var a: Vector2 = Area.nearest_copy(t.at, c, size) if looping else (t.at as Vector2)
+		var seen: float = CoreInk.loop_alpha(a - c, size, tendrils.loop_fade) if looping else 1.0
+		var back: Node2D = t.back
+		var front: Node2D = t.front
+		back.visible = seen > 0.0
+		front.visible = seen > 0.0
 		if seen <= 0.0:
 			continue
-		var us: PackedFloat32Array = t.u
-		var depth: PackedFloat32Array = t.depth
-		var base_r: PackedFloat32Array = t.base_r
-		var n: int = us.size()
-		var cross: int = t.cross
-		var behind: bool = t.behind
-		# The ends: A on the globe, C the crossing (or, for one that stays behind, its end projected).
-		var a_pt: Vector2 = g_at + (t.root_off as Vector2) * g_r * def.root_area
-		var cw: Vector2 = at + off
-		var c_pt: Vector2 = cw
-		if behind:
-			c_pt = c + (cw - c) * (cam_d / maxf(cam_d - float(t.end) * zpar, 1.0))
-		var local: PackedVector2Array = t.local
-		var xf: Transform2D = CoreTendrils.strung(local[local.size() - 1], a_pt, c_pt)
-		# The heading at the crossing: the local shape's end direction, turned with it.
-		var ln: int = local.size()
-		var h0: float = xf.get_rotation() + (local[ln - 1] - local[maxi(0, ln - 9)]).angle()
-		t.cross_rot = h0
-		# Quick reject: the root lies near the line A–C, the front within its length of C.
-		var rough: Rect2 = Rect2(a_pt, Vector2.ZERO).expand(c_pt).grow(a_pt.distance_to(c_pt) * 0.3 + float(t.r) * 3.0)
-		if n > cross + 1:
-			rough = rough.merge(Rect2(c_pt, Vector2.ZERO).grow(float(t.front_len) * 1.6 + float(t.r) * 4.0))
-		if not view.intersects(rough) and debug_view != 3:
-			continue
-		var rl: PackedVector2Array = t.ring_local
-		var ss: PackedFloat32Array = t.s
-		var pts: PackedVector2Array = PackedVector2Array()
-		pts.resize(n)
-		# The pulse (PC9): waves roll out along s, swelling the tube (capped near the plane) and
-		# heating its colour; the root sways and the big pulse kicks it aside, both ends held.
-		var heat: PackedFloat32Array = PackedFloat32Array()
-		heat.resize(n)
-		var swl: PackedFloat32Array = PackedFloat32Array()
-		swl.resize(n)
-		swl.fill(1.0)
-		var sway_v: Vector2 = Vector2.ZERO
-		var side: Vector2 = (c_pt - a_pt).normalized().orthogonal() * float(t.kick_sign)
-		var ph: Vector4 = t.sway_ph
-		var kicking: bool = false
-		if pl != null:
-			sway_v = pl.sway_at(1.0, _t, Vector2(ph.x, ph.y))
-			# (CoreTendrils.wave and swell_cap inlined: this runs for every ring every frame)
-			var wt: float = _t * pl.pulse_speed
-			var inv_sp: float = TAU / pl.pulse_spacing
-			var big_at: float = since_big * pl.big_speed
-			var inv_bw: float = 1.0 / pl.big_width
-			var big_on: bool = since_big >= 0.0 and big_at - ss[n - 1] < pl.big_width * 4.0
-			var cap0: float = 1.0 + pl.max_crossing_swell
-			var cap_k: float = pl.swell * (1.0 + pl.big_strength) / 400.0
-			for i: int in n:
-				var b: float = pow(0.5 + 0.5 * cos((ss[i] - wt) * inv_sp), pl.sharpness)
-				if big_on:
-					var d: float = (ss[i] - big_at) * inv_bw
-					b += exp(-d * d) * pl.big_strength
-				heat[i] = minf(b * pl.color, 1.0)
-				swl[i] = minf(1.0 + pl.swell * b, cap0 + absf(depth[i]) * cap_k)
-			kicking = since_big >= 0.0 and since_big < 0.6 + pl.big_ease + ss[n - 1] / maxf(pl.big_speed, 1.0)
-			if not behind:
-				t.cross_swell = swl[cross]
-			var kick_f: float = pl.big_shift * pl.kick(since_big - def.nominal_reach / maxf(pl.big_speed, 1.0))
-			t.front_off = pl.sway_at(1.0, _t, Vector2(ph.z, ph.w)) * 0.6 + Vector2.from_angle(h0).orthogonal() * float(t.kick_sign) * kick_f * 0.5
-		for i: int in cross + 1:
-			pts[i] = xf * rl[i]
-			if pl != null:
-				var w: float = sin(PI * us[i])  # (CoreTendrils.sway_weight)
-				var push: Vector2 = sway_v
-				if kicking:
-					push += side * pl.big_shift * pl.kick(since_big - ss[i] / maxf(pl.big_speed, 1.0))
-				pts[i] += push * (w * cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
-		if n > cross + 1:
-			_place_front(t, pts, cw, c, cam_d, zpar, h0)
-		# Radii (× the depth scale), then which rings to keep: skip ones closer on screen than needed.
-		var rad: PackedFloat32Array = PackedFloat32Array()
-		rad.resize(n)
-		for i: int in n:
-			rad[i] = base_r[i] * swl[i] * (cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
-		var keep: PackedInt32Array = PackedInt32Array([0])
-		var last: Vector2 = pts[0]
-		for i: int in range(1, n):
-			var need: float = maxf(def.min_spacing * px, def.ring_spacing * rad[i] * 0.8)
-			if i == cross or i == n - 1 or pts[i].distance_squared_to(last) >= need * need:
-				keep.append(i)
-				last = pts[i]
-		var m: int = keep.size()
-		var kp: PackedVector2Array = PackedVector2Array()
-		var krm: PackedFloat32Array = PackedFloat32Array()  # radius × the shape's widest
-		var kd: PackedFloat32Array = PackedFloat32Array()
-		kp.resize(m)
-		krm.resize(m)
-		kd.resize(m)
-		var pmax: PackedFloat32Array = t.pmax
-		var box: Rect2 = Rect2(pts[0], Vector2.ZERO)
-		var jc: int = 0
-		for j: int in m:
-			var i: int = keep[j]
-			kp[j] = pts[i]
-			krm[j] = rad[i] * pmax[i]
-			kd[j] = depth[i]
-			box = box.merge(Rect2(pts[i] - Vector2(krm[j], krm[j]), Vector2(krm[j], krm[j]) * 2.0))
-			if i == cross:
-				jc = j
-		var hd: PackedFloat32Array = CoreTendrils.headings(kp, span)
-		hd[jc] = h0  # (the drawn crossing matches the solid)
-		if debug_view == 3:
-			var dd: PackedFloat32Array = PackedFloat32Array()
-			for i: int in n:
-				dd.append(depth[i])
-			_dot_paths.append([pts.duplicate(), dd, a_pt, c_pt])
-		if not view.intersects(box):
-			continue
-		# The rings' data (the shader's layout).
-		var tint0: Color = def.color_at(float(t.hue) + _t * def.drift / 60.0)
-		var prow: int = t.prow
-		var tear: PackedFloat32Array = t.tear
-		var base: int = n_rings
-		data.resize((n_rings + m) * 16)
-		for j: int in m:
-			var i: int = keep[j]
-			var d: float = depth[i]
-			var o: int = (n_rings + j) * 16
-			var fz: float = 0.0
-			var tint: Color
-			var ra: float = seen
-			if d < 0.0:
-				fz = clampf(d / fd, 0.0, 1.0)
-				tint = tint0.lerp(far_c, far_a * fz)
-				ra *= 1.0 - smoothstep(def.root_fade, 1.0, d / root_d)  # (CoreTendrils.root_alpha)
-			else:
-				tint = tint0.lerp(front_c, front_a * clampf(d / AtmosphereDef.FRONT_FULL, 0.0, 1.0))
-			data[o] = kp[j].x
-			data[o + 1] = kp[j].y
-			data[o + 2] = rad[i]
-			data[o + 3] = (d - def.root_depth) * hspan
-			data[o + 4] = hd[j]
-			data[o + 5] = prow + i
-			data[o + 6] = smoothstep(def.plane_from, def.plane_to, d)  # (CoreTendrils.plane_factor)
-			data[o + 7] = ra
-			data[o + 8] = tint.r
-			data[o + 9] = tint.g
-			data[o + 10] = tint.b
-			data[o + 11] = tear[i]
-			data[o + 12] = fz
-			data[o + 13] = heat[i]
-			data[o + 14] = 1.0
-			data[o + 15] = 0.0
-		n_rings += m
-		drawn_rings += m
-		# Chunks of CHUNK segments (none straddling the plane: the two sides draw in different bands).
-		var cum: PackedFloat32Array = PackedFloat32Array([0.0])
-		var rmax: float = 0.0
-		for j: int in range(1, m):
-			cum.append(cum[j - 1] + kp[j].distance_to(kp[j - 1]))
-		for j: int in m:
-			rmax = maxf(rmax, krm[j])
-		var s0: int = 0
-		while s0 < m - 1:
-			var s1: int = mini(s0 + CHUNK, m - 1) - 1  # last segment in the chunk
-			if s0 < jc and s1 >= jc:
-				s1 = jc - 1
-			_add_chunk(chunks, base, s0, s1, kp, krm, kd, cum, rmax, px, def.band)
-			s0 = s1 + 1
-	_upload_rings(data, n_rings)
-	# Bands: sorted back to front within each.
-	for b: int in chunks:
-		var list: Array = chunks[b]
-		list.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
-		var gp: PackedVector2Array = PackedVector2Array()
-		var gu: PackedVector2Array = PackedVector2Array()
-		var gi: PackedInt32Array = PackedInt32Array()
-		var gc: PackedColorArray = PackedColorArray()
-		for e: Array in list:
-			var q: PackedVector2Array = e[1]
-			var k0: int = gp.size()
-			gp.append_array(q)
-			for k: int in 4:
-				gu.append(e[2])
-				gc.append(Color.WHITE)
-			gi.append_array([k0, k0 + 1, k0 + 2, k0, k0 + 2, k0 + 3])
-		_geo[b] = [gp, gu, gi, gc]
-		drawn_chunks += list.size()
-		_drawer(b)
-	for b: int in _drawers:
-		(_drawers[b] as Node2D).queue_redraw()
-
-
-## The front: from the crossing `cw` (world, at the plane) on along the root's last heading `h0`, with a
-## little wander, in the world; each ring projected at its depth into `pts`.
-func _place_front(t: Dictionary, pts: PackedVector2Array, cw: Vector2, c: Vector2, cam_d: float, zpar: float, h0: float) -> void:
-	var cross: int = t.cross
-	var def: TendrilDef = tendrils
-	var turns: PackedFloat32Array = t.front_turns
-	var walk: PackedVector2Array = PackedVector2Array([cw])
-	for j: int in range(1, turns.size()):
-		walk.append(walk[j - 1] + Vector2.from_angle(h0 + turns[j]) * def.front_step)
-	var us: PackedFloat32Array = t.u
-	var depth: PackedFloat32Array = t.depth
-	var fl: float = maxf(float(t.front_len), 1.0)
-	var off_w: Vector2 = t.get("front_off", Vector2.ZERO)
-	for i: int in range(cross + 1, us.size()):
-		var x: float = us[i] / def.front_step
-		var j: int = mini(floori(x), walk.size() - 2)
-		var p: Vector2 = walk[j].lerp(walk[j + 1], x - j)
-		p += off_w * (us[i] / fl)
-		pts[i] = c + (p - c) * (cam_d / maxf(cam_d - depth[i] * zpar, 1.0))
-
-
-## One chunk: an oriented quad round segments s0..s1 (their rings' shapes), and every segment of the
-## tendril that can reach into it (the shader looks through those for the highest dome).
-func _add_chunk(chunks: Dictionary, base: int, s0: int, s1: int, kp: PackedVector2Array, krm: PackedFloat32Array,
-		kd: PackedFloat32Array, cum: PackedFloat32Array, rmax: float, px: float, band: float) -> void:
-	var dir: Vector2 = kp[s1 + 1] - kp[s0]
-	dir = dir.normalized() if dir.length_squared() > 1e-6 else Vector2.RIGHT
-	var nrm: Vector2 = dir.orthogonal()
-	var a0: float = INF
-	var a1: float = -INF
-	var b0: float = INF
-	var b1: float = -INF
-	var dsum: float = 0.0
-	var cmax: float = 0.0
-	for j: int in range(s0, s1 + 2):
-		var q: Vector2 = kp[j] - kp[s0]
-		var a: float = q.dot(dir)
-		var b: float = q.dot(nrm)
-		a0 = minf(a0, a - krm[j])
-		a1 = maxf(a1, a + krm[j])
-		b0 = minf(b0, b - krm[j])
-		b1 = maxf(b1, b + krm[j])
-		dsum += kd[j]
-		cmax = maxf(cmax, krm[j])
-	var g: float = px * 1.5
-	a0 -= g
-	a1 += g
-	b0 -= g
-	b1 += g
-	var o: Vector2 = kp[s0]
-	var quad: PackedVector2Array = PackedVector2Array([o + dir * a0 + nrm * b0, o + dir * a1 + nrm * b0,
-		o + dir * a1 + nrm * b1, o + dir * a0 + nrm * b1])
-	var mid: Vector2 = o + dir * (a0 + a1) * 0.5 + nrm * (b0 + b1) * 0.5
-	var reach: float = Vector2(a1 - a0, b1 - b0).length() * 0.5
-	# (by arc length: the tubes don't fold back on themselves, so what's far along is far away)
-	var limit: float = reach + minf(rmax, cmax * 1.5) * 1.5
-	var m: int = kp.size()
-	var lo: int = clampi(cum.bsearch(cum[s0] - limit) - 1, maxi(0, s0 - MAX_WINDOW), s0)
-	var hi: int = clampi(cum.bsearch(cum[s1 + 1] + limit), s1, mini(m - 2, s1 + MAX_WINDOW))
-	var uv: Vector2 = Vector2((base + s0) * 256.0 + (s0 - lo) + 0.5, (base + s1) * 256.0 + (hi - s1) + 0.5)
-	var dm: float = dsum / float(s1 - s0 + 2)
-	var b_i: int = floori(dm / band)
-	if not chunks.has(b_i):
-		chunks[b_i] = []
-	(chunks[b_i] as Array).append([dm, quad, uv])
-
-
-## The rings' data into the texture (rows of RINGS_PER_ROW; the height grows in steps of 4 rows).
-func _upload_rings(data: PackedFloat32Array, n: int) -> void:
-	var rows: int = maxi(4, ceili(float(n) / RINGS_PER_ROW / 4.0) * 4)
-	data.resize(RINGS_PER_ROW * 4 * rows * 4)
-	var img: Image = Image.create_from_data(RINGS_PER_ROW * 4, rows, false, Image.FORMAT_RGBAF, data.to_byte_array())
-	if _ring_tex == null or rows != _ring_rows:
-		_ring_tex = ImageTexture.create_from_image(img)
-		_ring_rows = rows
-		_ensure_material()
-		_mat.set_shader_parameter(&"rings", _ring_tex)
-	else:
-		_ring_tex.update(img)
-	var vp_h: float = 1080.0
-	if not Engine.is_editor_hint() and is_inside_tree():
-		vp_h = get_viewport().get_visible_rect().size.y
-	_mat.set_shader_parameter(&"px", float(camera_now()[1]) / vp_h)
-	_mat.set_shader_parameter(&"haze", _fade().far)
+		var d: Vector2 = a - g - (t.a_rel as Vector2)
+		t.delta = d
+		(t.mat as ShaderMaterial).set_shader_parameter(&"delta", d)
+		for n: Node2D in [back, front]:
+			n.position = g
+			n.modulate.a = seen
+			# (the shader moves the mesh, so tell the culling where it can reach)
+			var box: Rect2 = n.get_meta(&"box")
+			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(400.0)
+			RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, moved)
+		order.append([c.distance_squared_to(a), t])
+		drawn += 1
+	order.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	for k: int in order.size():
+		var t: Dictionary = order[k][1]
+		(t.back as Node2D).z_index = Z_BEHIND - order.size() + k
+		(t.front as Node2D).z_index = Z_FRONT + k
 
 
 # ---------------- the depth projection (shared with the tendrils) ----------------

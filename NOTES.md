@@ -2531,3 +2531,24 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - Lines aren't antialiased (Compatibility, no MSAA). At 1.2 px the white rings are a little stair-stepped up close; 2D MSAA could fix that if it bothers you.
   - The RNG differs from Python's, so seed 4 here isn't seed 4 there. The behaviour matches, not the exact paths.
 - **Try:** run the bench and reroll a few times; compare with `Claude outputs/core_tendrils_ink/step18_sheet_whitelines.png`.
+
+## Planet core PC7 (ink string): into the core
+
+- **Motion, by real parallax:** each tendril is an `InkTendril` shape made once, starting on the globe and sprawling out a random way (no walls), its plane point (u 0.5) pinned to an anchor in the world.
+  - `fx/ink_tendril.gdshader` moves every vertex by `delta × parallax(u)`: 0 at the origin, 1 at the plane, `front_parallax` 1.15 at the end. `delta` is how far the camera is from the tendril's reference view (`CoreInk.delta`).
+  - The meshes are never rebuilt. Each vertex carries its shape's middle, u and tear in `CUSTOM0`, so PC9's sway and swell can also run in the shader.
+  - Placing costs ~0.2 ms a frame (the old tendrils took ~5 ms).
+- **Making them** (`areas/pieces/core_ink.gd`, `CoreInk.make`):
+  - Origins sit within `root_area` of the globe's radius; the start fades in over `root_fade`.
+  - Anchors are kept `crossing_gap` apart (edge to edge, round the loop) and `door_clear` from the doors. A tendril that won't fit after 10 tries is left out (24 asked, 24 placed with seed 2811).
+- **Behind and in front:** two drawers per tendril, cut at the plane. The back one sits under the play layer, the front one over the player. Farther anchors draw under nearer ones.
+- **Loop seam:** `loop_fade` (0.28–0.46 of the size) fades a tendril out before its anchor's copy flips at 0.5.
+- **Obstacles:** the convex outline of the shapes in `solid_band` (u 0.48–0.52) round the anchor, handed to the solids and the physics body once at build (it's pinned to the world there).
+- **Settings:** `content/core/tendrils.tres` is now an `InkTendrilDef` (the core's: `max_length` 1700 so anchors land ~500–1000 px out, faded toward the sky colour). `CoreField.tendrils` takes it, so `planet_core.tscn` didn't change.
+- **Removed now** (it couldn't run any more): CoreField's old contour drawing, the old `tools/tendril_bench/`, and the old tendril tests. The rest of the old files go in PC9.
+- **Debug (F10):** crossing outlines → white page → dots (each shown tendril's shapes, red before the plane, black past it, anchor ringed in blue) → off.
+- **Try:** fly round the loop. The tendrils should swing round the globe like spokes, their black fronts staying put in the world, with no jump at the seam and solid where they cross the play layer.
+- **Review:**
+  - 24 tendrils is busy.
+  - The faded halves go dark (toward the sky colour) over the bright globe. Lighter (`background`) would read more like the ink-on-paper target.
+  - Front length.
