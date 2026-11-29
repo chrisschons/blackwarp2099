@@ -71,8 +71,7 @@ extends Resource
 ## background.
 @export_range(0, 1, 0.01) var plane: float = 0.5
 @export_range(0, 1, 0.01) var plane_fade: float = 0.5
-## The last shape (a placeholder until the warp tear, PC8): its fill and outline width.
-@export var cap: Color = Color(0.48, 0.18, 0.78)
+## The last shape's outline width (it's the warp tear, PC8).
 @export_range(0, 20, 0.5) var cap_line: float = 5.0
 ## Points round each outline: radius × points_per_px (× circle_points for round ones), min, max.
 @export_range(0.05, 4, 0.05) var points_per_px: float = 0.8
@@ -98,3 +97,18 @@ extends Resource
 @export var loop_fade: Vector2 = Vector2(0.28, 0.46)
 ## The shapes in this band of the length make the tendril's solid at the play layer.
 @export var solid_band: Vector2 = Vector2(0.48, 0.52)
+
+@export_group("Tear")
+## The end is a warp tear (PC8): the last shape at full strength, the tear_before shapes before it
+## weaker and weaker, so the tube dissolves into it.
+@export_range(0, 6) var tear_before: int = 2
+## The window onto elsewhere reaches this share of the shape's radius (× the strength), ringed by a
+## black rim and, outside it, tear_band (share of the radius) of halftone dots (holes onto the other
+## side, tear_dot screen px apart). The edges crawl by tear_crawl.
+@export_range(0, 1, 0.01) var tear_window: float = 0.66
+@export_range(0, 1, 0.01) var tear_band: float = 0.3
+@export_range(2, 40, 0.5) var tear_dot: float = 6.0
+@export_range(0, 0.5, 0.01) var tear_crawl: float = 0.1
+## The other side seen through it (posterized drifting fog and stars).
+@export var tear_fog_a: Color = Color(0.07, 0.04, 0.16)
+@export var tear_fog_b: Color = Color(0.36, 0.17, 0.46)

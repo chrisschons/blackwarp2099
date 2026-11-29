@@ -3,11 +3,12 @@ class_name InkTendril
 extends Node2D
 ## One ink tendril (plans/planet-core.md PC6): a sprawling path from `start` loosely toward
 ## `target`, shapes stacked along it (each drawn over the last), faded before the plane, a
-## placeholder cap at the end. The maths are static (tested); the drawing is one ArrayMesh, rebuilt
+## warp tear at the end. The maths are static (tested); the drawing is one ArrayMesh, rebuilt
 ## when anything changes. Every vertex carries its shape's u in UV.x (for PC7's parallax and PC9's
 ## sway and pulse, done in a shader so the mesh needn't be rebuilt each frame).
 
 const HARMONICS: int = 5  # harmonics 2–6
+const SHADER: Shader = preload("res://fx/ink_tendril.gdshader")
 
 @export var def: InkTendrilDef:
 	set(v):
@@ -70,6 +71,7 @@ func _build() -> void:
 		var walls: Rect2 = Rect2(Vector2.ZERO, frame) if frame != Vector2.ZERO else Rect2()
 		var s: Dictionary = make(seed, def, start, target, walls)
 		_mesh = mesh_of(s, def, white_lines)
+		_ensure_material()
 		shape_count = (s.u as PackedFloat32Array).size()
 		if _mesh.get_surface_count() > 0:
 			vertex_count = _mesh.surface_get_array_len(0)
@@ -80,6 +82,19 @@ func _build() -> void:
 func _draw() -> void:
 	if _mesh != null:
 		draw_mesh(_mesh, null)
+
+
+## Its material (the tear; the shader's motion stays at rest here).
+func _ensure_material() -> void:
+	if def == null:
+		return
+	var mat: ShaderMaterial = material as ShaderMaterial
+	if mat == null or mat.shader != SHADER:
+		mat = material_for(def)
+		material = mat
+	else:
+		set_look(mat, def)
+	mat.set_shader_parameter(&"root_fade", 0.0)  # (only the core's start hides behind the globe)
 
 
 # ---------------- the path ----------------
@@ -290,7 +305,7 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 	for i: int in range(maxi(from, 0), stop):
 		var last: bool = i == m - 1
 		var before: bool = us[i] < def.plane
-		var fc: Color = def.cap if last else (faded_fill if before else def.fill)
+		var fc: Color = def.fill if tears[i] > 0.0 or not before else faded_fill
 		var lc: Color = faded_line if before else line_c
 		var lw: float = (def.cap_line if last else def.line_width) * 0.5
 		var round_shape: bool = us[i] < def.deform_from
@@ -302,17 +317,18 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 			if pass_i == 0 and lw <= 0.0:
 				continue
 			var base: int = verts.size()
+			var tv: float = tears[i] if pass_i == 1 else 0.0
 			verts.append(pos[i])
 			cols.append(col)
 			uvs.append(Vector2(us[i], 0.0))
-			custom.append_array([pos[i].x, pos[i].y, us[i], tears[i]])
+			custom.append_array([pos[i].x, pos[i].y, us[i], tv])
 			for j: int in n:
 				var d: Vector2 = ring[j] - pos[i]
 				var l: float = d.length()
 				verts.append(pos[i] + d * (maxf(l + grow_by, 0.0) / maxf(l, 1e-4)))
 				cols.append(col)
 				uvs.append(Vector2(us[i], 1.0))
-				custom.append_array([pos[i].x, pos[i].y, us[i], tears[i]])
+				custom.append_array([pos[i].x, pos[i].y, us[i], tv])
 			for j: int in n:
 				idx.append(base)
 				idx.append(base + 1 + j)
@@ -332,10 +348,32 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 	return mesh
 
 
-## How strong the tear is on each of `m` shapes: only the last ones (PC8); 1 the last.
+## How strong the tear is on each of `m` shapes (PC8): 1 the last, then weaker over the tear_before
+## shapes before it, 0 the rest.
 static func tear_levels(m: int, def: InkTendrilDef) -> PackedFloat32Array:
 	var out: PackedFloat32Array = PackedFloat32Array()
 	out.resize(m)
-	if m > 0:
-		out[m - 1] = 1.0
+	for k: int in mini(def.tear_before + 1, m):
+		out[m - 1 - k] = 1.0 - float(k) / float(def.tear_before + 1)
 	return out
+
+
+## The material that draws a tendril's tear (and, in the core, moves it): fx/ink_tendril.gdshader
+## with the def's tear settings.
+static func material_for(def: InkTendrilDef) -> ShaderMaterial:
+	var mat: ShaderMaterial = ShaderMaterial.new()
+	mat.shader = SHADER
+	set_look(mat, def)
+	return mat
+
+
+static func set_look(mat: ShaderMaterial, def: InkTendrilDef) -> void:
+	mat.set_shader_parameter(&"plane", def.plane)
+	mat.set_shader_parameter(&"front_parallax", def.front_parallax)
+	mat.set_shader_parameter(&"root_fade", def.root_fade)
+	mat.set_shader_parameter(&"tear_window", def.tear_window)
+	mat.set_shader_parameter(&"tear_band", def.tear_band)
+	mat.set_shader_parameter(&"tear_dot", def.tear_dot)
+	mat.set_shader_parameter(&"tear_crawl", def.tear_crawl)
+	mat.set_shader_parameter(&"fog_a", def.tear_fog_a)
+	mat.set_shader_parameter(&"fog_b", def.tear_fog_b)

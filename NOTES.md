@@ -2552,3 +2552,14 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - 24 tendrils is busy.
   - The faded halves go dark (toward the sky colour) over the bright globe. Lighter (`background`) would read more like the ink-on-paper target.
   - Front length.
+
+## Planet core PC8 (ink string): the tear at the end
+
+- **The last shape is an animated warp tear,** drawn by `fx/ink_tendril.gdshader` on the shape's own outline. The tendril's black ink breaks into halftone dots toward the middle (holes onto the other side, on the world grid), then a black rim, then the window: posterized drifting fog and stars, fixed to the screen so it reads as a hole. The edges crawl.
+- **The `tear_before` (2) shapes before it** get weaker tears (smaller window, fewer dots), so the tube dissolves into it.
+- Settings: Tear group in the def (`tear_window`, `tear_band`, `tear_dot`, `tear_crawl`, fog colours).
+- **One material per tendril** (it already has one for its `delta`). The tear's strength rides in the vertex data (`CUSTOM0.w`, fill only).
+- The standalone `InkTendril` uses the same shader at rest, so the bench shows the tears. The purple placeholder (`cap`) is gone.
+- The tear end isn't solid (solids only come from the plane band).
+- **Try:** the bench, then the core: fly to a front and watch its tear.
+- **Review:** I took the tear's look from the Tear piece, simplified: no metablob wobble, the shape is the tendril's own outline. Window size and dots: `tear_window` 0.66, `tear_band` 0.3.

@@ -18,7 +18,6 @@ const EDITOR_PARALLAX: float = 6.0
 const Z_BEHIND: int = -61
 const Z_FRONT: int = 61
 const Z_PER_DEPTH: float = 0.25
-const INK_SHADER: Shader = preload("res://fx/ink_tendril.gdshader")
 
 
 ## The layout's seed. Reroll picks a new one.
@@ -550,11 +549,7 @@ func _make_tendrils() -> void:
 		var gr: float = _globe_disc(Vector2.ZERO, Vector2(v * 16.0 / 9.0, v))[1]
 		var doors: Array[Vector2] = _doors()
 		for t: Dictionary in CoreInk.make(seed, tendrils, _loop_size(), gr, doors):
-			var mat: ShaderMaterial = ShaderMaterial.new()
-			mat.shader = INK_SHADER
-			mat.set_shader_parameter(&"plane", tendrils.plane)
-			mat.set_shader_parameter(&"front_parallax", tendrils.front_parallax)
-			mat.set_shader_parameter(&"root_fade", tendrils.root_fade)
+			var mat: ShaderMaterial = InkTendril.material_for(tendrils)
 			t.mat = mat
 			var half: int = t.half
 			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, half), mat, "InkBack")

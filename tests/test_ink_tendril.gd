@@ -79,3 +79,17 @@ func test_smoothing_keeps_the_ends() -> void:
 	var s: PackedVector2Array = InkTendril.smoothed(pts, 4)
 	assert_vector(s[0]).is_equal(pts[0])
 	assert_vector(s[3]).is_equal(pts[3])
+
+
+func test_the_tear_is_the_last_shapes_full_only_at_the_end() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	var t: PackedFloat32Array = InkTendril.tear_levels(20, def)
+	assert_float(t[19]).is_equal(1.0)
+	for i: int in 20:
+		if i < 20 - 1 - def.tear_before:
+			assert_float(t[i]).is_equal(0.0)
+		elif i < 19:
+			assert_float(t[i]).is_greater(0.0)
+			assert_float(t[i]).is_less(1.0)
+			assert_float(t[i]).is_less(t[i + 1])
+	assert_int(InkTendril.tear_levels(1, def).size()).is_equal(1)
