@@ -43,6 +43,6 @@ void fragment() {
 	float inside = clamp(s + 0.5, 0.0, 1.0);
 	float edge = line_width > 0.0 ? clamp(line_width * 0.5 + 0.5 - abs(s), 0.0, 1.0) : 0.0;
 	vec4 c = mix(fill, line, edge);
-	c.a *= max(inside, edge);
+	c.a *= max(inside, edge) * COLOR.a;  // (COLOR: the node's modulate, for fading it)
 	COLOR = c;
 }

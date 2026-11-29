@@ -405,6 +405,8 @@ func _place_all() -> void:
 func _make_crossings() -> void:
 	_crossings.clear()
 	for t: Dictionary in _tends:
+		if t.has("broken_at"):
+			continue
 		var poly: PackedVector2Array = PackedVector2Array()
 		for q: Vector2 in t.solid as PackedVector2Array:
 			poly.append((t.at as Vector2) + q)
@@ -609,7 +611,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["root", "back", "front", "tear", "seep", "blob", "end_ink", "cut_blob"]:
+		for k: String in ["root", "back", "front", "tear", "seep", "blob", "end_ink", "cut_blob", "target"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -635,6 +637,15 @@ func _make_tendrils() -> void:
 				t.blob = b
 			if tendrils.tear_piece:
 				t.tear = _end_tear(t)
+			if not Engine.is_editor_hint():
+				var tg: TendrilTarget = TendrilTarget.new()
+				tg.name = "TendrilTarget"
+				tg.def = TendrilTarget.def_for(tendrils.hp, float(t.reach) * 0.7)
+				tg.solid = t.solid
+				tg.position = t.at
+				tg.broke.connect(_break.bind(t))
+				add_child(tg)
+				t.target = tg
 			if tendrils.cut_blob:
 				var rs: PackedFloat32Array = t.s.r
 				var spec: Array[Vector4] = InkTendril.blob_spec(t.seed, rs[CoreInk.cut_index(t, tendrils)] * tendrils.cut_blob_size, "cut")
@@ -658,6 +669,28 @@ func _make_tendrils() -> void:
 	_big_rng.seed = hash([seed, "big"])
 	_big_wait = pulse.next_big(_big_rng) if pulse != null else 0.0
 	_make_crossings()
+
+
+## A tendril killed (its TendrilTarget): it breaks, flying out from the screen's middle now and
+## fading (the shader, and _place_tendrils for its blobs); its ink stops and its solid goes.
+func _break(t: Dictionary) -> void:
+	t.broken_at = _t
+	t.break_from = camera_now()[0]
+	(t.mat as ShaderMaterial).set_shader_parameter(&"break_from", t.break_from)
+	for k: String in ["seep", "end_ink"]:
+		if t.get(k) != null:
+			(t[k] as AmbientEffect).rate_scale = 0.0
+	if t.get("tear") != null:
+		(t.tear as Node2D).visible = false
+	_make_crossings()
+
+
+## How far a broken tendril's bit has flown `bt` seconds after the break, out from `from`.
+static func break_offset(p: Vector2, from: Vector2, bt: float, def: InkTendrilDef) -> Vector2:
+	var away: Vector2 = p - from
+	var dir: Vector2 = away.normalized() if away.length() > 0.001 else Vector2.RIGHT
+	var tt: float = minf(bt, def.break_time)
+	return dir * def.break_speed * tt * (1.0 - 0.3 * tt / maxf(def.break_time, 0.001))
 
 
 ## A drawer for one half of a tendril: draws its mesh once (the shader moves it).
@@ -752,6 +785,9 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		# flashing it unstretched for a frame)
 		var show: bool = seen > 0.0 and t.get("was_seen", false)
 		t.was_seen = seen > 0.0
+		var bt: float = _t - float(t.broken_at) if t.has("broken_at") else -1.0
+		if bt > tendrils.break_time:
+			show = false  # (broken and faded: gone)
 		back.visible = show
 		front.visible = show
 		(t.root as Node2D).visible = show
@@ -769,11 +805,17 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		mat.set_shader_parameter(&"fade", seen)
 		mat.set_shader_parameter(&"time", _t)
 		mat.set_shader_parameter(&"big_since", since_big)
+		mat.set_shader_parameter(&"break_t", bt)
+		var tg: TendrilTarget = t.get("target")
+		if tg != null:
+			if tg.alive():
+				tg.position = a
+			mat.set_shader_parameter(&"hit_flash", tg.flash / 0.07 if tg.alive() else 0.0)
 		for n: Node2D in [t.root as Node2D, back, front]:
 			n.position = o
 			# (the shader moves the mesh, so tell the culling where it can reach)
 			var box: Rect2 = n.get_meta(&"box")
-			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(reach)
+			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(reach + (tendrils.break_speed * tendrils.break_time * 1.4 if bt >= 0.0 else 0.0))
 			RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, moved)
 		if t.get("tear") != null or t.get("end_ink") != null:
 			var end: Vector2 = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
@@ -787,6 +829,15 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			for k: String in ["seep", "cut_blob"]:
 				if t.get(k) != null:
 					(t[k] as Node2D).position = cut_at
+		if bt >= 0.0:
+			# (its blobs fly out with it and fade)
+			var from: Vector2 = t.break_from
+			var left: float = 1.0 - smoothstep(0.0, tendrils.break_time, bt)
+			for k: String in ["blob", "cut_blob"]:
+				if t.get(k) != null:
+					var n: Node2D = t[k]
+					n.position += break_offset(n.position, from, bt, tendrils)
+					n.modulate.a = left
 		if not show:
 			continue
 		order.append([c.distance_squared_to(a), t])

@@ -173,6 +173,16 @@ extends Resource
 @export_range(0, 1, 0.01) var tear_open: float = 0.75
 @export_range(0, 10, 0.05, "suffix:s") var tear_open_time: float = 1.35
 
+@export_group("Break")
+## In the core a tendril can be killed: hp, hit on its solid at the player layer (TendrilTarget).
+## Killed, it breaks: every shape (and its blobs) flies straight out from the screen's middle at
+## break_speed px/s (× 0.6–1.4 each) and fades out over break_time s; its solid goes.
+@export_range(1, 2000, 1) var hp: float = 60.0
+## A hit flashes it this colour.
+@export var hit_color: Color = Color("#ff5cb8")
+@export_range(0, 4000, 10) var break_speed: float = 700.0
+@export_range(0.1, 6, 0.05, "suffix:s") var break_time: float = 1.4
+
 @export_group("Motion")
 ## The pulse and sway (content/core/pulse.tres, PC9) leave the shapes round the plane alone: no sway
 ## within sway_hold of it (u), and the swell capped at PulseDef.max_crossing_swell there, loosening

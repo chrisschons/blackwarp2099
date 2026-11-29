@@ -43,6 +43,16 @@ uniform float sway_hold = 0.03;
 uniform float swell_ease = 0.06;
 uniform float heat_front = 0.4;
 uniform float heat_behind = 0.3;
+// Hits and the break (CoreField; TendrilTarget): hit_flash (0..1) turns it hit_color; once broken
+// (break_t ≥ 0, seconds since), every shape flies straight out from break_from (where the screen's
+// middle was, world px) at break_speed × 0.6–1.4 (its own), slowing a little, and the tendril fades
+// out through the halftone over break_time.
+uniform float hit_flash = 0.0;
+uniform vec4 hit_color : source_color = vec4(1.0, 0.36, 0.72, 1.0);
+uniform float break_t = -1.0;
+uniform vec2 break_from = vec2(0.0);
+uniform float break_speed = 700.0;
+uniform float break_time = 1.4;
 // PulseDef (zero sway and swell: still).
 uniform float sway = 0.0;
 uniform float sway_period = 16.0;
@@ -64,6 +74,10 @@ varying float u_v;
 varying float tear_v;
 varying vec2 world;
 varying float heat_v;
+
+float hash1(float x) {
+	return fract(sin(x * 127.1 + 311.7) * 43758.5453);
+}
 
 // CoreInk.sway_weight.
 float sway_weight(float u) {
@@ -121,6 +135,13 @@ void vertex() {
 	vec2 push = sw + side * big_shift * kick(big_since - s / max(big_speed, 1.0));
 	VERTEX += push * sway_weight(u);
 	VERTEX += delta * parallax(u);
+	if (break_t >= 0.0) {
+		vec2 mid_now = mid + push * sway_weight(u) + delta * parallax(u);
+		vec2 away = (MODEL_MATRIX * vec4(mid_now, 0.0, 1.0)).xy - break_from;
+		vec2 dir = length(away) > 1e-3 ? normalize(away) : vec2(1.0, 0.0);
+		float t = min(break_t, break_time);
+		VERTEX += dir * break_speed * (0.6 + 0.8 * hash1(u * 977.0)) * t * (1.0 - 0.3 * t / max(break_time, 1e-3));
+	}
 	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 }
 
@@ -148,7 +169,11 @@ void fragment() {
 		c.rgb = mix(c.rgb, other, win);
 		c.a = 1.0;
 	}
+	c.rgb = mix(c.rgb, hit_color.rgb, clamp(hit_flash, 0.0, 1.0));
 	float show = fade * smoothstep(0.0, max(root_fade, 1e-4), u_v);
+	if (break_t >= 0.0) {
+		show *= 1.0 - smoothstep(0.0, break_time, break_t);
+	}
 	if (show < 0.999) {
 		float an = radians(45.0);
 		vec2 hg = mat2(vec2(cos(an), -sin(an)), vec2(sin(an), cos(an))) * (fade_world ? world : FRAGCOORD.xy) / fade_dot;

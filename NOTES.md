@@ -2715,3 +2715,13 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - New `cut_veil_mode` on CoreField: Mix (the old see-through colour, which greys black), Add, or Screen (default).
   - Screen works out 1 − (1 − under) × (1 − colour), `cut_veil`'s alpha of the way (`fx/veil.gdshader`, reading the screen). Black turns the veil colour and white stays white, so the faded starts go pink, not grey-pink.
   - With Screen, an alpha near 1 gives the cleanest pink (the scene has 0.35).
+
+## Planet core: tendrils have hp and break
+
+- Each tendril in the core now has `hp` (60) and can be hit anywhere on its solid at the player layer, by every weapon. It's a `TendrilTarget` (`areas/pieces/tendril_target.gd`): an Enemy that doesn't move or hurt, drops nothing and doesn't respawn.
+- A hit flashes the whole tendril `hit_color` (pink).
+- Killed, it breaks:
+  - every shape, and both blobs, flies straight out from the screen's middle at `break_speed` (700 px/s, × 0.6–1.4 per shape) and fades out over `break_time` (1.4 s);
+  - its solid goes, and its seep and end ink stop.
+- The numbers are in the tendril def's new Break group.
+- Try: shoot a tendril's crossing until it breaks.
