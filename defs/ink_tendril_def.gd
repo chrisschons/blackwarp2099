@@ -79,15 +79,17 @@ extends Resource
 @export var points: Vector2i = Vector2i(12, 96)
 
 @export_group("In the core")
-## How many tendrils (PC7). Each sprawls out of the globe (its origin within root_area of the
-## globe's radius from the middle, a random way out), its plane point pinned to an anchor in the
-## world; anchors are kept crossing_gap apart edge to edge round the loop (a tendril that won't fit
-## after a few tries is left out) and door_clear from the doors.
+## How many tendrils (PC7). Each sprawls a random way out of its own spawn point on the map, its
+## plane point pinned to an anchor in the world; anchors are kept crossing_gap apart edge to edge
+## round the loop (a tendril that won't fit after a few tries is left out) and door_clear from the
+## doors.
 @export_range(0, 200) var count: int = 60
-@export_range(0, 1.5, 0.01) var root_area: float = 0.55
+## The spawn point is far back: it moves this much with the world (0: stays put on screen, like the
+## globe; 1: with the world, like the play layer).
+@export_range(0, 1, 0.01) var origin_parallax: float = 0.25
 @export_range(0, 2000, 10) var crossing_gap: float = 280.0
 @export_range(0, 4000, 10) var door_clear: float = 900.0
-## The start fades in over this share of the length (from behind the globe's glow).
+## The start fades in over this share of the length (out of the far back).
 @export_range(0, 0.5, 0.005) var root_fade: float = 0.06
 ## How much a point moves with the world: 0 at the origin, 1 at the plane, this at the end (in
 ## front of the play layer, leading the world a little).

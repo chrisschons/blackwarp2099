@@ -2594,3 +2594,12 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - No landmarks: `landmark_count` 0 and `anchors` 0 on CoreField in `planet_core.tscn`.
   - No warp tear at the ends: new `show_tear` in the def, off in `content/core/tendrils.tres`; the ends are plain shapes.
   - No colour pulse: `color` 0 in `content/core/pulse.tres`. The swell, sway and big pulse's kick stay.
+
+## Planet core: tendrils from their own spawn points (try)
+
+- Each tendril starts at its own **spawn point** on the map instead of the globe's middle (`root_area` is gone).
+- The spawn point is far back: it shows at `origin_parallax` (0.25) of the way with the world (`CoreInk.origin_at`), so tendril starts drift slowly across the screen like a far layer.
+- The anchor is the spawn point + the plane point (pinned to the world as before), and the tendril shows as made with the camera on its spawn point.
+- The stretch fade and solids are unchanged.
+- In the 8000 × 8000 world, 60 tendrils (all fit with seed 2811) give ~7 on screen. Raise `count` for more.
+- F10 dots: each start is ringed in red, each anchor in blue.

@@ -7,18 +7,18 @@ extends RefCounted
 ## stays on its anchor and the end leads the world a little). CoreField draws them.
 
 
-## The tendrils for `seed`: [{ at (anchor, world), s (InkTendril.make, coordinates from the globe's
-## middle), half (the plane shape's index), a_rel (its point), solid (outline round the anchor),
-## reach }]. `globe_r`: the globe's radius in the reference view; anchors keep def.door_clear from
-## `doors` and def.crossing_gap from each other (edge to edge, round the loop).
-static func make(seed: int, def: InkTendrilDef, size: Vector2, globe_r: float, doors: Array[Vector2] = []) -> Array[Dictionary]:
+## The tendrils for `seed`: [{ spawn (where it starts, world), at (its anchor: spawn + a_rel,
+## wrapped into the area), s (InkTendril.make, coordinates from the spawn point), half (the plane
+## shape's index), a_rel (its point), solid (outline round the anchor), reach, length, side, ... }].
+## Anchors keep def.door_clear from `doors` and def.crossing_gap from each other (edge to edge,
+## round the loop).
+static func make(seed: int, def: InkTendrilDef, size: Vector2, doors: Array[Vector2] = []) -> Array[Dictionary]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([seed, "ink"])
 	var out: Array[Dictionary] = []
 	for i: int in def.count:
-		var origin: Vector2 = Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * globe_r * def.root_area
 		var way: Vector2 = Vector2.from_angle(rng.randf() * TAU)
-		var s: Dictionary = InkTendril.make(rng.randi(), def, origin, origin + way * 6000.0)
+		var s: Dictionary = InkTendril.make(rng.randi(), def, Vector2.ZERO, way * 6000.0)
 		var us: PackedFloat32Array = s.u
 		if us.size() < 2:
 			continue
@@ -38,8 +38,10 @@ static func make(seed: int, def: InkTendrilDef, size: Vector2, globe_r: float, d
 			"kick_sign": -1.0 if rng.randf() < 0.5 else 1.0 }
 		t.side = side * float(t.kick_sign)
 		for attempt: int in 10:
-			var at: Vector2 = Vector2(rng.randf() * size.x, rng.randf() * size.y)
+			var spawn: Vector2 = Vector2(rng.randf() * size.x, rng.randf() * size.y)
+			var at: Vector2 = Area.wrap_point(spawn + (t.a_rel as Vector2), size)
 			if fits(at, reach, out, doors, def, size):
+				t.spawn = spawn
 				t.at = at
 				out.append(t)
 				break
@@ -100,14 +102,22 @@ static func parallax(u: float, def: InkTendrilDef) -> float:
 	return 1.0 + (def.front_parallax - 1.0) * (u - def.plane) / maxf(1.0 - def.plane, 1e-4)
 
 
-## How far the camera is from the tendril's reference view: the anchor's copy nearest the camera
-## `cam` less where the plane point shows with nothing moved (the globe's middle `g` + a_rel).
-static func delta(anchor: Vector2, cam: Vector2, g: Vector2, a_rel: Vector2, size: Vector2, looping: bool) -> Vector2:
-	var a: Vector2 = Area.nearest_copy(anchor, cam, size) if looping else anchor
-	return a - g - a_rel
+## Where the tendril's start shows with the camera at `cam`: its spawn point's copy nearest the
+## camera, moved origin_parallax of the way with the world (far back, so it drifts slowly).
+static func origin_at(spawn: Vector2, cam: Vector2, size: Vector2, looping: bool, def: InkTendrilDef) -> Vector2:
+	var sc: Vector2 = Area.nearest_copy(spawn, cam, size) if looping else spawn
+	return cam + (sc - cam) * def.origin_parallax
 
 
-## Where a shape point `p_rel` (from the globe's middle) at u shows: g + p_rel + Δ × parallax(u).
+## How far the camera is from the tendril's reference view (the camera on its spawn point): its
+## anchor's copy (the spawn copy + a_rel) less where the plane point shows with nothing moved (the
+## start `o` + a_rel).
+static func delta(spawn: Vector2, cam: Vector2, o: Vector2, a_rel: Vector2, size: Vector2, looping: bool) -> Vector2:
+	var sc: Vector2 = Area.nearest_copy(spawn, cam, size) if looping else spawn
+	return sc + a_rel - o - a_rel
+
+
+## Where a shape point `p_rel` (from the start) at u shows: o + p_rel + Δ × parallax(u).
 static func screen_at(p_rel: Vector2, u: float, g: Vector2, d: Vector2, def: InkTendrilDef) -> Vector2:
 	return g + p_rel + d * parallax(u, def)
 

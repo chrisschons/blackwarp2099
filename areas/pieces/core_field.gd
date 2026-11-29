@@ -4,7 +4,7 @@ extends Node2D
 ## The planet core's generator (plans/planet-core.md): one node in the area that owns the seed and
 ## builds everything generated from it at load (and in the editor on any change): the landmarks
 ## (chunks of terrain sucked in from across time and space, PC1) and the tendrils (the ink string,
-## PC7–PC9: InkTendril shapes sprawling out of the globe, moved by real parallax in
+## PC7–PC9: InkTendril shapes sprawling out of their spawn points far back, moved by real parallax in
 ## fx/ink_tendril.gdshader; CoreInk has the maths). Same seed, same core.
 ##
 ## Everything it makes is an internal child (never saved into the scene) placed by its own depth
@@ -510,7 +510,7 @@ func _draw_crossings() -> void:
 
 
 ## PC7's check: every shown tendril's shapes as dots on white (red before the plane, black past it),
-## its anchor ringed, the globe outlined.
+## its start (red) and anchor (blue) ringed, the globe outlined.
 func _draw_dots() -> void:
 	var cv: Array = camera_now()
 	var c: Vector2 = cv[0]
@@ -529,9 +529,10 @@ func _draw_dots() -> void:
 		var us: PackedFloat32Array = t.s.u
 		var d: Vector2 = t.get("delta", Vector2.ZERO)
 		for i: int in range(0, us.size(), 3):
-			var q: Vector2 = CoreInk.screen_at(pos[i], us[i], gd[0], d, tendrils)
+			var q: Vector2 = CoreInk.screen_at(pos[i], us[i], t.get("origin", c), d, tendrils)
 			_dots.draw_circle(q, 2.6 * px, Color(0.85, 0.1, 0.1) if us[i] < tendrils.plane else Color.BLACK)
-		var a: Vector2 = CoreInk.screen_at(t.a_rel, tendrils.plane, gd[0], d, tendrils)
+		var a: Vector2 = CoreInk.screen_at(t.a_rel, tendrils.plane, t.get("origin", c), d, tendrils)
+		_dots.draw_arc(t.get("origin", c), 7.0 * px, 0.0, TAU, 16, Color(0.85, 0.1, 0.1), 2.0 * px)
 		_dots.draw_arc(a, 9.0 * px, 0.0, TAU, 20, Color(0.1, 0.5, 1.0), 2.0 * px)
 
 
@@ -544,10 +545,8 @@ func _make_tendrils() -> void:
 				(t[k] as Node).queue_free()
 	_tends.clear()
 	if tendrils != null:
-		var v: float = _area.view if _area != null else 810.0
-		var gr: float = _globe_disc(Vector2.ZERO, Vector2(v * 16.0 / 9.0, v))[1]
 		var doors: Array[Vector2] = _doors()
-		for t: Dictionary in CoreInk.make(seed, tendrils, _loop_size(), gr, doors):
+		for t: Dictionary in CoreInk.make(seed, tendrils, _loop_size(), doors):
 			var mat: ShaderMaterial = InkTendril.material_for(tendrils)
 			InkTendril.set_pulse(mat, pulse)
 			mat.set_shader_parameter(&"length_px", t.length)
@@ -593,16 +592,13 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	drawn = 0
 	if tendrils == null or _tends.is_empty():
 		return
-	var vp: Vector2 = Vector2(1920, 1080)
-	if not Engine.is_editor_hint() and is_inside_tree():
-		vp = get_viewport().get_visible_rect().size
-	var g: Vector2 = _globe_disc(c, Vector2(v * vp.x / vp.y, v))[0]
 	var order: Array = []
 	var since_big: float = _t - _big_t if _big_t > -1.0e8 else -1.0e9
 	var reach: float = 400.0 + (pulse.sway + pulse.big_shift if pulse != null else 0.0)
 	for t: Dictionary in _tends:
-		var a: Vector2 = Area.nearest_copy(t.at, c, size) if looping else (t.at as Vector2)
-		var d: Vector2 = a - g - (t.a_rel as Vector2)
+		var o: Vector2 = CoreInk.origin_at(t.spawn, c, size, looping, tendrils)
+		var d: Vector2 = CoreInk.delta(t.spawn, c, o, t.a_rel, size, looping)
+		var a: Vector2 = o + (t.a_rel as Vector2) + d
 		var seen: float = CoreInk.stretch_alpha(d, tendrils)
 		var back: Node2D = t.back
 		var front: Node2D = t.front
@@ -611,12 +607,13 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		if seen <= 0.0:
 			continue
 		t.delta = d
+		t.origin = o
 		var mat: ShaderMaterial = t.mat
 		mat.set_shader_parameter(&"delta", d)
 		mat.set_shader_parameter(&"time", _t)
 		mat.set_shader_parameter(&"big_since", since_big)
 		for n: Node2D in [back, front]:
-			n.position = g
+			n.position = o
 			n.modulate.a = seen
 			# (the shader moves the mesh, so tell the culling where it can reach)
 			var box: Rect2 = n.get_meta(&"box")
