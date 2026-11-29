@@ -2448,3 +2448,33 @@ At your request ("remove the old clouds and any settings, we only need the image
 - **Fading in:** a tendril fades in and out by how far its play-layer end is round the loop from the camera (`loop_fade`), so new ones fade in as you fly.
 - **Try:** fly around and look for any tendril popping in or out. Tune `pull`, `root_area`, `loop_fade` and the globe's `width` and `brightness` in the inspector.
 - **Next:** refining the tendril shape.
+
+## Planet core PC6–PC7: strung roots, Chris's shapes, the plane, contour lines
+
+These two landed together: the new paths can't be seen without the new drawing.
+
+- **PC6 strung paths:**
+  - Each tendril keeps a world crossing (kept `crossing_gap` apart round the loop). Its root is a local kinked shape (`CoreTendrils.grow_local`, the prototype's numbers), turned and scaled each frame from a point on the globe (A) to the crossing on screen (C).
+  - Depth runs `root_depth × (1 − u)^1.6`.
+  - Past the plane, the front walks on in the world from C along the root's end heading, with a little wander (`front_straighten` 0.08 stops it curling into loops), and is projected like a decor layer.
+  - Behind-only tendrils (`behind_share`) end at a point behind the plane, in a closed summit.
+  - `pull`, `circles`, the Catmull-Rom curve, rings and ellipses are gone.
+- **PC7 shapes:**
+  - `TendrilShapesDef` (`content/core/shapes.tres`) is baked from `img/svg/` by its Rebake button (`tools/core_shapes.gd`: SVG path reader, 64-ray profile, long axis to 0, blur).
+  - Shape keys every `key_len` (behind the plane counted at `nominal_reach`, past it in world px), mirrored and flipped at random, twisted ±0.35, blended in the aligned frame. Calm blends into varied across the plane.
+- **Drawing (the bench question):**
+  - I went with neither A nor B as written. **The field is worked out per pixel in the shader** (`fx/core_tendril.gdshader`): every ring's dome, plus the dome swept along each segment, take the max. It's exact (no MAX blend needed), so lines of farther tendrils show through nearer see-through ones.
+  - Tendrils are drawn as chunks (quads of 6 segments). Each chunk only draws the pixels whose highest dome is its own, so every pixel is drawn once. Ring data goes in a float texture each frame; cross-sections go in another, once.
+  - B (a CPU grid in GDScript) would have cost tens of ms a frame, so I didn't build it.
+  - Lines use the field's slope, so they're a steady width in screen px and blend into a tone where they crowd (the rim bunching the plan mentions).
+- **Cost:**
+  - Planet core at 1280×720, debug build: placing ~4.5 ms (about 1,200 rings, 220 chunks), crossings ~0.6 ms every other frame. Slightly over the ~4 ms budget.
+  - The bench (8 tendrils): ~1.5 ms.
+  - Not measured on its own: GPU cost. The game held ~55 fps while also taking screenshots.
+- **Bench:** `tools/tendril_bench/tendril_bench.tscn` (Run Current Scene). A small looping core, 8 tendrils, starting in the black-and-white look.
+- **Debug key F10** (debug builds) steps through: crossings' collision outlines → black-and-white look → paths as dots on white (red behind, black past, root and crossing ringed) → off.
+- **Try:** fly round the core and the bench. Check that the roots fan out of the globe with uneven kinks and never loop or swing, the gray see-through roots behind the plane, and the bold varied shapes past it.
+- **Review:**
+  - Keep `behind_share` (0.3)?
+  - The front is 3–5 × `key_len` 260 world px: longer than the previews' fronts.
+  - The swell and pinch shows as lumps where a tube comes at you.

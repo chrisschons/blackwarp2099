@@ -1,309 +1,366 @@
 @tool
 class_name CoreTendrils
 extends RefCounted
-## The tendrils' maths (plans/planet-core.md PC2), kept static so it can be tested: making them from
-## a seed, the curve through their control points, the rings along it, and how a ring looks once
-## projected. CoreField draws them.
+## The tendrils' maths (plans/planet-core.md PC6–PC9), kept static so it can be tested: making them
+## from a seed, the local root shape and how it's strung from the globe to the crossing, the rings
+## along a tendril (depth, radius, cross-section), the plane, crossings. CoreField draws them.
 ##
-## A tendril's points are Vector3s: x, y (world px) and depth (as a layer's name). Lengths and
-## tangents count depth in world px the way the projection sees it (depth_world()).
+## A tendril is a dictionary: at (where it crosses the play layer, world px; for one that stays
+## behind, the world point its end is above), r (radius at the plane), behind, end (its end depth
+## behind the plane; 0 for crossing ones), root (its root depth), local (the root shape, from 0 to
+## its end E, heading +x), root_off (where on the globe it starts, unit disc), hue, front_len (world
+## px past the plane, 0 for behind ones), front_depth, front_turns (heading offsets every
+## front_step px), and its rings (fill_rings).
 
-## World px per unit of depth for lengths and tangents: a decor layer's z (depth / 50 × parallax)
-## at 2.7 world px per z (the camera distance D is view / 2.7 z, so the view height is about D).
-static func depth_world() -> float:
-	var par: float = CoreField.EDITOR_PARALLAX if Engine.is_editor_hint() else Tune.parallax
-	return par * DepthLayer.VIEW_PER_Z / DepthLayer.DEPTH_PER_Z
-
-
-## A point with its depth turned into world px (for lengths and directions).
-static func flat(p: Vector3) -> Vector3:
-	return Vector3(p.x, p.y, p.z * depth_world())
+## The cross-sections' radii are bounded by this × the radius (for quick rejects).
+const PROFILE_MAX: float = 2.6
 
 
 # ---------------- making them ----------------
 
-## The tendrils the seed gives in an area `size` big: each { ctrl (PackedVector3Array, root first,
-## with a phantom point at each end for the curve), knob (bool), parent (-1, or the tendril a lump
-## grows from), r_root, r_front (radius at root and front end), hue (its start along the palette),
-## lumps (Array of indices), and its rings (fill_rings): u, s, length, r, pts }. Lumps follow their
-## tendril in the list. Where they cross the play layer (crossings_of) they're kept
-## `crossing_gap` apart round the loop and not too stretched: a tendril is tried again a few times,
-## then pushed behind the play layer.
+## The tendrils the seed gives in an area `size` big. Crossings are kept `crossing_gap` apart round
+## the loop: a tendril is tried again a few times, then kept behind the plane.
 static func make(seed: int, def: TendrilDef, size: Vector2) -> Array[Dictionary]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([seed, "tendrils"])
 	var out: Array[Dictionary] = []
-	var taken: Array[Dictionary] = []  # crossings so far
+	var taken: Array[Dictionary] = []
 	for i: int in def.count:
-		var group: Array[Dictionary] = []
+		var behind: bool = rng.randf() < def.behind_share
+		var t: Dictionary = {}
 		for attempt: int in 8:
-			group = _one(rng, def, size, attempt == 7)
-			var cs: Array[Dictionary] = []
-			for t: Dictionary in group:
-				cs.append_array(crossings_of(t, def))
-			if attempt == 7 or _fits(cs, taken, def, size):
-				taken.append_array(cs)
+			t = _one(rng, def, size, behind or attempt == 7)
+			if t.behind or _fits(t, taken, def, size):
 				break
-		var me: int = out.size()
-		for k: int in group.size():
-			var t: Dictionary = group[k]
-			if k > 0:
-				t.parent = me
-				(group[0].lumps as Array).append(me + k)
-			out.append(t)
+		if not t.behind:
+			taken.append(t)
+		out.append(t)
 	return out
 
 
-## One tendril and its lumps (`behind`: a knob that stays behind the play layer, no lumps).
-static func _one(rng: RandomNumberGenerator, def: TendrilDef, size: Vector2, behind: bool) -> Array[Dictionary]:
-	var root: Vector3 = Vector3(rng.randf() * size.x, rng.randf() * size.y,
-		def.root_depth * (1.0 + rng.randf_range(-def.root_spread, def.root_spread)))
-	var knob: bool = behind or rng.randf() < def.knob_share
-	var end_depth: float = def.front_depth
-	if behind:
-		end_depth = rng.randf_range(-700.0, -350.0)
-	elif knob:
-		end_depth = rng.randf_range(-600.0, -150.0) if rng.randf() < def.behind_share else rng.randf_range(80.0, 700.0)
-	var dir: Vector2 = Vector2.from_angle(rng.randf() * TAU)
-	var reach: float = rng.randf_range(def.reach.x, def.reach.y)
-	var side: Vector2 = dir.orthogonal()
-	var ctrl: PackedVector3Array = PackedVector3Array()
-	var n: int = 5
-	var bend_a: float = rng.randf_range(-1.0, 1.0) * def.curl
-	var bend_b: float = rng.randf_range(-1.0, 1.0) * def.curl
-	for k: int in n:
-		var t: float = float(k) / float(n - 1)
-		# Along: reaches out across the area; depth: comes forward fastest near the end, so the tube
-		# spends its length near the play layer (where it reads best).
-		var xy: Vector2 = Vector2(root.x, root.y) + dir * reach * t
-		xy += side * (sin(t * PI) * bend_a + sin(t * TAU) * bend_b * 0.5)
-		var d: float = lerpf(root.z, end_depth, 1.0 - pow(1.0 - t, 1.6))
-		ctrl.append(Vector3(xy.x, xy.y, d))
-	var r_front: float = rng.randf_range(def.radius.x, def.radius.y)
-	var hue: float = rng.randf()
-	var main: Dictionary = { "ctrl": with_phantoms(ctrl), "knob": knob, "parent": -1, "r_root": r_front * def.taper,
-		"r_front": r_front, "hue": hue, "lumps": [] }
-	fill_rings(main, def)
-	var group: Array[Dictionary] = [main]
-	if knob and not behind:
-		var nl: int = rng.randi_range(def.lumps.x, def.lumps.y)
-		var tip: Vector3 = ctrl[n - 1]
-		var back: Vector3 = (flat(ctrl[n - 1]) - flat(ctrl[n - 2])).normalized()
-		var knob_r: float = r_front * def.knob_swell
-		for l: int in nl:
-			# Out of the knob's front, splayed: a short tube with its own rings and cap.
-			var a: Vector3 = (back + Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6))).normalized()
-			var len: float = knob_r * def.lump_length * rng.randf_range(0.7, 1.2)
-			var to: Vector3 = unflat(flat(tip) + a * len)
-			var mid: Vector3 = unflat(flat(tip).lerp(flat(to), 0.5) + Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0) * len * 0.25)
-			var lr: float = knob_r * def.lump_radius
-			var lump: Dictionary = { "ctrl": with_phantoms(PackedVector3Array([tip, mid, to])), "knob": true, "parent": 0,
-				"r_root": lr, "r_front": lr * 0.85, "hue": hue, "lumps": [] }
-			fill_rings(lump, def)
-			group.append(lump)
-	return group
+static func _one(rng: RandomNumberGenerator, def: TendrilDef, size: Vector2, behind: bool) -> Dictionary:
+	var t: Dictionary = {
+		"at": Vector2(rng.randf() * size.x, rng.randf() * size.y),
+		"r": rng.randf_range(def.radius.x, def.radius.y),
+		"behind": behind,
+		"end": rng.randf_range(def.behind_depth.x, def.behind_depth.y) if behind else 0.0,
+		"root": def.root_depth * (1.0 + rng.randf_range(-def.root_spread, def.root_spread)),
+		"root_off": Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()),
+		"hue": rng.randf(),
+		"front_depth": rng.randf_range(def.front_depth.x, def.front_depth.y),
+		"seed": rng.randi(),
+	}
+	var keys: int = 0 if behind else rng.randi_range(def.front_keys.x, maxi(def.front_keys.x, def.front_keys.y))
+	t.front_keys = keys
+	t.front_len = keys * def.key_len
+	var lr: RandomNumberGenerator = RandomNumberGenerator.new()
+	lr.seed = int(t.seed)
+	t.local = grow_local(lr, def)
+	# The front's heading wander, as offsets from its start heading every front_step px.
+	var turns: PackedFloat32Array = PackedFloat32Array([0.0])
+	var turn: float = 0.0
+	var h: float = 0.0
+	for j: int in int(ceilf(float(t.front_len) / def.front_step)) + 1:
+		turn = turn * def.front_persist + lr.randfn(0.0, def.front_wander)
+		h += turn
+		h -= h * def.front_straighten
+		turns.append(h)
+	t.front_turns = turns
+	t.swell_noise = noise_values(lr, 64)
+	t.kick_sign = 1.0 if lr.randf() < 0.5 else -1.0
+	t.sway_ph = Vector4(lr.randf() * TAU, lr.randf() * TAU, lr.randf() * TAU, lr.randf() * TAU)
+	return t
 
 
-## A point with its depth back from world px.
-static func unflat(p: Vector3) -> Vector3:
-	return Vector3(p.x, p.y, p.z / depth_world())
-
-
-## Works out a tendril's rings: u (curve parameters), s (distance from the root), length, r (radius
-## per ring: root to front, a main tendril's knob fattening at the end), pts (ring centres).
-static func fill_rings(t: Dictionary, def: TendrilDef) -> void:
-	var rp: Dictionary = ring_params(t.ctrl, def.ring_spacing)
-	var us: PackedFloat32Array = rp.u
-	var ss: PackedFloat32Array = rp.s
-	var n: int = us.size()
-	var rs: PackedFloat32Array = PackedFloat32Array()
-	var pts: PackedVector3Array = PackedVector3Array()
-	rs.resize(n)
-	pts.resize(n)
-	for i: int in n:
-		rs[i] = lerpf(t.r_root, t.r_front, ss[i] / maxf(1.0, float(rp.length)))
-		pts[i] = curve_at(t.ctrl, us[i])
-	if t.knob and t.parent < 0 and n > 1:
-		rs[n - 1] *= def.knob_swell
-		rs[n - 2] = lerpf(rs[n - 2], rs[n - 1], 0.5)
-	t.u = us
-	t.s = ss
-	t.length = rp.length
-	t.r = rs
-	t.pts = pts
-
-
-## Whether new crossings `cs` keep `crossing_gap` from the ones already `taken` (and each other)
-## round the loop, and none is stretched past max_crossing_stretch.
-static func _fits(cs: Array[Dictionary], taken: Array[Dictionary], def: TendrilDef, size: Vector2) -> bool:
-	for k: int in cs.size():
-		var c: Dictionary = cs[k]
-		if float(c.half_long) > float(c.r) * def.max_crossing_stretch:
+static func _fits(t: Dictionary, taken: Array[Dictionary], def: TendrilDef, size: Vector2) -> bool:
+	for o: Dictionary in taken:
+		if gap_between(t, o, size) < def.crossing_gap:
 			return false
-		for o: Dictionary in taken:
-			if gap_between(c, o, size) < def.crossing_gap:
-				return false
-		for j: int in range(k + 1, cs.size()):
-			if gap_between(c, cs[j], size) < def.crossing_gap:
-				return false
 	return true
 
 
-## How much of a ring at `depth` is drawn toward the globe (0 at the play layer and in front, 1 at
-## the root depth).
-static func pull_at(depth: float, root_depth: float, pull: float, power: float) -> float:
-	if depth >= 0.0:
-		return 0.0
-	return pull * pow(clampf(depth / minf(root_depth, -1.0), 0.0, 1.0), power)
+## The space between two crossings round the loop (edge to edge, each taken as a circle as big as
+## its shape can reach: on the safe side).
+static func gap_between(a: Dictionary, b: Dictionary, size: Vector2) -> float:
+	var pb: Vector2 = Area.nearest_copy(b.at, a.at, size)
+	return (a.at as Vector2).distance_to(pb) - crossing_reach(a.r) - crossing_reach(b.r)
 
 
-## A tendril's visibility by where its anchor's copy is from the camera (`rel`, world px) in an area
-## `size` big: 1 up to fade.x of the size, 0 from fade.y on (the farther axis counts).
+## How far a crossing's shape can reach from its middle (radius × the widest shape, a little swell).
+static func crossing_reach(r: float) -> float:
+	return r * 1.6
+
+
+# ---------------- the root shape (PC6) ----------------
+
+## A kinked path heading roughly +x in unit steps (strung.grow_local in the prototype), rounded with
+## two passes of corner cutting. Starts at (0, 0).
+static func grow_local(rng: RandomNumberGenerator, def: TendrilDef) -> PackedVector2Array:
+	var pts: PackedVector2Array = PackedVector2Array([Vector2.ZERO])
+	var xy: Vector2 = Vector2.ZERO
+	var h: float = rng.randfn(0.0, 0.3)
+	var turn: float = 0.0
+	for i: int in def.steps:
+		var t: float = float(i) / def.steps
+		turn = turn * def.persist + rng.randfn(0.0, def.wander * (1.0 + def.wander_grow * t))
+		if rng.randf() < def.kink_chance * (0.5 + t):
+			turn += (1.0 if rng.randf() < 0.5 else -1.0) * rng.randf_range(def.kink.x, def.kink.y)
+		h += turn
+		h -= wrapf(h, -PI, PI) * def.straighten
+		xy += Vector2.from_angle(h)
+		pts.append(xy)
+	for pass_i: int in 2:
+		pts = chaikin(pts)
+	return pts
+
+
+## One pass of corner cutting (keeps both ends).
+static func chaikin(pts: PackedVector2Array) -> PackedVector2Array:
+	var q: PackedVector2Array = PackedVector2Array([pts[0]])
+	for i: int in pts.size() - 1:
+		q.append(pts[i].lerp(pts[i + 1], 0.25))
+		q.append(pts[i].lerp(pts[i + 1], 0.75))
+	q.append(pts[pts.size() - 1])
+	return q
+
+
+## Arc length along a path, normalised to 0–1.
+static func arc_fractions(pts: PackedVector2Array) -> PackedFloat32Array:
+	var out: PackedFloat32Array = PackedFloat32Array([0.0])
+	var acc: float = 0.0
+	for i: int in range(1, pts.size()):
+		acc += pts[i].distance_to(pts[i - 1])
+		out.append(acc)
+	for i: int in out.size():
+		out[i] = out[i] / maxf(acc, 1e-6)
+	return out
+
+
+## The point at arc fraction `u` along a path (with its fractions).
+static func point_at(pts: PackedVector2Array, us: PackedFloat32Array, u: float) -> Vector2:
+	var i: int = clampi(us.bsearch(u), 1, us.size() - 1)
+	var f: float = inverse_lerp(us[i - 1], us[i], u) if us[i] > us[i - 1] else 0.0
+	return pts[i - 1].lerp(pts[i], clampf(f, 0.0, 1.0))
+
+
+## The similarity (turn and scale, no skew) taking the local shape's start (0, 0) to `a` and its end
+## `e` to `c`.
+static func strung(e: Vector2, a: Vector2, c: Vector2) -> Transform2D:
+	var rot: float = (c - a).angle() - e.angle()
+	var sc: float = a.distance_to(c) / maxf(e.length(), 1e-6)
+	return Transform2D(rot, Vector2(sc, sc), 0.0, a)
+
+
+## A ring's depth behind the plane at fraction `u` from the root (deep fast, easing into `end`).
+static func depth_behind(u: float, root: float, end: float, power: float) -> float:
+	return end + (root - end) * pow(clampf(1.0 - u, 0.0, 1.0), power)
+
+
+## How far past the plane a ring is in the look (0 calm and see-through, 1 bold and varied).
+static func plane_factor(depth: float, def: TendrilDef) -> float:
+	return smoothstep(def.plane_from, def.plane_to, depth)
+
+
+## Values for smooth 1D noise (noise1).
+static func noise_values(rng: RandomNumberGenerator, n: int) -> PackedFloat32Array:
+	var v: PackedFloat32Array = PackedFloat32Array()
+	for i: int in n:
+		v.append(rng.randf_range(-1.0, 1.0))
+	return v
+
+
+## Smooth 1D value noise (−1 to 1).
+static func noise1(v: PackedFloat32Array, x: float) -> float:
+	var i: int = floori(x)
+	var f: float = x - i
+	f = f * f * (3.0 - 2.0 * f)
+	return lerpf(v[posmod(i, v.size())], v[posmod(i + 1, v.size())], f)
+
+
+# ---------------- rings ----------------
+
+## The tendril's rings, laid out once: behind the plane from the root (u 0) to the crossing (u 1),
+## then past it every few world px to the end. Each: part (0 behind, 1 front), u (behind: fraction;
+## front: world px past the plane), depth, base radius (world px before the depth scale), s (px
+## along at nominal_reach, for the pulse), key (shape-key coordinate s / key_len), tear (0–1, the
+## last step), lines (the contour lines' opacity: they fade out over the step before the tear),
+## ring_local (behind: the point on the local shape), profiles (the cross-section in its own frame,
+## twist included) and pmax (its biggest radius). cross: the ring at the plane (behind ones: the
+## last).
+static func fill_rings(t: Dictionary, def: TendrilDef, view: float = 810.0) -> void:
+	var part: PackedByteArray = PackedByteArray()
+	var us: PackedFloat32Array = PackedFloat32Array()
+	var depth: PackedFloat32Array = PackedFloat32Array()
+	var rad: PackedFloat32Array = PackedFloat32Array()
+	var ss: PackedFloat32Array = PackedFloat32Array()
+	var tear: PackedFloat32Array = PackedFloat32Array()
+	var lines: PackedFloat32Array = PackedFloat32Array()
+	var local: PackedVector2Array = t.local
+	var lus: PackedFloat32Array = arc_fractions(local)
+	var lp: PackedVector2Array = PackedVector2Array()
+	var reach: float = def.nominal_reach
+	var r: float = t.r
+	var noise: PackedFloat32Array = t.swell_noise
+	var u: float = 0.0
+	while true:
+		var d: float = depth_behind(u, t.root, t.end, def.depth_power)
+		var s: float = u * reach
+		var rr: float = r * (def.taper + (1.0 - def.taper) * pow(u, 0.9)) * (1.0 + def.swell * noise1(noise, s / def.swell_period))
+		part.append(0)
+		us.append(u)
+		depth.append(d)
+		rad.append(rr)
+		ss.append(s)
+		tear.append(0.0)
+		lines.append(1.0)
+		lp.append(point_at(local, lus, u))
+		if u >= 1.0:
+			break
+		var rs: float = rr * CoreField.scale_at(d, view)
+		u = minf(1.0, u + maxf(def.min_spacing, def.ring_spacing * rs) / reach)
+	t.cross = us.size() - 1
+	var fl: float = t.front_len
+	if fl > 0.0:
+		var w: float = 0.0
+		while w < fl:
+			var rr0: float = r * (1.0 + def.front_grow * w / fl)
+			var k: float = CoreField.scale_at(t.front_depth * w / fl, view)
+			w = minf(fl, w + maxf(def.min_spacing / k, def.ring_spacing * rr0))
+			var s: float = reach + w
+			part.append(1)
+			us.append(w)
+			depth.append(t.front_depth * w / fl)
+			rad.append(r * (1.0 + def.front_grow * w / fl) * (1.0 + def.swell * noise1(noise, s / def.swell_period)))
+			ss.append(s)
+			tear.append(clampf((w - (fl - def.key_len)) / def.key_len, 0.0, 1.0))
+			lines.append(1.0 - smoothstep(fl - def.key_len * 1.8, fl - def.key_len, w))
+			lp.append(Vector2.ZERO)
+	t.part = part
+	t.u = us
+	t.depth = depth
+	t.base_r = rad
+	t.s = ss
+	t.tear = tear
+	t.lines = lines
+	t.ring_local = lp
+	var keys: Array = key_runs(t, def)
+	var profiles: Array[PackedFloat32Array] = []
+	var pmax: PackedFloat32Array = PackedFloat32Array()
+	for i: int in us.size():
+		var pr: PackedFloat32Array = profile_at(keys[0], keys[1], ss[i] / def.key_len, plane_factor(depth[i], def))
+		profiles.append(pr)
+		var m: float = 0.0
+		for x: float in pr:
+			m = maxf(m, x)
+		pmax.append(m)
+	t.profiles = profiles
+	t.pmax = pmax
+
+
+## The tendril's two runs of shape keys [calm, varied]: each key { p (the shape, mirrored and/or
+## flipped), twist }. Circles when there are no shapes.
+static func key_runs(t: Dictionary, def: TendrilDef) -> Array:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([int(t.seed), "keys"])
+	var n: int = int(ceilf((def.nominal_reach + float(t.front_len)) / def.key_len)) + 3
+	var calm: Array[PackedFloat32Array] = []
+	var varied: Array[PackedFloat32Array] = []
+	if def.shapes != null:
+		calm = def.shapes.calm
+		varied = def.shapes.varied
+	return [_run(rng, calm, n, def.twist), _run(rng, varied if not varied.is_empty() else calm, n, def.twist)]
+
+
+static func _run(rng: RandomNumberGenerator, pool: Array[PackedFloat32Array], n: int, twist: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for i: int in n:
+		var p: PackedFloat32Array = CoreShapes.circle()
+		if not pool.is_empty():
+			p = pool[rng.randi() % pool.size()]
+			if rng.randf() < 0.5:
+				p = CoreShapes.mirrored(p)
+			if rng.randf() < 0.5:
+				p = CoreShapes.flipped(p)
+		out.append({ "p": p, "twist": rng.randf_range(-twist, twist) })
+	return out
+
+
+## The cross-section at key coordinate `kf` (keys blend with smoothstep in their aligned frame, the
+## twist as an angle) with the calm run blended into the varied one by `front` (the plane factor).
+static func profile_at(calm: Array[Dictionary], varied: Array[Dictionary], kf: float, front: float) -> PackedFloat32Array:
+	var a: PackedFloat32Array = keyed(calm, kf) if front < 0.999 else PackedFloat32Array()
+	var b: PackedFloat32Array = keyed(varied, kf) if front > 0.001 else PackedFloat32Array()
+	if b.is_empty():
+		return a
+	if a.is_empty():
+		return b
+	return CoreShapes.blend(a, b, front)
+
+
+## One run's shape at key coordinate `kf`.
+static func keyed(run: Array[Dictionary], kf: float) -> PackedFloat32Array:
+	var k0: int = clampi(floori(kf), 0, run.size() - 2)
+	var f: float = smoothstep(0.0, 1.0, clampf(kf - k0, 0.0, 1.0))
+	var a: Dictionary = run[k0]
+	var b: Dictionary = run[k0 + 1]
+	return CoreShapes.rotated(CoreShapes.blend(a.p, b.p, f), lerpf(a.twist, b.twist, f))
+
+
+# ---------------- per frame ----------------
+
+## Headings along a polyline (radians), each from the points `span` px of arc before and after it.
+static func headings(pts: PackedVector2Array, span: float) -> PackedFloat32Array:
+	var n: int = pts.size()
+	var out: PackedFloat32Array = PackedFloat32Array()
+	out.resize(n)
+	if n < 2:
+		return out
+	var cum: PackedFloat32Array = PackedFloat32Array([0.0])
+	for i: int in range(1, n):
+		cum.append(cum[i - 1] + pts[i].distance_to(pts[i - 1]))
+	var lo: int = 0
+	var hi: int = 0
+	for i: int in n:
+		while lo < i and cum[i] - cum[lo + 1] >= span:
+			lo += 1
+		while hi < n - 1 and cum[hi] - cum[i] < span:
+			hi += 1
+		var d: Vector2 = pts[hi] - pts[lo]
+		out[i] = d.angle() if d.length_squared() > 1e-12 else (out[i - 1] if i > 0 else 0.0)
+	return out
+
+
+## One ring's dome at `p` (the shader's ring_dome, for tests): its height there (base `h` + radius
+## in screen px × dome × √(1 − q²), q the distance over the shape's radius that way), or -INF
+## outside it.
+static func dome_at(p: Vector2, c: Vector2, r: float, prof: PackedFloat32Array, rot: float, h: float, px: float, dome: float) -> float:
+	var d: Vector2 = p - c
+	var rb: float = r * CoreShapes.sample(prof, d.angle() - rot)
+	var q: float = d.length() / maxf(rb, 1e-4)
+	if q >= 1.0:
+		return -INF
+	return h + r / px * dome * sqrt(1.0 - q * q)
+
+
+## A crossing's solid: the cross-section `prof` (turned by `rot`) at radius `r` round `c`, `n` points.
+static func crossing_polygon(c: Vector2, r: float, prof: PackedFloat32Array, rot: float, n: int) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	for k: int in n:
+		var a: float = TAU * k / n
+		out.append(c + Vector2.from_angle(a) * r * CoreShapes.sample(prof, a - rot))
+	return out
+
+
+## A tendril's visibility by where its crossing's copy is from the camera (`rel`, world px) in an
+## area `size` big: 1 up to fade.x of the size, 0 from fade.y on (the farther axis counts).
 static func loop_alpha(rel: Vector2, size: Vector2, fade: Vector2) -> float:
 	var f: float = maxf(absf(rel.x) / maxf(size.x, 1.0), absf(rel.y) / maxf(size.y, 1.0))
 	return 1.0 - smoothstep(fade.x, fade.y, f)
 
 
-## The space between two crossings round the loop (edge to edge, each taken as a circle as big as
-## its long axis: on the safe side).
-static func gap_between(a: Dictionary, b: Dictionary, size: Vector2) -> float:
-	var pb: Vector2 = Area.nearest_copy(b.at, a.at, size)
-	return (a.at as Vector2).distance_to(pb) - minf(a.half_long, a.cap) - minf(b.half_long, b.cap)
-
-
-# ---------------- crossings (PC3) ----------------
-
-## Where a tendril passes through the play layer (depth 0): each { at (world xy), r (the tube's
-## radius there), dir (unit, the tube's heading across the play layer), half_long (half the cut's
-## long axis: r / how much the tube points along depth), cap (max_crossing_length / 2), ring (the
-## ring before the crossing), f (how far to the next) }. `swell`: the radius × this per ring
-## (the pulse, PC4; empty: none).
-static func crossings_of(t: Dictionary, def: TendrilDef, swell: PackedFloat32Array = PackedFloat32Array()) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var pts: PackedVector3Array = t.pts
-	var rs: PackedFloat32Array = t.r
-	var dw: float = depth_world()
-	for i: int in pts.size() - 1:
-		var a: Vector3 = pts[i]
-		var b: Vector3 = pts[i + 1]
-		if (a.z < 0.0) == (b.z < 0.0):
-			continue
-		var f: float = -a.z / (b.z - a.z)
-		var at: Vector2 = Vector2(lerpf(a.x, b.x, f), lerpf(a.y, b.y, f))
-		var r: float = lerpf(rs[i], rs[i + 1], f)
-		if not swell.is_empty():
-			r *= lerpf(swell[i], swell[i + 1], f)
-		var tan3: Vector3 = Vector3(b.x - a.x, b.y - a.y, (b.z - a.z) * dw)
-		var flat_len: float = Vector2(tan3.x, tan3.y).length()
-		var dir: Vector2 = Vector2(tan3.x, tan3.y) / flat_len if flat_len > 0.0001 else Vector2.RIGHT
-		var along: float = absf(tan3.z) / maxf(tan3.length(), 0.0001)  # (1: straight through)
-		out.append({ "at": at, "r": r, "dir": dir, "half_long": r if def.circles else r / maxf(along, 0.05),
-			"cap": def.max_crossing_length * 0.5, "ring": i, "f": f })
-	return out
-
-
-## A crossing's shape as a polygon: the cut ellipse (`r` across the tube, half_long along it,
-## capped), `n` points.
-static func crossing_polygon(c: Dictionary, n: int) -> PackedVector2Array:
-	var long: float = minf(c.half_long, c.cap)
-	var dir: Vector2 = c.dir
-	var across: Vector2 = dir.orthogonal()
-	var out: PackedVector2Array = PackedVector2Array()
-	for k: int in n:
-		var a: float = TAU * float(k) / n
-		out.append((c.at as Vector2) + dir * cos(a) * long + across * sin(a) * float(c.r))
-	return out
-
-
-## The control points with a phantom point added at each end (mirrored), so the curve runs through
-## all the real ones.
-static func with_phantoms(ctrl: PackedVector3Array) -> PackedVector3Array:
-	var out: PackedVector3Array = PackedVector3Array()
-	out.append(ctrl[0] * 2.0 - ctrl[1])
-	out.append_array(ctrl)
-	out.append(ctrl[ctrl.size() - 1] * 2.0 - ctrl[ctrl.size() - 2])
-	return out
-
-
-## The curve at `u` (0 to the number of real segments): Catmull-Rom through the real points.
-static func curve_at(ctrl: PackedVector3Array, u: float) -> Vector3:
-	var segs: int = ctrl.size() - 3
-	var i: int = clampi(int(floorf(u)), 0, segs - 1)
-	var t: float = clampf(u - i, 0.0, 1.0)
-	return ctrl[i + 1].cubic_interpolate(ctrl[i + 2], ctrl[i], ctrl[i + 3], t)
-
-
-## Where the rings go along a tendril: { u (curve parameters), s (distance from the root, world
-## px), length } at even spacing.
-static func ring_params(ctrl: PackedVector3Array, spacing: float) -> Dictionary:
-	var segs: int = ctrl.size() - 3
-	var steps: int = segs * 24
-	var us: PackedFloat32Array = PackedFloat32Array([0.0])
-	var ss: PackedFloat32Array = PackedFloat32Array([0.0])
-	var total: float = 0.0
-	var next: float = spacing
-	var prev: Vector3 = flat(curve_at(ctrl, 0.0))
-	for k: int in range(1, steps + 1):
-		var u: float = float(k) / 24.0
-		var p: Vector3 = flat(curve_at(ctrl, u))
-		var step: float = prev.distance_to(p)
-		while total + step >= next and step > 0.0:
-			var f: float = (next - total) / step
-			us.append(u - (1.0 - f) / 24.0)
-			ss.append(next)
-			next += spacing
-		total += step
-		prev = p
-	if total - ss[ss.size() - 1] > spacing * 0.3:  # the end gets a ring of its own
-		us.append(float(segs))
-		ss.append(total)
-	return { "u": us, "s": ss, "length": total }
-
-
-## The anchor that picks a tendril's copy round the loop: where it's nearest the play layer.
-## (Picking by the root would pop the big front part across the screen when the copy changes.)
-static func anchor_of(ctrl: PackedVector3Array) -> Vector2:
-	var best: Vector3 = ctrl[1]
-	var segs: int = ctrl.size() - 3
-	for k: int in segs * 8 + 1:
-		var p: Vector3 = curve_at(ctrl, float(k) / 8.0)
-		if absf(p.z) < absf(best.z):
-			best = p
-	return Vector2(best.x, best.y)
-
-
-# ---------------- how a ring looks ----------------
-
-## A ring of radius `r` around a tube heading along `tangent` (flat: depth in world px), as seen:
-## Vector2(long axis, short axis). Pointing straight at the camera, a circle; lying across the
-## view, a line.
-static func ring_axes(tangent: Vector3, r: float) -> Vector2:
-	var l: float = tangent.length()
-	if l <= 0.0:
-		return Vector2(r, r)
-	return Vector2(r, r * absf(tangent.z) / l)
-
-
-## Points round an ellipse at `c` with axes `axes` (long across `dir`, short along it), from angle
-## a0 to a1 in `n` steps. `dir` must be a unit vector.
-static func ellipse_arc(c: Vector2, axes: Vector2, dir: Vector2, a0: float, a1: float, n: int) -> PackedVector2Array:
-	var across: Vector2 = dir.orthogonal()
-	var out: PackedVector2Array = PackedVector2Array()
-	for k: int in n + 1:
-		var a: float = lerpf(a0, a1, float(k) / n)
-		out.append(c + across * cos(a) * axes.x + dir * sin(a) * axes.y)
-	return out
-
-
-## Which side of a ring (along the projected heading `dir`) is the near half: +1 or -1. A tube
-## coming toward the camera (depth rising) shows the near half of each ring on the side it came
-## from.
-static func near_side(tangent: Vector3) -> float:
-	return -1.0 if tangent.z > 0.0 else 1.0
-
-
-## Segment indices (each with a depth) sorted back to front.
-static func back_to_front(depths: PackedFloat32Array) -> PackedInt32Array:
-	var idx: Array = range(depths.size())
-	idx.sort_custom(func(a: int, b: int) -> bool: return depths[a] < depths[b])
-	return PackedInt32Array(idx)
+## How far the root end has melted into the globe (1 none, 0 gone): from root_fade of the root
+## depth on.
+static func root_alpha(depth: float, root_depth: float, root_fade: float) -> float:
+	if depth >= 0.0:
+		return 1.0
+	return 1.0 - smoothstep(root_fade, 1.0, depth / minf(root_depth, -1.0))

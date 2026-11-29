@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_area"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_air"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_back"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_layer"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_entr"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_play"]
+[ext_resource type="Script" uid="uid://cd2auih6cabsq" path="res://areas/pieces/core_field.gd" id="10_core"]
+[ext_resource type="Script" path="res://defs/tendril_def.gd" id="14_tdef"]
+[ext_resource type="Resource" path="res://content/core/shapes.tres" id="15_shapes"]
+[ext_resource type="Resource" path="res://content/core/pulse.tres" id="16_pulse"]
+[ext_resource type="Script" uid="uid://dqjjflmtnaguq" path="res://areas/pieces/core_globe.gd" id="17_globe"]
+
+[sub_resource type="Resource" id="Resource_bench_air"]
+script = ExtResource("2_air")
+background = Color(0.13, 0.035, 0.05, 1)
+background_strength = 70
+foreground = Color(0.05, 0.01, 0.02, 1)
+foreground_strength = 25
+
+[sub_resource type="Resource" id="Resource_bench_tendrils"]
+script = ExtResource("14_tdef")
+count = 8
+behind_share = 0.25
+crossing_gap = 200.0
+shapes = ExtResource("15_shapes")
+
+[node name="tendril_bench" type="Node2D"]
+editor_description = "The tendril bench (plans/planet-core.md PC7): a small looping core with a few tendrils, starting in the black-and-white debug look (F10 steps through the views: crossings, black-and-white, path dots, off). Run it on its own (Run Current Scene); fly round them. Its tendrils are an inline TendrilDef on CoreField (count 8, Chris's shapes): change the settings there and they rebuild in the editor. Not an area of the world (not in world.tres)."
+script = ExtResource("1_area")
+id = &"tendril-bench"
+title = "Tendril bench"
+size = Vector2(4320, 2430)
+view = 810.0
+atmosphere = SubResource("Resource_bench_air")
+time = 2
+debris = false
+loop = true
+gravity = Vector2(0, 180)
+rain_exposure = 0.0
+weather_override = 2
+
+[node name="-1000 sky" type="CanvasLayer" parent="."]
+layer = -10
+script = ExtResource("3_back")
+color = Color(0.13, 0.035, 0.05, 1)
+
+[node name="CoreGlobe" type="CanvasLayer" parent="."]
+layer = -9
+script = ExtResource("17_globe")
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="0 play" type="Node2D" parent="Layers"]
+z_index = -60
+script = ExtResource("4_layer")
+true_depth = true
+
+[node name="CoreField" type="Node2D" parent="."]
+script = ExtResource("10_core")
+seed = 7
+tendrils = SubResource("Resource_bench_tendrils")
+start_view = 2
+pulse = ExtResource("16_pulse")
+
+[node name="Pieces" type="Node2D" parent="."]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces"]
+position = Vector2(2160, 1215)
+script = ExtResource("6_entr")
+id = &"start"
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Play" parent="." instance=ExtResource("7_play")]

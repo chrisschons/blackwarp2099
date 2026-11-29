@@ -106,36 +106,47 @@ func test_the_projection_matches_a_decor_layer() -> void:
 	assert_int(CoreField.z_for(100.0)).is_greater(0)
 
 
-# ---------------- PC2: the tendrils ----------------
+# ---------------- PC6: strung paths ----------------
 
-func test_ring_is_a_circle_head_on_and_a_line_sideways() -> void:
-	var head_on: Vector2 = CoreTendrils.ring_axes(Vector3(0, 0, 50), 80.0)
-	assert_float(head_on.x).is_equal_approx(80.0, EPS)
-	assert_float(head_on.y).is_equal_approx(80.0, EPS)
-	var flat: Vector2 = CoreTendrils.ring_axes(Vector3(30, -40, 0), 80.0)
-	assert_float(flat.x).is_equal_approx(80.0, EPS)
-	assert_float(flat.y).is_equal_approx(0.0, EPS)
-	# Half way: the short axis shrinks with the angle.
-	var tilted: Vector2 = CoreTendrils.ring_axes(Vector3(1, 0, 1), 80.0)
-	assert_float(tilted.y).is_equal_approx(80.0 / sqrt(2.0), EPS)
+func _local(sd: int, def: TendrilDef) -> PackedVector2Array:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = sd
+	return CoreTendrils.grow_local(rng, def)
 
 
-func test_a_ring_on_the_play_layer_shows_at_its_world_place() -> void:
-	var k: float = CoreField.scale_at(0.0, 810.0)
-	var p: Vector2 = Vector2(1234, 567)
-	assert_vector(CoreField.project(p, Vector2(4000, 1600), k)).is_equal_approx(p, Vector2(EPS, EPS))
+func test_a_strung_root_runs_from_the_globe_to_the_crossing() -> void:
+	var local: PackedVector2Array = _local(3, TendrilDef.new())
+	var e: Vector2 = local[local.size() - 1]
+	for ac: Array in [[Vector2(640, 360), Vector2(1500, 900)], [Vector2(0, 0), Vector2(-300, 40)],
+			[Vector2(100, 700), Vector2(120, 690)]]:
+		var xf: Transform2D = CoreTendrils.strung(e, ac[0], ac[1])
+		assert_vector(xf * local[0]).is_equal_approx(ac[0], Vector2(0.01, 0.01))
+		assert_vector(xf * e).is_equal_approx(ac[1], Vector2(0.01, 0.01))
 
 
-func test_segments_sort_back_to_front() -> void:
-	var order: PackedInt32Array = CoreTendrils.back_to_front(PackedFloat32Array([-200.0, -3000.0, 400.0, -900.0]))
-	assert_array(Array(order)).is_equal([1, 3, 0, 2])
+func test_depth_runs_from_the_root_to_the_plane() -> void:
+	assert_float(CoreTendrils.depth_behind(0.0, -6000.0, 0.0, 1.6)).is_equal_approx(-6000.0, EPS)
+	assert_float(CoreTendrils.depth_behind(1.0, -6000.0, 0.0, 1.6)).is_equal_approx(0.0, EPS)
+	var last: float = -1e9
+	for k: int in 11:
+		var d: float = CoreTendrils.depth_behind(k / 10.0, -6000.0, 0.0, 1.6)
+		assert_float(d).is_greater_equal(last)
+		last = d
+	# Deep fast: half way along it's already most of the way up.
+	assert_float(CoreTendrils.depth_behind(0.5, -6000.0, 0.0, 1.6)).is_greater(-3000.0)
 
 
-func test_the_curve_runs_through_its_points() -> void:
-	var ctrl: PackedVector3Array = CoreTendrils.with_phantoms(PackedVector3Array([Vector3(0, 0, -3000),
-		Vector3(400, 100, -1500), Vector3(900, -50, -200), Vector3(1200, 300, 400)]))
-	for k: int in 4:
-		assert_vector(CoreTendrils.curve_at(ctrl, float(k))).is_equal_approx(ctrl[k + 1], Vector3(EPS, EPS, EPS))
+func test_same_seed_same_root_shape() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	assert_array(Array(_local(7, def))).is_equal(Array(_local(7, def)))
+	assert_bool(Array(_local(7, def)) == Array(_local(8, def))).is_false()
+
+
+func test_straighten_one_gives_a_straight_root() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	def.straighten = 1.0
+	for q: Vector2 in _local(11, def):
+		assert_float(q.y).is_equal_approx(0.0, EPS)
 
 
 func test_same_seed_same_tendrils() -> void:
@@ -143,62 +154,11 @@ func test_same_seed_same_tendrils() -> void:
 	var a: Array[Dictionary] = CoreTendrils.make(5, def, SIZE)
 	var b: Array[Dictionary] = CoreTendrils.make(5, def, SIZE)
 	var c: Array[Dictionary] = CoreTendrils.make(6, def, SIZE)
-	assert_int(a.size()).is_greater_equal(def.count)
-	assert_int(a.size()).is_equal(b.size())
+	assert_int(a.size()).is_equal(def.count)
 	for i: int in a.size():
-		assert_array(Array(a[i].ctrl)).is_equal(Array(b[i].ctrl))
-	assert_bool(Array(a[0].ctrl) == Array(c[0].ctrl)).is_false()
-
-
-func test_rings_are_evenly_spaced_and_reach_the_end() -> void:
-	var ctrl: PackedVector3Array = CoreTendrils.with_phantoms(PackedVector3Array([Vector3(0, 0, 0),
-		Vector3(500, 0, 0), Vector3(1000, 0, 0)]))
-	var rp: Dictionary = CoreTendrils.ring_params(ctrl, 100.0)
-	assert_float(float(rp.length)).is_equal_approx(1000.0, 1.0)
-	var s: PackedFloat32Array = rp.s
-	for i: int in range(1, s.size() - 1):
-		assert_float(s[i] - s[i - 1]).is_equal_approx(100.0, 0.5)
-	assert_float(s[s.size() - 1]).is_equal_approx(1000.0, 1.0)
-
-
-func test_near_tubes_fade_out_toward_their_front_end() -> void:
-	assert_float(CoreField.near_alpha(1.0, 1.5, 2.8)).is_equal(1.0)
-	assert_float(CoreField.near_alpha(2.8, 1.5, 2.8)).is_equal(0.0)
-
-
-# ---------------- PC3: crossings ----------------
-
-func _tube(pts: Array[Vector3], r: float) -> Dictionary:
-	var rs: PackedFloat32Array = PackedFloat32Array()
-	for p: Vector3 in pts:
-		rs.append(r)
-	return { "pts": PackedVector3Array(pts), "r": rs }
-
-
-func test_a_tube_through_the_play_layer_crosses_once_at_the_right_point() -> void:
-	var def: TendrilDef = TendrilDef.new()
-	var t: Dictionary = _tube([Vector3(0, 0, -900), Vector3(100, 40, -300), Vector3(200, 80, 300), Vector3(300, 120, 900)], 60.0)
-	var cs: Array[Dictionary] = CoreTendrils.crossings_of(t, def)
-	assert_int(cs.size()).is_equal(1)
-	assert_vector(cs[0].at).is_equal_approx(Vector2(150, 60), Vector2(EPS, EPS))
-	assert_float(cs[0].r).is_equal_approx(60.0, EPS)
-	# The cut is at least as long as it's wide, and its shape goes round it.
-	assert_float(cs[0].half_long).is_greater_equal(60.0)
-	var poly: PackedVector2Array = CoreTendrils.crossing_polygon(cs[0], def.crossing_points)
-	assert_int(poly.size()).is_equal(def.crossing_points)
-	assert_bool(Geometry2D.is_point_in_polygon(Vector2(150, 60), poly)).is_true()
-
-
-func test_a_tube_straight_through_cuts_a_circle() -> void:
-	var def: TendrilDef = TendrilDef.new()
-	var t: Dictionary = _tube([Vector3(500, 500, -400), Vector3(500, 500, 400)], 80.0)
-	var c: Dictionary = CoreTendrils.crossings_of(t, def)[0]
-	assert_float(c.half_long).is_equal_approx(80.0, EPS)
-
-
-func test_a_tube_that_stays_behind_has_no_crossing() -> void:
-	var t: Dictionary = _tube([Vector3(0, 0, -5000), Vector3(400, 0, -2000), Vector3(800, 0, -150)], 60.0)
-	assert_int(CoreTendrils.crossings_of(t, TendrilDef.new()).size()).is_equal(0)
+		assert_vector(a[i].at).is_equal(b[i].at)
+		assert_array(Array(a[i].local)).is_equal(Array(b[i].local))
+	assert_bool(a[0].at == c[0].at).is_false()
 
 
 func test_crossings_keep_their_gap_for_many_seeds() -> void:
@@ -206,13 +166,144 @@ func test_crossings_keep_their_gap_for_many_seeds() -> void:
 	for sd: int in range(1, 9):
 		var all: Array[Dictionary] = []
 		for t: Dictionary in CoreTendrils.make(sd, def, SIZE):
-			all.append_array(CoreTendrils.crossings_of(t, def))
-		assert_int(all.size()).is_greater(0)
+			if not t.behind:
+				all.append(t)
+		assert_int(all.size()).is_greater(def.count / 3)
 		for i: int in all.size():
-			assert_float(float(all[i].half_long)).is_less_equal(float(all[i].r) * def.max_crossing_stretch + EPS)
 			for j: int in range(i + 1, all.size()):
 				assert_float(CoreTendrils.gap_between(all[i], all[j], SIZE)).override_failure_message(
 					"seed %d: crossings %d and %d too close" % [sd, i, j]).is_greater_equal(def.crossing_gap - EPS)
+
+
+func test_rings_run_from_the_root_through_the_plane_to_the_end() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	for t: Dictionary in CoreTendrils.make(4, def, SIZE):
+		CoreTendrils.fill_rings(t, def)
+		var depth: PackedFloat32Array = t.depth
+		var us: PackedFloat32Array = t.u
+		var n: int = us.size()
+		assert_float(depth[0]).is_equal_approx(float(t.root), EPS)
+		assert_float(us[int(t.cross)]).is_equal_approx(1.0, EPS)
+		assert_float(depth[int(t.cross)]).is_equal_approx(float(t.end), EPS)
+		assert_int((t.profiles as Array).size()).is_equal(n)
+		if t.behind:
+			assert_int(n - 1).is_equal(int(t.cross))
+			assert_float(float(t.end)).is_less(0.0)
+			continue
+		# PC8: the front is 3–5 steps, ends in front of the play layer (never past the camera), and
+		# its last step is the tear.
+		var keys: float = float(t.front_len) / def.key_len
+		assert_float(keys).is_between(def.front_keys.x, def.front_keys.y)
+		assert_float(us[n - 1]).is_equal_approx(float(t.front_len), EPS)
+		assert_float(depth[n - 1]).is_between(def.front_depth.x, def.front_depth.y)
+		var tear: PackedFloat32Array = t.tear
+		assert_float(tear[n - 1]).is_equal_approx(1.0, EPS)
+		for i: int in n:
+			if tear[i] > 0.0:
+				assert_float(us[i]).is_greater(float(t.front_len) - def.key_len)
+
+
+func test_headings_follow_a_line() -> void:
+	var pts: PackedVector2Array = PackedVector2Array()
+	for k: int in 20:
+		pts.append(Vector2(k * 10.0, k * 10.0))
+	for h: float in CoreTendrils.headings(pts, 30.0):
+		assert_float(h).is_equal_approx(PI / 4.0, EPS)
+
+
+func test_tendrils_fade_by_distance_round_the_loop() -> void:
+	var fade: Vector2 = Vector2(0.28, 0.46)
+	assert_float(CoreTendrils.loop_alpha(Vector2(1000, 0), SIZE, fade)).is_equal(1.0)
+	assert_float(CoreTendrils.loop_alpha(Vector2(0, 1600), SIZE, fade)).is_equal(0.0)
+	assert_float(CoreTendrils.loop_alpha(Vector2(0.37 * SIZE.x, 0), SIZE, fade)).is_between(0.1, 0.9)
+	assert_float(CoreTendrils.root_alpha(-6000.0, -6000.0, 0.6)).is_equal_approx(0.0, EPS)
+	assert_float(CoreTendrils.root_alpha(-1000.0, -6000.0, 0.6)).is_equal(1.0)
+
+
+# ---------------- PC7: shapes, the plane and contour lines ----------------
+
+func _ellipse(a: float, b: float, rot: float) -> PackedVector2Array:
+	var out: PackedVector2Array = PackedVector2Array()
+	for k: int in 120:
+		var t: float = TAU * k / 120.0
+		out.append(Vector2(cos(t) * a, sin(t) * b).rotated(rot) + Vector2(300, 200))
+	return out
+
+
+func _mean(p: PackedFloat32Array) -> float:
+	var m: float = 0.0
+	for x: float in p:
+		m += x
+	return m / p.size()
+
+
+func _axis_ok(p: PackedFloat32Array) -> bool:
+	return absf(angle_difference(CoreShapes.long_axis(p) * 2.0, 0.0)) < 0.05
+
+
+func test_a_baked_profile_is_64_samples_mean_1_long_axis_at_0() -> void:
+	var p: PackedFloat32Array = CoreShapes.baked(_ellipse(80, 40, 0.7), 2)
+	assert_int(p.size()).is_equal(CoreShapes.SAMPLES)
+	assert_float(_mean(p)).is_equal_approx(1.0, EPS)
+	assert_bool(_axis_ok(p)).is_true()
+	# The long axis really is the long one.
+	assert_float(CoreShapes.sample(p, 0.0)).is_greater(CoreShapes.sample(p, PI / 2.0))
+	# And Chris's baked shapes.
+	var shapes: TendrilShapesDef = load("res://content/core/shapes.tres")
+	assert_int(shapes.calm.size()).is_equal(6)
+	assert_int(shapes.varied.size()).is_equal(20)
+	for q: PackedFloat32Array in shapes.calm + shapes.varied:
+		assert_int(q.size()).is_equal(CoreShapes.SAMPLES)
+		assert_float(_mean(q)).is_equal_approx(1.0, 0.01)
+
+
+func test_mirroring_and_flipping_keep_the_axis() -> void:
+	var p: PackedFloat32Array = CoreShapes.baked(_ellipse(90, 30, 0.2), 1)
+	for q: PackedFloat32Array in [CoreShapes.mirrored(p), CoreShapes.flipped(p)]:
+		assert_bool(_axis_ok(q)).is_true()
+		assert_float(_mean(q)).is_equal_approx(1.0, EPS)
+
+
+func test_blending_keys_gives_the_keys_at_the_ends() -> void:
+	var a: PackedFloat32Array = CoreShapes.baked(_ellipse(90, 30, 0.0), 1)
+	var b: PackedFloat32Array = CoreShapes.circle()
+	var run: Array[Dictionary] = [{ "p": a, "twist": 0.2 }, { "p": b, "twist": -0.1 }, { "p": a, "twist": 0.0 }]
+	var at0: PackedFloat32Array = CoreTendrils.keyed(run, 0.0)
+	var want0: PackedFloat32Array = CoreShapes.rotated(a, 0.2)
+	var at1: PackedFloat32Array = CoreTendrils.keyed(run, 1.0)
+	for k: int in CoreShapes.SAMPLES:
+		assert_float(at0[k]).is_equal_approx(want0[k], EPS)
+		assert_float(at1[k]).is_equal_approx(1.0, EPS)
+
+
+func test_the_plane_switches_over_its_depths() -> void:
+	var def: TendrilDef = TendrilDef.new()
+	assert_float(CoreTendrils.plane_factor(def.plane_from - 100.0, def)).is_equal(0.0)
+	assert_float(CoreTendrils.plane_factor(def.plane_from, def)).is_equal(0.0)
+	assert_float(CoreTendrils.plane_factor(def.plane_to, def)).is_equal(1.0)
+	assert_float(CoreTendrils.plane_factor(def.plane_to + 300.0, def)).is_equal(1.0)
+
+
+func test_svg_paths_are_read() -> void:
+	var sq: PackedVector2Array = CoreShapes.path_points("M0,0L10,0l0,10H0V0Z")
+	assert_array(Array(sq)).is_equal([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10), Vector2(0, 10), Vector2(0, 0)])
+	# Relative curves and the smooth one (S), Illustrator style (numbers run together).
+	var blob: PackedVector2Array = CoreShapes.path_points("M0,0c0-5,10-5,10,0s-10,5-10,0Z")
+	assert_vector(blob[blob.size() - 1]).is_equal_approx(Vector2(0, 0), Vector2(EPS, EPS))
+	assert_vector(CoreShapes.centroid(blob)).is_equal_approx(Vector2(5, 0), Vector2(0.05, 0.05))
+	assert_int(CoreShapes.svg_paths('<svg><path class="a" d="M0,0L1,0L1,1Z"/><path d="M5,5l1,0l0,1z"/></svg>').size()).is_equal(2)
+
+
+func test_one_round_ring_has_round_contours() -> void:
+	var circle: PackedFloat32Array = CoreShapes.circle()
+	var c: Vector2 = Vector2(100, 100)
+	for r: float in [10.0, 30.0, 49.0]:
+		var h0: float = CoreTendrils.dome_at(c + Vector2(r, 0), c, 50.0, circle, 0.0, 0.0, 1.0, 1.0)
+		for a: float in [0.7, 2.0, 4.1]:
+			assert_float(CoreTendrils.dome_at(c + Vector2.from_angle(a) * r, c, 50.0, circle, 0.3, 0.0, 1.0, 1.0)).is_equal_approx(h0, 0.01)
+	# Highest in the middle, nothing outside.
+	assert_float(CoreTendrils.dome_at(c, c, 50.0, circle, 0.0, 0.0, 1.0, 1.0)).is_equal_approx(50.0, EPS)
+	assert_float(CoreTendrils.dome_at(c + Vector2(60, 0), c, 50.0, circle, 0.0, 0.0, 1.0, 1.0)).is_equal(-INF)
 
 
 func test_solids_hit_moving_shapes() -> void:
@@ -332,28 +423,3 @@ func test_the_globe_flares_and_drifts_without_a_seam() -> void:
 	var d1: Vector2 = CoreGlobe.drift(Vector2(-20, 3000), SIZE, 0.02)
 	var d2: Vector2 = CoreGlobe.drift(Vector2(-20 + SIZE.x, 3000 - SIZE.y), SIZE, 0.02)
 	assert_vector(d1).is_equal_approx(d2, Vector2(EPS, EPS))
-
-
-func test_the_pull_toward_the_globe_grows_with_depth() -> void:
-	assert_float(CoreTendrils.pull_at(0.0, -6000.0, 1.0, 1.5)).is_equal(0.0)
-	assert_float(CoreTendrils.pull_at(400.0, -6000.0, 1.0, 1.5)).is_equal(0.0)
-	assert_float(CoreTendrils.pull_at(-6000.0, -6000.0, 0.8, 1.5)).is_equal_approx(0.8, 0.0001)
-	assert_float(CoreTendrils.pull_at(-3000.0, -6000.0, 1.0, 1.0)).is_equal_approx(0.5, 0.0001)
-
-
-func test_tendrils_fade_by_distance_round_the_loop() -> void:
-	var size: Vector2 = Vector2(8640, 3240)
-	var fade: Vector2 = Vector2(0.28, 0.46)
-	assert_float(CoreTendrils.loop_alpha(Vector2(1000, 0), size, fade)).is_equal(1.0)
-	assert_float(CoreTendrils.loop_alpha(Vector2(0, 1600), size, fade)).is_equal(0.0)
-	var mid: float = CoreTendrils.loop_alpha(Vector2(0.37 * 8640.0, 0), size, fade)
-	assert_float(mid).is_between(0.1, 0.9)
-
-
-func test_circle_crossings_are_round() -> void:
-	var def: TendrilDef = load("res://content/core/tendrils.tres")
-	assert_bool(def.circles).is_true()
-	var t: Array[Dictionary] = CoreTendrils.make(2811, def, Vector2(8640, 3240))
-	for one: Dictionary in t:
-		for x: Dictionary in CoreTendrils.crossings_of(one, def):
-			assert_float(float(x.half_long)).is_equal_approx(float(x.r), 0.001)
