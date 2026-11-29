@@ -10,9 +10,48 @@
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_3e4o4"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_dfu6i"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="10_2ho67"]
+[ext_resource type="Texture2D" uid="uid://cm71sgg7bwupj" path="res://img/terrain/rock-float-skull.png" id="11_lk033"]
+[ext_resource type="Script" uid="uid://d2d1ptej88x1m" path="res://areas/pieces/waterfall.gd" id="12_vke52"]
+[ext_resource type="Resource" uid="uid://bbp4tvyjuw3mq" path="res://content/falls/water.tres" id="13_qyowe"]
+[ext_resource type="Resource" uid="uid://e8lr85qg4ujy" path="res://content/effects/fall-foam.tres" id="14_r03sh"]
+[ext_resource type="Resource" uid="uid://cvrkuenncs0e8" path="res://content/effects/splash.tres" id="15_q6k47"]
+[ext_resource type="Resource" uid="uid://cekiwwowbq8tc" path="res://content/effects/fall-landing.tres" id="16_sfal1"]
+[ext_resource type="Script" uid="uid://c14yuelgwmvq2" path="res://defs/fall_def.gd" id="17_xwc0h"]
+[ext_resource type="Resource" uid="uid://cc476vu516caa" path="res://content/effects/spray.tres" id="18_drhoq"]
+[ext_resource type="Resource" uid="uid://bqwk6tlryea5j" path="res://content/effects/fall-spray.tres" id="19_b1fr6"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_dfu6i")
+
+[sub_resource type="Resource" id="Resource_6qyrb"]
+script = ExtResource("17_xwc0h")
+foam = Color(0.918, 0.973, 0.965, 1)
+base = Color(0, 0.35503322, 0.58213884, 1)
+base_alpha = 0.78
+top_fade = 0.0
+speed = 130.0
+accel = 601.0
+foam_layers = 2
+foam_cut = 0.66
+foam_width = 21.0
+foam_effect = ExtResource("14_r03sh")
+spray_effect = ExtResource("19_b1fr6")
+landing_effect = ExtResource("16_sfal1")
+band_rate = 13.0
+gap_size = 2.0
+gap_lift = null
+enter_effect = ExtResource("15_q6k47")
+body_foam_effect = ExtResource("14_r03sh")
+shot_effect = ExtResource("18_drhoq")
+under_alpha = 0.23
+light = Color(0.624, 0.878, 0.902, 1)
+under_speed = 0.6
+brush_width = 32.0
+brush_out = 12.0
+brush_thin = 6.0
+brush_long = 90.0
+refract = 10.0
+refract_shear = 0.8
 
 [node name="rail_2" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -55,12 +94,98 @@ z_index = -60
 script = ExtResource("4_2ho67")
 true_depth = true
 
-[node name="-10" type="Node2D" parent="Layers" unique_id=842933493]
+[node name="10" type="Node2D" parent="Layers" unique_id=842933493]
 z_index = 200
 script = ExtResource("4_2ho67")
 
-[node name="float_rock_002" parent="Layers/-10" unique_id=1263405006 instance=ExtResource("10_2ho67")]
-position = Vector2(1095, 706)
+[node name="float_rock_002" parent="Layers/10" unique_id=1263405006 instance=ExtResource("10_2ho67")]
+position = Vector2(838, 1065)
+scale = Vector2(0.71458924, 0.71458924)
+base_over = true
+occlude = 1
+
+[node name="float_rock_003" parent="Layers/10" unique_id=1014979374 instance=ExtResource("10_2ho67")]
+position = Vector2(1517.7134, 1358.05)
+scale = Vector2(0.71458924, 0.71458924)
+base_over = true
+occlude = 1
+
+[node name="float_rock_004" parent="Layers/10" unique_id=1193576086 instance=ExtResource("10_2ho67")]
+position = Vector2(2128.2344, 1130.1222)
+scale = Vector2(0.71458924, 0.71458924)
+base_over = true
+occlude = 1
+
+[node name="float_rock_005" parent="Layers/10" unique_id=1330967578 instance=ExtResource("10_2ho67")]
+position = Vector2(3432.6797, 1366.1022)
+scale = Vector2(0.71458924, 0.71458924)
+base_over = true
+occlude = 1
+
+[node name="float_rock_006" parent="Layers/10" unique_id=635231850 instance=ExtResource("10_2ho67")]
+position = Vector2(4140.6196, 1176.0072)
+scale = Vector2(0.71458924, 0.71458924)
+base_over = true
+occlude = 1
+
+[node name="Waterfall4" type="Node2D" parent="Layers/10" unique_id=1203151353]
+position = Vector2(1141.894, 1310.4259)
+scale = Vector2(1.000001, 1.000001)
+script = ExtResource("12_vke52")
+width = 160.2447940177193
+length = 86.51313789741494
+spread = 0.0
+lip_push = 0.0
+look = ExtResource("13_qyowe")
+
+[node name="Waterfall5" type="Node2D" parent="Layers/10" unique_id=1776129878]
+position = Vector2(920.0733, 1425.8988)
+scale = Vector2(1.000001, 1.000001)
+script = ExtResource("12_vke52")
+width = 160.2447940177193
+length = 75.61131294624306
+spread = 0.0
+lip_push = 0.0
+look = ExtResource("13_qyowe")
+
+[node name="RockFloatSkull" type="Sprite2D" parent="Layers/10" unique_id=334949422]
+position = Vector2(2674.2656, 435.12045)
+rotation = 0.5235987
+scale = Vector2(1.0000001, 1.0000001)
+texture = ExtResource("11_lk033")
+
+[node name="Waterfall" type="Node2D" parent="Layers/10/RockFloatSkull" unique_id=1387073649]
+position = Vector2(-88.23828, 489.62964)
+rotation = -0.5249296
+skew = 0.0026596785
+script = ExtResource("12_vke52")
+width = 273.02199634294413
+length = 998.2432851356036
+spread = 0.0
+lip_push = 0.0
+look = ExtResource("13_qyowe")
+
+[node name="Waterfall2" type="Node2D" parent="Layers/10/RockFloatSkull" unique_id=477690010]
+position = Vector2(101.50781, 0.2709961)
+rotation = -0.5249296
+skew = 0.0026596785
+script = ExtResource("12_vke52")
+width = 81.90659128638967
+length = 1117.4187635780386
+spread = 0.0
+lip_push = 0.0
+look = ExtResource("13_qyowe")
+
+[node name="Waterfall3" type="Node2D" parent="Layers/10/RockFloatSkull" unique_id=582660403]
+position = Vector2(135.80176, 329.46533)
+rotation = -0.5249296
+skew = 0.0026596785
+script = ExtResource("12_vke52")
+width = 38.22307593364851
+length = 1117.4187635780386
+spread = 0.0
+lip_push = 0.0
+look = SubResource("Resource_6qyrb")
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200

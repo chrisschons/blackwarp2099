@@ -17,7 +17,6 @@
 [ext_resource type="Texture2D" uid="uid://b4g4f1fo0pp5x" path="res://img/terrain/big-bg-sword.png" id="11_bpjjo"]
 [ext_resource type="Texture2D" uid="uid://x0bnljiu6gdp" path="res://img/terrain/rock-float-4.png" id="12_0guks"]
 [ext_resource type="Texture2D" uid="uid://bj14pe3451scf" path="res://img/terrain/rock-float-7.png" id="13_3ipv8"]
-[ext_resource type="Script" uid="uid://qapyydbafspf" path="res://areas/pieces/lamp_light.gd" id="14_3ipv8"]
 [ext_resource type="Texture2D" uid="uid://c3mu2wi48pa1l" path="res://img/terrain/rock-float-8.png" id="14_umtto"]
 [ext_resource type="Texture2D" uid="uid://dst8fq6ryim5o" path="res://img/terrain/rock-float-9.png" id="15_bpjjo"]
 [ext_resource type="Texture2D" uid="uid://bqlub7ggahcyt" path="res://img/terrain/rock-float-10.png" id="16_7x3me"]
@@ -363,30 +362,27 @@ texture = ExtResource("6_cdi6w")
 
 [node name="Waterfall" type="Node2D" parent="Layers/0 play" unique_id=2018889192]
 position = Vector2(6553.4004, 395.011)
-scale = Vector2(0.6409792, 0.9999998)
 script = ExtResource("wf1_script")
-width = 250.0
-length = 585.0
+width = 160.24479269981384
+length = 584.9998953938484
 spread = 0.0
 lip_push = 0.0
 look = ExtResource("wf1_water")
 
 [node name="Waterfall2" type="Node2D" parent="Layers/0 play" unique_id=140808584]
 position = Vector2(6793.201, 202.57033)
-scale = Vector2(0.6409791, 1.119385)
 script = ExtResource("wf1_script")
-width = 75.0
-length = 585.0
+width = 48.073433339595795
+length = 654.8402273654938
 spread = 0.0
 lip_push = 0.0
 look = ExtResource("wf1_water")
 
 [node name="Waterfall3" type="Node2D" parent="Layers/0 play" unique_id=458819810]
 position = Vector2(6714.2617, 379.58594)
-scale = Vector2(0.6409791, 1.119385)
 script = ExtResource("wf1_script")
-width = 35.0
-length = 585.0
+width = 22.43426889181137
+length = 654.8402273654938
 spread = 0.0
 lip_push = 0.0
 look = SubResource("Resource_7xgi0")
@@ -462,16 +458,6 @@ scale = Vector2(0.75785625, 0.75785625)
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
 script = ExtResource("4_k7clw")
-
-[node name="LampLight" type="PointLight2D" parent="Layers/200" unique_id=181057237]
-position = Vector2(7033.743, 269.0257)
-scale = Vector2(1.228126, 1.0437499)
-color = Color(0.8627451, 0.95686275, 0.29803923, 1)
-range_item_cull_mask = 2
-texture_scale = 2.5
-script = ExtResource("14_3ipv8")
-dot_size = 2.5
-metadata/_custom_type_script = "uid://qapyydbafspf"
 
 [node name="float_rock_005" parent="Layers/200" unique_id=1269946265 instance=ExtResource("33_m52kc")]
 position = Vector2(565.3209, 572.65686)
