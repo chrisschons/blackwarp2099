@@ -1,0 +1,81 @@
+extends GdUnitTestSuite
+## PC6: the ink tendril's maths (areas/pieces/ink_tendril.gd).
+
+const EPS: float = 0.001
+const FROM: Vector2 = Vector2(180, 690)
+const TO: Vector2 = Vector2(1750, 140)
+const WALLS: Rect2 = Rect2(0, 0, 1440, 810)
+
+
+func test_same_seed_same_tendril() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	var a: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	var b: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	var c: Dictionary = InkTendril.make(13, def, FROM, TO, WALLS)
+	assert_array(a.path).is_equal(b.path)
+	assert_array(a.pos).is_equal(b.pos)
+	assert_array(a.r).is_equal(b.r)
+	assert_array(a.coef).is_equal(b.coef)
+	assert_bool(a.path == c.path).is_false()
+
+
+func test_spacing_tight_then_normal() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	assert_float(InkTendril.spacing_at(0.0, def)).is_equal_approx(5.0, EPS)
+	assert_float(InkTendril.spacing_at(0.2, def)).is_equal_approx(5.0, EPS)
+	assert_float(InkTendril.spacing_at(0.4, def)).is_equal_approx(18.0, EPS)
+	assert_float(InkTendril.spacing_at(0.9, def)).is_equal_approx(18.0, EPS)
+	# and the placed shapes follow it along a straight line
+	var line: PackedVector2Array = PackedVector2Array([Vector2.ZERO, Vector2(2000, 0)])
+	var pl: Array = InkTendril.place(line, def)
+	var pos: PackedVector2Array = pl[0]
+	var us: PackedFloat32Array = pl[1]
+	assert_float(pos[1].x - pos[0].x).is_equal_approx(5.0, EPS)
+	for i: int in range(1, pos.size()):
+		if us[i - 1] >= 0.4:
+			assert_float(pos[i].x - pos[i - 1].x).is_equal_approx(18.0, EPS)
+
+
+func test_size_11_at_the_start_120_at_the_end() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	assert_float(InkTendril.radius_at(0.0, 0.0, def)).is_equal_approx(11.0, EPS)
+	for wob: float in [-1.0, 0.0, 1.0]:
+		assert_float(InkTendril.radius_at(1.0, wob, def)).is_equal_approx(120.0, EPS)
+
+
+func test_no_deformation_before_three_quarters() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	assert_float(InkTendril.deform_at(0.5, def)).is_equal(0.0)
+	assert_float(InkTendril.deform_at(0.75, def)).is_equal(0.0)
+	assert_float(InkTendril.deform_at(1.0, def)).is_equal_approx(1.0, EPS)
+	var s: Dictionary = InkTendril.make(7, def, FROM, TO, WALLS)
+	var us: PackedFloat32Array = s.u
+	var coef: PackedFloat32Array = s.coef
+	for i: int in us.size():
+		if us[i] < def.deform_from:
+			for k: int in InkTendril.HARMONICS * 2:
+				assert_float(coef[i * InkTendril.HARMONICS * 2 + k]).is_equal(0.0)
+	# a round shape's outline is a circle
+	for q: Vector2 in InkTendril.outline(Vector2(10, 20), 30.0, coef, 0, 16, def.min_scale):
+		assert_float(q.distance_to(Vector2(10, 20))).is_equal_approx(30.0, EPS)
+
+
+func test_a_burst_only_turns_while_running() -> void:
+	for kind: int in 3:
+		var b: Dictionary = { "kind": kind, "n": 40, "i": 0, "side": 1.0, "rate": 0.1, "flip": 8 }
+		assert_float(InkTendril.burst_turn(b)).is_equal(0.0)
+		var turned: bool = false
+		for i: int in range(1, 41):
+			b.i = i
+			if absf(InkTendril.burst_turn(b)) > 0.0:
+				turned = true
+		assert_bool(turned).is_true()
+		b.i = 41
+		assert_float(InkTendril.burst_turn(b)).is_equal(0.0)
+
+
+func test_smoothing_keeps_the_ends() -> void:
+	var pts: PackedVector2Array = PackedVector2Array([Vector2(0, 0), Vector2(10, 10), Vector2(20, 0), Vector2(30, 10)])
+	var s: PackedVector2Array = InkTendril.smoothed(pts, 4)
+	assert_vector(s[0]).is_equal(pts[0])
+	assert_vector(s[3]).is_equal(pts[3])

@@ -1,6 +1,6 @@
 # Plan: the planet core
 
-Order: next after the current plans (row 17 in `PLAN.md`). Nine milestones (PC1–PC9; PC6–PC9 rework the tendrils' look). Drafted 2026-11-28 from Chris's answers; the reference image is structure only (see "The reference").
+Order: next after the current plans (row 17 in `PLAN.md`). Nine milestones (PC1–PC9; PC6–PC9 rebuild the tendrils as ink strings). Drafted 2026-11-28 from Chris's answers; the reference image is structure only (see "The reference").
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. You don't need `PLAN.md` or the other plans. **Stop for review after each milestone:** one `NOTES.md` entry and one git commit per milestone. Close `areas/skyway.tscn` and `areas/planet_core.tscn` in the editor before editing them on disk.
 
@@ -131,96 +131,109 @@ A Reddit image Chris attached on 2026-11-28 (not in the repo). **Take the struct
 
 ---
 
-## Tendril look, pass 2 (PC6–PC9)
+## Tendril look, pass 2: the ink string (PC6–PC9)
 
-Added 2026-11-28 after a round of still previews made in Python (in Claude chat, not in Godot). **Replaces** PC2's paths and rings and look pass 1's `pull` and `circles`; keeps PC3's crossings and PC4's sway and pulse, re-attached in PC9.
+Rewritten 2026-11-28 (second session of previews, in Claude chat). **Replaces** PC2's paths and rings and look pass 1's `pull` and `circles`, and an earlier draft of this section (strung paths, SVG cross-sections, contour lines from a height field) that turned out too complicated. Keeps PC3's crossings and PC4's sway and pulse, re-attached in PC9.
 
-**References:** the prototype and its README are in `Claude outputs/core_tendrils_proto/` (`strung.py`, `shapes_svg.py`, `final.py`, `final2.py`; numbers below come from there). Previews: `Claude outputs/bw_3.png` and `bw_11.png` (**the target**, black-and-white debug look), `final_3_thin.png` (the colour look at the target width), `final_3.png` / `final_11.png` (too wide), `core_tendrils_proto/dots_strung.png` (paths), `dots_placed.png` (why the pull fails). The shapes are Chris's: `img/svg/shapes-calm.svg` (6) and `img/svg/shapes-varied.svg` (20), Illustrator exports, one closed path each.
+**The reference:** `Claude outputs/core_tendrils_ink/` holds the prototype (`step18.py`, one Python file, numbers below come from it) and the target previews: **`step18_sheet_whitelines.png`** (four seeds) and `step18_whitelines.png` (one, full size); `step18_sheet.png` is the same as silhouettes. Purple is where the warp tear goes. The prototype draws one tendril in a 1440 × 810 frame, starting lower left and heading for the right edge; in the core every tendril starts at the globe and heads outward (PC7).
 
-### What the previews settled
+**Parked:** Chris's SVG shapes (`img/svg/`) and the earlier prototypes in `Claude outputs/core_tendrils_proto/`. Not used now; the SVGs could come back later as targets for the deformation.
 
-- **Roots, not worms.** No forks. A root heads out from the core in short steps with uneven turns and the odd kink, not smooth S-bends.
-- **The globe pull was what made worms.** Drawing a world-space path's deep end toward the globe bends it into loops and hairpins as soon as its crossing isn't next to the core (`dots_placed.png`), and the bends swing as the camera moves. So: **behind the plane, a root is strung from the core to its crossing**, not pulled (below).
-- **The plane** is the play layer. Behind it, tendrils are **see-through and calm** (you see every layer's lines through the ones in front); past it they are **bold, filled and varied**.
-- **Topographic contour lines** instead of rings: each tendril is a height field (height = nearness to the camera) and the lines are its contours: arcs across a tube where it climbs, closed loops round a summit. Circles overlapping like a slinky read as chain mail; the contours read as a line-art topo map.
-- **Cross-sections come from Chris's SVG shapes,** calm set behind the plane, varied set past it, morphing along the tube.
-- **Width:** about 0.6 of PC2's (front radius 33–78 px at the plane instead of 55–130).
-- **Ending (Chris, 2026-11-28):** after a tendril crosses the play layer it carries on for **3–5 more steps, and the last step is the warp tear effect**. No more tendrils running out past the camera. Taken here as: a **step** is one shape key (`key_len`, below), so the front part is 3–5 keys long, and the last key is drawn with the tear look. Confirm at the PC8 review.
+### The look (what the previews settled)
+
+- **A long string of ink, built from stacked shapes.** A tendril is a run of filled shapes placed along a path, each drawn over the last: black fill, thin outline (white in the target look). Overlapping, the outlines read as rings stacking along a tube. Not a line or ribbon (it can't make the lobed outlines or the rings), not a per-pixel shader.
+- **The path sprawls in spurts:** long smooth runs with a gentle drift, broken now and then by a burst (a curl, a quick zigzag, a hook), more often further along. Fluid, no corners.
+- **Thin and dense at the start:** shapes packed tight in the first third, so the thin start reads as one continuous ink stroke.
+- **Grows toward the end,** shrinking and swelling a little on the way, always heading for the full size.
+- **Round until the last quarter,** then the shape deforms, more and more toward the end.
+- **The plane at the halfway point:** everything before it is faded halfway to the background (gray in the target look); everything after is full strength.
+- **The end is a warp tear:** the last shape is an animated warp tear, and the 1–2 before it a weaker version, so the tube dissolves into it.
 
 ---
 
-## PC6: strung paths
+## PC6: the ink tendril in a bench
+
+Port the prototype to Godot in a bench first, so the look can be matched before the core's motion and looping come in.
 
 **The work:**
-- **The crossing stays the anchor.** The generator still places each tendril's **crossing** (where it passes depth 0) in the world, kept `crossing_gap` apart round the loop (PC3's rules). Each frame the crossing goes through `nearest_copy` and the projection to its screen point **C**. The root's screen point **A** is fixed on the globe (spread over `root_area`, as now).
-- **Behind the plane, a local root shape** per tendril, made once from the seed: grown along +x in unit steps (`steps` 70): the turn rate decays (`persist` 0.75) and gets random kicks (`wander` 0.03, growing ×(1 + `wander_grow` 1.2 × t) along the root), a kink now and then (chance `kink_p` 0.10 × (0.5 + t) per step, size 0.12–0.35 rad), and the heading eased back toward +x (`straighten` 0.06; lower wanders into worms again, see the bottom row of `dots_strung.png`). Rounded with two passes of corner cutting (Chaikin). `strung.grow_local` in the prototype.
-- **Each frame, map it A → C** with a similarity (rotate and scale so its start is A and its end is C). Depth along it: `root_depth × (1 − u)^1.6` (deep fast, easing into the plane). The kinks keep their shape and stretch a little as |C − A| changes; the root never loops or swings. Drop `pull`, `pull_power` and the old 5-point Catmull-Rom.
-- **Past the plane:** world space from the crossing along the last heading (with a little wander: turn × 0.8 + noise 0.05 rad per 12 px), depth rising from 0 to the end depth, projected like a decor layer. Its length comes from PC8; until then use 3–5 × `key_len`.
-- **Tendrils that never cross** (PC3's stay-behind knobs) keep a place: strung from the core to a point behind the plane, ending in a calm summit. Keep `behind_share` if it still reads; say at the review.
-- **Radius:** grows from `taper` 0.22 × front radius at the root to the front radius at the plane (power 0.9), keeps growing past it (up to +35% at the end), × a slow swell and pinch (±18%, noise period ~140 px). Screen radius × the depth scale.
-- **Debug view (key in debug builds):** the paths as dots on white, red behind the plane, black past it, the root and crossing marked (the prototype's `dots_strung.png`).
+- **`InkTendrilDef`** (`defs/ink_tendril_def.gd`) + `content/core/ink_tendril.tres`: every number below, grouped (Path, Bursts, Spacing, Size, Deform, Look).
+- **`InkTendril`** (`areas/pieces/ink_tendril.gd`): the static maths (testable) and the drawing. `seed`, a Reroll button, shows in the editor.
+- **The path (`sprawl`):** grown in 4 px steps up to `max_length` 3200.
+  - **Calm:** `drift = drift × 0.95 + gauss(0, 0.012)`; heading += drift + (angle to the target − heading) × 0.02.
+  - **Bursts:** chance per step `0.004 + 0.012 × u` (u: share of `max_length` so far). Kinds: curl (weighted ×2), zigzag, hook. Length 25–70 steps, rate 0.06–0.13 rad, side random.
+    - Curl: heading += side × rate × sin(π i / n) × 1.6.
+    - Zigzag: heading += side × rate × 0.9, flipping side every 6–14 steps.
+    - Hook: heading += side × rate × 2.2 × max(0, 1 − i / (0.4 n)).
+  - **Soft walls** (bench only; PC7 replaces them): keep 90 px off the top and bottom until near the right edge.
+  - **Smoothing:** four passes of a [1, 2, 1] / 4 average over the points.
+- **Placing shapes (`place`):** every 5 px for the first third, easing to every 18 px between 28% and 40% of the length.
+- **Size:** radius `11 + (95 − 11) × u + 25 × deform`, where u is the shape's share of the length and `deform` is the deformation amount (below). × `(1 + 0.32 × wobble)`: smooth value noise along the length (about one swell or pinch every 7 shapes' worth), its strength easing to 0 over the last 12% so the end lands on the full size.
+- **Deformation:** from `deform_from` 0.75. Each shape's outline is the last one's nudged: harmonics 2–6, each a random walk (`coef = coef × 0.985 + gauss(0, step)`, steps 0.060, 0.046, 0.028, 0.012, 0.005 for harmonics 2–6), started at 0 (a circle) at `deform_from`. The amount shown is `deform = ((u − 0.75) / 0.25)^1.8` (0 at 75%, 1 at the end); the outline is `r × (1 + deform × Σ (a cos kθ + b sin kθ))`, never under 0.35 r.
+- **The plane:** shapes before u 0.5 are drawn faded halfway to the background colour (the prototype lays 50% white over everything drawn so far; in the game, tint those shapes instead, so the veil doesn't cover anything else).
+- **The last shape:** a placeholder for now (solid purple, outline 5 px); the tear comes in PC8.
+- **Drawing:** one `ArrayMesh` per tendril, rebuilt when it changes: each shape a triangle fan plus its outline as a line strip, in path order (each over the last). **Points per outline by size** (about r × 0.8, 12 to 96) and plain circles before `deform_from` need few. Keep an eye on the cost: a tendril is about 300 shapes; the core has 20–30.
+- **Bench:** `tools/ink_tendril_bench/`, a 1440 × 810 frame like the prototype's, white background, four tendrils side by side like the sheet, Reroll, settings live, a key to switch black outlines / white outlines.
 
-**Tests (static):** the mapped path starts at A and ends at C for any A, C; its depth is `root_depth` at the start and 0 at C; the same seed gives the same local shape; straighten 1 gives a straight line.
+**Tests (static):** the same seed gives the same path and shapes; spacing is 5 px at the start and 18 px past 40%; the size is 11 at the start and 120 at the end (with the wobble settled); deformation is 0 before 75%; a burst only turns while it's running.
 
-**Done when:** in the core, every root fans out of the globe to its crossing with uneven kinks, no loops, and stays that way as you fly round the loop. **Stop for review.**
-
----
-
-## PC7: shapes, the plane and contour lines (bench first)
-
-**Shapes:**
-- **`TendrilShapesDef`** (`defs/tendril_shapes_def.gd`) + `content/core/shapes.tres`: `calm` and `varied` as `Array[PackedFloat32Array]`, each a radius-by-angle profile (64 samples, mean radius 1).
-- **Baked from the SVGs by a tool** (`tools/core_shapes.gd`, a Rebake button on the def): parse the Illustrator path data (M, C, S, L, H, V, Z, absolute and relative), sample each closed path, take its centroid, cast 64 rays and keep the farthest hit, normalise to mean radius 1, **turn it so its long axis points along 0** (second moment of the outline), soften with a small circular blur (calm 2 samples, varied 1). `shapes_svg.py` + `final2.align` / `blur` in the prototype. Varied #8 (counting from 0) folds back on itself and loses its inner dent this way; fine for now.
-- **Along a tendril:** a run of keys, one every `key_len` (260 screen px at the plane; pick world or screen units and say which). Each key is a random shape from the set, mirrored across its long axis half the time, flipped end for end half the time, with a small twist (±0.35 rad). Between keys the profiles blend (smoothstep) **in the aligned frame**, the twist blends as an angle, then the result turns to the **smoothed heading** (heading over ±12 rings, then a Gaussian of σ 10 rings). Blending shapes at different angles was what made the jagged morphs; don't.
-- **Calm into varied** across the plane: the calm run and the varied run blend by the plane factor (below), ring by ring.
-- Rings every **4 px** on screen (7 px left a sawtooth on the edges).
-
-**The plane:** a factor per ring, smoothstep over depth `plane_from` −500 to `plane_to` +150. Behind: body alpha 0.10, lines 1.1 px fading with depth, outline thin. Past it: body alpha 0.62 and darker colour, lines 2.4 px, outline 6 px. **Black-and-white debug look** (key in debug builds): white page, gray lines and no fill behind the plane, black lines on a white fill past it (`bw_3.png`).
-
-**Contour lines:** per tendril, a height field: every ring adds a dome over its cross-section, height = `(depth − root_depth) / −root_depth × depth_span` (500) + R × √(1 − q²) (q: distance from the ring's centre over the shape's radius at that angle); the field is the max over rings. Lines every `contour_step` (12) height units; the outline is the field's edge. The black lines bunch at the edges of the front shapes (the dome is steep at its rim); a flatter dome is a knob to try.
-
-**The hard part: drawing this in Godot (Compatibility renderer).** The prototype builds the field on the CPU per tendril and traces lines (seconds a frame). Build a **bench first** (`tools/tendril_bench/`: a few tendrils, a camera you can move round them, the b/w look, the settings live) and try:
-- **A: height textures.** Draw each ring's dome into an offscreen height texture (SubViewport) as a mesh with height in its colour; a full-screen shader draws contours where `floor(h / step)` changes between neighbouring pixels (and the outline where the field starts). There's no MAX blend in Compatibility, so draw rings near-last (by height) and check how far that is from the true max at overlaps. **Behind the plane the lines of farther tendrils have to show through nearer ones**, so one texture for everything isn't enough: try one per depth band (e.g. far, near-behind, front), composited back to front.
-- **B: CPU on a coarse grid.** The field per tendril on a grid of ~6–8 px cells, marching squares for the lines, drawn as polylines; only for tendrils on screen, and the deep part can update less often. Simpler to get right; check the cost.
-Compare both against `bw_3.png` / `bw_11.png` for look and cost (budget: the core's tendrils under ~4 ms a frame in a debug build, as PC4 measured), say which won in `NOTES.md`, then put it in `CoreField`.
-
-**Tests (static):** a baked profile has 64 samples with mean 1 and its long axis at 0; mirroring and flipping keep that; the blend of two keys at f 0 and 1 gives the keys; the plane factor is 0 behind `plane_from` and 1 past `plane_to`; the field of one round ring has circular contours.
-
-**Done when:** in the bench, then in the core, tendrils look like the previews: see-through gray-line roots behind the plane, bold varied shapes past it, morphing smoothly, drawn as contour lines; within the frame budget. **Stop for review.**
+**Done when:** the bench looks like `step18_sheet_whitelines.png` / `step18_sheet.png` for a few seeds. **Stop for review.**
 
 ---
 
-## PC8: the front end and the tear
+## PC7: into the core (origins, parallax, the loop)
+
+**How a tendril moves:** real parallax, not a pull. Each point along a tendril gets a **parallax factor** `p(u)`: **0 at the origin** (the core), **1 at the plane** (u 0.5), rising a little past it (about 1.15 at the end: in front of the play layer, so it leads the world slightly). Each frame:
+
+`screen(u) = shape(u) + Δ × p(u)`
+
+- `shape(u)`: the tendril as generated, in screen space, for one reference camera: starting on the globe, sprawling outward (PC6's path with the origin on the globe and the target outward from the centre, in a random direction; drop the soft walls).
+- **Anchor:** the shape's point at the plane, `shape(0.5)`, is pinned to a point in the world. The generator places anchors round the area, kept `crossing_gap` apart round the loop (PC3's rule), and the reference camera is whatever puts the anchor where `shape(0.5)` is.
+- `Δ`: how far the camera is from that reference: `nearest_copy(anchor, camera) − camera − (shape(0.5) − screen centre)`. The anchor loops like everything else; nothing else needs to.
+- So as you fly, the origin stays on the globe, the middle moves part way, the black end moves with the world, and the tendrils swing round the core like spokes, keeping their shape. It reads as depth because it is the same motion depth makes.
+- **Size isn't scaled by depth again.** The prototype's growth already stands in for perspective.
 
 **The work:**
-- **3–5 steps past the plane** (random per tendril): the front part is that many keys long, ending at depth 80–700 (in front of the player, not past the camera).
-- **The last step is a warp tear.** The last key's cross-section (or the field's top, the summit) is drawn with the tear look (`fx/tear.gdshader`, `TearDef`, `content/tears/warp.tres`): its edge breaking into the tear's halftone dots, and through it the window onto elsewhere (fog, stars). The tear's inside stays in screen space, as the `Tear` piece does. Fade the contour lines out over the step before it, so lines meet the tear rather than ending on it.
-- Try it as a **summit** (contours closing into the tear, the tear filling the top loop) and as a **cut** (the tube's end sliced open, the tear filling the slice); keep whichever reads.
-- The tear end isn't solid (the crossing at the plane is).
-- **Cost:** one tear per tendril on screen, so share one material where you can (the tear's per-instance values as instance uniforms or vertex colour).
+- **Origins:** spread over the globe's disc (`root_area`); the first few percent of each tendril starts **behind the globe's glow** and fades in (`root_fade`), so origins don't all meet in a knot at one point.
+- **The loop seam:** when an anchor is about half a loop away its nearest copy flips sides, and the whole tendril would jump (its thin start still reaches the globe). **Loop fade** (look pass 1's `loop_fade`) fades a tendril out by how far its anchor is round the loop; set it so tendrils are gone before the flip.
+- **Behind and in front:** the shapes before the plane draw behind the play layer (with the fade), the ones after it in front of the player. Two canvas items per tendril, placed like `CoreField`'s depth bands. Between tendrils, sort by anchor distance for now.
+- **Obstacles:** the shapes around the plane (u about 0.48–0.52) make the tendril's solid at the play layer, a convex outline of them handed to the solids and the physics body the way PC3 does. Parallax 1 there, so it's pinned to the world.
+- **Count and length:** 20–30 tendrils; the anchor 400–900 px out from the core in the reference view; tune `max_length` so the ends reach well past the screen edge from where they're seen.
+- **Debug:** a key shows each tendril's anchor and its `p(u)` as dot colour (red behind the plane, black past it).
 
-**Tests (static):** the front part has 3–5 keys; the tear step is the last; the end depth is in front of the play layer.
+**Tests (static):** `p` is 0 at the origin and 1 at the plane; with Δ = 0 the tendril is its generated shape; the origin doesn't move for any Δ; the anchor moves exactly with the world; loop fade is 0 before the copy flips.
 
-**Done when:** every crossing tendril carries on a few steps toward you and ends in a small warp tear. **Stop for review.**
+**Done when:** in the core, tendrils sprawl out of the globe and swing round it as you fly round the loop, the black ends staying put in the world, no jumps at the seam, solid where they pass the play layer. **Stop for review.**
 
 ---
 
-## PC9: reconnect crossings, sway and pulse
+## PC8: the tear at the end
 
 **The work:**
-- **Crossings (PC3):** the solid at the plane is the **cross-section at the crossing ring**: its blended profile at that ring's size (instead of PC3's ellipse), as a convex polygon for the physics body, or decomposed if a varied shape is concave. `max_crossing_swell` still caps how much a pulse can grow it.
-- **Sway (PC4):** behind the plane, sway the local root shape's points (not A or C); past it, the world-space part as now. Keep it slow.
-- **Pulse (PC4):** the swell multiplies R per ring as before; the colour pulse moves to the line colour and fill past the plane, and to line brightness behind it (decide at the review). The big pulse's kick stretches the local shape sideways and eases back.
-- **Loop fade (look pass 1):** keep fading tendrils in and out by how far their crossing is round the loop.
-- Clean out what's left of PC2's rings, `circles`, `pull` and `pull_power`; update `content/core/tendrils.tres`.
+- **The last shape is an animated warp tear:** its outline filled with the tear look (`fx/tear.gdshader`, `TearDef`, `content/tears/warp.tres`): the wobbling edge breaking into the tear's dots, and through it the window onto elsewhere (fog, stars), the inside in screen space as the `Tear` piece does.
+- **The 1–2 shapes before it** (a setting) get a weaker version (less window, more of the tendril's fill), so the tube dissolves into the tear.
+- One shared material where possible (per-tendril values as instance uniforms or vertex colour).
+- The tear end isn't solid.
 
-**Done when:** the new tendrils are obstacles at the plane again, sway, pulse and kick, and nothing from the old look is left. **Stop for review.**
+**Tests (static):** the tear shapes are the last 1–3; only the last is at full strength.
+
+**Done when:** every tendril ends in a small animated warp tear that the tube melts into. **Stop for review.**
+
+---
+
+## PC9: sway, pulse and clean-up
+
+**The work:**
+- **Sway (PC4):** slow offsets added to `shape(u)`, more toward the end, none at the origin.
+- **Pulse (PC4):** waves of swelling (a multiplier on each shape's radius) and/or colour running out from the core along u; the big pulse's kick adds a sideways shove that eases back. `max_crossing_swell` still caps the solid at the plane.
+- **Clean-up:** remove PC2's rings, `circles`, `pull`, `pull_power` and the old tendril drawing from `CoreField` / `CoreTendrils`; update or replace `content/core/tendrils.tres`.
+
+**Done when:** the ink tendrils sway and pulse, the big pulse kicks them, and nothing of the old tendril look is left. **Stop for review.**
 
 ---
 
 ## Open (decide at a review)
 
-- ~~Roots stay put or aim at the globe~~: settled by PC6 (strung from the core to the crossing).
+- ~~Roots stay put or aim at the globe~~: settled by PC7 (parallax from the core: origins on the globe, anchors in the world).
 - The globe's changing effect.
 - Gravity changing in strength and direction (zones, over time, with the big pulse?).
 - Heat (haze, embers; the underground plan's tools).

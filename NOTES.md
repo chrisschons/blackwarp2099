@@ -2510,3 +2510,24 @@ These two landed together: the new paths can't be seen without the new drawing.
   - `behind_share` 0.3.
   - Sway and kick strength (`content/core/pulse.tres`).
   - Colour pulse vs swell.
+
+## Planet core PC6 (ink string): the ink tendril in a bench
+
+The plan was rewritten (the ink string replaces the strung paths and contour lines; parked: the SVG shapes). This is its PC6, built next to the old tendrils, which keep running in the core until PC7/PC9.
+
+- **`InkTendrilDef`** (`defs/ink_tendril_def.gd`, `content/core/ink_tendril.tres`): every number from `step18.py`, grouped Path, Bursts, Spacing, Size, Deform, Look.
+- **`InkTendril`** (`areas/pieces/ink_tendril.gd`): the maths, all static and tested:
+  - `sprawl`: calm drift, bursts (curl, zigzag, hook), soft walls only when given a frame, smoothing.
+  - `place`: positions and spacing.
+  - `radius_at`, `deform_at`, `outline`: size, wobble, harmonics 2–6.
+  - `make` and `mesh_of`.
+  - It shows in the editor and has `seed` and Reroll.
+- **Drawing:** one `ArrayMesh` per tendril. Each shape is an outline fan grown by half the line width, then a fill fan shrunk by half, in path order. Before the plane the colours are tinted halfway to the background (no veil). The last shape is the purple placeholder with a 5 px outline. Every vertex carries its shape's u in UV.x.
+- **Bench:** `tools/ink_tendril_bench/ink_tendril_bench.tscn`. Four 1440 × 810 frames at half size, like the sheet, each clipped to its page. Seeds are 4, 7, 12, 21 to start, with a Reroll button. Edit `ink_tendril.tres` and the tendrils redraw. In play: R rerolls, W switches outlines, P prints the cost.
+- **Cost:** about 300 shapes and 15k vertices a tendril, built in about 10 ms (GDScript, debug). Fine once at load; too slow to rebuild every frame.
+- **Plan review (for PC7–PC9):**
+  - PC7's `screen(u) = shape(u) + Δ × p(u)`, PC9's sway and the pulse swell change every shape every frame. Rebuilding the meshes each frame would cost ~10 ms a tendril. So these should go in a vertex shader, with Δ, time and the pulse as uniforms, `u` already in UV.x, and each vertex's offset from its shape's centre stored as well (for the swell). The meshes then stay built once.
+  - PC7's split into behind and in front becomes two meshes per tendril, cut at the plane.
+  - Lines aren't antialiased (Compatibility, no MSAA). At 1.2 px the white rings are a little stair-stepped up close; 2D MSAA could fix that if it bothers you.
+  - The RNG differs from Python's, so seed 4 here isn't seed 4 there. The behaviour matches, not the exact paths.
+- **Try:** run the bench and reroll a few times; compare with `Claude outputs/core_tendrils_ink/step18_sheet_whitelines.png`.

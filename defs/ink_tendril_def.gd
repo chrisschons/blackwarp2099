@@ -1,0 +1,80 @@
+@tool
+class_name InkTendrilDef
+extends Resource
+## The planet core's ink tendrils (plans/planet-core.md PC6–PC9): a long string of filled shapes
+## stacked along a sprawling path, thin and dense at the start, growing toward the end, round until
+## the last quarter and then deforming; faded before the plane (halfway), a warp tear at the end.
+## Numbers from the prototype (Claude outputs/core_tendrils_ink/step18.py). Read by InkTendril.
+
+@export_group("Path")
+## Grown in steps of this many px, up to max_length px.
+@export_range(1, 20, 0.5) var step: float = 4.0
+@export_range(200, 10000, 10) var max_length: float = 3200.0
+## Calm runs: the turn rate drifts (× drift_keep each step + noise drift_noise radians) and the
+## heading eases toward the target (steer). It starts within ± start_spread radians of it.
+@export_range(0, 1, 0.005) var drift_keep: float = 0.95
+@export_range(0, 0.1, 0.001) var drift_noise: float = 0.012
+@export_range(0, 0.2, 0.001) var steer: float = 0.02
+@export_range(0, 1.6, 0.01) var start_spread: float = 0.3
+## Passes of a [1, 2, 1] / 4 average over the points (fluid, no corners).
+@export_range(0, 12) var smooth_passes: int = 4
+## Soft walls (the bench's frame only): keep this far off the top and bottom.
+@export_range(0, 400, 1) var wall_margin: float = 90.0
+
+@export_group("Bursts")
+## Chance of a burst each step: .x + .y × u (u: share of max_length so far), so more often later.
+@export var burst_chance: Vector2 = Vector2(0.004, 0.012)
+## Its length in steps (min, max) and turn rate (radians a step, min, max). Kinds: curl (weighted
+## × curl_weight), zigzag (flipping side every zigzag_flip steps), hook.
+@export var burst_steps: Vector2i = Vector2i(25, 70)
+@export var burst_rate: Vector2 = Vector2(0.06, 0.13)
+@export_range(0, 10, 0.1) var curl_weight: float = 2.0
+@export var zigzag_flip: Vector2i = Vector2i(6, 14)
+
+@export_group("Spacing")
+## Px between shapes: spacing_first at the start, easing to spacing_rest over spacing_ease (share
+## of the length).
+@export_range(1, 60, 0.5) var spacing_first: float = 5.0
+@export_range(1, 60, 0.5) var spacing_rest: float = 18.0
+@export var spacing_ease: Vector2 = Vector2(0.28, 0.40)
+
+@export_group("Size")
+## Radius: start + (end − start) × u + grow × deform (so 120 at the end with these).
+@export_range(1, 200, 0.5) var radius_start: float = 11.0
+@export_range(1, 400, 0.5) var radius_end: float = 95.0
+@export_range(0, 200, 0.5) var grow: float = 25.0
+## × (1 + wobble × noise): a swell or pinch every wobble_period (noise steps over wobble_scale per
+## length), easing out from wobble_settle on so the end lands on the full size.
+@export_range(0, 1, 0.01) var wobble: float = 0.32
+@export_range(0.5, 50, 0.5) var wobble_period: float = 7.0
+@export_range(1, 1000, 1) var wobble_scale: float = 140.0
+@export_range(0, 1, 0.01) var wobble_settle: float = 0.88
+
+@export_group("Deform")
+## From deform_from on, each shape's outline is the last one's nudged: harmonics 2–6, each a random
+## walk (× damp + noise harmonic_steps[k − 2]). Shown × ((u − deform_from) / (1 − deform_from))^deform_power,
+## never under min_scale of the radius.
+@export_range(0, 1, 0.01) var deform_from: float = 0.75
+@export_range(0.2, 5, 0.05) var deform_power: float = 1.8
+@export var harmonic_steps: PackedFloat32Array = PackedFloat32Array([0.060, 0.046, 0.028, 0.012, 0.005])
+@export_range(0.8, 1, 0.001) var damp: float = 0.985
+@export_range(0, 1, 0.01) var min_scale: float = 0.35
+
+@export_group("Look")
+@export var fill: Color = Color.BLACK
+## Outline colour and width (px); white_lines swaps to line_white (the target look).
+@export var line: Color = Color.BLACK
+@export var line_white: Color = Color.WHITE
+@export_range(0, 10, 0.1) var line_width: float = 1.2
+@export var background: Color = Color.WHITE
+## The plane: shapes before this share of the length are faded plane_fade of the way to the
+## background.
+@export_range(0, 1, 0.01) var plane: float = 0.5
+@export_range(0, 1, 0.01) var plane_fade: float = 0.5
+## The last shape (a placeholder until the warp tear, PC8): its fill and outline width.
+@export var cap: Color = Color(0.48, 0.18, 0.78)
+@export_range(0, 20, 0.5) var cap_line: float = 5.0
+## Points round each outline: radius × points_per_px (× circle_points for round ones), min, max.
+@export_range(0.05, 4, 0.05) var points_per_px: float = 0.8
+@export_range(0.1, 1, 0.05) var circle_points: float = 0.5
+@export var points: Vector2i = Vector2i(12, 96)
