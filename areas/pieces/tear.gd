@@ -80,6 +80,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
+	fold_scale()
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER
 	_drawer = Node2D.new()
@@ -89,6 +90,7 @@ func _ready() -> void:
 	_look()
 	if Engine.is_editor_hint():
 		set_process(false)
+		set_notify_transform(true)
 		return
 	if occlude == Occluder.Mode.FADE or occlude == Occluder.Mode.OUTLINE:
 		var o: Occluder = Occluder.new()
@@ -287,9 +289,38 @@ func _follow_camera() -> void:
 	_mat.set_shader_parameter(&"parallax_offset", parallax_for(centre, view, parallax))
 
 
-## Its box for the select box (centred on the node; resizing it scales the node).
+## Its box for the select box (centred on the node).
 func edit_rect() -> Rect2:
 	return occlusion_rect()
+
+
+## Resizing (the select box): the box r in its own space becomes its rect (the node moves to its
+## middle). Scale is never used, see fold_scale.
+func resize_to(r: Rect2) -> void:
+	r = r.abs()
+	position = transform * r.get_center()
+	size = r.size.max(Vector2(8.0, 8.0))
+
+
+## The fields resize_to changes (the select box keeps them for undo).
+func resize_fields() -> Array[StringName]:
+	return [&"size"]
+
+
+## A scale (an old scene, Godot's scale tool, the inspector) goes into `size` and back to 1, so the
+## blob's look stays in real px.
+func fold_scale() -> void:
+	var k: Vector2 = scale.abs()  # a flip (-1) stays: only the size goes into the fields
+	if k.is_equal_approx(Vector2.ONE) or is_zero_approx(k.x) or is_zero_approx(k.y):
+		return
+	var flip: Vector2 = scale.sign()
+	scale = flip
+	size = size * k
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and Engine.is_editor_hint():
+		fold_scale.call_deferred()
 
 
 ## Where it draws, in its own space (Occlusion reads it for the occluder box).

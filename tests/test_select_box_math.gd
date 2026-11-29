@@ -73,4 +73,73 @@ func test_pieces_that_draw_through_internal_children_report_their_box() -> void:
 	var t: Tear = auto_free(Tear.new())
 	t.size = Vector2(200, 100)
 	assert_that(plugin.call(&"_own_rect", t)).is_equal(Rect2(-100, -50, 200, 100))
-	assert_bool(plugin.call(&"_sized", t)).is_false()  # (scaled, not resized from its corner)
+	assert_bool(plugin.call(&"_sized", t)).is_false()  # (resized through resize_to, not `size` from a corner)
+	assert_bool(plugin.call(&"_fits", t)).is_true()
+	assert_bool(plugin.call(&"_fits", w)).is_true()
+
+
+func test_pick_smallest_without_water() -> void:
+	var hits: Array = [
+		{ "area": INF, "key": Vector3i(0, 0, 1), "cover": false },
+		{ "area": 500.0, "key": Vector3i(0, 0, 2), "cover": false },
+		{ "area": 50.0, "key": Vector3i(0, 0, 3), "cover": false },
+	]
+	assert_int(BoxMath.pick(hits)).is_equal(2)
+
+
+func test_pick_water_over_what_is_behind_it() -> void:
+	var hits: Array = [
+		{ "area": INF, "key": Vector3i(0, 0, 1), "cover": false },  # the root
+		{ "area": 50.0, "key": Vector3i(0, 0, 2), "cover": false },  # a bone behind
+		{ "area": 9000.0, "key": Vector3i(0, 0, 3), "cover": true },  # the water
+		{ "area": 40.0, "key": Vector3i(-1000, 0, 9), "cover": false },  # the sky's canvas layer
+	]
+	assert_int(BoxMath.pick(hits)).is_equal(2)
+
+
+func test_pick_what_is_in_front_of_water() -> void:
+	var hits: Array = [
+		{ "area": 9000.0, "key": Vector3i(0, 0, 3), "cover": true },
+		{ "area": 60.0, "key": Vector3i(0, 0, 4), "cover": false },  # a rock in front
+		{ "area": 30.0, "key": Vector3i(0, -1, 5), "cover": false },  # z below: behind
+	]
+	assert_int(BoxMath.pick(hits)).is_equal(1)
+	assert_int(BoxMath.pick([])).is_equal(-1)
+
+
+func test_water_resizes_its_fields_and_folds_scale() -> void:
+	var w: Water = auto_free(Water.new())
+	w.resize_to(Rect2(-50, 20, 600, 120))
+	assert_that(w.edit_rect()).is_equal(Rect2(-50, 20, 600, 120))
+	assert_vector(w.scale).is_equal(Vector2.ONE)
+	w.scale = Vector2(2, 0.5)
+	w.fold_scale()
+	assert_vector(w.scale).is_equal(Vector2.ONE)
+	assert_that(w.edit_rect()).is_equal(Rect2(-100, 10, 1200, 60))
+
+
+func test_tear_resizes_about_its_new_middle_and_folds_scale() -> void:
+	var t: Tear = auto_free(Tear.new())
+	t.size = Vector2(200, 100)
+	t.resize_to(Rect2(-100, -50, 300, 100))  # dragged the right edge out 100
+	assert_vector(t.size).is_equal(Vector2(300, 100))
+	assert_vector(t.position).is_equal(Vector2(50, 0))
+	t.scale = Vector2(-2, 3)
+	t.fold_scale()
+	assert_vector(t.scale).is_equal(Vector2(-1, 1))  # the flip stays
+	assert_vector(t.size).is_equal(Vector2(600, 300))
+
+
+func test_waterfall_resizes_width_and_length_and_folds_scale() -> void:
+	var f: Waterfall = auto_free(Waterfall.new())
+	f.find_bottom = false
+	var was: Rect2 = f.edit_rect()
+	f.resize_to(Rect2(was.position, was.size + Vector2(40, 100)))
+	assert_float(f.width).is_equal_approx(100.0, 0.01)
+	assert_float(f.length).is_equal_approx(400.0, 0.01)
+	assert_vector(f.scale).is_equal(Vector2.ONE)
+	f.scale = Vector2(2, -2)  # flipped (an oil fall rising)
+	f.fold_scale()
+	assert_vector(f.scale).is_equal(Vector2(1, -1))
+	assert_float(f.width).is_equal_approx(200.0, 0.01)
+	assert_float(f.length).is_equal_approx(800.0, 0.01)

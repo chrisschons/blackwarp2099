@@ -267,6 +267,9 @@ const BAND_EDGE: float = 0.4
 
 
 func _ready() -> void:
+	fold_scale()
+	if Engine.is_editor_hint():
+		set_notify_transform(true)
 	if interactive:
 		add_to_group(GROUP)
 	_mat = ShaderMaterial.new()
@@ -315,6 +318,44 @@ func _exit_tree() -> void:
 ## Its box in its own space (the select box uses it: the node itself draws nothing to click).
 func edit_rect() -> Rect2:
 	return Rect2(left, surface_y, right - left, depth)
+
+
+## Resizing (the select box): the box r in its own space becomes the surface and body. Scale is
+## never used (it would stretch the look and not the water), see fold_scale.
+func resize_to(r: Rect2) -> void:
+	r = r.abs()
+	left = r.position.x
+	right = r.position.x + maxf(r.size.x, spacing * 2.0)
+	surface_y = r.position.y
+	depth = maxf(r.size.y, 10.0)
+
+
+## The fields resize_to changes (the select box keeps them for undo).
+func resize_fields() -> Array[StringName]:
+	return [&"left", &"right", &"surface_y", &"depth"]
+
+
+## A scale (an old scene, Godot's scale tool, the inspector) goes into the fields and back to 1, so
+## what's drawn and what the water does stay the same box, and its look stays in real px.
+func fold_scale() -> void:
+	var k: Vector2 = scale.abs()  # a flip (-1) stays: only the size goes into the fields
+	if k.is_equal_approx(Vector2.ONE) or is_zero_approx(k.x) or is_zero_approx(k.y):
+		return
+	var flip: Vector2 = scale.sign()
+	var l: float = left * k.x
+	var r: float = right * k.x
+	var t: float = surface_y * k.y
+	var b: float = (surface_y + depth) * k.y
+	scale = flip
+	left = minf(l, r)
+	right = maxf(l, r)
+	surface_y = minf(t, b)
+	depth = maxf(absf(b - t), 10.0)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and Engine.is_editor_hint():
+		fold_scale.call_deferred()
 
 
 func columns() -> int:

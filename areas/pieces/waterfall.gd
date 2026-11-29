@@ -141,6 +141,7 @@ var _roaring: bool = false
 
 
 func _ready() -> void:
+	fold_scale()
 	_mat = ShaderMaterial.new()
 	# The sheet is an internal child (never saved; the area's light leaves it alone, so it keeps
 	# its own shader).
@@ -188,6 +189,38 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED:
 		_reshape()
+		if Engine.is_editor_hint():
+			fold_scale.call_deferred()
+
+
+## Resizing (the select box): the box r in its own space (from edit_rect) sets `width` (by how
+## much wider it got), `length` (by how much longer) and moves the lip with the box's top and
+## middle. Scale is never used, see fold_scale.
+func resize_to(r: Rect2) -> void:
+	r = r.abs()
+	var was: Rect2 = edit_rect()
+	width = maxf(width + r.size.x - was.size.x, 2.0)
+	length = maxf(length + r.size.y - was.size.y, 10.0)
+	position = transform * Vector2(r.get_center().x - was.get_center().x, r.position.y - was.position.y)
+
+
+## The fields resize_to changes (the select box keeps them for undo).
+func resize_fields() -> Array[StringName]:
+	return [&"width", &"length"]
+
+
+## A scale (an old scene, Godot's scale tool, the inspector) goes into the fields and back to 1, so
+## the sheet's look (foam, brush, rows) stays in real px.
+func fold_scale() -> void:
+	var k: Vector2 = scale.abs()  # a flip (-1) stays: only the size goes into the fields
+	if k.is_equal_approx(Vector2.ONE) or is_zero_approx(k.x) or is_zero_approx(k.y):
+		return
+	var flip: Vector2 = scale.sign()
+	scale = flip
+	width = width * k.x
+	spread = spread * k.x
+	lip_push = lip_push * k.x
+	length = length * k.y
 
 
 func L() -> FallDef:

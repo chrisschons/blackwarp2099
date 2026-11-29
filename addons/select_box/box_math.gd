@@ -95,3 +95,24 @@ static func _not_zero(v: float) -> float:
 	if absf(v) >= MIN_SCALE:
 		return v
 	return MIN_SCALE if v >= 0.0 else -MIN_SCALE
+
+
+## Which hit a click picks: the smallest, but nothing drawn behind a cover (a Water: its body hides
+## what's behind it, so a click anywhere on it gets the water, not the scenery under it). Each hit
+## is { area: float (on screen), key: Vector3i (canvas layer, z, tree order: larger is in front),
+## cover: bool }. Returns its index, -1 for none.
+static func pick(hits: Array) -> int:
+	var front: Vector3i = Vector3i(-2147483648, -2147483648, -2147483648)
+	for h: Dictionary in hits:
+		if h.cover and (h.key as Vector3i) > front:
+			front = h.key
+	var best: int = -1
+	var best_area: float = INF
+	for i: int in hits.size():
+		var h: Dictionary = hits[i]
+		if (h.key as Vector3i) < front:
+			continue
+		if best == -1 or float(h.area) <= best_area:
+			best = i
+			best_area = h.area
+	return best

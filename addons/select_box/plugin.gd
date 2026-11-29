@@ -9,7 +9,8 @@ extends EditorPlugin
 ##   Alt: about the node's origin)
 ## - Esc or a right click while dragging puts everything back
 ## Resizing a piece with a `size` (Vector2, a box from its origin: Exit, ZoomZone, Area) changes its
-## size; anything else is scaled. A node with no box of its own (a Marker2D, a group with nothing
+## size; Water, Waterfall and Tear change their own fields (resize_to: they never scale); anything
+## else is scaled. A node with no box of its own (a Marker2D, a group with nothing
 ## drawn) gets a small box at its origin, and can be moved and rotated but not resized. Clicks
 ## outside the box, and Shift / Ctrl / Alt clicks inside it, go to Godot as usual (selecting, box
 ## select, adding to the selection). Locked nodes (Godot's lock) get no box; the edited scene's root
@@ -63,6 +64,8 @@ var _items: Array[Dictionary] = []
 var _hover: Dictionary = { "kind": "" }
 ## Whether the cursor shape is ours (so it goes back to the arrow off the handles).
 var _cursor_set: bool = false
+## Over the 2D view: catches clicks with nothing selected (_hook_view).
+var _catch: Control
 
 
 func _enter_tree() -> void:
@@ -74,10 +77,14 @@ func _enter_tree() -> void:
 	_button.tooltip_text = "Select box: drag inside to move, the handles to resize, the knob on top to rotate.\nShift: axis / aspect / 15° steps. Alt: from the middle / about the origin. Esc: cancel."
 	_button.toggled.connect(_on_toggled)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, _button)
+	_hook_view.call_deferred()
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_catch):
+		_catch.queue_free()
+	_catch = null
 	if _op != Op.NONE:
 		_cancel()
 	var sel: EditorSelection = EditorInterface.get_selection()
@@ -89,18 +96,79 @@ func _exit_tree() -> void:
 		_button = null
 
 
+## Godot forwards 2D view input to a plugin only while something it handles is selected, so with
+## nothing selected a click on a Water went straight to Godot's select (which can't pick it). So a
+## see-through control lies over the 2D view (under its rulers and scroll bars): while nothing is
+## selected it sees clicks first, takes the ones that pick a piece and passes the rest on.
+func _hook_view() -> void:
+	var vp: Viewport = EditorInterface.get_editor_viewport_2d()
+	if vp == null or vp.get_parent() == null:
+		return
+	var view: Control = _find_view(vp.get_parent().get_parent())
+	if view == null:
+		push_warning("select box: no 2D view found; clicks with nothing selected go to Godot")
+		return
+	_catch = Control.new()
+	_catch.name = "SelectBoxCatch"
+	_catch.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_catch.gui_input.connect(_on_catch_input)
+	view.add_child(_catch)
+	view.move_child(_catch, 0)
+	_update_catch()
+
+
+## The canvas editor's view control (its gui_input goes to CanvasItemEditor::_gui_input_viewport).
+static func _find_view(n: Node) -> Control:
+	if n == null:
+		return null
+	for c: Node in n.get_children():
+		if c is Control:
+			if c.get_class() == "CanvasItemEditorViewport":
+				return c as Control
+			for con: Dictionary in (c as Control).gui_input.get_connections():
+				if str(con.callable).ends_with("CanvasItemEditor::_gui_input_viewport"):
+					return c as Control
+		var deeper: Control = _find_view(c)
+		if deeper != null:
+			return deeper
+	return null
+
+
+## Catch clicks only while on with nothing selected (else _forward_canvas_gui_input gets them).
+func _update_catch() -> void:
+	if _catch == null:
+		return
+	var catching: bool = _on and _targets().is_empty()
+	_catch.mouse_filter = Control.MOUSE_FILTER_PASS if catching else Control.MOUSE_FILTER_IGNORE
+
+
+func _on_catch_input(event: InputEvent) -> void:
+	var view: Control = _catch.get_parent() as Control
+	if view != null:
+		_catch.mouse_default_cursor_shape = view.mouse_default_cursor_shape  # keep Godot's cursor
+	var mb: InputEventMouseButton = event as InputEventMouseButton
+	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT or not mb.pressed:
+		return
+	if not _on or _op != Op.NONE or not _targets().is_empty() or Input.is_key_pressed(KEY_SPACE):
+		return
+	if _pick_piece(mb):
+		_catch.accept_event()
+
+
 func _handles(object: Object) -> bool:
 	return object is Node2D or (object != null and object.get_class() == "MultiNodeEdit")
 
 
 func _on_toggled(on: bool) -> void:
 	_on = on
+	_update_catch()
 	if not on and _op != Op.NONE:
 		_cancel()
 	update_overlays()
 
 
 func _on_selection_changed() -> void:
+	_update_catch()
 	_hover = { "kind": "" }
 	update_overlays()
 
@@ -440,9 +508,11 @@ func _begin(h: Dictionary, nodes: Array[Node2D], box: Dictionary, mb: InputEvent
 	for n: Node2D in nodes:
 		var it: Dictionary = { "node": n, "transform": n.transform, "global": n.global_transform,
 			"canvas": _screen_xf(n) * n.global_transform.affine_inverse(),
-			"sized": nodes.size() == 1 and _sized(n) }
+			"sized": nodes.size() == 1 and _sized(n), "fits": nodes.size() == 1 and _fits(n) }
 		if it.sized:
 			it["size"] = n.get(&"size")
+		if it.fits:
+			it["fields"] = _fields_of(n)
 		_items.append(it)
 	match h.kind:
 		"move":
@@ -486,7 +556,9 @@ func _drag(mm: InputEventMouseMotion) -> void:
 				return
 			var local: Vector2 = _frame.affine_inverse() * p
 			var m: Transform2D = BoxMath.scale_box(_rect, _hx, _hy, local, mm.shift_pressed, mm.alt_pressed)
-			if _items.size() == 1 and _items[0].sized:
+			if _items.size() == 1 and _items[0].fits:
+				_apply_fit(_items[0], BoxMath.xform_rect(m, _rect))
+			elif _items.size() == 1 and _items[0].sized:
 				_apply_size(_items[0], BoxMath.xform_rect(m, _rect))
 			else:
 				_apply_screen(_frame * m * _frame.affine_inverse())
@@ -510,6 +582,32 @@ func _apply_size(it: Dictionary, r: Rect2) -> void:
 	n.set(&"size", r.size)
 
 
+## Resizes a piece that draws through internal children (Water, Waterfall, Tear): back to how it
+## was at the press, then its own resize_to(r) sets its fields (it never scales).
+func _apply_fit(it: Dictionary, r: Rect2) -> void:
+	var n: Node2D = it.node
+	n.transform = it.transform
+	_set_fields(n, it.fields)
+	n.call(&"resize_to", r)
+
+
+## A piece resized through its fields: it has resize_to and says which fields it changes.
+static func _fits(n: Node) -> bool:
+	return n.has_method(&"resize_to") and n.has_method(&"resize_fields")
+
+
+static func _fields_of(n: Node) -> Dictionary:
+	var out: Dictionary = {}
+	for f: StringName in n.call(&"resize_fields"):
+		out[f] = n.get(f)
+	return out
+
+
+static func _set_fields(n: Node, fields: Dictionary) -> void:
+	for f: StringName in fields:
+		n.set(f, fields[f])
+
+
 func _release(p: Vector2) -> void:
 	if _op == Op.PENDING:
 		_op = Op.NONE
@@ -522,7 +620,8 @@ func _release(p: Vector2) -> void:
 	var changed: bool = false
 	for it: Dictionary in _items:
 		var n: Node2D = it.node
-		if n.transform != it.transform or (it.sized and n.get(&"size") != it.size):
+		if n.transform != it.transform or (it.sized and n.get(&"size") != it.size) \
+				or (it.fits and _fields_of(n) != it.fields):
 			changed = true
 	if changed:
 		var ur: EditorUndoRedoManager = get_undo_redo()
@@ -534,6 +633,11 @@ func _release(p: Vector2) -> void:
 			if it.sized:
 				ur.add_do_property(n, &"size", n.get(&"size"))
 				ur.add_undo_property(n, &"size", it.size)
+			if it.fits:
+				var now: Dictionary = _fields_of(n)
+				for f: StringName in now:
+					ur.add_do_property(n, f, now[f])
+					ur.add_undo_property(n, f, it.fields[f])
 		ur.commit_action(false)
 	_items.clear()
 	update_overlays()
@@ -546,6 +650,8 @@ func _cancel() -> void:
 			n.transform = it.transform
 			if it.sized:
 				n.set(&"size", it.size)
+			if it.fits:
+				_set_fields(n, it.fields)
 	_op = Op.NONE
 	_items.clear()
 	update_overlays()
@@ -553,8 +659,8 @@ func _cancel() -> void:
 
 # --- clicking inside the box: pick what's under the mouse --------------------------------------
 
-## A click outside any box: when the smallest thing under it is a piece Godot can't pick (it draws
-## through internal children and says where with edit_rect: Water, Waterfall, Tear), select that.
+## A click outside any box: when what's picked under it (_pick_under) is a piece Godot can't pick
+## (it draws through internal children and says where with edit_rect: Water, Waterfall, Tear), select that.
 ## Anything else is left to Godot.
 func _pick_piece(mb: InputEventMouseButton) -> bool:
 	if mb.shift_pressed or mb.ctrl_pressed or mb.meta_pressed or mb.alt_pressed:
@@ -562,9 +668,7 @@ func _pick_piece(mb: InputEventMouseButton) -> bool:
 	var root: Node = EditorInterface.get_edited_scene_root()
 	if root == null:
 		return false
-	var found: Array = [null, INF]
-	_pick_walk(root, root, mb.position, found)
-	var best: Node2D = found[0]
+	var best: Node2D = _pick_under(root, mb.position)
 	if best == null or not best.has_method(&"edit_rect"):
 		return false
 	var sel: EditorSelection = EditorInterface.get_selection()
@@ -574,15 +678,13 @@ func _pick_piece(mb: InputEventMouseButton) -> bool:
 	return true
 
 
-## Selects the smallest node under p (Godot's groups pick their group), so a click inside a big
+## Selects what's under p (_pick_under: the smallest, not through water), so a click inside a big
 ## selected node reaches what's in it.
 func _pick(p: Vector2) -> void:
 	var root: Node = EditorInterface.get_edited_scene_root()
 	if root == null:
 		return
-	var found: Array = [null, INF]  # node, screen area
-	_pick_walk(root, root, p, found)
-	var best: Node2D = found[0]
+	var best: Node2D = _pick_under(root, p)
 	if best == null:
 		return
 	var sel: EditorSelection = EditorInterface.get_selection()
@@ -593,9 +695,28 @@ func _pick(p: Vector2) -> void:
 	EditorInterface.edit_node(best)
 
 
-func _pick_walk(n: Node, root: Node, p: Vector2, found: Array) -> void:
+## What a click at p picks: the smallest node under it, but nothing drawn behind a Water
+## (BoxMath.pick). Godot's groups pick their group. Null for nothing.
+func _pick_under(root: Node, p: Vector2) -> Node2D:
+	var hits: Array = []
+	var nodes: Array[Node2D] = []
+	var order: Array[int] = [0]
+	_pick_walk(root, root, p, hits, nodes, 0, 0, order)
+	var i: int = BoxMath.pick(hits)
+	return null if i < 0 else _group_of(nodes[i], root)
+
+
+func _pick_walk(n: Node, root: Node, p: Vector2, hits: Array, nodes: Array[Node2D], layer: int,
+		z: int, order: Array[int]) -> void:
 	if n is CanvasItem and not (n as CanvasItem).is_visible_in_tree():
 		return
+	if n is CanvasLayer:
+		layer = (n as CanvasLayer).layer
+		z = 0
+	elif n is CanvasItem:
+		var ci: CanvasItem = n
+		z = (z if ci.z_as_relative else 0) + ci.z_index
+	order[0] += 1
 	if n is Node2D and (n == root or n.owner == root):
 		var b: Dictionary = _node_box(n as Node2D)
 		var f: Transform2D = b.frame
@@ -604,11 +725,10 @@ func _pick_walk(n: Node, root: Node, p: Vector2, found: Array) -> void:
 			var area: float = absf(f.determinant()) * r.get_area()
 			if n == root:
 				area = INF  # the root only when nothing else is there
-			if area <= found[1]:
-				found[0] = _group_of(n as Node2D, root)
-				found[1] = area
+			hits.append({ "area": area, "key": Vector3i(layer, z, order[0]), "cover": n is Water })
+			nodes.append(n as Node2D)
 	for c: Node in n.get_children():
-		_pick_walk(c, root, p, found)
+		_pick_walk(c, root, p, hits, nodes, layer, z, order)
 
 
 ## The outermost Godot group (the "make children unselectable" lock) above n, else n.
@@ -622,3 +742,4 @@ func _group_of(n: Node2D, root: Node) -> Node2D:
 			break
 		at = at.get_parent()
 	return out
+
