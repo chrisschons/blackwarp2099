@@ -49,7 +49,9 @@ const SHADER: Shader = preload("res://fx/core_globe.gdshader")
 	set(v):
 		halo_strength = v
 		_feed()
-## The big pulse: how much it swells (share of the radius) and how fast the flare dies (seconds).
+## The big pulse: whether it flares and swells with it (off: it stays still), how much it swells
+## (share of the radius) and how fast the flare dies (seconds).
+@export var pulse_flare: bool = false
 @export_range(0, 1, 0.01) var pulse_swell: float = 0.1
 @export_range(0.05, 10, 0.05, "suffix:s") var pulse_fade: float = 1.2
 ## The changing effect's slot (still open): passed to the shader as `look`, unused for now.
@@ -91,7 +93,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	var f: Node = get_node_or_null(field)
-	if f != null and f.has_signal(&"big_pulse"):
+	if pulse_flare and f != null and f.has_signal(&"big_pulse"):
 		f.connect(&"big_pulse", flare)
 
 

@@ -2641,3 +2641,7 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - The pulse no longer scales the shapes (`swell` 0 in `content/core/pulse.tres`, which also stops the big pulse's swell). Nothing on the tendrils pulses now; the colour pulse was already off.
 - The end tears are off (`tear_piece` now defaults to off). The code stays, so turning it back on brings them back.
+
+## Planet core: the globe doesn't pulse
+
+- The globe no longer flares and swells on the big pulse. The new `pulse_flare` on CoreGlobe is off by default.
