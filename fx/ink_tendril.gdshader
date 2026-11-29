@@ -25,6 +25,9 @@ uniform float root_fade = 0.06;
 // shape, so the tendril fades as one (no see-through shapes showing their overlaps).
 uniform float fade = 1.0;
 uniform float fade_dot = 4.0;
+// fade_world: the dot grid is fixed in the world (world px), so it moves with the world as you fly
+// instead of staying put on the screen.
+uniform bool fade_world = true;
 uniform float tear_window = 0.62;
 uniform float tear_band = 0.3;
 uniform float tear_dot = 6.0;
@@ -148,7 +151,7 @@ void fragment() {
 	float show = fade * smoothstep(0.0, max(root_fade, 1e-4), u_v);
 	if (show < 0.999) {
 		float an = radians(45.0);
-		vec2 hg = mat2(vec2(cos(an), -sin(an)), vec2(sin(an), cos(an))) * FRAGCOORD.xy / fade_dot;
+		vec2 hg = mat2(vec2(cos(an), -sin(an)), vec2(sin(an), cos(an))) * (fade_world ? world : FRAGCOORD.xy) / fade_dot;
 		if (length(fract(hg) - 0.5) > 0.7072 * sqrt(max(show, 0.0))) {
 			discard;
 		}

@@ -590,6 +590,7 @@ static func set_look(mat: ShaderMaterial, def: InkTendrilDef) -> void:
 	mat.set_shader_parameter(&"front_parallax", def.front_parallax)
 	mat.set_shader_parameter(&"root_fade", def.root_fade)
 	mat.set_shader_parameter(&"fade_dot", def.fade_dot)
+	mat.set_shader_parameter(&"fade_world", def.fade_world)
 	mat.set_shader_parameter(&"tear_window", def.tear_window)
 	mat.set_shader_parameter(&"tear_band", def.tear_band)
 	mat.set_shader_parameter(&"tear_dot", def.tear_dot)

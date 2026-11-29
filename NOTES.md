@@ -2698,3 +2698,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - The cutoff is where a tendril's start fade ends (`root_fade`) and its ink seeps out. CoreField now draws a second veil there (`cut_veil`, the same light pink at 0.35; alpha 0 turns it off).
 - Each back half is split at the cutoff into two drawers: its faded start ("InkRoot") and the rest. Behind the play layer the order, from the back, is: globe, faded starts, cut veil, rest of the back halves with their seeping ink, player-layer veil.
+
+## Tendrils: the fade halftone in world space
+
+- The start fade's halftone dots now sit on a grid fixed in the world (`fade_world`, on; `fade_dot` 4 is now world px). So they move with the world as you fly instead of staying put on the screen. Off brings back the screen grid.
+- A grid on each tendril's own shape (before the parallax) was tried first. It broke the dots into flakes, because each stacked shape is shifted by a different amount.

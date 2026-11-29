@@ -131,8 +131,10 @@ extends Resource
 ## Off: no stretch fade; a tendril shows in full until just before its spawn point's copy flips at
 ## the loop's seam (the start still fades in).
 @export var stretch_fade: bool = false
-## It fades as one through a halftone (screen px between dots), not see-through.
+## It fades as one through a halftone (px between dots), not see-through. fade_world on: the dots sit
+## fixed in the world (world px) and move with it; off: fixed to the screen (screen px).
 @export_range(2, 20, 0.5) var fade_dot: float = 4.0
+@export var fade_world: bool = true
 ## The shapes in this band of the length make the tendril's solid at the play layer.
 @export var solid_band: Vector2 = Vector2(0.48, 0.52)
 ## Ink seeping out where the tendril starts showing (the shape at root_fade, the cutoff: an
