@@ -610,11 +610,11 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		t.origin = o
 		var mat: ShaderMaterial = t.mat
 		mat.set_shader_parameter(&"delta", d)
+		mat.set_shader_parameter(&"fade", seen)
 		mat.set_shader_parameter(&"time", _t)
 		mat.set_shader_parameter(&"big_since", since_big)
 		for n: Node2D in [back, front]:
 			n.position = o
-			n.modulate.a = seen
 			# (the shader moves the mesh, so tell the culling where it can reach)
 			var box: Rect2 = n.get_meta(&"box")
 			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(reach)

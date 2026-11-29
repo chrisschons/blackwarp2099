@@ -2603,3 +2603,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - The stretch fade and solids are unchanged.
 - In the 8000 × 8000 world, 60 tendrils (all fit with seed 2811) give ~7 on screen. Raise `count` for more.
 - F10 dots: each start is ringed in red, each anchor in blue.
+
+## Planet core: tendrils fade as one
+
+- Fading (the stretch fade, and the start fading in) no longer makes each shape see-through, which showed every overlap.
+- Instead the shader drops whole pixels on one screen-fixed halftone grid (45°, `fade_dot` 4 px), the same for every shape. The tendril fades as one, in the game's print look.

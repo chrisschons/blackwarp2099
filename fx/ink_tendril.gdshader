@@ -20,6 +20,11 @@ uniform vec2 delta = vec2(0.0);
 uniform float plane = 0.5;
 uniform float front_parallax = 1.15;
 uniform float root_fade = 0.06;
+// How much of the tendril shows (CoreField's stretch fade) and the halftone it fades through (screen
+// px between dots). Fading drops whole pixels on one screen-fixed dot grid, the same for every
+// shape, so the tendril fades as one (no see-through shapes showing their overlaps).
+uniform float fade = 1.0;
+uniform float fade_dot = 4.0;
 uniform float tear_window = 0.62;
 uniform float tear_band = 0.3;
 uniform float tear_dot = 6.0;
@@ -140,6 +145,13 @@ void fragment() {
 		c.rgb = mix(c.rgb, other, win);
 		c.a = 1.0;
 	}
-	c.a *= smoothstep(0.0, max(root_fade, 1e-4), u_v);
+	float show = fade * smoothstep(0.0, max(root_fade, 1e-4), u_v);
+	if (show < 0.999) {
+		float an = radians(45.0);
+		vec2 hg = mat2(vec2(cos(an), -sin(an)), vec2(sin(an), cos(an))) * FRAGCOORD.xy / fade_dot;
+		if (length(fract(hg) - 0.5) > 0.7072 * sqrt(max(show, 0.0))) {
+			discard;
+		}
+	}
 	COLOR = c;
 }

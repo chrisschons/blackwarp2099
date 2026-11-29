@@ -98,6 +98,8 @@ extends Resource
 ## world px), full up to .x, gone at .y. So it's never shown pulled far out of its shape, and it's
 ## gone long before its anchor's copy flips at the loop's seam.
 @export var max_stretch: Vector2 = Vector2(600, 1300)
+## It fades as one through a halftone (screen px between dots), not see-through.
+@export_range(2, 20, 0.5) var fade_dot: float = 4.0
 ## The shapes in this band of the length make the tendril's solid at the play layer.
 @export var solid_band: Vector2 = Vector2(0.48, 0.52)
 
