@@ -39,15 +39,12 @@ extends Resource
 @export var spacing_ease: Vector2 = Vector2(0.28, 0.40)
 
 @export_group("Size")
-## Radius: start + (end − start) × u + grow × deform (so 120 at the end with these).
-@export_range(1, 200, 0.5) var radius_start: float = 11.0
-@export_range(1, 400, 0.5) var radius_end: float = 95.0
+## Radius: radius_start at the start, radius_plane at the plane (the player layer), radius_end at
+## the end, straight between them, + grow × deform (so 120 at the end with these).
+@export_range(0, 200, 0.5) var radius_start: float = 11.0
+@export_range(0, 400, 0.25) var radius_plane: float = 53.0
+@export_range(0, 400, 0.5) var radius_end: float = 95.0
 @export_range(0, 200, 0.5) var grow: float = 25.0
-## taper on: past the plane the radius eases from what it is there down to taper_to at the end
-## instead (the start to the plane unchanged; grow left out), so the end nearest the screen comes to
-## almost nothing.
-@export var taper: bool = false
-@export_range(0, 200, 0.5) var taper_to: float = 1.5
 ## × (1 + wobble × noise): a swell or pinch every wobble_period (noise steps over wobble_scale per
 ## length), easing out from wobble_settle on so the end lands on the full size.
 @export_range(0, 1, 0.01) var wobble: float = 0.32

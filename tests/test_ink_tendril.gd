@@ -124,11 +124,13 @@ func test_the_blob_wraps_the_plane_shape_and_follows_the_seed() -> void:
 	assert_bool((a.blob as Array)[0] == (c.blob as Array)[0]).is_false()
 
 
-func test_taper_shrinks_only_past_the_plane() -> void:
+func test_radius_runs_start_to_plane_to_end() -> void:
 	var def: InkTendrilDef = InkTendrilDef.new()
-	var plain: InkTendrilDef = InkTendrilDef.new()
-	def.taper = true
-	assert_float(InkTendril.radius_at(0.3, 0.0, def)).is_equal_approx(InkTendril.radius_at(0.3, 0.0, plain), EPS)
-	assert_float(InkTendril.radius_at(def.plane, 0.0, def)).is_equal_approx(InkTendril.radius_at(def.plane, 0.0, plain), EPS)
-	assert_float(InkTendril.radius_at(1.0, 0.0, def)).is_equal_approx(def.taper_to, EPS)
-	assert_float(InkTendril.radius_at(0.75, 0.0, def)).is_less(InkTendril.radius_at(def.plane, 0.0, def))
+	def.grow = 0.0
+	def.radius_start = 30.0
+	def.radius_plane = 80.0
+	def.radius_end = 2.0
+	assert_float(InkTendril.radius_at(0.0, 0.0, def)).is_equal_approx(30.0, EPS)
+	assert_float(InkTendril.radius_at(def.plane * 0.5, 0.0, def)).is_equal_approx(55.0, EPS)
+	assert_float(InkTendril.radius_at(def.plane, 0.0, def)).is_equal_approx(80.0, EPS)
+	assert_float(InkTendril.radius_at(1.0, 0.0, def)).is_equal_approx(2.0, EPS)

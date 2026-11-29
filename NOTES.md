@@ -2666,3 +2666,9 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 ## Planet core: no size wobble
 
 - The core's tendrils have `wobble` 0, so they scale smoothly from start to finish (no random swells or pinches).
+
+## Tendrils: radius at the player layer
+
+- New `radius_plane` in the Size group: the radius at the plane (the player layer). The radius now runs straight from `radius_start` to `radius_plane`, then to `radius_end`, plus `grow` × deform. Its default (53) is the old midpoint, so a def that doesn't set it looks the same.
+- `taper` / `taper_to` are gone, since `radius_plane` covers them. The core has `radius_plane` 75.75 (what it was at the plane), `radius_end` 1.5 and `grow` 0. The bench has `radius_plane` 46.
+- The core's layout is unchanged (same anchors).

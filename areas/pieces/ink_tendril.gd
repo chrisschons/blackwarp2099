@@ -214,10 +214,12 @@ static func deform_at(u: float, def: InkTendrilDef) -> float:
 
 ## The radius at u with wobble noise `wob` (−1..1).
 static func radius_at(u: float, wob: float, def: InkTendrilDef) -> float:
-	var base: float = lerpf(def.radius_start, def.radius_end, u) + def.grow * deform_at(u, def)
-	if def.taper and u > def.plane:
-		var at_plane: float = lerpf(def.radius_start, def.radius_end, def.plane) + def.grow * deform_at(def.plane, def)
-		base = lerpf(at_plane, def.taper_to, (u - def.plane) / maxf(1.0 - def.plane, 1e-4))
+	var base: float
+	if u < def.plane:
+		base = lerpf(def.radius_start, def.radius_plane, u / maxf(def.plane, 1e-4))
+	else:
+		base = lerpf(def.radius_plane, def.radius_end, (u - def.plane) / maxf(1.0 - def.plane, 1e-4))
+	base += def.grow * deform_at(u, def)
 	return base * (1.0 + def.wobble * (1.0 - smoothstep(def.wobble_settle, 1.0, u)) * wob)
 
 
