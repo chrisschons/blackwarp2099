@@ -286,12 +286,39 @@ static func make(seed: int, def: InkTendrilDef, from: Vector2, to: Vector2, wall
 		rs.append(radius_at(u, noise_at(table, u * def.wobble_scale / def.wobble_period), def))
 		for k: int in HARMONICS * 2:
 			coef.append(walk[k] * env * def.deform_amount)
-	var out: Dictionary = { "path": path, "pos": pos, "u": us, "r": rs, "coef": coef }
+	var sc: Dictionary = scatter(seed, pos, us, def)
+	var out: Dictionary = { "path": path, "pos": sc.pos, "u": us, "r": rs, "coef": coef, "skip": sc.skip,
+		"rot": sc.rot, "squash": sc.squash }
 	if def.blob and us.size() > 0:
 		var half: int = plane_index(us, def.plane)
 		out.blob_at = half
 		out.blob_spec = blob_spec(seed, rs[half] * def.blob_size)
 	return out
+
+
+## The last stretch's scatter (its own random numbers, so the rest of the tendril stays as it was):
+## { pos (some slid along the path), skip (dropped), rot, squash } per shape. See InkTendrilDef's End.
+static func scatter(seed: int, pos: PackedVector2Array, us: PackedFloat32Array, def: InkTendrilDef) -> Dictionary:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([seed, "scatter"])
+	var m: int = us.size()
+	var moved: PackedVector2Array = pos.duplicate()
+	var skip: PackedByteArray = PackedByteArray()
+	skip.resize(m)
+	var rot: PackedFloat32Array = PackedFloat32Array()
+	rot.resize(m)
+	var squash: PackedFloat32Array = PackedFloat32Array()
+	squash.resize(m)
+	for i: int in m:
+		if us[i] < def.scatter_from or i == m - 1 or i == 0:
+			continue
+		var t: float = (us[i] - def.scatter_from) / maxf(1.0 - def.scatter_from, 1e-4)
+		skip[i] = 1 if rng.randf() < def.scatter_skip * t else 0
+		var along: Vector2 = (pos[mini(i + 1, m - 1)] - pos[i - 1]).normalized()
+		moved[i] = pos[i] + along * rng.randf_range(-1.0, 1.0) * def.scatter_gap * t * spacing_at(us[i], def)
+		rot[i] = rng.randf() * TAU
+		squash[i] = rng.randf() * def.scatter_squash * t
+	return { "pos": moved, "skip": skip, "rot": rot, "squash": squash }
 
 
 ## The first shape at or past the plane.
@@ -439,7 +466,8 @@ static func blob_contour(balls: Array[Vector3]) -> Array[PackedVector2Array]:
 
 ## A shape's outline: `n` points round `c` at radius r × (1 + Σ a cos kθ + b sin kθ), k 2–6, never
 ## under min_scale × r. `coef` from offset `o` in the packed array.
-static func outline(c: Vector2, r: float, coef: PackedFloat32Array, o: int, n: int, min_scale: float) -> PackedVector2Array:
+static func outline(c: Vector2, r: float, coef: PackedFloat32Array, o: int, n: int, min_scale: float,
+		rot: float = 0.0, squash: float = 0.0) -> PackedVector2Array:
 	var out: PackedVector2Array = PackedVector2Array()
 	out.resize(n)
 	for j: int in n:
@@ -448,7 +476,8 @@ static func outline(c: Vector2, r: float, coef: PackedFloat32Array, o: int, n: i
 		for k: int in HARMONICS:
 			var hk: float = (k + 2) * th
 			m += coef[o + k * 2] * cos(hk) + coef[o + k * 2 + 1] * sin(hk)
-		out[j] = c + Vector2.from_angle(th) * r * maxf(m, min_scale)
+		var q: Vector2 = Vector2.from_angle(th) * r * maxf(m, min_scale)
+		out[j] = c + (Vector2(q.x * (1.0 + squash), q.y * (1.0 - squash)).rotated(rot) if squash > 0.0 or rot != 0.0 else q)
 	return out
 
 
@@ -474,6 +503,9 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 	var m: int = us.size()
 	var stop: int = m if to < 0 else mini(to, m)
 	var tears: PackedFloat32Array = tear_levels(m, def)
+	var skips: PackedByteArray = s.get("skip", PackedByteArray())
+	var rots: PackedFloat32Array = s.get("rot", PackedFloat32Array())
+	var squashes: PackedFloat32Array = s.get("squash", PackedFloat32Array())
 	var custom: PackedFloat32Array = PackedFloat32Array()
 	var verts: PackedVector2Array = PackedVector2Array()
 	var cols: PackedColorArray = PackedColorArray()
@@ -491,7 +523,10 @@ static func mesh_of(s: Dictionary, def: InkTendrilDef, white: bool, from: int = 
 		var lw: float = (def.cap_line if last else def.line_width) * 0.5
 		var round_shape: bool = us[i] < def.deform_from
 		var n: int = points_for(rs[i] + lw, round_shape, def)
-		var ring: PackedVector2Array = outline(pos[i], rs[i], coef, i * HARMONICS * 2, n, def.min_scale)
+		if skips.size() > i and skips[i] != 0:
+			continue
+		var ring: PackedVector2Array = outline(pos[i], rs[i], coef, i * HARMONICS * 2, n, def.min_scale,
+			rots[i] if rots.size() > i else 0.0, squashes[i] if squashes.size() > i else 0.0)
 		for pass_i: int in 2:
 			var grow_by: float = lw if pass_i == 0 else -lw
 			var col: Color = lc if pass_i == 0 else fc

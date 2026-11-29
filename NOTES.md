@@ -2684,3 +2684,12 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - The edge and outline are worked out per pixel (field capped flat inside, so no marks at the balls' middles).
 - `InkTendril.blob_spec` holds the seeded balls as (angle, distance, radius, phase). `blob_contour` stays for tests.
 - Bench: the tendril draws its back mesh, then the blob, then its front mesh. Core: each tendril has a blob drawer on its anchor, just under its front.
+
+## Tendrils: a broken-up last stretch, ink off the end
+
+- New End group on InkTendrilDef. From `scatter_from` (0.8) on, more and more toward the end:
+  - shapes go missing (up to `scatter_skip` 0.35 at the end);
+  - shapes slide along the path (± `scatter_gap` 0.5 of the spacing, so the gaps vary);
+  - shapes squash (up to `scatter_squash` 0.35) and turn any way.
+- The last shape stays. The scatter has its own random numbers, so the rest of each tendril (and the core's layout) is unchanged. Set `scatter_from` to 1 for none.
+- In the core, the last shape gives off ink (`end_ink`, `content/core/ink_end.tres`): 4 drops a second instead of the seep's 24. They're bigger (5–10), slower (8–30 px/s) and last longer (2.5–4 s), and follow the end as it sways.

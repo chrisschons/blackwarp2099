@@ -564,7 +564,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["back", "front", "tear", "seep", "blob"]:
+		for k: String in ["back", "front", "tear", "seep", "blob", "end_ink"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -589,6 +589,15 @@ func _make_tendrils() -> void:
 				t.tear = _end_tear(t)
 			if tendrils.seep != null:
 				t.seep = _seep(t)
+			if tendrils.end_ink != null:
+				var e: AmbientEffect = AmbientEffect.new()
+				e.name = "EndInk"
+				e.effect = tendrils.end_ink
+				e.cap = tendrils.end_ink_cap
+				e.hit_solids = false
+				e.z_as_relative = false
+				add_child(e, false, INTERNAL_MODE_BACK)
+				t.end_ink = e
 			_tends.append(t)
 	_big_rng.seed = hash([seed, "big"])
 	_big_wait = pulse.next_big(_big_rng) if pulse != null else 0.0
@@ -689,7 +698,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		t.was_seen = seen > 0.0
 		back.visible = show
 		front.visible = show
-		for k: String in ["tear", "seep", "blob"]:
+		for k: String in ["tear", "seep", "blob", "end_ink"]:
 			var n: Node2D = t.get(k)
 			if n != null:
 				n.visible = show
@@ -709,8 +718,11 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			var box: Rect2 = n.get_meta(&"box")
 			var moved: Rect2 = box.merge(Rect2(box.position + d * tendrils.front_parallax, box.size)).grow(reach)
 			RenderingServer.canvas_item_set_custom_rect(n.get_canvas_item(), true, moved)
-		if t.get("tear") != null:
-			(t.tear as Node2D).position = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
+		if t.get("tear") != null or t.get("end_ink") != null:
+			var end: Vector2 = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
+			for k: String in ["tear", "end_ink"]:
+				if t.get(k) != null:
+					(t[k] as Node2D).position = end
 		if t.get("blob") != null:
 			(t.blob as Node2D).position = a
 		if t.get("seep") != null:
@@ -730,8 +742,9 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		(t.front as Node2D).z_index = Z_FRONT + k * 3 + 1
 		if t.get("seep") != null:
 			(t.seep as Node2D).z_index = (t.back as Node2D).z_index
-		if t.get("tear") != null:
-			(t.tear as Node2D).z_index = Z_FRONT + k * 3 + 2
+		for n: String in ["tear", "end_ink"]:
+			if t.get(n) != null:
+				(t[n] as Node2D).z_index = Z_FRONT + k * 3 + 2
 
 
 # ---------------- the depth projection (shared with the tendrils) ----------------

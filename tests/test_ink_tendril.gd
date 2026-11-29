@@ -139,3 +139,27 @@ func test_radius_runs_start_to_plane_to_end() -> void:
 	assert_float(InkTendril.radius_at(def.plane * 0.5, 0.0, def)).is_equal_approx(55.0, EPS)
 	assert_float(InkTendril.radius_at(def.plane, 0.0, def)).is_equal_approx(80.0, EPS)
 	assert_float(InkTendril.radius_at(1.0, 0.0, def)).is_equal_approx(2.0, EPS)
+
+
+func test_scatter_only_breaks_up_the_last_stretch() -> void:
+	var def: InkTendrilDef = InkTendrilDef.new()
+	var a: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	var b: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	assert_array(a.pos).is_equal(b.pos)
+	assert_array(a.skip).is_equal(b.skip)
+	var us: PackedFloat32Array = a.u
+	var skip: PackedByteArray = a.skip
+	var squash: PackedFloat32Array = a.squash
+	var m: int = us.size()
+	var dropped: int = 0
+	for i: int in m:
+		if us[i] < def.scatter_from:
+			assert_int(skip[i]).is_equal(0)
+			assert_float(squash[i]).is_equal(0.0)
+		dropped += skip[i]
+	assert_int(skip[m - 1]).is_equal(0)
+	assert_int(dropped).is_greater(0)
+	def.scatter_from = 1.0
+	var c: Dictionary = InkTendril.make(12, def, FROM, TO, WALLS)
+	for k: int in (c.skip as PackedByteArray):
+		assert_int(k).is_equal(0)

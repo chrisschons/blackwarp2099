@@ -64,6 +64,20 @@ extends Resource
 ## × the harmonics (1: step 18's lumpy end; less is calmer).
 @export_range(0, 2, 0.01) var deform_amount: float = 1.0
 
+@export_group("End")
+## The last stretch (from scatter_from of the length on), more and more toward the end: shapes go
+## missing (up to scatter_skip of them at the end), slide along the path (± scatter_gap of the
+## spacing, so the gaps vary), squash (up to scatter_squash) and turn any way. The last shape stays.
+## scatter_from 1: none.
+@export_range(0, 1, 0.01) var scatter_from: float = 0.8
+@export_range(0, 1, 0.01) var scatter_skip: float = 0.35
+@export_range(0, 2, 0.01) var scatter_gap: float = 0.5
+@export_range(0, 0.8, 0.01) var scatter_squash: float = 0.35
+## In the core: an ink effect on the last shape (fewer, bigger, slower, longer-lived drops than the
+## seep; empty: none).
+@export var end_ink: EffectDef = preload("res://content/core/ink_end.tres")
+@export_range(1, 500) var end_ink_cap: int = 30
+
 @export_group("Look")
 @export var fill: Color = Color.BLACK
 ## Outline colour and width (px); white_lines swaps to line_white (the target look).
