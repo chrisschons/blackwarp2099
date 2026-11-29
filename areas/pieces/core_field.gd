@@ -54,6 +54,13 @@ signal big_pulse
 		veil = v
 		if _veil != null:
 			_veil.queue_redraw()
+## Another at the cutoff (where the tendrils' start fade ends and their ink seeps out): over the
+## globe and the faded starts, under the rest of the back halves and the seeping ink. Alpha 0: none.
+@export var cut_veil: Color = Color(1.0, 0.82, 0.9, 0.35):
+	set(v):
+		cut_veil = v
+		if _cut_veil != null:
+			_cut_veil.queue_redraw()
 
 @export_group("Landmarks")
 ## The pool of terrain chunks (TerrainPiece scenes); collision is taken off (decor only).
@@ -149,6 +156,7 @@ var _frame: int = 0
 var place_usec: int = 0
 var drawn: int = 0
 var _veil: Node2D  ## the veil at the player layer (follows the camera)
+var _cut_veil: Node2D  ## the veil at the cutoff
 
 
 func _ready() -> void:
@@ -374,6 +382,7 @@ func _place_all() -> void:
 	_frame += 1
 	if _veil != null:
 		_veil.position = c
+		_cut_veil.position = c
 	_place_tendrils(c, v, size, looping)
 	if _debug != null and _debug.visible:
 		_debug.queue_redraw()
@@ -462,15 +471,23 @@ func _apply_crossings() -> void:
 # ---------------- debug views ----------------
 
 ## The veil: one big rect just over the tendrils' back halves (Z_BEHIND) and under the play layer.
+## And the cutoff's under the back halves (its z is set with them, _place_tendrils).
 func _make_veil() -> void:
-	_veil = Node2D.new()
-	_veil.name = "Veil"
-	_veil.z_as_relative = false
+	_veil = _veil_node("Veil", func() -> Color: return veil)
 	_veil.z_index = Z_BEHIND
-	_veil.draw.connect(func() -> void:
-		if veil.a > 0.0:
-			_veil.draw_rect(Rect2(-20000, -20000, 40000, 40000), veil))
-	add_child(_veil, false, INTERNAL_MODE_BACK)
+	_cut_veil = _veil_node("CutVeil", func() -> Color: return cut_veil)
+
+
+func _veil_node(label: String, col: Callable) -> Node2D:
+	var n: Node2D = Node2D.new()
+	n.name = label
+	n.z_as_relative = false
+	n.draw.connect(func() -> void:
+		var c: Color = col.call()
+		if c.a > 0.0:
+			n.draw_rect(Rect2(-20000, -20000, 40000, 40000), c))
+	add_child(n, false, INTERNAL_MODE_BACK)
+	return n
 
 
 func _make_debug() -> void:
@@ -564,7 +581,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["back", "front", "tear", "seep", "blob", "end_ink"]:
+		for k: String in ["root", "back", "front", "tear", "seep", "blob", "end_ink"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -578,7 +595,10 @@ func _make_tendrils() -> void:
 			mat.set_shader_parameter(&"side", t.side)
 			t.mat = mat
 			var half: int = t.half
-			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, half), mat, "InkBack")
+			# (the faded start up to the cutoff, then the rest of the back half: the cut veil goes between)
+			var cut: int = mini(CoreInk.cut_index(t, tendrils), half)
+			t.root = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, cut), mat, "InkRoot")
+			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, cut, half), mat, "InkBack")
 			t.front = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, half), mat, "InkFront")
 			if (t.s as Dictionary).has("blob_spec"):
 				var b: Node2D = InkTendril.blob_drawer(tendrils, t.s.blob_spec, true)
@@ -698,6 +718,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		t.was_seen = seen > 0.0
 		back.visible = show
 		front.visible = show
+		(t.root as Node2D).visible = show
 		for k: String in ["tear", "seep", "blob", "end_ink"]:
 			var n: Node2D = t.get(k)
 			if n != null:
@@ -712,7 +733,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		mat.set_shader_parameter(&"fade", seen)
 		mat.set_shader_parameter(&"time", _t)
 		mat.set_shader_parameter(&"big_since", since_big)
-		for n: Node2D in [back, front]:
+		for n: Node2D in [t.root as Node2D, back, front]:
 			n.position = o
 			# (the shader moves the mesh, so tell the culling where it can reach)
 			var box: Rect2 = n.get_meta(&"box")
@@ -732,9 +753,14 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		order.append([c.distance_squared_to(a), t])
 		drawn += 1
 	order.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
+	# (behind the play layer, from the back: the faded starts, the cut veil, the rest of the back halves
+	# with their seeping ink, then the veil)
+	if _cut_veil != null:
+		_cut_veil.z_index = Z_BEHIND - order.size() - 1
 	for k: int in order.size():
 		var t: Dictionary = order[k][1]
 		(t.back as Node2D).z_index = Z_BEHIND - order.size() + k
+		(t.root as Node2D).z_index = Z_BEHIND - order.size() * 2 - 1 + k
 		# (each tendril's front, then its end's tear over it (its seeping ink with its back half), nearer
 		# ones on top)
 		if t.get("blob") != null:

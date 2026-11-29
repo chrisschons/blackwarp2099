@@ -2693,3 +2693,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - shapes squash (up to `scatter_squash` 0.35) and turn any way.
 - The last shape stays. The scatter has its own random numbers, so the rest of each tendril (and the core's layout) is unchanged. Set `scatter_from` to 1 for none.
 - In the core, the last shape gives off ink (`end_ink`, `content/core/ink_end.tres`): 4 drops a second instead of the seep's 24. They're bigger (5–10), slower (8–30 px/s) and last longer (2.5–4 s), and follow the end as it sways.
+
+## Planet core: a second veil at the cutoff
+
+- The cutoff is where a tendril's start fade ends (`root_fade`) and its ink seeps out. CoreField now draws a second veil there (`cut_veil`, the same light pink at 0.35; alpha 0 turns it off).
+- Each back half is split at the cutoff into two drawers: its faded start ("InkRoot") and the rest. Behind the play layer the order, from the back, is: globe, faded starts, cut veil, rest of the back halves with their seeping ink, player-layer veil.
