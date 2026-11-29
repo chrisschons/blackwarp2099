@@ -141,6 +141,11 @@ extends Resource
 ## AmbientEffect on each, far back with it; empty: none).
 @export var seep: EffectDef = preload("res://content/core/ink_seep.tres")
 @export_range(1, 500) var seep_cap: int = 60
+## A black metablob there too (animated like the pink one, its own seeded balls): cut_blob_size ×
+## the cutoff shape's radius, filled cut_blob_color, no outline.
+@export var cut_blob: bool = true
+@export var cut_blob_color: Color = Color.BLACK
+@export_range(0.1, 6, 0.05) var cut_blob_size: float = 1.0
 
 @export_group("Tear")
 ## The end is a warp tear (PC8): the last shape at full strength, the tear_before shapes before it

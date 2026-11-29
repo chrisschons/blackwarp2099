@@ -581,7 +581,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["root", "back", "front", "tear", "seep", "blob", "end_ink"]:
+		for k: String in ["root", "back", "front", "tear", "seep", "blob", "end_ink", "cut_blob"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -607,6 +607,14 @@ func _make_tendrils() -> void:
 				t.blob = b
 			if tendrils.tear_piece:
 				t.tear = _end_tear(t)
+			if tendrils.cut_blob:
+				var rs: PackedFloat32Array = t.s.r
+				var spec: Array[Vector4] = InkTendril.blob_spec(t.seed, rs[CoreInk.cut_index(t, tendrils)] * tendrils.cut_blob_size, "cut")
+				var cb: Node2D = InkTendril.blob_drawer(tendrils, spec, true, tendrils.cut_blob_color, 0.0)
+				cb.name = "CutBlob"
+				cb.z_as_relative = false
+				add_child(cb, false, INTERNAL_MODE_BACK)
+				t.cut_blob = cb
 			if tendrils.seep != null:
 				t.seep = _seep(t)
 			if tendrils.end_ink != null:
@@ -719,7 +727,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		back.visible = show
 		front.visible = show
 		(t.root as Node2D).visible = show
-		for k: String in ["tear", "seep", "blob", "end_ink"]:
+		for k: String in ["tear", "seep", "blob", "end_ink", "cut_blob"]:
 			var n: Node2D = t.get(k)
 			if n != null:
 				n.visible = show
@@ -746,8 +754,11 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 					(t[k] as Node2D).position = end
 		if t.get("blob") != null:
 			(t.blob as Node2D).position = a
-		if t.get("seep") != null:
-			(t.seep as Node2D).position = CoreInk.shape_at(t, CoreInk.cut_index(t, tendrils), o, d, tendrils, pulse, _t, since_big)
+		if t.get("seep") != null or t.get("cut_blob") != null:
+			var cut_at: Vector2 = CoreInk.shape_at(t, CoreInk.cut_index(t, tendrils), o, d, tendrils, pulse, _t, since_big)
+			for k: String in ["seep", "cut_blob"]:
+				if t.get(k) != null:
+					(t[k] as Node2D).position = cut_at
 		if not show:
 			continue
 		order.append([c.distance_squared_to(a), t])
@@ -766,8 +777,9 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		if t.get("blob") != null:
 			(t.blob as Node2D).z_index = Z_FRONT + k * 3
 		(t.front as Node2D).z_index = Z_FRONT + k * 3 + 1
-		if t.get("seep") != null:
-			(t.seep as Node2D).z_index = (t.back as Node2D).z_index
+		for n: String in ["cut_blob", "seep"]:
+			if t.get(n) != null:
+				(t[n] as Node2D).z_index = (t.back as Node2D).z_index
 		for n: String in ["tear", "end_ink"]:
 			if t.get(n) != null:
 				(t[n] as Node2D).z_index = Z_FRONT + k * 3 + 2

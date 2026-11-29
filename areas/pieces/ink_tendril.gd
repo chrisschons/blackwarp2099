@@ -334,9 +334,9 @@ static func plane_index(us: PackedFloat32Array, plane: float) -> int:
 ## The metablob's balls for a shape of radius r, from the tendril's seed: (angle, distance, radius,
 ## phase) each, the first on the shape (1.5 r), then 5 of 0.6–1.0 r spread evenly round it (± 0.4
 ## rad), 1.6–2.4 r out. fx/ink_blob.gdshader drifts them round from there.
-static func blob_spec(seed: int, r: float) -> Array[Vector4]:
+static func blob_spec(seed: int, r: float, salt: String = "blob") -> Array[Vector4]:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = hash([seed, "blob"])
+	rng.seed = hash([seed, salt])
 	var out: Array[Vector4] = [Vector4(0.0, 0.0, r * 1.5, 0.0)]
 	var a0: float = rng.randf() * TAU
 	for k: int in 5:
@@ -365,7 +365,8 @@ static func blob_extent(spec: Array[Vector4], motion: float) -> float:
 
 
 ## The material that draws a tendril's animated blob (fx/ink_blob.gdshader).
-static func blob_material(def: InkTendrilDef, spec: Array[Vector4], white: bool) -> ShaderMaterial:
+static func blob_material(def: InkTendrilDef, spec: Array[Vector4], white: bool, fill: Color = Color(0, 0, 0, 0),
+		line_width: float = -1.0) -> ShaderMaterial:
 	var mat: ShaderMaterial = ShaderMaterial.new()
 	mat.shader = BLOB_SHADER
 	var packed: PackedVector4Array = PackedVector4Array()
@@ -375,17 +376,19 @@ static func blob_material(def: InkTendrilDef, spec: Array[Vector4], white: bool)
 	mat.set_shader_parameter(&"balls", packed)
 	mat.set_shader_parameter(&"speed", def.blob_speed)
 	mat.set_shader_parameter(&"motion", def.blob_motion)
-	mat.set_shader_parameter(&"fill", def.blob_color)
+	mat.set_shader_parameter(&"fill", def.blob_color if fill.a <= 0.0 else fill)
 	mat.set_shader_parameter(&"line", def.line_white if white else def.line)
-	mat.set_shader_parameter(&"line_width", def.blob_line)
+	mat.set_shader_parameter(&"line_width", def.blob_line if line_width < 0.0 else line_width)
 	return mat
 
 
-## A node that draws a blob (spec, at its own origin) with blob_material.
-static func blob_drawer(def: InkTendrilDef, spec: Array[Vector4], white: bool) -> Node2D:
+## A node that draws a blob (spec, at its own origin) with blob_material (fill / line_width: the
+## def's blob_color / blob_line when not given).
+static func blob_drawer(def: InkTendrilDef, spec: Array[Vector4], white: bool, fill: Color = Color(0, 0, 0, 0),
+		line_width: float = -1.0) -> Node2D:
 	var n: Node2D = Node2D.new()
 	n.name = "Blob"
-	n.material = blob_material(def, spec, white)
+	n.material = blob_material(def, spec, white, fill, line_width)
 	var e: float = blob_extent(spec, def.blob_motion)
 	n.draw.connect(func() -> void: n.draw_rect(Rect2(-e, -e, e * 2.0, e * 2.0), Color.WHITE))
 	return n

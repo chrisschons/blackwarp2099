@@ -2703,3 +2703,9 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - The start fade's halftone dots now sit on a grid fixed in the world (`fade_world`, on; `fade_dot` 4 is now world px). So they move with the world as you fly instead of staying put on the screen. Off brings back the screen grid.
 - A grid on each tendril's own shape (before the parallax) was tried first. It broke the dots into flakes, because each stacked shape is shifted by a different amount.
+
+## Planet core: black metablobs at the cutoff
+
+- Each tendril now has a black metablob at its cutoff, with the seeping ink. It's animated like the pink one, from its own seeded balls (`InkTendril.blob_spec(seed, r, "cut")`).
+- Its size is `cut_blob_size` (1.0) × the cutoff shape's radius, filled `cut_blob_color` (black), with no outline; `cut_blob` turns it off.
+- It draws with the tendril's back half, over the cut veil.
