@@ -2662,3 +2662,7 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - New `taper` / `taper_to` on InkTendrilDef. With `taper` on, the radius past the plane eases from what it is there down to `taper_to` (1.5) at the end, leaving out `grow`. The start-to-plane sizes are unchanged.
 - The core's `tendrils.tres` turns it on, so the ends nearest the screen come to almost nothing. The bench is unchanged.
+
+## Planet core: no size wobble
+
+- The core's tendrils have `wobble` 0, so they scale smoothly from start to finish (no random swells or pinches).
