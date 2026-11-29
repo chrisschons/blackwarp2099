@@ -49,7 +49,8 @@ To make a room (a one-screen interior): turn on lock_camera, set size to one scr
 Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
 script = ExtResource("1_x187n")
 id = &"biome-ocean"
-size = Vector2(2600, 1400)
+size = Vector2(4000, 1400)
+view = 800.0
 atmosphere = SubResource("Resource_idf1s")
 wind_strength = 40.0
 gust_strength = 0.3
@@ -76,6 +77,7 @@ script = ExtResource("4_hmkgt")
 [node name="FarSea" type="Node2D" parent="Layers/-1000 backdrop" unique_id=874509991]
 editor_description = "The far sea: open water seen from far off (surface, streaks, the sun's or moon's glitter path). The -1000 sky's horizon_anchor; the UnderwaterBackdrop and the near Water in 200 cover it below."
 script = ExtResource("21_fsea")
+right = 4800.0
 surface_y = 826.0
 depth = 181.0
 gradient = SubResource("Gradient_158mj")
@@ -101,40 +103,62 @@ z_index = -199
 script = ExtResource("4_hmkgt")
 
 [node name="BigBgHead3" type="Sprite2D" parent="Layers/-600" unique_id=1600051461]
-position = Vector2(2289.7104, 729.68146)
+position = Vector2(2953.5618, 638.826)
 rotation = 3.1415925
-scale = Vector2(0.2122862, -0.21243566)
+scale = Vector2(0.30213434, -0.30234706)
 texture = ExtResource("9_m8w4v")
 
-[node name="UnderwaterBackdrop" type="Node2D" parent="Layers/-600" unique_id=596621872]
+[node name="UnderwaterBackdrop" type="Node2D" parent="Layers/-600/BigBgHead3" unique_id=596621872]
 process_priority = 1001
 editor_description = "Deep water seen from below: covers the far sea's horizon and the sky under the near Water's surface; the layers in front (-600 and nearer) still show over it."
-scale = Vector2(1, 0.99999994)
+position = Vector2(7694.883, -2112.8909)
+rotation = 3.1415925
+scale = Vector2(3.309786, -3.307457)
 script = ExtResource("20_wbd")
-water = NodePath("../../200/Water")
+water = NodePath("../../../200/Water")
 gradient = SubResource("Gradient_under")
 
-[node name="BigBgHead2" type="Sprite2D" parent="Layers/-600" unique_id=205822794]
-position = Vector2(1276.4663, 901.21533)
-scale = Vector2(0.5317827, 0.5317827)
-texture = ExtResource("9_mqnuf")
+[node name="Bone3" type="Sprite2D" parent="Layers/-600" unique_id=1167029996]
+position = Vector2(1635.2166, 1416.6946)
+rotation = 0.4188791
+scale = Vector2(0.6829378, 0.6829378)
+texture = ExtResource("10_mqnuf")
+
+[node name="Bone4" type="Sprite2D" parent="Layers/-600" unique_id=178566099]
+position = Vector2(3727.0002, 1008.00037)
+rotation = -2.4783676
+scale = Vector2(0.6829377, 0.6829377)
+texture = ExtResource("10_mqnuf")
 
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
 script = ExtResource("4_hmkgt")
 
-[node name="BigBgHead1" type="Sprite2D" parent="Layers/-300" unique_id=762023855]
-position = Vector2(1278.7958, 900.25385)
-scale = Vector2(0.4892915, 0.4892915)
-texture = ExtResource("9_m8w4v")
+[node name="BigBgHead2" type="Sprite2D" parent="Layers/-300" unique_id=205822794]
+position = Vector2(2443.9998, 909.2152)
+scale = Vector2(0.5317826, 0.5317826)
+texture = ExtResource("9_mqnuf")
+
+[node name="BigBgHead3" type="Sprite2D" parent="Layers/-300" unique_id=1181345456]
+position = Vector2(198.80084, 909.2152)
+rotation = -3.1415925
+scale = Vector2(0.532, -0.532)
+texture = ExtResource("9_mqnuf")
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197
 script = ExtResource("4_hmkgt")
 
 [node name="Bone2" type="Sprite2D" parent="Layers/-100" unique_id=118833710]
-position = Vector2(292.38446, 1114.9669)
-scale = Vector2(0.6073531, 0.6073531)
+position = Vector2(1026.5442, 902.53656)
+rotation = 0.4188791
+scale = Vector2(0.6829378, 0.6829378)
+texture = ExtResource("10_mqnuf")
+
+[node name="Bone3" type="Sprite2D" parent="Layers/-100" unique_id=988861479]
+position = Vector2(1026.5442, 902.53656)
+rotation = 0.4188791
+scale = Vector2(0.6829378, 0.6829378)
 texture = ExtResource("10_mqnuf")
 
 [node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
@@ -143,11 +167,31 @@ script = ExtResource("4_hmkgt")
 true_depth = true
 
 [node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=1882070094]
-position = Vector2(1501.9907, 1438.4763)
-rotation = -0.15707965
+position = Vector2(507.28796, 1399.4087)
+rotation = -0.017453292
 scale = Vector2(0.49999994, 0.49999994)
-color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(0, 0, 1182.1599, -156.99512, 2400, 0, 2400, 40, 2102, 37, 2053.4507, 34.20175, 1906.4316, 19.974854, 283.83447, 39.721832, 0, 40, 0, 16.408508)
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(0, 0, 1182.1599, -156.99512, 2400, 0, 2400, 40, 2102, 37, 2053.4507, 34.20175, 1906.4316, 19.974854, 988.8285, -12.691895, 283.83447, 39.721832, 0, 40, 0, 16.408508)
+script = ExtResource("5_ggqer")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=917356522]
+position = Vector2(2831.7368, 1399.4086)
+rotation = -0.017453292
+scale = Vector2(0.49999988, 0.49999988)
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(0, 0, 1182.1599, -156.99512, 2400, 0, 2400, 40, 2102, 37, 2053.4507, 34.20175, 1906.4316, 19.974854, 988.8285, -12.691895, 283.83447, 39.721832, 0, 40, 0, 16.408508)
+script = ExtResource("5_ggqer")
+solid = true
+outlined = true
+
+[node name="Shape2" type="Polygon2D" parent="Layers/0 play" unique_id=35632685]
+position = Vector2(1620.3174, 1399.4084)
+rotation = -0.017453292
+scale = Vector2(0.49999982, 0.49999982)
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(0, 0, 1182.1599, -156.99512, 2400, 0, 2400, 40, 2102, 37, 2053.4507, 34.20175, 1906.4316, 19.974854, 988.8285, -12.691895, 283.83447, 39.721832, 0, 40, 0, 16.408508)
 script = ExtResource("5_ggqer")
 solid = true
 outlined = true
@@ -156,20 +200,45 @@ outlined = true
 z_index = 200
 script = ExtResource("4_hmkgt")
 
+[node name="BigBgHead1" type="Sprite2D" parent="Layers/200" unique_id=762023855]
+position = Vector2(2440.9995, 900.25385)
+scale = Vector2(0.4892915, 0.4892915)
+texture = ExtResource("9_m8w4v")
+
+[node name="BigBgHead2" type="Sprite2D" parent="Layers/200" unique_id=1300395951]
+position = Vector2(195.8006, 900.25385)
+scale = Vector2(-0.489, 0.489)
+texture = ExtResource("9_m8w4v")
+
 [node name="Bone1" type="Sprite2D" parent="Layers/200" unique_id=1895413667]
-position = Vector2(491.00003, 956)
-scale = Vector2(0.6073531, 0.6073531)
+position = Vector2(1160.9008, 913.1623)
+rotation = 0.4188791
+scale = Vector2(0.6829378, 0.6829378)
+texture = ExtResource("12_4v7wh")
+
+[node name="Bone2" type="Sprite2D" parent="Layers/200" unique_id=621153910]
+position = Vector2(3770.8186, 1224.2931)
+rotation = 0.41887906
+scale = Vector2(0.6829377, 0.6829377)
+texture = ExtResource("12_4v7wh")
+
+[node name="Bone3" type="Sprite2D" parent="Layers/200" unique_id=1835090494]
+position = Vector2(3126.1726, 1376.5013)
+rotation = -1.8325958
+scale = Vector2(0.68293756, 0.68293756)
 texture = ExtResource("12_4v7wh")
 
 [node name="Water" type="Node2D" parent="Layers/200" unique_id=32838484]
-position = Vector2(1.0866193, 825.7456)
-scale = Vector2(2.6211736, 1.9208394)
+position = Vector2(1.0866193, 817.74567)
 script = ExtResource("15_4v7wh")
+right = 5242.347240447998
+depth = 576.2518286705017
 deep_at = 268.0
 halftone_angle = 26.0
-tone_noise_size = 212.0
-tone_noise_speed = 0.115
-halftone_size = 3.0
+tone_noise = 0.33
+tone_noise_size = 382.0
+tone_noise_speed = 0.085
+halftone_size = 6.5
 clear_deep = 0.22
 film_depth = 32.0
 metadata/_custom_type_script = "uid://b2e14mm6adrum"
@@ -180,34 +249,47 @@ script = ExtResource("4_hmkgt")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1700131071]
-position = Vector2(200, 600)
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=2118280135]
+position = Vector2(200.00003, 360.56378)
+scale = Vector2(1.0000001, 1.0000001)
 script = ExtResource("6_md8i7")
 
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=1665134661]
+[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=817259605]
 position = Vector2(2300, 777)
 script = ExtResource("6_md8i7")
 id = &"from-rail"
 face = -1
 
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1411784446]
-position = Vector2(2400, 200)
+[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1149426970]
+position = Vector2(3800, 200)
 script = ExtResource("18_glx7m")
 to = &"rail"
 at = &"from-biome-ocean"
 size = Vector2(200, 1000)
 
-[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=878270330]
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=1095194779]
 position = Vector2(2093, 300)
 script = ExtResource("6_md8i7")
 id = &"from-skyway"
 
-[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=498511665]
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=2007743443]
 position = Vector2(200, 0)
 script = ExtResource("18_glx7m")
 to = &"skyway"
 at = &"from-biome-ocean"
-size = Vector2(2200, 200)
+size = Vector2(3600, 200)
+
+[node name="Entrance_from_rail_2" type="Node2D" parent="Pieces" unique_id=1175629492]
+position = Vector2(3995, 884)
+script = ExtResource("6_md8i7")
+id = &"from-rail-2"
+
+[node name="Exit_rail_2" type="Node2D" parent="Pieces" unique_id=1610163635]
+position = Vector2(3233, 1014)
+script = ExtResource("18_glx7m")
+to = &"rail-2"
+at = &"from-biome-ocean"
+door = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

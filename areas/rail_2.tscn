@@ -1,0 +1,106 @@
+[gd_scene format=3 uid="uid://btfl7wl3crhi8"]
+
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_vuq7b"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_dfu6i"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_dv7ji"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_2ho67"]
+[ext_resource type="Texture2D" uid="uid://du0m5h183xnpe" path="res://img/backdrops/art8.png" id="4_vuq7b"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_aoq5d"]
+[ext_resource type="Script" uid="uid://b2e14mm6adrum" path="res://areas/pieces/water.gd" id="6_dv7ji"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_3e4o4"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_dfu6i"]
+[ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="10_2ho67"]
+
+[sub_resource type="Resource" id="Resource_idf1s"]
+script = ExtResource("2_dfu6i")
+
+[node name="rail_2" type="Node2D" unique_id=1343575783]
+editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200).
+Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
+script = ExtResource("1_vuq7b")
+id = &"rail-2"
+title = "rail-2"
+size = Vector2(7200, 2100)
+atmosphere = SubResource("Resource_idf1s")
+
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
+layer = -10
+script = ExtResource("3_dv7ji")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+texture = ExtResource("4_vuq7b")
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
+z_index = -200
+script = ExtResource("4_2ho67")
+
+[node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
+z_index = -199
+script = ExtResource("4_2ho67")
+
+[node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -198
+script = ExtResource("4_2ho67")
+
+[node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
+z_index = -197
+script = ExtResource("4_2ho67")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+z_index = -60
+script = ExtResource("4_2ho67")
+true_depth = true
+
+[node name="-10" type="Node2D" parent="Layers" unique_id=842933493]
+z_index = 200
+script = ExtResource("4_2ho67")
+
+[node name="float_rock_002" parent="Layers/-10" unique_id=1263405006 instance=ExtResource("10_2ho67")]
+position = Vector2(1095, 706)
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("4_2ho67")
+
+[node name="Water" type="Node2D" parent="Layers/200" unique_id=494929445]
+position = Vector2(1.0866193, 1794.0942)
+script = ExtResource("6_dv7ji")
+right = 7216.367
+deep_at = 268.0
+halftone_angle = 26.0
+tone_noise_size = 212.0
+tone_noise_speed = 0.115
+halftone_size = 3.0
+clear_deep = 0.22
+film_depth = 32.0
+metadata/_custom_type_script = "uid://b2e14mm6adrum"
+
+[node name="600" type="Node2D" parent="Layers" unique_id=141837405]
+z_index = 201
+script = ExtResource("4_2ho67")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=195071818]
+position = Vector2(383, 1618)
+script = ExtResource("6_aoq5d")
+
+[node name="Entrance_from_biome_ocean" type="Node2D" parent="Pieces" unique_id=1059985153]
+position = Vector2(300, 964)
+script = ExtResource("6_aoq5d")
+id = &"from-biome-ocean"
+
+[node name="Exit_biome_ocean" type="Node2D" parent="Pieces" unique_id=121983867]
+position = Vector2(0, 200)
+script = ExtResource("7_dfu6i")
+to = &"biome-ocean"
+at = &"from-rail-2"
+size = Vector2(200, 1700)
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_3e4o4")]

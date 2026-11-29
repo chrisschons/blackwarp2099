@@ -12,9 +12,10 @@
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/terrain/float_rock_001.tscn" id="11_r1"]
 [ext_resource type="PackedScene" uid="uid://mi6ca7ld42bb" path="res://areas/terrain/float_rock_002.tscn" id="12_r2"]
 [ext_resource type="PackedScene" uid="uid://b4g0h3dl6wnx8" path="res://areas/terrain/float_rock_005.tscn" id="13_r5"]
-[ext_resource type="Resource" path="res://content/core/tendrils.tres" id="14_tend"]
-[ext_resource type="Resource" path="res://content/core/pulse.tres" id="15_pulse"]
+[ext_resource type="Resource" uid="uid://d33vrujwpu20h" path="res://content/core/tendrils.tres" id="14_tend"]
+[ext_resource type="Resource" uid="uid://c8815jhe6xirl" path="res://content/core/pulse.tres" id="15_pulse"]
 [ext_resource type="Script" uid="uid://dqjjflmtnaguq" path="res://areas/pieces/core_globe.gd" id="16_globe"]
+[ext_resource type="Resource" path="res://content/music/shadow_mesa.tres" id="17_music"]
 
 [sub_resource type="Resource" id="Resource_core_air"]
 script = ExtResource("2_air")
@@ -28,10 +29,11 @@ editor_description = "The planet core (plans/planet-core.md): a looping warp spa
 script = ExtResource("1_area")
 id = &"planet-core"
 title = "Planet core"
-size = Vector2(8640, 3240)
-view = 810.0
+size = Vector2(8000, 8000)
+view = 800.0
 atmosphere = SubResource("Resource_core_air")
 time = 2
+music = ExtResource("17_music")
 debris = false
 loop = true
 gravity = Vector2(0, 180)
@@ -39,6 +41,7 @@ rain_exposure = 0.0
 weather_override = 2
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
 layer = -10
 script = ExtResource("3_back")
 color = Color(0.13, 0.035, 0.05, 1)
@@ -46,6 +49,10 @@ color = Color(0.13, 0.035, 0.05, 1)
 [node name="CoreGlobe" type="CanvasLayer" parent="." unique_id=420815005]
 layer = -9
 script = ExtResource("16_globe")
+width = 0.8500000000000001
+core_color = Color(1, 1, 1, 1)
+rim_color = Color(1, 0.482157, 0.6823285, 1)
+halo_color = Color(0.9801672, 0.00050672056, 0.9267289, 1)
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
@@ -67,6 +74,7 @@ z_index = 200
 script = ExtResource("4_layer")
 
 [node name="CoreField" type="Node2D" parent="." unique_id=420815001]
+process_priority = 1000
 script = ExtResource("10_core")
 seed = 2811
 tendrils = ExtResource("14_tend")

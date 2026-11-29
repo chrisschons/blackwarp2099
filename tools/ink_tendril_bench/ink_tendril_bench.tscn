@@ -1,12 +1,159 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://co52gga612sjk"]
 
-[ext_resource type="Script" path="res://tools/ink_tendril_bench/ink_tendril_bench.gd" id="1_bench"]
-[ext_resource type="Script" path="res://areas/pieces/ink_tendril.gd" id="2_it"]
+[ext_resource type="Script" uid="uid://b53t4b7eg6jmg" path="res://tools/ink_tendril_bench/ink_tendril_bench.gd" id="1_bench"]
+[ext_resource type="Shader" uid="uid://soyx1k381rlb" path="res://fx/ink_tendril.gdshader" id="2_gemkq"]
+[ext_resource type="Script" uid="uid://c42sybt28c0v5" path="res://areas/pieces/ink_tendril.gd" id="2_it"]
+[ext_resource type="Resource" path="res://content/core/ink_tendril.tres" id="4_336tq"]
 
-[node name="InkTendrilBench" type="Node2D"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ypt4f"]
+shader = ExtResource("2_gemkq")
+shader_parameter/delta = Vector2(0, 0)
+shader_parameter/plane = 0.5
+shader_parameter/front_parallax = 1.15
+shader_parameter/root_fade = 0.0
+shader_parameter/tear_window = 0.66
+shader_parameter/tear_band = 0.3
+shader_parameter/tear_dot = 6.0
+shader_parameter/tear_crawl = 0.1
+shader_parameter/fog_a = Color(0.07, 0.04, 0.16, 1)
+shader_parameter/fog_b = Color(0.36, 0.17, 0.46, 1)
+shader_parameter/time = 0.0
+shader_parameter/length_px = 1700.0
+shader_parameter/sway_ph = Vector2(0, 0)
+shader_parameter/side = Vector2(0, 1)
+shader_parameter/sway_hold = 0.03
+shader_parameter/swell_ease = 0.06
+shader_parameter/heat_front = 0.4
+shader_parameter/heat_behind = 0.3
+shader_parameter/sway = 0.0
+shader_parameter/sway_period = 16.0
+shader_parameter/pulse_speed = 700.0
+shader_parameter/pulse_spacing = 1500.0
+shader_parameter/sharpness = 8.0
+shader_parameter/pulse_color = 0.0
+shader_parameter/hot = Color(1, 0.95, 0.66, 1)
+shader_parameter/swell = 0.0
+shader_parameter/max_crossing_swell = 0.12
+shader_parameter/big_since = -1000000000.0
+shader_parameter/big_speed = 1700.0
+shader_parameter/big_width = 600.0
+shader_parameter/big_strength = 2.2
+shader_parameter/big_shift = 0.0
+shader_parameter/big_ease = 4.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d2b5p"]
+shader = ExtResource("2_gemkq")
+shader_parameter/delta = Vector2(0, 0)
+shader_parameter/plane = 0.5
+shader_parameter/front_parallax = 1.15
+shader_parameter/root_fade = 0.0
+shader_parameter/tear_window = 0.66
+shader_parameter/tear_band = 0.3
+shader_parameter/tear_dot = 6.0
+shader_parameter/tear_crawl = 0.1
+shader_parameter/fog_a = Color(0.07, 0.04, 0.16, 1)
+shader_parameter/fog_b = Color(0.36, 0.17, 0.46, 1)
+shader_parameter/time = 0.0
+shader_parameter/length_px = 1700.0
+shader_parameter/sway_ph = Vector2(0, 0)
+shader_parameter/side = Vector2(0, 1)
+shader_parameter/sway_hold = 0.03
+shader_parameter/swell_ease = 0.06
+shader_parameter/heat_front = 0.4
+shader_parameter/heat_behind = 0.3
+shader_parameter/sway = 0.0
+shader_parameter/sway_period = 16.0
+shader_parameter/pulse_speed = 700.0
+shader_parameter/pulse_spacing = 1500.0
+shader_parameter/sharpness = 8.0
+shader_parameter/pulse_color = 0.0
+shader_parameter/hot = Color(1, 0.95, 0.66, 1)
+shader_parameter/swell = 0.0
+shader_parameter/max_crossing_swell = 0.12
+shader_parameter/big_since = -1000000000.0
+shader_parameter/big_speed = 1700.0
+shader_parameter/big_width = 600.0
+shader_parameter/big_strength = 2.2
+shader_parameter/big_shift = 0.0
+shader_parameter/big_ease = 4.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x480o"]
+shader = ExtResource("2_gemkq")
+shader_parameter/delta = Vector2(0, 0)
+shader_parameter/plane = 0.5
+shader_parameter/front_parallax = 1.15
+shader_parameter/root_fade = 0.0
+shader_parameter/tear_window = 0.66
+shader_parameter/tear_band = 0.3
+shader_parameter/tear_dot = 6.0
+shader_parameter/tear_crawl = 0.1
+shader_parameter/fog_a = Color(0.07, 0.04, 0.16, 1)
+shader_parameter/fog_b = Color(0.36, 0.17, 0.46, 1)
+shader_parameter/time = 0.0
+shader_parameter/length_px = 1700.0
+shader_parameter/sway_ph = Vector2(0, 0)
+shader_parameter/side = Vector2(0, 1)
+shader_parameter/sway_hold = 0.03
+shader_parameter/swell_ease = 0.06
+shader_parameter/heat_front = 0.4
+shader_parameter/heat_behind = 0.3
+shader_parameter/sway = 0.0
+shader_parameter/sway_period = 16.0
+shader_parameter/pulse_speed = 700.0
+shader_parameter/pulse_spacing = 1500.0
+shader_parameter/sharpness = 8.0
+shader_parameter/pulse_color = 0.0
+shader_parameter/hot = Color(1, 0.95, 0.66, 1)
+shader_parameter/swell = 0.0
+shader_parameter/max_crossing_swell = 0.12
+shader_parameter/big_since = -1000000000.0
+shader_parameter/big_speed = 1700.0
+shader_parameter/big_width = 600.0
+shader_parameter/big_strength = 2.2
+shader_parameter/big_shift = 0.0
+shader_parameter/big_ease = 4.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2jkb8"]
+shader = ExtResource("2_gemkq")
+shader_parameter/delta = Vector2(0, 0)
+shader_parameter/plane = 0.5
+shader_parameter/front_parallax = 1.15
+shader_parameter/root_fade = 0.0
+shader_parameter/tear_window = 0.66
+shader_parameter/tear_band = 0.3
+shader_parameter/tear_dot = 6.0
+shader_parameter/tear_crawl = 0.1
+shader_parameter/fog_a = Color(0.07, 0.04, 0.16, 1)
+shader_parameter/fog_b = Color(0.36, 0.17, 0.46, 1)
+shader_parameter/time = 0.0
+shader_parameter/length_px = 1700.0
+shader_parameter/sway_ph = Vector2(0, 0)
+shader_parameter/side = Vector2(0, 1)
+shader_parameter/sway_hold = 0.03
+shader_parameter/swell_ease = 0.06
+shader_parameter/heat_front = 0.4
+shader_parameter/heat_behind = 0.3
+shader_parameter/sway = 0.0
+shader_parameter/sway_period = 16.0
+shader_parameter/pulse_speed = 700.0
+shader_parameter/pulse_spacing = 1500.0
+shader_parameter/sharpness = 8.0
+shader_parameter/pulse_color = 0.0
+shader_parameter/hot = Color(1, 0.95, 0.66, 1)
+shader_parameter/swell = 0.0
+shader_parameter/max_crossing_swell = 0.12
+shader_parameter/big_since = -1000000000.0
+shader_parameter/big_speed = 1700.0
+shader_parameter/big_width = 600.0
+shader_parameter/big_strength = 2.2
+shader_parameter/big_shift = 0.0
+shader_parameter/big_ease = 4.0
+
+[node name="InkTendrilBench" type="Node2D" unique_id=91007082]
 script = ExtResource("1_bench")
+seeds = PackedInt32Array(4, 7, 12, 21)
 
-[node name="Back" type="ColorRect" parent="."]
+[node name="Back" type="ColorRect" parent="." unique_id=345701681]
 offset_left = -2000.0
 offset_top = -2000.0
 offset_right = 3446.0
@@ -14,58 +161,68 @@ offset_bottom = 2816.0
 mouse_filter = 2
 color = Color(0.8, 0.8, 0.8, 1)
 
-[node name="Camera2D" type="Camera2D" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1824090271]
 position = Vector2(723, 408)
 zoom = Vector2(1.32, 1.32)
 
-[node name="Cell1" type="Node2D" parent="."]
-position = Vector2(0, 0)
+[node name="Cell1" type="Node2D" parent="." unique_id=1320135924]
 scale = Vector2(0.5, 0.5)
 
-[node name="Page" type="ColorRect" parent="Cell1"]
+[node name="Page" type="ColorRect" parent="Cell1" unique_id=1532692185]
+clip_children = 2
 offset_right = 1440.0
 offset_bottom = 810.0
 mouse_filter = 2
-clip_children = 2
 
-[node name="Tendril" type="Node2D" parent="Cell1/Page"]
+[node name="Tendril" type="Node2D" parent="Cell1/Page" unique_id=2023158528]
+material = SubResource("ShaderMaterial_ypt4f")
 script = ExtResource("2_it")
+def = ExtResource("4_336tq")
 
-[node name="Cell2" type="Node2D" parent="."]
+[node name="Cell2" type="Node2D" parent="." unique_id=98563905]
 position = Vector2(726, 0)
 scale = Vector2(0.5, 0.5)
 
-[node name="Page" type="ColorRect" parent="Cell2"]
+[node name="Page" type="ColorRect" parent="Cell2" unique_id=113037924]
+clip_children = 2
 offset_right = 1440.0
 offset_bottom = 810.0
 mouse_filter = 2
-clip_children = 2
 
-[node name="Tendril" type="Node2D" parent="Cell2/Page"]
+[node name="Tendril" type="Node2D" parent="Cell2/Page" unique_id=1928205403]
+material = SubResource("ShaderMaterial_d2b5p")
 script = ExtResource("2_it")
+def = ExtResource("4_336tq")
+seed = 7
 
-[node name="Cell3" type="Node2D" parent="."]
+[node name="Cell3" type="Node2D" parent="." unique_id=986863823]
 position = Vector2(0, 411)
 scale = Vector2(0.5, 0.5)
 
-[node name="Page" type="ColorRect" parent="Cell3"]
+[node name="Page" type="ColorRect" parent="Cell3" unique_id=1379937773]
+clip_children = 2
 offset_right = 1440.0
 offset_bottom = 810.0
 mouse_filter = 2
-clip_children = 2
 
-[node name="Tendril" type="Node2D" parent="Cell3/Page"]
+[node name="Tendril" type="Node2D" parent="Cell3/Page" unique_id=1186987384]
+material = SubResource("ShaderMaterial_x480o")
 script = ExtResource("2_it")
+def = ExtResource("4_336tq")
+seed = 12
 
-[node name="Cell4" type="Node2D" parent="."]
+[node name="Cell4" type="Node2D" parent="." unique_id=1879255360]
 position = Vector2(726, 411)
 scale = Vector2(0.5, 0.5)
 
-[node name="Page" type="ColorRect" parent="Cell4"]
+[node name="Page" type="ColorRect" parent="Cell4" unique_id=401950691]
+clip_children = 2
 offset_right = 1440.0
 offset_bottom = 810.0
 mouse_filter = 2
-clip_children = 2
 
-[node name="Tendril" type="Node2D" parent="Cell4/Page"]
+[node name="Tendril" type="Node2D" parent="Cell4/Page" unique_id=73490970]
+material = SubResource("ShaderMaterial_2jkb8")
 script = ExtResource("2_it")
+def = ExtResource("4_336tq")
+seed = 21

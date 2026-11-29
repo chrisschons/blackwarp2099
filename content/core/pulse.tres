@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="PulseDef" format=3]
+[gd_resource type="Resource" script_class="PulseDef" format=3 uid="uid://c8815jhe6xirl"]
 
-[ext_resource type="Script" path="res://defs/pulse_def.gd" id="1_pd"]
+[ext_resource type="Script" uid="uid://c507xf282b04s" path="res://defs/pulse_def.gd" id="1_pd"]
 
 [resource]
 script = ExtResource("1_pd")
 color = 0.0
-big_shift = 0.0
 swell = 0.0
+big_shift = 0.0

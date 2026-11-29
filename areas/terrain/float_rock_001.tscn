@@ -9,9 +9,9 @@
 occlude = 1
 
 [node name="Back" parent="." index="0" unique_id=1023523098]
-position = Vector2(-170, 380)
-rotation = -0.5
-scale = Vector2(0.25, 0.25)
+position = Vector2(-175.2771, 435.7243)
+rotation = -0.50000006
+scale = Vector2(0.43094096, 0.43094096)
 texture = ExtResource("3_bone2")
 
 [node name="Base" parent="." index="1" unique_id=579270660]
@@ -22,7 +22,7 @@ texture = ExtResource("2_r3qw4")
 polygon = PackedVector2Array(45, -263, 88, -220, 97, -55, 169, 119, 130, 218, 49, 231, -12, 170, -142, 110, -173, -34, -192, -57, -189, -215, -103, -269, -32, -275, 11, -237)
 
 [node name="Front" parent="." index="2" unique_id=1398560128]
-position = Vector2(230, 140)
-rotation = 0.6
-scale = Vector2(0.35, 0.35)
+position = Vector2(168.59215, 283.81366)
+rotation = -0.17453294
+scale = Vector2(0.5380061, 0.5380061)
 texture = ExtResource("4_bone1")

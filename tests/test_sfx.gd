@@ -185,7 +185,7 @@ func _loop_def(swell: bool) -> MusicDef:
 	d.stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	d.stream.loop_end = 44100
 	if swell:
-		d.swell = d.stream.duplicate()
+		d.swells = [d.stream.duplicate(), d.stream.duplicate()]
 	return d
 
 
@@ -205,7 +205,7 @@ func test_music_plays_on_its_bus_and_keeps_going_across_rooms() -> void:
 func test_a_room_without_music_plays_the_game_music() -> void:
 	sfx.music(null)
 	assert_str(sfx.music_def().resource_path).is_equal(MusicDef.DEFAULT)
-	assert_object(sfx.get_node("Music").stream).is_instanceof(AudioStreamSynchronized)
+	assert_int(sfx.music_def().swells.size()).is_equal(3)  # the party breaks
 
 
 func test_swell_rule() -> void:
@@ -215,10 +215,24 @@ func test_swell_rule() -> void:
 	assert_float(MusicDef.swell_k(16.0, 10.0, 4.0)).is_equal_approx(0.5, 0.001)
 	assert_float(MusicDef.swell_k(30.0, 10.0, 4.0)).is_equal(0.0)
 	assert_float(MusicDef.swell_length(10.0, 4.0)).is_equal(18.0)
-	# a linear crossfade: the loop's share and the swell's add up to one
+	# an equal-power crossfade: the loop's power and the swell's add up to one
 	var db: Vector2 = MusicDef.mix_db(0.25)
-	assert_float(db_to_linear(db.x) + db_to_linear(db.y)).is_equal_approx(1.0, 0.001)
+	assert_float(pow(db_to_linear(db.x), 2) + pow(db_to_linear(db.y), 2)).is_equal_approx(1.0, 0.001)
 	assert_float(MusicDef.mix_db(0.0).y).is_less(-70.0)
+	assert_float(MusicDef.mix_db(1.0).x).is_less(-70.0)
+
+
+func test_pick_swell_never_repeats_the_last() -> void:
+	assert_int(MusicDef.pick_swell(0, -1, 0.5)).is_equal(-1)
+	assert_int(MusicDef.pick_swell(1, 0, 0.9)).is_equal(0)
+	for last: int in 3:
+		var seen: Dictionary = {}
+		for r: float in [0.0, 0.3, 0.6, 0.999]:
+			var i: int = MusicDef.pick_swell(3, last, r)
+			assert_int(i).is_not_equal(last)
+			assert_bool(i >= 0 and i < 3).is_true()
+			seen[i] = true
+		assert_int(seen.size()).is_equal(2)  # both others come up
 
 
 func test_a_swell_fades_in_then_waits_its_gap() -> void:
@@ -230,14 +244,13 @@ func test_a_swell_fades_in_then_waits_its_gap() -> void:
 	sfx.swell_now()
 	await get_tree().create_timer(0.3).timeout
 	assert_float(sfx.swell_k()).is_greater(0.0)
-	var sync: AudioStreamSynchronized = sfx.get_node("Music").stream
-	assert_float(sync.get_sync_stream_volume(1)).is_greater(-60.0)  # the swell is coming up
+	assert_bool(sfx.get_node("Swell").playing).is_true()  # one of the swells, from its start
+	assert_float(sfx.get_node("Swell").volume_db).is_greater(-60.0)  # coming up
 
 
 func test_music_loops() -> void:
 	for path: String in [MusicDef.DEFAULT, "res://content/music/doom.tres"]:
 		var d: MusicDef = load(path)
 		assert_bool((d.stream as AudioStreamOggVorbis).loop).is_true()
-		if d.swell != null:
-			assert_bool((d.swell as AudioStreamOggVorbis).loop).is_true()
-			assert_float(d.swell.get_length()).is_equal_approx(d.stream.get_length(), 0.01)
+		for sw: AudioStream in d.swells:
+			assert_bool((sw as AudioStreamOggVorbis).loop).is_true()

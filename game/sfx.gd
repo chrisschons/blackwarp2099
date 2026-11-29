@@ -34,11 +34,13 @@ var _pool_flat: Array[Dictionary] = []
 var _loops: Dictionary = {}  ## key → { voice, seen }
 var _duck_until: float = -INF
 var _duck_len: float = 0.0
-## The room's music: one flat player on the `Music` bus. A MusicDef with a swell plays both loops
-## locked together and crossfades the swell in every so often (see MusicDef).
+## The room's music: flat players on the `Music` bus, the loop and its swells (a MusicDef's other
+## tracks, crossfaded in every so often from their start; see MusicDef).
 var _music: AudioStreamPlayer
+var _swell: AudioStreamPlayer
 var _music_def: MusicDef
-var _sync: AudioStreamSynchronized  ## the loop and its swell, or null for a plain loop
+var _swell_last: int = -1  ## which of the def's swells played last
+var _swell_on: bool = false  ## the swell player is going (from its fade-in to its fade-out's end)
 var _swell_at: float = INF  ## when the next (or current) swell starts, on `_clock()`
 var _swell_hold: float = 0.0
 var _music_duck: float = 0.0
@@ -56,6 +58,10 @@ func _ready() -> void:
 	_music.name = "Music"
 	_music.bus = &"Music" if AudioServer.get_bus_index(&"Music") >= 0 else &"Master"
 	add_child(_music)
+	_swell = AudioStreamPlayer.new()
+	_swell.name = "Swell"
+	_swell.bus = _music.bus
+	add_child(_swell)
 	weapons = WeaponMusic.new()
 	weapons.name = "WeaponMusic"
 	add_child(weapons)
@@ -266,22 +272,18 @@ func music(def: MusicDef) -> void:
 	if def == _music_def and (_music.playing or def == null):
 		return
 	_music.stop()
+	_swell.stop()
+	_swell_on = false
+	_swell_last = -1
+	_swell_at = INF
 	_music_def = def
-	_sync = null
 	_music.stream = null
 	if def == null or def.stream == null:
 		return
-	if def.swell == null:
-		_music.stream = def.stream
-	else:
-		_sync = AudioStreamSynchronized.new()
-		_sync.stream_count = 2
-		_sync.set_sync_stream(0, def.stream)
-		_sync.set_sync_stream(1, def.swell)
-		_set_swell(0.0)
-		_music.stream = _sync
+	_music.stream = def.stream
+	if _has_swells():
 		_next_swell(_clock())
-	_music.volume_db = def.volume_db + _music_duck
+	_set_swell(0.0)
 	_music.play()
 
 
@@ -301,21 +303,32 @@ func set_music_duck(db: float) -> void:
 		return
 	_music_duck = db
 	if _music_def != null:
-		_music.volume_db = _music_def.volume_db + db
+		_set_swell(swell_k())
 
 
 ## Start a swell now (tests, and to hear one without waiting).
 func swell_now() -> void:
-	if _sync != null:
+	if _has_swells():
+		_swell.stop()
+		_swell_on = false
 		_swell_at = _clock()
-		_swell_hold = randf_range(_music_def.hold_min, _music_def.hold_max)
+		_swell_hold = randf_range(_music_def.hold_min, maxf(_music_def.hold_min, _music_def.hold_max))
 
 
 ## How far the swell is in, 0 to 1 (tests and the readout).
 func swell_k() -> float:
-	if _sync == null:
+	if not _has_swells():
 		return 0.0
 	return MusicDef.swell_k(_clock() - _swell_at, _swell_hold, _music_def.fade)
+
+
+## The swell playing (or the last one), for tests and the readout; null before the first.
+func swell_stream() -> AudioStream:
+	return _swell.stream if _swell_on else null
+
+
+func _has_swells() -> bool:
+	return _music_def != null and not _music_def.swells.is_empty()
 
 
 func _next_swell(now: float) -> void:
@@ -323,10 +336,20 @@ func _next_swell(now: float) -> void:
 	_swell_hold = randf_range(_music_def.hold_min, maxf(_music_def.hold_min, _music_def.hold_max))
 
 
+func _start_swell() -> void:
+	var i: int = MusicDef.pick_swell(_music_def.swells.size(), _swell_last, randf())
+	_swell_last = i
+	_swell.stream = _music_def.swells[i]
+	_swell_on = _swell.stream != null
+	if _swell_on:
+		_swell.play()
+
+
 func _set_swell(k: float) -> void:
 	var db: Vector2 = MusicDef.mix_db(k)
-	_sync.set_sync_stream_volume(0, db.x)
-	_sync.set_sync_stream_volume(1, db.y)
+	var base: float = (_music_def.volume_db if _music_def != null else 0.0) + _music_duck
+	_music.volume_db = base + db.x
+	_swell.volume_db = base + db.y
 
 
 ## What's playing as music (tests).
@@ -353,9 +376,13 @@ func _process(_delta: float) -> void:
 	for key: String in _loops.keys():
 		if now - float(_loops[key].seen) > LOOP_TIMEOUT:
 			_end_loop(key)
-	if _sync != null:
+	if _has_swells():
+		if not _swell_on and now >= _swell_at:
+			_start_swell()
 		_set_swell(swell_k())
 		if now - _swell_at > MusicDef.swell_length(_swell_hold, _music_def.fade):
+			_swell.stop()
+			_swell_on = false
 			_next_swell(now)
 
 

@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="InkTendrilDef" format=3]
+[gd_resource type="Resource" script_class="InkTendrilDef" format=3 uid="uid://ba0kdhulapnd0"]
 
-[ext_resource type="Script" path="res://defs/ink_tendril_def.gd" id="1_itd"]
+[ext_resource type="Script" uid="uid://ctah2rk8bgtos" path="res://defs/ink_tendril_def.gd" id="1_itd"]
+[ext_resource type="Resource" uid="uid://dujsfgsqoejdf" path="res://content/core/ink_seep.tres" id="2_5sx7r"]
 
 [resource]
 script = ExtResource("1_itd")
+harmonic_steps = PackedFloat32Array(0.06, 0.046, 0.028, 0.012, 0.005)

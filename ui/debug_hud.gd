@@ -2,8 +2,8 @@ extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
 ## F6: the spark stress test (500 sparks at once).
 ## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
-## (level 1, no ink or scrap). Environment (debug builds): 1 / 2 the clock slower / faster (it runs
-## through the day, no jumps; 0× stops it), 3 / 4 the rain by hand a step softer / harder, 5 / 6 the
+## (level 1, no ink or scrap). Environment (debug builds): 1 the clock back to 1×, 2 faster (it runs
+## through the day, no jumps), 3 / 4 the rain by hand a step softer / harder, 5 / 6 the
 ## wind, 0 rain and wind back to the weather, 9 the next weather now, 8 skip a phase, 7 weather 10×.
 ## The keys work while it's hidden. F10 (in the planet core, CoreField): the tendril crossings' outlines.
 
@@ -97,9 +97,11 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The weather's debug keys.
 func _weather_key(k: InputEventKey) -> void:
 	match k.physical_keycode:
-		KEY_1, KEY_2:  # the clock's pace
+		KEY_1:  # the clock back to its normal pace
+			WorldTime.speed = 1.0
+		KEY_2:  # the clock faster
 			if not k.echo:
-				WorldTime.speed = WorldTime.stepped_speed(WorldTime.speed, 1 if k.physical_keycode == KEY_2 else -1)
+				WorldTime.speed = WorldTime.stepped_speed(WorldTime.speed, 1)
 		KEY_3, KEY_4:  # the rain by hand
 			var now: float = WorldWeather.rain()
 			WorldWeather.debug_rain = clampf(snappedf(now + RAIN_STEP * (1.0 if k.physical_keycode == KEY_4 else -1.0), 0.01), 0.0, 1.0)

@@ -2,8 +2,17 @@
 
 [ext_resource type="Script" path="res://defs/music_def.gd" id="1_def"]
 [ext_resource type="AudioStream" uid="uid://d0ykwdjqxjfpq" path="res://content/music/wreck_base.ogg" id="2_base"]
+[ext_resource type="AudioStream" uid="uid://dq8vkuqhhvohm" path="res://content/music/gingerbread_pylon.ogg" id="3_ginger"]
+[ext_resource type="AudioStream" uid="uid://dtreravqcebwe" path="res://content/music/giant_sleeps.ogg" id="4_giant"]
+[ext_resource type="AudioStream" uid="uid://dmvolw62mdle4" path="res://content/music/doom.ogg" id="5_doom"]
 
 [resource]
 script = ExtResource("1_def")
 stream = ExtResource("2_base")
 in_game_key = true
+swells = Array[AudioStream]([ExtResource("3_ginger"), ExtResource("4_giant"), ExtResource("5_doom")])
+gap_min = 60.0
+gap_max = 150.0
+hold_min = 16.0
+hold_max = 48.0
+fade = 8.0

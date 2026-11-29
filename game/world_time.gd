@@ -4,7 +4,7 @@ extends RefCounted
 ## frame (Area._process), so it stands still while the game is paused or outside any area. The
 ## hour (0–24) lives in `Progress.hour`, so it's saved and loaded with the rest. One full day every
 ## `Tune.day_minutes` real minutes (0: stopped) × `speed`; a `held` area (a town) holds it still.
-## Debug builds: 1 and 2 (ui/debug_hud.gd) step `speed` down and up (it runs, never jumps).
+## Debug builds: 1 (ui/debug_hud.gd) sets `speed` back to 1, 2 steps it up (it runs, never jumps).
 
 ## × the clock's pace (debug keys 1 / 2 step it through SPEEDS; 0 stops it).
 static var speed: float = 1.0
