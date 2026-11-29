@@ -118,6 +118,7 @@ var _marks: Array[Dictionary] = []
 ## Tendrils as made (CoreInk.make) plus mat (their own material: the shader's delta), back and
 ## front (their drawers either side of the play layer) and, as placed each frame, delta.
 var _tends: Array[Dictionary] = []
+var _tear_def: TearDef  ## the end tears' def with its halo off (_end_tear_def)
 var _t: float = 0.0  ## seconds playing (the colours' drift, the motion)
 ## Where the tendrils cross the play layer: { at (world, home copy), poly }.
 var _crossings: Array[Dictionary] = []
@@ -585,7 +586,7 @@ func _ink_drawer(mesh: ArrayMesh, mat: ShaderMaterial, label: String) -> Node2D:
 func _end_tear(t: Dictionary) -> Tear:
 	var tr: Tear = Tear.new()
 	tr.name = "EndTear"
-	tr.def = tendrils.tear_def
+	tr.def = _end_tear_def()
 	tr.size = Vector2.ONE * CoreInk.end_radius(t) * tendrils.tear_size
 	tr.open_amount = tendrils.tear_open
 	tr.open_time = tendrils.tear_open_time
@@ -593,6 +594,18 @@ func _end_tear(t: Dictionary) -> Tear:
 	tr.z_as_relative = false
 	add_child(tr, false, INTERNAL_MODE_BACK)
 	return tr
+
+
+## The end tears' def: tear_def (or warp.tres), its halo off unless tear_halo (the halo shows the
+## screen as it was at the first tear drawn, so it cut away tendrils drawn between them).
+func _end_tear_def() -> TearDef:
+	var d: TearDef = tendrils.tear_def if tendrils.tear_def != null else Tear.DEFAULT_DEF
+	if tendrils.tear_halo or d.halo <= 0.0:
+		return d
+	if _tear_def == null:
+		_tear_def = d.duplicate()
+		_tear_def.halo = 0.0
+	return _tear_def
 
 
 ## Ink seeping off a tendril's solid at the play layer: an AmbientEffect on its anchor, its Polygon2D
@@ -669,7 +682,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	for k: int in order.size():
 		var t: Dictionary = order[k][1]
 		(t.back as Node2D).z_index = Z_BEHIND - order.size() + k
-		# (each tendril's front, then its seeping ink and its end's tear over it, nearer ones on top)
+		# (each tendril's front, then its seeping ink and its end's tear over it, nearer
+		# ones on top)
 		(t.front as Node2D).z_index = Z_FRONT + k * 3
 		if t.get("seep") != null:
 			(t.seep as Node2D).z_index = Z_FRONT + k * 3 + 1

@@ -2621,3 +2621,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - Each tendril's solid now seeps ink: an `AmbientEffect` on its anchor that emits black drops off the solid's outline (`content/core/ink_seep.tres`, `seep` / `seep_cap` on the def).
 - Each tear and seep draws over its own tendril, with nearer tendrils on top. Both are hidden and paused while their tendril is hidden.
 - Try: fly past a few ends (T opens and closes every tear in debug builds), and watch the solids for the drops.
+
+## Planet core: no big-pulse kick; end tears without their halo
+
+- The big pulse no longer kicks the tendrils sideways (`big_shift` 0 in `content/core/pulse.tres`). Its swell still runs.
+- The end tears' halo is off (`tear_halo`, off). The halo bends the screen behind it, but every tear read the screen as it was when the first tear drew. So tears cut away any tendril drawn after that, leaving white holes in the black. A screen copy under each tear didn't fix it in the Compatibility renderer. The tears now draw cleanly over the ink.

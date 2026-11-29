@@ -129,6 +129,8 @@ extends Resource
 ## tear_open_time. tear_def empty: content/tears/warp.tres.
 @export var tear_piece: bool = true
 @export var tear_def: TearDef
+## Keep its halo (off: it reads the screen as at the first tear drawn, so it cuts away tendrils).
+@export var tear_halo: bool = false
 @export_range(0.5, 12, 0.1) var tear_size: float = 4.2
 @export_range(0, 1, 0.01) var tear_open: float = 0.75
 @export_range(0, 10, 0.05, "suffix:s") var tear_open_time: float = 1.35
