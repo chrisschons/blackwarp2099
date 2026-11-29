@@ -593,6 +593,15 @@ func surface_global(gx: float) -> float:
 	return (xf * Vector2(x, surface_at(x))).y
 
 
+## The surface's global y at rest (no waves) at global x (NAN off the water).
+func rest_global(gx: float) -> float:
+	var x: float = local_x(gx)
+	if not covers(x):
+		return NAN
+	var xf: Transform2D = global_transform if is_inside_tree() else transform
+	return (xf * Vector2(x, surface_y)).y
+
+
 ## True when global p is under the surface.
 func is_below(p: Vector2) -> bool:
 	var s: float = surface_global(p.x)

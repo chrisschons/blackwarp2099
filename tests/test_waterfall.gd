@@ -170,6 +170,36 @@ func test_landing_finds_the_water_under_it() -> void:
 	assert_float(f.bottom_point().y).is_equal_approx(400.0, 2.0)
 
 
+func test_follows_the_water_when_parallax_moves_its_layer() -> void:
+	var root: Node2D = auto_free(Node2D.new())
+	var front: Node2D = Node2D.new()  # the water's layer
+	var back: Node2D = Node2D.new()  # the fall's layer
+	root.add_child(back)
+	root.add_child(front)
+	var w: Water = Water.new()
+	w.right = 2000.0
+	w.surface_y = 500.0
+	front.add_child(w)
+	var f: Waterfall = Waterfall.new()
+	f.position = Vector2(300, 100)
+	f.lip_push = 0.0
+	back.add_child(f)
+	add_child(root)
+	f._reshape()
+	assert_object(f.lands_in).is_same(w)
+	# parallax: the back layer shrinks about a camera at (400, 300), the front one grows
+	var c: Vector2 = Vector2(400, 300)
+	back.scale = Vector2(0.8, 0.8)
+	back.position = c * (1.0 - 0.8)
+	front.scale = Vector2(1.2, 1.2)
+	front.position = c * (1.0 - 1.2)
+	f._follow_water()
+	var end_y: float = f.to_global(Vector2(0.0, f.fall_length)).y
+	var line: float = w.rest_global(f.global_position.x)
+	assert_float(end_y).is_equal_approx(line + Waterfall.SINK * 0.8, 0.5)
+	assert_float(f.to_global(f.bottom_point()).y).is_equal_approx(line, 0.5)
+
+
 func test_no_water_under_it_lands_nowhere() -> void:
 	var s: Array = _scene(200.0)  # the water ends before x 300
 	var f: Waterfall = s[2]

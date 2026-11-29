@@ -93,6 +93,7 @@ var _t: float = 0.0
 ## How far it falls as drawn (length, or to what's under it), and what it ends on.
 var fall_length: float = 300.0
 var lands_in: Water
+var _followed_x: float = NAN  ## global x of the bottom when it last followed the water
 var _ground_y: float = NAN  ## global y of the terrain under it (NAN: none found yet)
 ## The bottom (playing only): slot ("foam", "mist", "spray", "landing") → AmbientEffect.
 var bottom: Dictionary = {}
@@ -234,6 +235,7 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter(&"time", _t)
 	if Engine.is_editor_hint():
 		return
+	_follow_water()
 	if _band != null:
 		_step_band(delta)
 	if not trails.is_empty():
@@ -369,7 +371,9 @@ func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
 	seen[id] = true
 	var l: FallDef = L()
 	if not _inside.has(id):
-		_inside[id] = { "body": b, "splash": l.splash_every, "foam": _start_foam(b, r) }
+		# no foam churning on the player's top (enemies keep theirs)
+		var foam: AmbientEffect = null if b is Player else _start_foam(b, r)
+		_inside[id] = { "body": b, "splash": l.splash_every, "foam": foam }
 		_splash_at(b.global_position, 0.6)
 		body_entered.emit(b)
 	var st: Dictionary = _inside[id]
@@ -381,7 +385,7 @@ func _watch_one(b: Node2D, r: float, delta: float, seen: Dictionary) -> void:
 		st.splash = 0.0
 		_splash_at(b.global_position + Vector2(0.0, -r), 0.35)
 	# It blocks the water: its path is the gap below it.
-	track(id, uv, r * l.gap_size)
+	track(id, uv - Vector2(0.0, r * l.gap_lift), r * l.gap_size)
 
 
 func _splash_at(gp: Vector2, power: float) -> void:
@@ -781,6 +785,40 @@ func _find_ground() -> float:
 	return (hit.position as Vector2).y if not hit.is_empty() else NAN
 
 
+## Parallax scales its layer and the water's about the camera every frame (DepthLayer.place), so
+## a fall on a back layer would end above or below the line the water is drawn at. Each frame it
+## reaches to where the water's resting line is now, and its foam and stir follow.
+func _follow_water() -> void:
+	if not is_instance_valid(lands_in) or not find_bottom:
+		return
+	var bx: float = _bottom_x_global().x
+	var to: float = lands_in.rest_global(bx) - global_position.y
+	if is_nan(to) or to <= 0.0:
+		return
+	var fl: float = reach(to, global_scale.y)
+	if absf(fl - fall_length) < 0.25 and absf(bx - _followed_x) < 0.5:
+		return
+	fall_length = fl
+	_followed_x = bx
+	_mat.set_shader_parameter(&"fall_length", fall_length)
+	var at: Vector2 = bottom_point()
+	for ae: Node in bottom.values():
+		if is_instance_valid(ae):
+			(ae as Node2D).position = at
+	if is_instance_valid(_stir_water):
+		_stir_water.unstir(_stir_id)
+		_stir_id = _stir_water.stir(to_global(at).x, bottom_width() * 2.5, L().stir)
+	if is_instance_valid(_churned):
+		_churned.set_churn(to_global(at).x, bottom_width() * CHURN_K, 1.0)
+	_sheet.queue_redraw()
+
+
+## The fall_length (own space) that reaches `to` px down (global) at global scale `scale_y`, sunk
+## SINK under the surface.
+static func reach(to: float, scale_y: float) -> float:
+	return to / maxf(absf(scale_y), 0.0001) + SINK
+
+
 ## Works out how far it falls and redraws.
 func _reshape() -> void:
 	if not is_node_ready():
@@ -801,7 +839,7 @@ func _reshape() -> void:
 			fall_length = to / scale_y
 			if w != null and is_equal_approx(to, water_y - lip_y):
 				lands_in = w
-				fall_length += SINK
+				fall_length = reach(to, scale_y)
 	else:
 		fall_length = length
 	_mat.set_shader_parameter(&"width", width_now())

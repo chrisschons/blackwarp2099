@@ -71,7 +71,9 @@ const PINCH_Y: float = 40.0
 @export_group("Through it")
 ## A body in the fall blocks the water: a gap below it `gap_size` × its radius to each side, with
 ## the same white wobbly flowing edge as the fall's sides; nothing is cut in the top `cut_from` px.
-@export_range(0.3, 4, 0.05) var gap_size: float = 2.0
+@export_range(0.3, 4, 0.05) var gap_size: float = 2.4
+## The gap's top starts this × the body's radius above its centre (0: at its centre).
+@export_range(0, 3, 0.05) var gap_lift: float = 0.5
 @export_range(0, 400, 1, "suffix:px") var cut_from: float = 40.0
 ## The water closes back in below a body: the gap narrows on a curve and shuts this far below it
 ## (px; a rounded point, not a flat end).
