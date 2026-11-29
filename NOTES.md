@@ -2626,3 +2626,8 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 
 - The big pulse no longer kicks the tendrils sideways (`big_shift` 0 in `content/core/pulse.tres`). Its swell still runs.
 - The end tears' halo is off (`tear_halo`, off). The halo bends the screen behind it, but every tear read the screen as it was when the first tear drew. So tears cut away any tendril drawn after that, leaving white holes in the black. A screen copy under each tear didn't fix it in the Compatibility renderer. The tears now draw cleanly over the ink.
+
+## Planet core: no one-frame tendril flashes
+
+- On the frame a tendril came into range, it drew with the shader's old `delta` (from when it was last shown, or none yet). So it flashed unstretched near the screen before snapping into place.
+- A tendril (with its tear and seep) now shows from its second frame in range, after its uniforms are already set. Over a 600-frame flight, the worst frame-to-frame flash dropped from 13,000–30,000 pixels to under 3,000, which is ordinary motion.

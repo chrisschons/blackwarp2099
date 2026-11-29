@@ -650,13 +650,17 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var seen: float = CoreInk.stretch_alpha(d, tendrils, size if looping else Vector2.ZERO)
 		var back: Node2D = t.back
 		var front: Node2D = t.front
-		back.visible = seen > 0.0
-		front.visible = seen > 0.0
+		# (shown from the second frame it's in range: its first frame drew with the shader's old delta,
+		# flashing it unstretched for a frame)
+		var show: bool = seen > 0.0 and t.get("was_seen", false)
+		t.was_seen = seen > 0.0
+		back.visible = show
+		front.visible = show
 		for k: String in ["tear", "seep"]:
 			var n: Node2D = t.get(k)
 			if n != null:
-				n.visible = seen > 0.0
-				n.process_mode = Node.PROCESS_MODE_INHERIT if seen > 0.0 else Node.PROCESS_MODE_DISABLED
+				n.visible = show
+				n.process_mode = Node.PROCESS_MODE_INHERIT if show else Node.PROCESS_MODE_DISABLED
 		if seen <= 0.0:
 			continue
 		t.delta = d
@@ -676,6 +680,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			(t.tear as Node2D).position = CoreInk.end_at(t, o, d, tendrils, pulse, _t, since_big)
 		if t.get("seep") != null:
 			(t.seep as Node2D).position = a
+		if not show:
+			continue
 		order.append([c.distance_squared_to(a), t])
 		drawn += 1
 	order.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
