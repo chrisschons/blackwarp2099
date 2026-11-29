@@ -523,7 +523,7 @@ func _draw_dots() -> void:
 	if tendrils == null:
 		return
 	for t: Dictionary in _tends:
-		if not (t.front as Node2D).visible:
+		if not (t.back as Node2D).visible:
 			continue
 		var pos: PackedVector2Array = t.s.pos
 		var us: PackedFloat32Array = t.s.u
@@ -606,7 +606,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		var seen: float = CoreInk.stretch_alpha(d, tendrils)
 		var back: Node2D = t.back
 		var front: Node2D = t.front
-		back.visible = seen > 0.0 and tendrils.show_behind
+		back.visible = seen > 0.0
 		front.visible = seen > 0.0
 		if seen <= 0.0:
 			continue

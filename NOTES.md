@@ -2586,9 +2586,3 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - Shorter tendrils: `max_length` 1200 (was 1700), so each sits nearer the globe.
 - More of them: `count` 60 (57 fit with seed 2811), so about 7–11 show at once.
 - **Try:** fly round. If they still read as stretched, lower `max_stretch` (with more `count` to keep the screen full); if the screen is too empty, raise it.
-
-## Planet core: tendrils start at the plane (try)
-
-- New `show_behind` (def, Look group), off: the faded part before the plane isn't drawn in the core, so a tendril starts at the plane. Turn it on to bring the faded part back.
-- `max_stretch` loosened to 1000–1500 (fronts hardly stretch: they move 1–1.15 × the world). It stays under half the loop's height (1620), so the seam still doesn't show.
-- **Looks sparse:** only the black fronts with their tears show, about 3–6 on screen. More would need a larger `count` with a smaller `crossing_gap`, or an earlier `plane` (e.g. 0.3) so each front is longer.
