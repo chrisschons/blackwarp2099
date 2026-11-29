@@ -27,6 +27,9 @@ const Z_PER_DEPTH: float = 0.25
 		_queue_build()
 @export_tool_button("Reroll", "RandomNumberGenerator") var reroll_button: Callable = reroll
 
+enum VeilMode { MIX, ADD, SCREEN }
+const VEIL_SHADER: Shader = preload("res://fx/veil.gdshader")
+
 ## A big pulse rolled out from the core (PulseDef: big_every); the globe and later sound follow it.
 signal big_pulse
 
@@ -59,8 +62,13 @@ signal big_pulse
 @export var cut_veil: Color = Color(1.0, 0.82, 0.9, 0.35):
 	set(v):
 		cut_veil = v
-		if _cut_veil != null:
-			_cut_veil.queue_redraw()
+		_look_cut_veil()
+## How it lays over what's under it (alpha: how much): Mix goes toward the colour (black greys),
+## Add adds it, Screen screens it (black turns the colour, white stays white; reads the screen).
+@export var cut_veil_mode: VeilMode = VeilMode.SCREEN:
+	set(v):
+		cut_veil_mode = v
+		_look_cut_veil()
 
 @export_group("Landmarks")
 ## The pool of terrain chunks (TerrainPiece scenes); collision is taken off (decor only).
@@ -476,6 +484,26 @@ func _make_veil() -> void:
 	_veil = _veil_node("Veil", func() -> Color: return veil)
 	_veil.z_index = Z_BEHIND
 	_cut_veil = _veil_node("CutVeil", func() -> Color: return cut_veil)
+	_look_cut_veil()
+
+
+## The cut veil's blend (cut_veil_mode).
+func _look_cut_veil() -> void:
+	if _cut_veil == null:
+		return
+	match cut_veil_mode:
+		VeilMode.ADD:
+			var m: CanvasItemMaterial = CanvasItemMaterial.new()
+			m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+			_cut_veil.material = m
+		VeilMode.SCREEN:
+			var sm: ShaderMaterial = ShaderMaterial.new()
+			sm.shader = VEIL_SHADER
+			sm.set_shader_parameter(&"color", cut_veil)
+			_cut_veil.material = sm
+		_:
+			_cut_veil.material = null
+	_cut_veil.queue_redraw()
 
 
 func _veil_node(label: String, col: Callable) -> Node2D:

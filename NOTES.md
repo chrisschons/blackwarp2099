@@ -2709,3 +2709,9 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - Each tendril now has a black metablob at its cutoff, with the seeping ink. It's animated like the pink one, from its own seeded balls (`InkTendril.blob_spec(seed, r, "cut")`).
 - Its size is `cut_blob_size` (1.0) × the cutoff shape's radius, filled `cut_blob_color` (black), with no outline; `cut_blob` turns it off.
 - It draws with the tendril's back half, over the cut veil.
+
+## Planet core: the cut veil screens
+
+- New `cut_veil_mode` on CoreField: Mix (the old see-through colour, which greys black), Add, or Screen (default).
+  - Screen works out 1 − (1 − under) × (1 − colour), `cut_veil`'s alpha of the way (`fx/veil.gdshader`, reading the screen). Black turns the veil colour and white stays white, so the faded starts go pink, not grey-pink.
+  - With Screen, an alpha near 1 gives the cleanest pink (the scene has 0.35).
