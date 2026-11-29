@@ -22,6 +22,10 @@ var charge: float = 0.0
 var shots: int = 0
 var _held_for: float = 0.0
 var _was_held: bool = false
+## How long `special` has been up, and whether the hold was the right mouse button's (a mouse
+## hold gets Tune.mouse_release_grace).
+var _mouse_up_for: float = 0.0
+var _mouse_hold: bool = false
 var _cool: PackedFloat32Array = []
 var _volleys: Array[Dictionary] = []  ## { w, n, i, t, split, source, charges }
 var _states: Dictionary = {}  ## WeaponDef → a special behaviour's own state
@@ -48,6 +52,11 @@ static func charge_step(c: float, held: bool, held_for: float, delta: float, any
 	if held and any_ready and held_for > tap:
 		return minf(1.0, c + delta / maxf(0.05, charge_time))
 	return c
+
+
+## Whether a hold goes on: pressed, or a mouse hold (`mouse_hold`) up for under `grace` s (a bounce).
+static func still_held(pressed: bool, mouse_hold: bool, up_for: float, grace: float) -> bool:
+	return pressed or (mouse_hold and up_for < grace)
 
 
 ## Charges a release at charge `c` gives a special with `charges_max`: round(c × max), at least 1.
@@ -86,7 +95,12 @@ func _physics_process(delta: float) -> void:
 	var calm: bool = Area.peaceful(player)  # a peaceful room: no charging, no release
 	if calm:
 		charge = 0.0
-	var held: bool = Input.is_action_pressed("special") and not calm
+	var raw: bool = Input.is_action_pressed("special")
+	_mouse_up_for = 0.0 if raw else _mouse_up_for + delta
+	if raw:
+		_mouse_hold = Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+	var held: bool = still_held(raw, _was_held and _mouse_hold, _mouse_up_for, Tune.mouse_release_grace) \
+		and not calm
 	var released: bool = not calm and ((_was_held and not held) or (Input.is_action_just_pressed("special") and not held))
 	_held_for = _held_for + delta if held else 0.0
 	_was_held = held

@@ -100,6 +100,9 @@ extends Node
 @export_range(0.2, 3, 0.05, "suffix:s") var charge_time: float = 1.0
 ## A special press shorter than this is a tap; the charge starts after it.
 @export_range(0, 0.5, 0.01, "suffix:s") var charge_tap: float = 0.15
+## A right mouse hold that lets go for less than this is still held (a lightly held button bounces
+## up for a moment and let a charged special go). The keys and pad let go at once.
+@export_range(0, 0.3, 0.01, "suffix:s") var mouse_release_grace: float = 0.08
 ## Speed while charging (1 = full speed).
 @export_range(0, 1, 0.05) var charge_slow: float = 0.5
 

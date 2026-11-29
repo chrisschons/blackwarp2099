@@ -61,3 +61,10 @@ func test_charge_time_from_tune() -> void:
 func test_charges_for_is_at_least_one() -> void:
 	assert_int(SpecialSlot.charges_for(0.0, 0)).is_equal(1)
 	assert_int(SpecialSlot.charges_for(0.01, CHARGES_MAX)).is_equal(1)
+
+
+func test_a_mouse_hold_rides_out_a_bounce() -> void:
+	assert_bool(SpecialSlot.still_held(true, false, 0.0, 0.08)).is_true()
+	assert_bool(SpecialSlot.still_held(false, true, 0.03, 0.08)).is_true()  # a bounce
+	assert_bool(SpecialSlot.still_held(false, true, 0.1, 0.08)).is_false()  # let go
+	assert_bool(SpecialSlot.still_held(false, false, 0.0, 0.08)).is_false()  # keys: at once
