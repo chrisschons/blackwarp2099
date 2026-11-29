@@ -112,11 +112,9 @@ static func screen_at(p_rel: Vector2, u: float, g: Vector2, d: Vector2, def: Ink
 	return g + p_rel + d * parallax(u, def)
 
 
-## A tendril's visibility by where its anchor's copy is from the camera (`rel`) in an area `size`
-## big: 1 up to fade.x of the size, 0 from fade.y on (the farther axis counts).
-static func loop_alpha(rel: Vector2, size: Vector2, fade: Vector2) -> float:
-	var f: float = maxf(absf(rel.x) / maxf(size.x, 1.0), absf(rel.y) / maxf(size.y, 1.0))
-	return 1.0 - smoothstep(fade.x, fade.y, f)
+## A tendril's visibility by how stretched it is (its delta): 1 up to max_stretch.x, 0 from .y on.
+static func stretch_alpha(d: Vector2, def: InkTendrilDef) -> float:
+	return 1.0 - smoothstep(def.max_stretch.x, def.max_stretch.y, d.length())
 
 
 ## How much a point at u sways and is kicked (PC9; the shader's twin): none at the origin, more

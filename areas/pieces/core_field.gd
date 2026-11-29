@@ -602,14 +602,14 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 	var reach: float = 400.0 + (pulse.sway + pulse.big_shift if pulse != null else 0.0)
 	for t: Dictionary in _tends:
 		var a: Vector2 = Area.nearest_copy(t.at, c, size) if looping else (t.at as Vector2)
-		var seen: float = CoreInk.loop_alpha(a - c, size, tendrils.loop_fade) if looping else 1.0
+		var d: Vector2 = a - g - (t.a_rel as Vector2)
+		var seen: float = CoreInk.stretch_alpha(d, tendrils)
 		var back: Node2D = t.back
 		var front: Node2D = t.front
 		back.visible = seen > 0.0
 		front.visible = seen > 0.0
 		if seen <= 0.0:
 			continue
-		var d: Vector2 = a - g - (t.a_rel as Vector2)
 		t.delta = d
 		var mat: ShaderMaterial = t.mat
 		mat.set_shader_parameter(&"delta", d)

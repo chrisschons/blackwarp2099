@@ -38,11 +38,15 @@ func test_the_origin_stays_on_the_globe_and_the_anchor_moves_with_the_world() ->
 		assert_vector(a).is_equal_approx(Area.nearest_copy(anchor, cam, SIZE), Vector2(EPS, EPS))
 
 
-func test_loop_fade_is_gone_before_the_copy_flips() -> void:
+func test_a_stretched_tendril_fades_out_before_the_seam() -> void:
 	var def: InkTendrilDef = _def()
-	assert_float(CoreInk.loop_alpha(Vector2(0, 0), SIZE, def.loop_fade)).is_equal(1.0)
-	assert_float(CoreInk.loop_alpha(Vector2(SIZE.x * 0.49, 0), SIZE, def.loop_fade)).is_equal(0.0)
-	assert_float(CoreInk.loop_alpha(Vector2(0, SIZE.y * 0.49), SIZE, def.loop_fade)).is_equal(0.0)
+	assert_float(CoreInk.stretch_alpha(Vector2.ZERO, def)).is_equal(1.0)
+	assert_float(CoreInk.stretch_alpha(Vector2(def.max_stretch.y, 0), def)).is_equal(0.0)
+	# the anchor's copy flips half a loop away: the delta is that big there, so it's long gone
+	var anchor: Vector2 = Vector2(100, 1600)
+	var cam: Vector2 = anchor + Vector2(SIZE.x * 0.5 - 1.0, 0)
+	var d: Vector2 = CoreInk.delta(anchor, cam, cam, Vector2(500, 0), SIZE, true)
+	assert_float(CoreInk.stretch_alpha(d, def)).is_equal(0.0)
 
 
 func test_same_seed_same_tendrils_and_anchors_keep_their_gap() -> void:

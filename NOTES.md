@@ -2579,3 +2579,10 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
   - Count (24).
   - The fade colour behind the plane.
   - The tear's size.
+
+## Planet core: tendrils fade as they stretch (after PC9)
+
+- A tendril now fades by how stretched it is, not by how far its anchor is round the loop. `max_stretch` (600–1300 world px of `delta`) replaces `loop_fade`: a tendril is never shown pulled far out of its shape, and it's gone long before the seam.
+- Shorter tendrils: `max_length` 1200 (was 1700), so each sits nearer the globe.
+- More of them: `count` 60 (57 fit with seed 2811), so about 7–11 show at once.
+- **Try:** fly round. If they still read as stretched, lower `max_stretch` (with more `count` to keep the screen full); if the screen is too empty, raise it.
