@@ -12,6 +12,8 @@ uniform float motion = 0.25;    // share of angle / distance swung
 uniform vec4 fill : source_color = vec4(1.0, 0.36, 0.72, 1.0);
 uniform vec4 line : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float line_width = 4.0; // px
+uniform float hit_flash = 0.0;  // 0..1: a hit on the tendril (CoreField) turns it hit_color
+uniform vec4 hit_color : source_color = vec4(1.0);
 
 varying vec2 local;
 
@@ -43,6 +45,7 @@ void fragment() {
 	float inside = clamp(s + 0.5, 0.0, 1.0);
 	float edge = line_width > 0.0 ? clamp(line_width * 0.5 + 0.5 - abs(s), 0.0, 1.0) : 0.0;
 	vec4 c = mix(fill, line, edge);
+	c.rgb = mix(c.rgb, hit_color.rgb, clamp(hit_flash, 0.0, 1.0));
 	c.a *= max(inside, edge) * COLOR.a;  // (COLOR: the node's modulate, for fading it)
 	COLOR = c;
 }

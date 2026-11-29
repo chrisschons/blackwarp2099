@@ -379,6 +379,7 @@ static func blob_material(def: InkTendrilDef, spec: Array[Vector4], white: bool,
 	mat.set_shader_parameter(&"fill", def.blob_color if fill.a <= 0.0 else fill)
 	mat.set_shader_parameter(&"line", def.line_white if white else def.line)
 	mat.set_shader_parameter(&"line_width", def.blob_line if line_width < 0.0 else line_width)
+	mat.set_shader_parameter(&"hit_color", def.hit_color)
 	return mat
 
 
@@ -595,7 +596,6 @@ static func set_look(mat: ShaderMaterial, def: InkTendrilDef) -> void:
 	mat.set_shader_parameter(&"fade_dot", def.fade_dot)
 	mat.set_shader_parameter(&"fade_world", def.fade_world)
 	mat.set_shader_parameter(&"break_speed", def.break_speed)
-	mat.set_shader_parameter(&"hit_color", def.hit_color)
 	mat.set_shader_parameter(&"break_time", def.break_time)
 	mat.set_shader_parameter(&"tear_window", def.tear_window)
 	mat.set_shader_parameter(&"tear_band", def.tear_band)

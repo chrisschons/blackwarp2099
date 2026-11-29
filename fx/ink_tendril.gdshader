@@ -43,12 +43,10 @@ uniform float sway_hold = 0.03;
 uniform float swell_ease = 0.06;
 uniform float heat_front = 0.4;
 uniform float heat_behind = 0.3;
-// Hits and the break (CoreField; TendrilTarget): hit_flash (0..1) turns it hit_color; once broken
+// The break (CoreField; TendrilTarget): once broken
 // (break_t ≥ 0, seconds since), every shape flies straight out from break_from (where the screen's
 // middle was, world px) at break_speed × 0.6–1.4 (its own), slowing a little, and the tendril fades
 // out through the halftone over break_time.
-uniform float hit_flash = 0.0;
-uniform vec4 hit_color : source_color = vec4(1.0, 0.36, 0.72, 1.0);
 uniform float break_t = -1.0;
 uniform vec2 break_from = vec2(0.0);
 uniform float break_speed = 700.0;
@@ -169,7 +167,6 @@ void fragment() {
 		c.rgb = mix(c.rgb, other, win);
 		c.a = 1.0;
 	}
-	c.rgb = mix(c.rgb, hit_color.rgb, clamp(hit_flash, 0.0, 1.0));
 	float show = fade * smoothstep(0.0, max(root_fade, 1e-4), u_v);
 	if (break_t >= 0.0) {
 		show *= 1.0 - smoothstep(0.0, break_time, break_t);

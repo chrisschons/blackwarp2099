@@ -178,8 +178,8 @@ extends Resource
 ## Killed, it breaks: every shape (and its blobs) flies straight out from the screen's middle at
 ## break_speed px/s (× 0.6–1.4 each) and fades out over break_time s; its solid goes.
 @export_range(1, 2000, 1) var hp: float = 60.0
-## A hit flashes it this colour.
-@export var hit_color: Color = Color("#ff5cb8")
+## A hit flashes its pink metablob this colour.
+@export var hit_color: Color = Color.WHITE
 @export_range(0, 4000, 10) var break_speed: float = 700.0
 @export_range(0.1, 6, 0.05, "suffix:s") var break_time: float = 1.4
 

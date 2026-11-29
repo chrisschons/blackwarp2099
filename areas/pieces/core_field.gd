@@ -810,7 +810,9 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		if tg != null:
 			if tg.alive():
 				tg.position = a
-			mat.set_shader_parameter(&"hit_flash", tg.flash / 0.07 if tg.alive() else 0.0)
+			if t.get("blob") != null:
+				((t.blob as Node2D).material as ShaderMaterial).set_shader_parameter(&"hit_flash",
+						tg.flash / 0.07 if tg.alive() else 0.0)
 		for n: Node2D in [t.root as Node2D, back, front]:
 			n.position = o
 			# (the shader moves the mesh, so tell the culling where it can reach)
