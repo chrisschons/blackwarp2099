@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://b3hitmw8ukrfv"]
+
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="1_d"]
+[ext_resource type="Script" uid="uid://bl7f38741b2pk" path="res://behaviours/enemies/swarm.gd" id="2_b"]
+[ext_resource type="Resource" path="res://content/eyes/swarmer.tres" id="3_e"]
+
+[sub_resource type="Resource" id="brain"]
+script = ExtResource("2_b")
+speed = 300.0
+sight = 600.0
+
+[resource]
+script = ExtResource("1_d")
+name = "Swarmer eye"
+color = Color(1, 0.61, 0.82, 1)
+eye = ExtResource("3_e")
+hp = 1.5
+radius = 7.0
+mass = 0.3
+respawn = 2.0
+touch_damage = 1.0
+ink = 1
+brain = SubResource("brain")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EyeDef" format=3]
+
+[ext_resource type="Script" path="res://defs/eye_def.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+radius = 20.0
+outline = 3.0
+rim = 0.3
+iris_size = 0.6
+iris_dark = Color(0.35, 0.05, 0.03, 1)
+iris_light = Color(1, 0.45, 0.25, 1)
+highlight2_size = 0.0
+sight = 620.0
+look_speed = 12.0
+pupil_tell = 0.85
+saccade_every = 1.2

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3 uid="uid://cb4v65pg6brfy"]
+
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="1_d"]
+[ext_resource type="Script" uid="uid://dnsjssc80ekjl" path="res://behaviours/enemies/darter.gd" id="2_b"]
+[ext_resource type="Resource" path="res://content/eyes/darter.tres" id="3_e"]
+
+[sub_resource type="Resource" id="brain"]
+script = ExtResource("2_b")
+speed = 170.0
+sight = 620.0
+
+[resource]
+script = ExtResource("1_d")
+name = "Darter eye"
+color = Color(1, 0.35, 0.24, 1)
+eye = ExtResource("3_e")
+hp = 6.0
+radius = 11.0
+mass = 0.8
+respawn = 3.0
+touch_damage = 1.0
+ink = 1
+brain = SubResource("brain")

@@ -1,55 +1,121 @@
 @tool
 class_name EyeBossBrain
 extends EnemyBrain
-## The boss eye (plans/eyeballs.md EY5): big and slow, drifting round its spot. Each retina left
-## is an attacker: every `every` seconds the next one in turn winds up (its pupil opens) and fires
-## `shots` from its pupil, fanned. Each retina lost makes it faster: every × rage per retina lost.
-## (The last retina could sweep a stare beam; noted, not built.)
+## The boss eye (plans/eyeballs.md EY5): big and slow, drifting round its spot, with two attacks
+## while you're within sight. Both come faster with each retina lost (× rage per retina).
+## - Rings: every `every` s all its retinas wind up together (pupils open), then each fires a ring
+##   of `ring` shots outward from its pupil, all at once; fewer retinas, fewer rings. Each volley
+##   is turned half a step from the last.
+## - Summons: every `summon_every` s the whole eye winds up (`tell`), then lets out a ring of
+##   darter eyes or swarmer eyes round itself, by turns; never more than `most` out.
 
 @export_range(0, 300, 1, "suffix:px") var drift: float = 30.0
-@export_range(0, 30, 0.1, "suffix:s") var every: float = 1.6
-@export_range(0, 3, 0.05, "suffix:s") var tell: float = 0.55
-## × every for each retina lost (under 1: faster).
 @export_range(0.2, 1, 0.01) var rage: float = 0.75
-@export_range(1, 12, 1) var shots: int = 3
-@export_range(0, 90, 1, "suffix:°") var fan: float = 18.0
-@export_range(0, 2000, 10, "suffix:px/s") var shot_speed: float = 280.0
+
+@export_group("Rings")
+@export_range(0, 30, 0.1, "suffix:s") var every: float = 2.4
+@export_range(0, 3, 0.05, "suffix:s") var tell: float = 0.6
+@export_range(1, 48, 1) var ring: int = 12
+@export_range(0, 2000, 10, "suffix:px/s") var shot_speed: float = 200.0
 @export var shot: ProjectileDef
+
+@export_group("Summons")
+@export_range(0, 60, 0.1, "suffix:s") var summon_every: float = 7.0
+@export_range(0, 5, 0.05, "suffix:s") var summon_tell: float = 0.9
+@export_range(0, 50, 1) var pack: int = 6
+@export_range(0, 50, 1) var swarm: int = 10
+@export_range(0, 100, 1) var most: int = 18
+@export var pack_of: EnemyDef
+@export var swarm_of: EnemyDef
 
 
 func moves_itself() -> bool:
 	return true
 
 
-## The time between shots with `lost` retinas gone.
-func every_now(lost: int) -> float:
-	return every * pow(rage, lost)
+## A timer's length with `lost` retinas gone.
+func faster(t: float, lost: int) -> float:
+	return t * pow(rage, lost)
+
+
+## A ring of n shot directions, turned by `turn` (radians).
+static func ring_dirs(n: int, turn: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for i: int in n:
+		out.append(Vector2.from_angle(turn + TAU * i / n))
+	return out
 
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
-	var lost: int = e.eye.count() - e.eye.left() if e.eye != null else 0
-	var lost_total: int = Eye.specs_of(e.def.eye).size() - (e.eye.left() if e.eye != null else 0) \
-		if e.def.eye != null else lost
-	e.state.drift = float(e.state.get("drift", 0.0)) + delta * (1.0 + 0.4 * lost_total)
+	var total: int = Eye.specs_of(e.def.eye).size() if e.def.eye != null else 1
+	var left: int = e.eye.left() if e.eye != null else 0
+	var lost: int = total - left
+	e.state.drift = float(e.state.get("drift", 0.0)) + delta * (1.0 + 0.4 * lost)
 	var dt: float = e.state.drift
 	e.position = e.home + Vector2(sin(dt * 0.45) * drift, sin(dt * 0.8) * drift * 0.5)
-	if e.eye == null or e.eye.left() == 0:
+	if e.eye == null or left == 0:
 		return
 	if combat.player.position.distance_to(e.position) >= sight or e.confused():
-		e.fire = maxf(e.fire, tell + 0.4)
-		for i: int in e.eye.left():
+		e.state.seen = false
+		e.tell = 0.0
+		for i: int in left:
 			e.eye.iris_tell(i, 0.0)
 		return
-	var turn: int = int(e.state.get("turn", 0)) % e.eye.left()
-	e.fire -= delta
-	e.eye.iris_tell(turn, 1.0 - e.fire / tell if e.fire < tell else 0.0)
-	if e.fire > 0.0:
+	if not e.state.get("seen", false):  # you just came in: a moment's notice before each
+		e.state.seen = true
+		e.state.shot = maxf(float(e.state.get("shot", 0.0)), tell + 0.6)
+		e.state.summon = maxf(float(e.state.get("summon", 0.0)), 3.0)
+	_rings(e, delta, left, lost)
+	_summons(e, combat, delta, lost)
+
+
+func _rings(e: Enemy, delta: float, left: int, lost: int) -> void:
+	var t: float = float(e.state.get("shot", tell + 0.6)) - delta
+	var k: float = 1.0 - t / tell if t < tell else 0.0
+	for i: int in left:
+		e.eye.iris_tell(i, k)
+	if t > 0.0:
+		e.state.shot = t
 		return
-	e.eye.iris_tell(turn, 0.0)
-	e.fire = every_now(lost_total)
-	e.state.turn = turn + 1
-	var from: Vector2 = e.eye.pupil_global(turn)
-	var aim: Vector2 = (combat.player.global_position - from).normalized()
-	for k: int in shots:
-		var a: float = deg_to_rad(fan) * (k - (shots - 1) / 2.0) if shots > 1 else 0.0
-		e.shoot(shot, aim.rotated(a) * shot_speed, from - e.global_position)
+	e.state.shot = faster(every, lost)
+	var volley: int = int(e.state.get("volley", 0))
+	e.state.volley = volley + 1
+	var turn: float = PI / ring * (volley % 2)
+	for i: int in left:
+		e.eye.iris_tell(i, 0.0)
+		var from: Vector2 = e.eye.pupil_global(i) - e.global_position
+		for dir: Vector2 in ring_dirs(ring, turn):
+			e.shoot(shot, dir * shot_speed, from)
+
+
+func _summons(e: Enemy, combat: Combat, delta: float, lost: int) -> void:
+	var t: float = float(e.state.get("summon", 3.0)) - delta
+	e.tell = 1.0 - t / summon_tell if t < summon_tell else 0.0
+	if t > 0.0:
+		e.state.summon = t
+		return
+	e.state.summon = faster(summon_every, lost)
+	e.tell = 0.0
+	var out: Array = (e.state.get("out", []) as Array).filter(func(o: Variant) -> bool:
+		return is_instance_valid(o) and (o as Enemy).alive())
+	e.state.out = out
+	if out.size() >= most:
+		return
+	e.state.turn = not e.state.get("turn", false)
+	var kind: EnemyDef = pack_of if e.state.turn else swarm_of
+	if kind == null:
+		return
+	var n: int = mini(most - out.size(), pack if e.state.turn else swarm)
+	var holder: Node2D = e.get_parent() as Node2D
+	for i: int in n:
+		var a: float = TAU * i / n
+		var o: Enemy = Enemy.new()
+		o.def = kind
+		o.respawns = false
+		o.drops = false
+		out.append(o)
+		o.position = holder.to_local(e.global_position + Vector2.from_angle(a) * (e.def.radius + 24.0))
+		holder.add_child(o)
+		o.vel = Vector2.from_angle(a) * 260.0  # burst out of it
+	combat.add_shake(5.0)
+	combat.fx.ink(e.position, Vector2.ZERO, Fx.INK, 16, 1.5)

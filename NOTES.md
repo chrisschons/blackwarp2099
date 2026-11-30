@@ -2798,3 +2798,12 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - No art for boss retinas (`EyeIris.texture` is for one-iris eyes only); the lumpy `blob` placeholder is gone.
 - Popping: the retina swells in the field (pupil shut) and bursts into an ink splat in its colours (no piece falls off); the rest spread to `spread_ring` (0.48 on the boss) and keep orbiting.
 - Up to 8 retinas.
+
+## Eyeballs EY5: boss attacks
+
+- **Rings:** every `every` (2.4 s) all its retinas wind up together (pupils open), then each fires a ring of `ring` (12) shots outward from its pupil, all at once. Fewer retinas, fewer rings. Each volley is turned half a step from the last, so the gaps move. The shot: `content/projectiles/eye_ring.tres`.
+- **Summons:** every `summon_every` (7 s) the whole eye winds up, then lets out a ring of darter eyes (6) or swarmer eyes (10) by turns, never more than `most` (18) out. They drop nothing and don't respawn.
+  - New enemies: `content/enemies/darter_eye.tres`, `swarmer_eye.tres` (the darter's and swarmer's brains, drawn as eyes: `content/eyes/darter.tres`, `swarmer.tres`).
+- Both come faster with each retina lost: × `rage` (0.75) per retina.
+- The old one-retina-at-a-time fan attack is gone.
+- Try: stand within sight of the boss; dodge the rings, then hurt it and watch both speed up.

@@ -131,3 +131,19 @@ func test_spread_homes() -> void:
 	var h: Array[Vector2] = Eye.spread_homes(3, 0.4)
 	for p: Vector2 in h:
 		assert_float(p.length()).is_equal_approx(0.4, EPS)
+
+
+func test_boss_rings_are_even_and_turn() -> void:
+	var dirs: Array[Vector2] = EyeBossBrain.ring_dirs(4, 0.0)
+	assert_int(dirs.size()).is_equal(4)
+	assert_vector(dirs[1]).is_equal_approx(Vector2(0, 1), Vector2(EPS, EPS))
+	var turned: Array[Vector2] = EyeBossBrain.ring_dirs(4, PI / 4.0)
+	assert_float(turned[0].angle()).is_equal_approx(PI / 4.0, EPS)
+
+
+func test_boss_attacks_come_faster_with_each_retina_lost() -> void:
+	var b: EyeBossBrain = EyeBossBrain.new()
+	b.rage = 0.75
+	assert_float(b.faster(4.0, 0)).is_equal_approx(4.0, EPS)
+	assert_float(b.faster(4.0, 1)).is_equal_approx(3.0, EPS)
+	assert_float(b.faster(4.0, 2)).is_less(b.faster(4.0, 1))
