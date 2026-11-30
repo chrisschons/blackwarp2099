@@ -18,8 +18,16 @@ const FONT_SIZE: int = 13
 const BAR_W: float = 120.0
 const CHARGE_PIPS: int = 7
 
+## The boss bar: its width (share of the screen, at most BOSS_W_MAX), height, gap from the bottom.
+const BOSS_W: float = 0.5
+const BOSS_W_MAX: float = 720.0
+const BOSS_H: float = 16.0
+const BOSS_BOTTOM: float = 44.0
+const BOSS_FONT: int = 18
+
 var _canvas: Control
 var _font: Font
+var _boss_lag: Dictionary = {}  ## Enemy → its bar's trailing fraction (the white "just lost" bit)
 
 
 func _ready() -> void:
@@ -39,6 +47,12 @@ func _process(_delta: float) -> void:
 	visible = c != null and c.player != null and (room == null or room.show_hud)
 	if visible:
 		_canvas.queue_redraw()
+	for e: Enemy in _boss_lag.keys():  # the white bit catches up
+		if not is_instance_valid(e):
+			_boss_lag.erase(e)
+		else:
+			var k: float = maxf(e.hp, 0.0) / e.def.hp
+			_boss_lag[e] = k if k > _boss_lag[e] else move_toward(_boss_lag[e], k, _delta * 0.6)
 
 
 func _draw_hud() -> void:
@@ -100,6 +114,37 @@ func _draw_hud() -> void:
 	if Area.peaceful(p):
 		y += 18.0
 		_text(Vector2(X, y + 10), "PEACEFUL", PEACE)
+	_boss_bars(p)
+
+
+## Bosses (EnemyDef.boss_bar) within reach: a big bar each, fixed near the bottom of the screen,
+## stacked upward, with the name over it, a white trail of what was just lost, and notches (a boss
+## eye's retina thresholds).
+func _boss_bars(p: Player) -> void:
+	var size: Vector2 = _canvas.size
+	var w: float = minf(size.x * BOSS_W, BOSS_W_MAX)
+	var y: float = size.y - BOSS_BOTTOM - BOSS_H
+	for e: Enemy in Combat.current.enemies:
+		if not is_instance_valid(e) or not e.shows_boss_bar(p.global_position):
+			continue
+		var k: float = clampf(e.hp / e.def.hp, 0.0, 1.0)
+		if not _boss_lag.has(e):
+			_boss_lag[e] = k
+		var x: float = (size.x - w) / 2.0
+		var r: Rect2 = Rect2(x, y, w, BOSS_H)
+		_canvas.draw_rect(r.grow(3.0), INK)
+		_canvas.draw_rect(r, FAINT)
+		_canvas.draw_rect(Rect2(x, y, w * float(_boss_lag[e]), BOSS_H), PAPER)
+		_canvas.draw_rect(Rect2(x, y, w * k, BOSS_H), e.def.color)
+		_canvas.draw_rect(Rect2(x, y, w * k, 3.0), Color(1, 1, 1, 0.25))
+		for f: float in e.boss_notches():
+			_canvas.draw_rect(Rect2(x + w * f - 1.5, y - 2.0, 3.0, BOSS_H + 4.0), INK)
+		var title: String = e.def.name.to_upper()
+		var tw: float = _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, BOSS_FONT).x
+		var at: Vector2 = Vector2((size.x - tw) / 2.0, y - 10.0)
+		_canvas.draw_string_outline(_font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, BOSS_FONT, 5, INK)
+		_canvas.draw_string(_font, at, title, HORIZONTAL_ALIGNMENT_LEFT, -1, BOSS_FONT, PAPER)
+		y -= BOSS_H + BOSS_FONT + 26.0
 
 
 ## A loadout row: grey label, then the names. Returns where the text ends.

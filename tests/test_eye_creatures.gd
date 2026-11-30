@@ -147,3 +147,24 @@ func test_boss_attacks_come_faster_with_each_retina_lost() -> void:
 	assert_float(b.faster(4.0, 0)).is_equal_approx(4.0, EPS)
 	assert_float(b.faster(4.0, 1)).is_equal_approx(3.0, EPS)
 	assert_float(b.faster(4.0, 2)).is_less(b.faster(4.0, 1))
+
+
+# Boss bars
+
+func test_a_boss_bar_shows_within_sight_and_notches_at_retina_thresholds() -> void:
+	var e: Enemy = auto_free(Enemy.new())
+	var d: EnemyDef = _eye_enemy_def()
+	d.boss_bar = true
+	d.eye.irises = [EyeIris.new(), EyeIris.new(), EyeIris.new(), EyeIris.new()]
+	e.def = d
+	add_child(e)
+	e.set_physics_process(false)
+	assert_bool(e.shows_boss_bar(e.global_position + Vector2(500, 0))).is_true()
+	assert_bool(e.shows_boss_bar(e.global_position + Vector2(1500, 0))).is_false()
+	e.hp = 5.0  # hurt: shows from further
+	assert_bool(e.shows_boss_bar(e.global_position + Vector2(1500, 0))).is_true()
+	var notches: PackedFloat32Array = e.boss_notches()
+	assert_int(notches.size()).is_equal(3)
+	assert_float(notches[0]).is_equal_approx(0.75, EPS)
+	d.boss_bar = false
+	assert_bool(e.shows_boss_bar(e.global_position)).is_false()

@@ -26,6 +26,9 @@ enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET,
 @export_range(0, 60, 0.1, "suffix:s") var respawn: float = 0.0
 ## Draws behind the player (-1), with it (0), or in front (+1). For big enemies that engulf you.
 @export_range(-1, 1, 1) var layer: int = 0
+## A boss: its health bar is the HUD's big one fixed near the bottom of the screen (with its name),
+## shown while you're within its sight or it's hurt, instead of the small one over it.
+@export var boss_bar: bool = false
 
 @export_group("Contact")
 ## Hurts the player on touch for this much, then bounces off. 0: harmless to touch.

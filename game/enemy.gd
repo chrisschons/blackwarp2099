@@ -224,6 +224,27 @@ func die() -> void:
 	visible = false
 
 
+## A boss whose bar the HUD shows now: alive, and you're within its sight (or it's hurt and you're
+## within twice that).
+func shows_boss_bar(player_pos: Vector2) -> bool:
+	if def == null or not def.boss_bar or not alive():
+		return false
+	var sight: float = def.brain.sight if def.brain != null and def.brain.sight > 0.0 else 900.0
+	var d: float = player_pos.distance_to(global_position)
+	return d <= sight or (hp < def.hp and d <= sight * 2.0)
+
+
+## Where its boss bar gets notches (hp fractions): a boss eye's retina thresholds.
+func boss_notches() -> PackedFloat32Array:
+	var out: PackedFloat32Array = PackedFloat32Array()
+	if def == null or def.eye == null:
+		return out
+	var n: int = Eye.specs_of(def.eye).size()
+	for i: int in n - 1:
+		out.append(def.eye.thresholds[i] if i < def.eye.thresholds.size() else float(n - 1 - i) / n)
+	return out
+
+
 ## Gives it an Eye from its def (fed by us each step), drawn at its radius: the eye def's radius
 ## only sets its proportions, the enemy's `radius` sets its size.
 func make_eye() -> void:
@@ -411,7 +432,7 @@ func _draw() -> void:
 		EnemyLooks.draw(self, col, ink, t)
 	draw_set_transform(Vector2.ZERO)
 	_draw_statuses(t)
-	if hp < def.hp:  # health bar once it's been hurt
+	if hp < def.hp and not def.boss_bar:  # health bar once it's been hurt (a boss's is the HUD's)
 		var w: float = maxf(24.0, r * 2.0)
 		draw_rect(Rect2(-w / 2.0, -r - 14.0, w, 4.5), Color(0.043, 0.04, 0.07, 0.8))
 		draw_rect(Rect2(-w / 2.0, -r - 14.0, w * maxf(0.0, hp) / def.hp, 4.5), def.color)

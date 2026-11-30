@@ -2816,3 +2816,12 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
   - volley: all retinas wind up together, then each fires one big ring shot at you, `group_gap` (0.16 s) apart. Fewer retinas, fewer shots.
   - Summons and the speed-up per lost retina are unchanged.
 - **Cat's-eye pupil:** `EyeDef.pupil_shape` Round or Slit. The slit is a vertical lens `slit_length` tall that opens wider as the pupil grows and closes to a line as it tightens. Works on single eyes and the boss's retinas. Example: `content/eyes/catseye.tres` (not placed in Death Valley yet).
+
+## Boss health bars
+
+- `EnemyDef.boss_bar`: the enemy's health bar is the HUD's big one, fixed near the bottom of the screen (half the screen wide, at most 720 px, 16 px tall, with its name over it), instead of the small one over it.
+  - Shown while you're within its brain's `sight`, or within twice that once it's hurt. More than one stack upward.
+  - A white trail shows what was just lost and catches up.
+  - A boss eye's bar has notches at its retina thresholds.
+- On for the midboss and the eye boss.
+- The eye boss's def in this commit also carries your hp 1192 from the editor.

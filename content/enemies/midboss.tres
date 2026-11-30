@@ -23,6 +23,7 @@ radius = 60.0
 mass = 0.0
 respawn = 12.0
 layer = -1
+boss_bar = true
 ink = 1
 relic_chance = 1.0
 brain = SubResource("Resource_rag6x")
