@@ -35,6 +35,8 @@ lag = 0.2
 
 [resource]
 script = ExtResource("1_e")
+retina_fill = 1
+retina_scale = 260.0
 radius = 600.0
 white_color = Color(0.92, 0.88, 0.82, 1)
 rim = 0.08

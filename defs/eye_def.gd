@@ -168,6 +168,14 @@ enum TopoWeight { EVEN, THIN_TO_THICK, RANDOM }
 @export_range(0, 3, 0.01) var roam_speed: float = 0.35
 ## The ring the retinas spread on (share of the radius) when respread.
 @export_range(0, 0.9, 0.01) var spread_ring: float = 0.42
+## The retinas' fill: streaks round each middle, or the marble (each retina's dark the swirl over
+## its light, in its own space so it travels and turns with it). retina_marble: its style;
+## retina_scale: one swirl (the eye's px). Threshold, dots and lines from the Pattern group's
+## marble settings.
+enum RetinaFill { STREAKS, MARBLE }
+@export var retina_fill: RetinaFill = RetinaFill.STREAKS
+@export var retina_marble: MarbleStyle = MarbleStyle.SOFT
+@export_range(1, 1000, 0.5, "suffix:px") var retina_scale: float = 40.0
 
 
 ## The white at distance r (shares of the radius) with no pattern: white_color shaded toward

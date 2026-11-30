@@ -121,27 +121,8 @@ vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
 		return mix(c, pattern_color.rgb, m * k);
 	}
 	if (pattern_mode == 4) { // noise: a slow marbled swirl
-		vec2 w = vec2(fbm(uv + TIME * 0.04), fbm(uv + 5.2 - TIME * 0.03));
-		float n = fbm(uv + w * 2.5);
-		float v = abs(fract(n * 3.0) - 0.5) * 2.0; // 0..1 across each vein of the swirl
-		float m;
-		if (marble_style == 1) { // halftone: dots, bigger where the swirl is darker
-			float tone = smoothstep(0.05, 1.0, v);
-			float rr = 0.78 * sqrt(tone); // 0.707 is where neighbours touch: only the darkest merge
-			float d = dot_r45(uv * pattern_scale, marble_dot);
-			float daa = fwidth(d) + 0.001;
-			m = 1.0 - smoothstep(rr - daa, rr + daa, d);
-		} else if (marble_style == 2) { // two-tone: hard cut at the threshold
-			float vaa = fwidth(v) + 0.0005;
-			m = smoothstep(marble_threshold - vaa, marble_threshold + vaa, v);
-		} else if (marble_style == 3) { // lines: even-width contour lines of the swirl
-			float x = n * marble_lines;
-			float dl = abs(fract(x + 0.5) - 0.5) / max(fwidth(x), 0.00001); // px to the nearest line
-			float lw = marble_line_width * px_scale(p);
-			m = 1.0 - smoothstep(lw * 0.5 - 0.5, lw * 0.5 + 0.5, dl);
-		} else {
-			m = smoothstep(0.35, 0.65, v);
-		}
+		float m = marble_mask(uv, pattern_scale, px_scale(p), marble_style, marble_threshold,
+			marble_dot, marble_lines, marble_line_width);
 		return mix(c, pattern_color.rgb, m * k);
 	}
 	if (pattern_mode == 6) { // topographic contours

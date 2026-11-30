@@ -648,6 +648,14 @@ func _restyle() -> void:
 			m.set_shader_parameter(&"clip_r", 1.0 - ol * 0.6)
 			m.set_shader_parameter(&"pupil_color", d.pupil_color)
 			m.set_shader_parameter(&"seed", _seed)
+			m.set_shader_parameter(&"radius", d.radius)
+		_ret_mat.set_shader_parameter(&"fill", d.retina_fill)
+		_ret_mat.set_shader_parameter(&"fill_scale", d.retina_scale)
+		_ret_mat.set_shader_parameter(&"marble_style", d.retina_marble)
+		_ret_mat.set_shader_parameter(&"marble_threshold", d.marble_threshold)
+		_ret_mat.set_shader_parameter(&"marble_dot", d.marble_dot)
+		_ret_mat.set_shader_parameter(&"marble_lines", d.marble_lines)
+		_ret_mat.set_shader_parameter(&"marble_line_width", d.marble_line_width)
 	for ir: Dictionary in _irises:
 		if ir.mat == null:
 			continue

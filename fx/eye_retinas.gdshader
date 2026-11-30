@@ -2,7 +2,7 @@
 // retina a full circle that melds into its neighbours where they come close (a metaball field:
 // Σ r² / d², the edge at 1, so one alone is exactly its circle). Two passes of one shader, both
 // clipped to the inside of the white's outline: part 0 the merged retinas (each its own two
-// colours with streaks round its own middle, blended by how much it owns each point, a darker
+// colours, streaks round its own middle or a marble swirl, blended by how much it owns each point, a darker
 // rim where the field thins); part 1 the pupils, drawn over every retina, melding the same way.
 shader_type canvas_item;
 #include "res://fx/eye.gdshaderinc"
@@ -21,6 +21,16 @@ uniform float spin = 0.0; // the streaks turn with the orbit (radians)
 uniform float seed = 0.0;
 uniform float fade = 1.0;
 uniform float pupil_k = 1.0;
+uniform float radius = 40.0; // the white's, in the eye's px
+// The fill (EyeDef.RetinaFill): 0 streaks round each middle, 1 marble (in each retina's own space,
+// so it travels and turns with it): light the base, dark the swirl. Marble settings as the white's.
+uniform int fill = 0;
+uniform float fill_scale = 24.0; // the eye's px per swirl
+uniform int marble_style = 0;
+uniform float marble_threshold = 0.5;
+uniform float marble_dot = 6.0;
+uniform float marble_lines = 6.0;
+uniform float marble_line_width = 1.5;
 
 void fragment() {
 	vec2 p = eye_space(UV, ext);
@@ -30,6 +40,7 @@ void fragment() {
 	if (part == 0) {
 		float f = 0.0;
 		vec3 col = vec3(0.0);
+		float px = 1.0 / max(length(dFdx(p)) * radius, 0.00001); // screen px per eye px
 		for (int i = 0; i < 8; i++) {
 			if (i >= count) {
 				break;
@@ -43,6 +54,16 @@ void fragment() {
 			float a = spin;
 			ang = vec2(cos(a) * ang.x - sin(a) * ang.y, sin(a) * ang.x + cos(a) * ang.y);
 			float fi = float(i) * 17.3 + seed;
+			if (fill == 1) {
+				float sa = spin + fi;
+				vec2 rq = vec2(cos(sa) * q.x - sin(sa) * q.y, sin(sa) * q.x + cos(sa) * q.y);
+				vec2 uv = rq * radius / fill_scale + fi;
+				float m = marble_mask(uv, fill_scale, px, marble_style, marble_threshold, marble_dot,
+					marble_lines, marble_line_width);
+				col += mix(light[i].rgb, dark[i].rgb, m) * k;
+				f += k;
+				continue;
+			}
 			float streak = vnoise(ang * 7.0 + fi) * 0.6 + vnoise(ang * 19.0 + ur * 2.0 + fi) * 0.4;
 			float g = mix(0.25, 1.0, streak) * (0.55 + 0.45 * smoothstep(0.2, 0.75, ur));
 			col += mix(dark[i].rgb, light[i].rgb, g) * k;

@@ -47,6 +47,33 @@ float pupil_mask(vec2 q, float pr, float aa) {
 	return 1.0 - smoothstep(-aa, aa, sd);
 }
 
+// The marble (EyeDef.MarbleStyle; the white's NOISE pattern and the boss retinas' fill): how much
+// of the dark swirl covers a point at uv (in swirl tiles). tile: the eye's px per tile; px: screen
+// px per eye px (line widths are the eye's px); style 0 soft, 1 halftone (dots `dot` px apart),
+// 2 two-tone (cut at `cut`), 3 lines (`lines` per swirl step, `lw` px wide).
+float marble_mask(vec2 uv, float tile, float px, int style, float cut, float dot, float lines, float lw) {
+	vec2 w = vec2(fbm(uv + TIME * 0.04), fbm(uv + 5.2 - TIME * 0.03));
+	float n = fbm(uv + w * 2.5);
+	float v = abs(fract(n * 3.0) - 0.5) * 2.0; // 0..1 across each vein of the swirl
+	if (style == 1) { // halftone: dots, bigger where the swirl is darker
+		float rr = 0.78 * sqrt(smoothstep(0.05, 1.0, v)); // 0.707: neighbours touch
+		float d = dot_r45(uv * tile, dot);
+		float daa = fwidth(d) + 0.001;
+		return 1.0 - smoothstep(rr - daa, rr + daa, d);
+	}
+	if (style == 2) { // two-tone: a hard cut
+		float vaa = fwidth(v) + 0.0005;
+		return smoothstep(cut - vaa, cut + vaa, v);
+	}
+	if (style == 3) { // lines: even-width contour lines of the swirl
+		float x = n * lines;
+		float dl = abs(fract(x + 0.5) - 0.5) / max(fwidth(x), 0.00001); // screen px to the line
+		float wpx = lw * px;
+		return 1.0 - smoothstep(wpx * 0.5 - 0.5, wpx * 0.5 + 0.5, dl);
+	}
+	return smoothstep(0.35, 0.65, v);
+}
+
 // The white's space: `p` in shares of the white's radius (1: its edge) from the quad's UV, which
 // spans ±`ext` of it (room for the outline's anti-aliasing).
 vec2 eye_space(vec2 uv, float ext) {
