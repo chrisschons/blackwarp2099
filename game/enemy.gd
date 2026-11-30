@@ -46,6 +46,8 @@ var parts: PackedVector2Array = []
 var part_radius: PackedFloat32Array = []
 ## Its rig, if its def has one (drawn instead of its look).
 var rig: Rig
+## Its eye, if its def has one (plans/eyeballs.md EY3; drawn instead of its look, no rig).
+var eye: Eye
 var _was_flash: float = 0.0
 var _aura: Dictionary = {}
 var _was_tell: float = 0.0
@@ -67,7 +69,7 @@ func _ready() -> void:
 		return
 	_spawn()
 	z_index = def.layer
-	if def.rig != null:
+	if def.rig != null and def.eye == null:
 		rig = def.rig.instantiate()
 		rig.rig_color = def.color
 		add_child(rig)
@@ -202,6 +204,10 @@ func alive() -> bool:
 
 func die() -> void:
 	var combat: Combat = Combat.current
+	if eye != null:  # the eye plays its death apart from us (EyeDeath); a new one comes on respawn
+		var holder: Node = Area.current(self)
+		EyeDeath.start(eye, holder if holder != null else get_parent())
+		eye = null
 	for id: StringName in statuses:  # inked: leaves a blob behind
 		var s: StatusDef = StatusDef.find(id)
 		if has_status(id) and s.leaves_reach > 0.0 and combat != null:
@@ -216,6 +222,16 @@ func die() -> void:
 		return
 	dead = def.respawn if def.respawn > 0.0 else INF
 	visible = false
+
+
+## Gives it an Eye from its def (fed by us each step), drawn at its radius: the eye def's radius
+## only sets its proportions, the enemy's `radius` sets its size.
+func make_eye() -> void:
+	eye = Eye.new()
+	eye.def = def.eye
+	eye.fed = true
+	eye.scale = Vector2.ONE * def.radius / maxf(def.eye.radius, 1.0)
+	add_child(eye)
 
 
 ## Its silhouette for effects that emit from it (HostOutline): its body circle (a rig's sprites are
@@ -265,6 +281,8 @@ func _spawn() -> void:
 	part_radius = []
 	fire = float(def.brain.get("every")) if def.brain != null and def.brain.get("every") != null else 0.0
 	visible = true
+	if def.eye != null and eye == null:
+		make_eye()
 	if is_inside_tree() and not _aura.is_empty():  # (came back: wears it again)
 		_wear_aura.call_deferred()
 
@@ -296,6 +314,16 @@ func _physics_process(delta: float) -> void:
 		if flash > _was_flash + 0.0001:
 			rig.hit()
 		_was_flash = flash
+	if eye != null:  # the eye: looks at the player, pupil snaps on a new hit, opens on its tell
+		eye.target = combat.player.global_position
+		eye.has_target = true
+		eye.tell = tell
+		if flash > _was_flash + 0.0001:
+			eye.hit()
+		_was_flash = flash
+		var n: int = Eye.specs_of(def.eye).size()
+		if n > 1:  # a boss eye: retinas go at its thresholds (the last goes with the death)
+			eye.set_left(maxi(1, Eye.irises_left(hp / def.hp, n, def.eye.thresholds)))
 	var brain: EnemyBrain = def.brain
 	var before: Vector2 = position
 	if hunts:
@@ -379,7 +407,7 @@ func _draw() -> void:
 	var ink: Color = Color("#0b0a12")
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	draw_set_transform(Vector2(sin(t * 60.0) * wobble, 0.0))
-	if rig == null:
+	if rig == null and eye == null:
 		EnemyLooks.draw(self, col, ink, t)
 	draw_set_transform(Vector2.ZERO)
 	_draw_statuses(t)

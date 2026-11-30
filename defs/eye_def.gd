@@ -61,9 +61,101 @@ extends Resource
 ## How fast the iris follows (spring rate, 1/s; damped).
 @export_range(0.5, 40, 0.1) var look_speed: float = 7.0
 ## How much the iris flattens along the look direction at the edge (foreshortening; 0 none).
-@export_range(0, 0.9, 0.01) var squash: float = 0.4
+@export_range(0, 0.9, 0.01) var squash: float = 0.0
 ## Twitches: about every this many seconds (0 off), up to this far (share of the roll).
 @export_range(0, 20, 0.1, "suffix:s") var saccade_every: float = 2.5
 @export_range(0, 1, 0.01) var saccade_size: float = 0.25
 ## Out of sight: wander slowly instead of drifting back to the middle.
 @export var idle_wander: bool = false
+## Shy (decor, plans/eyeballs.md EY3): if you stay within shy_near for shy_after seconds, the pupil
+## shrinks to a pinprick and it looks away until you back off.
+@export var shy: bool = false
+@export_range(0, 2000, 5, "suffix:px") var shy_near: float = 140.0
+@export_range(0, 20, 0.1, "suffix:s") var shy_after: float = 1.5
+
+@export_group("Pattern")
+## Something on the white (EY2): none, an image, red veins from the rim, the house halftone print
+## shaded by the rim, a slow marbled swirl, or a field of stars (a window onto somewhere else).
+enum PatternMode { NONE, TEXTURE, VEINS, HALFTONE, NOISE, STARS }
+## Where the pattern lives: on the ball (bends round it and turns with the look), fixed to the
+## world (the eye is a window onto it), or fixed to the screen.
+enum PatternSpace { EYE, WORLD, SCREEN }
+@export var pattern_mode: PatternMode = PatternMode.NONE
+@export var pattern_space: PatternSpace = PatternSpace.EYE
+## TEXTURE: any image (tiles), multiplied by pattern_color (its alpha: how strong).
+@export var pattern_texture: Texture2D
+## The pattern's colour (veins: the vein red; halftone: the dots; noise: the swirl's dark; stars:
+## the sky behind them). Its alpha is how strongly it shows.
+@export var pattern_color: Color = Color(0.72, 0.08, 0.1, 0.9)
+## One tile, dot spacing or swirl, in px.
+@export_range(1, 1000, 0.5, "suffix:px") var pattern_scale: float = 24.0
+## Drift (px/s) and spin (radians/s).
+@export var pattern_scroll: Vector2 = Vector2.ZERO
+@export_range(-5, 5, 0.01) var pattern_spin: float = 0.0
+## VEINS: how far in from the rim they reach (0–1) and how many.
+@export_range(0, 1, 0.01) var veins_amount: float = 0.45
+@export_range(2, 40, 1) var veins_count: int = 11
+## EYE space: how much the pattern shifts with the iris (1: painted on the ball).
+@export_range(0, 1, 0.01) var pattern_follows_look: float = 1.0
+
+@export_group("Death")
+## EY4: the X that pops in over the white (x.svg; null: two ink strokes), its colour.
+@export var x_texture: Texture2D
+@export var x_color: Color = Fx.INK
+## The X: pops in over x_time (1.4 → 1 scale); then a growing shake (px) for death_shake_time;
+## then it burns away over dissolve_time (a bright rim of dissolve_color; dissolve_scale: the
+## burn's grain, shares of the radius).
+@export_range(0.05, 2, 0.01, "suffix:s") var x_time: float = 0.2
+@export_range(0, 60, 0.5, "suffix:px") var death_shake: float = 6.0
+@export_range(0, 5, 0.05, "suffix:s") var death_shake_time: float = 0.5
+@export_range(0.05, 5, 0.05, "suffix:s") var dissolve_time: float = 0.5
+@export var dissolve_color: Color = Color(1.0, 0.83, 0.28)
+@export_range(0.05, 3, 0.01) var dissolve_scale: float = 0.35
+@export_range(0, 0.5, 0.01) var dissolve_edge: float = 0.08
+## The camera shake as it starts to go, and the ink burst at the end (drops).
+@export_range(0, 40, 0.5) var death_camera_shake: float = 4.0
+@export_range(0, 80, 1) var death_ink: int = 18
+
+@export_group("Boss")
+## EY5: several irises (blob retinas), each with its own pupil, all in one white. Empty: one iris
+## from the Iris group. They're lost in this order.
+@export var irises: Array[EyeIris] = []
+## The hp fractions where each retina is lost, in order (missing: evenly spaced; the last always
+## goes at 0, the death). 4 retinas, empty: 0.75, 0.5, 0.25, 0.
+@export var thresholds: PackedFloat32Array = PackedFloat32Array()
+## The ones left spring to new, evenly spread spots when one is lost.
+@export var respread: bool = true
+## The least time between two retinas popping (a big hit across two thresholds pops one, then
+## the other).
+@export_range(0, 2, 0.01, "suffix:s") var pop_gap: float = 0.35
+## The ring the retinas spread on (share of the radius) when respread.
+@export_range(0, 0.9, 0.01) var spread_ring: float = 0.42
+
+
+## The white at distance r (shares of the radius) with no pattern: white_color shaded toward
+## rim_color by rim × r³ (fx/eye_white.gdshader, part 0, before the outline and light).
+func white_at(r: float) -> Color:
+	return white_color.lerp(rim_color, rim * pow(clampf(r, 0.0, 1.0), 3.0))
+
+
+## Where on the pattern a point of the white samples (fx/eye_white.gdshader's pattern_uv, before
+## scroll and spin), in pattern tiles. local: px from the eye's middle (its own space); xform: its
+## global transform (WORLD); screen: the point on screen in px (SCREEN); look: the iris's offset in
+## shares of the radius (EYE).
+func pattern_coord(local: Vector2, xform: Transform2D, screen: Vector2, look: Vector2) -> Vector2:
+	match pattern_space:
+		PatternSpace.WORLD:
+			return (xform * local) / pattern_scale
+		PatternSpace.SCREEN:
+			return screen / pattern_scale
+	var p: Vector2 = local / radius
+	return (sphere(p) - look * pattern_follows_look * 1.2) * radius / pattern_scale
+
+
+## A point on the white (shares of the radius) to where it sits on the ball's surface, unrolled:
+## the same near the middle, stretched toward the rim, so a pattern bends round it.
+static func sphere(p: Vector2) -> Vector2:
+	var r: float = minf(p.length(), 0.999)
+	if r < 0.0001:
+		return p
+	return p / p.length() * asin(r) / (PI * 0.5) * 1.5

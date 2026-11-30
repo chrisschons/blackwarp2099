@@ -1,12 +1,14 @@
-// An eye's white and its highlight (plans/eyeballs.md EY1; game/eye.gd). Two passes of one
-// shader: part 0 the white (rim shading, ink outline), drawn under the irises; part 1 the
-// highlight dots, drawn over them (fixed in the white's space, so the iris slides under them).
-// EY2 adds patterns to part 0.
+// An eye's white and what sits over the irises (plans/eyeballs.md EY1, EY2, EY4; game/eye.gd).
+// Two passes of one shader: part 0 the white (its pattern, rim shading, ink outline), drawn under
+// the irises; part 1 the highlight dots and, dying, the X, drawn over them (fixed in the white's
+// space, so the iris slides under them).
+// The pattern's coordinates: GDScript twin EyeDef.pattern_coord (tests/test_eye.gd).
 shader_type canvas_item;
 #include "res://fx/eye.gdshaderinc"
 
 uniform int part = 0;
 uniform float ext = 1.1;
+uniform float radius = 40.0;
 uniform vec4 white_color : source_color = vec4(0.95, 0.93, 0.89, 1.0);
 uniform float rim = 0.45;
 uniform vec4 rim_color : source_color = vec4(0.49, 0.46, 0.56, 1.0);
@@ -17,6 +19,118 @@ uniform float highlight_size = 0.13;
 uniform vec4 highlight_color : source_color = vec4(1.0);
 uniform vec2 highlight2_at = vec2(-0.14, -0.2);
 uniform float highlight2_size = 0.05;
+// The pattern (EyeDef.PatternMode / PatternSpace).
+uniform int pattern_mode = 0;
+uniform int pattern_space = 0;
+uniform sampler2D pattern_tex : filter_linear, repeat_enable;
+uniform vec4 pattern_color : source_color = vec4(0.72, 0.08, 0.1, 0.9);
+uniform float pattern_scale = 24.0;
+uniform vec2 pattern_scroll = vec2(0.0);
+uniform float pattern_spin = 0.0;
+uniform float veins_amount = 0.45;
+uniform float veins_count = 11.0;
+uniform float pattern_follows = 1.0;
+uniform vec2 look = vec2(0.0); // the iris's offset, shares of the radius
+uniform float seed = 0.0;
+// The X (part 1): how much (0 none, 1 full), its scale, a texture (Chris's x.svg) or strokes.
+uniform float x_amount = 0.0;
+uniform float x_scale = 1.0;
+uniform vec4 x_color : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+uniform bool use_x_tex = false;
+uniform sampler2D x_tex : filter_linear, repeat_disable;
+
+varying vec2 world;
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
+}
+
+vec2 sphere(vec2 p) {
+	float l = length(p);
+	float r = min(l, 0.999);
+	return l < 0.0001 ? p : p / l * asin(r) / 1.5707963 * 1.5;
+}
+
+vec2 rot(vec2 v, float a) {
+	float c = cos(a);
+	float s = sin(a);
+	return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+// The pattern over white colour c at p (white's space): returns the new colour.
+vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
+	if (pattern_mode == 0) {
+		return c;
+	}
+	vec2 eye_p = sphere(p) - look * pattern_follows * 1.2;
+	vec2 uv;
+	if (pattern_space == 1) {
+		uv = world / pattern_scale;
+	} else if (pattern_space == 2) {
+		uv = frag / pattern_scale;
+	} else {
+		uv = eye_p * radius / pattern_scale;
+	}
+	uv = rot(uv, TIME * pattern_spin) - TIME * pattern_scroll / pattern_scale;
+	float k = pattern_color.a;
+	if (pattern_mode == 1) { // texture
+		vec4 t = texture(pattern_tex, uv);
+		return mix(c, t.rgb * pattern_color.rgb, t.a * k);
+	}
+	if (pattern_mode == 2) { // veins: wavy lines from the rim inward, forking, thinning
+		float reach = smoothstep(1.0 - veins_amount, 1.0, r);
+		vec2 q = eye_p;
+		float a = atan(q.y, q.x) / 6.2831853 + 0.5;
+		float warp = (fbm(q * 3.0 + seed) - 0.5) * 0.35;
+		float v1 = abs(fract(a * veins_count + warp) - 0.5);
+		float v2 = abs(fract(a * veins_count * 2.3 + warp * 2.0 + 0.37) - 0.5);
+		float aa = fwidth(a * veins_count) + 0.0001;
+		float w1 = 0.05 + 0.12 * reach;
+		float w2 = 0.04 + 0.1 * smoothstep(1.0 - veins_amount * 0.6, 1.0, r);
+		float line = max((1.0 - smoothstep(w1 - aa, w1 + aa, v1)) * reach,
+			(1.0 - smoothstep(w2 - aa * 2.3, w2 + aa * 2.3, v2)) * smoothstep(1.0 - veins_amount * 0.6, 1.0, r));
+		float blush = reach * 0.25;
+		return mix(c, pattern_color.rgb, clamp(line + blush, 0.0, 1.0) * k);
+	}
+	if (pattern_mode == 3) { // halftone: dots, bigger toward the rim
+		float dark = 0.12 + 0.75 * r * r;
+		float d = dot_r45(uv * pattern_scale, pattern_scale);
+		float aa = 0.08;
+		float m = 1.0 - smoothstep(sqrt(dark) - aa, sqrt(dark) + aa, d);
+		return mix(c, pattern_color.rgb, m * k);
+	}
+	if (pattern_mode == 4) { // noise: a slow marbled swirl
+		vec2 w = vec2(fbm(uv + TIME * 0.04), fbm(uv + 5.2 - TIME * 0.03));
+		float n = fbm(uv + w * 2.5);
+		float band = smoothstep(0.35, 0.65, abs(fract(n * 3.0) - 0.5) * 2.0);
+		return mix(c, pattern_color.rgb, band * k);
+	}
+	// stars: the white becomes a window onto a sky of pattern_color with twinkling stars
+	vec3 sky = mix(pattern_color.rgb, pattern_color.rgb * 0.4, smoothstep(0.0, 1.0, fbm(uv * 0.3)));
+	vec2 cell = floor(uv);
+	vec2 f = fract(uv);
+	float h = hash(cell + seed);
+	float star = 0.0;
+	if (h > 0.82) {
+		vec2 at = vec2(hash(cell + 3.1), hash(cell + 7.7)) * 0.7 + 0.15;
+		float size = 0.04 + 0.1 * hash(cell + 1.3);
+		float tw = 0.6 + 0.4 * sin(TIME * (1.0 + 3.0 * h) + h * 40.0);
+		star = (1.0 - smoothstep(size * 0.5, size, length(f - at))) * tw;
+	}
+	return mix(c, mix(sky, vec3(1.0), star), k);
+}
+
+float x_strokes(vec2 p) {
+	vec2 q = p / max(x_scale, 0.01);
+	float w = 0.13;
+	float len = 0.62;
+	float d1 = abs(q.x - q.y) * 0.7071;
+	float d2 = abs(q.x + q.y) * 0.7071;
+	float along = max(abs(q.x + q.y), abs(q.x - q.y)) * 0.7071;
+	float d = min(d1, d2);
+	float aa = fwidth(d) + 0.002;
+	return (1.0 - smoothstep(w - aa, w + aa, d)) * (1.0 - smoothstep(len - aa, len + aa, along));
+}
 
 void fragment() {
 	vec2 p = eye_space(UV, ext);
@@ -24,8 +138,9 @@ void fragment() {
 	float aa = max(fwidth(r), 0.0005);
 	vec4 o;
 	if (part == 0) {
+		vec3 c = pattern(white_color.rgb, p, r, FRAGCOORD.xy);
 		float shade = rim * pow(clamp(r, 0.0, 1.0), 3.0);
-		vec3 c = mix(white_color.rgb, rim_color.rgb, shade);
+		c = mix(c, rim_color.rgb, shade);
 		float inner = 1.0 - smoothstep(1.0 - outline - aa, 1.0 - outline + aa, r);
 		c = mix(outline_color.rgb, c, outline > 0.0 ? inner : 1.0);
 		float a = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
@@ -34,8 +149,21 @@ void fragment() {
 		float d1 = 1.0 - smoothstep(highlight_size - aa, highlight_size + aa, length(p - highlight_at));
 		float d2 = highlight2_size > 0.0
 			? 1.0 - smoothstep(highlight2_size - aa, highlight2_size + aa, length(p - highlight2_at)) : 0.0;
-		o = vec4(highlight_color.rgb, highlight_color.a * max(d1, d2));
+		o = vec4(highlight_color.rgb, highlight_color.a * max(d1, d2) * (1.0 - x_amount));
+		if (x_amount > 0.0) {
+			float xm;
+			if (use_x_tex) {
+				vec2 xuv = p / (max(x_scale, 0.01) * 1.5) * 0.5 + 0.5;
+				vec4 xt = texture(x_tex, xuv);
+				xm = xt.a * step(abs(xuv.x - 0.5), 0.5) * step(abs(xuv.y - 0.5), 0.5);
+			} else {
+				xm = x_strokes(p);
+			}
+			xm *= x_amount;
+			o = vec4(mix(o.rgb, x_color.rgb, xm), max(o.a, xm));
+		}
 	}
+	o = eye_dissolve(o, p);
 	o.rgb = eye_look(o.rgb, SCREEN_UV.y);
 	COLOR = vec4(o.rgb, o.a * COLOR.a);
 }

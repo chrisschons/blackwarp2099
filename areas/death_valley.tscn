@@ -1,16 +1,25 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bfq0lfyxf5rut"]
 
-[ext_resource type="Script" path="res://areas/area.gd" id="1_hcgcv"]
-[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_8xg5m"]
-[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_kc8tw"]
-[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_t8ldf"]
-[ext_resource type="Script" path="res://areas/area_shape.gd" id="5_on4sr"]
-[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="6_aqer3"]
-[ext_resource type="PackedScene" path="res://game/play.tscn" id="7_i2xbm"]
-[ext_resource type="Script" path="res://game/eye.gd" id="8_eye"]
-[ext_resource type="Resource" path="res://content/eyes/basic.tres" id="9_eyem"]
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_hcgcv"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_8xg5m"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_kc8tw"]
+[ext_resource type="Texture2D" uid="uid://bjdr75jjfkdsd" path="res://img/backdrops/backdrops-12.png" id="4_acnp8"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_t8ldf"]
+[ext_resource type="Script" uid="uid://cgtbnayxat3lh" path="res://areas/area_shape.gd" id="5_on4sr"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_aqer3"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_i2xbm"]
+[ext_resource type="Script" uid="uid://deyvxpfvsk0bm" path="res://game/eye.gd" id="8_eye"]
+[ext_resource type="Resource" uid="uid://cxvxjhe6bdxsj" path="res://content/eyes/basic.tres" id="9_eyem"]
 [ext_resource type="Resource" path="res://content/eyes/basic_small.tres" id="10_eyes"]
 [ext_resource type="Resource" path="res://content/eyes/basic_big.tres" id="11_eyeb"]
+[ext_resource type="Resource" path="res://content/eyes/bloodshot.tres" id="12_blood"]
+[ext_resource type="Resource" path="res://content/eyes/printed.tres" id="13_print"]
+[ext_resource type="Resource" path="res://content/eyes/starfield.tres" id="14_stars"]
+[ext_resource type="Resource" path="res://content/eyes/marbled.tres" id="15_marb"]
+[ext_resource type="Resource" path="res://content/eyes/shy.tres" id="16_shy"]
+[ext_resource type="Script" path="res://game/enemy.gd" id="17_enemy"]
+[ext_resource type="Resource" path="res://content/enemies/watcher.tres" id="18_watch"]
+[ext_resource type="Resource" path="res://content/enemies/eye_boss.tres" id="19_boss"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_8xg5m")
@@ -19,12 +28,15 @@ script = ExtResource("2_8xg5m")
 script = ExtResource("1_hcgcv")
 id = &"death-valley"
 title = "Death Valley"
-size = Vector2(2400, 1200)
+size = Vector2(4400, 1200)
 atmosphere = SubResource("Resource_idf1s")
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
+layer = -10
 script = ExtResource("3_kc8tw")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+texture = ExtResource("4_acnp8")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
@@ -40,6 +52,11 @@ script = ExtResource("4_t8ldf")
 z_index = -198
 script = ExtResource("4_t8ldf")
 
+[node name="EyeFar" type="Node2D" parent="Layers/-300" unique_id=900000007]
+position = Vector2(1150, 300)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197
 script = ExtResource("4_t8ldf")
@@ -51,14 +68,14 @@ true_depth = true
 
 [node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=1882070094]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 40, 0, 40)
+polygon = PackedVector2Array(0, 0, 4400, 0, 4400, 40, 0, 40)
 script = ExtResource("5_on4sr")
 solid = true
 outlined = true
 
 [node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=494692436]
 color = Color(0.23921569, 0.21176471, 0.32941177, 1)
-polygon = PackedVector2Array(0, 1140, 2400, 1140, 2400, 1200, 0, 1200)
+polygon = PackedVector2Array(0, 1140, 4400, 1140, 4400, 1200, 0, 1200)
 script = ExtResource("5_on4sr")
 solid = true
 outlined = true
@@ -93,10 +110,40 @@ position = Vector2(1800, 800)
 script = ExtResource("8_eye")
 def = ExtResource("11_eyeb")
 
-[node name="EyeFar" type="Node2D" parent="Layers/-300" unique_id=900000007]
-position = Vector2(1150, 300)
+[node name="EyeBloodshot" type="Node2D" parent="Layers/0 play" unique_id=900000101]
+position = Vector2(2300, 350)
 script = ExtResource("8_eye")
-def = ExtResource("9_eyem")
+def = ExtResource("12_blood")
+
+[node name="EyePrinted" type="Node2D" parent="Layers/0 play" unique_id=900000102]
+position = Vector2(2450, 520)
+script = ExtResource("8_eye")
+def = ExtResource("13_print")
+
+[node name="EyeStarfield" type="Node2D" parent="Layers/0 play" unique_id=900000103]
+position = Vector2(2300, 700)
+script = ExtResource("8_eye")
+def = ExtResource("14_stars")
+
+[node name="EyeMarbled" type="Node2D" parent="Layers/0 play" unique_id=900000104]
+position = Vector2(2450, 880)
+script = ExtResource("8_eye")
+def = ExtResource("15_marb")
+
+[node name="EyeShy1" type="Node2D" parent="Layers/0 play" unique_id=900000105]
+position = Vector2(1050, 1080)
+script = ExtResource("8_eye")
+def = ExtResource("16_shy")
+
+[node name="EyeShy2" type="Node2D" parent="Layers/0 play" unique_id=900000106]
+position = Vector2(1110, 1095)
+script = ExtResource("8_eye")
+def = ExtResource("16_shy")
+
+[node name="EyeShy3" type="Node2D" parent="Layers/0 play" unique_id=900000107]
+position = Vector2(1180, 1078)
+script = ExtResource("8_eye")
+def = ExtResource("16_shy")
 
 [node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
 z_index = 200
@@ -113,5 +160,20 @@ position = Vector2(200, 600)
 script = ExtResource("6_aqer3")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Watcher1" type="Node2D" parent="Enemies" unique_id=900000108]
+position = Vector2(2850, 400)
+script = ExtResource("17_enemy")
+def = ExtResource("18_watch")
+
+[node name="Watcher2" type="Node2D" parent="Enemies" unique_id=900000109]
+position = Vector2(2950, 800)
+script = ExtResource("17_enemy")
+def = ExtResource("18_watch")
+
+[node name="EyeBoss" type="Node2D" parent="Enemies" unique_id=900000110]
+position = Vector2(3800, 600)
+script = ExtResource("17_enemy")
+def = ExtResource("19_boss")
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_i2xbm")]

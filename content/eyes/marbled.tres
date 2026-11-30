@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EyeDef" format=3]
+
+[ext_resource type="Script" path="res://defs/eye_def.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+radius = 40.0
+pattern_mode = 4
+pattern_color = Color(0.45, 0.4, 0.6, 0.55)
+pattern_scale = 30.0

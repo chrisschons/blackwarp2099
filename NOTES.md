@@ -2752,3 +2752,41 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - Tests: `tests/test_eye.gd`.
 - Try: F8 → Death Valley, fly past the eyes, hang close to one and watch the pupil.
 - Next: EY2, patterns on the white.
+
+## Eyeballs EY2–EY5: patterns, watchers, death, the boss eye
+
+Done in one go (Chris asked for a single pass), so one commit for all four.
+
+- **Squash off:** `squash` now defaults to 0, so the iris and pupil stay round.
+- **EY2, patterns on the white** (`EyeDef` Pattern group, `fx/eye_white.gdshader`):
+  - `pattern_mode`: none, texture, veins, halftone, noise (marbled), stars (a window).
+  - `pattern_space`: eye (bends round the ball and shifts with the look by `pattern_follows_look`), world, or screen.
+  - Veins are always in eye space.
+  - Looks: `content/eyes/bloodshot.tres`, `printed.tres`, `starfield.tres` (world space), `marbled.tres`.
+- **EY3, eye creatures and decor:**
+  - `EnemyDef.eye`: the enemy gets an `Eye` (no rig, no look), fed its target, tell and hits.
+  - **Size:** the enemy's `radius` sets the eye's size. The eye is scaled to it, so the eye def's `radius` only matters for decor.
+  - `WatcherBrain` (`behaviours/enemies/watcher.gd`): floats and bobs at home, stares, and after `stare` s winds up and fires one shot from its pupil. Leaving its sight resets the stare. It's harmless to touch. `vanish` is not built.
+  - Decor `shy` (EyeDef): stay within `shy_near` for `shy_after` s and it looks away with a pinprick pupil (`content/eyes/shy.tres`).
+  - Sounds `eye_look` (when it notices you), `eye_hit`, `eye_pop`: placeholders pitched down from existing wavs.
+- **EY4, death** (`game/eye_death.gd`): the enemy hands its eye to an `EyeDeath` under the area. The pupils shut, the irises go, the X pops in (1.4 → 1), a growing shake, then it burns away with an ink burst.
+  - All the numbers are in EyeDef's Death group.
+  - `x_texture` takes Chris's x.svg. Until then the X is two ink strokes.
+  - Changed from the plan: the dissolve is in the eye's own shaders (`fx/eye.gdshaderinc`), not `group_effect.gdshader` on a CanvasGroup. It's the same look and simpler.
+  - Enemy die/respawn/once are unchanged; a respawn makes a fresh eye.
+- **EY5, the boss eye:**
+  - `EyeIris` (`defs/eye_iris.gd`) and `EyeDef.irises`, `thresholds`, `respread`, `pop_gap`, `spread_ring`.
+  - Retinas go at even hp steps unless `thresholds` says otherwise, one at a time, `pop_gap` apart. Each tears out, flies off spinning and fades (`game/eye_piece.gd`), with an ink burst, hit-stop and shake. The rest spread out with their pupils wide.
+  - With no art, each retina is a lumpy placeholder blob (`blob`).
+  - `EyeBossBrain` (`behaviours/enemies/eye_boss.gd`): it drifts, and each retina in turn winds up and fires a fan from its pupil. Each one lost speeds it up by × `rage`. The last-retina stare beam is not built.
+  - Content: `content/eyes/boss.tres` (4 retinas), `content/enemies/eye_boss.tres` (hp 400, layer -1, relic_chance 1).
+- **Death Valley** is now 4400 wide. From the start it has: the EY1 eyes and shy eyes on the floor near x 1100, the four pattern eyes at x 2300–2450, two watchers at x 2900 and the boss at x 3800.
+- **Workshop:** an Eyes section in the Library (`content/eyes`).
+- **Tests:** `tests/test_eye.gd` (EY2 added) and `tests/test_eye_creatures.gd`.
+  - The other suites' failures (water, light, terrain, afterimage, effect timeline, atmosphere, waves) already fail before the eyeballs.
+- **Try:**
+  - fly right through Death Valley;
+  - hover by the shy eyes;
+  - sit in a watcher's sight;
+  - fight the boss and watch the retinas pop and the X at the end.
+- **Art waiting:** iris PNGs, blob retinas, x.svg.

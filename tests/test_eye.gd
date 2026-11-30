@@ -58,8 +58,39 @@ func test_with_no_art_the_iris_still_draws() -> void:
 	e.def = EyeDef.new()
 	add_child(e)
 	await await_idle_frame()
-	var m: ShaderMaterial = e._iris_mat
+	var m: ShaderMaterial = e._irises[0].mat
 	assert_object(m).is_not_null()
 	assert_bool(m.get_shader_parameter(&"use_tex")).is_false()
 	assert_object(m.shader).is_not_null()
 	assert_float(m.get_shader_parameter(&"iris_r")).is_greater(0.0)
+
+
+# EY2: the white's patterns.
+
+func test_with_no_pattern_the_white_is_white_color_plus_rim() -> void:
+	var d: EyeDef = EyeDef.new()
+	d.pattern_mode = EyeDef.PatternMode.NONE
+	assert_bool(d.white_at(0.0).is_equal_approx(d.white_color)).is_true()
+	d.rim = 0.0
+	assert_bool(d.white_at(0.9).is_equal_approx(d.white_color)).is_true()
+	d.rim = 1.0
+	assert_bool(d.white_at(1.0).is_equal_approx(d.rim_color)).is_true()
+
+
+func test_world_patterns_match_at_the_same_world_point_wherever_the_eye_is() -> void:
+	var d: EyeDef = EyeDef.new()
+	d.pattern_space = EyeDef.PatternSpace.WORLD
+	var world_point: Vector2 = Vector2(512.0, -77.0)
+	var a: Transform2D = Transform2D(0.0, Vector2(500.0, -60.0))
+	var b: Transform2D = Transform2D(0.0, Vector2(470.0, -100.0))
+	var ca: Vector2 = d.pattern_coord(a.affine_inverse() * world_point, a, Vector2.ZERO, Vector2(0.3, 0.0))
+	var cb: Vector2 = d.pattern_coord(b.affine_inverse() * world_point, b, Vector2(99, 99), Vector2(-0.2, 0.1))
+	assert_vector(ca).is_equal_approx(cb, Vector2(EPS, EPS))
+
+
+func test_eye_space_patterns_move_with_the_look() -> void:
+	var d: EyeDef = EyeDef.new()
+	d.pattern_space = EyeDef.PatternSpace.EYE
+	var c0: Vector2 = d.pattern_coord(Vector2(5, 5), Transform2D.IDENTITY, Vector2.ZERO, Vector2.ZERO)
+	var c1: Vector2 = d.pattern_coord(Vector2(5, 5), Transform2D.IDENTITY, Vector2.ZERO, Vector2(0.3, 0.0))
+	assert_float(c1.x).is_less(c0.x)

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="1_d"]
+[ext_resource type="Script" path="res://behaviours/enemies/watcher.gd" id="2_b"]
+[ext_resource type="Resource" path="res://content/projectiles/enemy_turret.tres" id="3_p"]
+[ext_resource type="Resource" path="res://content/eyes/watcher.tres" id="4_e"]
+
+[sub_resource type="Resource" id="brain"]
+script = ExtResource("2_b")
+sight = 600.0
+shot = ExtResource("3_p")
+
+[resource]
+script = ExtResource("1_d")
+name = "Watcher"
+color = Color(0.9, 0.3, 0.35, 1)
+eye = ExtResource("4_e")
+hp = 30.0
+radius = 26.0
+mass = 0.0
+respawn = 6.0
+ink = 4
+scrap = 2
+brain = SubResource("brain")
