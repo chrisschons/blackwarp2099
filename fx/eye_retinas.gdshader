@@ -3,7 +3,7 @@
 // Σ r² / d², the edge at 1, so one alone is exactly its circle). Two passes of one shader, both
 // clipped to the inside of the white's outline: part 0 the merged retinas (each its own two
 // colours with streaks round its own middle, blended by how much it owns each point, a darker
-// rim where the field thins); part 1 the pupils, drawn over every retina.
+// rim where the field thins); part 1 the pupils, drawn over every retina, melding the same way.
 shader_type canvas_item;
 #include "res://fx/eye.gdshaderinc"
 
@@ -53,18 +53,31 @@ void fragment() {
 		float aa = max(fwidth(f), 0.001);
 		o = vec4(col, smoothstep(1.0 - aa, 1.0 + aa, f) * fade);
 	} else {
-		float m = 0.0;
+		// The pupils melt together too: their own field, each 1 at its edge (round: r² / d²; a
+		// slit: a lens, |x| / w + (y / h)², pointed at both ends).
+		float f = 0.0;
 		for (int i = 0; i < 8; i++) {
 			if (i >= count) {
 				break;
 			}
 			vec4 b = balls[i];
-			float pr = pupils[i] * pupil_k * b.w;
-			vec2 q = (p - b.xy) / max(b.z, 0.0001);
-			float aa = max(fwidth(q.x), 0.0005) * 1.5;
-			m = max(m, pupil_mask(q, pr, aa));
+			float pr = pupils[i] * pupil_k * b.w * b.z; // in the white's space
+			if (pr <= 0.0) {
+				continue;
+			}
+			vec2 q = p - b.xy;
+			float g;
+			if (pupil_shape == 1) {
+				float w = max(pr * 0.55, 0.002);
+				float h = max(slit_length * b.z, w);
+				g = abs(q.x) / w + (q.y / h) * (q.y / h);
+			} else {
+				g = dot(q, q) / (pr * pr);
+			}
+			f += 1.0 / max(g, 0.0001);
 		}
-		o = vec4(pupil_color.rgb, m * fade);
+		float aa = max(fwidth(f), 0.001);
+		o = vec4(pupil_color.rgb, smoothstep(1.0 - aa, 1.0 + aa, f) * fade);
 	}
 	o.a *= clip;
 	o = eye_dissolve(o, p);

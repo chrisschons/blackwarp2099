@@ -2830,3 +2830,4 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - `EyeDef.roam` (0–1) and `roam_speed`: each retina wanders its own random path round the whole white (two sines per axis at its own speeds and phases), so they cross over and through each other instead of circling a centre. At 1 they ignore their spots; under 1 they lean back toward them (the orbit and breathe still move the spots).
 - The boss has `roam` 0.85. This commit also carries your other `boss.tres` tuning from the editor.
+- The boss's pupils meld too: their own field over the retinas (round: r² / d²; slit: a pointed lens), so pupils that come close run together into one black blob and part again.
