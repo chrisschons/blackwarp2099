@@ -2736,3 +2736,19 @@ The plan was rewritten (the ink string replaces the strung paths and contour lin
 - They go in the area's Enemies node, drop nothing and don't respawn.
 - Settings: `content/core/tendril_waves.tres`, set as the tendril def's `waves` (empty: none).
 - Try: stand near a tendril's crossing, then hurt it and watch the waves grow.
+
+## Eyeballs EY1: the eye
+
+- New `Eye` node (`game/eye.gd`) drawn from an `EyeDef` (`defs/eye_def.gd`): a white with rim shading and an ink outline, an iris with its pupil, and a highlight on top (`fx/eye_white.gdshader`, `fx/eye_iris.gdshader`, shared bits in `fx/eye.gdshaderinc`).
+  - The iris rolls toward you through a damped spring, flattens along the look direction near the edge (`squash`), twitches now and then (`saccade_every`, `saccade_size`) and goes round the side of the white rather than hanging off it.
+  - Out of `sight` it drifts slowly back to the middle (or wanders with `idle_wander`).
+  - The pupil tightens toward `pupil_focus` as you come close, snaps to `pupil_hit` on `hit()`, opens toward `pupil_tell` while `tell` is up.
+  - The highlight stays fixed while the iris slides under it.
+  - Placed straight in an area it watches the player itself; a host sets `fed` and feeds `target` / `has_target` / `tell` (for EY3).
+  - Eyes take the area's light and haze (`Area.track_look`), so they darken at night and fade in far layers.
+- Iris art: `iris_texture` (greyscale PNG, square, centred, transparent outside the iris, no pupil; 256 px, 512 for the boss; in `img/eyes/`). Black → `iris_dark`, white → `iris_light`, or `iris_ramp` for more tones. With no art: placeholder streaks.
+- Not done: the pupil opening in dark areas (left out; can come with UG2's light zones later).
+- New area **Death Valley** (`areas/death_valley.tscn`, id `death-valley`, on the World map but not linked yet: reach it with F8). It holds three small, two medium, one big and one far (layer -300) eye. Defs in `content/eyes/`: `basic` (r 40), `basic_small` (r 12), `basic_big` (r 130, amber).
+- Tests: `tests/test_eye.gd`.
+- Try: F8 → Death Valley, fly past the eyes, hang close to one and watch the pupil.
+- Next: EY2, patterns on the white.

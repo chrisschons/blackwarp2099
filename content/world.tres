@@ -4,9 +4,10 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core", &"rail-2"])
+order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core", &"rail-2", &"death-valley"])
 positions = {
 &"biome-desert": Vector2(780, -16),
+&"death-valley": Vector2(1200, 700),
 &"biome-jungle": Vector2(-228, 206),
 &"biome-ocean": Vector2(-455, -37),
 &"down": Vector2(928, 260),
