@@ -15,7 +15,12 @@
 [ext_resource type="Resource" uid="uid://d33vrujwpu20h" path="res://content/core/tendrils.tres" id="14_tend"]
 [ext_resource type="Resource" uid="uid://c8815jhe6xirl" path="res://content/core/pulse.tres" id="15_pulse"]
 [ext_resource type="Script" uid="uid://dqjjflmtnaguq" path="res://areas/pieces/core_globe.gd" id="16_globe"]
+[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="16_y8agq"]
+[ext_resource type="Script" uid="uid://1t4i5bf1usju" path="res://defs/wave_elite.gd" id="17_a4pkc"]
 [ext_resource type="Resource" path="res://content/music/shadow_mesa.tres" id="17_music"]
+[ext_resource type="Script" uid="uid://c4dvgsde4wqrk" path="res://defs/wave_entry.gd" id="18_b1au7"]
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="19_bilx2"]
+[ext_resource type="Script" uid="uid://da0fjd1npuyx5" path="res://defs/wave_def.gd" id="21_whmjb"]
 
 [sub_resource type="Resource" id="Resource_core_air"]
 script = ExtResource("2_air")
@@ -23,6 +28,24 @@ background = Color(0.13, 0.035, 0.05, 1)
 background_strength = 70
 foreground = Color(0.05, 0.01, 0.02, 1)
 foreground_strength = 25
+
+[sub_resource type="Resource" id="Resource_hkmpa"]
+script = ExtResource("19_bilx2")
+look = 3
+metadata/_custom_type_script = "uid://jubnqqo6064j"
+
+[sub_resource type="Resource" id="Resource_f1s88"]
+resource_name = "::Resource_hkmpa ×1, 0 s–end"
+script = ExtResource("18_b1au7")
+enemy = SubResource("Resource_hkmpa")
+metadata/_custom_type_script = "uid://c4dvgsde4wqrk"
+
+[sub_resource type="Resource" id="Resource_xnmhg"]
+script = ExtResource("21_whmjb")
+build_up_time = 60.0
+count_max = 100
+mix = Array[ExtResource("18_b1au7")]([SubResource("Resource_f1s88")])
+metadata/_custom_type_script = "uid://da0fjd1npuyx5"
 
 [node name="planet_core" type="Node2D" unique_id=1343575783]
 editor_description = "The planet core (plans/planet-core.md): a looping warp space around the core. Everything generated (landmarks, tendrils) comes from CoreField's seed; Reroll there for a new layout. The decor layers are kept empty on purpose (CoreField draws at its own depths)."
@@ -79,6 +102,9 @@ script = ExtResource("10_core")
 seed = 2811
 tendrils = ExtResource("14_tend")
 pulse = ExtResource("15_pulse")
+veil = Color(0.75686276, 0, 0.5058824, 0)
+cut_veil = Color(0.91764706, 0, 0.6156863, 0.50980395)
+cut_veil_mode = 1
 landmarks = Array[PackedScene]([ExtResource("11_r1"), ExtResource("12_r2"), ExtResource("13_r5")])
 landmark_count = 0
 anchors = 0
@@ -105,5 +131,10 @@ script = ExtResource("6_entr")
 id = &"from-skyway"
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="WaveSpawner" type="Node2D" parent="Enemies" unique_id=351218389]
+script = ExtResource("16_y8agq")
+wave = SubResource("Resource_xnmhg")
+metadata/_custom_type_script = "uid://do74lg17ffrio"
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_play")]

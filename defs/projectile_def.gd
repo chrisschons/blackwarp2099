@@ -119,7 +119,7 @@ extends Resource
 @export_range(0, 400, 1, "or_greater", "suffix:px") var blast_radius: float = 0.0
 @export_range(0, 100, 0.1, "or_greater") var blast_damage: float = 0.0
 ## A blast near terrain also throws dust: the halftone puff and, when big, the boiling (metaball)
-## cloud. Off for bombs.
-@export var blast_dust: bool = true
+## cloud. Off for every weapon (too heavy: they lag); on only to try it.
+@export var blast_dust: bool = false
 ## Chance its blast knocks debris off the terrain near it (1: always, 0: never). Bombs: 0.
 @export_range(0, 1, 0.01) var blast_debris: float = 1.0

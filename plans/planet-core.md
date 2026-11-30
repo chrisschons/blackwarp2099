@@ -178,6 +178,18 @@ Port the prototype to Godot in a bench first, so the look can be matched before 
 
 **Done when:** the bench looks like `step18_sheet_whitelines.png` / `step18_sheet.png` for a few seeds. **Stop for review.**
 
+### PC6b: step 19 drawing tweaks (2026-11-29)
+
+From `Claude outputs/core_tendrils_ink/step19.py` (previews `step19_sheet_whitelines.png`, `step19_sheet.png`). **Drawing only:** change how `InkTendril` sizes, deforms and draws its shapes. Don't touch the path (`sprawl`), the placing (`place`), the soft walls, PC7's origins/parallax/loop or anything outside the tendril's drawing. (step19 also made the path more sporadic; that part is **not** in this pass.)
+
+- **Scales down instead of up:** `radius_start` 80, `radius_end` 12, `grow` 0 (values in `content/core/ink_tendril.tres`; the formula stays).
+- **Calmer end:** new field `deform_amount` (Deform group, default 1.0 keeps the old look; set 0.35 in the `.tres`) multiplies the harmonics: outline `r × (1 + deform × deform_amount × Σ …)`.
+- **Pink metablob at the player layer:** drawn at the plane (u = `plane`), after the faded shapes and before the full-strength ones, so the tendril passes in front of it. A metaball: one ball of radius 1.5 r at the shape on the plane (r = that shape's radius), plus 5 balls of 0.6–1.0 r spread evenly around it (angle jitter ±0.4 rad) at 1.6–2.4 r out; field `Σ rᵢ² / dᵢ²`, edge at 1. Fill `blob_color` (#FF5CB8), outline in the line colour, about 4 px. Seeded from the tendril's seed. New fields (Look group): `blob` (on/off), `blob_color`, `blob_size` (1.0 = the numbers above). Draw it as a contour polygon (marching squares, once per rebuild) into the same mesh, so it sits in path order.
+
+**Tests (static):** with `deform_amount` 0 the outlines are circles; the blob's contour encloses the plane shape's centre; the same seed gives the same blob. Existing path and spacing tests stay unchanged.
+
+**Done when:** the bench looks like `step19_sheet_whitelines.png` (ignoring the path shapes). **Stop for review.**
+
 ---
 
 ## PC7: into the core (origins, parallax, the loop)

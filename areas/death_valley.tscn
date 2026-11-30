@@ -17,9 +17,9 @@
 [ext_resource type="Resource" path="res://content/eyes/starfield.tres" id="14_stars"]
 [ext_resource type="Resource" path="res://content/eyes/marbled.tres" id="15_marb"]
 [ext_resource type="Resource" path="res://content/eyes/shy.tres" id="16_shy"]
-[ext_resource type="Script" path="res://game/enemy.gd" id="17_enemy"]
-[ext_resource type="Resource" path="res://content/enemies/watcher.tres" id="18_watch"]
-[ext_resource type="Resource" path="res://content/enemies/eye_boss.tres" id="19_boss"]
+[ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="17_enemy"]
+[ext_resource type="Resource" uid="uid://bm6bpsv0ff3o6" path="res://content/enemies/watcher.tres" id="18_watch"]
+[ext_resource type="Resource" uid="uid://cu38aucxitd5p" path="res://content/enemies/eye_boss.tres" id="19_boss"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_8xg5m")
@@ -81,12 +81,12 @@ solid = true
 outlined = true
 
 [node name="EyeSmall1" type="Node2D" parent="Layers/0 play" unique_id=900000001]
-position = Vector2(520, 860)
+position = Vector2(1181, 467)
 script = ExtResource("8_eye")
 def = ExtResource("10_eyes")
 
 [node name="EyeSmall2" type="Node2D" parent="Layers/0 play" unique_id=900000002]
-position = Vector2(580, 900)
+position = Vector2(1238.9434, 579.8824)
 script = ExtResource("8_eye")
 def = ExtResource("10_eyes")
 
@@ -96,7 +96,7 @@ script = ExtResource("8_eye")
 def = ExtResource("10_eyes")
 
 [node name="EyeMedium1" type="Node2D" parent="Layers/0 play" unique_id=900000004]
-position = Vector2(900, 700)
+position = Vector2(1169.1898, 554.492)
 script = ExtResource("8_eye")
 def = ExtResource("9_eyem")
 
@@ -172,7 +172,7 @@ script = ExtResource("17_enemy")
 def = ExtResource("18_watch")
 
 [node name="EyeBoss" type="Node2D" parent="Enemies" unique_id=900000110]
-position = Vector2(3800, 600)
+position = Vector2(911.16284, 475.79297)
 script = ExtResource("17_enemy")
 def = ExtResource("19_boss")
 

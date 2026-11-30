@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 				if z.t > z.arm:
 					for e: Enemy in combat.enemies:
 						if e.alive() and e.position.distance_to(z.at) < z.reach + e.def.radius:
-							combat.explode(z.at, z.blast_r, z.blast_d, z.color, z.source, z.get("dust", true), z.get("debris", 1.0))
+							combat.explode(z.at, z.blast_r, z.blast_d, z.color, z.source, z.get("dust", false), z.get("debris", 1.0))
 							z.life = z.t
 							break
 			&"column":

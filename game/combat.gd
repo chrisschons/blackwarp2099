@@ -331,7 +331,7 @@ func shatter(e: Enemy) -> void:
 
 
 ## Blast at p: damage falls off to half at the edge, knock 300 at the centre. Big blasts shake more.
-func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null, dust: bool = true,
+func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSource = null, dust: bool = false,
 		debris: float = 1.0) -> void:
 	for e: Enemy in enemies:
 		if not e.alive():

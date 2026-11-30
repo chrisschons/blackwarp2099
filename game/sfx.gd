@@ -39,6 +39,9 @@ var _duck_len: float = 0.0
 var _music: AudioStreamPlayer
 var _swell: AudioStreamPlayer
 var _music_def: MusicDef
+## The def's intro (MusicDef.intro), playing until the loop has crossfaded over it.
+var _intro: AudioStreamPlayer
+var _intro_at: float = INF  ## when the intro started, on `_clock()`; INF: no intro going
 var _swell_last: int = -1  ## which of the def's swells played last
 var _swell_on: bool = false  ## the swell player is going (from its fade-in to its fade-out's end)
 var _swell_at: float = INF  ## when the next (or current) swell starts, on `_clock()`
@@ -62,6 +65,10 @@ func _ready() -> void:
 	_swell.name = "Swell"
 	_swell.bus = _music.bus
 	add_child(_swell)
+	_intro = AudioStreamPlayer.new()
+	_intro.name = "Intro"
+	_intro.bus = _music.bus
+	add_child(_intro)
 	weapons = WeaponMusic.new()
 	weapons.name = "WeaponMusic"
 	add_child(weapons)
@@ -269,9 +276,11 @@ func _end_loop(key: String) -> void:
 func music(def: MusicDef) -> void:
 	if def == null:
 		def = MusicDef.find_default()
-	if def == _music_def and (_music.playing or def == null):
+	if def == _music_def and (_music.playing or _intro.playing or def == null):
 		return
 	_music.stop()
+	_intro.stop()
+	_intro_at = INF
 	_swell.stop()
 	_swell_on = false
 	_swell_last = -1
@@ -283,6 +292,12 @@ func music(def: MusicDef) -> void:
 	_music.stream = def.stream
 	if _has_swells():
 		_next_swell(_clock())
+	if def.intro != null:
+		_intro.stream = def.intro
+		_intro_at = _clock()
+		_set_swell(0.0)
+		_intro.play()
+		return
 	_set_swell(0.0)
 	_music.play()
 
@@ -350,6 +365,10 @@ func _set_swell(k: float) -> void:
 	var base: float = (_music_def.volume_db if _music_def != null else 0.0) + _music_duck
 	_music.volume_db = base + db.x
 	_swell.volume_db = base + db.y
+	if _intro_at < INF:
+		var mix: Vector2 = MusicDef.mix_db(MusicDef.intro_k(_clock() - _intro_at, _music_def.intro_time, _music_def.intro_fade))
+		_intro.volume_db = base + mix.x
+		_music.volume_db += mix.y
 
 
 ## What's playing as music (tests).
@@ -376,6 +395,15 @@ func _process(_delta: float) -> void:
 	for key: String in _loops.keys():
 		if now - float(_loops[key].seen) > LOOP_TIMEOUT:
 			_end_loop(key)
+	if _intro_at < INF and _music_def != null:
+		var t: float = now - _intro_at
+		if not _music.playing and t >= _music_def.intro_time:
+			_music.play()
+		_set_swell(swell_k())
+		if t >= _music_def.intro_time + _music_def.intro_fade:
+			_intro.stop()
+			_intro_at = INF
+			_set_swell(swell_k())
 	if _has_swells():
 		if not _swell_on and now >= _swell_at:
 			_start_swell()

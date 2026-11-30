@@ -11,6 +11,11 @@ const DEFAULT: String = "res://content/music/game.tres"
 ## The loop (an Ogg imported with loop on).
 @export var stream: AudioStream
 @export_range(-40, 12, 0.5, "suffix:dB") var volume_db: float = 0.0
+## A track that plays first, on its own (e.g. the general game music's base loop); the loop
+## starts `intro_time` seconds in and crossfades over it in `intro_fade`. Empty: the loop at once.
+@export var intro: AudioStream
+@export_range(0, 120, 0.5, "suffix:s") var intro_time: float = 4.0
+@export_range(0.1, 30, 0.1, "suffix:s") var intro_fade: float = 4.0
 ## In the game key and tempo (D minor, 120 BPM, 4/4, starting on a bar): the primary weapon's loop
 ## starts and steps in phase with it. Off: the loop plays on its own clock.
 @export var in_game_key: bool = false
@@ -40,6 +45,12 @@ static func swell_k(t: float, hold: float, fade: float) -> float:
 	if t < fade + hold:
 		return 1.0
 	return clampf(1.0 - (t - fade - hold) / fade, 0.0, 1.0)
+
+
+## How far the loop has crossfaded over the intro (0 to 1) `t` seconds after entering: 0 until
+## `time`, then up over `fade`.
+static func intro_k(t: float, time: float, fade: float) -> float:
+	return clampf((t - time) / maxf(fade, 0.001), 0.0, 1.0)
 
 
 ## The loop's and the swell's volumes (dB) for a swell `k` in: an equal-power crossfade (two

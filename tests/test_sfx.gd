@@ -254,3 +254,10 @@ func test_music_loops() -> void:
 		assert_bool((d.stream as AudioStreamOggVorbis).loop).is_true()
 		for sw: AudioStream in d.swells:
 			assert_bool((sw as AudioStreamOggVorbis).loop).is_true()
+
+
+func test_intro_k_waits_then_crossfades() -> void:
+	assert_float(MusicDef.intro_k(0.0, 4.0, 4.0)).is_equal(0.0)
+	assert_float(MusicDef.intro_k(4.0, 4.0, 4.0)).is_equal(0.0)
+	assert_float(MusicDef.intro_k(6.0, 4.0, 4.0)).is_equal_approx(0.5, 0.001)
+	assert_float(MusicDef.intro_k(20.0, 4.0, 4.0)).is_equal(1.0)
