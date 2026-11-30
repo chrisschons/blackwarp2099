@@ -13,6 +13,9 @@ extends Node2D
 
 const WHITE_SHADER: Shader = preload("res://fx/eye_white.gdshader")
 const IRIS_SHADER: Shader = preload("res://fx/eye_iris.gdshader")
+const RETINA_SHADER: Shader = preload("res://fx/eye_retinas.gdshader")
+## A boss eye's retinas in one field (fx/eye_retinas.gdshader) holds this many.
+const MAX_RETINAS: int = 8
 ## How long a twitch holds before the iris comes back (s).
 const SACCADE_HOLD: Vector2 = Vector2(0.12, 0.35)
 ## A popping retina: it tears (stretches outward, pupil shut) for this long, then flies off.
@@ -38,6 +41,14 @@ var _white: Node2D
 var _top: Node2D
 var _white_mat: ShaderMaterial
 var _top_mat: ShaderMaterial
+## A boss eye (several irises): the retinas melded in one field, the pupils over them (two layers
+## instead of one per iris; the irises below have no node or mat then).
+var _merged: bool = false
+var _ret: Node2D
+var _pup: Node2D
+var _ret_mat: ShaderMaterial
+var _pup_mat: ShaderMaterial
+var _orbit: float = 0.0  ## how far the retinas have turned round the middle (radians)
 ## One per iris: { spec: EyeIris, node, mat, home (px, where it springs to sit), home_to (px),
 ## pos (px), vel, pupil, tell, alive, tear (s since it started popping; < 0 not popping) }.
 var _irises: Array[Dictionary] = []
@@ -137,6 +148,11 @@ func set_dying(pupil_k: float, iris_fade: float, x_amount: float, x_scale: float
 		m.set_shader_parameter(&"dissolve", dissolve)
 	_top_mat.set_shader_parameter(&"x_amount", x_amount)
 	_top_mat.set_shader_parameter(&"x_scale", x_scale)
+	if _merged:
+		for m: ShaderMaterial in [_ret_mat, _pup_mat]:
+			m.set_shader_parameter(&"fade", iris_fade)
+			m.set_shader_parameter(&"pupil_k", pupil_k)
+		return
 	for ir: Dictionary in _irises:
 		ir.mat.set_shader_parameter(&"fade", iris_fade)
 		ir.mat.set_shader_parameter(&"pupil", ir.pupil * pupil_k)
@@ -237,7 +253,6 @@ static func specs_of(d: EyeDef) -> Array[EyeIris]:
 		s.size = d.iris_size
 		s.pupil_base = d.pupil_base
 		s.look_reach = d.look_reach
-		s.blob = 0.0
 		out.append(s)
 	return out
 
@@ -286,6 +301,8 @@ func _step(delta: float) -> void:
 	_since_pop += delta
 	if _want_left >= 0 and left() > _want_left and _since_pop >= d.pop_gap:
 		pop_iris()
+	if _merged:
+		_orbit = wrapf(_orbit + d.orbit_speed * delta, -PI, PI)
 	var w_seen: Vector2 = Eye.wander(_t, _seed) if not seen and d.idle_wander else Vector2.ZERO
 	var r: float = d.radius
 	for ir: Dictionary in _irises:
@@ -305,7 +322,10 @@ func _step(delta: float) -> void:
 			look = -look_offset(to_t, r, iris_r, maxf(s.look_reach, 0.6))
 		if _jit_left > 0.0:
 			look += _jit * roll * s.look_reach
-		var want: Vector2 = (ir.home + look).limit_length(roll)
+		var home: Vector2 = (ir.home as Vector2).rotated(_orbit)
+		if _merged:
+			home *= 1.0 + d.breathe * sin(_t * d.breathe_speed + float(_irises.find(ir)) * 1.7)
+		var want: Vector2 = (home + look).limit_length(roll)
 		# A damped spring (a touch under critical, so it settles with a hint of overshoot); slower
 		# drifting home when it has nothing to look at, slower still for a lagging retina.
 		var w: float = d.look_speed / (1.0 + s.lag) * (1.0 if seen or d.idle_wander else 0.3)
@@ -367,7 +387,7 @@ func _fly_off(ir: Dictionary, out: Vector2) -> void:
 	var parent: Node = _area if _area != null else get_parent()
 	if parent != null and is_inside_tree():
 		var piece: EyePiece = EyePiece.new()
-		var m: ShaderMaterial = (ir.mat as ShaderMaterial).duplicate()
+		var m: ShaderMaterial = (ir.mat as ShaderMaterial).duplicate() if ir.mat != null else _piece_mat(s)
 		var gs: float = global_scale.x
 		piece.setup(m, d.radius * s.size * gs, out.rotated(global_rotation) * 320.0 + Vector2(0, -260.0),
 			_rng.randf_range(-9.0, 9.0))
@@ -377,10 +397,22 @@ func _fly_off(ir: Dictionary, out: Vector2) -> void:
 		if c != null and c.fx != null:
 			c.fx.ink(piece.global_position, out, s.iris_light, 14, 1.4)
 			c.fx.ink(piece.global_position, out, Fx.INK, 10, 1.2)
-	if _area != null:
+	if _area != null and ir.mat != null:
 		_area.untrack_look(ir.mat)
-	(ir.node as Node).queue_free()
+	if ir.node != null:
+		(ir.node as Node).queue_free()
 	ir.gone = true
+
+
+## A torn-out retina of a boss eye on its own: one full iris, its colours, pupil shut.
+func _piece_mat(s: EyeIris) -> ShaderMaterial:
+	var m: ShaderMaterial = ShaderMaterial.new()
+	m.shader = IRIS_SHADER
+	m.set_shader_parameter(&"iris_dark", s.iris_dark)
+	m.set_shader_parameter(&"iris_light", s.iris_light)
+	m.set_shader_parameter(&"pupil_color", _def().pupil_color)
+	m.set_shader_parameter(&"seed", _seed)
+	return m
 
 
 func _alive_iris(i: int) -> Dictionary:
@@ -398,6 +430,9 @@ func _apply(d: EyeDef) -> void:
 	if _top_mat == null:
 		return
 	var r: float = d.radius
+	if _merged:
+		_apply_merged(d)
+		return
 	var look: Vector2 = Vector2.ZERO
 	var n: int = 0
 	for ir: Dictionary in _irises:
@@ -420,6 +455,46 @@ func _apply(d: EyeDef) -> void:
 		_white_mat.set_shader_parameter(&"look", look / n)
 
 
+## A boss eye's field: every retina still drawn (a tearing one too, sliding out) as a ball.
+func _apply_merged(d: EyeDef) -> void:
+	var r: float = d.radius
+	var balls: PackedVector4Array = PackedVector4Array()
+	var dark: PackedVector4Array = PackedVector4Array()
+	var light: PackedVector4Array = PackedVector4Array()
+	var pupils: PackedFloat32Array = PackedFloat32Array()
+	var look: Vector2 = Vector2.ZERO
+	var n: int = 0
+	for ir: Dictionary in _irises:
+		if balls.size() >= MAX_RETINAS:
+			break
+		var s: EyeIris = ir.spec
+		var p: Vector2 = ir.pos
+		var w: float = 1.0
+		if ir.tear >= 0.0:  # tearing out: it thins out of the field as it goes
+			w = 1.0 - 0.5 * clampf(ir.tear / TEAR_TIME, 0.0, 1.0)
+		balls.append(Vector4(p.x / r, p.y / r, s.size, w))
+		dark.append(Vector4(s.iris_dark.r, s.iris_dark.g, s.iris_dark.b, 1.0))
+		light.append(Vector4(s.iris_light.r, s.iris_light.g, s.iris_light.b, 1.0))
+		pupils.append(ir.pupil)
+		if ir.alive:
+			look += (p - (ir.home as Vector2).rotated(_orbit)) / r
+			n += 1
+	for i: int in MAX_RETINAS - balls.size():  # (fixed-size arrays in the shader)
+		balls.append(Vector4.ZERO)
+		dark.append(Vector4.ZERO)
+		light.append(Vector4.ZERO)
+		pupils.append(0.0)
+	for m: ShaderMaterial in [_ret_mat, _pup_mat]:
+		m.set_shader_parameter(&"count", mini(_irises.size(), MAX_RETINAS))
+		m.set_shader_parameter(&"balls", balls)
+		m.set_shader_parameter(&"pupils", pupils)
+		m.set_shader_parameter(&"spin", _orbit)
+	_ret_mat.set_shader_parameter(&"dark", dark)
+	_ret_mat.set_shader_parameter(&"light", light)
+	if n > 0:
+		_white_mat.set_shader_parameter(&"look", look / n)
+
+
 # ---------------- building ----------------
 
 func _def() -> EyeDef:
@@ -434,8 +509,12 @@ func _materials() -> Array[ShaderMaterial]:
 		return out
 	out.append(_white_mat)
 	out.append(_top_mat)
+	if _merged:
+		out.append(_ret_mat)
+		out.append(_pup_mat)
 	for ir: Dictionary in _irises:
-		out.append(ir.mat)
+		if ir.mat != null:
+			out.append(ir.mat)
 	return out
 
 
@@ -455,15 +534,33 @@ func _build() -> void:
 ## One layer per iris, between the white and the top (rebuilt when the def's iris count changes).
 func _build_irises() -> void:
 	for ir: Dictionary in _irises:
-		(ir.node as Node).queue_free()
+		if ir.node != null:
+			(ir.node as Node).queue_free()
 	_irises.clear()
+	for n: Node2D in [_ret, _pup]:
+		if n != null:
+			n.queue_free()
+	_ret = null
+	_pup = null
 	var d: EyeDef = _def()
 	var specs: Array[EyeIris] = specs_of(d)
+	_merged = specs.size() > 1
+	if _merged:
+		_ret_mat = ShaderMaterial.new()
+		_ret_mat.shader = RETINA_SHADER
+		_pup_mat = ShaderMaterial.new()
+		_pup_mat.shader = RETINA_SHADER
+		_pup_mat.set_shader_parameter(&"part", 1)
+		_ret = _layer(_ret_mat)
+		_pup = _layer(_pup_mat)
 	for i: int in specs.size():
 		var s: EyeIris = specs[i]
-		var m: ShaderMaterial = ShaderMaterial.new()
-		m.shader = IRIS_SHADER
-		var n: Node2D = _layer(m)
+		var m: ShaderMaterial = null
+		var n: Node2D = null
+		if not _merged:
+			m = ShaderMaterial.new()
+			m.shader = IRIS_SHADER
+			n = _layer(m)
 		var home: Vector2 = s.at * d.radius
 		var rest: Vector2 = home
 		if Engine.is_editor_hint():
@@ -538,7 +635,16 @@ func _restyle() -> void:
 	_top_mat.set_shader_parameter(&"use_x_tex", d.x_texture != null)
 	_top_mat.set_shader_parameter(&"x_tex", d.x_texture)
 	var mats: Array[ShaderMaterial] = [_white_mat, _top_mat]
+	if _merged:
+		for m: ShaderMaterial in [_ret_mat, _pup_mat]:
+			mats.append(m)
+			m.set_shader_parameter(&"ext", ext)
+			m.set_shader_parameter(&"clip_r", 1.0 - ol * 0.6)
+			m.set_shader_parameter(&"pupil_color", d.pupil_color)
+			m.set_shader_parameter(&"seed", _seed)
 	for ir: Dictionary in _irises:
+		if ir.mat == null:
+			continue
 		mats.append(ir.mat)
 		var s: EyeIris = ir.spec
 		var m: ShaderMaterial = ir.mat
@@ -554,7 +660,6 @@ func _restyle() -> void:
 		m.set_shader_parameter(&"ramp", ramp)
 		m.set_shader_parameter(&"pupil_color", d.pupil_color)
 		m.set_shader_parameter(&"seed", _seed + float(_irises.find(ir)) * 13.0)
-		m.set_shader_parameter(&"blob", s.blob)
 	for m: ShaderMaterial in mats:
 		m.set_shader_parameter(&"dissolve_scale", d.dissolve_scale)
 		m.set_shader_parameter(&"dissolve_edge", d.dissolve_edge)
@@ -571,5 +676,9 @@ func _restyle() -> void:
 		set_dying(_dying.pupil, _dying.fade, _dying.x, _dying.x_scale, _dying.dissolve)
 	_white.queue_redraw()
 	_top.queue_redraw()
+	for n: Node2D in [_ret, _pup]:
+		if n != null:
+			n.queue_redraw()
 	for ir: Dictionary in _irises:
-		(ir.node as Node2D).queue_redraw()
+		if ir.node != null:
+			(ir.node as Node2D).queue_redraw()

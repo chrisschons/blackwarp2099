@@ -7,36 +7,32 @@
 script = ExtResource("2_i")
 iris_dark = Color(0.3, 0.02, 0.05, 1)
 iris_light = Color(0.95, 0.3, 0.2, 1)
-at = Vector2(0, -0.42)
+at = Vector2(0, -0.48)
 size = 0.24
-blob = 0.3
 
 [sub_resource type="Resource" id="iris_b"]
 script = ExtResource("2_i")
 iris_dark = Color(0.25, 0.15, 0.02, 1)
 iris_light = Color(0.98, 0.75, 0.25, 1)
-at = Vector2(0.42, 0)
-size = 0.2
+at = Vector2(0.48, 0)
+size = 0.21
 lag = 0.4
-blob = 0.35
 
 [sub_resource type="Resource" id="iris_c"]
 script = ExtResource("2_i")
 iris_dark = Color(0.05, 0.15, 0.2, 1)
 iris_light = Color(0.4, 0.85, 0.8, 1)
-at = Vector2(0, 0.42)
+at = Vector2(0, 0.48)
 size = 0.22
 lag = 0.8
-blob = 0.28
 
 [sub_resource type="Resource" id="iris_d"]
 script = ExtResource("2_i")
 iris_dark = Color(0.2, 0.05, 0.25, 1)
 iris_light = Color(0.8, 0.45, 0.95, 1)
-at = Vector2(-0.42, 0)
-size = 0.26
+at = Vector2(-0.48, 0)
+size = 0.25
 lag = 0.2
-blob = 0.4
 
 [resource]
 script = ExtResource("1_e")
@@ -58,4 +54,5 @@ dissolve_time = 1.2
 death_camera_shake = 10.0
 death_ink = 50
 x_time = 0.3
+spread_ring = 0.48
 irises = Array[Resource]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d")])

@@ -21,8 +21,7 @@ uniform sampler2D ramp : filter_linear, repeat_disable;
 uniform float pupil = 0.42;
 uniform vec4 pupil_color : source_color = vec4(0.04, 0.04, 0.07, 1.0);
 uniform float seed = 0.0;
-// EY5: a placeholder blob's lumpiness (0 round); how much of the iris shows (fading out, dying).
-uniform float blob = 0.0;
+// How much of the iris shows (fading out, dying).
 uniform float fade = 1.0;
 
 void fragment() {
@@ -46,11 +45,7 @@ void fragment() {
 		float streak = vnoise(ang * 7.0 + seed) * 0.6 + vnoise(ang * 19.0 + ur * 2.0 + seed) * 0.4;
 		g = mix(0.25, 1.0, streak) * (0.55 + 0.45 * smoothstep(0.2, 0.75, ur));
 		g *= 1.0 - 0.75 * smoothstep(0.78, 1.0, ur); // a dark limbal ring
-		float edge = 1.0;
-		if (blob > 0.0) {
-			edge += blob * (vnoise(ang * 1.6 + seed + TIME * 0.15) - 0.5) * 1.6;
-		}
-		a = 1.0 - smoothstep(edge - uaa, edge + uaa, ur);
+		a = 1.0 - smoothstep(1.0 - uaa, 1.0 + uaa, ur);
 	}
 	vec3 c = use_ramp ? texture(ramp, vec2(g, 0.5)).rgb : mix(iris_dark.rgb, iris_light.rgb, g);
 	float pk = 1.0 - smoothstep(pupil - uaa * 1.5, pupil + uaa * 1.5, ur);

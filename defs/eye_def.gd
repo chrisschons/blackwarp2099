@@ -128,6 +128,12 @@ enum PatternSpace { EYE, WORLD, SCREEN }
 ## The least time between two retinas popping (a big hit across two thresholds pops one, then
 ## the other).
 @export_range(0, 2, 0.01, "suffix:s") var pop_gap: float = 0.35
+## The retinas turn round the middle at this (radians/s; negative: the other way).
+@export_range(-5, 5, 0.01) var orbit_speed: float = 0.5
+## They drift in and out from the middle by this share of where they sit (each a little out of
+## step with the next, at breathe_speed radians/s), so they meld together and part again.
+@export_range(0, 1, 0.01) var breathe: float = 0.2
+@export_range(0, 10, 0.01) var breathe_speed: float = 0.9
 ## The ring the retinas spread on (share of the radius) when respread.
 @export_range(0, 0.9, 0.01) var spread_ring: float = 0.42
 

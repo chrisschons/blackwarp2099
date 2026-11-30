@@ -2790,3 +2790,11 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
   - sit in a watcher's sight;
   - fight the boss and watch the retinas pop and the X at the end.
 - **Art waiting:** iris PNGs, blob retinas, x.svg.
+
+## Eyeballs EY5 rework: melding retinas
+
+- The boss's retinas are now procedural full circles in one field (`fx/eye_retinas.gdshader`, like the warp tear's balls): they meld where they come close, darker in the joins. Each has its own colours and streaks; the pupils are a layer above all of them.
+- They orbit the middle (`orbit_speed`) and drift in and out (`breathe`, `breathe_speed`), so they keep melding and parting.
+- No art for boss retinas (`EyeIris.texture` is for one-iris eyes only); the lumpy `blob` placeholder is gone.
+- Popping is unchanged: the torn retina thins out of the field and flies off as a full circle; the rest spread to `spread_ring` (0.48 on the boss) and keep orbiting.
+- Up to 8 retinas.
