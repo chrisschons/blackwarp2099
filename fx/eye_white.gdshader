@@ -31,6 +31,12 @@ uniform float veins_amount = 0.45;
 uniform float veins_count = 11.0;
 uniform float pattern_follows = 1.0;
 uniform vec2 look = vec2(0.0); // the iris's offset, shares of the radius
+// The marble's style (EyeDef.MarbleStyle): 0 soft, 1 halftone, 2 two-tone, 3 lines.
+uniform int marble_style = 0;
+uniform float marble_threshold = 0.5;
+uniform float marble_dot = 6.0;
+uniform float marble_lines = 6.0;
+uniform float marble_line_width = 1.5;
 uniform float seed = 0.0;
 // The X (part 1): how much (0 none, 1 full), its scale, a texture (Chris's x.svg) or strokes.
 uniform float x_amount = 0.0;
@@ -102,8 +108,25 @@ vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
 	if (pattern_mode == 4) { // noise: a slow marbled swirl
 		vec2 w = vec2(fbm(uv + TIME * 0.04), fbm(uv + 5.2 - TIME * 0.03));
 		float n = fbm(uv + w * 2.5);
-		float band = smoothstep(0.35, 0.65, abs(fract(n * 3.0) - 0.5) * 2.0);
-		return mix(c, pattern_color.rgb, band * k);
+		float v = abs(fract(n * 3.0) - 0.5) * 2.0; // 0..1 across each vein of the swirl
+		float m;
+		if (marble_style == 1) { // halftone: dots, bigger where the swirl is darker
+			float tone = smoothstep(0.05, 1.0, v);
+			float rr = 0.78 * sqrt(tone); // 0.707 is where neighbours touch: only the darkest merge
+			float d = dot_r45(uv * pattern_scale, marble_dot);
+			float daa = fwidth(d) + 0.001;
+			m = 1.0 - smoothstep(rr - daa, rr + daa, d);
+		} else if (marble_style == 2) { // two-tone: hard cut at the threshold
+			float vaa = fwidth(v) + 0.0005;
+			m = smoothstep(marble_threshold - vaa, marble_threshold + vaa, v);
+		} else if (marble_style == 3) { // lines: even-width contour lines of the swirl
+			float x = n * marble_lines;
+			float dl = abs(fract(x + 0.5) - 0.5) / max(fwidth(x), 0.00001); // px to the nearest line
+			m = 1.0 - smoothstep(marble_line_width * 0.5 - 0.5, marble_line_width * 0.5 + 0.5, dl);
+		} else {
+			m = smoothstep(0.35, 0.65, v);
+		}
+		return mix(c, pattern_color.rgb, m * k);
 	}
 	// stars: the white becomes a window onto a sky of pattern_color with twinkling stars
 	vec3 sky = mix(pattern_color.rgb, pattern_color.rgb * 0.4, smoothstep(0.0, 1.0, fbm(uv * 0.3)));

@@ -102,6 +102,15 @@ enum PatternSpace { EYE, WORLD, SCREEN }
 @export_range(2, 40, 1) var veins_count: int = 11
 ## EYE space: how much the pattern shifts with the iris (1: painted on the ball).
 @export_range(0, 1, 0.01) var pattern_follows_look: float = 1.0
+## NOISE (the marble): soft bands, halftone dots (marble_dot px apart, bigger where it's darker),
+## two-tone (a hard cut at marble_threshold: just the white and pattern_color), or lines (contour
+## lines of the swirl, marble_lines per swirl step, marble_line_width px wide).
+enum MarbleStyle { SOFT, HALFTONE, TWO_TONE, LINES }
+@export var marble_style: MarbleStyle = MarbleStyle.SOFT
+@export_range(0, 1, 0.01) var marble_threshold: float = 0.5
+@export_range(2, 40, 0.5, "suffix:px") var marble_dot: float = 6.0
+@export_range(1, 30, 0.5) var marble_lines: float = 6.0
+@export_range(0.5, 10, 0.25, "suffix:px") var marble_line_width: float = 1.5
 
 @export_group("Death")
 ## EY4: the X that pops in over the white (x.svg; null: two ink strokes), its colour.

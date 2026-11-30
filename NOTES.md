@@ -2831,3 +2831,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - `EyeDef.roam` (0–1) and `roam_speed`: each retina wanders its own random path round the whole white (two sines per axis at its own speeds and phases), so they cross over and through each other instead of circling a centre. At 1 they ignore their spots; under 1 they lean back toward them (the orbit and breathe still move the spots).
 - The boss has `roam` 0.85. This commit also carries your other `boss.tres` tuning from the editor.
 - The boss's pupils meld too: their own field over the retinas (round: r² / d²; slit: a pointed lens), so pupils that come close run together into one black blob and part again.
+
+## Eye whites: marble styles
+
+- `EyeDef.marble_style` for the marble (pattern_mode Noise): Soft (as before), Halftone (dots `marble_dot` px apart, bigger where the swirl is darker; they bend round the ball in eye space), Two-tone (a hard cut at `marble_threshold`: just the white and pattern_color), Lines (even-width contour lines of the swirl: `marble_lines` per step, `marble_line_width` px).
+- Looks: `content/eyes/marbled_halftone.tres`, `marbled_two_tone.tres` (purple), `marbled_lines.tres`. Not placed in Death Valley; drop them on any eye.
