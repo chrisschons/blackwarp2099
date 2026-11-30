@@ -2776,7 +2776,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
   - Enemy die/respawn/once are unchanged; a respawn makes a fresh eye.
 - **EY5, the boss eye:**
   - `EyeIris` (`defs/eye_iris.gd`) and `EyeDef.irises`, `thresholds`, `respread`, `pop_gap`, `spread_ring`.
-  - Retinas go at even hp steps unless `thresholds` says otherwise, one at a time, `pop_gap` apart. Each tears out, flies off spinning and fades (`game/eye_piece.gd`), with an ink burst, hit-stop and shake. The rest spread out with their pupils wide.
+  - Retinas go at even hp steps unless `thresholds` says otherwise, one at a time, `pop_gap` apart. Each swells and bursts into an ink splat, with a hit-stop and shake. The rest spread out with their pupils wide.
   - With no art, each retina is a lumpy placeholder blob (`blob`).
   - `EyeBossBrain` (`behaviours/enemies/eye_boss.gd`): it drifts, and each retina in turn winds up and fires a fan from its pupil. Each one lost speeds it up by × `rage`. The last-retina stare beam is not built.
   - Content: `content/eyes/boss.tres` (4 retinas), `content/enemies/eye_boss.tres` (hp 400, layer -1, relic_chance 1).
@@ -2796,5 +2796,5 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - The boss's retinas are now procedural full circles in one field (`fx/eye_retinas.gdshader`, like the warp tear's balls): they meld where they come close, darker in the joins. Each has its own colours and streaks; the pupils are a layer above all of them.
 - They orbit the middle (`orbit_speed`) and drift in and out (`breathe`, `breathe_speed`), so they keep melding and parting.
 - No art for boss retinas (`EyeIris.texture` is for one-iris eyes only); the lumpy `blob` placeholder is gone.
-- Popping is unchanged: the torn retina thins out of the field and flies off as a full circle; the rest spread to `spread_ring` (0.48 on the boss) and keep orbiting.
+- Popping: the retina swells in the field (pupil shut) and bursts into an ink splat in its colours (no piece falls off); the rest spread to `spread_ring` (0.48 on the boss) and keep orbiting.
 - Up to 8 retinas.

@@ -18,7 +18,7 @@ const RETINA_SHADER: Shader = preload("res://fx/eye_retinas.gdshader")
 const MAX_RETINAS: int = 8
 ## How long a twitch holds before the iris comes back (s).
 const SACCADE_HOLD: Vector2 = Vector2(0.12, 0.35)
-## A popping retina: it tears (stretches outward, pupil shut) for this long, then flies off.
+## A popping retina: it swells (pupil shut) for this long, then bursts into an ink splat.
 const TEAR_TIME: float = 0.15
 ## Shy: the pupil's pinprick.
 const SHY_PUPIL: float = 0.05
@@ -340,21 +340,19 @@ func _step(delta: float) -> void:
 	_apply(d)
 
 
-## A popping retina: it tears (pupil shut, stretching outward) for TEAR_TIME, then flies off.
-func _tear_step(ir: Dictionary, delta: float, d: EyeDef) -> void:
+## A popping retina: it swells (pupil shut) for TEAR_TIME, then bursts into an ink splat.
+func _tear_step(ir: Dictionary, delta: float, _d: EyeDef) -> void:
 	ir.tear += delta
 	ir.pupil = lerpf(ir.pupil, 0.0, 1.0 - exp(-40.0 * delta))
-	var out: Vector2 = (ir.pos as Vector2).normalized() if (ir.pos as Vector2).length() > 1.0 else Vector2.UP
-	ir.pos += out * d.radius * 0.6 * delta
 	if ir.tear >= TEAR_TIME:
-		_fly_off(ir, out)
+		_splat(ir)
 
 
 func _saccade_wait(d: EyeDef) -> float:
 	return d.saccade_every * _rng.randf_range(0.5, 1.5) if d.saccade_every > 0.0 else INF
 
 
-## Pops the first retina still in (EY5): pupil shut, it tears out and flies off; the ones left
+## Pops the first retina still in (EY5): pupil shut, it swells and bursts into ink; the ones left
 ## spread to fill the gap with their pupils wide for a moment (shock). A big hit-stop and shake.
 func pop_iris() -> void:
 	var ir: Dictionary = _alive_iris(0)
@@ -381,38 +379,22 @@ func pop_iris() -> void:
 		c.add_shake(9.0)
 
 
-func _fly_off(ir: Dictionary, out: Vector2) -> void:
+## The retina bursts: a splat of ink in its own colours, every way, sized to it.
+func _splat(ir: Dictionary) -> void:
 	var d: EyeDef = _def()
 	var s: EyeIris = ir.spec
-	var parent: Node = _area if _area != null else get_parent()
-	if parent != null and is_inside_tree():
-		var piece: EyePiece = EyePiece.new()
-		var m: ShaderMaterial = (ir.mat as ShaderMaterial).duplicate() if ir.mat != null else _piece_mat(s)
-		var gs: float = global_scale.x
-		piece.setup(m, d.radius * s.size * gs, out.rotated(global_rotation) * 320.0 + Vector2(0, -260.0),
-			_rng.randf_range(-9.0, 9.0))
-		parent.add_child(piece)
-		piece.global_position = to_global(ir.pos)
-		var c: Combat = Combat.current
-		if c != null and c.fx != null:
-			c.fx.ink(piece.global_position, out, s.iris_light, 14, 1.4)
-			c.fx.ink(piece.global_position, out, Fx.INK, 10, 1.2)
+	var c: Combat = Combat.current
+	if c != null and c.fx != null and is_inside_tree():
+		var at: Vector2 = to_global(ir.pos)
+		var k: float = d.radius * s.size * global_scale.x / 30.0
+		c.fx.ink(at, Vector2.ZERO, Fx.INK, roundi(18 * k) + 10, 1.4 + 0.4 * k)
+		c.fx.ink(at, Vector2.ZERO, s.iris_dark, roundi(10 * k) + 6, 1.2 + 0.3 * k)
+		c.fx.ink(at, Vector2.ZERO, s.iris_light, roundi(6 * k) + 4, 1.0 + 0.3 * k)
 	if _area != null and ir.mat != null:
 		_area.untrack_look(ir.mat)
 	if ir.node != null:
 		(ir.node as Node).queue_free()
 	ir.gone = true
-
-
-## A torn-out retina of a boss eye on its own: one full iris, its colours, pupil shut.
-func _piece_mat(s: EyeIris) -> ShaderMaterial:
-	var m: ShaderMaterial = ShaderMaterial.new()
-	m.shader = IRIS_SHADER
-	m.set_shader_parameter(&"iris_dark", s.iris_dark)
-	m.set_shader_parameter(&"iris_light", s.iris_light)
-	m.set_shader_parameter(&"pupil_color", _def().pupil_color)
-	m.set_shader_parameter(&"seed", _seed)
-	return m
 
 
 func _alive_iris(i: int) -> Dictionary:
@@ -444,8 +426,8 @@ func _apply(d: EyeDef) -> void:
 		m.set_shader_parameter(&"iris_at", p / r)
 		m.set_shader_parameter(&"squash_dir", p / l if l > 0.001 else Vector2.RIGHT)
 		var k: float = squash_of(l, r - iris_r, d.squash)
-		if ir.tear >= 0.0:  # tearing out: stretched toward the outside
-			k = 1.0 + 0.7 * clampf(ir.tear / TEAR_TIME, 0.0, 1.0)
+		if ir.tear >= 0.0:  # about to burst: swells
+			m.set_shader_parameter(&"iris_r", s.size * (1.0 + 0.3 * clampf(ir.tear / TEAR_TIME, 0.0, 1.0)))
 		m.set_shader_parameter(&"squash_k", k)
 		m.set_shader_parameter(&"pupil", ir.pupil)
 		if ir.alive:
@@ -470,8 +452,8 @@ func _apply_merged(d: EyeDef) -> void:
 		var s: EyeIris = ir.spec
 		var p: Vector2 = ir.pos
 		var w: float = 1.0
-		if ir.tear >= 0.0:  # tearing out: it thins out of the field as it goes
-			w = 1.0 - 0.5 * clampf(ir.tear / TEAR_TIME, 0.0, 1.0)
+		if ir.tear >= 0.0:  # about to burst: it swells
+			w = 1.0 + 0.6 * clampf(ir.tear / TEAR_TIME, 0.0, 1.0)
 		balls.append(Vector4(p.x / r, p.y / r, s.size, w))
 		dark.append(Vector4(s.iris_dark.r, s.iris_dark.g, s.iris_dark.b, 1.0))
 		light.append(Vector4(s.iris_light.r, s.iris_light.g, s.iris_light.b, 1.0))
