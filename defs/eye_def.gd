@@ -105,10 +105,10 @@ enum PatternSpace { EYE, WORLD, SCREEN }
 @export_range(0, 1, 0.01) var pattern_follows_look: float = 1.0
 ## NOISE (the marble): soft bands, halftone dots (marble_dot px apart, bigger where it's darker),
 ## two-tone (a hard cut at marble_threshold: just the white and pattern_color), or lines (contour
-## lines of the swirl, marble_lines per swirl step, marble_line_width px wide).
+## lines of the swirl, marble_lines per swirl step, marble_line_width of the eye's px wide).
 enum MarbleStyle { SOFT, HALFTONE, TWO_TONE, LINES }
 ## TOPO: contour lines of a smooth height field, like a map. topo_lines: how many across its
-## height; widths in px. Weight: Even (all topo_width), Thin to thick (low lines topo_width, the
+## height; widths in the eye's own px (they zoom with it). Weight: Even (all topo_width), Thin to thick (low lines topo_width, the
 ## peaks topo_width_max), Random (each line its own width between them, swelling and thinning
 ## along it). topo_index: every Nth line at topo_width_max, like a map's index contours (0 off).
 ## topo_drift: how fast the land slides (tiles/s).

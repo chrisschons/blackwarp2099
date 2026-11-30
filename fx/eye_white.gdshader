@@ -72,6 +72,12 @@ vec2 rot(vec2 v, float a) {
 	return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
 }
 
+// Screen px per px of the eye's own space here (the camera's zoom × the eye's scale), so line
+// widths given in the eye's px stay the same size on the eye however it's zoomed.
+float px_scale(vec2 p) {
+	return 1.0 / max(length(dFdx(p)) * radius, 0.00001);
+}
+
 // The pattern over white colour c at p (white's space): returns the new colour.
 vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
 	if (pattern_mode == 0) {
@@ -131,7 +137,8 @@ vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
 		} else if (marble_style == 3) { // lines: even-width contour lines of the swirl
 			float x = n * marble_lines;
 			float dl = abs(fract(x + 0.5) - 0.5) / max(fwidth(x), 0.00001); // px to the nearest line
-			m = 1.0 - smoothstep(marble_line_width * 0.5 - 0.5, marble_line_width * 0.5 + 0.5, dl);
+			float lw = marble_line_width * px_scale(p);
+			m = 1.0 - smoothstep(lw * 0.5 - 0.5, lw * 0.5 + 0.5, dl);
 		} else {
 			m = smoothstep(0.35, 0.65, v);
 		}
@@ -157,6 +164,7 @@ vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
 		if (topo_index > 0 && int(mod(line, float(topo_index))) == 0) {
 			w = max(w, topo_width_max);
 		}
+		w *= px_scale(p); // the eye's px to screen px
 		float m = 1.0 - smoothstep(w * 0.5 - 0.5, w * 0.5 + 0.5, dl);
 		return mix(c, pattern_color.rgb, m * k);
 	}

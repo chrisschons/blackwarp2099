@@ -2844,3 +2844,4 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
   - `topo_weight`: Even; Thin to thick (lines get heavier toward the peaks); Random (each line its own weight, swelling and thinning along it).
   - `topo_index`: every Nth line bold, like a map's index contours (0 off).
 - Looks (brown on cream, like the reference): `content/eyes/topo.tres` (even), `topo_thin_thick.tres`, `topo_random.tres`. Not placed in Death Valley.
+- Topo and marble-lines widths are now in the eye's own px: they zoom with the eye and the camera, so a line keeps its size on the ball at any zoom.
