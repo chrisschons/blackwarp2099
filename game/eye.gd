@@ -643,6 +643,8 @@ func _restyle() -> void:
 		m.set_shader_parameter(&"pupil_color", d.pupil_color)
 		m.set_shader_parameter(&"seed", _seed + float(_irises.find(ir)) * 13.0)
 	for m: ShaderMaterial in mats:
+		m.set_shader_parameter(&"pupil_shape", d.pupil_shape)
+		m.set_shader_parameter(&"slit_length", d.slit_length)
 		m.set_shader_parameter(&"dissolve_scale", d.dissolve_scale)
 		m.set_shader_parameter(&"dissolve_edge", d.dissolve_edge)
 		m.set_shader_parameter(&"dissolve_color", d.dissolve_color)

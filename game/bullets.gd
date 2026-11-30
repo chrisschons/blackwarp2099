@@ -662,7 +662,7 @@ func _fill_multimesh() -> void:
 		var def: ProjectileDef = _def[i]
 		if def.tail_length > 0:
 			_tails += 1
-		if not def.look.is_empty() or def.blast_radius > 0.0:
+		if not def.look.is_empty() or def.blast_radius > 0.0 or def.ring > 0.0:
 			_custom += 1
 			continue
 		var v: Vector2 = _vel[i]
@@ -686,7 +686,7 @@ func _fill_multimesh() -> void:
 	_mm.visible_instance_count = k
 
 
-## Shots with a custom look polygon, and blast shots without one.
+## Shots with a custom look polygon, ring shots, and blast shots without one.
 func _draw() -> void:
 	var t0: int = Time.get_ticks_usec()
 	if _custom == 0 and _tails == 0:
@@ -704,7 +704,12 @@ func _draw() -> void:
 			draw_line(pts[k - 1], pts[k], Color(col, t * 0.7), maxf(1.0, r * 1.4 * t))
 	for i: int in _pos.size():
 		var def: ProjectileDef = _def[i]
-		if not def.look.is_empty():
+		if def.ring > 0.0:  # a ring: ink edge under, its colour over, breathing a little
+			draw_set_transform(Vector2.ZERO)
+			var rr: float = _radius[i] * (1.0 + 0.06 * sin(_age[i] * 14.0)) - def.ring * 0.5
+			draw_arc(_pos[i], rr, 0.0, TAU, 40, Fx.INK, def.ring + 4.0, true)
+			draw_arc(_pos[i], rr, 0.0, TAU, 40, _color[i], def.ring, true)
+		elif not def.look.is_empty():
 			var rot: float = _age[i] * def.spin if def.spin != 0.0 else _vel[i].angle()
 			if _stick[i] != null:
 				rot = _stick[i].ang

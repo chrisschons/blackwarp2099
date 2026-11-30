@@ -7,6 +7,9 @@ extends Resource
 ## Outline points around (0, 0), facing right. Empty: a circle of `radius`.
 @export var look: PackedVector2Array = PackedVector2Array()
 @export var color: Color = Color("#ece4d0")
+## Drawn as a ring of this line width (px) round `radius`, with an ink edge, instead of a dot (it
+## still hits as a disc). 0: off. (The boss eye's big shots.)
+@export_range(0, 40, 0.5, "suffix:px") var ring: float = 0.0
 ## Turns this fast as it flies (radians per second), instead of pointing along its path.
 @export_range(0, 60, 0.5, "suffix:rad/s") var spin: float = 0.0
 

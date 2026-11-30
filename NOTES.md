@@ -2807,3 +2807,12 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Both come faster with each retina lost: × `rage` (0.75) per retina.
 - The old one-retina-at-a-time fan attack is gone.
 - Try: stand within sight of the boss; dodge the rings, then hurt it and watch both speed up.
+
+## Eyeballs: ring shots, alternating boss attack, cat's-eye pupils
+
+- **Ring shots:** `ProjectileDef.ring` (line width, px) draws a shot as a ring round its `radius` with an ink edge, breathing a little. It still hits as a disc. `content/projectiles/eye_ring_big.tres` (radius 22, ring 6, 2 damage).
+- **Boss shots now alternate** every `every` (2.2 s):
+  - burst: the next retina in turn winds up and fires a ring of `ring` (12) small shots outward;
+  - volley: all retinas wind up together, then each fires one big ring shot at you, `group_gap` (0.16 s) apart. Fewer retinas, fewer shots.
+  - Summons and the speed-up per lost retina are unchanged.
+- **Cat's-eye pupil:** `EyeDef.pupil_shape` Round or Slit. The slit is a vertical lens `slit_length` tall that opens wider as the pupil grows and closes to a line as it tightens. Works on single eyes and the boss's retinas. Example: `content/eyes/catseye.tres` (not placed in Death Valley yet).

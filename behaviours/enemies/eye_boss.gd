@@ -3,21 +3,25 @@ class_name EyeBossBrain
 extends EnemyBrain
 ## The boss eye (plans/eyeballs.md EY5): big and slow, drifting round its spot, with two attacks
 ## while you're within sight. Both come faster with each retina lost (× rage per retina).
-## - Rings: every `every` s all its retinas wind up together (pupils open), then each fires a ring
-##   of `ring` shots outward from its pupil, all at once; fewer retinas, fewer rings. Each volley
-##   is turned half a step from the last.
+## - Shots, every `every` s, by turns: a burst (one retina, the next in turn, winds up and fires a
+##   ring of `ring` small shots outward) or a volley (all retinas wind up together, then each fires
+##   one big ring-shaped shot at you, `group_gap` s apart; fewer retinas, fewer shots).
 ## - Summons: every `summon_every` s the whole eye winds up (`tell`), then lets out a ring of
 ##   darter eyes or swarmer eyes round itself, by turns; never more than `most` out.
 
 @export_range(0, 300, 1, "suffix:px") var drift: float = 30.0
 @export_range(0.2, 1, 0.01) var rage: float = 0.75
 
-@export_group("Rings")
-@export_range(0, 30, 0.1, "suffix:s") var every: float = 2.4
+@export_group("Shots")
+@export_range(0, 30, 0.1, "suffix:s") var every: float = 2.2
 @export_range(0, 3, 0.05, "suffix:s") var tell: float = 0.6
 @export_range(1, 48, 1) var ring: int = 12
 @export_range(0, 2000, 10, "suffix:px/s") var shot_speed: float = 200.0
 @export var shot: ProjectileDef
+## The volley's big shot (a ring look), its speed, and the gap between retinas firing.
+@export var big_shot: ProjectileDef
+@export_range(0, 2000, 10, "suffix:px/s") var big_speed: float = 240.0
+@export_range(0, 1, 0.01, "suffix:s") var group_gap: float = 0.16
 
 @export_group("Summons")
 @export_range(0, 60, 0.1, "suffix:s") var summon_every: float = 7.0
@@ -69,23 +73,47 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	_summons(e, combat, delta, lost)
 
 
+## Every `every` s, by turns: a burst (one retina, the next in turn, winds up and fires a ring of
+## small shots) or a volley (all of them wind up, then each fires one big ring shot at you,
+## group_gap s apart).
 func _rings(e: Enemy, delta: float, left: int, lost: int) -> void:
+	var queue: Array = e.state.get("queue", [])
+	if not queue.is_empty():  # a volley under way: the next retina fires when its turn comes
+		var qt: float = float(e.state.get("q_t", 0.0)) - delta
+		e.state.q_t = qt
+		if qt <= 0.0:
+			var i: int = mini(int(queue.pop_front()), left - 1)
+			e.eye.iris_tell(i, 0.0)
+			var from: Vector2 = e.eye.pupil_global(i)
+			var aim: Vector2 = (Combat.current.player.global_position - from).normalized()
+			e.shoot(big_shot if big_shot != null else shot, aim * big_speed, from - e.global_position)
+			e.state.q_t = group_gap
+		e.state.queue = queue
+		return
+	var volley: bool = int(e.state.get("volley", 0)) % 2 == 1
+	var turn: int = int(e.state.get("turn_i", 0)) % left
 	var t: float = float(e.state.get("shot", tell + 0.6)) - delta
 	var k: float = 1.0 - t / tell if t < tell else 0.0
 	for i: int in left:
-		e.eye.iris_tell(i, k)
+		e.eye.iris_tell(i, k if volley or i == turn else 0.0)
 	if t > 0.0:
 		e.state.shot = t
 		return
 	e.state.shot = faster(every, lost)
-	var volley: int = int(e.state.get("volley", 0))
-	e.state.volley = volley + 1
-	var turn: float = PI / ring * (volley % 2)
-	for i: int in left:
-		e.eye.iris_tell(i, 0.0)
-		var from: Vector2 = e.eye.pupil_global(i) - e.global_position
-		for dir: Vector2 in ring_dirs(ring, turn):
-			e.shoot(shot, dir * shot_speed, from)
+	e.state.volley = int(e.state.get("volley", 0)) + 1
+	if volley:
+		var q: Array = []
+		for i: int in left:
+			q.append(i)
+		e.state.queue = q
+		e.state.q_t = 0.0
+		return
+	e.state.turn_i = turn + 1
+	e.eye.iris_tell(turn, 0.0)
+	var from: Vector2 = e.eye.pupil_global(turn) - e.global_position
+	var spin: float = PI / ring * posmod(floori(float(e.state.get("volley", 0)) / 2.0), 2)
+	for dir: Vector2 in ring_dirs(ring, spin):
+		e.shoot(shot, dir * shot_speed, from)
 
 
 func _summons(e: Enemy, combat: Combat, delta: float, lost: int) -> void:

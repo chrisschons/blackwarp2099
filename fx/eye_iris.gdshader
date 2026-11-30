@@ -48,7 +48,7 @@ void fragment() {
 		a = 1.0 - smoothstep(1.0 - uaa, 1.0 + uaa, ur);
 	}
 	vec3 c = use_ramp ? texture(ramp, vec2(g, 0.5)).rgb : mix(iris_dark.rgb, iris_light.rgb, g);
-	float pk = 1.0 - smoothstep(pupil - uaa * 1.5, pupil + uaa * 1.5, ur);
+	float pk = pupil_mask(u, pupil, uaa * 1.5);
 	c = mix(c, pupil_color.rgb, pk);
 	a = max(a, pk);
 	vec4 o = eye_dissolve(vec4(c, a * clip * fade), p);

@@ -24,6 +24,29 @@ uniform float dissolve_scale = 0.35;
 uniform float dissolve_edge = 0.08;
 uniform vec4 dissolve_color : source_color = vec4(1.0, 0.83, 0.28, 1.0);
 
+// The pupil's shape (EyeDef.PupilShape): 0 round, 1 a cat's slit (a vertical lens, pointed at
+// both ends, slit_length tall; the pupil size sets how wide it opens).
+uniform int pupil_shape = 0;
+uniform float slit_length = 0.85;
+
+// How much of the pupil covers q (in the iris's own space, its edge at 1) for pupil size pr.
+float pupil_mask(vec2 q, float pr, float aa) {
+	if (pr <= 0.0) {
+		return 0.0;
+	}
+	float sd;
+	if (pupil_shape == 1) {
+		float w = max(pr * 0.55, 0.004);
+		float h = max(slit_length, w);
+		float big = (w * w + h * h) / (2.0 * w);
+		float c = big - w;
+		sd = max(length(q - vec2(c, 0.0)), length(q + vec2(c, 0.0))) - big;
+	} else {
+		sd = length(q) - pr;
+	}
+	return 1.0 - smoothstep(-aa, aa, sd);
+}
+
 // The white's space: `p` in shares of the white's radius (1: its edge) from the quad's UV, which
 // spans ±`ext` of it (room for the outline's anti-aliasing).
 vec2 eye_space(vec2 uv, float ext) {

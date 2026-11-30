@@ -59,10 +59,10 @@ void fragment() {
 				break;
 			}
 			vec4 b = balls[i];
-			float pr = pupils[i] * pupil_k * b.z * b.w;
-			float d = length(p - b.xy);
-			float aa = max(fwidth(d), 0.0005) * 1.5;
-			m = max(m, 1.0 - smoothstep(pr - aa, pr + aa, d));
+			float pr = pupils[i] * pupil_k * b.w;
+			vec2 q = (p - b.xy) / max(b.z, 0.0001);
+			float aa = max(fwidth(q.x), 0.0005) * 1.5;
+			m = max(m, pupil_mask(q, pr, aa));
 		}
 		o = vec4(pupil_color.rgb, m * fade);
 	}

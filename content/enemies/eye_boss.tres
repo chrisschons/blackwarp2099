@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="1_d"]
 [ext_resource type="Script" uid="uid://c234vflu1f6ff" path="res://behaviours/enemies/eye_boss.gd" id="2_b"]
 [ext_resource type="Resource" path="res://content/projectiles/eye_ring.tres" id="3_p"]
+[ext_resource type="Resource" path="res://content/projectiles/eye_ring_big.tres" id="7_big"]
 [ext_resource type="Resource" uid="uid://bdw8fy361ga54" path="res://content/eyes/boss.tres" id="4_e"]
 [ext_resource type="Resource" path="res://content/enemies/darter_eye.tres" id="5_dart"]
 [ext_resource type="Resource" path="res://content/enemies/swarmer_eye.tres" id="6_swarm"]
@@ -10,6 +11,7 @@
 [sub_resource type="Resource" id="brain"]
 script = ExtResource("2_b")
 shot = ExtResource("3_p")
+big_shot = ExtResource("7_big")
 pack_of = ExtResource("5_dart")
 swarm_of = ExtResource("6_swarm")
 sight = 1100.0

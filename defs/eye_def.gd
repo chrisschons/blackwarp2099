@@ -43,6 +43,11 @@ extends Resource
 ## How long a hit's pull lasts (s, to fade by about two thirds).
 @export_range(0.05, 3, 0.05, "suffix:s") var pupil_hit_time: float = 0.5
 @export var pupil_color: Color = Fx.INK
+## Round, or a cat's slit: a vertical lens slit_length tall (share of the iris's radius), opening
+## wider as the pupil grows and closing to a thin line as it tightens.
+enum PupilShape { ROUND, SLIT }
+@export var pupil_shape: PupilShape = PupilShape.ROUND
+@export_range(0.2, 1, 0.01) var slit_length: float = 0.85
 
 @export_group("Highlight")
 ## The wet dot, fixed in the white's space (it doesn't move with the iris).
