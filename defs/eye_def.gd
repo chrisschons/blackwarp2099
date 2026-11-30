@@ -80,8 +80,9 @@ enum PupilShape { ROUND, SLIT }
 
 @export_group("Pattern")
 ## Something on the white (EY2): none, an image, red veins from the rim, the house halftone print
-## shaded by the rim, a slow marbled swirl, or a field of stars (a window onto somewhere else).
-enum PatternMode { NONE, TEXTURE, VEINS, HALFTONE, NOISE, STARS }
+## shaded by the rim, a slow marbled swirl, a field of stars (a window onto somewhere else), or
+## topographic contour lines.
+enum PatternMode { NONE, TEXTURE, VEINS, HALFTONE, NOISE, STARS, TOPO }
 ## Where the pattern lives: on the ball (bends round it and turns with the look), fixed to the
 ## world (the eye is a window onto it), or fixed to the screen.
 enum PatternSpace { EYE, WORLD, SCREEN }
@@ -106,6 +107,18 @@ enum PatternSpace { EYE, WORLD, SCREEN }
 ## two-tone (a hard cut at marble_threshold: just the white and pattern_color), or lines (contour
 ## lines of the swirl, marble_lines per swirl step, marble_line_width px wide).
 enum MarbleStyle { SOFT, HALFTONE, TWO_TONE, LINES }
+## TOPO: contour lines of a smooth height field, like a map. topo_lines: how many across its
+## height; widths in px. Weight: Even (all topo_width), Thin to thick (low lines topo_width, the
+## peaks topo_width_max), Random (each line its own width between them, swelling and thinning
+## along it). topo_index: every Nth line at topo_width_max, like a map's index contours (0 off).
+## topo_drift: how fast the land slides (tiles/s).
+enum TopoWeight { EVEN, THIN_TO_THICK, RANDOM }
+@export_range(2, 60, 0.5) var topo_lines: float = 14.0
+@export_range(0.5, 10, 0.1, "suffix:px") var topo_width: float = 1.2
+@export_range(0.5, 12, 0.1, "suffix:px") var topo_width_max: float = 3.5
+@export var topo_weight: TopoWeight = TopoWeight.EVEN
+@export_range(0, 12, 1) var topo_index: int = 0
+@export_range(0, 1, 0.005) var topo_drift: float = 0.02
 @export var marble_style: MarbleStyle = MarbleStyle.SOFT
 @export_range(0, 1, 0.01) var marble_threshold: float = 0.5
 @export_range(2, 40, 0.5, "suffix:px") var marble_dot: float = 6.0

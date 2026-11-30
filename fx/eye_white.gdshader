@@ -37,6 +37,15 @@ uniform float marble_threshold = 0.5;
 uniform float marble_dot = 6.0;
 uniform float marble_lines = 6.0;
 uniform float marble_line_width = 1.5;
+// Topographic (mode 6): contour lines of a smooth height field. topo_weight: 0 even, 1 thin to
+// thick (each line's width grows with its height), 2 random (each line its own width, swelling
+// and thinning along it). topo_index: every Nth line bold (0 off).
+uniform float topo_lines = 14.0;
+uniform float topo_width = 1.2;
+uniform float topo_width_max = 3.5;
+uniform int topo_weight = 0;
+uniform int topo_index = 0;
+uniform float topo_drift = 0.02;
 uniform float seed = 0.0;
 // The X (part 1): how much (0 none, 1 full), its scale, a texture (Chris's x.svg) or strokes.
 uniform float x_amount = 0.0;
@@ -126,6 +135,29 @@ vec3 pattern(vec3 c, vec2 p, float r, vec2 frag) {
 		} else {
 			m = smoothstep(0.35, 0.65, v);
 		}
+		return mix(c, pattern_color.rgb, m * k);
+	}
+	if (pattern_mode == 6) { // topographic contours
+		vec2 tq = uv * 0.55 + TIME * topo_drift;
+		tq += 0.45 * vec2(vnoise(tq * 0.7 + 5.3), vnoise(tq * 0.7 + 9.1)); // a warp: no grid
+		float h = vnoise(tq) * 0.56
+			+ vnoise(mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * tq * 1.93 + 11.3) * 0.3
+			+ vnoise(mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * tq * 3.71 + 4.1) * 0.14;
+		float x = h * topo_lines;
+		float line = floor(x + 0.5); // which contour is nearest
+		float dl = abs(fract(x + 0.5) - 0.5) / max(fwidth(x), 0.00001); // px to it
+		float w = topo_width;
+		if (topo_weight == 1) {
+			w = mix(topo_width, topo_width_max, clamp(line / topo_lines, 0.0, 1.0));
+		} else if (topo_weight == 2) {
+			float rnd = hash(vec2(line, seed + 3.7));
+			float along = vnoise(uv * 1.7 + line * 7.31);
+			w = mix(topo_width, topo_width_max, clamp(rnd * 0.7 + along * 0.6 - 0.15, 0.0, 1.0));
+		}
+		if (topo_index > 0 && int(mod(line, float(topo_index))) == 0) {
+			w = max(w, topo_width_max);
+		}
+		float m = 1.0 - smoothstep(w * 0.5 - 0.5, w * 0.5 + 0.5, dl);
 		return mix(c, pattern_color.rgb, m * k);
 	}
 	// stars: the white becomes a window onto a sky of pattern_color with twinkling stars

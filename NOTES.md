@@ -2836,3 +2836,11 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - `EyeDef.marble_style` for the marble (pattern_mode Noise): Soft (as before), Halftone (dots `marble_dot` px apart, bigger where the swirl is darker; they bend round the ball in eye space), Two-tone (a hard cut at `marble_threshold`: just the white and pattern_color), Lines (even-width contour lines of the swirl: `marble_lines` per step, `marble_line_width` px).
 - Looks: `content/eyes/marbled_halftone.tres`, `marbled_two_tone.tres` (purple), `marbled_lines.tres`. Not placed in Death Valley; drop them on any eye.
+
+## Eye whites: topographic pattern
+
+- New `pattern_mode` Topo: contour lines of a smooth, slowly sliding height field (warped and rotated noise, so the rings are round, not boxy), even pixel width all over.
+  - `topo_lines` (how many), `topo_width` / `topo_width_max` (px), `topo_drift`.
+  - `topo_weight`: Even; Thin to thick (lines get heavier toward the peaks); Random (each line its own weight, swelling and thinning along it).
+  - `topo_index`: every Nth line bold, like a map's index contours (0 off).
+- Looks (brown on cream, like the reference): `content/eyes/topo.tres` (even), `topo_thin_thick.tres`, `topo_random.tres`. Not placed in Death Valley.

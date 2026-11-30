@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EyeDef" format=3]
+
+[ext_resource type="Script" path="res://defs/eye_def.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+radius = 40.0
+white_color = Color(0.98, 0.95, 0.88, 1)
+rim = 0.3
+pattern_mode = 6
+pattern_color = Color(0.36, 0.25, 0.16, 1)
+pattern_scale = 26.0
+pattern_follows_look = 0.75
+topo_weight = 1
+topo_width = 0.8
+topo_width_max = 3.5
+topo_lines = 22.0
