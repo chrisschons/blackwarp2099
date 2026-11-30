@@ -168,3 +168,15 @@ func test_a_boss_bar_shows_within_sight_and_notches_at_retina_thresholds() -> vo
 	assert_float(notches[0]).is_equal_approx(0.75, EPS)
 	d.boss_bar = false
 	assert_bool(e.shows_boss_bar(e.global_position)).is_false()
+
+
+func test_roaming_paths_stay_inside_and_differ() -> void:
+	var a: PackedFloat32Array = PackedFloat32Array([0.7, 1.5, 0.9, 1.9, 0.0, 1.0, 2.0, 3.0])
+	var b: PackedFloat32Array = PackedFloat32Array([1.0, 1.4, 0.6, 2.0, 2.5, 0.3, 4.0, 1.2])
+	var differ: bool = false
+	for i: int in 200:
+		var t: float = i * 0.37
+		assert_float(Eye.roam_at(a, t).length()).is_less_equal(1.0 + EPS)
+		if Eye.roam_at(a, t).distance_to(Eye.roam_at(b, t)) > 0.3:
+			differ = true
+	assert_bool(differ).is_true()

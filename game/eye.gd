@@ -213,6 +213,15 @@ static func wander(t: float, phase: float) -> Vector2:
 	return w.limit_length(1.0) * 0.7
 
 
+## A retina's roaming path at time t (EyeDef.roam): two sines per axis at its own speeds and
+## phases (k: 4 speeds then 4 phases), so each wanders its own way and the paths cross. Inside the
+## unit disc.
+static func roam_at(k: PackedFloat32Array, t: float) -> Vector2:
+	var p: Vector2 = Vector2(sin(t * k[0] + k[4]) + 0.5 * sin(t * k[1] + k[5]),
+		sin(t * k[2] + k[6]) + 0.5 * sin(t * k[3] + k[7])) / 1.5
+	return p.limit_length(1.0)
+
+
 ## How many retinas are left at hp fraction hp_frac (EY5): one is lost at each threshold, in order.
 ## thresholds: the hp fractions where each goes (missing: evenly spaced, k / count); the last
 ## always goes at 0 (the death).
@@ -325,6 +334,8 @@ func _step(delta: float) -> void:
 		var home: Vector2 = (ir.home as Vector2).rotated(_orbit)
 		if _merged:
 			home *= 1.0 + d.breathe * sin(_t * d.breathe_speed + float(_irises.find(ir)) * 1.7)
+			if d.roam > 0.0:  # each wanders its own path round the whole white, crossing the others
+				home = home.lerp(roam_at(ir.roam, _t * d.roam_speed) * roll * 0.9, d.roam)
 		var want: Vector2 = (home + look).limit_length(roll)
 		# A damped spring (a touch under critical, so it settles with a hint of overshoot); slower
 		# drifting home when it has nothing to look at, slower still for a lagging retina.
@@ -548,7 +559,9 @@ func _build_irises() -> void:
 		if Engine.is_editor_hint():
 			rest = home + Vector2(-0.5 * (d.radius - d.radius * s.size) * s.look_reach, 0.0)
 		_irises.append({ "spec": s, "node": n, "mat": m, "home": home, "home_to": home, "pos": rest,
-			"vel": Vector2.ZERO, "pupil": s.pupil_base, "tell": 0.0, "alive": true, "tear": -1.0, "gone": false })
+			"vel": Vector2.ZERO, "pupil": s.pupil_base, "tell": 0.0, "alive": true, "tear": -1.0, "gone": false,
+			"roam": PackedFloat32Array([_rng.randf_range(0.5, 1.1), _rng.randf_range(1.3, 2.1), _rng.randf_range(0.5, 1.1),
+				_rng.randf_range(1.3, 2.1), _rng.randf() * TAU, _rng.randf() * TAU, _rng.randf() * TAU, _rng.randf() * TAU]) })
 	_want_left = -1
 	if _top != null:  # the top stays over the irises
 		remove_child(_top)

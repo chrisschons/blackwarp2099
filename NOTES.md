@@ -2825,3 +2825,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
   - A boss eye's bar has notches at its retina thresholds.
 - On for the midboss and the eye boss.
 - The eye boss's def in this commit also carries your hp 1192 from the editor.
+
+## Boss eye: roaming retinas
+
+- `EyeDef.roam` (0–1) and `roam_speed`: each retina wanders its own random path round the whole white (two sines per axis at its own speeds and phases), so they cross over and through each other instead of circling a centre. At 1 they ignore their spots; under 1 they lean back toward them (the orbit and breathe still move the spots).
+- The boss has `roam` 0.85. This commit also carries your other `boss.tres` tuning from the editor.

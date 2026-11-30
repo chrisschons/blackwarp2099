@@ -139,6 +139,11 @@ enum PatternSpace { EYE, WORLD, SCREEN }
 ## step with the next, at breathe_speed radians/s), so they meld together and part again.
 @export_range(0, 1, 0.01) var breathe: float = 0.2
 @export_range(0, 10, 0.01) var breathe_speed: float = 0.9
+## Roaming: each retina wanders its own random path round the whole white instead of keeping to
+## its spot, so they cross over each other (0 off: they keep to their spots; 1 fully free). The
+## orbit and breathe still move the spots underneath. roam_speed: how fast they wander.
+@export_range(0, 1, 0.01) var roam: float = 0.0
+@export_range(0, 3, 0.01) var roam_speed: float = 0.35
 ## The ring the retinas spread on (share of the radius) when respread.
 @export_range(0, 0.9, 0.01) var spread_ring: float = 0.42
 
