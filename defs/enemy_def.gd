@@ -19,7 +19,7 @@ enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET,
 
 @export_group("Body")
 @export_range(0, 2000, 0.5, "or_greater") var hp: float = 1.0
-@export_range(1, 200, 0.5, "or_greater", "suffix:px") var radius: float = 10.0
+@export_range(1, 400, 0.5, "or_greater", "suffix:px") var radius: float = 10.0
 ## 0: can't be knocked back.
 @export_range(0, 10, 0.05, "or_greater") var mass: float = 1.0
 ## Seconds until it comes back after dying. 0: stays dead.
