@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Texture2D" path="res://tools/particles/bubble.png" id="3"]
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.14, 1), 0.0, 0.0, 1, 1, Vector2(0.65, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Resource" id="Layer1"]
+script = ExtResource("1")
+alpha_over = SubResource("Fade")
+burst = 6
+rate = 3.0
+alpha = 0.83
+from = 3
+from_size = Vector2(620, 80)
+aim = 1
+angle = -1.57
+arc = 0.45
+speed = 35.0
+speed_plus = 30.0
+life = 4.0
+life_plus = 2.0
+size = 16.0
+size_plus = 56.0
+grow = 2.5
+wind = 0.25
+flow_strength = 18.0
+flow_speed = 0.5
+wave_amplitude = 23.0
+wave_frequency = 0.38
+spin = 0.22
+particle = 3
+texture = ExtResource("3")
+turn = 1
+
+[resource]
+script = ExtResource("2")
+name = "Odd bubbles"
+color = Color(0.88, 0.96, 1, 1)
+loop = true
+layers = Array[ExtResource("1")]([SubResource("Layer1")])

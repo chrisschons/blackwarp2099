@@ -2846,3 +2846,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Looks (brown on cream, like the reference): `content/eyes/topo.tres` (even), `topo_thin_thick.tres`, `topo_random.tres`. Not placed in Death Valley.
 - Topo and marble-lines widths are now in the eye's own px: they zoom with the eye and the camera, so a line keeps its size on the ball at any zoom.
 - Boss retinas can take the marble as their fill: EyeDef Boss group `retina_fill` (Streaks / Marble), `retina_marble` (its style), `retina_scale` (one swirl, eye px); threshold, dots and lines from the Pattern group's marble settings. The marble sits in each retina's own space (travels and turns with it), its light the base, its dark the swirl. On in `content/eyes/boss.tres` (soft, scale 260). The marble maths is now one function, `marble_mask` in `fx/eye.gdshaderinc`, shared with the white.
+
+## Particle lab (2026-12-02)
+
+- Added a standalone lab under `tools/particles/` with six editable Fx demos and four transparent textures.
+- Try `particle_lab.tscn` with F6. Drag the source, reverse the wind, and compare the ink stream with **Show raw drips**.
+- A headless smoke check exercised emission in all six demos, wind reversal, pause, keyboard selection and the raw-drip toggle. Next is a visual playthrough.

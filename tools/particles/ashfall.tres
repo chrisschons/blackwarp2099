@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Texture2D" path="res://tools/particles/ash.png" id="3"]
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.14, 1), 0.0, 0.0, 1, 1, Vector2(0.65, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Resource" id="Layer1"]
+script = ExtResource("1")
+alpha_over = SubResource("Fade")
+burst = 45
+rate = 30.0
+alpha = 0.55
+from = 3
+from_size = Vector2(1000, 235)
+aim = 1
+angle = 1.57
+arc = 0.7
+speed = 27.0
+speed_plus = 38.0
+life = 4.5
+life_plus = 3.0
+size = 2.2
+size_plus = 5.0
+gravity = 9.0
+drag = 0.2
+wind = 0.6
+flow_strength = 28.0
+flow_speed = 0.65
+spin = 3.0
+particle = 3
+texture = ExtResource("3")
+turn = 1
+
+[resource]
+script = ExtResource("2")
+name = "Ashfall"
+color = Color(0.83, 0.82, 0.88, 1)
+loop = true
+layers = Array[ExtResource("1")]([SubResource("Layer1")])
