@@ -104,16 +104,24 @@ func go(to: StringName, at: StringName = &"") -> void:
 	_going = true
 	Sfx.play(&"travel")
 	var p: Player = _player()
-	_hp = p.hp if p != null else -1
-	get_tree().paused = true
+	var carried_hp: int = p.hp if p != null else -1
+	var tree: SceneTree = get_tree()
+	var was_paused: bool = tree.paused
+	tree.paused = true
 	var t: Tween = create_tween()
 	t.tween_property(_shade, "color:a", 1.0, FADE_OUT)
 	await t.finished
-	Progress.room = String(to)
-	Progress.at = String(at)
-	get_tree().change_scene_to_file(WorldDef.scene_path(to))
-	await get_tree().scene_changed
-	get_tree().paused = false
+	var error: Error = tree.change_scene_to_file(WorldDef.scene_path(to))
+	if error == OK:
+		# The new area reads these during arrival, before scene_changed fires.
+		Progress.room = String(to)
+		Progress.at = String(at)
+		_hp = carried_hp
+		await tree.scene_changed
+		tree.paused = false
+	else:
+		push_warning("Areas: couldn't open area \"%s\" (%s)" % [to, error_string(error)])
+		tree.paused = was_paused
 	t = create_tween()
 	t.tween_property(_shade, "color:a", 0.0, FADE_IN)
 	await t.finished

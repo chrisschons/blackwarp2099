@@ -2891,3 +2891,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Added an Orbiting ink variation that pauses at a point, stretches into a dash, and reforms at the next point. Detached ink continues to rise.
 - Pick **Darting ink**, let it cycle, then click to send it to a new point. Next is a visual check of the stretch and timing at gameplay zoom.
+
+## Area travel and checkpoint recovery
+
+- Failed area changes fade back into the current area and restore its pause state. The destination and carried health are applied when Godot accepts the change.
+- Checkpoints are written and verified in a sibling temporary file before replacement. Windows retains a previous checkpoint for recovery during replacement.
+- Headless checks verified failed travel, normal travel to a named entrance, checkpoint replacement, and recovery from a missing or damaged primary. Next is a normal playthrough across an area boundary and a Windows export check.

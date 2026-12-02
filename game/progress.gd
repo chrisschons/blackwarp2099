@@ -96,25 +96,59 @@ func reset() -> void:
 
 
 func save_file() -> Error:
-	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	# Keep the temporary file beside the checkpoint so publishing stays on the same filesystem.
+	var temporary: String = "%s.%s.tmp" % [path, Crypto.new().generate_random_bytes(12).hex_encode()]
+	var f: FileAccess = FileAccess.open(temporary, FileAccess.WRITE)
 	if f == null:
-		push_error("Progress: can't write %s (%s)" % [path, error_string(FileAccess.get_open_error())])
-		return FileAccess.get_open_error()
-	f.store_string(JSON.stringify(to_dict(), "\t"))
-	return OK
+		return _save_error(FileAccess.get_open_error())
+	var data: String = JSON.stringify(to_dict(), "\t")
+	var wrote: bool = f.store_string(data)
+	f.close()
+	# Closing also flushes buffered writes. Verify the complete file before publishing it.
+	var result: Error = ERR_FILE_CANT_WRITE
+	if wrote and FileAccess.get_file_as_string(temporary) == data:
+		result = _publish_checkpoint(temporary)
+	if result != OK:
+		DirAccess.remove_absolute(temporary)
+		return _save_error(result)
+	return result
 
 
-## Loads the file if there is one. A missing file is fine (a new player); a broken one is reported
-## and left alone.
+func _publish_checkpoint(temporary: String) -> Error:
+	if OS.get_name() == "Windows" and FileAccess.file_exists(path) and _read_checkpoint(path) is Dictionary:
+		# Godot's Windows rename removes the destination before moving the new file.
+		# Keep the live save recoverable even if the process stops between the two moves.
+		var error: Error = DirAccess.rename_absolute(path, path + ".bak")
+		if error != OK:
+			return error
+	return DirAccess.rename_absolute(temporary, path)
+
+
+func _save_error(error: Error) -> Error:
+	push_error("Progress: can't save %s (%s)" % [path, error_string(error)])
+	return error
+
+
+## Loads the current checkpoint, or its backup if replacement was interrupted.
 func load_file() -> Error:
-	if not FileAccess.file_exists(path):
-		return ERR_FILE_NOT_FOUND
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not data is Dictionary:
-		push_error("Progress: %s isn't valid JSON; keeping what's loaded" % path)
+	var found: bool = false
+	for candidate: String in [path, path + ".bak"]:
+		if not FileAccess.file_exists(candidate):
+			continue
+		found = true
+		var data: Variant = _read_checkpoint(candidate)
+		if data is Dictionary:
+			from_dict(data)
+			return OK
+	if found:
+		push_error("Progress: no valid JSON checkpoint at %s; keeping what's loaded" % path)
 		return ERR_PARSE_ERROR
-	from_dict(data)
-	return OK
+	return ERR_FILE_NOT_FOUND
+
+
+static func _read_checkpoint(file_path: String) -> Variant:
+	var json: JSON = JSON.new()
+	return json.data if json.parse(FileAccess.get_file_as_string(file_path)) == OK else null
 
 
 func to_dict() -> Dictionary:
