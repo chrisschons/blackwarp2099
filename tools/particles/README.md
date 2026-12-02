@@ -39,6 +39,7 @@ Pick one of these from the dropdown. Most share a ruin backdrop with a small doo
 | [Orbiting residue](orbiting_residue.tres) | Drag the source. Compare each ribbon's **Life**, **Drift**, and signed **Orbit Speed**. Longer life leaves more of the path visible. |
 | [Breathing ruin](breathing_ruin.tres) | Click near the floor to release the pulse. Adjust the ring's **Flatten** for perspective, **Radius Over** for the speed of the wave, and the dust layer's **At** to change when grit responds. |
 | [Orbiting ink](orbiting_ink.tres) | Drag the center and watch the blobs keep rising from where they were released. Tune **Orbit Line** lifetime and width for the arc, and **Rising Blobs** rate and gravity for the wake. Toggle **Show raw particles** to compare with the merged edges. |
+| [Darting ink](darting_ink.tres) | Watch the blob pause, stretch along its dash, and squash on arrival. Click to send it somewhere else. Tune **Dart Trail** lifetime and **Rising Blobs** gravity. The hold, dash time, and default waypoints live in [darting_blob.gd](darting_blob.gd). |
 
 ## Weapon studies
 

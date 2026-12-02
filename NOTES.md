@@ -2886,3 +2886,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Added Needle strike, Ink bolt and Pulse shell with separate editable trail and impact resources. The lab plays each impact at the end of a preview projectile's flight.
 - Click anywhere on the stage to aim and fire. Pause on the impact to compare the flash, fragments and residue. Next is a visual timing pass at gameplay zoom.
+
+## Darting ink
+
+- Added an Orbiting ink variation that pauses at a point, stretches into a dash, and reforms at the next point. Detached ink continues to rise.
+- Pick **Darting ink**, let it cycle, then click to send it to a new point. Next is a visual check of the stretch and timing at gameplay zoom.

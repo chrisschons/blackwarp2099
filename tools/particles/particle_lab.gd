@@ -6,7 +6,9 @@ const DRIPPING_SPLAT: int = 9
 const FIRST_ATMOSPHERE: int = 10
 const BREATHING_RUIN: int = 13
 const ORBITING_INK: int = 14
-const FIRST_WEAPON: int = 15
+const DARTING_INK: int = 15
+const FIRST_WEAPON: int = 16
+const DartingBlob = preload("res://tools/particles/darting_blob.gd")
 const WeaponPreview = preload("res://tools/particles/weapon_preview.gd")
 const INK_ORBITS: Array[Vector2] = [Vector2(190, 79), Vector2(146, 100), Vector2(116, 55)]
 const REPLAY_INTERVALS: Dictionary[int, float] = {
@@ -32,6 +34,7 @@ const DEMOS: Array[EffectDef] = [
 	preload("res://tools/particles/orbiting_residue.tres"),
 	preload("res://tools/particles/breathing_ruin.tres"),
 	preload("res://tools/particles/orbiting_ink.tres"),
+	preload("res://tools/particles/darting_ink.tres"),
 	preload("res://tools/particles/needle_impact.tres"),
 	preload("res://tools/particles/ink_bolt_impact.tres"),
 	preload("res://tools/particles/shell_impact.tres"),
@@ -45,7 +48,7 @@ const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
 	Vector2(270, 320), Vector2(560, 260), Vector2(545, 420), Vector2(560, 175),
-	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408), Vector2(560, 327),
+	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408), Vector2(560, 327), DartingBlob.POINTS[0],
 	Vector2(825, 245), Vector2(810, 212), Vector2(750, 278),
 	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470),
 ]
@@ -65,6 +68,7 @@ const LESSONS: Array[String] = [
 	"Two groups of counter-rotating ribbon tips shed fading trails. Drag the source and watch the trails stay where they were laid.",
 	"A pair of flattened rings travels along the ground. A delayed puff of grit makes the air seem to move with the pulse.",
 	"Thick ink lines circle on different paths. Blobs peel away from the moving tips and rise through the wake.",
+	"The blob pauses and swells, stretches into a dart, then reforms at the next point. Detached ink keeps rising.",
 	"A thin ribbon shows the fast shot. The impact flare is brief, while sparks and chips kick back along the incoming path.",
 	"The trail sheds rising ink drops. On contact, a burst merges into a liquid stain and smaller drips fall from it.",
 	"The slow shell has a heavy wake. On contact, a white flash, two pressure rings, fragments and smoke read in sequence.",
@@ -76,6 +80,7 @@ const LESSONS: Array[String] = [
 
 var _index: int = 0
 var _fx: Fx
+var _darting_blob: DartingBlob
 var _weapon_preview: WeaponPreview
 var _active_effect: EffectDef
 var _origin: Vector2
@@ -182,7 +187,7 @@ func _draw_stage() -> void:
 		_draw_ruin()
 		return
 	var light: bool = (
-		_is_ink_preset() or _index == ORBITING_INK
+		_is_ink_preset() or _index == ORBITING_INK or _index == DARTING_INK
 		or _index == FIRST_WEAPON + 1 or _index == DEMOS.size() + 1
 	)
 	var grid_color: Color = Color("#a9b0b0") if light else Color("#202d3d")
@@ -193,7 +198,7 @@ func _draw_stage() -> void:
 		_grid.draw_line(Vector2(0, y), Vector2(STAGE_SIZE.x, y), grid_color)
 	_grid.draw_rect(Rect2(0, 470, STAGE_SIZE.x, 70), Color("#131a26"))
 	_grid.draw_line(Vector2(0, 470), Vector2(STAGE_SIZE.x, 470), Color("#354658"), 2.0)
-	if not _is_weapon():
+	if not _is_weapon() and _index != DARTING_INK:
 		_grid.draw_arc(_origin if _index == SLASH else _emitter.position, 10.0, 0.0, TAU, 20, Color("#6a8595"), 1.0, true)
 
 
@@ -226,6 +231,8 @@ func _select(index: int) -> void:
 	var action: String = "Drag to move the emitter"
 	if _is_weapon():
 		action = "Click to fire at the cursor"
+	elif _index == DARTING_INK:
+		action = "Click to send the blob to a point"
 	elif flipbook or _replays_effect():
 		action = "Click to replay here"
 	_hint.text = action + "   ·   Space pauses   ·   R restarts   ·   1–9 and 0 select"
@@ -240,6 +247,7 @@ func _restart_at_origin() -> void:
 
 
 func _restart() -> void:
+	_darting_blob = null
 	_weapon_preview = null
 	_ink_heads.clear()
 	if is_instance_valid(_fx):
@@ -267,6 +275,12 @@ func _restart() -> void:
 		_weapon_preview.set_physics_process(not _pause.button_pressed)
 	elif _index == ORBITING_INK:
 		_start_ink_orbits()
+	elif _index == DARTING_INK:
+		_darting_blob = DartingBlob.new()
+		_fx.add_child(_darting_blob)
+		_darting_blob.start(_active_effect.color)
+		_darting_blob.set_physics_process(not _pause.button_pressed)
+		_play_ink_trails([_darting_blob])
 	elif _replays_effect():
 		_play_pass()
 	else:
@@ -298,6 +312,10 @@ func _start_ink_orbits() -> void:
 		_fx.add_child(head)
 		_ink_heads.append(head)
 	_place_ink_heads()
+	_play_ink_trails(_ink_heads)
+
+
+func _play_ink_trails(heads: Array[Node2D]) -> void:
 	# Keep the ink lines crisp and apply the metaball shader to the detached drops.
 	var line: EffectDef = _active_effect.duplicate()
 	line.layers = _active_effect.layers.filter(
@@ -305,7 +323,7 @@ func _start_ink_orbits() -> void:
 	var residue: EffectDef = _active_effect.duplicate()
 	residue.layers = _active_effect.layers.filter(
 		func(layer: EffectLayer) -> bool: return layer.kind != EffectLayer.Kind.RIBBON)
-	for head: Node2D in _ink_heads:
+	for head: Node2D in heads:
 		_fx.play(line, {"host": head})
 		_fx.play(residue, {"host": head})
 
@@ -360,6 +378,8 @@ func _set_wind(value: float) -> void:
 
 
 func _set_paused(value: bool) -> void:
+	if is_instance_valid(_darting_blob):
+		_darting_blob.set_physics_process(not value)
 	if is_instance_valid(_weapon_preview):
 		_weapon_preview.set_physics_process(not value)
 	if is_instance_valid(_fx):
@@ -385,13 +405,16 @@ func _move_emitter(event: InputEvent) -> void:
 	var mouse: InputEventMouse = event as InputEventMouse
 	var point: Vector2 = (mouse.position - offset) / zoom
 	var flipbook: bool = _index >= DEMOS.size()
-	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_effect() or _is_weapon()) and button == null):
+	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_effect() or _is_weapon() or _index == DARTING_INK) and button == null):
 		return
 	_emitter.position = point
 	if flipbook:
 		_replay_flipbook()
 	elif _is_weapon():
 		_weapon_preview.fire_at(point)
+	elif _index == DARTING_INK:
+		var inset: Rect2 = Rect2(Vector2.ZERO, stage).grow(-32.0)
+		_darting_blob.dart_to(point.clamp(inset.position, inset.end))
 	elif _replays_effect():
 		_origin = point
 		_play_pass()
