@@ -2857,3 +2857,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Replaced the four painted particle textures with monochrome ink sprites and halftone shading. Leaves now draw at 4–10 stage pixels wide. Atmospheric dust uses wide, faint bands that drift with the wind.
 - Try **Atmospheric dust storm** and **Windblown leaves** in the lab to judge their scale. Next is a visual check against a large area backdrop.
+
+## Particle lab flipbooks (2026-12-02)
+
+- Added four monochrome flipbooks with editable SpriteFrames timings: explosion puff, ink splat, electrical crackle and a ground-level explosion dome.
+- Open the lab and press 7, 8, 9 or 0. Click to replay at a new position and use Space to pause on a frame.
+- The headless check exercised all ten demos and flipbook playback controls. Next is a visual check of the artwork and timing.

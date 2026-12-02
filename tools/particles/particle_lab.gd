@@ -9,9 +9,15 @@ const DEMOS: Array[EffectDef] = [
 	preload("res://tools/particles/leaves.tres"),
 	preload("res://tools/particles/ink_stream.tres"),
 ]
+const FLIPBOOKS: SpriteFrames = preload("res://tools/particles/flipbooks.tres")
+const FLIPBOOK_NAMES: Array[StringName] = [
+	&"Explosion puff", &"Ink splat", &"Electrical crackle", &"Explosion dome",
+]
+const FLIPBOOK_SCALES: Array[float] = [0.55, 0.75, 0.72, 2.3]
 const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
+	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470),
 ]
 const LESSONS: Array[String] = [
 	"A box emitter seeds two layers. Long lifetimes, flow and a little wind keep the dots and glints drifting.",
@@ -20,10 +26,16 @@ const LESSONS: Array[String] = [
 	"Large sprites rise at different speeds. A lateral wave gives them a slow wobble as their opacity fades.",
 	"Spin tumbles the leaf sprites. Wind moves the whole field while flow and waves vary individual paths.",
 	"Drips stretch along their velocity. Metaball and outline stages merge overlapping drips into a continuous-looking stream.",
+	"A sharp flash becomes a compact smoke puff. The wisps hold longer than the initial impact.",
+	"A falling drop spreads into pointed fingers, throws off flecks, and settles into a dark shape.",
+	"Short frame holds make the bolt snap. The last frame breaks into scattered sparks.",
+	"A fast white cap expands along a fixed ground line. The wide dome holds, then breaks into smoke and shock lines.",
 ]
 
 var _index: int = 0
 var _fx: Fx
+var _flipbook: AnimatedSprite2D
+var _hint: Label
 var _viewport: SubViewport
 var _grid: Node2D
 var _emitter: Marker2D
@@ -52,7 +64,7 @@ func _ready() -> void:
 	_build_stage(layout)
 	_lesson = _label(layout, "", 20)
 	_lesson.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label(layout, "Click or drag to move the emitter   ·   Space pauses   ·   R restarts   ·   1–6 select", 18)
+	_hint = _label(layout, "", 18)
 	_select(0)
 
 
@@ -64,6 +76,8 @@ func _build_controls(layout: VBoxContainer) -> void:
 	_picker.custom_minimum_size.x = 190
 	for demo: EffectDef in DEMOS:
 		_picker.add_item(demo.name)
+	for animation: StringName in FLIPBOOK_NAMES:
+		_picker.add_item(animation)
 	_picker.item_selected.connect(_select)
 	row.add_child(_picker)
 	var restart: Button = Button.new()
@@ -103,6 +117,9 @@ func _build_stage(layout: VBoxContainer) -> void:
 	_viewport.add_child(_grid)
 	_emitter = Marker2D.new()
 	_viewport.add_child(_emitter)
+	_flipbook = AnimatedSprite2D.new()
+	_flipbook.sprite_frames = FLIPBOOKS
+	_emitter.add_child(_flipbook)
 	_preview = TextureRect.new()
 	_preview.texture = _viewport.get_texture()
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -113,7 +130,7 @@ func _build_stage(layout: VBoxContainer) -> void:
 
 
 func _draw_stage() -> void:
-	_grid.draw_rect(Rect2(Vector2.ZERO, Vector2(STAGE_SIZE)), Color("#161e2b"))
+	_grid.draw_rect(Rect2(Vector2.ZERO, Vector2(STAGE_SIZE)), Color("#b6bcbc") if _index == DEMOS.size() + 1 else Color("#161e2b"))
 	for x: int in range(0, STAGE_SIZE.x, 40):
 		_grid.draw_line(Vector2(x, 0), Vector2(x, STAGE_SIZE.y), Color("#202d3d"))
 	for y: int in range(0, STAGE_SIZE.y, 40):
@@ -128,6 +145,11 @@ func _select(index: int) -> void:
 	_picker.select(index)
 	_raw.visible = index == DEMOS.size() - 1
 	_lesson.text = LESSONS[index]
+	var flipbook: bool = index >= DEMOS.size()
+	_wind.visible = not flipbook
+	_wind_label.visible = not flipbook
+	_hint.text = ("Click to replay here" if flipbook else "Drag to move the emitter") \
+		+ "   ·   Space pauses   ·   R restarts   ·   1–9 and 0 select"
 	_restart_at_origin()
 
 
@@ -141,6 +163,12 @@ func _restart() -> void:
 	if is_instance_valid(_fx):
 		_viewport.remove_child(_fx)
 		_fx.queue_free()
+		_fx = null
+	if _index >= DEMOS.size():
+		_replay_flipbook()
+		return
+	_flipbook.stop()
+	_flipbook.hide()
 	_fx = Fx.new()
 	_viewport.add_child(_fx)
 	_set_wind(_wind.value)
@@ -150,6 +178,18 @@ func _restart() -> void:
 		effect = effect.duplicate()
 		effect.layers = [DEMOS[_index].layers[0]]
 	_fx.play(effect, {"host": _emitter})
+
+
+func _replay_flipbook() -> void:
+	var slot: int = _index - DEMOS.size()
+	_flipbook.stop()
+	_flipbook.scale = Vector2.ONE * FLIPBOOK_SCALES[slot]
+	# The dome's painted baseline sits 73 px below the center of its atlas cell.
+	_flipbook.offset.y = -73.0 if slot == FLIPBOOK_NAMES.size() - 1 else 0.0
+	_flipbook.show()
+	_flipbook.play(FLIPBOOK_NAMES[slot])
+	if _pause.button_pressed:
+		_flipbook.pause()
 
 
 func _set_wind(value: float) -> void:
@@ -167,6 +207,11 @@ func _set_wind(value: float) -> void:
 func _set_paused(value: bool) -> void:
 	if is_instance_valid(_fx):
 		_fx.set_physics_process(not value)
+	if _flipbook.visible and _index >= DEMOS.size():
+		if value:
+			_flipbook.pause()
+		else:
+			_flipbook.play()
 
 
 func _move_emitter(event: InputEvent) -> void:
@@ -182,17 +227,23 @@ func _move_emitter(event: InputEvent) -> void:
 	var offset: Vector2 = (_preview.size - stage * zoom) / 2.0
 	var mouse: InputEventMouse = event as InputEventMouse
 	var point: Vector2 = (mouse.position - offset) / zoom
-	if Rect2(Vector2.ZERO, stage).has_point(point):
-		_emitter.position = point
-		_grid.queue_redraw()
+	var flipbook: bool = _index >= DEMOS.size()
+	if not Rect2(Vector2.ZERO, stage).has_point(point) or (flipbook and button == null):
+		return
+	_emitter.position = point
+	if flipbook:
+		_replay_flipbook()
+	_grid.queue_redraw()
 
 
 func _shortcut_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return
-	if key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_6:
+	if key.physical_keycode >= KEY_1 and key.physical_keycode <= KEY_9:
 		_select(key.physical_keycode - KEY_1)
+	elif key.physical_keycode == KEY_0:
+		_select(DEMOS.size() + FLIPBOOK_NAMES.size() - 1)
 	elif key.physical_keycode == KEY_R:
 		_restart_at_origin()
 	elif key.physical_keycode == KEY_SPACE and not _picker.get_popup().visible:
