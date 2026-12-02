@@ -2863,3 +2863,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Added four monochrome flipbooks with editable SpriteFrames timings: explosion puff, ink splat, electrical crackle and a ground-level explosion dome.
 - Open the lab and press 7, 8, 9 or 0. Click to replay at a new position and use Space to pause on a frame.
 - The headless check exercised all ten demos and flipbook playback controls. Next is a visual check of the artwork and timing.
+
+## Metaball ink presets (2026-12-02)
+
+- Added four editable ink presets to the particle lab: a moving slash with lingering flecks, a globby line, slowly rising ink and a splat that sheds drops.
+- Pick a preset in the dropdown. Toggle **Show raw particles** to inspect the emitter layers, or pause on the moment a drop separates.
+- Next is a visual pass in the Compatibility renderer to tune the merge threshold and ink silhouettes.

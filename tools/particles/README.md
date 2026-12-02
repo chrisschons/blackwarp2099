@@ -11,11 +11,22 @@ Each particle demo is an `EffectDef` played by the game's `Fx` node. Open its `.
 | [Atmospheric dust storm](dust_clouds.tres) | Change **Alpha** or **Size Plus**. Wide, translucent halftone bands overlap across the stage and drift with the wind. |
 | [Odd bubbles](odd_bubbles.tres) | Vary **Size Plus** and **Wave Amplitude** to change size variation and sideways wobble. |
 | [Windblown leaves](leaves.tres) | Set **Wind** to zero in the layer and move the lab slider. Add wind back to see how much of the motion comes from gusts. |
-| [Ink stream](ink_stream.tres) | Toggle **Show raw drips** in the lab. The metaball stage joins overlapping droplets and the outline gives the resulting mass an edge. Try changing **Threshold** in the metaball parameters. |
+| [Ink stream](ink_stream.tres) | Toggle **Show raw particles** in the lab. The metaball stage joins overlapping droplets and the outline gives the resulting mass an edge. Try changing **Threshold** in the metaball parameters. |
 
 The four PNGs are transparent sprite textures cropped from a sheet made with built-in ImageGen. Animation comes from the effect settings, including lifetime curves, spin, and waves.
 
 > A game VFX sprite atlas with true transparent alpha background, 2x2 evenly spaced quadrants, each isolated sprite centered with large transparent gutter. Visual style: monochrome 1980s black-and-white vintage science-fiction manga comics, crisp black pen ink, flat off-white and cool-gray spot fills, deliberate hatching and sparse mechanical halftone dots. No gradients, no painterly textures, no color, no labels, no dividing lines, no paper background. Top left: one tiny-read simple windblown pointed leaf, pale flat fill, black silhouette contour and single center vein, bold simple shape with no intricate hatching. Top right: a wide low atmospheric dust-storm wisp, approx 2.5:1 aspect ratio, diffuse stretched silhouette made of mostly open transparent gaps, faint sparse soft-gray screentone dither and thin horizontal broken ink ribbons, no closed outline or solid clump, dissolves into widely spaced tiny dots at the edges. Bottom left: large weird circular floating bubble, OPEN transparent center, uneven bold black outer rim with paired white specular arcs and little islands of gray mechanical screentone along the rim. Bottom right: one tiny-read graphite ash flake with jagged black contour, flat pale gray fill and one black fleck. All four sprites clearly isolated and fully within their own quadrant.
+
+## Metaball ink presets
+
+Use the dropdown to select an ink preset. **Show raw particles** disables the merge shader so you can see which layers make each shape. **Space** freezes a pose and **R** starts over.
+
+| Preset | Settings to try |
+| --- | --- |
+| [Ink slash](ink_slash.tres) | Click to set the start of the slash. Compare **Stroke** rate and **Flecks** lifetime to control how solid the swipe looks and how long its trailing blobs survive. |
+| [Globby ink line](ink_line.tres) | Change **Blur** and **Threshold** in **Merge** to control when the beads fuse and when gaps open. |
+| [Floating ink](ink_updraft.tres) | Try less negative **Gravity** for a slower rise, then adjust **Wave Amplitude** and **Wind** to vary the drift. |
+| [Dripping ink splat](ink_dripping_splat.tres) | Click to place the impact. Change **Runoff** drag for longer attached drips, or **Detached Drops** gravity and hang time for heavier drops that peel away. |
 
 ## Flipbooks
 
