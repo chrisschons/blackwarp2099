@@ -6,6 +6,8 @@ const DRIPPING_SPLAT: int = 9
 const FIRST_ATMOSPHERE: int = 10
 const BREATHING_RUIN: int = 13
 const ORBITING_INK: int = 14
+const FIRST_WEAPON: int = 15
+const WeaponPreview = preload("res://tools/particles/weapon_preview.gd")
 const INK_ORBITS: Array[Vector2] = [Vector2(190, 79), Vector2(146, 100), Vector2(116, 55)]
 const REPLAY_INTERVALS: Dictionary[int, float] = {
 	SLASH: 1.65,
@@ -30,6 +32,9 @@ const DEMOS: Array[EffectDef] = [
 	preload("res://tools/particles/orbiting_residue.tres"),
 	preload("res://tools/particles/breathing_ruin.tres"),
 	preload("res://tools/particles/orbiting_ink.tres"),
+	preload("res://tools/particles/needle_impact.tres"),
+	preload("res://tools/particles/ink_bolt_impact.tres"),
+	preload("res://tools/particles/shell_impact.tres"),
 ]
 const FLIPBOOKS: SpriteFrames = preload("res://tools/particles/flipbooks.tres")
 const FLIPBOOK_NAMES: Array[StringName] = [
@@ -41,6 +46,7 @@ const ORIGINS: Array[Vector2] = [
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
 	Vector2(270, 320), Vector2(560, 260), Vector2(545, 420), Vector2(560, 175),
 	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408), Vector2(560, 327),
+	Vector2(825, 245), Vector2(810, 212), Vector2(750, 278),
 	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470),
 ]
 const LESSONS: Array[String] = [
@@ -59,6 +65,9 @@ const LESSONS: Array[String] = [
 	"Two groups of counter-rotating ribbon tips shed fading trails. Drag the source and watch the trails stay where they were laid.",
 	"A pair of flattened rings travels along the ground. A delayed puff of grit makes the air seem to move with the pulse.",
 	"Thick ink lines circle on different paths. Blobs peel away from the moving tips and rise through the wake.",
+	"A thin ribbon shows the fast shot. The impact flare is brief, while sparks and chips kick back along the incoming path.",
+	"The trail sheds rising ink drops. On contact, a burst merges into a liquid stain and smaller drips fall from it.",
+	"The slow shell has a heavy wake. On contact, a white flash, two pressure rings, fragments and smoke read in sequence.",
 	"A sharp flash becomes a compact smoke puff. The wisps hold longer than the initial impact.",
 	"A falling drop spreads into pointed fingers, throws off flecks, and settles into a dark shape.",
 	"Short frame holds make the bolt snap. The last frame breaks into scattered sparks.",
@@ -67,6 +76,7 @@ const LESSONS: Array[String] = [
 
 var _index: int = 0
 var _fx: Fx
+var _weapon_preview: WeaponPreview
 var _active_effect: EffectDef
 var _origin: Vector2
 var _replay_elapsed: float = 0.0
@@ -171,7 +181,10 @@ func _draw_stage() -> void:
 	if _index >= FIRST_ATMOSPHERE and _index <= BREATHING_RUIN:
 		_draw_ruin()
 		return
-	var light: bool = _is_ink_preset() or _index == ORBITING_INK or _index == DEMOS.size() + 1
+	var light: bool = (
+		_is_ink_preset() or _index == ORBITING_INK
+		or _index == FIRST_WEAPON + 1 or _index == DEMOS.size() + 1
+	)
 	var grid_color: Color = Color("#a9b0b0") if light else Color("#202d3d")
 	_grid.draw_rect(Rect2(Vector2.ZERO, Vector2(STAGE_SIZE)), Color("#b6bcbc") if light else Color("#161e2b"))
 	for x: int in range(0, STAGE_SIZE.x, 40):
@@ -180,7 +193,8 @@ func _draw_stage() -> void:
 		_grid.draw_line(Vector2(0, y), Vector2(STAGE_SIZE.x, y), grid_color)
 	_grid.draw_rect(Rect2(0, 470, STAGE_SIZE.x, 70), Color("#131a26"))
 	_grid.draw_line(Vector2(0, 470), Vector2(STAGE_SIZE.x, 470), Color("#354658"), 2.0)
-	_grid.draw_arc(_origin if _index == SLASH else _emitter.position, 10.0, 0.0, TAU, 20, Color("#6a8595"), 1.0, true)
+	if not _is_weapon():
+		_grid.draw_arc(_origin if _index == SLASH else _emitter.position, 10.0, 0.0, TAU, 20, Color("#6a8595"), 1.0, true)
 
 
 func _draw_ruin() -> void:
@@ -209,8 +223,12 @@ func _select(index: int) -> void:
 		func(layer: EffectLayer) -> bool: return layer.kind == EffectLayer.Kind.SHADER)
 	_wind.visible = not flipbook
 	_wind_label.visible = not flipbook
-	_hint.text = ("Click to replay here" if flipbook or _replays_effect() else "Drag to move the emitter") \
-		+ "   ·   Space pauses   ·   R restarts   ·   1–9 and 0 select"
+	var action: String = "Drag to move the emitter"
+	if _is_weapon():
+		action = "Click to fire at the cursor"
+	elif flipbook or _replays_effect():
+		action = "Click to replay here"
+	_hint.text = action + "   ·   Space pauses   ·   R restarts   ·   1–9 and 0 select"
 	_restart_at_origin()
 
 
@@ -222,6 +240,7 @@ func _restart_at_origin() -> void:
 
 
 func _restart() -> void:
+	_weapon_preview = null
 	_ink_heads.clear()
 	if is_instance_valid(_fx):
 		_viewport.remove_child(_fx)
@@ -241,12 +260,21 @@ func _restart() -> void:
 		_active_effect = _active_effect.duplicate()
 		_active_effect.layers = _active_effect.layers.filter(
 			func(layer: EffectLayer) -> bool: return layer.kind != EffectLayer.Kind.SHADER)
-	if _index == ORBITING_INK:
+	if _is_weapon():
+		_weapon_preview = WeaponPreview.new()
+		_fx.add_child(_weapon_preview)
+		_weapon_preview.start(_fx, _index - FIRST_WEAPON, _active_effect, _emitter.position)
+		_weapon_preview.set_physics_process(not _pause.button_pressed)
+	elif _index == ORBITING_INK:
 		_start_ink_orbits()
 	elif _replays_effect():
 		_play_pass()
 	else:
 		_fx.play(_active_effect, {"host": _emitter})
+
+
+func _is_weapon() -> bool:
+	return _index >= FIRST_WEAPON and _index < DEMOS.size()
 
 
 func _is_ink_preset() -> bool:
@@ -332,6 +360,8 @@ func _set_wind(value: float) -> void:
 
 
 func _set_paused(value: bool) -> void:
+	if is_instance_valid(_weapon_preview):
+		_weapon_preview.set_physics_process(not value)
 	if is_instance_valid(_fx):
 		_fx.set_physics_process(not value)
 	if _flipbook.visible and _index >= DEMOS.size():
@@ -355,11 +385,13 @@ func _move_emitter(event: InputEvent) -> void:
 	var mouse: InputEventMouse = event as InputEventMouse
 	var point: Vector2 = (mouse.position - offset) / zoom
 	var flipbook: bool = _index >= DEMOS.size()
-	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_effect()) and button == null):
+	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_effect() or _is_weapon()) and button == null):
 		return
 	_emitter.position = point
 	if flipbook:
 		_replay_flipbook()
+	elif _is_weapon():
+		_weapon_preview.fire_at(point)
 	elif _replays_effect():
 		_origin = point
 		_play_pass()

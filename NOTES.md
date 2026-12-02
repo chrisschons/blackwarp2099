@@ -2881,3 +2881,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Added three looping ink lines that shed slow-rising metaball blobs from their moving tips.
 - Pick **Orbiting ink** in the lab and drag the center. Use **Show raw particles** to inspect the ribbon and droplet layers before they merge.
 - Next is a visual check of how the arcs and residue read at gameplay zoom.
+
+## Particle lab weapon studies
+
+- Added Needle strike, Ink bolt and Pulse shell with separate editable trail and impact resources. The lab plays each impact at the end of a preview projectile's flight.
+- Click anywhere on the stage to aim and fire. Pause on the impact to compare the flash, fragments and residue. Next is a visual timing pass at gameplay zoom.

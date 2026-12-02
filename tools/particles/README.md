@@ -40,6 +40,16 @@ Pick one of these from the dropdown. Most share a ruin backdrop with a small doo
 | [Breathing ruin](breathing_ruin.tres) | Click near the floor to release the pulse. Adjust the ring's **Flatten** for perspective, **Radius Over** for the speed of the wave, and the dust layer's **At** to change when grit responds. |
 | [Orbiting ink](orbiting_ink.tres) | Drag the center and watch the blobs keep rising from where they were released. Tune **Orbit Line** lifetime and width for the arc, and **Rising Blobs** rate and gravity for the wake. Toggle **Show raw particles** to compare with the merged edges. |
 
+## Weapon studies
+
+Choose **Needle strike**, **Ink bolt**, or **Pulse shell** from the dropdown. Click the stage to aim and fire. Each shot repeats at the same point after a short pause. Press **Space** to inspect the trail or impact mid-frame. The flight uses a preview-only moving host, and the trail and impact are separate FX resources.
+
+| Study | Trail | Impact |
+| --- | --- | --- |
+| Needle strike | [Short ribbon and stray streaks](needle_trail.tres) | [Brief flash, sparks and delayed chips](needle_impact.tres). Try changing the spark arc to widen the kickback. |
+| Ink bolt | [Thick ribbon and rising drops](ink_bolt_trail.tres) | [Metaball splat and falling runoff](ink_bolt_impact.tres). Toggle **Show raw particles** to see how the drops form the stain. |
+| Pulse shell | [Wide comet trail and lingering wake](shell_trail.tres) | [Flash, pressure rings, fragments and smoke](shell_impact.tres). Change the echo's **At** to compare overlapping and clearly separated rings. |
+
 ## Flipbooks
 
 Press **7** for the explosion puff, **8** for the ink splat, **9** for electrical crackle, or **0** for the explosion dome. Click to replay the effect at the cursor. Each clip loops with a short transparent gap so you can read the impact again.

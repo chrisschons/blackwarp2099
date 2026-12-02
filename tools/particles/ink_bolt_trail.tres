@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.28, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Resource" id="Body"]
+script = ExtResource("1")
+kind = 2
+life = 0.22
+width = 18.0
+width_over = SubResource("Fade")
+alpha_over = SubResource("Fade")
+
+[sub_resource type="Resource" id="Droplets"]
+script = ExtResource("1")
+rate = 31.0
+from = 1
+from_radius = 6.0
+angle = 3.14
+arc = 1.1
+speed = 36.0
+speed_plus = 78.0
+life = 0.55
+life_plus = 0.55
+size = 2.6
+size_plus = 5.3
+gravity = -26.0
+drag = 2.2
+particle = 1
+size_over = SubResource("Fade")
+
+[resource]
+script = ExtResource("2")
+name = "Ink bolt trail"
+color = Color(0.04, 0.026, 0.062, 1)
+loop = true
+layers = Array[ExtResource("1")]([SubResource("Body"), SubResource("Droplets")])
