@@ -2875,3 +2875,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Added four editable studies on a shared ruin backdrop: counterflow rain, halftone fog, counter-rotating residue ribbons, and a ground pulse that kicks up dust.
 - Pick them from the lab dropdown. Compare the fog with **Show raw particles**, drag the ribbon source, and click near the floor to place the ground pulse.
 - Next is a visual pass in Compatibility, including the size and opacity of the fog dots at gameplay zoom.
+
+## Orbiting ink
+
+- Added three looping ink lines that shed slow-rising metaball blobs from their moving tips.
+- Pick **Orbiting ink** in the lab and drag the center. Use **Show raw particles** to inspect the ribbon and droplet layers before they merge.
+- Next is a visual check of how the arcs and residue read at gameplay zoom.

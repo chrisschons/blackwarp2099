@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+
+[sub_resource type="Curve" id="Taper"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 1, 1, Vector2(0.25, 1), 0.0, 0.0, 1, 1, Vector2(0.64, 0.61), 0.0, 0.0, 1, 1, Vector2(1, 0.04), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Curve" id="DropletSize"]
+_data = [Vector2(0, 0.85), 0.0, 0.0, 1, 1, Vector2(0.32, 1), 0.0, 0.0, 1, 1, Vector2(0.75, 0.7), 0.0, 0.0, 1, 1, Vector2(1, 0.0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Resource" id="OrbitLine"]
+script = ExtResource("1")
+kind = 2
+life = 0.86
+width = 19.0
+width_over = SubResource("Taper")
+
+[sub_resource type="Resource" id="RisingBlobs"]
+script = ExtResource("1")
+rate = 5.0
+from = 1
+from_radius = 4.0
+aim = 1
+angle = -1.5708
+arc = 0.8
+speed = 14.0
+speed_plus = 12.0
+life = 4.6
+life_plus = 1.4
+size = 6.0
+size_plus = 9.0
+size_over = SubResource("DropletSize")
+gravity = -10.0
+drag = 0.45
+wind = 0.12
+flow_strength = 12.0
+flow_scale = 0.016
+flow_speed = 0.32
+wave_amplitude = 8.0
+wave_frequency = 0.31
+
+[sub_resource type="Resource" id="Merge"]
+script = ExtResource("1")
+kind = 4
+shader = &"metaball"
+params = {"blur": 5.0, "threshold": 0.38}
+
+[resource]
+script = ExtResource("2")
+name = "Orbiting ink"
+color = Color(0.035, 0.028, 0.044, 1)
+loop = true
+layers = Array[ExtResource("1")]([SubResource("OrbitLine"), SubResource("RisingBlobs"), SubResource("Merge")])

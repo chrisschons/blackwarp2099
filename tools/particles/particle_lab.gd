@@ -5,6 +5,8 @@ const SLASH: int = 6
 const DRIPPING_SPLAT: int = 9
 const FIRST_ATMOSPHERE: int = 10
 const BREATHING_RUIN: int = 13
+const ORBITING_INK: int = 14
+const INK_ORBITS: Array[Vector2] = [Vector2(190, 79), Vector2(146, 100), Vector2(116, 55)]
 const REPLAY_INTERVALS: Dictionary[int, float] = {
 	SLASH: 1.65,
 	DRIPPING_SPLAT: 3.8,
@@ -27,6 +29,7 @@ const DEMOS: Array[EffectDef] = [
 	preload("res://tools/particles/newsprint_fog.tres"),
 	preload("res://tools/particles/orbiting_residue.tres"),
 	preload("res://tools/particles/breathing_ruin.tres"),
+	preload("res://tools/particles/orbiting_ink.tres"),
 ]
 const FLIPBOOKS: SpriteFrames = preload("res://tools/particles/flipbooks.tres")
 const FLIPBOOK_NAMES: Array[StringName] = [
@@ -37,7 +40,7 @@ const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
 	Vector2(270, 320), Vector2(560, 260), Vector2(545, 420), Vector2(560, 175),
-	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408),
+	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408), Vector2(560, 327),
 	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470),
 ]
 const LESSONS: Array[String] = [
@@ -55,6 +58,7 @@ const LESSONS: Array[String] = [
 	"Soft particle banks set the envelope. Moving noise opens holes and a halftone stage turns the fog into printed dots.",
 	"Two groups of counter-rotating ribbon tips shed fading trails. Drag the source and watch the trails stay where they were laid.",
 	"A pair of flattened rings travels along the ground. A delayed puff of grit makes the air seem to move with the pulse.",
+	"Thick ink lines circle on different paths. Blobs peel away from the moving tips and rise through the wake.",
 	"A sharp flash becomes a compact smoke puff. The wisps hold longer than the initial impact.",
 	"A falling drop spreads into pointed fingers, throws off flecks, and settles into a dark shape.",
 	"Short frame holds make the bolt snap. The last frame breaks into scattered sparks.",
@@ -66,6 +70,8 @@ var _fx: Fx
 var _active_effect: EffectDef
 var _origin: Vector2
 var _replay_elapsed: float = 0.0
+var _ink_heads: Array[Node2D] = []
+var _orbit_time: float = 0.0
 var _flipbook: AnimatedSprite2D
 var _hint: Label
 var _viewport: SubViewport
@@ -162,10 +168,10 @@ func _build_stage(layout: VBoxContainer) -> void:
 
 
 func _draw_stage() -> void:
-	if _index >= FIRST_ATMOSPHERE and _index < DEMOS.size():
+	if _index >= FIRST_ATMOSPHERE and _index <= BREATHING_RUIN:
 		_draw_ruin()
 		return
-	var light: bool = _is_ink_preset() or _index == DEMOS.size() + 1
+	var light: bool = _is_ink_preset() or _index == ORBITING_INK or _index == DEMOS.size() + 1
 	var grid_color: Color = Color("#a9b0b0") if light else Color("#202d3d")
 	_grid.draw_rect(Rect2(Vector2.ZERO, Vector2(STAGE_SIZE)), Color("#b6bcbc") if light else Color("#161e2b"))
 	for x: int in range(0, STAGE_SIZE.x, 40):
@@ -216,6 +222,7 @@ func _restart_at_origin() -> void:
 
 
 func _restart() -> void:
+	_ink_heads.clear()
 	if is_instance_valid(_fx):
 		_viewport.remove_child(_fx)
 		_fx.queue_free()
@@ -234,7 +241,9 @@ func _restart() -> void:
 		_active_effect = _active_effect.duplicate()
 		_active_effect.layers = _active_effect.layers.filter(
 			func(layer: EffectLayer) -> bool: return layer.kind != EffectLayer.Kind.SHADER)
-	if _replays_effect():
+	if _index == ORBITING_INK:
+		_start_ink_orbits()
+	elif _replays_effect():
 		_play_pass()
 	else:
 		_fx.play(_active_effect, {"host": _emitter})
@@ -254,8 +263,41 @@ func _play_pass() -> void:
 	_fx.play(_active_effect, {"host": _emitter})
 
 
+func _start_ink_orbits() -> void:
+	_orbit_time = 0.0
+	for i: int in INK_ORBITS.size():
+		var head: Node2D = Node2D.new()
+		_fx.add_child(head)
+		_ink_heads.append(head)
+	_place_ink_heads()
+	# Keep the ink lines crisp and apply the metaball shader to the detached drops.
+	var line: EffectDef = _active_effect.duplicate()
+	line.layers = _active_effect.layers.filter(
+		func(layer: EffectLayer) -> bool: return layer.kind == EffectLayer.Kind.RIBBON)
+	var residue: EffectDef = _active_effect.duplicate()
+	residue.layers = _active_effect.layers.filter(
+		func(layer: EffectLayer) -> bool: return layer.kind != EffectLayer.Kind.RIBBON)
+	for head: Node2D in _ink_heads:
+		_fx.play(line, {"host": head})
+		_fx.play(residue, {"host": head})
+
+
+func _place_ink_heads() -> void:
+	for i: int in _ink_heads.size():
+		var direction: float = -1.0 if i == 1 else 1.0
+		var angle: float = _orbit_time * (0.85 + 0.13 * i) * direction + TAU * i / INK_ORBITS.size()
+		var ellipse: Vector2 = Vector2.from_angle(angle) * INK_ORBITS[i]
+		_ink_heads[i].position = _emitter.position + ellipse.rotated((i - 1) * 0.32)
+
+
 func _physics_process(delta: float) -> void:
-	if not _replays_effect() or _pause.button_pressed:
+	if _pause.button_pressed:
+		return
+	if _index == ORBITING_INK:
+		_orbit_time += delta
+		_place_ink_heads()
+		return
+	if not _replays_effect():
 		return
 	_replay_elapsed += delta
 	if _index == SLASH:

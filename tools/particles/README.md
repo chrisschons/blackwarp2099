@@ -30,7 +30,7 @@ Use the dropdown to select an ink preset. **Show raw particles** disables the me
 
 ## Atmosphere studies
 
-Pick one of these from the dropdown. They share a ruin backdrop with a small doorway for scale. Open each resource in the Inspector and expand **Layers** to tune it.
+Pick one of these from the dropdown. Most share a ruin backdrop with a small doorway for scale. Orbiting ink uses the lighter stage so the ink reads clearly. Open each resource in the Inspector and expand **Layers** to tune it.
 
 | Study | Experiment |
 | --- | --- |
@@ -38,6 +38,7 @@ Pick one of these from the dropdown. They share a ruin backdrop with a small doo
 | [Newsprint fog](newsprint_fog.tres) | Toggle **Show raw particles** to see the cloud banks. Tune **Fog** noise scale for the size of openings and **Halftone** size for the grain. |
 | [Orbiting residue](orbiting_residue.tres) | Drag the source. Compare each ribbon's **Life**, **Drift**, and signed **Orbit Speed**. Longer life leaves more of the path visible. |
 | [Breathing ruin](breathing_ruin.tres) | Click near the floor to release the pulse. Adjust the ring's **Flatten** for perspective, **Radius Over** for the speed of the wave, and the dust layer's **At** to change when grit responds. |
+| [Orbiting ink](orbiting_ink.tres) | Drag the center and watch the blobs keep rising from where they were released. Tune **Orbit Line** lifetime and width for the arc, and **Rising Blobs** rate and gravity for the wake. Toggle **Show raw particles** to compare with the merged edges. |
 
 ## Flipbooks
 
