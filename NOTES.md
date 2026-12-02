@@ -2869,3 +2869,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Added four editable ink presets to the particle lab: a moving slash with lingering flecks, a globby line, slowly rising ink and a splat that sheds drops.
 - Pick a preset in the dropdown. Toggle **Show raw particles** to inspect the emitter layers, or pause on the moment a drop separates.
 - Next is a visual pass in the Compatibility renderer to tune the merge threshold and ink silhouettes.
+
+## Particle lab atmosphere studies (2026-12-02)
+
+- Added four editable studies on a shared ruin backdrop: counterflow rain, halftone fog, counter-rotating residue ribbons, and a ground pulse that kicks up dust.
+- Pick them from the lab dropdown. Compare the fog with **Show raw particles**, drag the ribbon source, and click near the floor to place the ground pulse.
+- Next is a visual pass in Compatibility, including the size and opacity of the fog dots at gameplay zoom.

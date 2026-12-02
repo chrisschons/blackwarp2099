@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3]
+
+[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.14, 1), 0.0, 0.0, 1, 1, Vector2(0.75, 0.85), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
+
+[sub_resource type="Resource" id="FarRain"]
+script = ExtResource("1")
+burst = 105
+rate = 74.0
+from = 3
+from_size = Vector2(1240, 465)
+aim = 1
+angle = 1.43
+arc = 0.09
+speed = 162.0
+speed_plus = 98.0
+life = 1.6
+life_plus = 1.1
+size = 0.6
+size_plus = 0.65
+particle = 4
+streak = 0.13
+alpha = 0.31
+wind = 0.18
+alpha_over = SubResource("Fade")
+
+[sub_resource type="Resource" id="RisingNeedles"]
+script = ExtResource("1")
+burst = 22
+rate = 17.0
+from = 3
+from_size = Vector2(1100, 100)
+aim = 1
+angle = -1.62
+arc = 0.12
+speed = 185.0
+speed_plus = 74.0
+life = 2.3
+life_plus = 0.9
+size = 1.35
+size_plus = 1.2
+particle = 4
+streak = 0.18
+alpha = 0.72
+wind = 0.32
+has_color = true
+color = Color(0.91, 0.88, 0.68, 1)
+alpha_over = SubResource("Fade")
+
+[resource]
+script = ExtResource("2")
+name = "Counterflow rain"
+color = Color(0.64, 0.76, 0.77, 1)
+loop = true
+layers = Array[ExtResource("1")]([SubResource("FarRain"), SubResource("RisingNeedles")])

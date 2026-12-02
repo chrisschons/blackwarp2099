@@ -28,6 +28,17 @@ Use the dropdown to select an ink preset. **Show raw particles** disables the me
 | [Floating ink](ink_updraft.tres) | Try less negative **Gravity** for a slower rise, then adjust **Wave Amplitude** and **Wind** to vary the drift. |
 | [Dripping ink splat](ink_dripping_splat.tres) | Click to place the impact. Change **Runoff** drag for longer attached drips, or **Detached Drops** gravity and hang time for heavier drops that peel away. |
 
+## Atmosphere studies
+
+Pick one of these from the dropdown. They share a ruin backdrop with a small doorway for scale. Open each resource in the Inspector and expand **Layers** to tune it.
+
+| Study | Experiment |
+| --- | --- |
+| [Counterflow rain](counterflow_rain.tres) | Compare the width, opacity, and direction of the two streak layers. Set the rising layer's rate and burst to zero to see how much depth the second layer adds. |
+| [Newsprint fog](newsprint_fog.tres) | Toggle **Show raw particles** to see the cloud banks. Tune **Fog** noise scale for the size of openings and **Halftone** size for the grain. |
+| [Orbiting residue](orbiting_residue.tres) | Drag the source. Compare each ribbon's **Life**, **Drift**, and signed **Orbit Speed**. Longer life leaves more of the path visible. |
+| [Breathing ruin](breathing_ruin.tres) | Click near the floor to release the pulse. Adjust the ring's **Flatten** for perspective, **Radius Over** for the speed of the wave, and the dust layer's **At** to change when grit responds. |
+
 ## Flipbooks
 
 Press **7** for the explosion puff, **8** for the ink splat, **9** for electrical crackle, or **0** for the explosion dome. Click to replay the effect at the cursor. Each clip loops with a short transparent gap so you can read the impact again.

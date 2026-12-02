@@ -1,9 +1,15 @@
 extends Control
 
 const STAGE_SIZE: Vector2i = Vector2i(1120, 540)
-const STREAM: int = 5
 const SLASH: int = 6
 const DRIPPING_SPLAT: int = 9
+const FIRST_ATMOSPHERE: int = 10
+const BREATHING_RUIN: int = 13
+const REPLAY_INTERVALS: Dictionary[int, float] = {
+	SLASH: 1.65,
+	DRIPPING_SPLAT: 3.8,
+	BREATHING_RUIN: 5.4,
+}
 const SLASH_TIME: float = 0.24
 const SLASH_TRAVEL: Vector2 = Vector2(490, -122)
 const DEMOS: Array[EffectDef] = [
@@ -17,6 +23,10 @@ const DEMOS: Array[EffectDef] = [
 	preload("res://tools/particles/ink_line.tres"),
 	preload("res://tools/particles/ink_updraft.tres"),
 	preload("res://tools/particles/ink_dripping_splat.tres"),
+	preload("res://tools/particles/counterflow_rain.tres"),
+	preload("res://tools/particles/newsprint_fog.tres"),
+	preload("res://tools/particles/orbiting_residue.tres"),
+	preload("res://tools/particles/breathing_ruin.tres"),
 ]
 const FLIPBOOKS: SpriteFrames = preload("res://tools/particles/flipbooks.tres")
 const FLIPBOOK_NAMES: Array[StringName] = [
@@ -27,6 +37,7 @@ const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
 	Vector2(270, 320), Vector2(560, 260), Vector2(545, 420), Vector2(560, 175),
+	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408),
 	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470),
 ]
 const LESSONS: Array[String] = [
@@ -40,6 +51,10 @@ const LESSONS: Array[String] = [
 	"Two overlapping layers of beads widen and pinch into a single globby line.",
 	"Slow upward acceleration, sway, and a little wind carry blobs and specks away from the source.",
 	"The impact leaves a stain. Slow runoff stretches below it while heavier drops accelerate and pull away.",
+	"Fine rain falls in the distance while larger bright streaks climb from the ground. Compare the two layers' scale and direction.",
+	"Soft particle banks set the envelope. Moving noise opens holes and a halftone stage turns the fog into printed dots.",
+	"Two groups of counter-rotating ribbon tips shed fading trails. Drag the source and watch the trails stay where they were laid.",
+	"A pair of flattened rings travels along the ground. A delayed puff of grit makes the air seem to move with the pulse.",
 	"A sharp flash becomes a compact smoke puff. The wisps hold longer than the initial impact.",
 	"A falling drop spreads into pointed fingers, throws off flecks, and settles into a dark shape.",
 	"Short frame holds make the bolt snap. The last frame breaks into scattered sparks.",
@@ -49,8 +64,8 @@ const LESSONS: Array[String] = [
 var _index: int = 0
 var _fx: Fx
 var _active_effect: EffectDef
-var _ink_origin: Vector2
-var _ink_elapsed: float = 0.0
+var _origin: Vector2
+var _replay_elapsed: float = 0.0
 var _flipbook: AnimatedSprite2D
 var _hint: Label
 var _viewport: SubViewport
@@ -147,6 +162,9 @@ func _build_stage(layout: VBoxContainer) -> void:
 
 
 func _draw_stage() -> void:
+	if _index >= FIRST_ATMOSPHERE and _index < DEMOS.size():
+		_draw_ruin()
+		return
 	var light: bool = _is_ink_preset() or _index == DEMOS.size() + 1
 	var grid_color: Color = Color("#a9b0b0") if light else Color("#202d3d")
 	_grid.draw_rect(Rect2(Vector2.ZERO, Vector2(STAGE_SIZE)), Color("#b6bcbc") if light else Color("#161e2b"))
@@ -156,25 +174,43 @@ func _draw_stage() -> void:
 		_grid.draw_line(Vector2(0, y), Vector2(STAGE_SIZE.x, y), grid_color)
 	_grid.draw_rect(Rect2(0, 470, STAGE_SIZE.x, 70), Color("#131a26"))
 	_grid.draw_line(Vector2(0, 470), Vector2(STAGE_SIZE.x, 470), Color("#354658"), 2.0)
-	_grid.draw_arc(_ink_origin if _index == SLASH else _emitter.position, 10.0, 0.0, TAU, 20, Color("#6a8595"), 1.0, true)
+	_grid.draw_arc(_origin if _index == SLASH else _emitter.position, 10.0, 0.0, TAU, 20, Color("#6a8595"), 1.0, true)
+
+
+func _draw_ruin() -> void:
+	_grid.draw_rect(Rect2(Vector2.ZERO, Vector2(STAGE_SIZE)), Color("#303c46"))
+	_grid.draw_colored_polygon(PackedVector2Array([
+		Vector2(0, 293), Vector2(165, 241), Vector2(318, 286), Vector2(535, 170),
+		Vector2(755, 254), Vector2(920, 206), Vector2(1120, 247), Vector2(1120, 540), Vector2(0, 540),
+	]), Color("#28343e"))
+	_grid.draw_colored_polygon(PackedVector2Array([
+		Vector2(105, 394), Vector2(134, 85), Vector2(275, 54), Vector2(305, 394),
+	]), Color("#19252d"))
+	_grid.draw_colored_polygon(PackedVector2Array([
+		Vector2(792, 406), Vector2(828, 119), Vector2(1000, 151), Vector2(1043, 406),
+	]), Color("#19252d"))
+	_grid.draw_rect(Rect2(0, 410, STAGE_SIZE.x, 130), Color("#172128"))
+	_grid.draw_line(Vector2(0, 410), Vector2(STAGE_SIZE.x, 410), Color("#43515a"))
+	_grid.draw_rect(Rect2(552, 391, 11, 19), Color("#c1bba3"))
 
 
 func _select(index: int) -> void:
 	_index = index
 	_picker.select(index)
-	_raw.visible = index == STREAM or _is_ink_preset()
 	_lesson.text = LESSONS[index]
 	var flipbook: bool = index >= DEMOS.size()
+	_raw.visible = not flipbook and DEMOS[index].layers.any(
+		func(layer: EffectLayer) -> bool: return layer.kind == EffectLayer.Kind.SHADER)
 	_wind.visible = not flipbook
 	_wind_label.visible = not flipbook
-	_hint.text = ("Click to replay here" if flipbook or _replays_ink() else "Drag to move the emitter") \
+	_hint.text = ("Click to replay here" if flipbook or _replays_effect() else "Drag to move the emitter") \
 		+ "   ·   Space pauses   ·   R restarts   ·   1–9 and 0 select"
 	_restart_at_origin()
 
 
 func _restart_at_origin() -> void:
-	_ink_origin = ORIGINS[_index]
-	_emitter.position = _ink_origin
+	_origin = ORIGINS[_index]
+	_emitter.position = _origin
 	_grid.queue_redraw()
 	_restart()
 
@@ -198,8 +234,8 @@ func _restart() -> void:
 		_active_effect = _active_effect.duplicate()
 		_active_effect.layers = _active_effect.layers.filter(
 			func(layer: EffectLayer) -> bool: return layer.kind != EffectLayer.Kind.SHADER)
-	if _replays_ink():
-		_play_ink_pass()
+	if _replays_effect():
+		_play_pass()
 	else:
 		_fx.play(_active_effect, {"host": _emitter})
 
@@ -208,25 +244,25 @@ func _is_ink_preset() -> bool:
 	return _index >= SLASH and _index <= DRIPPING_SPLAT
 
 
-func _replays_ink() -> bool:
-	return _index == SLASH or _index == DRIPPING_SPLAT
+func _replays_effect() -> bool:
+	return REPLAY_INTERVALS.has(_index)
 
 
-func _play_ink_pass() -> void:
-	_ink_elapsed = 0.0
-	_emitter.position = _ink_origin
+func _play_pass() -> void:
+	_replay_elapsed = 0.0
+	_emitter.position = _origin
 	_fx.play(_active_effect, {"host": _emitter})
 
 
 func _physics_process(delta: float) -> void:
-	if not _replays_ink() or _pause.button_pressed:
+	if not _replays_effect() or _pause.button_pressed:
 		return
-	_ink_elapsed += delta
+	_replay_elapsed += delta
 	if _index == SLASH:
-		var progress: float = minf(_ink_elapsed / SLASH_TIME, 1.0)
-		_emitter.position = _ink_origin + SLASH_TRAVEL * progress
-	if _ink_elapsed >= (1.65 if _index == SLASH else 3.8):
-		_play_ink_pass()
+		var progress: float = minf(_replay_elapsed / SLASH_TIME, 1.0)
+		_emitter.position = _origin + SLASH_TRAVEL * progress
+	if _replay_elapsed >= REPLAY_INTERVALS[_index]:
+		_play_pass()
 
 
 func _replay_flipbook() -> void:
@@ -277,14 +313,14 @@ func _move_emitter(event: InputEvent) -> void:
 	var mouse: InputEventMouse = event as InputEventMouse
 	var point: Vector2 = (mouse.position - offset) / zoom
 	var flipbook: bool = _index >= DEMOS.size()
-	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_ink()) and button == null):
+	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_effect()) and button == null):
 		return
 	_emitter.position = point
 	if flipbook:
 		_replay_flipbook()
-	elif _replays_ink():
-		_ink_origin = point
-		_play_ink_pass()
+	elif _replays_effect():
+		_origin = point
+		_play_pass()
 	_grid.queue_redraw()
 
 
