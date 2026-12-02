@@ -2852,3 +2852,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Added a standalone lab under `tools/particles/` with six editable Fx demos and four transparent textures.
 - Try `particle_lab.tscn` with F6. Drag the source, reverse the wind, and compare the ink stream with **Show raw drips**.
 - A headless smoke check exercised emission in all six demos, wind reversal, pause, keyboard selection and the raw-drip toggle. Next is a visual playthrough.
+
+## Particle lab comic art (2026-12-02)
+
+- Replaced the four painted particle textures with monochrome ink sprites and halftone shading. Leaves now draw at 4–10 stage pixels wide. Atmospheric dust uses wide, faint bands that drift with the wind.
+- Try **Atmospheric dust storm** and **Windblown leaves** in the lab to judge their scale. Next is a visual check against a large area backdrop.

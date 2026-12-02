@@ -10,13 +10,13 @@ const DEMOS: Array[EffectDef] = [
 	preload("res://tools/particles/ink_stream.tres"),
 ]
 const ORIGINS: Array[Vector2] = [
-	Vector2(560, 270), Vector2(510, 116), Vector2(235, 400),
+	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
 ]
 const LESSONS: Array[String] = [
 	"A box emitter seeds two layers. Long lifetimes, flow and a little wind keep the dots and glints drifting.",
 	"A wide spawn box feeds falling sprites. Gravity pulls down while flow, drag and spin break up the fall.",
-	"Low-opacity sprites expand and overlap. Drag slows the initial kick while wind carries the cloud sideways.",
+	"Wide, low-opacity ink wisps overlap across the stage. Reverse the wind to send the dust back across the frame.",
 	"Large sprites rise at different speeds. A lateral wave gives them a slow wobble as their opacity fades.",
 	"Spin tumbles the leaf sprites. Wind moves the whole field while flow and waves vary individual paths.",
 	"Drips stretch along their velocity. Metaball and outline stages merge overlapping drips into a continuous-looking stream.",

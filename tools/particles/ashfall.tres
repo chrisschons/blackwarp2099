@@ -38,6 +38,6 @@ turn = 1
 [resource]
 script = ExtResource("2")
 name = "Ashfall"
-color = Color(0.83, 0.82, 0.88, 1)
+color = Color(1, 1, 1, 1)
 loop = true
 layers = Array[ExtResource("1")]([SubResource("Layer1")])

@@ -39,6 +39,6 @@ turn = 1
 [resource]
 script = ExtResource("2")
 name = "Odd bubbles"
-color = Color(0.88, 0.96, 1, 1)
+color = Color(1, 1, 1, 1)
 loop = true
 layers = Array[ExtResource("1")]([SubResource("Layer1")])
