@@ -2923,3 +2923,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Enabled an uneven black border all around the boss eye. Small drops peel off and travel radially outward before shrinking away.
 - In Death Valley, try **Body → Ink Border** and **Ink Shed Interval** on the boss eye resource. Headless checks verified the boss settings and expanded bounds. Next is a visual pass for lobe size and shedding at gameplay zoom.
+
+## Moon exit HUD fix
+
+- The HUD now tracks boss health trails by instance ID and removes entries when the boss is freed. The old typed loop raised an error before reaching its cleanup check.
+- Reproduced the logged error by showing a boss bar on the Moon and travelling to Skyway. The same headless route now finishes and clears the cached bars. Next is an editor playthrough of that route.

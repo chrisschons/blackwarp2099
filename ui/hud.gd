@@ -27,7 +27,7 @@ const BOSS_FONT: int = 18
 
 var _canvas: Control
 var _font: Font
-var _boss_lag: Dictionary = {}  ## Enemy → its bar's trailing fraction (the white "just lost" bit)
+var _boss_lag: Dictionary[int, float] = {}  ## Enemy instance ID → the bar's trailing fraction.
 
 
 func _ready() -> void:
@@ -47,12 +47,14 @@ func _process(_delta: float) -> void:
 	visible = c != null and c.player != null and (room == null or room.show_hud)
 	if visible:
 		_canvas.queue_redraw()
-	for e: Enemy in _boss_lag.keys():  # the white bit catches up
-		if not is_instance_valid(e):
-			_boss_lag.erase(e)
+	for id: int in _boss_lag.keys():  # the white bit catches up
+		var e: Enemy = instance_from_id(id) as Enemy
+		if e == null:
+			_boss_lag.erase(id)
 		else:
 			var k: float = maxf(e.hp, 0.0) / e.def.hp
-			_boss_lag[e] = k if k > _boss_lag[e] else move_toward(_boss_lag[e], k, _delta * 0.6)
+			var trailing: float = _boss_lag[id]
+			_boss_lag[id] = k if k > trailing else move_toward(trailing, k, _delta * 0.6)
 
 
 func _draw_hud() -> void:
@@ -128,13 +130,13 @@ func _boss_bars(p: Player) -> void:
 		if not is_instance_valid(e) or not e.shows_boss_bar(p.global_position):
 			continue
 		var k: float = clampf(e.hp / e.def.hp, 0.0, 1.0)
-		if not _boss_lag.has(e):
-			_boss_lag[e] = k
+		var id: int = e.get_instance_id()
+		var trailing: float = _boss_lag.get_or_add(id, k)
 		var x: float = (size.x - w) / 2.0
 		var r: Rect2 = Rect2(x, y, w, BOSS_H)
 		_canvas.draw_rect(r.grow(3.0), INK)
 		_canvas.draw_rect(r, FAINT)
-		_canvas.draw_rect(Rect2(x, y, w * float(_boss_lag[e]), BOSS_H), PAPER)
+		_canvas.draw_rect(Rect2(x, y, w * trailing, BOSS_H), PAPER)
 		_canvas.draw_rect(Rect2(x, y, w * k, BOSS_H), e.def.color)
 		_canvas.draw_rect(Rect2(x, y, w * k, 3.0), Color(1, 1, 1, 0.25))
 		for f: float in e.boss_notches():
