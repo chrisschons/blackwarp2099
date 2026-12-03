@@ -2913,3 +2913,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Added separate inside outlines for the merged boss iris and pupil shapes. Widths default to zero. Raise either width in **Boss** to show its color control.
 - For the Halftone retina style, change **Pattern → Marble Dot** for the dot grid spacing. Try both outlines with Shared Marble and check their silhouettes in Death Valley.
+
+## Pupil outlines for all eyes
+
+- Moved pupil outline width and color into **Pupil**. The controls apply to round and slit pupils and to the boss's merged pupils. Existing saved boss pupil outlines load through the new controls.
+- Try a small positive width in a single-eye resource and compare it with the boss. Next is a visual check at gameplay zoom.

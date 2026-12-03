@@ -20,6 +20,8 @@ uniform bool use_ramp = false;
 uniform sampler2D ramp : filter_linear, repeat_disable;
 uniform float pupil = 0.42;
 uniform vec4 pupil_color : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+uniform float pupil_edge_width = 0.0; // in shares of the iris radius
+uniform vec4 pupil_edge_color : source_color = vec4(0.95, 0.93, 0.89, 1.0);
 uniform float seed = 0.0;
 // How much of the iris shows (fading out, dying).
 uniform float fade = 1.0;
@@ -48,8 +50,12 @@ void fragment() {
 		a = 1.0 - smoothstep(1.0 - uaa, 1.0 + uaa, ur);
 	}
 	vec3 c = use_ramp ? texture(ramp, vec2(g, 0.5)).rgb : mix(iris_dark.rgb, iris_light.rgb, g);
-	float pk = pupil_mask(u, pupil, uaa * 1.5);
+	float pk = pupil_mask(u, pupil, uaa * 1.5, 0.0);
 	c = mix(c, pupil_color.rgb, pk);
+	if (pupil_edge_width > 0.0) {
+		float inner = pupil_mask(u, pupil, uaa * 1.5, pupil_edge_width);
+		c += (pupil_edge_color.rgb - pupil_color.rgb) * pupil_edge_color.a * max(pk - inner, 0.0);
+	}
 	a = max(a, pk);
 	vec4 o = eye_dissolve(vec4(c, a * clip * fade), p);
 	COLOR = vec4(eye_look(o.rgb, SCREEN_UV.y), o.a * COLOR.a);

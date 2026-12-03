@@ -43,6 +43,12 @@ extends Resource
 ## How long a hit's pull lasts (s, to fade by about two thirds).
 @export_range(0.05, 3, 0.05, "suffix:s") var pupil_hit_time: float = 0.5
 @export var pupil_color: Color = Fx.INK
+## Inside stroke on the pupil silhouette, in eye pixels. Zero turns it off.
+@export_range(0, 60, 0.5, "suffix:px", "or_greater") var pupil_outline: float = 0.0:
+	set(v):
+		pupil_outline = v
+		notify_property_list_changed()
+@export var pupil_outline_color: Color = Color("#f2ede2")
 ## Round, or a cat's slit: a vertical lens slit_length tall (share of the iris's radius), opening
 ## wider as the pupil grows and closing to a thin line as it tightens.
 enum PupilShape { ROUND, SLIT }
@@ -209,12 +215,6 @@ enum RetinaFill { STREAKS, MARBLE, SHARED_MARBLE }
 		retina_outline = v
 		notify_property_list_changed()
 @export var retina_outline_color: Color = Fx.INK
-## Inside stroke on the combined boss pupil silhouette, in eye pixels. Zero turns it off.
-@export_range(0, 60, 0.5, "suffix:px", "or_greater") var retina_pupil_outline: float = 0.0:
-	set(v):
-		retina_pupil_outline = v
-		notify_property_list_changed()
-@export var retina_pupil_outline_color: Color = Color("#f2ede2")
 
 
 ## The white at distance r (shares of the radius) with no pattern: white_color shaded toward
@@ -277,12 +277,12 @@ func _validate_property(property: Dictionary) -> void:
 		&"thresholds", &"respread", &"pop_gap", &"orbit_speed", &"breathe", &"breathe_speed", \
 				&"roam", &"roam_speed", &"spread_ring", &"retina_fill":
 			show = not irises.is_empty()
-		&"retina_outline", &"retina_pupil_outline":
+		&"retina_outline":
 			show = not irises.is_empty()
 		&"retina_outline_color":
 			show = not irises.is_empty() and retina_outline > 0.0
-		&"retina_pupil_outline_color":
-			show = not irises.is_empty() and retina_pupil_outline > 0.0
+		&"pupil_outline_color":
+			show = pupil_outline > 0.0
 		&"retina_marble", &"retina_scale":
 			show = not irises.is_empty() and retina_fill != RetinaFill.STREAKS
 		&"retina_shared_dark", &"retina_shared_light":
@@ -294,3 +294,18 @@ func _validate_property(property: Dictionary) -> void:
 func _uses_marble_style(style: MarbleStyle) -> bool:
 	return (pattern_mode == PatternMode.NOISE and marble_style == style) \
 		or (not irises.is_empty() and retina_fill != RetinaFill.STREAKS and retina_marble == style)
+
+
+
+func _set(property: StringName, value: Variant) -> bool:
+	# Migrate saved boss-only pupil outlines to the common Pupil controls.
+	match property:
+		&"retina_pupil_outline":
+			if value is float or value is int:
+				pupil_outline = float(value)
+		&"retina_pupil_outline_color":
+			if value is Color:
+				pupil_outline_color = value
+		_:
+			return false
+	return true

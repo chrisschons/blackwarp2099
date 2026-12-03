@@ -30,7 +30,7 @@ uniform int pupil_shape = 0;
 uniform float slit_length = 0.85;
 
 // How much of the pupil covers q (in the iris's own space, its edge at 1) for pupil size pr.
-float pupil_mask(vec2 q, float pr, float aa) {
+float pupil_mask(vec2 q, float pr, float aa, float inset) {
 	if (pr <= 0.0) {
 		return 0.0;
 	}
@@ -44,7 +44,7 @@ float pupil_mask(vec2 q, float pr, float aa) {
 	} else {
 		sd = length(q) - pr;
 	}
-	return 1.0 - smoothstep(-aa, aa, sd);
+	return 1.0 - smoothstep(-aa, aa, sd + inset);
 }
 
 // The marble (EyeDef.MarbleStyle; the white's NOISE pattern and the boss retinas' fill): how much
