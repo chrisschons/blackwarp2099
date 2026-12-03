@@ -203,6 +203,18 @@ enum RetinaFill { STREAKS, MARBLE, SHARED_MARBLE }
 ## The shared pattern's ink and base colors.
 @export var retina_shared_dark: Color = Color("#3a0d10")
 @export var retina_shared_light: Color = Color("#e0823a")
+## Inside stroke on the combined boss iris silhouette, in eye pixels. Zero turns it off.
+@export_range(0, 60, 0.5, "suffix:px", "or_greater") var retina_outline: float = 0.0:
+	set(v):
+		retina_outline = v
+		notify_property_list_changed()
+@export var retina_outline_color: Color = Fx.INK
+## Inside stroke on the combined boss pupil silhouette, in eye pixels. Zero turns it off.
+@export_range(0, 60, 0.5, "suffix:px", "or_greater") var retina_pupil_outline: float = 0.0:
+	set(v):
+		retina_pupil_outline = v
+		notify_property_list_changed()
+@export var retina_pupil_outline_color: Color = Color("#f2ede2")
 
 
 ## The white at distance r (shares of the radius) with no pattern: white_color shaded toward
@@ -265,6 +277,12 @@ func _validate_property(property: Dictionary) -> void:
 		&"thresholds", &"respread", &"pop_gap", &"orbit_speed", &"breathe", &"breathe_speed", \
 				&"roam", &"roam_speed", &"spread_ring", &"retina_fill":
 			show = not irises.is_empty()
+		&"retina_outline", &"retina_pupil_outline":
+			show = not irises.is_empty()
+		&"retina_outline_color":
+			show = not irises.is_empty() and retina_outline > 0.0
+		&"retina_pupil_outline_color":
+			show = not irises.is_empty() and retina_pupil_outline > 0.0
 		&"retina_marble", &"retina_scale":
 			show = not irises.is_empty() and retina_fill != RetinaFill.STREAKS
 		&"retina_shared_dark", &"retina_shared_light":

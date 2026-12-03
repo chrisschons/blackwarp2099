@@ -2908,3 +2908,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Added **Shared Marble** to the boss eye's Retina Fill menu. It samples one pattern in eye space across the combined iris silhouette and uses a shared dark and light palette.
 - Try **Boss → Retina Fill → Shared Marble** in `content/eyes/boss.tres`. Change **Retina Scale** and watch the pattern stay continuous as the shapes meet and separate. Next is a visual pass in Death Valley.
+
+## Boss iris and pupil outlines
+
+- Added separate inside outlines for the merged boss iris and pupil shapes. Widths default to zero. Raise either width in **Boss** to show its color control.
+- For the Halftone retina style, change **Pattern → Marble Dot** for the dot grid spacing. Try both outlines with Shared Marble and check their silhouettes in Death Valley.

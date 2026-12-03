@@ -1,8 +1,9 @@
 // A boss eye's retinas (plans/eyeballs.md EY5), procedural, like the warp tear's balls: each
 // retina a full circle that melds into its neighbours where they come close (a metaball field:
 // Σ r² / d², the edge at 1, so one alone is exactly its circle). Two passes of one shader, both
-// clipped to the inside of the white's outline: part 0 the merged retinas, with either blended
-// individual fills or a single marble pattern across the field; part 1 the pupils, melding over them.
+// clipped to the inside of the white's outline: part 0 the merged retinas (each its own two
+// colours, streaks round its own middle or a marble swirl, blended by how much it owns each point, a darker
+// rim where the field thins); part 1 the pupils, drawn over every retina, melding the same way.
 shader_type canvas_item;
 #include "res://fx/eye.gdshaderinc"
 
@@ -31,6 +32,13 @@ uniform float marble_threshold = 0.5;
 uniform float marble_dot = 6.0;
 uniform float marble_lines = 6.0;
 uniform float marble_line_width = 1.5;
+uniform float edge_width = 0.0; // in shares of the white's radius
+uniform vec4 edge_color : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+
+float field_coverage(float field) {
+	float aa = max(fwidth(field), 0.001);
+	return smoothstep(1.0 - aa, 1.0 + aa, field);
+}
 
 void fragment() {
 	vec2 p = eye_space(UV, ext);
@@ -39,6 +47,7 @@ void fragment() {
 	vec4 o = vec4(0.0);
 	if (part == 0) {
 		float f = 0.0;
+		float inner = 0.0;
 		vec3 col = vec3(0.0);
 		float px = 1.0 / max(length(dFdx(p)) * radius, 0.00001); // screen px per eye px
 		for (int i = 0; i < 8; i++) {
@@ -50,6 +59,10 @@ void fragment() {
 			float d2 = max(dot(q, q), 0.000001);
 			float k = b.w * b.z * b.z / d2;
 			f += k;
+			if (edge_width > 0.0) {
+				float r = max(sqrt(b.w) * b.z - edge_width, 0.0);
+				inner += r * r / d2;
+			}
 			if (fill == 2) {
 				continue;
 			}
@@ -79,12 +92,15 @@ void fragment() {
 			col /= max(f, 0.0001);
 			col *= 1.0 - 0.6 * (1.0 - smoothstep(1.0, 1.5, f)); // a dark rim where the field thins
 		}
-		float aa = max(fwidth(f), 0.001);
-		o = vec4(col, smoothstep(1.0 - aa, 1.0 + aa, f) * fade);
+		if (edge_width > 0.0) {
+			col = mix(col, edge_color.rgb, edge_color.a * (1.0 - field_coverage(inner)));
+		}
+		o = vec4(col, field_coverage(f) * fade);
 	} else {
 		// The pupils melt together too: their own field, each 1 at its edge (round: r² / d²; a
 		// slit: a lens, |x| / w + (y / h)², pointed at both ends).
 		float f = 0.0;
+		float inner = 0.0;
 		for (int i = 0; i < 8; i++) {
 			if (i >= count) {
 				break;
@@ -100,13 +116,24 @@ void fragment() {
 				float w = max(pr * 0.55, 0.002);
 				float h = max(slit_length * b.z, w);
 				g = abs(q.x) / w + (q.y / h) * (q.y / h);
+				if (edge_width > 0.0 && w > edge_width && h > edge_width) {
+					float y = q.y / (h - edge_width);
+					inner += 1.0 / max(abs(q.x) / (w - edge_width) + y * y, 0.0001);
+				}
 			} else {
 				g = dot(q, q) / (pr * pr);
+				if (edge_width > 0.0) {
+					float r = max(pr - edge_width, 0.0);
+					inner += r * r / max(dot(q, q), 0.000001);
+				}
 			}
 			f += 1.0 / max(g, 0.0001);
 		}
-		float aa = max(fwidth(f), 0.001);
-		o = vec4(pupil_color.rgb, smoothstep(1.0 - aa, 1.0 + aa, f) * fade);
+		vec3 col = pupil_color.rgb;
+		if (edge_width > 0.0) {
+			col = mix(col, edge_color.rgb, edge_color.a * (1.0 - field_coverage(inner)));
+		}
+		o = vec4(col, field_coverage(f) * fade);
 	}
 	o.a *= clip;
 	o = eye_dissolve(o, p);
