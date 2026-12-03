@@ -37,10 +37,16 @@ enum Shape { RING, DISC }
 ## Particles a second; with `rate_by_speed`, from `rate` at host speed `rate_range.x` to `rate_max`
 ## at `rate_range.y`.
 @export_range(0, 1000, 1) var rate: float = 0.0
-@export var rate_by_speed: bool = false
+@export var rate_by_speed: bool = false:
+	set(v):
+		rate_by_speed = v
+		notify_property_list_changed()
 @export_range(0, 2000, 1) var rate_max: float = 0.0
 @export var rate_range: Vector2 = Vector2(0, 600)
-@export var from: From = From.POINT
+@export var from: From = From.POINT:
+	set(v):
+		from = v
+		notify_property_list_changed()
 @export_range(0, 1000, 1) var from_radius: float = 0.0
 ## Circle or polygon: only on its edge. Polygon: the shape is an AmbientEffect's Polygon2D (or the
 ## area's solids); its emitters only. Outline: the host's silhouette (HostOutline: an "Outline"
@@ -80,22 +86,34 @@ enum Shape { RING, DISC }
 @export_range(0, 2, 0.05) var wind: float = 0.0
 @export_range(0, 50, 0.5) var jitter: float = 0.0
 ## Drifts along a slowly changing field (smoke in moving air).
-@export_range(0, 500, 1) var flow_strength: float = 0.0
+@export_range(0, 500, 1) var flow_strength: float = 0.0:
+	set(v):
+		flow_strength = v
+		notify_property_list_changed()
 @export_range(0, 0.1, 0.001) var flow_scale: float = 0.01
 @export_range(0, 5, 0.05) var flow_speed: float = 0.0
 ## The flow's strength over its life (a smoke column curling where it breaks up at the top).
 @export var flow_over: Curve
 ## Sways sideways (across its first way) as it goes: `wave_amplitude` px, more by `wave_grow` px a
 ## second of its age, `wave_frequency` times a second.
-@export_range(0, 200, 0.5, "suffix:px") var wave_amplitude: float = 0.0
-@export_range(0, 200, 0.5, "suffix:px/s") var wave_grow: float = 0.0
+@export_range(0, 200, 0.5, "suffix:px") var wave_amplitude: float = 0.0:
+	set(v):
+		wave_amplitude = v
+		notify_property_list_changed()
+@export_range(0, 200, 0.5, "suffix:px/s") var wave_grow: float = 0.0:
+	set(v):
+		wave_grow = v
+		notify_property_list_changed()
 @export_range(0, 10, 0.05, "suffix:Hz") var wave_frequency: float = 0.5
 ## Colour over its life (otherwise `color` / the effect's). A ribbon: head (0) to tail (1).
 @export var colors: Gradient
 ## How much the caller's colour tints `colors` (0: none; 1: white in the gradient becomes the
 ## caller's colour, ink stays ink).
 @export_range(0, 1, 0.05) var tint: float = 0.0
-@export var particle: Particle = Particle.CIRCLE
+@export var particle: Particle = Particle.CIRCLE:
+	set(v):
+		particle = v
+		notify_property_list_changed()
 ## Drip: stretched along its way, fully at `drip_full_at` speed.
 @export_range(0, 10, 0.1) var drip_stretch: float = 2.0
 @export_range(1, 2000, 10) var drip_full_at: float = 300.0
@@ -108,17 +126,26 @@ enum Shape { RING, DISC }
 @export_range(0, 0.2, 0.001, "suffix:s") var streak: float = 0.03
 ## Sprite: the picture. Shard: one of a few jagged ink-edged pieces baked at startup (Fx.SHARDS).
 @export var texture: Texture2D
-@export var turn: Turn = Turn.ALONG
+@export var turn: Turn = Turn.ALONG:
+	set(v):
+		turn = v
+		notify_property_list_changed()
 @export_range(0, 30, 0.5) var spin: float = 6.0
 ## Fading copies behind it.
-@export_range(0, 10, 1) var ghosts: int = 0
+@export_range(0, 10, 1) var ghosts: int = 0:
+	set(v):
+		ghosts = v
+		notify_property_list_changed()
 @export_range(0, 0.2, 0.001, "suffix:s") var ghost_gap: float = 0.03
 @export_range(0, 10, 0.5) var outline: float = 0.0
 ## Lives only under water (bubbles): ends with a tiny ring where it reaches the surface.
 @export var in_water: bool = false
 ## Hits the area's solids: keeps `bounce` of its speed off the surface and `1 - friction` along
 ## it; after `bounces` hits it stops where it is (and lives out its life).
-@export var collide: bool = false
+@export var collide: bool = false:
+	set(v):
+		collide = v
+		notify_property_list_changed()
 @export_range(0, 1, 0.05) var bounce: float = 0.4
 @export_range(0, 1, 0.05) var friction: float = 0.3
 @export_range(0, 10, 1) var bounces: int = 1
@@ -128,7 +155,10 @@ enum Shape { RING, DISC }
 @export_range(0, 20, 0.05, "suffix:s") var rest_time: float = 0.0
 ## Played where a particle first hits a surface (along the surface's normal), at most
 ## `on_land_max` times per play of this effect.
-@export var on_land: EffectDef
+@export var on_land: EffectDef:
+	set(v):
+		on_land = v
+		notify_property_list_changed()
 @export_range(0, 50, 1) var on_land_max: int = 4
 
 @export_group("Shape")
@@ -191,9 +221,48 @@ func _validate_property(property: Dictionary) -> void:
 		return
 	var show: bool = kind == groups[owner_group] or (kind == Kind.RIBBON
 		and property.name in ["width", "width_over", "Shape", "life", "colors", "drift"])
+	if show and kind == Kind.EMITTER:
+		show = _show_emitter_field(property.name)
 	if not show:
 		var is_group: bool = property.usage & (PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP) != 0
-		property.usage = PROPERTY_USAGE_NONE if is_group else PROPERTY_USAGE_NO_EDITOR
+		property.usage = PROPERTY_USAGE_NONE if is_group else property.usage & ~PROPERTY_USAGE_EDITOR
+
+
+func _show_emitter_field(field: StringName) -> bool:
+	match field:
+		&"texture":
+			return particle == Particle.SPRITE
+		&"turn":
+			return particle == Particle.SPRITE or particle == Particle.SHARD
+		&"spin":
+			return turn == Turn.SPIN and (particle == Particle.SPRITE or particle == Particle.SHARD)
+		&"streak":
+			return particle == Particle.STREAK or particle == Particle.WISP
+		&"drip_stretch", &"drip_full_at":
+			return particle == Particle.DRIP
+		&"splat_points", &"splat_rough":
+			return particle == Particle.SPLAT
+		&"outline":
+			return particle in [Particle.CIRCLE, Particle.DRIP, Particle.SPLAT, Particle.STREAK]
+		&"from_size":
+			return from == From.LINE or from == From.BOX
+		&"from_radius", &"from_edge":
+			return from in [From.CIRCLE, From.POLYGON, From.OUTLINE]
+		&"edge_facing", &"edge_tolerance":
+			return from == From.POLYGON or from == From.OUTLINE
+		&"rate_max", &"rate_range":
+			return rate_by_speed
+		&"flow_scale", &"flow_speed", &"flow_over":
+			return flow_strength > 0.0
+		&"wave_frequency":
+			return wave_amplitude > 0.0 or wave_grow > 0.0
+		&"ghost_gap":
+			return ghosts > 0
+		&"bounce", &"friction", &"bounces", &"rest_speed", &"rest_time", &"on_land":
+			return collide
+		&"on_land_max":
+			return collide and on_land != null
+	return true
 
 
 const _members: Dictionary = {
@@ -201,7 +270,7 @@ const _members: Dictionary = {
 		"from_size", "edge_facing", "edge_tolerance", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
 		"size", "size_plus", "size_scales", "size_over", "grow", "hang", "hang_plus", "drag", "gravity", "drift", "wind", "jitter", "flow_strength",
 		"flow_scale", "flow_speed", "flow_over", "wave_amplitude", "wave_grow", "wave_frequency", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
-		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "collide", "bounce",
+		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "in_water", "collide", "bounce",
 		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],
 	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
 	"Ribbon": ["tongues", "orbit_radius", "orbit_outline", "orbit_speed", "orbit_noise", "core", "core_color"],

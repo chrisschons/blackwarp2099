@@ -38,7 +38,10 @@ const DEFAULT_DEPTH: float = -1000.0
 @export_group("Sky")
 ## An open sky: the look's stars, low glow and shooting stars show (outdoor areas; rooms and
 ## caves leave it off).
-@export var open_sky: bool = false
+@export var open_sky: bool = false:
+	set(v):
+		open_sky = v
+		notify_property_list_changed()
 ## The sun and moons (content/sky/), at most 3. They go down past the screen's bottom edge (the
 ## art in front hides them first).
 @export var bodies: Array[SkyBodyDef] = []
@@ -47,6 +50,7 @@ const DEFAULT_DEPTH: float = -1000.0
 @export var horizon_on: bool = false:
 	set(v):
 		horizon_on = v
+		notify_property_list_changed()
 		_redraw_area()
 ## The horizon's height: in the anchor's own space with `horizon_anchor` (0: at the node), else in
 ## the area (px, the play layer's space).
@@ -402,3 +406,12 @@ func _sky_pass(delta: float) -> void:
 	var mu: Dictionary = ShootingStars.uniforms(_meteors.events, _meteor_clock, _aspect())
 	for k: String in mu:
 		m.set_shader_parameter(StringName(k), mu[k])
+
+
+func _validate_property(property: Dictionary) -> void:
+	if not open_sky and property.name in [&"Stars", &"Shooting stars"]:
+		property.usage = PROPERTY_USAGE_NONE
+	elif (not horizon_on and property.name in [&"horizon_y", &"horizon_anchor"]) \
+			or (not open_sky and property.name in [&"star_density", &"star_halftone", &"star_band",
+				&"meteor_rate", &"fireball_chance", &"meteor_angle_range"]):
+		property.usage &= ~PROPERTY_USAGE_EDITOR

@@ -37,7 +37,10 @@ const CALM: float = 0.05
 		_redraw()
 ## Off: scenery only (a far sea in a back layer): never in the water group or the area's waters,
 ## so swimming, splashes, shots, rain, particles and waterfall pools ignore it.
-@export var interactive: bool = true
+@export var interactive: bool = true:
+	set(v):
+		interactive = v
+		notify_property_list_changed()
 
 @export_group("Springs")
 ## Room between columns (smaller: smoother waves, more work).
@@ -95,6 +98,7 @@ const CALM: float = 0.05
 @export_range(0, 1, 0.01) var tone_noise: float = 0.25:
 	set(v):
 		tone_noise = v
+		notify_property_list_changed()
 		_look()
 ## Size of the noise's blobs (world px).
 @export_range(20, 2000, 1, "suffix:px") var tone_noise_size: float = 220.0:
@@ -111,6 +115,7 @@ const CALM: float = 0.05
 @export var cel: bool = false:
 	set(v):
 		cel = v
+		notify_property_list_changed()
 		_look()
 @export_range(1, 30, 0.5, "suffix:px") var halftone_size: float = 6.0:
 	set(v):
@@ -979,3 +984,16 @@ func _draw_ink() -> void:
 	if not Engine.is_editor_hint():
 		px = 1.0 / maxf(get_viewport().get_canvas_transform().get_scale().y * global_scale.y, 0.0001)
 	_ink.draw_polyline(_top, ink_color, Area.OUTLINE_PX * px, true)
+
+
+func _validate_property(property: Dictionary) -> void:
+	var show: bool = true
+	match property.name:
+		&"banded", &"halftone_angle", &"halftone_size":
+			show = not cel
+		&"tone_noise_size", &"tone_noise_speed":
+			show = tone_noise > 0.0
+		&"skim_speed", &"shot_drag", &"sink_speed":
+			show = interactive
+	if not show:
+		property.usage &= ~PROPERTY_USAGE_EDITOR

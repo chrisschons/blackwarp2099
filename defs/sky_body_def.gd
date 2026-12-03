@@ -11,6 +11,7 @@ enum Kind { SUN, MOON, SMALL_MOON }
 @export var kind: Kind = Kind.SUN:
 	set(v):
 		kind = v
+		notify_property_list_changed()
 		emit_changed()
 ## Radius in px at view 540.
 @export_range(2, 200, 0.5, "suffix:px") var size: float = 34.0:
@@ -66,6 +67,7 @@ enum Kind { SUN, MOON, SMALL_MOON }
 @export_range(0, 60, 0.1, "suffix:days") var phase_days: float = 0.0:
 	set(v):
 		phase_days = v
+		notify_property_list_changed()
 		emit_changed()
 ## Where in its cycle it is on day 0 (0 new, 0.5 full).
 @export_range(0, 1, 0.01) var phase_offset: float = 0.5:
@@ -110,3 +112,12 @@ enum Kind { SUN, MOON, SMALL_MOON }
 	set(v):
 		light_color = v
 		emit_changed()
+
+
+func _validate_property(property: Dictionary) -> void:
+	# Already-authored phase cycles still affect rim light, including on a sun.
+	if kind == Kind.SUN and phase_days <= 0.0 and property.name == &"Phases":
+		property.usage = PROPERTY_USAGE_NONE
+	elif (property.name == &"phase_days" and kind == Kind.SUN and phase_days <= 0.0) \
+			or (property.name == &"phase_offset" and phase_days <= 0.0):
+		property.usage &= ~PROPERTY_USAGE_EDITOR

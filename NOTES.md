@@ -2897,3 +2897,9 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Failed area changes fade back into the current area and restore its pause state. The destination and carried health are applied when Godot accepts the change.
 - Checkpoints are written and verified in a sibling temporary file before replacement. Windows retains a previous checkpoint for recovery during replacement.
 - Headless checks verified failed travel, normal travel to a named entrance, checkpoint replacement, and recovery from a missing or damaged primary. Next is a normal playthrough across an area boundary and a Windows export check.
+
+## Inspector visibility
+
+- Eye, effect layer, projectile, sky body, Water and Backdrop now hide controls that do not apply to the selected settings. Hidden values stay in saved resources.
+- Try the eye pattern, particle type and projectile activation fields first. Water's reflection toggle remains visible, and its Inspector filters cover cel, noise and interaction settings.
+- The six targeted suites passed all 113 cases. A headless check inspected the filters and reloaded a hidden saved value. Next is a visual pass through the Inspector.

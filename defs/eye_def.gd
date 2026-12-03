@@ -46,7 +46,10 @@ extends Resource
 ## Round, or a cat's slit: a vertical lens slit_length tall (share of the iris's radius), opening
 ## wider as the pupil grows and closing to a thin line as it tightens.
 enum PupilShape { ROUND, SLIT }
-@export var pupil_shape: PupilShape = PupilShape.ROUND
+@export var pupil_shape: PupilShape = PupilShape.ROUND:
+	set(v):
+		pupil_shape = v
+		notify_property_list_changed()
 @export_range(0.2, 1, 0.01) var slit_length: float = 0.85
 
 @export_group("Highlight")
@@ -86,8 +89,14 @@ enum PatternMode { NONE, TEXTURE, VEINS, HALFTONE, NOISE, STARS, TOPO }
 ## Where the pattern lives: on the ball (bends round it and turns with the look), fixed to the
 ## world (the eye is a window onto it), or fixed to the screen.
 enum PatternSpace { EYE, WORLD, SCREEN }
-@export var pattern_mode: PatternMode = PatternMode.NONE
-@export var pattern_space: PatternSpace = PatternSpace.EYE
+@export var pattern_mode: PatternMode = PatternMode.NONE:
+	set(v):
+		pattern_mode = v
+		notify_property_list_changed()
+@export var pattern_space: PatternSpace = PatternSpace.EYE:
+	set(v):
+		pattern_space = v
+		notify_property_list_changed()
 ## TEXTURE: any image (tiles), multiplied by pattern_color (its alpha: how strong).
 @export var pattern_texture: Texture2D
 ## The pattern's colour (veins: the vein red; halftone: the dots; noise: the swirl's dark; stars:
@@ -116,10 +125,19 @@ enum TopoWeight { EVEN, THIN_TO_THICK, RANDOM }
 @export_range(2, 60, 0.5) var topo_lines: float = 14.0
 @export_range(0.5, 10, 0.1, "suffix:px") var topo_width: float = 1.2
 @export_range(0.5, 12, 0.1, "suffix:px") var topo_width_max: float = 3.5
-@export var topo_weight: TopoWeight = TopoWeight.EVEN
-@export_range(0, 12, 1) var topo_index: int = 0
+@export var topo_weight: TopoWeight = TopoWeight.EVEN:
+	set(v):
+		topo_weight = v
+		notify_property_list_changed()
+@export_range(0, 12, 1) var topo_index: int = 0:
+	set(v):
+		topo_index = v
+		notify_property_list_changed()
 @export_range(0, 1, 0.005) var topo_drift: float = 0.02
-@export var marble_style: MarbleStyle = MarbleStyle.SOFT
+@export var marble_style: MarbleStyle = MarbleStyle.SOFT:
+	set(v):
+		marble_style = v
+		notify_property_list_changed()
 @export_range(0, 1, 0.01) var marble_threshold: float = 0.5
 @export_range(2, 40, 0.5, "suffix:px") var marble_dot: float = 6.0
 @export_range(1, 30, 0.5) var marble_lines: float = 6.0
@@ -146,7 +164,10 @@ enum TopoWeight { EVEN, THIN_TO_THICK, RANDOM }
 @export_group("Boss")
 ## EY5: several irises (blob retinas), each with its own pupil, all in one white. Empty: one iris
 ## from the Iris group. They're lost in this order.
-@export var irises: Array[EyeIris] = []
+@export var irises: Array[EyeIris] = []:
+	set(v):
+		irises = v
+		notify_property_list_changed()
 ## The hp fractions where each retina is lost, in order (missing: evenly spaced; the last always
 ## goes at 0, the death). 4 retinas, empty: 0.75, 0.5, 0.25, 0.
 @export var thresholds: PackedFloat32Array = PackedFloat32Array()
@@ -173,8 +194,14 @@ enum TopoWeight { EVEN, THIN_TO_THICK, RANDOM }
 ## retina_scale: one swirl (the eye's px). Threshold, dots and lines from the Pattern group's
 ## marble settings.
 enum RetinaFill { STREAKS, MARBLE }
-@export var retina_fill: RetinaFill = RetinaFill.STREAKS
-@export var retina_marble: MarbleStyle = MarbleStyle.SOFT
+@export var retina_fill: RetinaFill = RetinaFill.STREAKS:
+	set(v):
+		retina_fill = v
+		notify_property_list_changed()
+@export var retina_marble: MarbleStyle = MarbleStyle.SOFT:
+	set(v):
+		retina_marble = v
+		notify_property_list_changed()
 @export_range(1, 1000, 0.5, "suffix:px") var retina_scale: float = 40.0
 
 
@@ -205,3 +232,45 @@ static func sphere(p: Vector2) -> Vector2:
 	if r < 0.0001:
 		return p
 	return p / p.length() * asin(r) / (PI * 0.5) * 1.5
+
+
+func _validate_property(property: Dictionary) -> void:
+	var show: bool = true
+	match property.name:
+		&"slit_length":
+			show = pupil_shape == PupilShape.SLIT
+		&"pattern_color":
+			show = pattern_mode != PatternMode.NONE
+		&"pattern_space", &"pattern_scale", &"pattern_scroll", &"pattern_spin":
+			show = pattern_mode != PatternMode.NONE and pattern_mode != PatternMode.VEINS
+		&"pattern_follows_look":
+			show = pattern_mode == PatternMode.VEINS \
+				or (pattern_mode != PatternMode.NONE and pattern_space == PatternSpace.EYE)
+		&"pattern_texture":
+			show = pattern_mode == PatternMode.TEXTURE
+		&"veins_amount", &"veins_count":
+			show = pattern_mode == PatternMode.VEINS
+		&"topo_lines", &"topo_width", &"topo_weight", &"topo_index", &"topo_drift":
+			show = pattern_mode == PatternMode.TOPO
+		&"topo_width_max":
+			show = pattern_mode == PatternMode.TOPO and (topo_weight != TopoWeight.EVEN or topo_index > 0)
+		&"marble_style":
+			show = pattern_mode == PatternMode.NOISE
+		&"marble_threshold":
+			show = _uses_marble_style(MarbleStyle.TWO_TONE)
+		&"marble_dot":
+			show = _uses_marble_style(MarbleStyle.HALFTONE)
+		&"marble_lines", &"marble_line_width":
+			show = _uses_marble_style(MarbleStyle.LINES)
+		&"thresholds", &"respread", &"pop_gap", &"orbit_speed", &"breathe", &"breathe_speed", \
+				&"roam", &"roam_speed", &"spread_ring", &"retina_fill":
+			show = not irises.is_empty()
+		&"retina_marble", &"retina_scale":
+			show = not irises.is_empty() and retina_fill == RetinaFill.MARBLE
+	if not show:
+		property.usage &= ~PROPERTY_USAGE_EDITOR
+
+
+func _uses_marble_style(style: MarbleStyle) -> bool:
+	return (pattern_mode == PatternMode.NOISE and marble_style == style) \
+		or (not irises.is_empty() and retina_fill == RetinaFill.MARBLE and retina_marble == style)
