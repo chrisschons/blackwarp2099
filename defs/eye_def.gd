@@ -189,11 +189,8 @@ enum TopoWeight { EVEN, THIN_TO_THICK, RANDOM }
 @export_range(0, 3, 0.01) var roam_speed: float = 0.35
 ## The ring the retinas spread on (share of the radius) when respread.
 @export_range(0, 0.9, 0.01) var spread_ring: float = 0.42
-## The retinas' fill: streaks round each middle, or the marble (each retina's dark the swirl over
-## its light, in its own space so it travels and turns with it). retina_marble: its style;
-## retina_scale: one swirl (the eye's px). Threshold, dots and lines from the Pattern group's
-## marble settings.
-enum RetinaFill { STREAKS, MARBLE }
+## Per-retina streaks or marble, or one marble pattern in eye space across the combined shape.
+enum RetinaFill { STREAKS, MARBLE, SHARED_MARBLE }
 @export var retina_fill: RetinaFill = RetinaFill.STREAKS:
 	set(v):
 		retina_fill = v
@@ -203,6 +200,9 @@ enum RetinaFill { STREAKS, MARBLE }
 		retina_marble = v
 		notify_property_list_changed()
 @export_range(1, 1000, 0.5, "suffix:px") var retina_scale: float = 40.0
+## The shared pattern's ink and base colors.
+@export var retina_shared_dark: Color = Color("#3a0d10")
+@export var retina_shared_light: Color = Color("#e0823a")
 
 
 ## The white at distance r (shares of the radius) with no pattern: white_color shaded toward
@@ -266,11 +266,13 @@ func _validate_property(property: Dictionary) -> void:
 				&"roam", &"roam_speed", &"spread_ring", &"retina_fill":
 			show = not irises.is_empty()
 		&"retina_marble", &"retina_scale":
-			show = not irises.is_empty() and retina_fill == RetinaFill.MARBLE
+			show = not irises.is_empty() and retina_fill != RetinaFill.STREAKS
+		&"retina_shared_dark", &"retina_shared_light":
+			show = not irises.is_empty() and retina_fill == RetinaFill.SHARED_MARBLE
 	if not show:
 		property.usage &= ~PROPERTY_USAGE_EDITOR
 
 
 func _uses_marble_style(style: MarbleStyle) -> bool:
 	return (pattern_mode == PatternMode.NOISE and marble_style == style) \
-		or (not irises.is_empty() and retina_fill == RetinaFill.MARBLE and retina_marble == style)
+		or (not irises.is_empty() and retina_fill != RetinaFill.STREAKS and retina_marble == style)

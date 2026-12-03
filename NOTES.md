@@ -2903,3 +2903,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Eye, effect layer, projectile, sky body, Water and Backdrop now hide controls that do not apply to the selected settings. Hidden values stay in saved resources.
 - Try the eye pattern, particle type and projectile activation fields first. Water's reflection toggle remains visible, and its Inspector filters cover cel, noise and interaction settings.
 - The six targeted suites passed all 113 cases. A headless check inspected the filters and reloaded a hidden saved value. Next is a visual pass through the Inspector.
+
+## Shared boss iris pattern
+
+- Added **Shared Marble** to the boss eye's Retina Fill menu. It samples one pattern in eye space across the combined iris silhouette and uses a shared dark and light palette.
+- Try **Boss → Retina Fill → Shared Marble** in `content/eyes/boss.tres`. Change **Retina Scale** and watch the pattern stay continuous as the shapes meet and separate. Next is a visual pass in Death Valley.
