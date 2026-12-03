@@ -17,6 +17,13 @@ extends Resource
 ## The ink outline's width (px; 0 off).
 @export_range(0, 20, 0.5, "suffix:px") var outline: float = 3.0
 @export var outline_color: Color = Fx.INK
+## Black ink around the outside of the eye, in pixels. Zero turns it off.
+@export_range(0, 90, 0.5, "suffix:px") var ink_border: float = 0.0:
+	set(v):
+		ink_border = v
+		notify_property_list_changed()
+## Seconds between drops peeling away from the border.
+@export_range(0.25, 4, 0.05, "suffix:s") var ink_shed_interval: float = 0.75
 
 @export_group("Iris")
 ## Chris's retina: greyscale PNG, square, centred, transparent outside the iris, no pupil drawn.
@@ -249,6 +256,8 @@ static func sphere(p: Vector2) -> Vector2:
 func _validate_property(property: Dictionary) -> void:
 	var show: bool = true
 	match property.name:
+		&"ink_shed_interval":
+			show = ink_border > 0.0
 		&"slit_length":
 			show = pupil_shape == PupilShape.SLIT
 		&"pattern_color":

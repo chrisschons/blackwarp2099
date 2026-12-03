@@ -2918,3 +2918,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Moved pupil outline width and color into **Pupil**. The controls apply to round and slit pupils and to the boss's merged pupils. Existing saved boss pupil outlines load through the new controls.
 - Try a small positive width in a single-eye resource and compare it with the boss. Next is a visual check at gameplay zoom.
+
+## Boss eye ink border
+
+- Enabled an uneven black border all around the boss eye. Small drops peel off and travel radially outward before shrinking away.
+- In Death Valley, try **Body → Ink Border** and **Ink Shed Interval** on the boss eye resource. Headless checks verified the boss settings and expanded bounds. Next is a visual pass for lobe size and shedding at gameplay zoom.

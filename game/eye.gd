@@ -579,7 +579,7 @@ func _layer(m: ShaderMaterial) -> Node2D:
 ## Each layer is one quad over the white (and a little past it, for the outline's edge); the
 ## shaders work in the white's space from its UV.
 func _draw_quad(n: Node2D) -> void:
-	var e: float = _def().radius * _ext()
+	var e: float = _def().radius * (_white_ext() if n == _white else _ext())
 	n.draw_colored_polygon(
 		PackedVector2Array([Vector2(-e, -e), Vector2(e, -e), Vector2(e, e), Vector2(-e, e)]),
 		Color.WHITE,
@@ -588,6 +588,11 @@ func _draw_quad(n: Node2D) -> void:
 
 func _ext() -> float:
 	return 1.0 + 3.0 / maxf(_def().radius, 1.0)
+
+
+func _white_ext() -> float:
+	# Leave room for the black edge and the drops beyond it.
+	return _ext() + 6.0 * _def().ink_border / maxf(_def().radius, 1.0)
 
 
 ## The def's look onto the materials (and a redraw: the radius may have changed).
@@ -616,6 +621,9 @@ func _restyle() -> void:
 		m.set_shader_parameter(&"highlight2_at", d.highlight2_at)
 		m.set_shader_parameter(&"highlight2_size", d.highlight2_size)
 		m.set_shader_parameter(&"seed", _seed)
+	_white_mat.set_shader_parameter(&"ext", _white_ext())
+	_white_mat.set_shader_parameter(&"ink_width", d.ink_border / d.radius)
+	_white_mat.set_shader_parameter(&"ink_interval", d.ink_shed_interval)
 	_white_mat.set_shader_parameter(&"pattern_mode", d.pattern_mode)
 	_white_mat.set_shader_parameter(&"pattern_space", d.pattern_space)
 	_white_mat.set_shader_parameter(&"pattern_tex", d.pattern_texture)

@@ -14,6 +14,8 @@ uniform float rim = 0.45;
 uniform vec4 rim_color : source_color = vec4(0.49, 0.46, 0.56, 1.0);
 uniform float outline = 0.06; // in shares of the radius
 uniform vec4 outline_color : source_color = vec4(0.04, 0.04, 0.07, 1.0);
+uniform float ink_width = 0.0;
+uniform float ink_interval = 0.75;
 uniform vec2 highlight_at = vec2(-0.34, -0.38);
 uniform float highlight_size = 0.13;
 uniform vec4 highlight_color : source_color = vec4(1.0);
@@ -176,6 +178,38 @@ float x_strokes(vec2 p) {
 	return (1.0 - smoothstep(w - aa, w + aa, d)) * (1.0 - smoothstep(len - aa, len + aa, along));
 }
 
+float ink_edge(vec2 direction, float t) {
+	vec2 q = direction * 4.2 + seed;
+	float lobes = vnoise(q + vec2(t * 0.49, -t * 0.22));
+	float ripples = vnoise(direction * 10.5 - vec2(t * 0.68, t * 0.36) + seed);
+	return 1.0 + ink_width * (0.38 + lobes * lobes * 1.21 + ripples * 0.36);
+}
+
+float ink_coverage(vec2 p, float r, float aa) {
+	float outer = ink_edge(p / max(r, 0.0001), TIME);
+	float a = 1.0 - smoothstep(outer - aa, outer + aa, r);
+	float tick = TIME / ink_interval;
+	for (int i = 0; i < 2; i++) {
+		float event = floor(tick) - float(i);
+		float age = (tick - event) / 1.7;
+		if (age < 0.0 || age >= 1.0) {
+			continue;
+		}
+		float angle = 6.2831853 * hash(vec2(event, seed));
+		vec2 direction = vec2(cos(angle), sin(angle));
+		float start = ink_edge(direction, event * ink_interval) - ink_width * 0.18;
+		float travel = mix(2.0, 3.6, hash(vec2(seed + 3.0, event)));
+		float spread = ink_width * travel * pow(age, 1.38);
+		vec2 q = p - direction * (start + spread);
+		float stretch = 1.0 + 0.7 * sin(age * 3.14159265);
+		float distance_to_drop = length(vec2(dot(q, direction) / stretch, dot(q, vec2(-direction.y, direction.x))));
+		float size = ink_width * mix(0.22, 0.40, hash(vec2(event, seed + 7.0)));
+		size *= 1.0 - smoothstep(0.48, 1.0, age);
+		a = max(a, 1.0 - smoothstep(size - aa, size + aa, distance_to_drop));
+	}
+	return a;
+}
+
 void fragment() {
 	vec2 p = eye_space(UV, ext);
 	float r = length(p);
@@ -186,9 +220,14 @@ void fragment() {
 		float shade = rim * pow(clamp(r, 0.0, 1.0), 3.0);
 		c = mix(c, rim_color.rgb, shade);
 		float inner = 1.0 - smoothstep(1.0 - outline - aa, 1.0 - outline + aa, r);
-		c = mix(outline_color.rgb, c, outline > 0.0 ? inner : 1.0);
+		c = mix(ink_width > 0.0 ? vec3(0.0) : outline_color.rgb, c, outline > 0.0 ? inner : 1.0);
 		float a = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
-		o = vec4(c, a);
+		if (ink_width > 0.0) {
+			float with_border = max(a, ink_coverage(p, r, aa));
+			o = vec4(c * (a / max(with_border, 0.0001)), with_border);
+		} else {
+			o = vec4(c, a);
+		}
 	} else {
 		float d1 = 1.0 - smoothstep(highlight_size - aa, highlight_size + aa, length(p - highlight_at));
 		float d2 = highlight2_size > 0.0
