@@ -2937,3 +2937,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Particle Lab flame demo match
 
 - Ported the supplied fire demo’s shape, animation, and orange material to the 2D Particle Lab. The flame starts with neutral wind so its default motion follows the demo.
+
+## Particle Lab flame sizes
+
+- Added a flame-only size picker with full, half, quarter, eighth, narrow, and wide settings. The base stays anchored as the dimensions change.

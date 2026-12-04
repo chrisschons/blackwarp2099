@@ -45,7 +45,14 @@ const FLIPBOOK_NAMES: Array[StringName] = [
 ]
 const FLIPBOOK_SCALES: Array[float] = [0.55, 0.75, 0.72, 2.3]
 const FLAME_MATERIAL: ShaderMaterial = preload("res://tools/particles/stylized_flame_orange.tres")
-const FLAME_SIZE: Vector2 = Vector2(342, 342)
+const FLAME_SIZES: Dictionary[String, Vector2] = {
+	"Full · 342 px": Vector2(342, 342),
+	"Half · 171 px": Vector2(171, 171),
+	"Quarter · 86 px": Vector2(86, 86),
+	"Eighth · 43 px": Vector2(43, 43),
+	"Narrow · 171 px": Vector2(110, 171),
+	"Wide · 171 px": Vector2(240, 171),
+}
 const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
@@ -91,6 +98,7 @@ var _replay_elapsed: float = 0.0
 var _ink_heads: Array[Node2D] = []
 var _orbit_time: float = 0.0
 var _flipbook: AnimatedSprite2D
+var _flame_size_picker: OptionButton
 var _flame: ColorRect
 var _flame_material: ShaderMaterial
 var _flame_time: float = 0.0
@@ -154,6 +162,12 @@ func _build_controls(layout: VBoxContainer) -> void:
 	_raw.text = "Show raw particles"
 	_raw.toggled.connect(func(_pressed: bool) -> void: _restart())
 	row.add_child(_raw)
+	_flame_size_picker = OptionButton.new()
+	_flame_size_picker.tooltip_text = "Flame size and width"
+	for label: String in FLAME_SIZES:
+		_flame_size_picker.add_item(label)
+	_flame_size_picker.item_selected.connect(_set_flame_size)
+	row.add_child(_flame_size_picker)
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
@@ -184,8 +198,7 @@ func _build_stage(layout: VBoxContainer) -> void:
 	_emitter.add_child(_flipbook)
 	_flame_material = FLAME_MATERIAL.duplicate()
 	_flame = ColorRect.new()
-	_flame.size = FLAME_SIZE
-	_flame.position = Vector2(-FLAME_SIZE.x * 0.5, -FLAME_SIZE.y)
+	_set_flame_size(_flame_size_picker.selected)
 	_flame.material = _flame_material
 	_flame.hide()
 	_emitter.add_child(_flame)
@@ -239,6 +252,7 @@ func _select(index: int) -> void:
 	_index = index
 	_wind.set_value_no_signal(_flame_wind if _is_flame() else _particle_wind)
 	_picker.select(index)
+	_flame_size_picker.visible = _is_flame()
 	_lesson.text = LESSONS[index]
 	var flipbook: bool = _is_flipbook()
 	_raw.visible = index < DEMOS.size() and DEMOS[index].layers.any(
@@ -399,6 +413,12 @@ func _replay_flipbook() -> void:
 	_flipbook.play(FLIPBOOK_NAMES[slot])
 	if _pause.button_pressed:
 		_flipbook.pause()
+
+
+func _set_flame_size(index: int) -> void:
+	var flame_size: Vector2 = FLAME_SIZES[_flame_size_picker.get_item_text(index)]
+	_flame.size = flame_size
+	_flame.position = Vector2(-flame_size.x * 0.5, -flame_size.y)
 
 
 func _set_wind(value: float) -> void:
