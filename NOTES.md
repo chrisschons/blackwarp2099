@@ -2933,3 +2933,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Added a procedural flame with layered heat colors and rising cutouts, inspired by [Saturn’s Mind’s fire tutorial](https://www.patreon.com/SaturnsMind/posts/tutorial-fire-175439401).
 - Pick **Stylized Flame** in Particle Lab. Drag the base, sweep the wind slider, and use Space or R to pause or restart. Next is a visual review at the lab’s normal preview size.
+
+## Particle Lab flame demo match
+
+- Ported the supplied fire demo’s shape, animation, and orange material to the 2D Particle Lab. The flame starts with neutral wind so its default motion follows the demo.

@@ -1,49 +1,57 @@
+// 2D adaptation of the supplied Saturn’s Mind fire demo.
 shader_type canvas_item;
 render_mode unshaded;
 
+// Left side is the edge, right side is the core
+uniform sampler2D ramp : source_color, filter_nearest, repeat_disable;
+uniform float speed : hint_range(0.0, 3.0) = 1.0;
 uniform float elapsed = 0.0;
 uniform float wind : hint_range(-1.0, 1.0) = 0.0;
 
-const vec3 EDGE = vec3(0.63, 0.10, 0.09);
-const vec3 BODY = vec3(1.0, 0.33, 0.07);
-const vec3 CORE = vec3(1.0, 0.83, 0.35);
+// Pushes the flame sideways with round bumps that flip left and right,
+// and its stronger the higher you go
+float sway(float y, float t) {
+	float x = y * 3.0 - t * 6.0;
+	float a = fract(x) * 2.0 - 1.0;
+	return (1.0 - a * a) * sign(mod(floor(x), 2.0) - 0.5) * 0.12 * y;
+}
 
-float flame_shape(vec2 point, float width, float height) {
-	float rise = clamp(point.y / height, 0.0, 1.0);
-	float taper = pow(1.0 - rise, 0.85);
-	float foot = smoothstep(-0.055, 0.10, point.y);
-	float sides = abs(point.x) - width * taper * mix(0.56, 1.0, foot);
-	return max(sides, max(-point.y - 0.045, point.y - height));
+// How far we are from the flame edge, negative means inside
+float flame(vec2 uv, float height, float t) {
+	float h = uv.y / height;
+	return abs(uv.x - 0.5 - sway(uv.y, t)) - 0.6 * sqrt(h) * (1.0 - h);
+}
+
+// Smooth min, melts the two shapes together with a soft neck
+float smin(float a, float b, float k) {
+	float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+	return mix(b, a, h) - k * h * (1.0 - h);
 }
 
 void fragment() {
-	vec2 point = vec2(UV.x - 0.5, 1.0 - UV.y - 0.06);
-	float rise = max(point.y, 0.0);
-	float sway = sin(elapsed * 5.2 - rise * 9.0) * rise * 0.11;
-	point.x -= wind * rise * rise * 0.42 + sway;
+	vec2 uv = vec2(UV.x, 1.0 - UV.y); // flip it so y = 0 is at the bottom
+	uv.x -= wind * uv.y * uv.y * 0.20;
+	float t = elapsed * speed;
 
-	// Rising elliptical cutouts pinch the sides into tapered tongues.
-	float cutout = 1.0;
-	for (int i = 0; i < 6; i++) {
-		float lane = float(i);
-		float phase = fract(elapsed * (0.61 + lane * 0.037) + lane * 0.618);
-		float side = mod(lane, 2.0) * 2.0 - 1.0;
-		float x = side * mix(0.31, 0.035, phase)
-			+ sin(elapsed * 4.0 + lane * 3.0) * 0.034;
-		vec2 offset = point - vec2(x, mix(0.07, 0.99, phase));
-		vec2 ellipse = vec2(offset.x, offset.y * 0.54);
-		float radius = (0.054 + mod(lane, 3.0) * 0.016) * sin(phase * PI);
-		cutout = min(cutout, length(ellipse) - radius);
+	// Tall flame plus a smaller one that pulses and sways out of sync
+	float tall = flame(uv, 1.0, t);
+	float small = flame(uv, 0.55 + 0.1 * sin(t * 7.0), t + 1.7);
+	float d = smin(tall, small, 0.05);
+
+	// Holes going up in rows, one side then the other
+	// check the rows next to it too, or the holes get cut in half
+	float row = floor(uv.y * 4.0 - t * 10.0);
+	for (int i = -1; i <= 1; i++) {
+		float r = row + float(i);
+		float y = (r + 0.5 + t * 10.0) / 4.0;
+		float side = sign(mod(r, 2.0) - 0.5) * 0.2 * (1.0 - y * 0.5);
+		vec2 p = uv - vec2(0.5 + sway(y, t) + side, y);
+		float size = 0.07 * smoothstep(0.2, 0.45, y);
+		float hole = length(p * vec2(1.0, 0.55)) - size;
+		d = -smin(-d, hole, 0.05); // cut it smooth
 	}
 
-	float tip = 0.86 + 0.055 * sin(elapsed * 7.1) + 0.035 * sin(elapsed * 11.7);
-	float silhouette = max(flame_shape(point, 0.29, tip), -cutout);
-	float middle = max(flame_shape(point, 0.239, tip * 0.86), 0.020 - cutout);
-	vec2 core_point = point - vec2(0.035 * sin(elapsed * 6.3 + rise * 8.0), 0.0);
-	float core = max(flame_shape(core_point, 0.166, tip * 0.62), 0.039 - cutout);
-
-	float edge = 0.004;
-	vec3 color = mix(EDGE, BODY, 1.0 - smoothstep(-edge, edge, middle));
-	color = mix(color, CORE, 1.0 - smoothstep(-edge, edge, core));
-	COLOR = vec4(color, 1.0 - smoothstep(-edge, edge, silhouette));
+	if (d > 0.0) discard;
+	// The deeper inside, the more to the right of the ramp we read
+	COLOR = vec4(texture(ramp, vec2(-d / 0.18, 0.5)).rgb * 1.8, 1.0);
 }

@@ -44,8 +44,8 @@ const FLIPBOOK_NAMES: Array[StringName] = [
 	&"Explosion puff", &"Ink splat", &"Electrical crackle", &"Explosion dome",
 ]
 const FLIPBOOK_SCALES: Array[float] = [0.55, 0.75, 0.72, 2.3]
-const FLAME_SHADER: Shader = preload("res://tools/particles/stylized_flame.gdshader")
-const FLAME_SIZE: Vector2 = Vector2(300, 342)
+const FLAME_MATERIAL: ShaderMaterial = preload("res://tools/particles/stylized_flame_orange.tres")
+const FLAME_SIZE: Vector2 = Vector2(342, 342)
 const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
@@ -94,6 +94,8 @@ var _flipbook: AnimatedSprite2D
 var _flame: ColorRect
 var _flame_material: ShaderMaterial
 var _flame_time: float = 0.0
+var _flame_wind: float = 0.0
+var _particle_wind: float = 55.0
 var _hint: Label
 var _viewport: SubViewport
 var _grid: Node2D
@@ -159,7 +161,7 @@ func _build_controls(layout: VBoxContainer) -> void:
 	_wind = HSlider.new()
 	_wind.min_value = -150.0
 	_wind.max_value = 150.0
-	_wind.value = 55.0
+	_wind.value = _particle_wind
 	_wind.custom_minimum_size.x = 155
 	_wind.tooltip_text = "Horizontal wind strength. Negative values blow left."
 	_wind.value_changed.connect(_set_wind)
@@ -180,8 +182,7 @@ func _build_stage(layout: VBoxContainer) -> void:
 	_flipbook = AnimatedSprite2D.new()
 	_flipbook.sprite_frames = FLIPBOOKS
 	_emitter.add_child(_flipbook)
-	_flame_material = ShaderMaterial.new()
-	_flame_material.shader = FLAME_SHADER
+	_flame_material = FLAME_MATERIAL.duplicate()
 	_flame = ColorRect.new()
 	_flame.size = FLAME_SIZE
 	_flame.position = Vector2(-FLAME_SIZE.x * 0.5, -FLAME_SIZE.y)
@@ -236,6 +237,7 @@ func _draw_ruin() -> void:
 
 func _select(index: int) -> void:
 	_index = index
+	_wind.set_value_no_signal(_flame_wind if _is_flame() else _particle_wind)
 	_picker.select(index)
 	_lesson.text = LESSONS[index]
 	var flipbook: bool = _is_flipbook()
@@ -401,7 +403,11 @@ func _replay_flipbook() -> void:
 
 func _set_wind(value: float) -> void:
 	_wind_label.text = "Wind: %d" % roundi(value)
-	_flame_material.set_shader_parameter(&"wind", value / 150.0)
+	if _is_flame():
+		_flame_wind = value
+		_flame_material.set_shader_parameter(&"wind", value / 150.0)
+		return
+	_particle_wind = value
 	if is_instance_valid(_fx):
 		_fx.wind = {
 			"direction": 0.0 if value >= 0.0 else 180.0,
