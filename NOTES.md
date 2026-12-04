@@ -2928,3 +2928,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - The HUD now tracks boss health trails by instance ID and removes entries when the boss is freed. The old typed loop raised an error before reaching its cleanup check.
 - Reproduced the logged error by showing a boss bar on the Moon and travelling to Skyway. The same headless route now finishes and clears the cached bars. Next is an editor playthrough of that route.
+
+## Particle Lab stylized flame
+
+- Added a procedural flame with layered heat colors and rising cutouts, inspired by [Saturn’s Mind’s fire tutorial](https://www.patreon.com/SaturnsMind/posts/tutorial-fire-175439401).
+- Pick **Stylized Flame** in Particle Lab. Drag the base, sweep the wind slider, and use Space or R to pause or restart. Next is a visual review at the lab’s normal preview size.

@@ -44,13 +44,15 @@ const FLIPBOOK_NAMES: Array[StringName] = [
 	&"Explosion puff", &"Ink splat", &"Electrical crackle", &"Explosion dome",
 ]
 const FLIPBOOK_SCALES: Array[float] = [0.55, 0.75, 0.72, 2.3]
+const FLAME_SHADER: Shader = preload("res://tools/particles/stylized_flame.gdshader")
+const FLAME_SIZE: Vector2 = Vector2(300, 342)
 const ORIGINS: Array[Vector2] = [
 	Vector2(560, 270), Vector2(510, 116), Vector2(500, 280),
 	Vector2(560, 430), Vector2(260, 208), Vector2(500, 368),
 	Vector2(270, 320), Vector2(560, 260), Vector2(545, 420), Vector2(560, 175),
 	Vector2(560, 130), Vector2(530, 355), Vector2(575, 318), Vector2(575, 408), Vector2(560, 327), DartingBlob.POINTS[0],
 	Vector2(825, 245), Vector2(810, 212), Vector2(750, 278),
-	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470),
+	Vector2(560, 270), Vector2(560, 270), Vector2(560, 270), Vector2(560, 470), Vector2(560, 470),
 ]
 const LESSONS: Array[String] = [
 	"A box emitter seeds two layers. Long lifetimes, flow and a little wind keep the dots and glints drifting.",
@@ -76,6 +78,7 @@ const LESSONS: Array[String] = [
 	"A falling drop spreads into pointed fingers, throws off flecks, and settles into a dark shape.",
 	"Short frame holds make the bolt snap. The last frame breaks into scattered sparks.",
 	"A fast white cap expands along a fixed ground line. The wide dome holds, then breaks into smoke and shock lines.",
+	"Rising cutouts carve tongues out of three heat bands. Change the wind to bend the flame.",
 ]
 
 var _index: int = 0
@@ -88,6 +91,9 @@ var _replay_elapsed: float = 0.0
 var _ink_heads: Array[Node2D] = []
 var _orbit_time: float = 0.0
 var _flipbook: AnimatedSprite2D
+var _flame: ColorRect
+var _flame_material: ShaderMaterial
+var _flame_time: float = 0.0
 var _hint: Label
 var _viewport: SubViewport
 var _grid: Node2D
@@ -131,6 +137,7 @@ func _build_controls(layout: VBoxContainer) -> void:
 		_picker.add_item(demo.name)
 	for animation: StringName in FLIPBOOK_NAMES:
 		_picker.add_item(animation)
+	_picker.add_item("Stylized Flame")
 	_picker.item_selected.connect(_select)
 	row.add_child(_picker)
 	var restart: Button = Button.new()
@@ -173,6 +180,14 @@ func _build_stage(layout: VBoxContainer) -> void:
 	_flipbook = AnimatedSprite2D.new()
 	_flipbook.sprite_frames = FLIPBOOKS
 	_emitter.add_child(_flipbook)
+	_flame_material = ShaderMaterial.new()
+	_flame_material.shader = FLAME_SHADER
+	_flame = ColorRect.new()
+	_flame.size = FLAME_SIZE
+	_flame.position = Vector2(-FLAME_SIZE.x * 0.5, -FLAME_SIZE.y)
+	_flame.material = _flame_material
+	_flame.hide()
+	_emitter.add_child(_flame)
 	_preview = TextureRect.new()
 	_preview.texture = _viewport.get_texture()
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -223,8 +238,8 @@ func _select(index: int) -> void:
 	_index = index
 	_picker.select(index)
 	_lesson.text = LESSONS[index]
-	var flipbook: bool = index >= DEMOS.size()
-	_raw.visible = not flipbook and DEMOS[index].layers.any(
+	var flipbook: bool = _is_flipbook()
+	_raw.visible = index < DEMOS.size() and DEMOS[index].layers.any(
 		func(layer: EffectLayer) -> bool: return layer.kind == EffectLayer.Kind.SHADER)
 	_wind.visible = not flipbook
 	_wind_label.visible = not flipbook
@@ -254,11 +269,18 @@ func _restart() -> void:
 		_viewport.remove_child(_fx)
 		_fx.queue_free()
 		_fx = null
-	if _index >= DEMOS.size():
+	_flame.hide()
+	if _is_flipbook():
 		_replay_flipbook()
 		return
 	_flipbook.stop()
 	_flipbook.hide()
+	if _is_flame():
+		_flame_time = 0.0
+		_flame_material.set_shader_parameter(&"elapsed", _flame_time)
+		_set_wind(_wind.value)
+		_flame.show()
+		return
 	_fx = Fx.new()
 	_viewport.add_child(_fx)
 	_set_wind(_wind.value)
@@ -285,6 +307,14 @@ func _restart() -> void:
 		_play_pass()
 	else:
 		_fx.play(_active_effect, {"host": _emitter})
+
+
+func _is_flipbook() -> bool:
+	return _index >= DEMOS.size() and not _is_flame()
+
+
+func _is_flame() -> bool:
+	return _index == DEMOS.size() + FLIPBOOK_NAMES.size()
 
 
 func _is_weapon() -> bool:
@@ -339,6 +369,10 @@ func _place_ink_heads() -> void:
 func _physics_process(delta: float) -> void:
 	if _pause.button_pressed:
 		return
+	if _is_flame():
+		_flame_time += delta
+		_flame_material.set_shader_parameter(&"elapsed", _flame_time)
+		return
 	if _index == ORBITING_INK:
 		_orbit_time += delta
 		_place_ink_heads()
@@ -367,6 +401,7 @@ func _replay_flipbook() -> void:
 
 func _set_wind(value: float) -> void:
 	_wind_label.text = "Wind: %d" % roundi(value)
+	_flame_material.set_shader_parameter(&"wind", value / 150.0)
 	if is_instance_valid(_fx):
 		_fx.wind = {
 			"direction": 0.0 if value >= 0.0 else 180.0,
@@ -384,7 +419,7 @@ func _set_paused(value: bool) -> void:
 		_weapon_preview.set_physics_process(not value)
 	if is_instance_valid(_fx):
 		_fx.set_physics_process(not value)
-	if _flipbook.visible and _index >= DEMOS.size():
+	if _flipbook.visible and _is_flipbook():
 		if value:
 			_flipbook.pause()
 		else:
@@ -404,7 +439,7 @@ func _move_emitter(event: InputEvent) -> void:
 	var offset: Vector2 = (_preview.size - stage * zoom) / 2.0
 	var mouse: InputEventMouse = event as InputEventMouse
 	var point: Vector2 = (mouse.position - offset) / zoom
-	var flipbook: bool = _index >= DEMOS.size()
+	var flipbook: bool = _is_flipbook()
 	if not Rect2(Vector2.ZERO, stage).has_point(point) or ((flipbook or _replays_effect() or _is_weapon() or _index == DARTING_INK) and button == null):
 		return
 	_emitter.position = point
