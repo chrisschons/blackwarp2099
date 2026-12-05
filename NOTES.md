@@ -2945,3 +2945,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Particle Lab fire variations
 
 - Added blue fire and two fast orbiting ember trails. The trails use three flat bands with progressively shorter, narrower cores. In **Stylized Flame**, try **Amber orbit** and **Blue orbit** at Half and Quarter size.
+
+## Flame materials in depth layers
+
+- Depth layers preserve explicitly assigned child materials when parent material inheritance is off. The flame shader now draws in foreground and background layers.

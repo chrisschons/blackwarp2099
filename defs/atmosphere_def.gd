@@ -554,9 +554,9 @@ static func set_cloud_look(m: ShaderMaterial, l: Dictionary) -> void:
 const GLOW: StringName = &"glow"
 
 
-## Draws `item` and everything under it with `m` (null: as their own again). Glow nodes and items
-## with a glow mask (is_masked), with their children, are left to the area. Goes through the
-## RenderingServer, so nothing is saved into the scene when it runs in the editor.
+## Draws `item` and its descendants with `m` (null: use their own materials again). Descendant
+## branches with glow, glow masks or their own material are left alone. Changes go through the
+## RenderingServer so the editor never saves the atmosphere overrides into the scene.
 static func tint(item: CanvasItem, m: ShaderMaterial) -> void:
 	RenderingServer.canvas_item_set_material(item.get_canvas_item(), m.get_rid() if m != null else RID())
 	_use_parent(item, m != null)
@@ -567,6 +567,8 @@ static func _use_parent(item: Node, on: bool) -> void:
 		if not n is CanvasItem or n.is_in_group(GLOW) or is_masked(n):
 			continue
 		var c: CanvasItem = n
+		if c.material != null and not c.use_parent_material:
+			continue
 		RenderingServer.canvas_item_set_use_parent_material(c.get_canvas_item(), on or c.use_parent_material)
 		_use_parent(c, on)
 
