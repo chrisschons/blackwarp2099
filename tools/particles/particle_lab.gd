@@ -45,6 +45,10 @@ const FLIPBOOK_NAMES: Array[StringName] = [
 ]
 const FLIPBOOK_SCALES: Array[float] = [0.55, 0.75, 0.72, 2.3]
 const FLAME_MATERIAL: ShaderMaterial = preload("res://tools/particles/stylized_flame_orange.tres")
+const BLUE_FLAME_MATERIAL: ShaderMaterial = preload("res://tools/particles/stylized_flame_blue.tres")
+const FlameOrbit = preload("res://tools/particles/flame_orbit.gd")
+const FLAME_STYLES: Array[String] = ["Orange flame", "Blue flame", "Amber orbit", "Blue orbit"]
+const FIRST_ORBIT: int = 2
 const FLAME_SIZES: Dictionary[String, Vector2] = {
 	"Full · 342 px": Vector2(342, 342),
 	"Half · 171 px": Vector2(171, 171),
@@ -98,6 +102,8 @@ var _replay_elapsed: float = 0.0
 var _ink_heads: Array[Node2D] = []
 var _orbit_time: float = 0.0
 var _flipbook: AnimatedSprite2D
+var _flame_style_picker: OptionButton
+var _flame_orbit: FlameOrbit
 var _flame_size_picker: OptionButton
 var _flame: ColorRect
 var _flame_material: ShaderMaterial
@@ -162,6 +168,12 @@ func _build_controls(layout: VBoxContainer) -> void:
 	_raw.text = "Show raw particles"
 	_raw.toggled.connect(func(_pressed: bool) -> void: _restart())
 	row.add_child(_raw)
+	_flame_style_picker = OptionButton.new()
+	_flame_style_picker.tooltip_text = "Flame variation"
+	for style: String in FLAME_STYLES:
+		_flame_style_picker.add_item(style)
+	_flame_style_picker.item_selected.connect(_set_flame_style)
+	row.add_child(_flame_style_picker)
 	_flame_size_picker = OptionButton.new()
 	_flame_size_picker.tooltip_text = "Flame size and width"
 	for label: String in FLAME_SIZES:
@@ -198,10 +210,13 @@ func _build_stage(layout: VBoxContainer) -> void:
 	_emitter.add_child(_flipbook)
 	_flame_material = FLAME_MATERIAL.duplicate()
 	_flame = ColorRect.new()
-	_set_flame_size(_flame_size_picker.selected)
 	_flame.material = _flame_material
 	_flame.hide()
 	_emitter.add_child(_flame)
+	_flame_orbit = FlameOrbit.new()
+	_flame_orbit.hide()
+	_emitter.add_child(_flame_orbit)
+	_set_flame_size(_flame_size_picker.selected)
 	_preview = TextureRect.new()
 	_preview.texture = _viewport.get_texture()
 	_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -253,6 +268,7 @@ func _select(index: int) -> void:
 	_wind.set_value_no_signal(_flame_wind if _is_flame() else _particle_wind)
 	_picker.select(index)
 	_flame_size_picker.visible = _is_flame()
+	_flame_style_picker.visible = _is_flame()
 	_lesson.text = LESSONS[index]
 	var flipbook: bool = _is_flipbook()
 	_raw.visible = index < DEMOS.size() and DEMOS[index].layers.any(
@@ -286,6 +302,7 @@ func _restart() -> void:
 		_fx.queue_free()
 		_fx = null
 	_flame.hide()
+	_flame_orbit.hide()
 	if _is_flipbook():
 		_replay_flipbook()
 		return
@@ -293,9 +310,7 @@ func _restart() -> void:
 	_flipbook.hide()
 	if _is_flame():
 		_flame_time = 0.0
-		_flame_material.set_shader_parameter(&"elapsed", _flame_time)
-		_set_wind(_wind.value)
-		_flame.show()
+		_set_flame_style(_flame_style_picker.selected)
 		return
 	_fx = Fx.new()
 	_viewport.add_child(_fx)
@@ -387,7 +402,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _is_flame():
 		_flame_time += delta
-		_flame_material.set_shader_parameter(&"elapsed", _flame_time)
+		_update_flame()
 		return
 	if _index == ORBITING_INK:
 		_orbit_time += delta
@@ -415,10 +430,34 @@ func _replay_flipbook() -> void:
 		_flipbook.pause()
 
 
+func _set_flame_style(index: int) -> void:
+	var orbiting: bool = index >= FIRST_ORBIT
+	_flame.visible = not orbiting
+	_flame_orbit.visible = orbiting
+	var blue: bool = index % 2 == 1
+	var material: ShaderMaterial = BLUE_FLAME_MATERIAL if blue else FLAME_MATERIAL
+	_flame_material.set_shader_parameter(&"ramp", material.get_shader_parameter(&"ramp"))
+	_flame_material.set_shader_parameter(&"speed", material.get_shader_parameter(&"speed"))
+	_flame_orbit.blue = blue
+	_lesson.text = "Three flat bands taper behind a fast-moving ember. Drag to move the orbit." if orbiting else LESSONS[_index]
+	_set_wind(_wind.value)
+	_update_flame()
+
+
+func _update_flame() -> void:
+	if _flame_orbit.visible:
+		_flame_orbit.elapsed = _flame_time
+		_flame_orbit.queue_redraw()
+	else:
+		_flame_material.set_shader_parameter(&"elapsed", _flame_time)
+
+
 func _set_flame_size(index: int) -> void:
 	var flame_size: Vector2 = FLAME_SIZES[_flame_size_picker.get_item_text(index)]
 	_flame.size = flame_size
 	_flame.position = Vector2(-flame_size.x * 0.5, -flame_size.y)
+	_flame_orbit.dimensions = flame_size
+	_flame_orbit.queue_redraw()
 
 
 func _set_wind(value: float) -> void:
@@ -426,6 +465,8 @@ func _set_wind(value: float) -> void:
 	if _is_flame():
 		_flame_wind = value
 		_flame_material.set_shader_parameter(&"wind", value / 150.0)
+		_flame_orbit.wind = value / 150.0
+		_flame_orbit.queue_redraw()
 		return
 	_particle_wind = value
 	if is_instance_valid(_fx):

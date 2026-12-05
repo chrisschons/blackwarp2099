@@ -2941,3 +2941,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Particle Lab flame sizes
 
 - Added a flame-only size picker with full, half, quarter, eighth, narrow, and wide settings. The base stays anchored as the dimensions change.
+
+## Particle Lab fire variations
+
+- Added blue fire and two fast orbiting ember trails. The trails use three flat bands with progressively shorter, narrower cores. In **Stylized Flame**, try **Amber orbit** and **Blue orbit** at Half and Quarter size.
