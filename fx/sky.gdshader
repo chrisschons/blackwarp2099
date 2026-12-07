@@ -7,6 +7,7 @@ shader_type canvas_item;
 #include "res://fx/noise.gdshaderinc"
 #include "res://fx/stars.gdshaderinc"
 #include "res://fx/light.gdshaderinc"
+#include "res://fx/sky_cloud_bands.gdshaderinc"
 
 uniform vec2 screen = vec2(1280.0, 720.0); // px
 uniform float horizon = 1.0; // share of the screen height from the top
@@ -20,7 +21,6 @@ uniform float star_fade = 0.75;
 uniform float star_density = 38.0;
 uniform bool star_halftone = false;
 uniform float star_band = 0.0; // a faint band of denser stars (0: off)
-uniform vec2 star_offset = vec2(0.0); // the field's shift (screen heights); y also moves the fade line, so the stars ride the horizon
 uniform vec3 star_cool : source_color = vec3(0.86, 0.9, 1.0);
 uniform vec3 star_warm : source_color = vec3(1.0, 0.88, 0.7);
 uniform vec3 star_pink : source_color = vec3(1.0, 0.7, 0.86);
@@ -269,7 +269,7 @@ void fragment() {
 			o = vec4(glow_color.rgb, g * g * glow_color.a);
 		}
 		// Stars, thinned near lit moons.
-		float s = star_at(uv.y + star_offset.y, stars, star_fade);
+		float s = star_at(uv.y, stars, star_fade);
 		if (s > 0.0) {
 			float thin = 1.0;
 			float most = 0.0;
@@ -283,7 +283,7 @@ void fragment() {
 					most = max(most, lit);
 				}
 			}
-			vec2 sp = vec2(uv.x * aspect, uv.y) + star_offset;
+			vec2 sp = vec2(uv.x * aspect, uv.y);
 			float band = 0.0;
 			if (star_band > 0.0) {
 				float bd = abs(dot(vec2(uv.x * aspect, uv.y) - vec2(aspect * 0.5, 0.35), normalize(vec2(0.45, 1.0))));
@@ -301,6 +301,9 @@ void fragment() {
 		float night = clamp(stars * 1.6, 0.0, 1.0);
 		for (int i = 0; i < 3; i++) {
 			o = over(o, draw_body(i, px, k, night));
+		}
+		if (cloud_bands) {
+			o = over(o, draw_cloud_bands(vec2((uv.x - 0.5) * aspect, uv.y), screen.y, night));
 		}
 		COLOR = o;
 	}

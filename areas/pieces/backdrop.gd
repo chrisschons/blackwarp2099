@@ -71,6 +71,9 @@ const DEFAULT_DEPTH: float = -1000.0
 @export var bodies_aim_light: bool = true
 ## The day the editor shows the moons at (their phases and set times).
 @export var preview_day: int = 0
+@export_subgroup("Cloud bands")
+## Slow procedural cloud banks with flat fills and interrupted ink edges.
+@export var cloud_bands: bool = false
 @export_subgroup("Stars")
 ## Stars per screen height on the nearest layer (deeper layers have more, smaller ones).
 @export_range(4, 120, 1) var star_density: float = 38.0
@@ -139,23 +142,6 @@ func horizon_now() -> float:
 		var origin: float = room.global_position.y if room != null else 0.0
 		return horizon_uv(gy, Rect2(Vector2(0.0, origin), _screen()))
 	return horizon_uv(gy, (room as Area).view_rect())
-
-
-## How far the stars shift (screen heights) for a horizon at `h` (share from the top; NAN: none):
-## they ride the horizon like the sun and moons, as they'd be with the horizon at the screen's
-## bottom edge. No horizon: 0 (fixed to the screen).
-static func star_shift(h: float) -> float:
-	return 0.0 if is_nan(h) else 1.0 - h
-
-
-## How far the stars drift sideways (screen heights): with an anchor they follow its x on screen
-## (a far layer's sideways parallax), else 0.
-func star_drift() -> float:
-	var a: Node2D = anchor_node()
-	if a == null or Engine.is_editor_hint() or not a.is_inside_tree():
-		return 0.0
-	var p: Vector2 = a.get_global_transform_with_canvas() * Vector2.ZERO
-	return -p.x / maxf(_screen().y, 0.001)
 
 
 ## The brightest body above the horizon for the sea's reflection: { uv, strength, color } or {}.
@@ -366,7 +352,7 @@ func _sky_pass(delta: float) -> void:
 	var a: AtmosphereDef = _air
 	var path: Vector2 = body_path()
 	var st: float = a.stars if a != null and open_sky else 0.0
-	var on: bool = not bodies.is_empty() or st > 0.0 or (open_sky and a != null and a.sky_glow.a > 0.0)
+	var on: bool = (open_sky and cloud_bands) or not bodies.is_empty() or st > 0.0 or (open_sky and a != null and a.sky_glow.a > 0.0)
 	_sky_rect.visible = on
 	var tm: Vector2 = sky_time()
 	var day: int = int(tm.y)
@@ -385,7 +371,7 @@ func _sky_pass(delta: float) -> void:
 	m.set_shader_parameter(&"star_density", star_density)
 	m.set_shader_parameter(&"star_halftone", star_halftone)
 	m.set_shader_parameter(&"star_band", star_band)
-	m.set_shader_parameter(&"star_offset", Vector2(star_drift(), star_shift(horizon_now())))
+	m.set_shader_parameter(&"cloud_bands", open_sky and cloud_bands)
 	var u: Dictionary = SkyBody.uniforms(bodies, tm.x, day, path.y, clampf(st * 1.6, 0.0, 1.0), path.x)
 	for k: String in u:
 		m.set_shader_parameter(StringName(k), u[k])

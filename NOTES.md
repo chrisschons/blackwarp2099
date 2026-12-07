@@ -2949,3 +2949,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Flame materials in depth layers
 
 - Depth layers preserve explicitly assigned child materials when parent material inheritance is off. The flame shader now draws in foreground and background layers.
+
+## Fixed stars and slow ocean cloud bands
+
+- The sky stars and their fade now use screen coordinates. The moving sea horizon still clips the sky.
+- Biome Ocean has two long procedural cloud banks with a flat fill, thin broken black edges, slow drift, and lobes that stretch and separate. Fly along the ocean at night to check the stars, and watch the clouds for a minute to see their shape change.

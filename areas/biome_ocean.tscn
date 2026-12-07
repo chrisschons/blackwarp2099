@@ -67,6 +67,7 @@ bodies = Array[ExtResource("16_sbdef")]([ExtResource("12_sun"), ExtResource("13_
 horizon_on = true
 horizon_y = 826.0
 horizon_anchor = NodePath("../Layers/-1000 backdrop/FarSea")
+cloud_bands = true
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
