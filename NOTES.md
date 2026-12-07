@@ -2954,3 +2954,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - The sky stars and their fade now use screen coordinates. The moving sea horizon still clips the sky.
 - Biome Ocean has two long procedural cloud banks with a flat fill, thin broken black edges, slow drift, and lobes that stretch and separate. Fly along the ocean at night to check the stars, and watch the clouds for a minute to see their shape change.
+
+## Full-width ocean cloud bands
+
+- Each band now has a level base that runs edge to edge. The lobes above it still drift and change shape.
+- The sky stars have fixed positions. The small moon moves sideways with the day clock and carries a wide patch of dimmer stars across the field.
