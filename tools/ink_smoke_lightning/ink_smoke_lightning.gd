@@ -8,6 +8,9 @@ const OUTLINED_SMOKE_PANEL := Vector2(848, 190)
 const BILLOWY_SMOKE_PANEL := Vector2(68, 663)
 const STEADY_SMOKE_PANEL := Vector2(458, 663)
 const LIGHTNING_PANEL := Vector2(848, 663)
+const CORKSCREW_PANEL := Vector2(68, 190)
+const FAN_PANEL := Vector2(458, 190)
+const PULSING_PANEL := Vector2(848, 663)
 const OUTLINED_SMOKE_SHADER := preload("res://tools/ink_smoke_lightning/outlined_smoke.gdshader")
 const PAPER := Color("#ded8c8")
 const INK := Color("#202331")
@@ -29,12 +32,20 @@ var _branches: Array[PackedVector2Array] = []
 var _rng := RandomNumberGenerator.new()
 var _width := HSlider.new()
 var _smoke_materials: Array[ShaderMaterial] = []
+var _tuned_materials: Array[ShaderMaterial] = []
+var _preset_plumes: Array[ColorRect] = []
+var _smoke_controls: Array[Control] = []
+var _show_smoke_studies: bool = true
+var _rise_speed: float = 1.0
+var _tuned_phase: float = 0.0
+var _strike_button := Button.new()
+var _view_button := Button.new()
 var _pause_button := Button.new()
 @onready var _font: Font = ThemeDB.fallback_font
 
 
 func _ready() -> void:
-	_width.position = Vector2(68, 138)
+	_width.position = Vector2(68, 148)
 	_width.custom_minimum_size = Vector2(188, 24)
 	_width.max_value = 1.0
 	_width.step = 0.01
@@ -42,16 +53,19 @@ func _ready() -> void:
 	_width.value_changed.connect(_set_width_variation)
 	add_child(_width)
 	_pause_button.text = "Pause"
-	_pause_button.position = Vector2(1020, 127)
+	_pause_button.position = Vector2(1020, 68)
 	_pause_button.custom_minimum_size = Vector2(86, 34)
 	_pause_button.pressed.connect(_toggle_pause)
 	add_child(_pause_button)
-	var strike_button := Button.new()
-	strike_button.text = "Strike"
-	strike_button.position = Vector2(1118, 127)
-	strike_button.custom_minimum_size = Vector2(98, 34)
-	strike_button.pressed.connect(_strike)
-	add_child(strike_button)
+	_strike_button.text = "Strike"
+	_strike_button.position = Vector2(1118, 68)
+	_strike_button.custom_minimum_size = Vector2(98, 34)
+	_strike_button.pressed.connect(_strike)
+	add_child(_strike_button)
+	_view_button.position = Vector2(713, 68)
+	_view_button.custom_minimum_size = Vector2(295, 34)
+	_view_button.pressed.connect(_toggle_view)
+	add_child(_view_button)
 	_add_outlined_smoke(OUTLINED_SMOKE_PANEL)
 	var billowy: ShaderMaterial = _add_outlined_smoke(BILLOWY_SMOKE_PANEL)
 	billowy.set_shader_parameter("radius_range", Vector2(0.026, 0.175))
@@ -60,14 +74,36 @@ func _ready() -> void:
 	var steady: ShaderMaterial = _add_outlined_smoke(STEADY_SMOKE_PANEL)
 	steady.set_shader_parameter("radius_range", Vector2(0.065, 0.079))
 	steady.set_shader_parameter("width_response", 0.11)
-	steady.set_shader_parameter("sway", 0.58)
+	steady.set_shader_parameter("sway_scale", 0.58)
+	_tuned_materials.assign([billowy, steady])
+	_add_study(CORKSCREW_PANEL, {
+		"radius_range": Vector2(0.038, 0.052), "curl_frequency": 17.0, "sway_scale": 1.35
+	})
+	_add_study(FAN_PANEL, {
+		"radius_range": Vector2(0.025, 0.24), "spread_height": 0.98, "sway_scale": 0.20,
+		"fade_start": 0.82
+	})
+	_add_study(PULSING_PANEL, {
+		"radius_range": Vector2(0.052, 0.091), "lobe_strength": 0.13,
+		"pulse_frequency": 1.1, "sway_scale": 0.35
+	})
+	_add_smoke_slider("Rise speed", 375.0, 0.0, 3.0, 1.0, "×", func(value: float) -> void:
+		_rise_speed = value
+	)
+	_add_smoke_slider("Sway", 655.0, 0.0, 1.65, 1.0, "×", func(value: float) -> void:
+		_set_tuned_parameter("sway", value)
+	)
+	_add_smoke_slider("Fade start", 935.0, 0.0, 0.98, 0.66, "%", func(value: float) -> void:
+		_set_tuned_parameter("fade_start", value)
+	)
+	_update_view()
 	_set_width_variation(_width.value)
 	get_viewport().size_changed.connect(_fit_canvas)
 	_fit_canvas()
 	_strike()
 
 
-func _add_outlined_smoke(origin: Vector2) -> ShaderMaterial:
+func _add_outlined_smoke(origin: Vector2, study_only: bool = false) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = OUTLINED_SMOKE_SHADER
 	material.set_shader_parameter("phase", 0.0)
@@ -78,7 +114,59 @@ func _add_outlined_smoke(origin: Vector2) -> ShaderMaterial:
 	plume.material = material
 	add_child(plume)
 	_smoke_materials.append(material)
+	if study_only:
+		_preset_plumes.append(plume)
 	return material
+
+
+func _add_study(origin: Vector2, settings: Dictionary) -> void:
+	var material: ShaderMaterial = _add_outlined_smoke(origin, true)
+	for parameter: String in settings:
+		material.set_shader_parameter(parameter, settings[parameter])
+
+
+func _add_smoke_slider(title: String, x: float, minimum: float, maximum: float,
+		initial: float, unit: String, changed: Callable) -> void:
+	var label := Label.new()
+	label.position = Vector2(x, 115)
+	label.add_theme_font_size_override("font_size", 19)
+	label.add_theme_color_override("font_color", MUTED)
+	add_child(label)
+	var slider := HSlider.new()
+	slider.position = Vector2(x, 148)
+	slider.custom_minimum_size = Vector2(247, 24)
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = 0.01
+	slider.value = initial
+	add_child(slider)
+	var update_label := func(value: float) -> void:
+		var display: String = "%d%%" % roundi(value * 100.0) if unit == "%" else "%.2f×" % value
+		label.text = "%s  %s" % [title, display]
+		changed.call(value)
+	slider.value_changed.connect(update_label)
+	update_label.call(initial)
+	_smoke_controls.append_array([label, slider])
+
+
+func _set_tuned_parameter(parameter: String, value: float) -> void:
+	for material: ShaderMaterial in _tuned_materials:
+		material.set_shader_parameter(parameter, value)
+
+
+func _toggle_view() -> void:
+	_show_smoke_studies = not _show_smoke_studies
+	_update_view()
+
+
+func _update_view() -> void:
+	_view_button.text = "Show ink, smoke, and lightning" if _show_smoke_studies else "Show smoke studies"
+	_strike_button.visible = not _show_smoke_studies
+	for control: Control in _smoke_controls:
+		control.visible = _show_smoke_studies
+	for plume: ColorRect in _preset_plumes:
+		plume.visible = _show_smoke_studies
+	queue_redraw()
 
 
 func _set_width_variation(value: float) -> void:
@@ -104,8 +192,10 @@ func _process(delta: float) -> void:
 	if _paused:
 		return
 	_clock += delta
+	_tuned_phase += delta * 1.9 * _rise_speed
 	for material: ShaderMaterial in _smoke_materials:
-		material.set_shader_parameter("phase", _clock * 1.9)
+		var phase: float = _tuned_phase if material in _tuned_materials else _clock * 1.9
+		material.set_shader_parameter("phase", phase)
 	_strike_age += delta
 	if _strike_age >= STRIKE_INTERVAL:
 		_strike()
@@ -136,13 +226,20 @@ func _jagged_path(from: Vector2, to: Vector2, segments: int, spread: float) -> P
 
 func _draw() -> void:
 	draw_rect(Rect2(-position / scale, get_viewport_rect().size / scale), Color("#10151d"))
-	draw_string(_font, Vector2(68, 87), "Ink, smoke, and lightning", HORIZONTAL_ALIGNMENT_LEFT, -1, 44, TEXT)
-	draw_string(_font, Vector2(274, 155), "Width variation   %d%%" % roundi(_width.value * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MUTED)
-	_draw_panel(INK_PANEL, PAPER, "Ink", INK)
-	_draw_panel(SMOKE_PANEL, DARK, "Smoke", TEXT)
+	var title: String = "Smoke studies" if _show_smoke_studies else "Ink, smoke, and lightning"
+	draw_string(_font, Vector2(68, 87), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, TEXT)
+	draw_string(_font, Vector2(68, 136), "Width variation   %d%%" % roundi(_width.value * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MUTED)
 	_draw_outlined_panel(OUTLINED_SMOKE_PANEL, "Outlined smoke")
 	_draw_outlined_panel(BILLOWY_SMOKE_PANEL, "Billowy smoke")
 	_draw_outlined_panel(STEADY_SMOKE_PANEL, "Steady-width smoke")
+	if _show_smoke_studies:
+		draw_string(_font, Vector2(375, 87), "Billowy and steady-width controls", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, MUTED)
+		_draw_outlined_panel(CORKSCREW_PANEL, "Corkscrew smoke")
+		_draw_outlined_panel(FAN_PANEL, "Fanning smoke")
+		_draw_outlined_panel(PULSING_PANEL, "Pulsing smoke")
+		return
+	_draw_panel(INK_PANEL, PAPER, "Ink", INK)
+	_draw_panel(SMOKE_PANEL, DARK, "Smoke", TEXT)
 	_draw_panel(LIGHTNING_PANEL, DARK, "Lightning", TEXT)
 	draw_set_transform(INK_PANEL)
 	_draw_ink()
