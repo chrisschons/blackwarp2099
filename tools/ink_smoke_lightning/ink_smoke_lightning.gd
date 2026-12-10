@@ -1,10 +1,12 @@
 extends Node2D
 
-const CANVAS := Vector2(1280, 720)
+const CANVAS := Vector2(1648, 720)
 const PANEL_SIZE := Vector2(364, 455)
 const INK_PANEL := Vector2(68, 190)
 const SMOKE_PANEL := Vector2(458, 190)
-const LIGHTNING_PANEL := Vector2(848, 190)
+const OUTLINED_SMOKE_PANEL := Vector2(848, 190)
+const LIGHTNING_PANEL := Vector2(1238, 190)
+const OUTLINED_SMOKE_SHADER := preload("res://tools/ink_smoke_lightning/outlined_smoke.gdshader")
 const PAPER := Color("#ded8c8")
 const INK := Color("#202331")
 const DARK := Color("#171f2b")
@@ -24,6 +26,7 @@ var _bolt := PackedVector2Array()
 var _branches: Array[PackedVector2Array] = []
 var _rng := RandomNumberGenerator.new()
 var _width := HSlider.new()
+var _smoke_material := ShaderMaterial.new()
 var _pause_button := Button.new()
 @onready var _font: Font = ThemeDB.fallback_font
 
@@ -34,22 +37,36 @@ func _ready() -> void:
 	_width.max_value = 1.0
 	_width.step = 0.01
 	_width.value = 0.45
-	_width.value_changed.connect(func(_value: float) -> void: queue_redraw())
+	_width.value_changed.connect(_set_width_variation)
 	add_child(_width)
 	_pause_button.text = "Pause"
-	_pause_button.position = Vector2(1016, 127)
+	_pause_button.position = Vector2(1406, 127)
 	_pause_button.custom_minimum_size = Vector2(86, 34)
 	_pause_button.pressed.connect(_toggle_pause)
 	add_child(_pause_button)
 	var strike_button := Button.new()
 	strike_button.text = "Strike"
-	strike_button.position = Vector2(1114, 127)
+	strike_button.position = Vector2(1504, 127)
 	strike_button.custom_minimum_size = Vector2(98, 34)
 	strike_button.pressed.connect(_strike)
 	add_child(strike_button)
+	_smoke_material.shader = OUTLINED_SMOKE_SHADER
+	_smoke_material.set_shader_parameter("phase", 0.0)
+	var plume := ColorRect.new()
+	plume.position = OUTLINED_SMOKE_PANEL + Vector2(0, 91)
+	plume.size = Vector2(PANEL_SIZE.x, 298)
+	plume.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plume.material = _smoke_material
+	add_child(plume)
+	_set_width_variation(_width.value)
 	get_viewport().size_changed.connect(_fit_canvas)
 	_fit_canvas()
 	_strike()
+
+
+func _set_width_variation(value: float) -> void:
+	_smoke_material.set_shader_parameter("width_variation", value)
+	queue_redraw()
 
 
 func _fit_canvas() -> void:
@@ -69,6 +86,7 @@ func _process(delta: float) -> void:
 	if _paused:
 		return
 	_clock += delta
+	_smoke_material.set_shader_parameter("phase", _clock * 1.9)
 	_strike_age += delta
 	if _strike_age >= STRIKE_INTERVAL:
 		_strike()
@@ -103,6 +121,8 @@ func _draw() -> void:
 	draw_string(_font, Vector2(274, 155), "Width variation   %d%%" % roundi(_width.value * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MUTED)
 	_draw_panel(INK_PANEL, PAPER, "Ink", INK)
 	_draw_panel(SMOKE_PANEL, DARK, "Smoke", TEXT)
+	_draw_panel(OUTLINED_SMOKE_PANEL, Color("#455563"), "Outlined smoke", TEXT)
+	draw_rect(Rect2(OUTLINED_SMOKE_PANEL + Vector2(128, 389), Vector2(58, 7)), Color.BLACK)
 	_draw_panel(LIGHTNING_PANEL, DARK, "Lightning", TEXT)
 	draw_set_transform(INK_PANEL)
 	_draw_ink()
