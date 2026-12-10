@@ -1,11 +1,13 @@
 extends Node2D
 
-const CANVAS := Vector2(1648, 720)
+const CANVAS := Vector2(1228, 1128)
 const PANEL_SIZE := Vector2(364, 455)
 const INK_PANEL := Vector2(68, 190)
 const SMOKE_PANEL := Vector2(458, 190)
 const OUTLINED_SMOKE_PANEL := Vector2(848, 190)
-const LIGHTNING_PANEL := Vector2(1238, 190)
+const BILLOWY_SMOKE_PANEL := Vector2(68, 663)
+const STEADY_SMOKE_PANEL := Vector2(458, 663)
+const LIGHTNING_PANEL := Vector2(848, 663)
 const OUTLINED_SMOKE_SHADER := preload("res://tools/ink_smoke_lightning/outlined_smoke.gdshader")
 const PAPER := Color("#ded8c8")
 const INK := Color("#202331")
@@ -26,7 +28,7 @@ var _bolt := PackedVector2Array()
 var _branches: Array[PackedVector2Array] = []
 var _rng := RandomNumberGenerator.new()
 var _width := HSlider.new()
-var _smoke_material := ShaderMaterial.new()
+var _smoke_materials: Array[ShaderMaterial] = []
 var _pause_button := Button.new()
 @onready var _font: Font = ThemeDB.fallback_font
 
@@ -40,32 +42,48 @@ func _ready() -> void:
 	_width.value_changed.connect(_set_width_variation)
 	add_child(_width)
 	_pause_button.text = "Pause"
-	_pause_button.position = Vector2(1406, 127)
+	_pause_button.position = Vector2(1020, 127)
 	_pause_button.custom_minimum_size = Vector2(86, 34)
 	_pause_button.pressed.connect(_toggle_pause)
 	add_child(_pause_button)
 	var strike_button := Button.new()
 	strike_button.text = "Strike"
-	strike_button.position = Vector2(1504, 127)
+	strike_button.position = Vector2(1118, 127)
 	strike_button.custom_minimum_size = Vector2(98, 34)
 	strike_button.pressed.connect(_strike)
 	add_child(strike_button)
-	_smoke_material.shader = OUTLINED_SMOKE_SHADER
-	_smoke_material.set_shader_parameter("phase", 0.0)
-	var plume := ColorRect.new()
-	plume.position = OUTLINED_SMOKE_PANEL + Vector2(0, 91)
-	plume.size = Vector2(PANEL_SIZE.x, 298)
-	plume.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plume.material = _smoke_material
-	add_child(plume)
+	_add_outlined_smoke(OUTLINED_SMOKE_PANEL)
+	var billowy: ShaderMaterial = _add_outlined_smoke(BILLOWY_SMOKE_PANEL)
+	billowy.set_shader_parameter("radius_range", Vector2(0.026, 0.175))
+	billowy.set_shader_parameter("width_response", 0.30)
+	billowy.set_shader_parameter("lobe_strength", 0.105)
+	var steady: ShaderMaterial = _add_outlined_smoke(STEADY_SMOKE_PANEL)
+	steady.set_shader_parameter("radius_range", Vector2(0.065, 0.079))
+	steady.set_shader_parameter("width_response", 0.11)
+	steady.set_shader_parameter("sway", 0.58)
 	_set_width_variation(_width.value)
 	get_viewport().size_changed.connect(_fit_canvas)
 	_fit_canvas()
 	_strike()
 
 
+func _add_outlined_smoke(origin: Vector2) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = OUTLINED_SMOKE_SHADER
+	material.set_shader_parameter("phase", 0.0)
+	var plume := ColorRect.new()
+	plume.position = origin + Vector2(0, 91)
+	plume.size = Vector2(PANEL_SIZE.x, 298)
+	plume.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plume.material = material
+	add_child(plume)
+	_smoke_materials.append(material)
+	return material
+
+
 func _set_width_variation(value: float) -> void:
-	_smoke_material.set_shader_parameter("width_variation", value)
+	for material: ShaderMaterial in _smoke_materials:
+		material.set_shader_parameter("width_variation", value)
 	queue_redraw()
 
 
@@ -86,7 +104,8 @@ func _process(delta: float) -> void:
 	if _paused:
 		return
 	_clock += delta
-	_smoke_material.set_shader_parameter("phase", _clock * 1.9)
+	for material: ShaderMaterial in _smoke_materials:
+		material.set_shader_parameter("phase", _clock * 1.9)
 	_strike_age += delta
 	if _strike_age >= STRIKE_INTERVAL:
 		_strike()
@@ -121,8 +140,9 @@ func _draw() -> void:
 	draw_string(_font, Vector2(274, 155), "Width variation   %d%%" % roundi(_width.value * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, MUTED)
 	_draw_panel(INK_PANEL, PAPER, "Ink", INK)
 	_draw_panel(SMOKE_PANEL, DARK, "Smoke", TEXT)
-	_draw_panel(OUTLINED_SMOKE_PANEL, Color("#455563"), "Outlined smoke", TEXT)
-	draw_rect(Rect2(OUTLINED_SMOKE_PANEL + Vector2(128, 389), Vector2(58, 7)), Color.BLACK)
+	_draw_outlined_panel(OUTLINED_SMOKE_PANEL, "Outlined smoke")
+	_draw_outlined_panel(BILLOWY_SMOKE_PANEL, "Billowy smoke")
+	_draw_outlined_panel(STEADY_SMOKE_PANEL, "Steady-width smoke")
 	_draw_panel(LIGHTNING_PANEL, DARK, "Lightning", TEXT)
 	draw_set_transform(INK_PANEL)
 	_draw_ink()
@@ -137,6 +157,11 @@ func _draw_panel(origin: Vector2, fill: Color, title: String, label_color: Color
 	draw_rect(Rect2(origin, PANEL_SIZE), fill)
 	draw_rect(Rect2(origin, PANEL_SIZE), Color("#7c8a9f", 0.35), false, 1.0)
 	draw_string(_font, origin + Vector2(24, 42), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, label_color)
+
+
+func _draw_outlined_panel(origin: Vector2, title: String) -> void:
+	_draw_panel(origin, Color("#455563"), title, TEXT)
+	draw_rect(Rect2(origin + Vector2(128, 389), Vector2(58, 7)), Color.BLACK)
 
 
 func _draw_ink() -> void:
