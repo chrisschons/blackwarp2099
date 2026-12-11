@@ -2980,3 +2980,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Windborne Vein Chain
 
 - Vein Chain now uses the larger Salt Spall burst. After the initial scatter, the chips and dust lift and drift to the right while the reaction continues along the internal seams.
+
+## White salt particles
+
+- All six studies use flat white chips, dust, and rings. The angular chip silhouettes and windborne bursting motion carry the effect.

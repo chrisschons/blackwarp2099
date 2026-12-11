@@ -1,9 +1,5 @@
 extends Node2D
 
-const SALT := Color("#ffffff")
-const SALT_EDGE := Color("#83bde8")
-const DUST := Color("#e9f4ff")
-
 enum Study { SURFACE, INTERIOR, VEIN, RINGS, SPALL, WICKING }
 
 class Cell:
@@ -120,9 +116,9 @@ func _draw_surface(cell: Cell) -> void:
 	if _study == Study.RINGS:
 		var radius: float = 2.0 + release * 24.0
 		draw_arc(cell.at, radius, cell.heading, cell.heading + TAU * 0.86, 22,
-			Color(DUST, alpha * 0.6), 1.25, true)
+			Color(Color.WHITE, alpha * 0.6), 1.25, true)
 		draw_arc(cell.at, radius * 0.63, cell.heading + 0.9, cell.heading + 5.0, 16,
-			Color(DUST, alpha * 0.35), 1.0, true)
+			Color(Color.WHITE, alpha * 0.35), 1.0, true)
 
 	var windborne: bool = _study == Study.VEIN
 	var throws_chips: bool = windborne or _study == Study.SPALL
@@ -151,7 +147,7 @@ func _draw_surface(cell: Cell) -> void:
 			var grain: Vector2 = direction.normalized() * (1.0 + 0.22 * (index % 3))
 			var edge: Vector2 = grain.orthogonal() * 0.6
 			draw_colored_polygon(PackedVector2Array([at - grain, at + edge, at + grain,
-				at + grain - edge]), Color(DUST, alpha))
+				at + grain - edge]), Color(Color.WHITE, alpha))
 
 
 static func _wind_drift(release: float, heading: float) -> Vector2:
@@ -169,15 +165,9 @@ func _draw_chip(at: Vector2, radius: float, heading: float) -> void:
 	var lower_right: Vector2 = at + axis * 0.64 + side * 0.7
 	var lower_left: Vector2 = at - axis * 0.47 + side * 0.67
 	var left: Vector2 = at - axis + side * 0.18
-	var ridge: Vector2 = at + axis * 0.15 + side * 0.16
-	var outline := PackedVector2Array([
-		upper_left, upper_right, right, lower_right, lower_left, left, upper_left,
-	])
-	draw_colored_polygon(PackedVector2Array([upper_left, upper_right, right, ridge, left]), SALT)
-	draw_colored_polygon(PackedVector2Array([right, lower_right, lower_left, ridge]), Color("#bbd5e7"))
-	draw_colored_polygon(PackedVector2Array([lower_left, left, ridge]), Color("#e0edf8"))
-	if radius >= 2.0:
-		draw_polyline(outline, SALT_EDGE, 0.85, true)
+	draw_colored_polygon(PackedVector2Array([
+		upper_left, upper_right, right, lower_right, lower_left, left,
+	]), Color.WHITE)
 
 
 func _make_cell(random: RandomNumberGenerator, point: Vector2) -> Cell:
