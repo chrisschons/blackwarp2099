@@ -17,6 +17,7 @@ const DETAILS: Array[String] = [
 ]
 
 var _samples: Array[Sample] = []
+var _sections: Array[ColorRect] = []
 var _speed: float = 1.0
 var _paused: bool = false
 
@@ -82,46 +83,43 @@ func _ready() -> void:
 			sample.queue_redraw()
 	)
 
-	var gallery := Control.new()
-	bench.add_child(gallery)
+	var tabs := HBoxContainer.new()
+	tabs.name = "EffectTabs"
+	tabs.position = Vector2(32, 146)
+	tabs.add_theme_constant_override("separation", 8)
+	bench.add_child(tabs)
+	var selection := ButtonGroup.new()
 	for index: int in TITLES.size():
-		var tile := ColorRect.new()
-		tile.position = Vector2(32 + index % 3 * 411, 157 + floori(index / 3.0) * 275)
-		tile.size = Vector2(394, 255)
-		tile.color = Color("#242026")
-		gallery.add_child(tile)
+		var tab := Button.new()
+		tab.text = TITLES[index]
+		tab.toggle_mode = true
+		tab.button_group = selection
+		tab.button_pressed = index == 0
+		tab.pressed.connect(_show_effect.bind(index))
+		tabs.add_child(tab)
+
+		var section := ColorRect.new()
+		section.position = Vector2(32, 186)
+		section.size = Vector2(1216, 501)
+		section.clip_contents = true
+		section.color = Color("#242026")
+		section.visible = index == 0
+		bench.add_child(section)
+		_sections.append(section)
+		_label(section, TITLES[index], Vector2(24, 14), 24)
+		_label(section, DETAILS[index], Vector2(24, 48), 16)
 
 		var sample := Sample.new()
-		sample.position = Vector2(197, 151)
-		tile.add_child(sample)
-		sample.setup(BLOCK if index % 2 == 0 else MOUND, index)
+		sample.position = Vector2(608, 280)
+		sample.scale = Vector2.ONE * 2.5
+		section.add_child(sample)
+		sample.setup(BLOCK if index % 2 == 0 else MOUND, index, index == 0)
 		_samples.append(sample)
-		_label(tile, TITLES[index], Vector2(16, 10), 20)
-		_label(tile, DETAILS[index], Vector2(16, 38), 13)
 
-	var closeup := ColorRect.new()
-	closeup.position = Vector2(32, 157)
-	closeup.size = Vector2(1216, 530)
-	closeup.color = Color("#242026")
-	closeup.hide()
-	bench.add_child(closeup)
-	_label(closeup, "Surface bloom", Vector2(24, 14), 24)
-	_label(closeup, DETAILS[0], Vector2(24, 48), 16)
 
-	var bloom := Sample.new()
-	bloom.position = Vector2(608, 293)
-	bloom.scale = Vector2.ONE * 2.65
-	closeup.add_child(bloom)
-	bloom.setup(BLOCK, Sample.Study.SURFACE, true)
-	_samples.append(bloom)
-
-	var view := CheckButton.new()
-	view.text = "Surface close-up"
-	view.toggled.connect(func(show_closeup: bool) -> void:
-		gallery.visible = not show_closeup
-		closeup.visible = show_closeup
-	)
-	controls.add_child(view)
+func _show_effect(index: int) -> void:
+	for section_index: int in _sections.size():
+		_sections[section_index].visible = section_index == index
 
 
 func _process(delta: float) -> void:

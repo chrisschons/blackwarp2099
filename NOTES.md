@@ -2972,3 +2972,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Surface bloom close-up
 
 - Turn on Surface close-up to inspect the same bloom at 2.65× with only surface particles. The salt chips now have white faces and light blue edges.
+
+## Individual salt effect sections
+
+- The Salt Reactions playground opens on Surface Bloom. Select any of the six effect buttons to see that study at full size with the shared playback and opacity controls.
