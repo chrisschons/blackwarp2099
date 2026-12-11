@@ -2996,3 +2996,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Blue salt interior studies
 
 - Active Interior and Vein Chain use `blue-salt.png`. Surface Bloom, Rind Rings, Salt Spall, and Dust Wicking use `salt-cliff-1.png`.
+
+## Salt reaction draw order
+
+- Active Interior draws its particles behind the translucent salt sprite. All five other studies draw their particles over the sprite.

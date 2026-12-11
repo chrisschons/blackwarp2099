@@ -81,13 +81,21 @@ func _draw() -> void:
 	var floor_y: float = _art.end.y - 1.0
 	draw_line(Vector2(-180, floor_y), Vector2(180, floor_y), Color("#41343a"), 1.0)
 
-	# The muted salt backing keeps interior chips visible beneath the translucent face.
+	# The backing gives Active Interior a surface behind its particles.
 	draw_texture_rect(_texture, _art, false, Color("#605751"))
+	var behind_sprite: bool = _study == Study.INTERIOR
+	if not behind_sprite:
+		_draw_salt_face()
 	for cell: Cell in _inside:
 		_draw_interior(cell)
-	draw_texture_rect(_texture, _art, false, Color(1.0, 1.0, 1.0, salt_opacity))
 	for cell: Cell in _surface:
 		_draw_surface(cell)
+	if behind_sprite:
+		_draw_salt_face()
+
+
+func _draw_salt_face() -> void:
+	draw_texture_rect(_texture, _art, false, Color(1.0, 1.0, 1.0, salt_opacity))
 
 
 func _draw_interior(cell: Cell) -> void:

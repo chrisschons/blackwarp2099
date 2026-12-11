@@ -11,7 +11,7 @@ const TITLES: Array[String] = [
 const DETAILS: Array[String] = [
 	"Slow crystals grow on the face and pop into dust.",
 	"Dense pockets grow and collapse behind the salt.",
-	"Reactions race along internal seams. Surface bursts lift chips into the wind.",
+	"Reactions race along the seams. Surface bursts lift chips into the wind.",
 	"Thin crystal rings spread from active pockets.",
 	"Surface blooms throw chips that fall through dust.",
 	"Fine grains creep upward in small drifting fans.",
