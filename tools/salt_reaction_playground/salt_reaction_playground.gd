@@ -82,12 +82,14 @@ func _ready() -> void:
 			sample.queue_redraw()
 	)
 
+	var gallery := Control.new()
+	bench.add_child(gallery)
 	for index: int in TITLES.size():
 		var tile := ColorRect.new()
 		tile.position = Vector2(32 + index % 3 * 411, 157 + floori(index / 3.0) * 275)
 		tile.size = Vector2(394, 255)
 		tile.color = Color("#242026")
-		bench.add_child(tile)
+		gallery.add_child(tile)
 
 		var sample := Sample.new()
 		sample.position = Vector2(197, 151)
@@ -96,6 +98,30 @@ func _ready() -> void:
 		_samples.append(sample)
 		_label(tile, TITLES[index], Vector2(16, 10), 20)
 		_label(tile, DETAILS[index], Vector2(16, 38), 13)
+
+	var closeup := ColorRect.new()
+	closeup.position = Vector2(32, 157)
+	closeup.size = Vector2(1216, 530)
+	closeup.color = Color("#242026")
+	closeup.hide()
+	bench.add_child(closeup)
+	_label(closeup, "Surface bloom", Vector2(24, 14), 24)
+	_label(closeup, DETAILS[0], Vector2(24, 48), 16)
+
+	var bloom := Sample.new()
+	bloom.position = Vector2(608, 293)
+	bloom.scale = Vector2.ONE * 2.65
+	closeup.add_child(bloom)
+	bloom.setup(BLOCK, Sample.Study.SURFACE, true)
+	_samples.append(bloom)
+
+	var view := CheckButton.new()
+	view.text = "Surface close-up"
+	view.toggled.connect(func(show_closeup: bool) -> void:
+		gallery.visible = not show_closeup
+		closeup.visible = show_closeup
+	)
+	controls.add_child(view)
 
 
 func _process(delta: float) -> void:

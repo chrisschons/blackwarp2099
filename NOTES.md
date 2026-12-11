@@ -2968,3 +2968,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Solid salt particles
 
 - Surface and interior reactions now grow angular salt chips with shaded faces. Bursts scatter fine grains, and Salt spall also throws larger chips.
+
+## Surface bloom close-up
+
+- Turn on Surface close-up to inspect the same bloom at 2.65× with only surface particles. The salt chips now have white faces and light blue edges.

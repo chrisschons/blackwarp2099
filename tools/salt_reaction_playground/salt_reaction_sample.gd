@@ -1,8 +1,8 @@
 extends Node2D
 
-const SALT := Color("#e7ddc9")
-const INTERIOR_SALT := Color("#807469")
-const DUST := Color("#b9aa96")
+const SALT := Color("#ffffff")
+const SALT_EDGE := Color("#83bde8")
+const DUST := Color("#e9f4ff")
 
 enum Study { SURFACE, INTERIOR, VEIN, RINGS, SPALL, WICKING }
 
@@ -24,7 +24,7 @@ var _surface: Array[Cell] = []
 var _inside: Array[Cell] = []
 
 
-func setup(texture: Texture2D, study: int) -> void:
+func setup(texture: Texture2D, study: int, surface_only: bool = false) -> void:
 	_texture = texture
 	_study = study
 	var fitted: Vector2 = texture.get_size() * minf(
@@ -42,6 +42,10 @@ func setup(texture: Texture2D, study: int) -> void:
 		cell.period = random.randf_range(3.3, 6.2)
 		cell.radius = random.randf_range(2.1, 5.0)
 		_surface.append(cell)
+
+	if surface_only:
+		queue_redraw()
+		return
 
 	var inside_count: int = 84 if study == Study.INTERIOR else 53
 	var seam_angle: float = -0.53
@@ -96,7 +100,7 @@ func _draw_interior(cell: Cell) -> void:
 	var collapse: float = 1.0 - smoothstep(0.56, 0.95, age)
 	var radius: float = cell.radius * growth * collapse
 	if radius >= 0.75:
-		_draw_chip(cell.at, radius, cell.heading, INTERIOR_SALT)
+		_draw_chip(cell.at, radius, cell.heading)
 
 
 func _draw_surface(cell: Cell) -> void:
@@ -106,7 +110,7 @@ func _draw_surface(cell: Cell) -> void:
 		var collapse: float = 1.0 if cell.bursts else 1.0 - smoothstep(0.53, 0.7, age)
 		var radius: float = cell.radius * growth * collapse
 		if radius >= 0.75:
-			_draw_chip(cell.at, radius, cell.heading, SALT)
+			_draw_chip(cell.at, radius, cell.heading)
 		return
 	if not cell.bursts:
 		return
@@ -135,7 +139,7 @@ func _draw_surface(cell: Cell) -> void:
 		if _study == Study.SPALL and index % 3 == 0:
 			var radius: float = 2.8 * (1.0 - release)
 			if radius >= 0.75:
-				_draw_chip(at, radius, heading + release * 5.0, SALT)
+				_draw_chip(at, radius, heading + release * 5.0)
 		else:
 			var grain: Vector2 = direction.normalized() * (1.0 + 0.22 * (index % 3))
 			var edge: Vector2 = grain.orthogonal() * 0.6
@@ -143,7 +147,7 @@ func _draw_surface(cell: Cell) -> void:
 				at + grain - edge]), Color(DUST, alpha))
 
 
-func _draw_chip(at: Vector2, radius: float, heading: float, stone: Color) -> void:
+func _draw_chip(at: Vector2, radius: float, heading: float) -> void:
 	var axis: Vector2 = Vector2.from_angle(heading) * radius
 	var side: Vector2 = axis.orthogonal()
 	var upper_left: Vector2 = at - axis * 0.8 - side * 0.56
@@ -156,11 +160,11 @@ func _draw_chip(at: Vector2, radius: float, heading: float, stone: Color) -> voi
 	var outline := PackedVector2Array([
 		upper_left, upper_right, right, lower_right, lower_left, left, upper_left,
 	])
-	draw_colored_polygon(PackedVector2Array([upper_left, upper_right, right, ridge, left]), stone)
-	draw_colored_polygon(PackedVector2Array([right, lower_right, lower_left, ridge]), stone.darkened(0.46))
-	draw_colored_polygon(PackedVector2Array([lower_left, left, ridge]), stone.darkened(0.24))
+	draw_colored_polygon(PackedVector2Array([upper_left, upper_right, right, ridge, left]), SALT)
+	draw_colored_polygon(PackedVector2Array([right, lower_right, lower_left, ridge]), Color("#bbd5e7"))
+	draw_colored_polygon(PackedVector2Array([lower_left, left, ridge]), Color("#e0edf8"))
 	if radius >= 2.0:
-		draw_polyline(outline, stone.darkened(0.69), 0.85, true)
+		draw_polyline(outline, SALT_EDGE, 0.85, true)
 
 
 func _make_cell(random: RandomNumberGenerator, point: Vector2) -> Cell:
