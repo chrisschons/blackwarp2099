@@ -124,7 +124,9 @@ func _draw_surface(cell: Cell) -> void:
 		draw_arc(cell.at, radius * 0.63, cell.heading + 0.9, cell.heading + 5.0, 16,
 			Color(DUST, alpha * 0.35), 1.0, true)
 
-	var grains: int = 11 if _study == Study.SPALL else 7
+	var windborne: bool = _study == Study.VEIN
+	var throws_chips: bool = windborne or _study == Study.SPALL
+	var grains: int = 11 if throws_chips else 7
 	for index: int in grains:
 		var heading: float = cell.heading + index * TAU / grains
 		var direction := Vector2.from_angle(heading)
@@ -133,11 +135,16 @@ func _draw_surface(cell: Cell) -> void:
 		if _study == Study.WICKING:
 			drift = Vector2(18.0 * release * release, -42.0 * release)
 			direction *= Vector2(0.52, 0.35)
+		if windborne:
+			# The initial burst slows as the wind takes over.
+			travel = (1.0 - pow(1.0 - release, 4.0)) * (6.0 + 2.5 * (index % 4))
+			drift = _wind_drift(release, heading)
 		if _study == Study.SPALL:
 			drift.y += 45.0 * release * release
 		var at: Vector2 = cell.at + direction * travel + drift
-		if _study == Study.SPALL and index % 3 == 0:
-			var radius: float = 2.8 * (1.0 - release)
+		if throws_chips and index % 3 == 0:
+			var shrink: float = smoothstep(0.45, 1.0, release) if windborne else release
+			var radius: float = 2.8 * (1.0 - shrink)
 			if radius >= 0.75:
 				_draw_chip(at, radius, heading + release * 5.0)
 		else:
@@ -145,6 +152,12 @@ func _draw_surface(cell: Cell) -> void:
 			var edge: Vector2 = grain.orthogonal() * 0.6
 			draw_colored_polygon(PackedVector2Array([at - grain, at + edge, at + grain,
 				at + grain - edge]), Color(DUST, alpha))
+
+
+static func _wind_drift(release: float, heading: float) -> Vector2:
+	var carry: float = pow(release, 1.35)
+	var flutter: float = (sin(heading + release * TAU) - sin(heading)) * release * 3.0
+	return Vector2(carry * 60.0, -release * 29.0 + flutter)
 
 
 func _draw_chip(at: Vector2, radius: float, heading: float) -> void:

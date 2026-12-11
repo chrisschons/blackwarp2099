@@ -2976,3 +2976,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Individual salt effect sections
 
 - The Salt Reactions playground opens on Surface Bloom. Select any of the six effect buttons to see that study at full size with the shared playback and opacity controls.
+
+## Windborne Vein Chain
+
+- Vein Chain now uses the larger Salt Spall burst. After the initial scatter, the chips and dust lift and drift to the right while the reaction continues along the internal seams.
