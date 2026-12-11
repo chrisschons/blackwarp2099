@@ -2,6 +2,8 @@ extends Control
 
 const Sample := preload("res://tools/salt_reaction_playground/salt_reaction_sample.gd")
 const SALT_CLIFF: Texture2D = preload("res://img/salt-cliff-1.png")
+const BLUE_SALT: Texture2D = preload("res://img/blue-salt.png")
+const STUDY_ART: Array[Texture2D] = [SALT_CLIFF, BLUE_SALT, BLUE_SALT, SALT_CLIFF, SALT_CLIFF, SALT_CLIFF]
 const TITLES: Array[String] = [
 	"Surface bloom", "Active interior", "Vein chain",
 	"Rind rings", "Salt spall", "Dust wicking",
@@ -112,7 +114,7 @@ func _ready() -> void:
 		sample.position = Vector2(608, 280)
 		sample.scale = Vector2.ONE * 2.5
 		section.add_child(sample)
-		sample.setup(SALT_CLIFF, index, index == 0)
+		sample.setup(STUDY_ART[index], index, index == Sample.Study.SURFACE)
 		_samples.append(sample)
 
 

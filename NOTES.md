@@ -2992,3 +2992,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Salt cliff art
 
 - All six reaction studies now sample surface and interior particle positions from `img/salt-cliff-1.png`.
+
+## Blue salt interior studies
+
+- Active Interior and Vein Chain use `blue-salt.png`. Surface Bloom, Rind Rings, Salt Spall, and Dust Wicking use `salt-cliff-1.png`.
