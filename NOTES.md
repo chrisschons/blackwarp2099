@@ -2959,3 +2959,8 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 - Each band now has a level base that runs edge to edge. The lobes above it still drift and change shape.
 - The sky stars have fixed positions. The small moon moves sideways with the day clock and carries a wide patch of dimmer stars across the field.
+
+## Salt reaction playground
+
+- Open `tools/salt_reaction_playground/salt_reaction_playground.tscn` and press F6. Compare surface crystals that pop into dust with faster pockets behind translucent salt. The other studies show traveling veins, expanding rings, falling chips, and upward dust.
+- Use Salt opacity to reveal the interior, then slow or pause the reaction to inspect a burst. Godot checks covered all six studies and the playback and opacity controls.
