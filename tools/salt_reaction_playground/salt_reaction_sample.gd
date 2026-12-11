@@ -1,8 +1,8 @@
 extends Node2D
 
-const SALT := Color("#fff1cb")
-const CORE := Color("#ffd489")
-const CORE_SHADOW := Color("#bc684d")
+const SALT := Color("#e7ddc9")
+const INTERIOR_SALT := Color("#807469")
+const DUST := Color("#b9aa96")
 
 enum Study { SURFACE, INTERIOR, VEIN, RINGS, SPALL, WICKING }
 
@@ -40,7 +40,7 @@ func setup(texture: Texture2D, study: int) -> void:
 	for index: int in (36 if study == Study.SURFACE else 23):
 		var cell: Cell = _make_cell(random, _sample_point(random, image, 4.0))
 		cell.period = random.randf_range(3.3, 6.2)
-		cell.radius = random.randf_range(1.4, 4.2)
+		cell.radius = random.randf_range(2.1, 5.0)
 		_surface.append(cell)
 
 	var inside_count: int = 84 if study == Study.INTERIOR else 53
@@ -81,8 +81,8 @@ func _draw() -> void:
 	var floor_y: float = _art.end.y - 1.0
 	draw_line(Vector2(-180, floor_y), Vector2(180, floor_y), Color("#41343a"), 1.0)
 
-	# A dark copy gives the rear cells a backdrop. The translucent art goes over them.
-	draw_texture_rect(_texture, _art, false, Color(0.0, 0.0, 0.0, 0.54))
+	# The muted salt backing keeps interior chips visible beneath the translucent face.
+	draw_texture_rect(_texture, _art, false, Color("#605751"))
 	for cell: Cell in _inside:
 		_draw_interior(cell)
 	draw_texture_rect(_texture, _art, false, Color(1.0, 1.0, 1.0, salt_opacity))
@@ -92,25 +92,21 @@ func _draw() -> void:
 
 func _draw_interior(cell: Cell) -> void:
 	var age: float = fposmod(_time / cell.period + cell.phase, 1.0)
-	var pulse: float = smoothstep(0.0, 0.46, age) * (1.0 - smoothstep(0.54, 0.92, age))
-	if pulse < 0.02:
-		return
-	var radius: float = cell.radius * (0.25 + age)
-	var strength: float = 0.58 if _study == Study.SURFACE else 1.0
-	draw_circle(cell.at, radius * 1.45, Color(CORE_SHADOW, pulse * 0.72 * strength))
-	_crystal(cell.at, radius, cell.heading, Color(CORE, pulse * strength))
-	draw_circle(cell.at, radius * 0.34, Color(SALT, pulse * strength), true, -1.0, true)
+	var growth: float = smoothstep(0.0, 0.46, age)
+	var collapse: float = 1.0 - smoothstep(0.56, 0.95, age)
+	var radius: float = cell.radius * growth * collapse
+	if radius >= 0.75:
+		_draw_chip(cell.at, radius, cell.heading, INTERIOR_SALT)
 
 
 func _draw_surface(cell: Cell) -> void:
 	var age: float = fposmod(_time / cell.period + cell.phase, 1.0)
 	if age < 0.7:
 		var growth: float = smoothstep(0.06, 0.67, age)
-		var fade: float = 1.0 if cell.bursts else 1.0 - smoothstep(0.53, 0.7, age)
-		if growth * fade > 0.01:
-			var radius: float = cell.radius * growth
-			draw_circle(cell.at + Vector2(1.0, 1.0), radius, Color("#6d5454", fade * growth))
-			_crystal(cell.at, radius, cell.heading, Color(SALT, fade * growth))
+		var collapse: float = 1.0 if cell.bursts else 1.0 - smoothstep(0.53, 0.7, age)
+		var radius: float = cell.radius * growth * collapse
+		if radius >= 0.75:
+			_draw_chip(cell.at, radius, cell.heading, SALT)
 		return
 	if not cell.bursts:
 		return
@@ -120,9 +116,9 @@ func _draw_surface(cell: Cell) -> void:
 	if _study == Study.RINGS:
 		var radius: float = 2.0 + release * 24.0
 		draw_arc(cell.at, radius, cell.heading, cell.heading + TAU * 0.86, 22,
-			Color(SALT, alpha * 0.8), 1.25, true)
+			Color(DUST, alpha * 0.6), 1.25, true)
 		draw_arc(cell.at, radius * 0.63, cell.heading + 0.9, cell.heading + 5.0, 16,
-			Color(CORE, alpha * 0.45), 1.0, true)
+			Color(DUST, alpha * 0.35), 1.0, true)
 
 	var grains: int = 11 if _study == Study.SPALL else 7
 	for index: int in grains:
@@ -137,16 +133,34 @@ func _draw_surface(cell: Cell) -> void:
 			drift.y += 45.0 * release * release
 		var at: Vector2 = cell.at + direction * travel + drift
 		if _study == Study.SPALL and index % 3 == 0:
-			_crystal(at, 2.8, heading + release * 5.0, Color(SALT, alpha))
+			var radius: float = 2.8 * (1.0 - release)
+			if radius >= 0.75:
+				_draw_chip(at, radius, heading + release * 5.0, SALT)
 		else:
-			draw_circle(at, (1.0 + 0.27 * (index % 3)) * (1.0 - release * 0.48),
-				Color(SALT, alpha), true, -1.0, true)
+			var grain: Vector2 = direction.normalized() * (1.0 + 0.22 * (index % 3))
+			var edge: Vector2 = grain.orthogonal() * 0.6
+			draw_colored_polygon(PackedVector2Array([at - grain, at + edge, at + grain,
+				at + grain - edge]), Color(DUST, alpha))
 
 
-func _crystal(at: Vector2, radius: float, heading: float, color: Color) -> void:
+func _draw_chip(at: Vector2, radius: float, heading: float, stone: Color) -> void:
 	var axis: Vector2 = Vector2.from_angle(heading) * radius
-	var side: Vector2 = axis.orthogonal() * 0.58
-	draw_colored_polygon(PackedVector2Array([at + axis, at + side, at - axis, at - side]), color)
+	var side: Vector2 = axis.orthogonal()
+	var upper_left: Vector2 = at - axis * 0.8 - side * 0.56
+	var upper_right: Vector2 = at + axis * 0.46 - side * 0.8
+	var right: Vector2 = at + axis + side * 0.05
+	var lower_right: Vector2 = at + axis * 0.64 + side * 0.7
+	var lower_left: Vector2 = at - axis * 0.47 + side * 0.67
+	var left: Vector2 = at - axis + side * 0.18
+	var ridge: Vector2 = at + axis * 0.15 + side * 0.16
+	var outline := PackedVector2Array([
+		upper_left, upper_right, right, lower_right, lower_left, left, upper_left,
+	])
+	draw_colored_polygon(PackedVector2Array([upper_left, upper_right, right, ridge, left]), stone)
+	draw_colored_polygon(PackedVector2Array([right, lower_right, lower_left, ridge]), stone.darkened(0.46))
+	draw_colored_polygon(PackedVector2Array([lower_left, left, ridge]), stone.darkened(0.24))
+	if radius >= 2.0:
+		draw_polyline(outline, stone.darkened(0.69), 0.85, true)
 
 
 func _make_cell(random: RandomNumberGenerator, point: Vector2) -> Cell:
