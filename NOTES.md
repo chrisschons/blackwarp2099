@@ -2984,3 +2984,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## White salt particles
 
 - All six studies use flat white chips, dust, and rings. The angular chip silhouettes and windborne bursting motion carry the effect.
+
+## Blue salt art
+
+- All six playground studies use the updated `img/blue-salt.png` sprite. Particle placement is sampled from the new silhouette.
