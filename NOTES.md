@@ -2988,3 +2988,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Blue salt art
 
 - All six playground studies use the updated `img/blue-salt.png` sprite. Particle placement is sampled from the new silhouette.
+
+## Salt cliff art
+
+- All six reaction studies now sample surface and interior particle positions from `img/salt-cliff-1.png`.
