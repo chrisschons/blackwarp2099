@@ -8,20 +8,20 @@ Carry on the Godot 4.7 build of The Black Warp, a 2D side-view shooter with conn
 
 ## Before any thread starts
 
-**Work from `world-editor-tools`, not GitHub's default branch.** The open work on the Mac was committed and pushed there on 2026-12-23. The default branch, `master`, is from 2026-11-21, and `main` is from 2026-11-28, so a plain clone gets an old build.
+**Work from `main`.** It is GitHub's default branch and has everything from the Mac as of 2026-12-23. `master` is an old build from 2026-11-21; don't use it.
 
 | | State |
 |---|---|
 | Repo | `github.com/chrisschons/blackwarp2099` (public) |
-| Current branch | `world-editor-tools` |
+| Current branch | `main` (`world-editor-tools`, checked out on the Mac, was level with it on 2026-12-23) |
 | On the Mac | `~/Dev/godot-game-project` |
 | Left out of git on purpose | `tools/_chk.gd`, `tools/playground/testing1.tscn` and `tools/playground/color_rect.gd` (scratch, only on the Mac) |
 
-Do these in order. Step 3 changes GitHub, so it needs Chris's go-ahead.
+Do these in order.
 
 1. ~~Commit and push the open work.~~ Done 2026-12-23.
 2. **Run the full test suite** (command in `AGENTS.md`) and record the result as the baseline. Only the ink line, tentacle, rain and world editor suites were run before the push.
-3. **Bring `main` up to date, push it, and make it GitHub's default branch.** `main` has no commits of its own, so it can fast-forward to `world-editor-tools`.
+3. ~~Bring `main` up to date and make it GitHub's default branch.~~ Done 2026-12-23.
 4. **Fix what's stale in the docs:**
    - `../theblackwarp` no longer exists. The old PixiJS build is now at `../zzztheblackwarp`. `AGENTS.md`, `PLAN.md`, `tools/json_import.gd` and `tools/effect_import.gd` still use the old path. It exists only on the Mac, so cloud threads can't read it.
    - `PLAN.md` lists L (legendary weapons) and MW (music weapon sounds) as open. `NOTES.md` records L1–L6, MW1 and MW2 as built.
