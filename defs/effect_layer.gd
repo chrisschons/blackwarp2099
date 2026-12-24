@@ -124,6 +124,8 @@ enum Shape { RING, DISC }
 ## Wisp: a soft, slightly curved teardrop drawn the same way (at least twice its size long).
 ## With `outline`, a longer, wider ink streak goes under it.
 @export_range(0, 0.2, 0.001, "suffix:s") var streak: float = 0.03
+## Keep a streak upright while its velocity controls its travel and length.
+@export var streak_upright: bool = false
 ## Sprite: the picture. Shard: one of a few jagged ink-edged pieces baked at startup (Fx.SHARDS).
 @export var texture: Texture2D
 @export var turn: Turn = Turn.ALONG:
@@ -236,6 +238,8 @@ func _show_emitter_field(field: StringName) -> bool:
 			return particle == Particle.SPRITE or particle == Particle.SHARD
 		&"spin":
 			return turn == Turn.SPIN and (particle == Particle.SPRITE or particle == Particle.SHARD)
+		&"streak_upright":
+			return particle == Particle.STREAK
 		&"streak":
 			return particle == Particle.STREAK or particle == Particle.WISP
 		&"drip_stretch", &"drip_full_at":
@@ -270,7 +274,7 @@ const _members: Dictionary = {
 		"from_size", "edge_facing", "edge_tolerance", "aim", "angle", "arc", "speed", "speed_plus", "speed_scales", "life", "life_plus", "curves_over",
 		"size", "size_plus", "size_scales", "size_over", "grow", "hang", "hang_plus", "drag", "gravity", "drift", "wind", "jitter", "flow_strength",
 		"flow_scale", "flow_speed", "flow_over", "wave_amplitude", "wave_grow", "wave_frequency", "colors", "tint", "particle", "drip_stretch", "drip_full_at", "splat_points",
-		"splat_rough", "streak", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "in_water", "collide", "bounce",
+		"splat_rough", "streak", "streak_upright", "texture", "turn", "spin", "ghosts", "ghost_gap", "outline", "in_water", "collide", "bounce",
 		"friction", "bounces", "rest_speed", "rest_time", "on_land", "on_land_max"],
 	"Shape": ["shape", "radius", "radius_over", "width", "width_over", "follow"],
 	"Ribbon": ["tongues", "orbit_radius", "orbit_outline", "orbit_speed", "orbit_noise", "core", "core_color"],

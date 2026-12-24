@@ -1,12 +1,17 @@
-[gd_resource type="Resource" script_class="EyeDef" format=3]
+[gd_resource type="Resource" script_class="EyeDef" format=3 uid="uid://c63qanm2uksus"]
 
-[ext_resource type="Script" path="res://defs/eye_def.gd" id="1_e"]
+[ext_resource type="Script" uid="uid://d2w5fbe1mkgij" path="res://defs/eye_iris.gd" id="1_50kn3"]
+[ext_resource type="Script" uid="uid://dapcdwyuj4rik" path="res://defs/eye_def.gd" id="1_e"]
 
 [resource]
 script = ExtResource("1_e")
 radius = 40.0
+white_color = Color(0.99215686, 0, 0.9490196, 1)
+rim = 0.0
+outline_color = Color(0.043137256, 0, 0.07058824, 1)
 iris_dark = Color(0.35, 0.05, 0.12, 1)
 iris_light = Color(0.95, 0.4, 0.5, 1)
 pattern_mode = 3
 pattern_color = Color(0.043, 0.039, 0.071, 0.85)
 pattern_scale = 7.0
+thresholds = PackedFloat32Array()

@@ -195,3 +195,22 @@ extends Resource
 @export_range(0.005, 0.5, 0.005) var swell_ease: float = 0.06
 @export_range(0, 1, 0.01) var heat_front: float = 0.4
 @export_range(0, 1, 0.01) var heat_behind: float = 0.3
+
+@export_group("Lines")
+## CoreField's line drawing (CoreField.drawing LINES, planet_core_2): each tendril is three Line2Ds
+## (the faded start far back, the back half, the front half) in plain ink, no outline, with the
+## shapes' radii as its width. Over that, the width billows like the smoke column: waves of swelling
+## and pinching (line_variation of the width either way) line_wave px apart, rolling out from the
+## core at line_speed px/s, with lobes (line_lobes) riding on them. Only the drawing changes: motion,
+## solids, targets, blobs, ink and the end tear are the shapes' own.
+## The lines are built once; the billowing is in the shader (fx/ink_line.gdshader).
+@export_range(0, 1.5, 0.01) var line_variation: float = 0.55
+@export_range(20, 3000, 10, "suffix:px") var line_wave: float = 420.0
+@export_range(0, 2000, 5, "suffix:px/s") var line_speed: float = 140.0
+@export_range(0, 1, 0.01) var line_lobes: float = 0.35
+## × the shapes' radii (1: the same size as the stacked shapes).
+@export_range(0.2, 3, 0.01) var line_size: float = 1.0
+## Px between the line's points (the shapes are 5–18 px apart; fewer points is cheaper).
+@export_range(2, 80, 1, "suffix:px") var line_step: float = 10.0
+## Near the plane the billowing eases off (as the sway does), so the drawing matches the solid.
+@export_range(0, 1, 0.01) var line_plane_hold: float = 0.7

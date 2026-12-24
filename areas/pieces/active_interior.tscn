@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/pieces/salt_reaction.gd" id="1_reaction"]
+[ext_resource type="Texture2D" path="res://img/blue-salt.png" id="2_mask"]
+
+[node name="ActiveInterior" type="Node2D"]
+script = ExtResource("1_reaction")
+placement_mask = ExtResource("2_mask")

@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="MusicDef" format=3]
+[gd_resource type="Resource" script_class="MusicDef" format=3 uid="uid://dgce01vcqwo20"]
 
-[ext_resource type="Script" path="res://defs/music_def.gd" id="1_def"]
-[ext_resource type="AudioStream" path="res://content/music/steamroller.ogg" id="2_loop"]
-[ext_resource type="AudioStream" path="res://content/music/wreck_base.ogg" id="3_intro"]
+[ext_resource type="Script" uid="uid://beppwj7vnr1au" path="res://defs/music_def.gd" id="1_def"]
+[ext_resource type="AudioStream" uid="uid://cpts3ehbenc40" path="res://content/music/steamroller.ogg" id="2_loop"]
+[ext_resource type="AudioStream" uid="uid://d0ykwdjqxjfpq" path="res://content/music/wreck_base.ogg" id="3_intro"]
 
 [resource]
 script = ExtResource("1_def")
 stream = ExtResource("2_loop")
 intro = ExtResource("3_intro")
-intro_time = 4.0
-intro_fade = 4.0

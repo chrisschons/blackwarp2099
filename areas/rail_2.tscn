@@ -156,7 +156,7 @@ position = Vector2(920.0733, 990.8651)
 scale = Vector2(1.000001, 1.000001)
 script = ExtResource("12_vke52")
 width = 160.2447940177193
-length = 510.64463814155556
+length = 510.6446381415555
 spread = 0.0
 lip_push = 0.0
 look = ExtResource("13_qyowe")
@@ -238,6 +238,31 @@ script = ExtResource("7_dfu6i")
 to = &"biome-ocean"
 at = &"from-rail-2"
 size = Vector2(200, 1700)
+
+[node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=2057052769]
+position = Vector2(6900, 1028)
+script = ExtResource("6_aoq5d")
+id = &"from-biome-desert"
+face = -1
+
+[node name="Exit_biome_desert" type="Node2D" parent="Pieces" unique_id=900917301]
+position = Vector2(7000, 200)
+script = ExtResource("7_dfu6i")
+to = &"biome-desert"
+at = &"from-rail-2"
+size = Vector2(200, 1700)
+
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=632216592]
+position = Vector2(6257, 300)
+script = ExtResource("6_aoq5d")
+id = &"from-skyway"
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=2064663222]
+position = Vector2(200, 0)
+script = ExtResource("7_dfu6i")
+to = &"skyway"
+at = &"from-rail-2"
+size = Vector2(6800, 200)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

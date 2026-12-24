@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://cjqmeekgm7ab4"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
 
 [sub_resource type="Curve" id="Fade"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.28, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
@@ -20,10 +20,10 @@ life = 0.85
 life_plus = 0.48
 size = 7.0
 size_plus = 17.0
+size_over = SubResource("Fade")
 drag = 7.5
 particle = 1
 drip_stretch = 0.95
-size_over = SubResource("Fade")
 
 [sub_resource type="Resource" id="Peel"]
 script = ExtResource("1")
@@ -41,19 +41,21 @@ life = 0.6
 life_plus = 0.5
 size = 4.0
 size_plus = 8.0
+size_over = SubResource("Fade")
 gravity = 265.0
 particle = 1
-size_over = SubResource("Fade")
 
 [sub_resource type="Resource" id="InkMerge"]
 script = ExtResource("1")
 kind = 4
 shader = &"metaball"
-params = {"blur": 7.0, "threshold": 0.38}
+params = {
+"blur": 7.0,
+"threshold": 0.38
+}
 
 [resource]
 script = ExtResource("2")
 name = "Ink bolt"
 color = Color(0.04, 0.026, 0.062, 1)
-loop = false
 layers = Array[ExtResource("1")]([SubResource("Splat"), SubResource("Peel"), SubResource("InkMerge")])

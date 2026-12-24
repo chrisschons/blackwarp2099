@@ -2,16 +2,17 @@ extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
 ## F6: the spark stress test (500 sparks at once).
 ## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
-## (level 1, no ink or scrap). Environment (debug builds): 1 the clock back to 1×, 2 faster (it runs
-## through the day, no jumps), 3 / 4 the rain by hand a step softer / harder, 5 / 6 the
-## wind, 0 rain and wind back to the weather, 9 the next weather now, 8 skip a phase, 7 weather 10×.
+## (level 1, no ink or scrap). Environment (debug builds): 1 / 2 / 3 hold day / sunset / night,
+## 4 / 5 adjust rain, 6 / 7 adjust wind, 0 restores the clock and weather, 9 starts the next
+## weather, 8 skips a phase, Shift+8 toggles 10× weather speed.
 ## The keys work while it's hidden. F10 (in the planet core, CoreField): the tendril crossings' outlines.
 
 const STRESS: int = 2000
 const SPARK_STRESS: int = 500
 ## F9 pokes the water under the player this hard (shift+F9 pulls it up).
 const WATER_POKE: float = 12.0
-## The 3 / 4 keys' rain step and the 5 / 6 keys' wind step.
+const TIME_PRESETS: Array[float] = [12.0, 18.5, 0.0]
+## The 4 / 5 keys' rain step and the 6 / 7 keys' wind step.
 const RAIN_STEP: float = 0.1
 const WIND_STEP: float = 0.1
 
@@ -38,12 +39,12 @@ func _process(_delta: float) -> void:
 	text += "\nhp %d / %d%s   LV %d  ink %d / %d   scrap %d   (F4: reset progress)" % [
 		c.player.hp, c.player.max_hp, "   (god)" if Tune.god else "", Progress.level, Progress.ink,
 		Progress.ink_to_next(Progress.level), Progress.scrap]
-	text += "\ntime %02d:%02d  day %d  ×%s%s   (1 2: slower / faster)" % [int(WorldTime.hour()),
-		int(fmod(WorldTime.hour(), 1.0) * 60.0), WorldTime.day(), str(WorldTime.speed), "   (held)" if WorldTime.held() else ""]
+	text += "\ntime %02d:%02d  day %d  ×%s%s   (1 day, 2 sunset, 3 night)" % [int(WorldTime.hour()),
+		int(fmod(WorldTime.hour(), 1.0) * 60.0), WorldTime.day(), str(WorldTime.speed), "   (fixed)" if WorldTime.debug_hour >= 0.0 else ("   (held)" if WorldTime.held() else "")]
 	var rain: Rain = Rain.first(get_tree())
 	var here: Area = Area.current(c)
 	if here != null:
-		text += "\n%s   here %.2f   wind %.2f%s   (3 4 rain, 5 6 wind, 0 weather, 9 next, 8 skip phase, 7 ×10)" % [
+		text += "\n%s   here %.2f   wind %.2f%s   (4 5 rain, 6 7 wind, 0 reset, 9 next, 8 skip phase, Shift+8 ×10)" % [
 			WorldWeather.describe(), here.rain_now(), WorldWeather.wind_level(),
 			" (by hand)" if WorldWeather.debug_wind >= 0.0 else ""]
 	if rain != null and rain.intensity > 0.0 and not rain.look.is_empty():
@@ -97,18 +98,17 @@ func _unhandled_input(event: InputEvent) -> void:
 ## The weather's debug keys.
 func _weather_key(k: InputEventKey) -> void:
 	match k.physical_keycode:
-		KEY_1:  # the clock back to its normal pace
-			WorldTime.speed = 1.0
-		KEY_2:  # the clock faster
+		KEY_1, KEY_2, KEY_3:
 			if not k.echo:
-				WorldTime.speed = WorldTime.stepped_speed(WorldTime.speed, 1)
-		KEY_3, KEY_4:  # the rain by hand
+				WorldTime.debug_hour = TIME_PRESETS[k.physical_keycode - KEY_1]
+		KEY_4, KEY_5:
 			var now: float = WorldWeather.rain()
-			WorldWeather.debug_rain = clampf(snappedf(now + RAIN_STEP * (1.0 if k.physical_keycode == KEY_4 else -1.0), 0.01), 0.0, 1.0)
-		KEY_5, KEY_6:  # the wind by hand
+			WorldWeather.debug_rain = clampf(snappedf(now + RAIN_STEP * (1.0 if k.physical_keycode == KEY_5 else -1.0), 0.01), 0.0, 1.0)
+		KEY_6, KEY_7:
 			var w: float = WorldWeather.wind_level()
-			WorldWeather.debug_wind = clampf(snappedf(w + WIND_STEP * (1.0 if k.physical_keycode == KEY_6 else -1.0), 0.01), 0.0, 1.0)
+			WorldWeather.debug_wind = clampf(snappedf(w + WIND_STEP * (1.0 if k.physical_keycode == KEY_7 else -1.0), 0.01), 0.0, 1.0)
 		KEY_0:
+			WorldTime.debug_hour = -1.0
 			WorldWeather.debug_rain = -1.0
 			WorldWeather.debug_wind = -1.0
 		KEY_9:
@@ -117,10 +117,10 @@ func _weather_key(k: InputEventKey) -> void:
 				WorldWeather.next_now()
 		KEY_8:
 			if not k.echo:
-				WorldWeather.skip_phase()
-		KEY_7:
-			if not k.echo:
-				WorldWeather.speed = 1.0 if WorldWeather.speed > 1.0 else 10.0
+				if k.shift_pressed:
+					WorldWeather.speed = 1.0 if WorldWeather.speed > 1.0 else 10.0
+				else:
+					WorldWeather.skip_phase()
 
 
 func c_player_refresh() -> void:

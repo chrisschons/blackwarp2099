@@ -5,59 +5,75 @@
 
 [sub_resource type="Resource" id="iris_a"]
 script = ExtResource("2_i")
-iris_dark = Color(0.3, 0.02, 0.05, 1)
-iris_light = Color(0.95, 0.3, 0.2, 1)
+iris_dark = Color(0, 0, 0, 1)
+iris_light = Color(0, 0, 0, 1)
 at = Vector2(0, -0.48)
 size = 0.24
 
 [sub_resource type="Resource" id="iris_b"]
 script = ExtResource("2_i")
-iris_dark = Color(0.25, 0.15, 0.02, 1)
-iris_light = Color(0.98, 0.75, 0.25, 1)
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
 at = Vector2(0.48, 0)
 size = 0.21
 lag = 0.4
 
 [sub_resource type="Resource" id="iris_c"]
 script = ExtResource("2_i")
-iris_dark = Color(0.05, 0.15, 0.2, 1)
-iris_light = Color(0.4, 0.85, 0.8, 1)
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
 at = Vector2(0, 0.48)
 lag = 0.8
 
 [sub_resource type="Resource" id="iris_d"]
 script = ExtResource("2_i")
-iris_dark = Color(0.2, 0.05, 0.25, 1)
-iris_light = Color(0.8, 0.45, 0.95, 1)
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
 at = Vector2(-0.48, 0)
 size = 0.25
 lag = 0.2
 
+[sub_resource type="Resource" id="Resource_xnmhg"]
+script = ExtResource("2_i")
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
+metadata/_custom_type_script = "uid://d2w5fbe1mkgij"
+
 [resource]
 script = ExtResource("1_e")
-retina_fill = 1
-retina_scale = 260.0
 radius = 600.0
-white_color = Color(0.92, 0.88, 0.82, 1)
+white_color = Color(1, 1, 1, 1)
 rim = 0.08
 outline = 11.5
 ink_border = 46.0
+iris_size = 0.6699999999999999
 pupil_tell = 0.8
+pupil_outline = 6.0
 sight = 1100.0
 look_speed = 3.0
 saccade_every = 3.5
 saccade_size = 0.15
+pattern_mode = 4
 pattern_color = Color(0, 0, 0, 0.9647059)
+pattern_scale = 403.5
 veins_amount = 0.5
 veins_count = 16
+marble_dot = 30.0
 x_time = 0.3
 death_shake = 14.0
 death_shake_time = 1.0
 dissolve_time = 1.2
 death_camera_shake = 10.0
 death_ink = 50
-irises = Array[ExtResource("2_i")]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d")])
+irises = Array[ExtResource("2_i")]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d"), SubResource("Resource_xnmhg")])
 thresholds = PackedFloat32Array()
 orbit_speed = 1.6899999999999995
-roam = 0.85
-spread_ring = 0.48
+roam = 1.0
+roam_speed = 1.81
+spread_ring = 0.62
+retina_fill = 2
+retina_marble = 1
+retina_scale = 586.5
+retina_shared_dark = Color(0, 0, 0, 1)
+retina_shared_light = Color(1, 1, 1, 1)
+retina_outline = 12.0

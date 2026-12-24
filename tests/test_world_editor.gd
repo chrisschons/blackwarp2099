@@ -15,11 +15,11 @@ func after_test() -> void:
 func test_place_end_near_an_edge_is_an_edge_exit() -> void:
 	var e: Dictionary = WorldModel.place_end(Vector2(2400, 1200), Vector2(2390, 600))
 	assert_bool(e.door).is_false()
-	assert_that(e.exit).is_equal(Rect2(2200, 200, 200, 800))  # the whole right edge, 200 deep, 200 from the corners
+	assert_that(e.exit).is_equal(Rect2(2200, 0, 200, 1200))  # the whole right edge, 200 deep
 	assert_that(e.entrance).is_equal(Vector2(2100, 600))  # just past the band
 	assert_int(e.face).is_equal(-1)  # facing in
 	var top: Dictionary = WorldModel.place_end(Vector2(2400, 1200), Vector2(1200, 10))
-	assert_that(top.exit).is_equal(Rect2(200, 0, 2000, 200))
+	assert_that(top.exit).is_equal(Rect2(0, 0, 2400, 200))
 	assert_that(top.entrance).is_equal(Vector2(1200, 300))
 
 
@@ -149,7 +149,7 @@ func test_side_panel_edits() -> void:
 	assert_bool(x.door).is_true()
 	assert_that(x.size).is_equal(Vector2(80, 140))
 	m.set_door(&"west-room", 0, false)
-	assert_that(m.exits(&"west-room")[0].position).is_equal(Vector2(2200, 200))
+	assert_that(m.exits(&"west-room")[0].position).is_equal(Vector2(2200, 0))
 	# Pointing an exit somewhere else, and the room's own settings.
 	m.set_target(&"west-room", 0, &"west-room", &"start")
 	assert_array(m.target(&"west-room", 0)).is_equal([&"west-room", 0])
@@ -170,7 +170,7 @@ func test_moving_doors() -> void:
 	var y0: float = edge.position.y
 	m.move_exit(&"west-room", 0, edge.position + Vector2(300, 50))  # an edge exit stays filling its edge
 	assert_float(edge.position.y).is_equal(y0)
-	assert_float(edge.position.x).is_equal(200.0)
+	assert_float(edge.position.x).is_equal(0.0)
 	# A door moves anywhere inside, and its arrival point comes along.
 	m.set_door(&"west-room", 0, true)
 	var door: Exit = m.exits(&"west-room")[0]
@@ -224,11 +224,11 @@ func test_resize_snaps_and_keeps_contents() -> void:  # the map's resize handles
 
 func test_edge_exits_fill_their_edge() -> void:
 	var s: Vector2 = Vector2(2400, 1200)
-	assert_that(WorldModel.fit_edge(s, "left")).is_equal(Rect2(0, 200, 200, 800))
-	assert_that(WorldModel.fit_edge(s, "right")).is_equal(Rect2(2200, 200, 200, 800))
-	assert_that(WorldModel.fit_edge(s, "top")).is_equal(Rect2(200, 0, 2000, 200))
-	assert_that(WorldModel.fit_edge(s, "bottom")).is_equal(Rect2(200, 1000, 2000, 200))
-	assert_that(WorldModel.fit_edge(Vector2(400, 400), "left")).is_equal(Rect2(0, 100, 100, 200))  # small: a quarter
+	assert_that(WorldModel.fit_edge(s, "left")).is_equal(Rect2(0, 0, 200, 1200))
+	assert_that(WorldModel.fit_edge(s, "right")).is_equal(Rect2(2200, 0, 200, 1200))
+	assert_that(WorldModel.fit_edge(s, "top")).is_equal(Rect2(0, 0, 2400, 200))
+	assert_that(WorldModel.fit_edge(s, "bottom")).is_equal(Rect2(0, 1000, 2400, 200))
+	assert_that(WorldModel.fit_edge(Vector2(400, 400), "left")).is_equal(Rect2(0, 0, 200, 400))
 	var m: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
 	m.load_all()
 	m.new_room(&"west-room", Vector2(0, 0))
@@ -237,12 +237,12 @@ func test_edge_exits_fill_their_edge() -> void:
 	var arrive: Entrance = m.arrival_for(&"west-room", 0)
 	var ax: float = arrive.position.x
 	m.resize(&"west-room", Vector2(3000, 1600))  # stays fitted; its arrival follows the right edge
-	assert_that(m.exits(&"west-room")[0].position).is_equal(Vector2(2800, 200))
-	assert_that(m.exits(&"west-room")[0].size).is_equal(Vector2(200, 1200))
+	assert_that(m.exits(&"west-room")[0].position).is_equal(Vector2(2800, 0))
+	assert_that(m.exits(&"west-room")[0].size).is_equal(Vector2(200, 1600))
 	assert_float(arrive.position.x).is_equal(ax + 600.0)
 	m.move_edge(&"west-room", 0, Vector2(1500, 1590))  # dragged to the bottom: fills it, arrival above it
 	assert_str(m.edge_side(&"west-room", 0)).is_equal("bottom")
-	assert_that(m.exits(&"west-room")[0].position).is_equal(Vector2(200, 1400))
+	assert_that(m.exits(&"west-room")[0].position).is_equal(Vector2(0, 1400))
 	assert_that(arrive.position).is_equal(Vector2(1500, 1300))
 	m.free_rooms()
 
@@ -257,7 +257,7 @@ func test_old_edge_exits_are_fitted_on_load() -> void:
 	var again: WorldModel = WorldModel.new(DIR + "world.tres", DIR)
 	again.load_all()
 	assert_int(again.fitted).is_equal(1)
-	assert_that(again.exits(&"west-room")[0].position).is_equal(Vector2(0, 200))
+	assert_that(again.exits(&"west-room")[0].position).is_equal(Vector2.ZERO)
 	assert_bool(again.dirty.has(&"west-room")).is_true()
 	assert_str(again.undo()).is_equal("Fit edge exits")
 	assert_that(again.exits(&"west-room")[0].size).is_equal(Vector2(20, 300))
@@ -279,9 +279,9 @@ func test_draw_connections_and_delete_them() -> void:
 	# Edges: the nearest edge of each, filled.
 	var r: Dictionary = m.connect_edges(&"west-room", Vector2(2350, 300), &"east-room", Vector2(30, 900))
 	assert_int(r.replaced).is_equal(0)
-	assert_that((r.exit as Exit).position).is_equal(Vector2(2200, 200))
+	assert_that((r.exit as Exit).position).is_equal(Vector2(2200, 0))
 	var back: Exit = m.exits(&"east-room")[m.way_back(&"west-room", m.exits(&"west-room").find(r.exit))]
-	assert_that(back.position).is_equal(Vector2(0, 200))
+	assert_that(back.position).is_equal(Vector2.ZERO)
 	# Again on the same edge: the old connection there goes.
 	var r2: Dictionary = m.connect_edges(&"west-room", Vector2(2390, 600), &"east-room", Vector2(1200, 10))
 	assert_int(r2.replaced).is_equal(1)

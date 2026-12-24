@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://b7aesojkc7m2b"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
 
 [sub_resource type="Curve" id="Fade"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.28, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
@@ -10,14 +10,18 @@ point_count = 3
 [sub_resource type="Resource" id="Comet"]
 script = ExtResource("1")
 kind = 2
+alpha_over = SubResource("Fade")
 life = 0.22
 width = 25.0
 width_over = SubResource("Fade")
-alpha_over = SubResource("Fade")
 core = 0.37
 
 [sub_resource type="Resource" id="Wake"]
 script = ExtResource("1")
+has_color = true
+color = Color(0.48, 0.5, 0.62, 1)
+alpha = 0.32
+alpha_over = SubResource("Fade")
 rate = 44.0
 from = 1
 from_radius = 9.0
@@ -31,10 +35,6 @@ size = 7.0
 size_plus = 8.0
 grow = 13.0
 drag = 0.85
-alpha = 0.32
-alpha_over = SubResource("Fade")
-has_color = true
-color = Color(0.48, 0.50, 0.62, 1)
 
 [resource]
 script = ExtResource("2")

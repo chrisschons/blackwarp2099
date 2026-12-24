@@ -1163,7 +1163,8 @@ static func draw_group(n: CanvasItem, g: Dictionary) -> void:
 			continue
 		var o: float = L.outline
 		var v: Vector2 = q.v
-		streak(n, q.p + Vector2.from_angle(q.rot) * o * 0.5, q.rot, streak_length(v.length(), L.streak, size) + o * 1.5,
+		var angle: float = PI * 0.5 if L.streak_upright else q.rot
+		streak(n, q.p + Vector2.from_angle(angle) * o * 0.5, angle, streak_length(v.length(), L.streak, size) + o * 1.5,
 			size + o, Color(INK, alpha))
 	n.draw_set_transform(Vector2.ZERO)
 	for q: Dictionary in g.parts:
@@ -1201,7 +1202,8 @@ static func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: f
 		EffectLayer.Particle.STREAK:  # along its way (its last way once it stops); a dot as it slows
 			if v.length_squared() > 1.0:
 				q.rot = v.angle()
-			streak(n, p, q.rot, streak_length(v.length(), L.streak, size), size, c)
+			var angle: float = PI * 0.5 if L.streak_upright else q.rot
+			streak(n, p, angle, streak_length(v.length(), L.streak, size), size, c)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.WISP:  # a soft teardrop along its way, never shorter than twice its size
 			if v.length_squared() > 1.0:

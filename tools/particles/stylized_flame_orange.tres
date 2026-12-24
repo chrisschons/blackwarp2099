@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b1spsxnrkhan7"]
 
-[ext_resource type="Shader" path="res://tools/particles/stylized_flame.gdshader" id="1_fire"]
+[ext_resource type="Shader" uid="uid://jggvx7dpktsk" path="res://tools/particles/stylized_flame.gdshader" id="1_fire"]
 
 [sub_resource type="Gradient" id="Gradient_orange"]
 interpolation_mode = 1
@@ -12,7 +12,11 @@ gradient = SubResource("Gradient_orange")
 width = 64
 
 [resource]
-render_priority = 0
 shader = ExtResource("1_fire")
 shader_parameter/ramp = SubResource("GradientTexture1D_orange")
 shader_parameter/speed = 1.0
+shader_parameter/elapsed = 0.0
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/player_gust = Vector2(0, 0)
+shader_parameter/gust_padding = Vector2(0, 0)
+shader_parameter/wind = 0.0

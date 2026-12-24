@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://cphqjhmc3ho07"]
+
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1_l"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2_d"]
+[ext_resource type="Texture2D" uid="uid://dekp6xithbqcj" path="res://img/dust-bit.png" id="3_t"]
+
+[sub_resource type="Curve" id="Curve_in_out"]
+_data = [Vector2(0, 0), 0.0, 3.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.5, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Resource" id="Resource_dust"]
+script = ExtResource("1_l")
+alpha = 0.3
+alpha_over = SubResource("Curve_in_out")
+rate = 1.5
+from = 3
+from_size = Vector2(1400, 800)
+speed = 40.0
+speed_plus = 60.0
+life = 6.0
+life_plus = 4.0
+size = 130.0
+size_plus = 90.0
+grow = 15.0
+drag = 0.6
+wind = 1.0
+flow_strength = 30.0
+flow_scale = 0.004
+flow_speed = 0.3
+particle = 3
+texture = ExtResource("3_t")
+turn = 1
+spin = 0.4
+
+[resource]
+script = ExtResource("2_d")
+name = "Rain dust (big soft clouds behind the rain as it gets heavy; the Rain node sets its rate, box and depth)"
+color = Color(0.84, 0.86, 0.9, 1)
+loop = true
+lit = true
+layers = Array[ExtResource("1_l")]([SubResource("Resource_dust")])

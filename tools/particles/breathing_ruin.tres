@@ -1,7 +1,11 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://82qmw5r8w3nf"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
+
+[sub_resource type="Curve" id="Fade"]
+_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.12, 1), 0.0, 0.0, 1, 1, Vector2(0.6, 0.52), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
+point_count = 4
 
 [sub_resource type="Curve" id="Spread"]
 _data = [Vector2(0, 0.025), 0.0, 0.0, 1, 1, Vector2(0.16, 0.25), 0.0, 0.0, 1, 1, Vector2(0.58, 0.67), 0.0, 0.0, 1, 1, Vector2(1, 1), 0.0, 0.0, 1, 1]
@@ -11,38 +15,36 @@ point_count = 4
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.65, 0.47), 0.0, 0.0, 1, 1, Vector2(1, 0.08), 0.0, 0.0, 1, 1]
 point_count = 3
 
-[sub_resource type="Curve" id="Fade"]
-_data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.12, 1), 0.0, 0.0, 1, 1, Vector2(0.6, 0.52), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
-point_count = 4
-
 [sub_resource type="Resource" id="Front"]
 script = ExtResource("1")
 kind = 1
-radius = 440.0
-width = 9.0
-flatten = 0.81
-life = 3.35
 alpha = 0.6
-radius_over = SubResource("Spread")
-width_over = SubResource("Thinning")
 alpha_over = SubResource("Fade")
+life = 3.35
+radius = 440.0
+radius_over = SubResource("Spread")
+width = 9.0
+width_over = SubResource("Thinning")
+flatten = 0.81
 
 [sub_resource type="Resource" id="Echo"]
 script = ExtResource("1")
 kind = 1
 at = 0.51
-radius = 355.0
-width = 5.0
-flatten = 0.81
-life = 3.5
 alpha = 0.46
-radius_over = SubResource("Spread")
-width_over = SubResource("Thinning")
 alpha_over = SubResource("Fade")
+life = 3.5
+radius = 355.0
+radius_over = SubResource("Spread")
+width = 5.0
+width_over = SubResource("Thinning")
+flatten = 0.81
 
 [sub_resource type="Resource" id="DisturbedDust"]
 script = ExtResource("1")
 at = 0.19
+alpha = 0.73
+alpha_over = SubResource("Fade")
 burst = 60
 from = 3
 from_size = Vector2(270, 29)
@@ -55,15 +57,12 @@ life = 1.9
 life_plus = 1.4
 size = 0.9
 size_plus = 2.5
+drag = 0.7
 gravity = -2.0
 wind = 0.17
-drag = 0.7
-alpha = 0.73
-alpha_over = SubResource("Fade")
 
 [resource]
 script = ExtResource("2")
 name = "Breathing ruin"
 color = Color(0.69, 0.79, 0.77, 1)
-loop = false
 layers = Array[ExtResource("1")]([SubResource("Front"), SubResource("Echo"), SubResource("DisturbedDust")])

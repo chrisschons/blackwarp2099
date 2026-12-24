@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="EyeDef" format=3 uid="uid://cxvxjhe6bdxsj"]
 
 [ext_resource type="Script" uid="uid://dapcdwyuj4rik" path="res://defs/eye_def.gd" id="1_e"]
+[ext_resource type="Script" uid="uid://d2w5fbe1mkgij" path="res://defs/eye_iris.gd" id="1_pq073"]
 
 [resource]
 script = ExtResource("1_e")
@@ -8,3 +9,10 @@ radius = 40.0
 rim = 0.0
 outline = 2.0
 iris_size = 0.73
+iris_dark = Color(0, 0, 0, 1)
+iris_light = Color(0.11695006, 0.23368925, 0.2952779, 1)
+pupil_base = 0.29
+pupil_color = Color(0.5356109, 0.52022356, 0.65867424, 1)
+thresholds = PackedFloat32Array()
+retina_fill = 1
+retina_marble = 1

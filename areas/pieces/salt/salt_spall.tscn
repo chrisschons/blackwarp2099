@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/pieces/salt/salt_spall.gd" id="1_spall"]
+
+[node name="SaltSpall" type="Node2D"]
+script = ExtResource("1_spall")
+study = 4
+burst_count = 23
+seed = 19335

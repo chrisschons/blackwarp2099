@@ -705,7 +705,7 @@ static func wind_clock() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
-## The weather whose wind the hand-set wind (debug keys 5 / 6) uses when the weather's own is weaker
+## The weather whose wind the hand-set wind (debug keys 6 / 7) uses when the weather's own is weaker
 ## (clear weather has none), so the keys always blow.
 const HAND_WIND: WeatherDef = preload("res://content/weather/storm.tres")
 

@@ -1,6 +1,6 @@
 extends Control
 
-const Sample := preload("res://tools/salt_reaction_playground/salt_reaction_sample.gd")
+const Sample := preload("res://areas/pieces/salt_reaction.gd")
 const SALT_CLIFF: Texture2D = preload("res://img/salt-cliff-1.png")
 const BLUE_SALT: Texture2D = preload("res://img/blue-salt.png")
 const STUDY_ART: Array[Texture2D] = [SALT_CLIFF, BLUE_SALT, BLUE_SALT, SALT_CLIFF, SALT_CLIFF, SALT_CLIFF]

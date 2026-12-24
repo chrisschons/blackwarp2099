@@ -4,12 +4,15 @@ extends RefCounted
 ## frame (Area._process), so it stands still while the game is paused or outside any area. The
 ## hour (0–24) lives in `Progress.hour`, so it's saved and loaded with the rest. One full day every
 ## `Tune.day_minutes` real minutes (0: stopped) × `speed`; a `held` area (a town) holds it still.
-## Debug builds: 1 (ui/debug_hud.gd) sets `speed` back to 1, 2 steps it up (it runs, never jumps).
+## Debug builds: 1 / 2 / 3 hold a time preset; 0 resumes the saved clock.
 
-## × the clock's pace (debug keys 1 / 2 step it through SPEEDS; 0 stops it).
+## × the clock's pace (0 stops it).
 static var speed: float = 1.0
-## The paces the debug keys step through.
+## The supported clock speeds.
 const SPEEDS: Array[float] = [0.0, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0]
+
+## The session's fixed preview hour. A negative value follows the saved clock.
+static var debug_hour: float = -1.0
 
 static var _holder: Object
 static var _stepped: int = -1  ## the frame it last moved (one step a frame, whoever calls)
@@ -17,7 +20,7 @@ static var _stepped: int = -1  ## the frame it last moved (one step a frame, who
 
 ## The hour now, 0–24.
 static func hour() -> float:
-	return Progress.hour
+	return debug_hour if debug_hour >= 0.0 else Progress.hour
 
 
 static func set_hour(h: float) -> void:
@@ -31,12 +34,12 @@ static func day() -> int:
 
 ## The hour and days as one running number of hours (stars wheel by it without a jump at midnight).
 static func hours_total() -> float:
-	return float(Progress.day) * 24.0 + Progress.hour
+	return float(Progress.day) * 24.0 + hour()
 
 
 ## The clock goes forward to hour `h` (resting): past midnight is the next day.
 static func forward_to(h: float) -> void:
-	var now: float = hour()
+	var now: float = Progress.hour
 	h = fposmod(h, 24.0)
 	if h < now:
 		Progress.day += 1
@@ -69,10 +72,10 @@ static func advance(h: float, delta: float, minutes: float) -> float:
 	return fposmod(h + delta * 24.0 / (minutes * 60.0), 24.0)
 
 
-## Moves the clock on by `delta` real seconds, unless a held area has it.
+## Moves the clock on by `delta` real seconds, unless a held area or debug preset has it.
 static func step(delta: float) -> void:
-	if not held():
-		var h: float = hour()
+	if not held() and debug_hour < 0.0:
+		var h: float = Progress.hour
 		var next: float = advance(h, delta * speed, Tune.day_minutes)
 		Progress.day += days_passed(h, next)
 		set_hour(next)

@@ -49,6 +49,7 @@ To make a room (a one-screen interior): turn on lock_camera, set size to one scr
 Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
 script = ExtResource("1_x187n")
 id = &"biome-ocean"
+title = "Biome Ocean"
 size = Vector2(4000, 1400)
 view = 800.0
 atmosphere = SubResource("Resource_idf1s")
@@ -255,19 +256,6 @@ position = Vector2(200.00003, 360.56378)
 scale = Vector2(1.0000001, 1.0000001)
 script = ExtResource("6_md8i7")
 
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=817259605]
-position = Vector2(2300, 777)
-script = ExtResource("6_md8i7")
-id = &"from-rail"
-face = -1
-
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1149426970]
-position = Vector2(3800, 200)
-script = ExtResource("18_glx7m")
-to = &"rail"
-at = &"from-biome-ocean"
-size = Vector2(200, 1000)
-
 [node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=1095194779]
 position = Vector2(2093, 300)
 script = ExtResource("6_md8i7")
@@ -291,6 +279,18 @@ script = ExtResource("18_glx7m")
 to = &"rail-2"
 at = &"from-biome-ocean"
 door = true
+
+[node name="Entrance_from_death_valley" type="Node2D" parent="Pieces" unique_id=526542869]
+position = Vector2(300, 677)
+script = ExtResource("6_md8i7")
+id = &"from-death-valley"
+
+[node name="Exit_death_valley" type="Node2D" parent="Pieces" unique_id=520294473]
+position = Vector2(0, 200)
+script = ExtResource("18_glx7m")
+to = &"death-valley"
+at = &"from-biome-ocean-2"
+size = Vector2(200, 1000)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

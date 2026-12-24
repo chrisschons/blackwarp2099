@@ -4,17 +4,21 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core", &"rail-2", &"death-valley"])
+order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core", &"planet-core-arena", &"planet-core-2", &"rail-2", &"death-valley", &"salt-flats", &"particle-land"])
 positions = {
 &"biome-desert": Vector2(780, -16),
-&"death-valley": Vector2(1200, 700),
-&"biome-jungle": Vector2(-228, 206),
+&"biome-jungle": Vector2(-272, 366),
 &"biome-ocean": Vector2(-455, -37),
+&"death-valley": Vector2(-956, -37),
 &"down": Vector2(928, 260),
+&"particle-land": Vector2(-325, -891),
 &"planet-core": Vector2(287, 749),
-&"rail": Vector2(14, -32),
-&"rail-2": Vector2(12, 162),
+&"planet-core-2": Vector2(287, 949),
+&"planet-core-arena": Vector2(737, 749),
+&"rail": Vector2(-13, 377),
+&"rail-2": Vector2(12, -33),
 &"room": Vector2(1812, 140),
+&"salt-flats": Vector2(-1868, -37),
 &"skyway": Vector2(593, -217),
 &"the-moon": Vector2(547, -520),
 &"town": Vector2(1512, 0),
@@ -22,26 +26,6 @@ positions = {
 }
 start = &"rail"
 links = Array[Dictionary]([{
-"at": &"from-rail",
-"room": &"rail",
-"to": &"biome-desert"
-}, {
-"at": &"start",
-"room": &"rail",
-"to": &"down"
-}, {
-"at": &"from-rail",
-"room": &"rail",
-"to": &"skyway"
-}, {
-"at": &"from-rail",
-"room": &"rail",
-"to": &"biome-ocean"
-}, {
-"at": &"from-biome-desert",
-"room": &"biome-desert",
-"to": &"rail"
-}, {
 "at": &"from-biome-desert",
 "room": &"biome-desert",
 "to": &"wave"
@@ -49,6 +33,14 @@ links = Array[Dictionary]([{
 "at": &"from-biome-desert",
 "room": &"biome-desert",
 "to": &"skyway"
+}, {
+"at": &"from-biome-desert",
+"room": &"biome-desert",
+"to": &"rail-2"
+}, {
+"at": &"from-biome-desert",
+"room": &"biome-desert",
+"to": &"down"
 }, {
 "at": &"from-wave",
 "room": &"wave",
@@ -74,13 +66,9 @@ links = Array[Dictionary]([{
 "room": &"room",
 "to": &"town"
 }, {
-"at": &"start",
+"at": &"from-down",
 "room": &"down",
-"to": &"rail"
-}, {
-"at": &"from-skyway",
-"room": &"skyway",
-"to": &"rail"
+"to": &"biome-desert"
 }, {
 "at": &"from-skyway-2",
 "room": &"skyway",
@@ -100,15 +88,19 @@ links = Array[Dictionary]([{
 }, {
 "at": &"from-skyway",
 "room": &"skyway",
-"to": &"planet-core"
+"to": &"planet-core-arena"
+}, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"rail-2"
+}, {
+"at": &"from-skyway",
+"room": &"skyway",
+"to": &"death-valley"
 }, {
 "at": &"from-the-moon",
 "room": &"the-moon",
 "to": &"skyway"
-}, {
-"at": &"from-biome-ocean",
-"room": &"biome-ocean",
-"to": &"rail"
 }, {
 "at": &"from-biome-ocean",
 "room": &"biome-ocean",
@@ -118,11 +110,39 @@ links = Array[Dictionary]([{
 "room": &"biome-ocean",
 "to": &"rail-2"
 }, {
+"at": &"from-biome-ocean-2",
+"room": &"biome-ocean",
+"to": &"death-valley"
+}, {
 "at": &"from-planet-core",
 "room": &"planet-core",
 "to": &"skyway"
 }, {
+"at": &"from-planet-core",
+"room": &"planet-core-arena",
+"to": &"skyway"
+}, {
+"at": &"from-planet-core",
+"room": &"planet-core-2",
+"to": &"skyway"
+}, {
 "at": &"from-rail-2",
 "room": &"rail-2",
+"to": &"biome-ocean"
+}, {
+"at": &"from-rail-2",
+"room": &"rail-2",
+"to": &"biome-desert"
+}, {
+"at": &"from-rail-2",
+"room": &"rail-2",
+"to": &"skyway"
+}, {
+"at": &"from-death-valley",
+"room": &"death-valley",
+"to": &"skyway"
+}, {
+"at": &"from-death-valley",
+"room": &"death-valley",
 "to": &"biome-ocean"
 }])

@@ -11,7 +11,7 @@ const LIGHTNING_PANEL := Vector2(848, 663)
 const CORKSCREW_PANEL := Vector2(68, 190)
 const FAN_PANEL := Vector2(458, 190)
 const PULSING_PANEL := Vector2(848, 663)
-const OUTLINED_SMOKE_SHADER := preload("res://tools/ink_smoke_lightning/outlined_smoke.gdshader")
+const OUTLINED_SMOKE_SHADER := preload("res://fx/outlined_smoke.gdshader")
 const PAPER := Color("#ded8c8")
 const INK := Color("#202331")
 const DARK := Color("#171f2b")
@@ -81,7 +81,7 @@ func _ready() -> void:
 	})
 	_add_study(FAN_PANEL, {
 		"radius_range": Vector2(0.025, 0.24), "spread_height": 0.98, "sway_scale": 0.20,
-		"fade_start": 0.82
+		"fade_center": 0.82
 	})
 	_add_study(PULSING_PANEL, {
 		"radius_range": Vector2(0.052, 0.091), "lobe_strength": 0.13,
@@ -94,7 +94,7 @@ func _ready() -> void:
 		_set_tuned_parameter("sway", value)
 	)
 	_add_smoke_slider("Fade start", 935.0, 0.0, 0.98, 0.66, "%", func(value: float) -> void:
-		_set_tuned_parameter("fade_start", value)
+		_set_tuned_parameter("fade_center", value)
 	)
 	_update_view()
 	_set_width_variation(_width.value)

@@ -12,17 +12,36 @@
 [ext_resource type="Resource" uid="uid://cxvxjhe6bdxsj" path="res://content/eyes/basic.tres" id="9_eyem"]
 [ext_resource type="Resource" path="res://content/eyes/basic_small.tres" id="10_eyes"]
 [ext_resource type="Resource" path="res://content/eyes/basic_big.tres" id="11_eyeb"]
-[ext_resource type="Resource" path="res://content/eyes/bloodshot.tres" id="12_blood"]
-[ext_resource type="Resource" path="res://content/eyes/printed.tres" id="13_print"]
-[ext_resource type="Resource" path="res://content/eyes/starfield.tres" id="14_stars"]
-[ext_resource type="Resource" path="res://content/eyes/marbled.tres" id="15_marb"]
+[ext_resource type="Resource" uid="uid://bva1os068ha82" path="res://content/eyes/bloodshot.tres" id="12_blood"]
+[ext_resource type="Resource" uid="uid://c63qanm2uksus" path="res://content/eyes/printed.tres" id="13_print"]
+[ext_resource type="Resource" uid="uid://dfjgbl10jbfnw" path="res://content/eyes/starfield.tres" id="14_stars"]
+[ext_resource type="Script" uid="uid://d2w5fbe1mkgij" path="res://defs/eye_iris.gd" id="15_176js"]
+[ext_resource type="Resource" uid="uid://dneih5js0un4c" path="res://content/eyes/marbled.tres" id="15_marb"]
+[ext_resource type="Script" uid="uid://dapcdwyuj4rik" path="res://defs/eye_def.gd" id="16_nl5yo"]
 [ext_resource type="Resource" path="res://content/eyes/shy.tres" id="16_shy"]
 [ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="17_enemy"]
 [ext_resource type="Resource" uid="uid://bm6bpsv0ff3o6" path="res://content/enemies/watcher.tres" id="18_watch"]
 [ext_resource type="Resource" uid="uid://cu38aucxitd5p" path="res://content/enemies/eye_boss.tres" id="19_boss"]
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="19_nl5yo"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_8xg5m")
+
+[sub_resource type="Resource" id="Resource_1c3bh"]
+script = ExtResource("16_nl5yo")
+radius = 40.0
+rim = 0.0
+pattern_mode = 6
+pattern_color = Color(0, 0, 0, 1)
+pattern_scale = 75.0
+pattern_follows_look = 0.75
+topo_lines = 15.0
+topo_width_max = 2.7
+marble_style = 3
+marble_threshold = 0.0
+marble_lines = 9.5
+marble_line_width = 2.25
+thresholds = PackedFloat32Array()
 
 [node name="death_valley" type="Node2D" unique_id=1343575783]
 script = ExtResource("1_hcgcv")
@@ -48,12 +67,28 @@ script = ExtResource("4_t8ldf")
 z_index = -199
 script = ExtResource("4_t8ldf")
 
+[node name="-400" type="Node2D" parent="Layers" unique_id=895529248]
+script = ExtResource("4_t8ldf")
+metadata/_custom_type_script = "uid://dp8sd4s1xi2he"
+
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
 script = ExtResource("4_t8ldf")
 
 [node name="EyeFar" type="Node2D" parent="Layers/-300" unique_id=900000007]
-position = Vector2(1150, 300)
+position = Vector2(1233, 349)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
+[node name="EyeFar2" type="Node2D" parent="Layers/-300" unique_id=2050433450]
+position = Vector2(1382, 353)
+scale = Vector2(0.99999994, 0.99999994)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
+[node name="EyeFar3" type="Node2D" parent="Layers/-300" unique_id=1588610959]
+position = Vector2(1302.024, 289.86108)
+scale = Vector2(0.99999994, 0.99999994)
 script = ExtResource("8_eye")
 def = ExtResource("9_eyem")
 
@@ -96,12 +131,48 @@ script = ExtResource("8_eye")
 def = ExtResource("10_eyes")
 
 [node name="EyeMedium1" type="Node2D" parent="Layers/0 play" unique_id=900000004]
-position = Vector2(1169.1898, 554.492)
+position = Vector2(1273, 506)
 script = ExtResource("8_eye")
 def = ExtResource("9_eyem")
 
 [node name="EyeMedium2" type="Node2D" parent="Layers/0 play" unique_id=900000005]
 position = Vector2(1300, 420)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
+[node name="EyeSmall4" type="Node2D" parent="Layers/0 play" unique_id=600623382]
+position = Vector2(1422.9381, 560.6535)
+scale = Vector2(0.99999994, 0.99999994)
+script = ExtResource("8_eye")
+def = ExtResource("10_eyes")
+
+[node name="EyeSmall5" type="Node2D" parent="Layers/0 play" unique_id=397784013]
+position = Vector2(1480.8815, 673.5358)
+scale = Vector2(0.99999994, 0.99999994)
+script = ExtResource("8_eye")
+def = ExtResource("10_eyes")
+
+[node name="EyeMedium3" type="Node2D" parent="Layers/0 play" unique_id=1063753376]
+position = Vector2(1411.1279, 648.14545)
+scale = Vector2(0.99999994, 0.99999994)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
+[node name="EyeMedium4" type="Node2D" parent="Layers/0 play" unique_id=1835870635]
+position = Vector2(1401.9802, 402.10806)
+scale = Vector2(0.99999994, 0.99999994)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
+[node name="EyeMedium5" type="Node2D" parent="Layers/0 play" unique_id=916337099]
+position = Vector2(1358.9296, 449.4648)
+scale = Vector2(0.99999994, 0.99999994)
+script = ExtResource("8_eye")
+def = ExtResource("9_eyem")
+
+[node name="EyeMedium6" type="Node2D" parent="Layers/0 play" unique_id=515116415]
+position = Vector2(1322.0043, 338.96912)
+scale = Vector2(0.99999994, 0.99999994)
 script = ExtResource("8_eye")
 def = ExtResource("9_eyem")
 
@@ -129,6 +200,11 @@ def = ExtResource("14_stars")
 position = Vector2(2450, 880)
 script = ExtResource("8_eye")
 def = ExtResource("15_marb")
+
+[node name="EyeMarbled2" type="Node2D" parent="Layers/0 play" unique_id=1453305246]
+position = Vector2(2579.7307, 860.42523)
+script = ExtResource("8_eye")
+def = SubResource("Resource_1c3bh")
 
 [node name="EyeShy1" type="Node2D" parent="Layers/0 play" unique_id=900000105]
 position = Vector2(1050, 1080)
@@ -158,6 +234,37 @@ script = ExtResource("4_t8ldf")
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=891041258]
 position = Vector2(200, 600)
 script = ExtResource("6_aqer3")
+
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=1667418154]
+position = Vector2(2519, 300)
+script = ExtResource("6_aqer3")
+id = &"from-skyway"
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=807117940]
+position = Vector2(200, 0)
+script = ExtResource("19_nl5yo")
+to = &"skyway"
+at = &"from-death-valley"
+size = Vector2(4000, 200)
+
+[node name="Entrance_from_biome_ocean" type="Node2D" parent="Pieces" unique_id=1905378081]
+position = Vector2(4100, 586)
+script = ExtResource("6_aqer3")
+id = &"from-biome-ocean"
+face = -1
+
+[node name="Entrance_from_biome_ocean_2" type="Node2D" parent="Pieces" unique_id=319020276]
+position = Vector2(4100, 672)
+script = ExtResource("6_aqer3")
+id = &"from-biome-ocean-2"
+face = -1
+
+[node name="Exit_biome_ocean" type="Node2D" parent="Pieces" unique_id=1159747289]
+position = Vector2(4200, 200)
+script = ExtResource("19_nl5yo")
+to = &"biome-ocean"
+at = &"from-death-valley"
+size = Vector2(200, 800)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

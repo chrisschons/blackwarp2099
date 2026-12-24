@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="brain"]
 script = ExtResource("2_b")
+apart = 76.0
 speed = 300.0
 sight = 600.0
 
@@ -15,7 +16,7 @@ name = "Swarmer eye"
 color = Color(1, 0.61, 0.82, 1)
 eye = ExtResource("3_e")
 hp = 1.5
-radius = 7.0
+radius = 20.0
 mass = 0.3
 respawn = 2.0
 touch_damage = 1.0

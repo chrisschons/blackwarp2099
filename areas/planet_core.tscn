@@ -35,7 +35,7 @@ look = 3
 metadata/_custom_type_script = "uid://jubnqqo6064j"
 
 [sub_resource type="Resource" id="Resource_f1s88"]
-resource_name = "::Resource_hkmpa ×1, 0 s–end"
+resource_name = "planet_core ×1, 0 s–end"
 script = ExtResource("18_b1au7")
 enemy = SubResource("Resource_hkmpa")
 metadata/_custom_type_script = "uid://c4dvgsde4wqrk"

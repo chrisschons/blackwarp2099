@@ -79,18 +79,6 @@ script = ExtResource("4_42d45")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
 
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=862371683]
-position = Vector2(1065, 339)
-script = ExtResource("6_s6py8")
-id = &"from-rail"
-
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=592797307]
-position = Vector2(1031, 447)
-script = ExtResource("8_irql0")
-to = &"rail"
-at = &"from-skyway"
-door = true
-
 [node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=495996428]
 position = Vector2(1574, 323)
 script = ExtResource("6_s6py8")
@@ -109,11 +97,11 @@ script = ExtResource("6_s6py8")
 id = &"from-the-moon"
 
 [node name="Exit_the_moon" type="Node2D" parent="Pieces" unique_id=347975006]
-position = Vector2(200, 0)
 script = ExtResource("8_irql0")
 to = &"the-moon"
 at = &"from-skyway"
-size = Vector2(2400, 175)
+size = Vector2(2800, 200)
+side = "top"
 
 [node name="Entrance_from_town" type="Node2D" parent="Pieces" unique_id=1987872489]
 position = Vector2(2236, 395)
@@ -128,12 +116,12 @@ at = &"from-skyway"
 door = true
 
 [node name="Entrance_from_biome_ocean" type="Node2D" parent="Pieces" unique_id=868658555]
-position = Vector2(215, 327)
+position = Vector2(310, 357)
 script = ExtResource("6_s6py8")
 id = &"from-biome-ocean"
 
 [node name="Exit_biome_ocean" type="Node2D" parent="Pieces" unique_id=476529865]
-position = Vector2(567, 445)
+position = Vector2(662, 475)
 script = ExtResource("8_irql0")
 to = &"biome-ocean"
 at = &"from-skyway"
@@ -148,7 +136,7 @@ parallax = 0.0
 [node name="Exit_planet_core" type="Node2D" parent="Pieces" unique_id=420815011]
 position = Vector2(2430, 280)
 script = ExtResource("8_irql0")
-to = &"planet-core"
+to = &"planet-core-arena"
 at = &"from-skyway"
 door = true
 
@@ -156,6 +144,30 @@ door = true
 position = Vector2(2300, 350)
 script = ExtResource("6_s6py8")
 id = &"from-planet-core"
+
+[node name="Entrance_from_rail_2" type="Node2D" parent="Pieces" unique_id=1188606193]
+position = Vector2(1049, 365)
+script = ExtResource("6_s6py8")
+id = &"from-rail-2"
+
+[node name="Exit_rail_2" type="Node2D" parent="Pieces" unique_id=2069534822]
+position = Vector2(1126, 483)
+script = ExtResource("8_irql0")
+to = &"rail-2"
+at = &"from-skyway"
+door = true
+
+[node name="Entrance_from_death_valley" type="Node2D" parent="Pieces" unique_id=2010772247]
+position = Vector2(7, 298)
+script = ExtResource("6_s6py8")
+id = &"from-death-valley"
+
+[node name="Exit_death_valley" type="Node2D" parent="Pieces" unique_id=1096699440]
+position = Vector2(205, 416)
+script = ExtResource("8_irql0")
+to = &"death-valley"
+at = &"from-skyway"
+door = true
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 

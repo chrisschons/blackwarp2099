@@ -2960,6 +2960,55 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Each band now has a level base that runs edge to edge. The lobes above it still drift and change shape.
 - The sky stars have fixed positions. The small moon moves sideways with the day clock and carries a wide patch of dimmer stars across the field.
 
+## Tentacle demo: live arms
+
+- **`tools/tentacle_demo/tentacle_demo.tscn`** (F6): one screen, 10 live tentacles, after [Smitner Studio's Tentacle Arm showcase](https://github.com/Smitner-Studio/tentacle-arm-showcase) (MIT, license beside the scene). Nothing existing was changed.
+- **`TentacleArm`** (`areas/pieces/tentacle_arm.gd`) + **`TentacleDef`** (`defs/tentacle_def.gd`). `InkTendril` is a mesh built once; this solves every joint each frame (FABRIK, a bend limit, momentum, a wave laid on top), so it can reach, coil and be hit. It sizes you up, rears back (a hot pulse runs up it), lunges, loses interest; shot, it curls up; out of hp it shoots into its hole and regrows.
+- **Drawing** (`fx/tentacle.gdshader`): one MultiMesh per arm. Looks: ink rings, flat flesh, printed halftone, all black. Any of them can have an uneven width (`vary`, `vary_count`; the arm's `seed` picks its swells). No suckers: if they come, they'll be sprites that ride on the arm without deforming, like the eyes. Optional halftone shadow. Eyes are `Eye` nodes.
+- **Hits:** `TentacleTarget`, an `Enemy` whose `parts` follow the joints, so shots, blasts and statuses work.
+- **Cost:** about 2 ms a frame for all 10 (solving and filling, measured on a Linux test machine).
+- **Try:** T (follow you / mouse / nobody), E and Q (eyes), V (joints), H (panel). The panel edits copies; save numbers in the `.tres` files beside the scene. In the editor, set an arm's Target Node and drag that node.
+- **Found, not changed:** `show_hud` off does nothing in areas that use `game/play.tscn` (`ui/hud.gd` expects the Area to be Combat's direct parent).
+- **Next:** Chris plays it. Then maybe an enemy or boss made of these, or the Tentacles special drawn with them.
+
+## Vine and wire comparison
+
+- Open `tools/vine_wire_test/vine_wire_test.tscn` and press F6. Drag the green handle to compare the vine's delayed reach and traveling wave with the wire's pinned ends and gravity-driven sag. Press R to reset.
+- The headless check exercised dragging, release, reset, and both chains' endpoints. Next, play the comparison and tune the motion by eye.
+
+## Ink, smoke, and lightning comparison
+
+- Open `tools/ink_smoke_lightning/ink_smoke_lightning.tscn` and press F6. The three panels show a pressure-varied ink stroke, a widening smoke column, and a branching arc between two fixed points. Adjust Width variation, use Pause to inspect a frame, or use Strike to generate another arc.
+- Headless checks covered the width control, pause and resume, strike timing, and fixed arc endpoints. Next, play the demo and tune the presets by eye.
+
+## Outlined smoke
+
+- Open the ink, smoke, and lightning demo and compare both smoke columns. The new column has a flat blue-gray fill and a black outline that fades with the tip. The Width variation slider and Pause apply to both columns.
+
+## Billowy and steady-width smoke
+
+- The effects demo now shows two more flat-color smoke columns with black outlines and soft tip fades. Compare the large rolling lobes of Billowy smoke with Steady-width smoke, which sways with very little change in thickness. Both use the existing pause and width controls.
+
+## Smoke controls and studies
+
+- The effects demo opens on Smoke studies. Rise speed, Sway, and Fade start adjust Billowy and Steady-width together. Fade start is measured from the base, and 0× rise holds the current shape. Compare against the new Corkscrew, Fanning, and Pulsing presets.
+- Use Show ink, smoke, and lightning to return to the original comparison. Headless checks exercised slider scope, pause, rise speed, and both views.
+
+## Ink, vine, and new effect studies
+
+- Open `tools/effect_studies/effect_studies.tscn` with F6. The gallery has three ink treatments, three vine motions, and six new effects. Use Speed, Variation, Pause, and Reset to compare them, and drag the ring in Reach to move the vine's target.
+- Headless checks exercised the three tabs, variation extremes, vine dragging, pause, and reset. Next, play the gallery and pick the effects to develop further.
+
+## Energy and material effect studies
+
+- The effect studies gallery now has Energy and Materials tabs with six studies each. Use the existing Speed, Variation, Pause, and Reset controls to compare them.
+- Headless checks exercised all five tabs and variation extremes. Next, play the two new tabs and pick effects to develop further.
+
+## Layered line studies
+
+- Open `tools/line_studies/line_studies.tscn` with F6. Nine line-only studies compare organic tangles, webs, and membranes with mechanical weaves and energy networks. Layers, Bend, and Speed apply across the scene.
+- Headless checks exercised all nine studies at the layer and bend extremes and checked speed, pause, and reset. Next, try the scene in the editor and pick the line treatments to develop further.
+
 ## Salt reaction playground
 
 - Open `tools/salt_reaction_playground/salt_reaction_playground.tscn` and press F6. Compare surface crystals that pop into dust with faster pockets behind translucent salt. The other studies show traveling veins, expanding rings, falling chips, and upward dust.
@@ -3000,3 +3049,16 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 ## Salt reaction draw order
 
 - Active Interior draws its particles behind the translucent salt sprite. All five other studies draw their particles over the sprite.
+
+## Area refinements
+
+- The three blue-salt crystals in Salt Flats use an unshaded material. Connected edges emit cool motes that brighten as you approach. Their trigger spans the full edge and reaches 200 units inward, with top and bottom exits taking priority at corners.
+- In Particle Land, boost past any of the sample flames to see a stronger, lingering gust, or fly through a smoke plume to cut a rounded gap into the plume. The cut keeps the smoke fill and outline, and the edges slowly reconnect.
+- Take the core tear in Skyway or choose Planet core arena from F8. The new arena uses three Line2Ds per tendril behind combat and runs a 65-second spawning phase. The original Planet core is still in F8 for comparison. Next review the visual tuning and wave difficulty in play.
+
+## Planet core 2: Line2D tendrils
+
+- Pick `planet-core-2` in F8 (`areas/planet_core_2.tscn`). It's the planet core with the same seed, layout, motion, solids, tendril targets and waves, ink and blobs, but each tendril is drawn as three Line2Ds: the faded start far back, the back half behind the play layer, and the front half over the player. The lines are plain ink with no outline. Their width comes from the shapes' radii and billows like the smoke column, with waves of swelling and pinching rolling out from the core. Skyway's core tear still goes to the arena.
+- The new `drawing` setting on CoreField switches between Shapes and Lines (`areas/pieces/ink_line.gd`, `fx/ink_line.gdshader`). Take 2's tendrils use their own copy of the def (`content/core/ink_tendril_lines.tres`); its Lines group has the billowing settings. The lines are built once; the shader moves them and changes their width, so nothing is rebuilt per frame. Rebuilding each frame cost about 2 ms.
+- Moving solids (the tendril crossings) are now bucketed by 256 px cells, so a shot only checks the crossings near it instead of all of them every frame. This applies to both cores.
+- Measured in a Linux VM with software rendering: 200 → 134 ms a frame at the same spot. CoreField's CPU time is about the same as before (+0.3 ms). Try a fight in both cores on the Mac to compare. Next: tune the billowing by eye (variation, wave length, speed, lobes) and decide whether the end should keep scattered ink drops, which the line tapers off instead.

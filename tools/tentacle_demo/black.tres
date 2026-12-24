@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TentacleDef" format=3]
+
+[ext_resource type="Script" path="res://defs/tentacle_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+length = 560.0
+radius_root = 40.0
+radius_tip = 5.0
+taper = 1.1
+wave_size = 20.0
+wave_count = 1.4
+look = 3
+line = Color(0.043, 0.04, 0.07, 1)
+beads = 80

@@ -1,0 +1,437 @@
+[gd_scene format=3 uid="uid://cv13vx2qv4yrp"]
+
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_h8t4w"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_60orj"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_u851i"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_2tdvg"]
+[ext_resource type="Texture2D" uid="uid://uijkan7dstiy" path="res://img/salt-flats/cloud-flat-2.png" id="5_g6evu"]
+[ext_resource type="Texture2D" uid="uid://b2odikmsqnedr" path="res://img/salt-flats/salt-arch.png" id="5_k7udk"]
+[ext_resource type="Texture2D" uid="uid://dvexl553ab3ic" path="res://img/salt-flats/clouds-flat.png" id="6_4o2u0"]
+[ext_resource type="Texture2D" uid="uid://bnlpr4sy6ymu7" path="res://img/salt-flats/salt-column-2.png" id="6_baopi"]
+[ext_resource type="Texture2D" uid="uid://b6lkelm31o41j" path="res://img/salt-flats/ground-background.png" id="6_bo6be"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_k7udk"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_baopi"]
+[ext_resource type="Texture2D" uid="uid://c05ovhbod1b8t" path="res://img/big-bones.png" id="7_j7k3i"]
+[ext_resource type="Texture2D" uid="uid://18qnh2xlfwgq" path="res://img/salt-flats/salt-column.png" id="7_lvnxp"]
+[ext_resource type="Texture2D" uid="uid://dv532lkhqvnvb" path="res://img/blue-salt.png" id="8_baopi"]
+[ext_resource type="Texture2D" uid="uid://cwp5jkquvbyga" path="res://img/placeholders/scene-decor_0031_Layer-35.png" id="9_p76px"]
+[ext_resource type="Texture2D" uid="uid://gxgcrjmpnqmr" path="res://img/salt-flats/ground-foreground.png" id="9_s06nx"]
+[ext_resource type="Texture2D" uid="uid://dgu4l0y7ehure" path="res://img/salt-flats/salt-flat-bit-1.png" id="9_scw1v"]
+[ext_resource type="Texture2D" uid="uid://daavx01x5olwa" path="res://img/salt-flats/salt-flat-bit-2.png" id="10_g6evu"]
+[ext_resource type="Texture2D" uid="uid://daig5p2x8scop" path="res://img/salt-flats/salt-flat-bit-3.png" id="11_4o2u0"]
+[ext_resource type="PackedScene" uid="uid://dnhqsdj3vty0x" path="res://areas/pieces/smoke/smoke_plume.tscn" id="14_m2l35"]
+[ext_resource type="Material" uid="uid://bihgsd1y564bl" path="res://tools/particles/stylized_flame_blue.tres" id="20_r4s5y"]
+[ext_resource type="Texture2D" uid="uid://w3do03oiq4nv" path="res://img/placeholders/scene-decor_0039_Layer-43.png" id="20_vfdge"]
+[ext_resource type="Texture2D" uid="uid://dt3eb8bpguvcu" path="res://img/shrine-6.png" id="20_xt02d"]
+[ext_resource type="Script" uid="uid://g78ui2ihdenc" path="res://areas/color_rect.gd" id="21_m2l35"]
+[ext_resource type="Texture2D" uid="uid://c4ymqxrcdlj56" path="res://img/salt-flats/fore-salt-cliff-2.png" id="27_1q2lb"]
+[ext_resource type="Texture2D" uid="uid://bny8o1ghsa4ax" path="res://img/shrine-5.png" id="27_vfdge"]
+[ext_resource type="Texture2D" uid="uid://bw48edkwxvxe0" path="res://img/salt-flats/fore-salt-cliff-3.png" id="28_nx28r"]
+[ext_resource type="Texture2D" uid="uid://8fecpu4e04ia" path="res://img/salt-flats/fore-salt-cliff-4.png" id="29_pnltl"]
+[ext_resource type="Texture2D" uid="uid://boyxto50buv65" path="res://img/salt-flats/fore-salt-cliif-1.png" id="30_7w6g1"]
+
+[sub_resource type="Resource" id="Resource_idf1s"]
+script = ExtResource("2_60orj")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_unshaded_blue_salt"]
+light_mode = 1
+
+[node name="salt_flats" type="Node2D" unique_id=1343575783]
+editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200).
+Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
+script = ExtResource("1_h8t4w")
+id = &"salt-flats"
+title = "salt-flats"
+size = Vector2(8000, 1500)
+view = 850.0
+atmosphere = SubResource("Resource_idf1s")
+
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
+layer = -10
+script = ExtResource("3_u851i")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+open_sky = true
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
+z_index = -1000
+script = ExtResource("4_2tdvg")
+
+[node name="-900" type="Node2D" parent="Layers" unique_id=939952000]
+z_index = -900
+script = ExtResource("4_2tdvg")
+metadata/_custom_type_script = "uid://dp8sd4s1xi2he"
+
+[node name="CloudsFlat" type="Sprite2D" parent="Layers/-900" unique_id=1374843247]
+position = Vector2(6911, 1409)
+rotation = -3.1415925
+scale = Vector2(2.2142227, 1.0980406)
+texture = ExtResource("6_4o2u0")
+
+[node name="BigBones2" type="Sprite2D" parent="Layers/-900" unique_id=1664469111]
+position = Vector2(6658.9995, 1455)
+rotation = 1.3788102
+scale = Vector2(0.19376798, 0.25867492)
+texture = ExtResource("7_j7k3i")
+
+[node name="BigBones" type="Sprite2D" parent="Layers/-900" unique_id=779361956]
+position = Vector2(5734, 1656)
+rotation = -1.919862
+scale = Vector2(0.2605545, 0.34783304)
+texture = ExtResource("7_j7k3i")
+
+[node name="-801" type="Node2D" parent="Layers" unique_id=1870841357]
+z_index = -800
+script = ExtResource("4_2tdvg")
+metadata/_custom_type_script = "uid://dp8sd4s1xi2he"
+
+[node name="CloudFlat2" type="Sprite2D" parent="Layers/-801" unique_id=1056823967]
+position = Vector2(6151.875, 972.24994)
+scale = Vector2(1.332314, 0.53431374)
+texture = ExtResource("5_g6evu")
+
+[node name="CloudFlat3" type="Sprite2D" parent="Layers/-801" unique_id=1975271651]
+position = Vector2(1538, 1497.0001)
+scale = Vector2(1.332314, 0.53431374)
+texture = ExtResource("5_g6evu")
+
+[node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
+z_index = -600
+script = ExtResource("4_2tdvg")
+
+[node name="GroundBackground" type="Sprite2D" parent="Layers/-600" unique_id=900478811]
+position = Vector2(6590.9995, 1345)
+scale = Vector2(0.7345828, 0.7345828)
+texture = ExtResource("6_bo6be")
+
+[node name="GroundBackground2" type="Sprite2D" parent="Layers/-600" unique_id=951981329]
+position = Vector2(3770.9998, 1341)
+scale = Vector2(0.7345828, 0.7345828)
+texture = ExtResource("6_bo6be")
+
+[node name="GroundBackground3" type="Sprite2D" parent="Layers/-600" unique_id=1228042572]
+position = Vector2(1217.9998, 1350.9999)
+scale = Vector2(0.7345827, 0.7345827)
+texture = ExtResource("6_bo6be")
+
+[node name="SaltColumn3" type="Sprite2D" parent="Layers/-600" unique_id=1366440550]
+position = Vector2(277.37354, 546.4885)
+scale = Vector2(0.7007953, 0.6985261)
+texture = ExtResource("6_baopi")
+
+[node name="SaltArch2" type="Sprite2D" parent="Layers/-600" unique_id=968105681]
+position = Vector2(6178.708, 597.9662)
+rotation = 3.1415925
+scale = Vector2(0.69422793, -0.69422793)
+texture = ExtResource("5_k7udk")
+
+[node name="CloudsFlat" type="Sprite2D" parent="Layers/-600" unique_id=1893744889]
+self_modulate = Color(1, 1, 1, 0.76862746)
+position = Vector2(6599.6665, 1054.5139)
+rotation = -3.1415925
+scale = Vector2(0.97756773, 0.47412494)
+texture = ExtResource("6_4o2u0")
+
+[node name="SaltArch" type="Sprite2D" parent="Layers/-600" unique_id=2024065710]
+position = Vector2(4258.0005, 550.0938)
+scale = Vector2(0.7417642, 0.73936236)
+texture = ExtResource("5_k7udk")
+
+[node name="SaltFlatBit1" type="Sprite2D" parent="Layers/-600" unique_id=1253310988]
+position = Vector2(3604.9998, 1108)
+scale = Vector2(0.99999994, 0.99999994)
+texture = ExtResource("9_scw1v")
+
+[node name="SaltFlatBit2" type="Sprite2D" parent="Layers/-600" unique_id=1355442978]
+position = Vector2(754.99994, 1173)
+scale = Vector2(0.8374999, 0.8374999)
+texture = ExtResource("10_g6evu")
+
+[node name="SaltFlatBit3" type="Sprite2D" parent="Layers/-600" unique_id=1397085982]
+position = Vector2(1252.9999, 1100)
+scale = Vector2(0.99999994, 0.99999994)
+texture = ExtResource("11_4o2u0")
+
+[node name="-500" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -500
+script = ExtResource("4_2tdvg")
+
+[node name="SceneDecor0031Layer36" type="Sprite2D" parent="Layers/-500" unique_id=1905860209]
+position = Vector2(7219.81, 1436.1614)
+rotation = -1.0471976
+scale = Vector2(1.4121786, 1.4076062)
+texture = ExtResource("9_p76px")
+
+[node name="SceneDecor0031Layer37" type="Sprite2D" parent="Layers/-500" unique_id=1534508819]
+position = Vector2(7959.4517, 1354.2897)
+rotation = 1.5707964
+scale = Vector2(1.4121785, 1.4076061)
+texture = ExtResource("9_p76px")
+
+[node name="SceneDecor0031Layer35" type="Sprite2D" parent="Layers/-500" unique_id=748765647]
+position = Vector2(7622, 1267)
+scale = Vector2(1.4121786, 1.4076062)
+texture = ExtResource("9_p76px")
+
+[node name="SmokePlume2" parent="Layers/-500" unique_id=1740159564 instance=ExtResource("14_m2l35")]
+position = Vector2(5690.1563, 1414.9684)
+scale = Vector2(0.9999999, 0.9999999)
+style = 1
+plume_size = Vector2(500, 1500)
+smoke_color = Color(0, 0.9254902, 0.91764706, 0.7137255)
+
+[node name="SmokePlume3" parent="Layers/-500" unique_id=1860248246 instance=ExtResource("14_m2l35")]
+position = Vector2(487, 1414.9684)
+scale = Vector2(0.9999999, 0.9999999)
+style = 1
+plume_size = Vector2(500, 1500)
+smoke_color = Color(0, 0.9254902, 0.91764706, 0.7137255)
+
+[node name="SmokePlume4" parent="Layers/-500" unique_id=943186003 instance=ExtResource("14_m2l35")]
+position = Vector2(2774, 1414.9684)
+scale = Vector2(0.9999999, 0.9999999)
+style = 1
+plume_size = Vector2(500, 1500)
+smoke_color = Color(0, 0.9254902, 0.91764706, 0.7137255)
+
+[node name="BlueSalt3" type="Sprite2D" parent="Layers/-500" unique_id=310817585]
+material = SubResource("CanvasItemMaterial_unshaded_blue_salt")
+position = Vector2(203.00006, 1173.0002)
+scale = Vector2(0.9669948, 0.96699476)
+texture = ExtResource("8_baopi")
+
+[node name="-301" type="Node2D" parent="Layers" unique_id=848259847]
+z_index = -301
+script = ExtResource("4_2tdvg")
+
+[node name="GroundForeground" type="Sprite2D" parent="Layers/-301" unique_id=345427705]
+position = Vector2(6449.9995, 1421)
+scale = Vector2(0.6809744, 0.6809745)
+texture = ExtResource("9_s06nx")
+
+[node name="GroundForeground5" type="Sprite2D" parent="Layers/-301" unique_id=1406659430]
+position = Vector2(8796.285, 1421)
+scale = Vector2(0.6809744, 0.6809745)
+texture = ExtResource("9_s06nx")
+
+[node name="GroundForeground4" type="Sprite2D" parent="Layers/-301" unique_id=2075550773]
+position = Vector2(9062.999, 1931.9999)
+scale = Vector2(0.6809744, 0.6809745)
+texture = ExtResource("9_s06nx")
+
+[node name="GroundForeground2" type="Sprite2D" parent="Layers/-301" unique_id=1202436068]
+position = Vector2(3842, 1431)
+scale = Vector2(0.6809744, 0.6809745)
+texture = ExtResource("9_s06nx")
+
+[node name="GroundForeground3" type="Sprite2D" parent="Layers/-301" unique_id=913648695]
+position = Vector2(1232, 1412)
+scale = Vector2(0.6809744, 0.6809745)
+texture = ExtResource("9_s06nx")
+
+[node name="SaltColumn3" type="Sprite2D" parent="Layers/-301" unique_id=1898095471]
+position = Vector2(5043.0005, 691.7701)
+scale = Vector2(0.7716071, 0.76895636)
+texture = ExtResource("6_baopi")
+
+[node name="SaltColumn" type="Sprite2D" parent="Layers/-301" unique_id=1647642915]
+position = Vector2(2125.6448, 668.8395)
+scale = Vector2(0.7476294, 0.74748147)
+texture = ExtResource("7_lvnxp")
+
+[node name="SmokePlume" parent="Layers/-301" unique_id=1776060876 instance=ExtResource("14_m2l35")]
+position = Vector2(5390.8286, 1410.0227)
+scale = Vector2(0.99999994, 0.99999994)
+style = 1
+plume_size = Vector2(240, 1000)
+smoke_color = Color(0, 0.9254902, 0.91764706, 0.7137255)
+rise_speed = 0.65
+
+[node name="SaltFlatBit5" type="Sprite2D" parent="Layers/-301" unique_id=1105127898]
+position = Vector2(5379, 1417)
+scale = Vector2(1.1377351, 1.1377351)
+texture = ExtResource("10_g6evu")
+
+[node name="SaltFlatBit1" type="Sprite2D" parent="Layers/-301" unique_id=632039724]
+position = Vector2(5961.9883, 1308.3097)
+scale = Vector2(1.0154848, 1.0154849)
+texture = ExtResource("9_scw1v")
+
+[node name="SaltFlatBit4" type="Sprite2D" parent="Layers/-301" unique_id=355118834]
+position = Vector2(6115.428, 1342.0002)
+scale = Vector2(0.6327411, 0.6327412)
+texture = ExtResource("9_scw1v")
+
+[node name="SaltFlatBit2" type="Sprite2D" parent="Layers/-301" unique_id=1821789788]
+position = Vector2(534, 1316)
+scale = Vector2(0.7453165, 0.7453166)
+texture = ExtResource("10_g6evu")
+
+[node name="SaltFlatBit3" type="Sprite2D" parent="Layers/-301" unique_id=1971428899]
+position = Vector2(1005.9999, 1335.0002)
+scale = Vector2(0.8806828, 0.8806829)
+texture = ExtResource("11_4o2u0")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+script = ExtResource("4_2tdvg")
+true_depth = true
+
+[node name="SceneDecor0039Layer43" type="Sprite2D" parent="Layers/0 play" unique_id=219321351]
+position = Vector2(7319.427, 868.888)
+scale = Vector2(1.0000001, 1.0000001)
+texture = ExtResource("20_vfdge")
+
+[node name="ColorRect2" type="ColorRect" parent="Layers/0 play" unique_id=933459112]
+material = ExtResource("20_r4s5y")
+offset_left = 1037.0
+offset_top = -141.0
+offset_right = 1183.0
+offset_bottom = 580.0
+script = ExtResource("21_m2l35")
+
+[node name="Shrine6" type="Sprite2D" parent="Layers/0 play" unique_id=1109493380]
+position = Vector2(1100.0669, 651.25415)
+scale = Vector2(0.5383838, 0.5383838)
+texture = ExtResource("20_xt02d")
+
+[node name="SmokePlume2" parent="Layers/0 play" unique_id=717783979 instance=ExtResource("14_m2l35")]
+position = Vector2(6304, 1627)
+scale = Vector2(0.9999999, 0.9999999)
+style = 1
+plume_size = Vector2(330, 1600)
+smoke_color = Color(0, 0.9254902, 0.91764706, 0.7137255)
+rise_speed = 0.65
+
+[node name="SmokePlume3" parent="Layers/0 play" unique_id=1406152269 instance=ExtResource("14_m2l35")]
+position = Vector2(1211.2786, 1626.9999)
+scale = Vector2(0.9999998, 0.9999998)
+style = 1
+plume_size = Vector2(330, 1600)
+smoke_color = Color(0, 0.9254902, 0.91764706, 0.7137255)
+rise_speed = 0.65
+
+[node name="ColorRect" type="ColorRect" parent="Layers/0 play" unique_id=1560423244]
+material = ExtResource("20_r4s5y")
+offset_left = 2976.0
+offset_top = -335.0
+offset_right = 3122.0
+offset_bottom = 386.0
+script = ExtResource("21_m2l35")
+
+[node name="ForeSaltCliff2" type="Sprite2D" parent="Layers/0 play" unique_id=704989741]
+position = Vector2(6583, 956)
+texture = ExtResource("27_1q2lb")
+
+[node name="ForeSaltCliff6" type="Sprite2D" parent="Layers/0 play" unique_id=1725899865]
+position = Vector2(308.0051, 1339.75)
+scale = Vector2(1.2959183, 1.2959183)
+texture = ExtResource("28_nx28r")
+
+[node name="ForeSaltCliff3" type="Sprite2D" parent="Layers/0 play" unique_id=1636682590]
+position = Vector2(6583, 956)
+texture = ExtResource("28_nx28r")
+
+[node name="ForeSaltCliff4" type="Sprite2D" parent="Layers/0 play" unique_id=1881970904]
+position = Vector2(6583, 956)
+texture = ExtResource("29_pnltl")
+
+[node name="ForeSaltCliif1" type="Sprite2D" parent="Layers/0 play" unique_id=1768784779]
+position = Vector2(778, 1389)
+scale = Vector2(0.99999994, 0.99999994)
+texture = ExtResource("30_7w6g1")
+
+[node name="ForeSaltCliff5" type="Sprite2D" parent="Layers/0 play" unique_id=2113113693]
+position = Vector2(5638.305, 1446.2615)
+scale = Vector2(0.99999994, 0.99999994)
+texture = ExtResource("29_pnltl")
+
+[node name="ForeSaltCliff8" type="Sprite2D" parent="Layers/0 play" unique_id=829524583]
+position = Vector2(3029.563, 1323.9534)
+scale = Vector2(1.4037015, 1.4037014)
+texture = ExtResource("28_nx28r")
+
+[node name="ForeSaltCliff7" type="Sprite2D" parent="Layers/0 play" unique_id=632906732]
+position = Vector2(1409, 1394)
+scale = Vector2(0.99999994, 0.99999994)
+texture = ExtResource("27_1q2lb")
+
+[node name="ForeSaltCliif2" type="Sprite2D" parent="Layers/0 play" unique_id=1198319771]
+position = Vector2(3536.5945, 1391.3416)
+scale = Vector2(0.99999976, 0.99999976)
+texture = ExtResource("30_7w6g1")
+
+[node name="ForeSaltCliif3" type="Sprite2D" parent="Layers/0 play" unique_id=1191187948]
+position = Vector2(3536.5945, 1391.3416)
+scale = Vector2(0.99999976, 0.99999976)
+texture = ExtResource("30_7w6g1")
+
+[node name="ForeSaltCliff9" type="Sprite2D" parent="Layers/0 play" unique_id=399631868]
+position = Vector2(4169.1475, 1474.7893)
+rotation = 0.20943952
+scale = Vector2(0.99999976, 0.99999976)
+texture = ExtResource("27_1q2lb")
+
+[node name="ForeSaltCliif4" type="Sprite2D" parent="Layers/0 play" unique_id=1072388577]
+position = Vector2(6118.7373, 1415.2444)
+scale = Vector2(0.99999976, 0.99999976)
+texture = ExtResource("30_7w6g1")
+
+[node name="ForeSaltCliff10" type="Sprite2D" parent="Layers/0 play" unique_id=912898387]
+position = Vector2(6625.64, 1483.4102)
+rotation = -0.1919862
+scale = Vector2(0.9999997, 0.9999997)
+texture = ExtResource("27_1q2lb")
+
+[node name="Shrine5" type="Sprite2D" parent="Layers/0 play" unique_id=365195586]
+position = Vector2(3047.9446, 655.5477)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("27_vfdge")
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("4_2tdvg")
+
+[node name="BlueSalt" type="Sprite2D" parent="Layers/200" unique_id=1312139580]
+material = SubResource("CanvasItemMaterial_unshaded_blue_salt")
+position = Vector2(3704, 1373.0001)
+rotation = 0.03490658
+scale = Vector2(0.9999999, 0.9999999)
+texture = ExtResource("8_baopi")
+
+[node name="BlueSalt2" type="Sprite2D" parent="Layers/200" unique_id=1663341320]
+material = SubResource("CanvasItemMaterial_unshaded_blue_salt")
+position = Vector2(1915.729, 1334.376)
+scale = Vector2(1.2148876, 1.2148876)
+texture = ExtResource("8_baopi")
+
+[node name="600" type="Node2D" parent="Layers" unique_id=141837405]
+z_index = 600
+script = ExtResource("4_2tdvg")
+
+[node name="ForeSaltCliif4" type="Sprite2D" parent="Layers/600" unique_id=723576019]
+z_index = 600
+position = Vector2(69.85086, 1364.7942)
+rotation = 0.104719765
+scale = Vector2(1.0000001, 1.0000001)
+texture = ExtResource("30_7w6g1")
+
+[node name="ForeSaltCliif5" type="Sprite2D" parent="Layers/600" unique_id=966822653]
+z_index = 600
+position = Vector2(2839.6006, 1495.7451)
+rotation = 0.17453294
+scale = Vector2(1.0000001, 1.0000001)
+texture = ExtResource("30_7w6g1")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1769305850]
+position = Vector2(568, 1197)
+script = ExtResource("6_k7udk")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_baopi")]

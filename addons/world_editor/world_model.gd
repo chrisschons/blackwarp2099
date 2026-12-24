@@ -17,8 +17,7 @@ var rooms: Dictionary = {}  ## id → Area (an edit copy of its scene)
 var dirty: Dictionary = {}  ## id → true: the room changed since it was loaded or saved
 var world_dirty: bool = false
 var missing: Array[StringName] = []  ## rooms in the world whose scene is gone (dropped on load)
-## How many edge exits load_all() fitted to their edge (EDGE_DEPTH deep, EDGE_MARGIN from the
-## corners); the rooms are marked changed and Undo puts them back.
+## How many edge exits load_all() fitted to their full edge. Undo restores the saved boxes.
 var fitted: int = 0
 
 
@@ -319,8 +318,10 @@ func add_passage(a: StringName, b: StringName) -> void:
 	var eb: Dictionary = place_end(room(b).size, pb)
 	var in_b: Entrance = _add_entrance(b, unique_entrance_id(b, "from-" + String(a)), eb.entrance, eb.face)
 	var in_a: Entrance = _add_entrance(a, unique_entrance_id(a, "from-" + String(b)), ea.entrance, ea.face)
-	_add_exit(a, ea.exit, ea.door, b, in_b.id)
-	_add_exit(b, eb.exit, eb.door, a, in_a.id)
+	var xa: Exit = _add_exit(a, ea.exit, ea.door, b, in_b.id)
+	var xb: Exit = _add_exit(b, eb.exit, eb.door, a, in_a.id)
+	xa.side = ea.get("side", "auto")
+	xb.side = eb.get("side", "auto")
 
 
 ## A door in the middle of the room, leading nowhere yet.
@@ -441,6 +442,7 @@ func _set_size(id: StringName, s: Vector2) -> void:
 		if xs[i].door:
 			continue
 		var band: Rect2 = fit_edge(s, sides[i])
+		xs[i].side = sides[i]
 		xs[i].position = band.position
 		xs[i].size = band.size
 		var e: Entrance = arrivals[i]
@@ -508,7 +510,8 @@ func set_door(id: StringName, i: int, door: bool) -> void:
 		var s: Vector2 = room(id).size
 		placed = { "exit": Rect2((c - Vector2(40, 70)).clamp(Vector2.ZERO, s - Vector2(80, 140)).round(), Vector2(80, 140)) }
 	else:  # fitted to the nearest edge
-		placed = { "exit": fit_edge(room(id).size, nearest_side(room(id).size, c)) }
+		x.side = nearest_side(room(id).size, c)
+		placed = { "exit": fit_edge(room(id).size, x.side) }
 	x.position = placed.exit.position
 	x.size = placed.exit.size
 	x.door = door
@@ -547,9 +550,10 @@ func move_edge(id: StringName, i: int, p: Vector2) -> void:
 	var was: String = edge_side(id, i)
 	var side: String = nearest_side(s, p.clamp(Vector2.ZERO, s))
 	var band: Rect2 = fit_edge(s, side)
-	if x.position == band.position and x.size == band.size:
+	if side == was and x.position == band.position and x.size == band.size:
 		return
 	var arrive: Entrance = arrival_for(id, i)
+	x.side = side
 	x.position = band.position
 	x.size = band.size
 	if arrive != null and side != was:
@@ -655,7 +659,9 @@ func connect_edges(a: StringName, pa: Vector2, b: StringName, pb: Vector2) -> Di
 	var in_b: Entrance = _add_entrance(b, unique_entrance_id(b, "from-" + String(a)), eb.entrance, eb.face)
 	var in_a: Entrance = _add_entrance(a, unique_entrance_id(a, "from-" + String(b)), ea.entrance, ea.face)
 	var x: Exit = _add_exit(a, fit_edge(room(a).size, side_a), false, b, in_b.id)
-	_add_exit(b, fit_edge(room(b).size, side_b), false, a, in_a.id)
+	x.side = side_a
+	var reverse: Exit = _add_exit(b, fit_edge(room(b).size, side_b), false, a, in_a.id)
+	reverse.side = side_b
 	return { "exit": x, "replaced": replaced }
 
 
@@ -816,7 +822,7 @@ static func place_end(size: Vector2, p: Vector2) -> Dictionary:
 			side = k
 	if d[side] < snap:
 		var a: Dictionary = edge_arrival(size, side, p)
-		return { "exit": fit_edge(size, side), "door": false, "entrance": a.entrance, "face": a.face }
+		return { "exit": fit_edge(size, side), "side": side, "door": false, "entrance": a.entrance, "face": a.face }
 	var dx: float = roundf(clampf(p.x - 40.0, 0.0, w - 80.0))
 	var dy: float = roundf(clampf(p.y - 70.0, 0.0, h - 140.0))
 	return { "exit": Rect2(dx, dy, 80.0, 140.0), "door": true, "entrance": Vector2(dx + 40.0, dy + 100.0), "face": 1 }
@@ -824,39 +830,16 @@ static func place_end(size: Vector2, p: Vector2) -> Dictionary:
 
 # ---------------- edge exits ----------------
 
-## How deep an edge exit reaches into its room, and how far its ends stay from the corners (room
-## units; both shrink to a quarter of the room in small rooms).
-const EDGE_DEPTH: float = 200.0
-const EDGE_MARGIN: float = 200.0
 ## How far past an edge exit's band you arrive by default.
 const EDGE_ARRIVE: float = 100.0
 
 
-## The side of a room ("left", "right", "top", "bottom") nearest a point in it.
 static func nearest_side(size: Vector2, p: Vector2) -> String:
-	var d: Dictionary = { "left": p.x, "right": size.x - p.x, "top": p.y, "bottom": size.y - p.y }
-	var side: String = "left"
-	for k: String in d:
-		if d[k] < d[side]:
-			side = k
-	return side
+	return Exit.nearest_side(size, p)
 
 
-## An edge exit's box on a side: the whole side but EDGE_MARGIN at each end, EDGE_DEPTH deep.
 static func fit_edge(size: Vector2, side: String) -> Rect2:
-	var vertical: bool = side == "left" or side == "right"
-	var along: float = size.y if vertical else size.x
-	var across: float = size.x if vertical else size.y
-	var m: float = minf(EDGE_MARGIN, roundf(along * 0.25))
-	var d: float = minf(EDGE_DEPTH, roundf(across * 0.25))
-	match side:
-		"left":
-			return Rect2(0, m, d, along - 2.0 * m)
-		"right":
-			return Rect2(size.x - d, m, d, along - 2.0 * m)
-		"top":
-			return Rect2(m, 0, along - 2.0 * m, d)
-	return Rect2(m, size.y - d, along - 2.0 * m, d)
+	return Exit.edge_rect(size, side)
 
 
 ## Where you arrive through an edge on `side`, near p: EDGE_ARRIVE past its band, level with p
@@ -879,7 +862,7 @@ static func edge_arrival(size: Vector2, side: String, p: Vector2) -> Dictionary:
 ## Which side an exit sits on (the one nearest its middle).
 func edge_side(id: StringName, i: int) -> String:
 	var x: Exit = exits(id)[i]
-	return nearest_side(room(id).size, x.position + x.size / 2.0)
+	return x.edge_side(room(id).size, x.position)
 
 
 ## Fit every edge exit in a room to its edge; an arrival left inside the new band moves just past
@@ -897,6 +880,7 @@ func fit_edges(id: StringName) -> int:
 		if x.position == band.position and x.size == band.size:
 			continue
 		var e: Entrance = arrival_for(id, i)
+		x.side = side
 		x.position = band.position
 		x.size = band.size
 		if e != null and band.has_point(e.position):

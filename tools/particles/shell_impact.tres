@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://dwqtwpc423uq2"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
 
 [sub_resource type="Curve" id="Fade"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.28, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
@@ -14,55 +14,57 @@ point_count = 3
 [sub_resource type="Resource" id="Whiteout"]
 script = ExtResource("1")
 kind = 1
-shape = 1
-life = 0.11
-radius = 60.0
-radius_over = SubResource("Spread")
-alpha_over = SubResource("Fade")
 has_color = true
 color = Color(1, 0.99, 0.93, 1)
+alpha_over = SubResource("Fade")
+life = 0.11
+shape = 1
+radius = 60.0
+radius_over = SubResource("Spread")
 
 [sub_resource type="Resource" id="PressureRing"]
 script = ExtResource("1")
 kind = 1
+alpha_over = SubResource("Fade")
 life = 0.48
 radius = 227.0
-width = 13.0
 radius_over = SubResource("Spread")
+width = 13.0
 width_over = SubResource("Fade")
-alpha_over = SubResource("Fade")
 
 [sub_resource type="Resource" id="Echo"]
 script = ExtResource("1")
 kind = 1
 at = 0.12
-life = 0.5
-radius = 165.0
-width = 5.0
-radius_over = SubResource("Spread")
 alpha_over = SubResource("Fade")
+radius = 165.0
+radius_over = SubResource("Spread")
+width = 5.0
 
 [sub_resource type="Resource" id="Fragments"]
 script = ExtResource("1")
+alpha_over = SubResource("Fade")
 burst = 38
 aim = 1
-arc = 6.2832
 speed = 115.0
 speed_plus = 420.0
 life = 0.21
 life_plus = 0.36
 size = 1.25
 size_plus = 2.4
-gravity = 250.0
 drag = 1.3
+gravity = 250.0
 particle = 4
 streak = 0.065
 outline = 1.0
-alpha_over = SubResource("Fade")
 
 [sub_resource type="Resource" id="Smoke"]
 script = ExtResource("1")
 at = 0.075
+has_color = true
+color = Color(0.31, 0.32, 0.42, 1)
+alpha = 0.58
+alpha_over = SubResource("Fade")
 burst = 19
 from = 1
 from_radius = 24.0
@@ -74,16 +76,11 @@ life_plus = 0.7
 size = 13.0
 size_plus = 23.0
 grow = 23.0
-gravity = -26.0
 drag = 2.4
-alpha = 0.58
-alpha_over = SubResource("Fade")
-has_color = true
-color = Color(0.31, 0.32, 0.42, 1)
+gravity = -26.0
 
 [resource]
 script = ExtResource("2")
 name = "Pulse shell"
 color = Color(0.61, 0.92, 0.95, 1)
-loop = false
 layers = Array[ExtResource("1")]([SubResource("Whiteout"), SubResource("PressureRing"), SubResource("Echo"), SubResource("Fragments"), SubResource("Smoke")])

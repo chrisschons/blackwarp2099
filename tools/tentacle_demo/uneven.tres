@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TentacleDef" format=3]
+
+[ext_resource type="Script" path="res://defs/tentacle_def.gd" id="1_t"]
+
+[resource]
+script = ExtResource("1_t")
+length = 540.0
+radius_root = 34.0
+radius_tip = 13.0
+taper = 0.8
+vary = 0.6
+vary_count = 9
+wave_size = 14.0
+beads = 90
+strike_every = 3.0

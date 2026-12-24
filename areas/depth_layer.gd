@@ -56,7 +56,8 @@ static func depth_scale(z: float, d: float) -> float:
 ## This layer's scale now.
 func scale_for(view: float) -> float:
 	var z: float = z_of(depth)
-	return depth_scale(z if true_depth else z * Tune.parallax, view / VIEW_PER_Z)
+	var parallax: float = Tune.DEFAULT_PARALLAX if Engine.is_editor_hint() else Tune.parallax
+	return depth_scale(z if true_depth else z * parallax, view / VIEW_PER_Z)
 
 
 ## Places the layer for a camera centred on `center` showing `view` world units high.

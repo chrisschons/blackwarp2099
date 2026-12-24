@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://dlpfutp8pu8x6"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
 
 [sub_resource type="Curve" id="Fade"]
 _data = [Vector2(0, 1), 0.0, 0.0, 1, 1, Vector2(0.28, 0.8), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
@@ -10,10 +10,10 @@ point_count = 3
 [sub_resource type="Resource" id="Body"]
 script = ExtResource("1")
 kind = 2
+alpha_over = SubResource("Fade")
 life = 0.22
 width = 18.0
 width_over = SubResource("Fade")
-alpha_over = SubResource("Fade")
 
 [sub_resource type="Resource" id="Droplets"]
 script = ExtResource("1")
@@ -28,10 +28,10 @@ life = 0.55
 life_plus = 0.55
 size = 2.6
 size_plus = 5.3
-gravity = -26.0
-drag = 2.2
-particle = 1
 size_over = SubResource("Fade")
+drag = 2.2
+gravity = -26.0
+particle = 1
 
 [resource]
 script = ExtResource("2")

@@ -1,10 +1,26 @@
-[gd_resource type="Resource" script_class="EyeDef" format=3]
+[gd_resource type="Resource" script_class="EyeDef" format=3 uid="uid://dneih5js0un4c"]
 
-[ext_resource type="Script" path="res://defs/eye_def.gd" id="1_e"]
+[ext_resource type="Script" uid="uid://dapcdwyuj4rik" path="res://defs/eye_def.gd" id="1_e"]
+[ext_resource type="Script" uid="uid://d2w5fbe1mkgij" path="res://defs/eye_iris.gd" id="1_uvnb5"]
+[ext_resource type="Texture2D" uid="uid://gdhjjc3idnqe" path="res://img/sprites/lips.png" id="2_7whdv"]
 
 [resource]
 script = ExtResource("1_e")
 radius = 40.0
-pattern_mode = 4
-pattern_color = Color(0.45, 0.4, 0.6, 0.55)
-pattern_scale = 30.0
+rim = 0.0
+pattern_mode = 1
+pattern_texture = ExtResource("2_7whdv")
+pattern_color = Color(0, 0, 0, 1)
+pattern_scale = 51.0
+pattern_scroll = Vector2(6, 2)
+pattern_spin = 0.13999999999999968
+pattern_follows_look = 0.75
+marble_style = 3
+marble_threshold = 0.0
+marble_dot = 2.0
+marble_lines = 9.5
+marble_line_width = 2.25
+thresholds = PackedFloat32Array()
+retina_fill = null
+retina_marble = null
+retina_scale = null

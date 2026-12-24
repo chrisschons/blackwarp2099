@@ -18,6 +18,9 @@ var boxes: Array[Rect2] = []
 ## replaced whenever they move (set_live).
 var live: Array[PackedVector2Array] = []
 var live_boxes: Array[Rect2] = []
+## The moving shapes by LIVE_CELL cell: Vector2i → PackedInt32Array of indices into `live`.
+var _live_cells: Dictionary = {}
+const LIVE_CELL: float = 256.0
 var _grid: PackedByteArray = []
 var _cols: int = 0
 var _rows: int = 0
@@ -31,19 +34,33 @@ func add(poly: PackedVector2Array) -> void:
 	boxes.append(box)
 
 
-## Replaces the moving shapes.
+## Replaces the moving shapes (and buckets them by LIVE_CELL, so a test only looks at the few
+## shapes near its point: every shot asks every frame).
 func set_live(shapes: Array[PackedVector2Array]) -> void:
 	live = shapes
 	live_boxes.clear()
-	for poly: PackedVector2Array in shapes:
+	_live_cells.clear()
+	for i: int in shapes.size():
+		var poly: PackedVector2Array = shapes[i]
 		var box: Rect2 = Rect2(poly[0], Vector2.ZERO)
 		for p: Vector2 in poly:
 			box = box.expand(p)
 		live_boxes.append(box)
+		for y: int in range(floori(box.position.y / LIVE_CELL), floori(box.end.y / LIVE_CELL) + 1):
+			for x: int in range(floori(box.position.x / LIVE_CELL), floori(box.end.x / LIVE_CELL) + 1):
+				var key: Vector2i = Vector2i(x, y)
+				if not _live_cells.has(key):
+					_live_cells[key] = PackedInt32Array()
+				var list: PackedInt32Array = _live_cells[key]
+				list.append(i)
+				_live_cells[key] = list
 
 
 func _in_live(p: Vector2) -> bool:
-	for i: int in live.size():
+	var list: Variant = _live_cells.get(Vector2i(floori(p.x / LIVE_CELL), floori(p.y / LIVE_CELL)))
+	if list == null:
+		return false
+	for i: int in list as PackedInt32Array:
 		if live_boxes[i].has_point(p) and Geometry2D.is_point_in_polygon(p, live[i]):
 			return true
 	return false

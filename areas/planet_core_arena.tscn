@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/area.gd" id="1_hcgcv"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="2_8xg5m"]
+[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="3_kc8tw"]
+[ext_resource type="Script" path="res://areas/depth_layer.gd" id="4_t8ldf"]
+[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="6_aqer3"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="7_i2xbm"]
+
+[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="8_exit"]
+[ext_resource type="Script" uid="uid://bm0w6rerox7se" path="res://areas/pieces/tear.gd" id="9_tear"]
+[ext_resource type="Script" uid="uid://dqjjflmtnaguq" path="res://areas/pieces/core_globe.gd" id="16_globe"]
+[ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="16_y8agq"]
+[ext_resource type="Resource" path="res://content/music/shadow_mesa.tres" id="17_music"]
+[ext_resource type="Script" uid="uid://c4dvgsde4wqrk" path="res://defs/wave_entry.gd" id="18_b1au7"]
+[ext_resource type="Script" uid="uid://da0fjd1npuyx5" path="res://defs/wave_def.gd" id="21_whmjb"]
+[ext_resource type="Script" path="res://areas/pieces/core_line_field.gd" id="8_lines"]
+[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="9_chaser"]
+[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="10_swarmer"]
+[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="11_darter"]
+
+[sub_resource type="Resource" id="Resource_core_air"]
+script = ExtResource("2_8xg5m")
+background = Color(0.13, 0.035, 0.05, 1)
+background_strength = 70
+foreground = Color(0.05, 0.01, 0.02, 1)
+foreground_strength = 25
+
+[sub_resource type="Resource" id="Entry_chaser"]
+script = ExtResource("18_b1au7")
+enemy = ExtResource("9_chaser")
+
+[sub_resource type="Resource" id="Entry_swarmer"]
+script = ExtResource("18_b1au7")
+enemy = ExtResource("10_swarmer")
+weight = 2.0
+
+[sub_resource type="Resource" id="Entry_darter"]
+script = ExtResource("18_b1au7")
+enemy = ExtResource("11_darter")
+from = 24.0
+
+[sub_resource type="Resource" id="Wave_core"]
+script = ExtResource("21_whmjb")
+endless = false
+duration = 65.0
+start_delay = 4.0
+build_up_time = 50.0
+count_max = 24
+mix = Array[ExtResource("18_b1au7")]([SubResource("Entry_chaser"), SubResource("Entry_swarmer"), SubResource("Entry_darter")])
+
+[node name="planet_core_arena" type="Node2D"]
+script = ExtResource("1_hcgcv")
+id = &"planet-core-arena"
+title = "Planet core arena"
+size = Vector2(3800, 2200)
+view = 800.0
+atmosphere = SubResource("Resource_core_air")
+time = 2
+music = ExtResource("17_music")
+debris = false
+gravity = Vector2(0, 180)
+rain_exposure = 0.0
+weather_override = 2
+
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
+layer = -10
+script = ExtResource("3_kc8tw")
+color = Color(0.13, 0.035, 0.05, 1)
+
+[node name="CoreGlobe" type="CanvasLayer" parent="." unique_id=420815005]
+layer = -9
+script = ExtResource("16_globe")
+width = 0.8500000000000001
+core_color = Color(1, 1, 1, 1)
+rim_color = Color(1, 0.482157, 0.6823285, 1)
+halo_color = Color(0.9801672, 0.00050672056, 0.9267289, 1)
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
+z_index = -200
+script = ExtResource("4_t8ldf")
+
+[node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -198
+script = ExtResource("4_t8ldf")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+z_index = -60
+script = ExtResource("4_t8ldf")
+true_depth = true
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("4_t8ldf")
+
+[node name="CoreLines" type="Node2D" parent="."]
+process_priority = 1000
+z_index = -145
+script = ExtResource("8_lines")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Tear" type="Node2D" parent="Pieces" unique_id=420815002]
+position = Vector2(1900, 1100)
+script = ExtResource("9_tear")
+size = Vector2(960, 960)
+parallax = 0.0
+
+[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=420815003]
+position = Vector2(1860, 1030)
+script = ExtResource("8_exit")
+to = &"skyway"
+at = &"from-planet-core"
+door = true
+label = "Leave"
+
+[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=420815004]
+position = Vector2(2120, 1100)
+script = ExtResource("6_aqer3")
+id = &"from-skyway"
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="WaveSpawner" type="Node2D" parent="Enemies" unique_id=351218389]
+script = ExtResource("16_y8agq")
+wave = SubResource("Wave_core")
+metadata/_custom_type_script = "uid://do74lg17ffrio"
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_i2xbm")]

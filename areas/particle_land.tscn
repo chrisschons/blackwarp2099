@@ -1,0 +1,185 @@
+[gd_scene format=3 uid="uid://b0343va7msrcf"]
+
+[ext_resource type="Script" uid="uid://3ryl87ueaq02" path="res://areas/area.gd" id="1_euk62"]
+[ext_resource type="Script" uid="uid://cbb7p2dk1xtvk" path="res://defs/atmosphere_def.gd" id="2_pw31g"]
+[ext_resource type="Script" uid="uid://c0jks42dvbrb6" path="res://areas/pieces/backdrop.gd" id="3_4stln"]
+[ext_resource type="Texture2D" uid="uid://b821r3ngn2k1h" path="res://img/backdrops/art11.png" id="4_mvkwa"]
+[ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="5_daplq"]
+[ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_26pfc"]
+[ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_gtiov"]
+[ext_resource type="PackedScene" path="res://areas/pieces/salt/active_interior.tscn" id="8_interior"]
+[ext_resource type="PackedScene" path="res://areas/pieces/salt/vein_chain.tscn" id="9_vein"]
+[ext_resource type="PackedScene" path="res://areas/pieces/salt/salt_spall.tscn" id="10_spall"]
+[ext_resource type="PackedScene" path="res://areas/pieces/smoke/smoke_plume.tscn" id="11_smoke"]
+[ext_resource type="PackedScene" path="res://areas/pieces/flame/stylized_flame.tscn" id="12_flame"]
+
+[sub_resource type="Resource" id="Resource_idf1s"]
+script = ExtResource("2_pw31g")
+
+[sub_resource type="Curve2D" id="Curve2D_26pfc"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector2Array(0, 0, 35, -20, -126, 25, -38, -6, 38, 6, 0, -18, -37, 15, 0, 0, 126, 16)
+}
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_gtiov"]
+resource_local_to_scene = true
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.333, 0.667)
+colors = PackedColorArray(0, 0, 0, 0.42352942, 0.64813995, 0.42523828, 1.92523e-07, 1, 1, 0.96, 0.78, 1)
+
+[sub_resource type="Gradient" id="Gradient_upvpu"]
+resource_local_to_scene = true
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.333, 0.667)
+colors = PackedColorArray(1, 0.33, 0.08, 1, 1, 0.68, 0.15, 1, 1, 0.96, 0.78, 1)
+
+[sub_resource type="Gradient" id="Gradient_uww63"]
+resource_local_to_scene = true
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.333, 0.667)
+colors = PackedColorArray(1, 0.33, 0.08, 1, 1, 0.68, 0.15, 1, 1, 0.96, 0.78, 1)
+
+[sub_resource type="Gradient" id="Gradient_np5tj"]
+resource_local_to_scene = true
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.333, 0.667)
+colors = PackedColorArray(1, 0.33, 0.08, 1, 1, 0.68, 0.15, 1, 1, 0.96, 0.78, 1)
+
+[sub_resource type="Gradient" id="Gradient_jw5av"]
+resource_local_to_scene = true
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.333, 0.4385965)
+colors = PackedColorArray(0, 0, 0, 1, 0.721313, 0.17464367, 0.7976728, 1, 0, 0, 0, 1)
+
+[node name="particle_land" type="Node2D" unique_id=1343575783]
+editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
+Layers: the number a layer's name starts with is its depth (0 play, negative behind, positive in front); rename to move it.
+To make a room (a one-screen interior): turn on lock_camera, set size to one screen (960 x 540 at view 540), and delete the layers you don't need (a room usually keeps -300, 0 play and 200).
+Rooms and other indoor areas: set Weather > rain_exposure to 0 (sheltered places in between); outdoor areas get a Rain node (areas/pieces/rain.gd) to show it."
+script = ExtResource("1_euk62")
+id = &"untitled-area-1"
+title = "particle-land"
+size = Vector2(3700, 2100)
+atmosphere = SubResource("Resource_idf1s")
+
+[node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
+layer = -10
+script = ExtResource("3_4stln")
+color = Color(0.101960786, 0.09019608, 0.14901961, 1)
+texture = ExtResource("4_mvkwa")
+
+[node name="Layers" type="Node2D" parent="." unique_id=1719074437]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers" unique_id=1232096286]
+z_index = -200
+script = ExtResource("5_daplq")
+
+[node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
+z_index = -199
+script = ExtResource("5_daplq")
+
+[node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
+z_index = -198
+script = ExtResource("5_daplq")
+
+[node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
+z_index = -197
+script = ExtResource("5_daplq")
+
+[node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
+z_index = -60
+script = ExtResource("5_daplq")
+true_depth = true
+
+[node name="ActiveInterior" parent="Layers/0 play" unique_id=2019671257 instance=ExtResource("8_interior")]
+position = Vector2(145, 480)
+
+[node name="VeinChain" parent="Layers/0 play" unique_id=5025262 instance=ExtResource("9_vein")]
+position = Vector2(435, 480)
+curve = SubResource("Curve2D_26pfc")
+
+[node name="SaltSpall" parent="Layers/0 play" unique_id=849433090 instance=ExtResource("10_spall")]
+position = Vector2(755, 480)
+chip_count = 23
+chip_size = 1.95
+animation_speed = 0.3
+
+[node name="OutlinedSmoke" parent="Layers/0 play" unique_id=1520557140 instance=ExtResource("11_smoke")]
+position = Vector2(149.60493, 879.77386)
+scale = Vector2(0.99999994, 0.99999994)
+
+[node name="StylizedFlame3" parent="Layers/0 play" unique_id=181255809 instance=ExtResource("12_flame")]
+position = Vector2(353.46317, 887.6341)
+scale = Vector2(0.3141002, 0.25301564)
+color_ramp = SubResource("Gradient_gtiov")
+speed = 0.4
+
+[node name="CorkscrewSmoke" parent="Layers/0 play" unique_id=231430087 instance=ExtResource("11_smoke")]
+position = Vector2(510, 901)
+style = 1
+plume_size = Vector2(240, 400)
+smoke_color = Color(1, 0.61397773, 0.6670379, 1)
+smoke_opacity = 0.8
+outline_color = Color(1, 1, 1, 1)
+fade_center = 0.11
+fade_in = 0.1
+fade_out = 1.0
+
+[node name="StylizedFlame5" parent="Layers/0 play" unique_id=1869154294 instance=ExtResource("12_flame")]
+position = Vector2(354.99698, 886.9453)
+scale = Vector2(0.34293562, 0.27324447)
+color_ramp = SubResource("Gradient_upvpu")
+speed = 0.4
+phase_offset = 1.13
+
+[node name="CorkscrewSmoke2" parent="Layers/0 play" unique_id=1145511698 instance=ExtResource("11_smoke")]
+position = Vector2(358.39914, 860.6472)
+scale = Vector2(1.0000001, 1.0000001)
+style = 1
+plume_size = Vector2(240, 400)
+smoke_opacity = 0.5
+fade_center = 0.2
+fade_in = 0.2
+fade_out = 1.0
+
+[node name="BillowySmoke" parent="Layers/0 play" unique_id=1827885909 instance=ExtResource("11_smoke")]
+position = Vector2(736.109, 869.05756)
+style = 2
+
+[node name="StylizedFlame" parent="Layers/0 play" unique_id=46320789 instance=ExtResource("12_flame")]
+position = Vector2(958.19183, 743.1723)
+color_ramp = SubResource("Gradient_uww63")
+speed = 0.5
+
+[node name="StylizedFlame4" parent="Layers/0 play" unique_id=1085878118 instance=ExtResource("12_flame")]
+position = Vector2(154.31754, 886.8186)
+scale = Vector2(0.5149387, 0.41630378)
+color_ramp = SubResource("Gradient_np5tj")
+speed = 0.2
+
+[node name="StylizedFlame2" parent="Layers/0 play" unique_id=293733839 instance=ExtResource("12_flame")]
+position = Vector2(1137.8302, 793.2534)
+scale = Vector2(1.0000001, 2.8000002)
+color_ramp = SubResource("Gradient_jw5av")
+speed = 0.3
+
+[node name="200" type="Node2D" parent="Layers" unique_id=1677881788]
+z_index = 200
+script = ExtResource("5_daplq")
+
+[node name="600" type="Node2D" parent="Layers" unique_id=141837405]
+z_index = 201
+script = ExtResource("5_daplq")
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=891041258]
+position = Vector2(200, 600)
+script = ExtResource("6_26pfc")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
+
+[node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_gtiov")]

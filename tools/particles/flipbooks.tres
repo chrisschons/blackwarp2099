@@ -1,6 +1,50 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://ds4bkcnmu013g"]
 
-[ext_resource type="Texture2D" path="res://tools/particles/flipbooks.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://cmc3ka3n85l3e" path="res://tools/particles/flipbooks.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame_2_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 640, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_2_1"]
+atlas = ExtResource("1")
+region = Rect2(320, 640, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_2_2"]
+atlas = ExtResource("1")
+region = Rect2(640, 640, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_2_3"]
+atlas = ExtResource("1")
+region = Rect2(960, 640, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Blank"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 1, 1)
+
+[sub_resource type="AtlasTexture" id="Frame_3_0"]
+atlas = ExtResource("1")
+region = Rect2(0, 960, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_3_1"]
+atlas = ExtResource("1")
+region = Rect2(320, 960, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_3_2"]
+atlas = ExtResource("1")
+region = Rect2(640, 960, 320, 320)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Frame_3_3"]
+atlas = ExtResource("1")
+region = Rect2(960, 960, 320, 320)
+filter_clip = true
 
 [sub_resource type="AtlasTexture" id="Frame_0_0"]
 atlas = ExtResource("1")
@@ -42,68 +86,85 @@ atlas = ExtResource("1")
 region = Rect2(960, 320, 320, 320)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="Frame_2_0"]
-atlas = ExtResource("1")
-region = Rect2(0, 640, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_2_1"]
-atlas = ExtResource("1")
-region = Rect2(320, 640, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_2_2"]
-atlas = ExtResource("1")
-region = Rect2(640, 640, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_2_3"]
-atlas = ExtResource("1")
-region = Rect2(960, 640, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_3_0"]
-atlas = ExtResource("1")
-region = Rect2(0, 960, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_3_1"]
-atlas = ExtResource("1")
-region = Rect2(320, 960, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_3_2"]
-atlas = ExtResource("1")
-region = Rect2(640, 960, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Frame_3_3"]
-atlas = ExtResource("1")
-region = Rect2(960, 960, 320, 320)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="Blank"]
-atlas = ExtResource("1")
-region = Rect2(0, 0, 1, 1)
-
 [resource]
-animations = [{"frames": [{"duration": 7.0, "texture": SubResource("Frame_0_0")},
-{"duration": 10.0, "texture": SubResource("Frame_0_1")},
-{"duration": 16.0, "texture": SubResource("Frame_0_2")},
-{"duration": 28.0, "texture": SubResource("Frame_0_3")},
-{"duration": 75.0, "texture": SubResource("Blank")}], "loop": true, "name": &"Explosion puff", "speed": 100.0},
-{"frames": [{"duration": 11.0, "texture": SubResource("Frame_1_0")},
-{"duration": 7.0, "texture": SubResource("Frame_1_1")},
-{"duration": 14.0, "texture": SubResource("Frame_1_2")},
-{"duration": 55.0, "texture": SubResource("Frame_1_3")},
-{"duration": 60.0, "texture": SubResource("Blank")}], "loop": true, "name": &"Ink splat", "speed": 100.0},
-{"frames": [{"duration": 5.0, "texture": SubResource("Frame_2_0")},
-{"duration": 6.0, "texture": SubResource("Frame_2_1")},
-{"duration": 9.0, "texture": SubResource("Frame_2_2")},
-{"duration": 12.0, "texture": SubResource("Frame_2_3")},
-{"duration": 65.0, "texture": SubResource("Blank")}], "loop": true, "name": &"Electrical crackle", "speed": 100.0},
-{"frames": [{"duration": 8.0, "texture": SubResource("Frame_3_0")},
-{"duration": 14.0, "texture": SubResource("Frame_3_1")},
-{"duration": 33.0, "texture": SubResource("Frame_3_2")},
-{"duration": 45.0, "texture": SubResource("Frame_3_3")},
-{"duration": 85.0, "texture": SubResource("Blank")}], "loop": true, "name": &"Explosion dome", "speed": 100.0}]
+animations = [{
+"frames": [{
+"duration": 5.0,
+"texture": SubResource("Frame_2_0")
+}, {
+"duration": 6.0,
+"texture": SubResource("Frame_2_1")
+}, {
+"duration": 9.0,
+"texture": SubResource("Frame_2_2")
+}, {
+"duration": 12.0,
+"texture": SubResource("Frame_2_3")
+}, {
+"duration": 65.0,
+"texture": SubResource("Blank")
+}],
+"loop": 1,
+"name": &"Electrical crackle",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 8.0,
+"texture": SubResource("Frame_3_0")
+}, {
+"duration": 14.0,
+"texture": SubResource("Frame_3_1")
+}, {
+"duration": 33.0,
+"texture": SubResource("Frame_3_2")
+}, {
+"duration": 45.0,
+"texture": SubResource("Frame_3_3")
+}, {
+"duration": 85.0,
+"texture": SubResource("Blank")
+}],
+"loop": 1,
+"name": &"Explosion dome",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 7.0,
+"texture": SubResource("Frame_0_0")
+}, {
+"duration": 10.0,
+"texture": SubResource("Frame_0_1")
+}, {
+"duration": 16.0,
+"texture": SubResource("Frame_0_2")
+}, {
+"duration": 28.0,
+"texture": SubResource("Frame_0_3")
+}, {
+"duration": 75.0,
+"texture": SubResource("Blank")
+}],
+"loop": 1,
+"name": &"Explosion puff",
+"speed": 100.0
+}, {
+"frames": [{
+"duration": 11.0,
+"texture": SubResource("Frame_1_0")
+}, {
+"duration": 7.0,
+"texture": SubResource("Frame_1_1")
+}, {
+"duration": 14.0,
+"texture": SubResource("Frame_1_2")
+}, {
+"duration": 55.0,
+"texture": SubResource("Frame_1_3")
+}, {
+"duration": 60.0,
+"texture": SubResource("Blank")
+}],
+"loop": 1,
+"name": &"Ink splat",
+"speed": 100.0
+}]

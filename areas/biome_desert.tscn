@@ -6,14 +6,23 @@
 [ext_resource type="Script" uid="uid://dp8sd4s1xi2he" path="res://areas/depth_layer.gd" id="4_cb4un"]
 [ext_resource type="Texture2D" uid="uid://d2d3ysverslhs" path="res://img/backdrops/art6.png" id="4_f2xsg"]
 [ext_resource type="Texture2D" uid="uid://24gxohnc8dr6" path="res://img/terrain/big-bg-head-2.png" id="6_cb4un"]
-[ext_resource type="Texture2D" uid="uid://eu7i6p2auc6r" path="res://img/terrain/big-bg-arm.png" id="6_nhr6r"]
 [ext_resource type="Script" uid="uid://cso2yg36hgwie" path="res://areas/pieces/entrance.gd" id="6_pjt48"]
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_f2xsg"]
 [ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="7_tertu"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_pnolv"]
+[ext_resource type="Material" uid="uid://bihgsd1y564bl" path="res://tools/particles/stylized_flame_blue.tres" id="9_i38hf"]
 [ext_resource type="Script" uid="uid://qkq4aqfrtruu" path="res://areas/pieces/screen_tall.gd" id="9_tertu"]
+[ext_resource type="Script" uid="uid://g78ui2ihdenc" path="res://areas/color_rect.gd" id="10_0qqgd"]
 [ext_resource type="Script" uid="uid://do74lg17ffrio" path="res://game/wave_spawner.gd" id="13_f2xsg"]
+[ext_resource type="Texture2D" uid="uid://cunycq3ipnwjh" path="res://img/shrin-2.png" id="14_f5cqh"]
 [ext_resource type="Resource" uid="uid://dd07m6eb3ykch" path="res://content/waves/starter.tres" id="14_pnolv"]
+[ext_resource type="Texture2D" uid="uid://coljstx425m2y" path="res://img/shrine-1.png" id="15_7cfde"]
+[ext_resource type="Texture2D" uid="uid://lnpa8h81jipo" path="res://img/shrine-3.png" id="16_irf32"]
+[ext_resource type="Texture2D" uid="uid://dff0e06jbwmrd" path="res://img/shrine-4.png" id="17_axm4b"]
+[ext_resource type="Texture2D" uid="uid://bny8o1ghsa4ax" path="res://img/shrine-5.png" id="18_72np1"]
+[ext_resource type="Texture2D" uid="uid://dt3eb8bpguvcu" path="res://img/shrine-6.png" id="19_tfuhf"]
+[ext_resource type="Texture2D" uid="uid://cs5w5b7n3fah0" path="res://img/placeholders/scene-decor_0020_Layer-23.png" id="20_36ipw"]
+[ext_resource type="Texture2D" uid="uid://d7qaiw7ocl2m" path="res://img/placeholders/exec-06194f32-f3d7-4f96-9cab-aa4a23d8221e.png" id="30_i38hf"]
 
 [sub_resource type="Resource" id="Resource_1ajlw"]
 script = ExtResource("2_nhr6r")
@@ -47,13 +56,6 @@ script = ExtResource("4_cb4un")
 z_index = -199
 script = ExtResource("4_cb4un")
 
-[node name="ScreenTall" type="Sprite2D" parent="Layers/-900" unique_id=1074907237]
-position = Vector2(761, 910)
-scale = Vector2(0.56833595, 0.6958333)
-texture = ExtResource("6_nhr6r")
-script = ExtResource("9_tertu")
-metadata/_custom_type_script = "uid://qkq4aqfrtruu"
-
 [node name="ScreenTall3" type="Sprite2D" parent="Layers/-900" unique_id=497969598]
 position = Vector2(3148.374, 803.1396)
 scale = Vector2(0.6914482, 0.6958333)
@@ -72,24 +74,56 @@ texture = ExtResource("7_tertu")
 script = ExtResource("9_tertu")
 metadata/_custom_type_script = "uid://qkq4aqfrtruu"
 
-[node name="ScreenTall3" type="Sprite2D" parent="Layers/-800" unique_id=1104126594]
-position = Vector2(1252, 945)
-rotation = 3.1209402
-scale = Vector2(0.56833595, 0.6958333)
-texture = ExtResource("6_nhr6r")
-script = ExtResource("9_tertu")
-metadata/_custom_type_script = "uid://qkq4aqfrtruu"
+[node name="-650" type="Node2D" parent="Layers" unique_id=1963281791]
+z_index = -199
+script = ExtResource("4_cb4un")
+
+[node name="BigBgHead2" type="Sprite2D" parent="Layers/-650" unique_id=1045777505]
+position = Vector2(994, 1448)
+texture = ExtResource("6_cb4un")
+
+[node name="ColorRect4" type="ColorRect" parent="Layers/-650" unique_id=1222880726]
+material = ExtResource("9_i38hf")
+offset_left = 682.0
+offset_top = 1625.0
+offset_right = 959.0
+offset_bottom = 2208.8726
+script = ExtResource("10_0qqgd")
 
 [node name="-601" type="Node2D" parent="Layers" unique_id=1024473013]
 z_index = -199
 script = ExtResource("4_cb4un")
 
-[node name="ScreenTall3" type="Sprite2D" parent="Layers/-601" unique_id=2000684185]
-position = Vector2(1796, 776)
-scale = Vector2(0.56833595, 0.6958333)
-texture = ExtResource("6_nhr6r")
-script = ExtResource("9_tertu")
-metadata/_custom_type_script = "uid://qkq4aqfrtruu"
+[node name="ColorRect4" type="ColorRect" parent="Layers/-601" unique_id=1464955406]
+material = ExtResource("9_i38hf")
+offset_left = 849.0
+offset_top = 1346.0
+offset_right = 1126.0
+offset_bottom = 2255.8726
+script = ExtResource("10_0qqgd")
+
+[node name="ColorRect5" type="ColorRect" parent="Layers/-601" unique_id=1853055944]
+material = ExtResource("9_i38hf")
+offset_left = 1063.0
+offset_top = 2139.0
+offset_right = 1340.0
+offset_bottom = 3048.8726
+rotation = 3.1415927
+script = ExtResource("10_0qqgd")
+
+[node name="ColorRect6" type="ColorRect" parent="Layers/-601" unique_id=1638412754]
+material = ExtResource("9_i38hf")
+offset_left = 1286.0
+offset_top = 1390.0
+offset_right = 1522.9288
+offset_bottom = 1862.0803
+rotation = 3.1415927
+script = ExtResource("10_0qqgd")
+
+[node name="BigBgHead1" type="Sprite2D" parent="Layers/-601" unique_id=1823473002]
+position = Vector2(929.7786, 1496.8617)
+scale = Vector2(0.8735596, 0.8735596)
+texture = ExtResource("7_tertu")
 
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
@@ -98,6 +132,47 @@ script = ExtResource("4_cb4un")
 [node name="-100" type="Node2D" parent="Layers" unique_id=848259847]
 z_index = -197
 script = ExtResource("4_cb4un")
+
+[node name="Shrin2" type="Sprite2D" parent="Layers/-100" unique_id=1583821415]
+position = Vector2(3500, 2204)
+scale = Vector2(0.49846914, 0.49999997)
+texture = ExtResource("14_f5cqh")
+
+[node name="Shrine1" type="Sprite2D" parent="Layers/-100" unique_id=109880234]
+position = Vector2(2205.0002, 2093)
+scale = Vector2(0.49846914, 0.49999997)
+texture = ExtResource("15_7cfde")
+
+[node name="Shrine4" type="Sprite2D" parent="Layers/-100" unique_id=762997267]
+position = Vector2(3013.0305, 2259.6375)
+scale = Vector2(0.49846914, 0.49999997)
+texture = ExtResource("17_axm4b")
+
+[node name="ColorRect" type="ColorRect" parent="Layers/-100" unique_id=1542432647]
+material = ExtResource("9_i38hf")
+offset_left = 2203.0
+offset_top = -363.0
+offset_right = 2349.0
+offset_bottom = 358.0
+script = ExtResource("10_0qqgd")
+
+[node name="ColorRect2" type="ColorRect" parent="Layers/-100" unique_id=1179640459]
+material = ExtResource("9_i38hf")
+offset_left = 2572.0
+offset_top = -163.0
+offset_right = 2718.0
+offset_bottom = 582.0
+script = ExtResource("10_0qqgd")
+
+[node name="Shrine5" type="Sprite2D" parent="Layers/-100" unique_id=2027777830]
+position = Vector2(2287.0002, 667)
+scale = Vector2(0.49846914, 0.49999997)
+texture = ExtResource("18_72np1")
+
+[node name="SceneDecor0020Layer23" type="Sprite2D" parent="Layers/-100" unique_id=882791027]
+position = Vector2(2641.2888, 647.1817)
+scale = Vector2(0.9969382, 0.9999999)
+texture = ExtResource("20_36ipw")
 
 [node name="0 play" type="Node2D" parent="Layers" unique_id=698315539]
 z_index = -60
@@ -108,19 +183,90 @@ true_depth = true
 z_index = 200
 script = ExtResource("4_cb4un")
 
+[node name="ColorRect4" type="ColorRect" parent="Layers/200" unique_id=1178046693]
+material = ExtResource("9_i38hf")
+offset_left = 1192.6658
+offset_top = -60.0
+offset_right = 1338.6658
+offset_bottom = 661.0
+script = ExtResource("10_0qqgd")
+
+[node name="Shrine6" type="Sprite2D" parent="Layers/200" unique_id=1153664283]
+position = Vector2(1257.689, 836.9999)
+scale = Vector2(0.4984691, 0.49999994)
+texture = ExtResource("19_tfuhf")
+
+[node name="ColorRect6" type="ColorRect" parent="Layers/200/Shrine6" unique_id=412423503]
+material = ExtResource("9_i38hf")
+offset_left = -48.193993
+offset_top = -429.99976
+offset_right = 234.67197
+offset_bottom = -184.99976
+script = ExtResource("10_0qqgd")
+
+[node name="ColorRect5" type="ColorRect" parent="Layers/200" unique_id=914229654]
+material = ExtResource("9_i38hf")
+offset_left = 1271.6658
+offset_top = 804.0
+offset_right = 1417.666
+offset_bottom = 963.04626
+script = ExtResource("10_0qqgd")
+
+[node name="ColorRect6" type="ColorRect" parent="Layers/200" unique_id=1961191923]
+material = ExtResource("9_i38hf")
+offset_left = 2586.0
+offset_top = 1053.0
+offset_right = 2732.0002
+offset_bottom = 1263.0463
+script = ExtResource("10_0qqgd")
+
+[node name="Shrine3" type="Sprite2D" parent="Layers/200" unique_id=710186122]
+position = Vector2(2580.3196, 1518.9999)
+scale = Vector2(0.49846914, 0.49999997)
+texture = ExtResource("16_irf32")
+
+[node name="ColorRect2" type="ColorRect" parent="Layers/200" unique_id=193779945]
+material = ExtResource("9_i38hf")
+offset_left = 435.0
+offset_top = 775.0
+offset_right = 514.0
+offset_bottom = 873.0
+script = ExtResource("10_0qqgd")
+
+[node name="Exec06194f32F3d74f969CabAa4a23d8221e" type="Sprite2D" parent="Layers/200" unique_id=1237735321]
+position = Vector2(2282, 656)
+scale = Vector2(0.44926006, 0.44926003)
+texture = ExtResource("30_i38hf")
+
+[node name="ColorRect7" type="ColorRect" parent="Layers/200/Exec06194f32F3d74f969CabAa4a23d8221e" unique_id=2049364694]
+material = ExtResource("9_i38hf")
+anchors_preset = -1
+anchor_left = -2.111371
+anchor_right = -2.4076095
+anchor_bottom = 1.2017789
+offset_left = -947.4852
+offset_top = 3625.9624
+offset_right = -465.06494
+offset_bottom = 7525.339
+rotation = -1.5707964
+script = ExtResource("10_0qqgd")
+metadata/_edit_use_anchors_ = true
+
+[node name="ColorRect8" type="ColorRect" parent="Layers/200/Exec06194f32F3d74f969CabAa4a23d8221e" unique_id=1925697657]
+material = ExtResource("9_i38hf")
+anchors_preset = -1
+anchor_left = -2.4076095
+anchor_right = -2.4076095
+anchor_bottom = 1.2017789
+offset_left = 89.5564
+offset_top = 3928.6824
+offset_right = 571.9768
+offset_bottom = 7828.0586
+rotation = -1.5707964
+script = ExtResource("10_0qqgd")
+metadata/_edit_use_anchors_ = true
+
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
-
-[node name="Entrance_from_rail" type="Node2D" parent="Pieces" unique_id=1756477162]
-position = Vector2(300, 1200)
-script = ExtResource("6_pjt48")
-id = &"from-rail"
-
-[node name="Exit_rail" type="Node2D" parent="Pieces" unique_id=1530406776]
-position = Vector2(0, 200)
-script = ExtResource("7_f2xsg")
-to = &"rail"
-at = &"from-biome-desert"
-size = Vector2(200, 2000)
 
 [node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=1731042636]
 position = Vector2(3300, 1200)
@@ -144,6 +290,30 @@ id = &"from-skyway-2"
 position = Vector2(200, 0)
 script = ExtResource("7_f2xsg")
 to = &"skyway"
+at = &"from-biome-desert"
+size = Vector2(3200, 200)
+
+[node name="Entrance_from_rail_2" type="Node2D" parent="Pieces" unique_id=1710816207]
+position = Vector2(300, 1547)
+script = ExtResource("6_pjt48")
+id = &"from-rail-2"
+
+[node name="Exit_rail_2" type="Node2D" parent="Pieces" unique_id=2120586383]
+position = Vector2(0, 200)
+script = ExtResource("7_f2xsg")
+to = &"rail-2"
+at = &"from-biome-desert"
+size = Vector2(200, 2000)
+
+[node name="Entrance_from_down" type="Node2D" parent="Pieces" unique_id=668450541]
+position = Vector2(1435, 2100)
+script = ExtResource("6_pjt48")
+id = &"from-down"
+
+[node name="Exit_down" type="Node2D" parent="Pieces" unique_id=1122133871]
+position = Vector2(200, 2200)
+script = ExtResource("7_f2xsg")
+to = &"down"
 at = &"from-biome-desert"
 size = Vector2(3200, 200)
 

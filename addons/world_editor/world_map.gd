@@ -3,7 +3,7 @@ extends Control
 ## The world map (like the JS editor's): every room a rectangle at its place, its real size × 0.1,
 ## in its colour, with its name. Passages are curves from box edge to box edge, an arrow where you
 ## arrive (a two-way passage is one curve, door to door, with an arrow at each end); LinkRouter
-## picks the sides. Inside each box: its doors (cream frames), edge exits (pink bands) and
+## picks the sides. Inside each box: its doors (cream frames), edge exits (blue bands) and
 ## entrances (teal dots); a door or an entrance away from the edge is joined to where its curve
 ## meets the box by a dotted line, square to that side.
 ##   drag a room          move it          click: select it      double-click: open its scene
@@ -42,7 +42,7 @@ const LINK: Color = Color("#35e0c0")
 const LINK_ONE_WAY: Color = Color("#ffd447")
 const LINK_BROKEN: Color = Color("#ff5a3d")
 const DOOR: Color = Color("#ece4d0")
-const EDGE_EXIT: Color = Color("#ff3f7f")
+const EDGE_EXIT: Color = Color("#79dbfc")
 const ENTRANCE: Color = Color("#35e0c0")
 ## A peaceful room's inner border (Area.Category.PEACEFUL: no shooting, no spawns).
 const PEACEFUL: Color = Color("#9fe0a8")

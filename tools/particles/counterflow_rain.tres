@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://bpdfp1lp68tnj"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
 
 [sub_resource type="Curve" id="Fade"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.14, 1), 0.0, 0.0, 1, 1, Vector2(0.75, 0.85), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
@@ -9,6 +9,8 @@ point_count = 4
 
 [sub_resource type="Resource" id="FarRain"]
 script = ExtResource("1")
+alpha = 0.31
+alpha_over = SubResource("Fade")
 burst = 105
 rate = 74.0
 from = 3
@@ -22,14 +24,16 @@ life = 1.6
 life_plus = 1.1
 size = 0.6
 size_plus = 0.65
+wind = 0.18
 particle = 4
 streak = 0.13
-alpha = 0.31
-wind = 0.18
-alpha_over = SubResource("Fade")
 
 [sub_resource type="Resource" id="RisingNeedles"]
 script = ExtResource("1")
+has_color = true
+color = Color(0.91, 0.88, 0.68, 1)
+alpha = 0.72
+alpha_over = SubResource("Fade")
 burst = 22
 rate = 17.0
 from = 3
@@ -43,13 +47,9 @@ life = 2.3
 life_plus = 0.9
 size = 1.35
 size_plus = 1.2
+wind = 0.32
 particle = 4
 streak = 0.18
-alpha = 0.72
-wind = 0.32
-has_color = true
-color = Color(0.91, 0.88, 0.68, 1)
-alpha_over = SubResource("Fade")
 
 [resource]
 script = ExtResource("2")

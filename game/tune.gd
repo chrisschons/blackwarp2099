@@ -2,6 +2,9 @@ extends Node
 ## Live-tunable numbers, one place for all of them (port of theblackwarp game/tuning.js).
 ## Autoloaded as `Tune`. While the game runs, edit them in Scene → Remote → Tune.
 
+const DEFAULT_VIEW_SCALE: float = 1.0
+const DEFAULT_PARALLAX: float = 6.0
+
 @export_group("Player")
 ## Health at level 1 (the JS BASE_HP).
 @export_range(1, 50, 1) var hp_base: int = 5
@@ -60,9 +63,9 @@ extends Node
 @export_range(0.005, 1, 0.005) var follow_y: float = 0.03
 @export_range(0.005, 0.3, 0.005) var zoom_ease: float = 0.03
 ## Multiplies every room's view height.
-@export_range(0.4, 2.5, 0.05) var view_scale: float = 1.0
+@export_range(0.4, 2.5, 0.05) var view_scale: float = DEFAULT_VIEW_SCALE
 ## Parallax strength: multiplies the depth of decor layers (1: the original Unity depths).
-@export_range(0, 20, 0.25) var parallax: float = 6.0
+@export_range(0, 20, 0.25) var parallax: float = DEFAULT_PARALLAX
 
 @export_group("Combat")
 @export_range(0.25, 4, 0.05) var fire_rate: float = 1.0

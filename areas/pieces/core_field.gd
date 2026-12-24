@@ -43,6 +43,15 @@ signal big_pulse
 			tendrils.changed.connect(_queue_build)
 		_queue_build()
 
+## How the tendrils are drawn. Shapes: the ink string (hundreds of stacked shapes each, InkTendril).
+## Lines: one Line2D per depth section (far start, back half, front half), plain ink whose width
+## billows (InkLine, fx/ink_line.gdshader; the def's Lines group). Everything else is the same.
+enum Drawing { SHAPES, LINES }
+@export var drawing: Drawing = Drawing.SHAPES:
+	set(v):
+		drawing = v
+		_queue_build()
+
 ## The debug view it starts in (debug builds; see debug_view): the tendril bench starts in the
 ## black-and-white look.
 @export_range(0, 3) var start_view: int = 0
@@ -611,7 +620,7 @@ func _draw_dots() -> void:
 
 func _make_tendrils() -> void:
 	for t: Dictionary in _tends:
-		for k: String in ["root", "back", "front", "tear", "seep", "blob", "end_ink", "cut_blob", "target"]:
+		for k: String in ["root", "back", "front", "tip", "tear", "seep", "blob", "end_ink", "cut_blob", "target"]:
 			if is_instance_valid(t.get(k)):
 				(t[k] as Node).queue_free()
 	_tends.clear()
@@ -624,12 +633,16 @@ func _make_tendrils() -> void:
 			mat.set_shader_parameter(&"sway_ph", t.sway_ph)
 			mat.set_shader_parameter(&"side", t.side)
 			t.mat = mat
+			t.mats = [mat]
 			var half: int = t.half
 			# (the faded start up to the cutoff, then the rest of the back half: the cut veil goes between)
 			var cut: int = mini(CoreInk.cut_index(t, tendrils), half)
-			t.root = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, cut), mat, "InkRoot")
-			t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, cut, half), mat, "InkBack")
-			t.front = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, half), mat, "InkFront")
+			if drawing == Drawing.LINES:
+				_make_lines(t, cut, half)
+			else:
+				t.root = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, 0, cut), mat, "InkRoot")
+				t.back = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, cut, half), mat, "InkBack")
+				t.front = _ink_drawer(InkTendril.mesh_of(t.s, tendrils, true, half), mat, "InkFront")
 			if (t.s as Dictionary).has("blob_spec"):
 				var b: Node2D = InkTendril.blob_drawer(tendrils, t.s.blob_spec, true)
 				b.z_as_relative = false
@@ -676,7 +689,8 @@ func _make_tendrils() -> void:
 func _break(t: Dictionary) -> void:
 	t.broken_at = _t
 	t.break_from = camera_now()[0]
-	(t.mat as ShaderMaterial).set_shader_parameter(&"break_from", t.break_from)
+	for mat: ShaderMaterial in t.mats:
+		mat.set_shader_parameter(&"break_from", t.break_from)
 	for k: String in ["seep", "end_ink"]:
 		if t.get(k) != null:
 			(t[k] as AmbientEffect).rate_scale = 0.0
@@ -706,6 +720,55 @@ func _ink_drawer(mesh: ArrayMesh, mat: ShaderMaterial, label: String) -> Node2D:
 			d.draw_mesh(mesh, null))
 	add_child(d, false, INTERNAL_MODE_BACK)
 	return d
+
+
+## The line drawing (Drawing.LINES): a Line2D each for the faded start, the back half and the front
+## half (each sharing a shape with the next, so they join), and the end's tear shapes as a small
+## mesh with the shapes' material (the tear look), outlines off but the tear's rim.
+func _make_lines(t: Dictionary, cut: int, half: int) -> void:
+	var m: int = (t.s.u as PackedFloat32Array).size()
+	var tip_from: int = maxi(m - (tendrils.tear_before + 1), half + 1) if tendrils.show_tear else m
+	t.phase = fposmod(float(t.seed) * 0.6180339, 1.0) * TAU
+	t.root = _line_drawer(InkLine.section(t.s, tendrils, 0, cut + 1), t, "LineRoot")
+	t.back = _line_drawer(InkLine.section(t.s, tendrils, cut, half + 1), t, "LineBack")
+	t.front = _line_drawer(InkLine.section(t.s, tendrils, half, mini(tip_from + 1, m)), t, "LineFront")
+	if tip_from < m:
+		t.tip = _ink_drawer(InkTendril.mesh_of(t.s, _tip_def(), true, tip_from, m), t.mat, "InkTip")
+
+
+func _line_drawer(sec: Dictionary, t: Dictionary, label: String) -> Line2D:
+	var line: Line2D = InkLine.make_line(sec, tendrils, pulse)
+	line.name = label
+	line.z_as_relative = false
+	var lm: ShaderMaterial = line.material
+	lm.set_shader_parameter(&"length_px", t.length)
+	lm.set_shader_parameter(&"sway_ph", t.sway_ph)
+	lm.set_shader_parameter(&"side", t.side)
+	lm.set_shader_parameter(&"phase", t.phase)
+	(t.mats as Array).append(lm)
+	var box: Rect2 = Rect2()
+	var pts: PackedVector2Array = sec.points
+	if not pts.is_empty():
+		box = Rect2(pts[0], Vector2.ZERO)
+		for q: Vector2 in pts:
+			box = box.expand(q)
+	# (room for the widest billow and swell)
+	var wide: float = 1.0 + tendrils.line_variation + tendrils.line_lobes
+	if pulse != null:
+		wide *= 1.0 + pulse.swell * (1.0 + pulse.big_strength)
+	line.set_meta(&"box", box.grow(line.width * 0.5 * wide))
+	add_child(line, false, INTERNAL_MODE_BACK)
+	return line
+
+
+var _tip_shapes_def: InkTendrilDef
+## The tear shapes' def in the line drawing: no outlines (the line has none) but the tear's rim.
+func _tip_def() -> InkTendrilDef:
+	if _tip_shapes_def == null or _tip_shapes_def.get_meta(&"from") != tendrils:
+		_tip_shapes_def = tendrils.duplicate()
+		_tip_shapes_def.line_width = 0.0
+		_tip_shapes_def.set_meta(&"from", tendrils)
+	return _tip_shapes_def
 
 
 ## Down's warp tear on a tendril's end (CoreField moves it with the end each frame).
@@ -773,6 +836,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		return
 	var order: Array = []
 	var since_big: float = _t - _big_t if _big_t > -1.0e8 else -1.0e9
+
 	var reach: float = 400.0 + (pulse.sway + pulse.big_shift if pulse != null else 0.0)
 	for t: Dictionary in _tends:
 		var o: Vector2 = CoreInk.origin_at(t.spawn, c, size, looping, tendrils)
@@ -791,7 +855,7 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		back.visible = show
 		front.visible = show
 		(t.root as Node2D).visible = show
-		for k: String in ["tear", "seep", "blob", "end_ink", "cut_blob"]:
+		for k: String in ["tip", "tear", "seep", "blob", "end_ink", "cut_blob"]:
 			var n: Node2D = t.get(k)
 			if n != null:
 				n.visible = show
@@ -800,12 +864,12 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 			continue
 		t.delta = d
 		t.origin = o
-		var mat: ShaderMaterial = t.mat
-		mat.set_shader_parameter(&"delta", d)
-		mat.set_shader_parameter(&"fade", seen)
-		mat.set_shader_parameter(&"time", _t)
-		mat.set_shader_parameter(&"big_since", since_big)
-		mat.set_shader_parameter(&"break_t", bt)
+		for mat: ShaderMaterial in t.mats:
+			mat.set_shader_parameter(&"delta", d)
+			mat.set_shader_parameter(&"fade", seen)
+			mat.set_shader_parameter(&"time", _t)
+			mat.set_shader_parameter(&"big_since", since_big)
+			mat.set_shader_parameter(&"break_t", bt)
 		var tg: TendrilTarget = t.get("target")
 		if tg != null:
 			if tg.alive():
@@ -815,7 +879,10 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 						tg.flash / 0.07 if tg.alive() else 0.0)
 				# (a wave's tell swells it)
 				(t.blob as Node2D).scale = Vector2.ONE * (1.0 + 0.35 * tg.tell if tg.alive() else 1.0)
-		for n: Node2D in [t.root as Node2D, back, front]:
+		var drawers: Array[Node2D] = [t.root as Node2D, back, front]
+		if t.get("tip") != null:
+			drawers.append(t.tip as Node2D)
+		for n: Node2D in drawers:
 			n.position = o
 			# (the shader moves the mesh, so tell the culling where it can reach)
 			var box: Rect2 = n.get_meta(&"box")
@@ -860,6 +927,8 @@ func _place_tendrils(c: Vector2, v: float, size: Vector2, looping: bool) -> void
 		if t.get("blob") != null:
 			(t.blob as Node2D).z_index = Z_FRONT + k * 3
 		(t.front as Node2D).z_index = Z_FRONT + k * 3 + 1
+		if t.get("tip") != null:
+			(t.tip as Node2D).z_index = Z_FRONT + k * 3 + 1
 		for n: String in ["cut_blob", "seep"]:
 			if t.get(n) != null:
 				(t[n] as Node2D).z_index = (t.back as Node2D).z_index

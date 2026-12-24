@@ -1,4 +1,6 @@
+@tool
 extends Node2D
+## Draws salt particles on a parent sprite or in a standalone placement mask.
 
 enum Study { SURFACE, INTERIOR, VEIN, RINGS, SPALL, WICKING }
 
@@ -11,7 +13,19 @@ class Cell:
 	var bursts: bool
 
 
+@export var study: Study = Study.INTERIOR
+## Optional silhouette for a standalone effect. Only its alpha is sampled.
+@export var placement_mask: Texture2D:
+	set(value):
+		placement_mask = value
+		if is_node_ready():
+			_configure_effect()
+
 var salt_opacity: float = 0.66
+var _chip_scale: float = 1.0
+var _burst_travel_scale: float = 1.0
+var _spall_fall: float = 45.0
+var _effect_rect: Rect2
 var _texture: Texture2D
 var _art: Rect2
 var _study: int
@@ -20,20 +34,46 @@ var _surface: Array[Cell] = []
 var _inside: Array[Cell] = []
 
 
-func setup(texture: Texture2D, study: int, surface_only: bool = false) -> void:
+func _ready() -> void:
+	_configure_effect()
+
+
+func _configure_effect() -> void:
+	var sprite: Sprite2D = get_parent() as Sprite2D
+	var mask: Texture2D = placement_mask
+	if mask == null and sprite != null:
+		mask = sprite.texture
+	set_process(mask != null and not Engine.is_editor_hint())
+	_effect_rect = Rect2()
+	if mask == null:
+		_texture = null
+		queue_redraw()
+		return
+	var size: Vector2 = mask.get_size()
+	_effect_rect = Rect2(-size * 0.5, size) if placement_mask != null else sprite.get_rect()
+	setup(mask, study, study == Study.SURFACE)
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+func setup(texture: Texture2D, reaction: int, surface_only: bool = false) -> void:
 	_texture = texture
-	_study = study
+	_study = reaction
+	_surface.clear()
+	_inside.clear()
 	var fitted: Vector2 = texture.get_size() * minf(
 		251.0 / texture.get_width(), 161.0 / texture.get_height()
 	)
 	_art = Rect2(-fitted * 0.5, fitted)
 	var image: Image = texture.get_image()
 	var random := RandomNumberGenerator.new()
-	random.seed = 19331 + study
+	random.seed = 19331 + _study
 	var anchors: Array[Vector2] = []
 	for index: int in 3:
 		anchors.append(_sample_point(random, image, 24.0))
-	for index: int in (36 if study == Study.SURFACE else 23):
+	for index: int in (36 if _study == Study.SURFACE else 23):
 		var cell: Cell = _make_cell(random, _sample_point(random, image, 4.0))
 		cell.period = random.randf_range(3.3, 6.2)
 		cell.radius = random.randf_range(2.1, 5.0)
@@ -43,12 +83,12 @@ func setup(texture: Texture2D, study: int, surface_only: bool = false) -> void:
 		queue_redraw()
 		return
 
-	var inside_count: int = 84 if study == Study.INTERIOR else 53
+	var inside_count: int = 84 if _study == Study.INTERIOR else 53
 	var seam_angle: float = -0.53
 	for index: int in inside_count:
 		var anchor: Vector2 = anchors[index % anchors.size()]
 		var offset: Vector2 = Vector2(random.randfn(0.0, 12.0), random.randfn(0.0, 8.0))
-		if study == Study.VEIN:
+		if _study == Study.VEIN:
 			offset.x *= 2.3
 			offset.y *= 0.27
 			offset = offset.rotated(seam_angle)
@@ -58,7 +98,7 @@ func setup(texture: Texture2D, study: int, surface_only: bool = false) -> void:
 		var cell: Cell = _make_cell(random, point)
 		cell.period = random.randf_range(0.54, 1.35)
 		cell.radius = random.randf_range(2.1, 6.2)
-		if study == Study.VEIN:
+		if _study == Study.VEIN:
 			cell.period = 1.65
 			cell.phase = -offset.rotated(-seam_angle).x / 56.0 + index % 3 * 0.33
 		_inside.append(cell)
@@ -78,6 +118,10 @@ func advance(delta: float) -> void:
 func _draw() -> void:
 	if _texture == null:
 		return
+	if _effect_rect.has_area():
+		draw_set_transform(_effect_rect.get_center(), 0.0, _effect_rect.size / _art.size)
+		_draw_reactions()
+		return
 	var floor_y: float = _art.end.y - 1.0
 	draw_line(Vector2(-180, floor_y), Vector2(180, floor_y), Color("#41343a"), 1.0)
 
@@ -86,12 +130,16 @@ func _draw() -> void:
 	var behind_sprite: bool = _study == Study.INTERIOR
 	if not behind_sprite:
 		_draw_salt_face()
+	_draw_reactions()
+	if behind_sprite:
+		_draw_salt_face()
+
+
+func _draw_reactions() -> void:
 	for cell: Cell in _inside:
 		_draw_interior(cell)
 	for cell: Cell in _surface:
 		_draw_surface(cell)
-	if behind_sprite:
-		_draw_salt_face()
 
 
 func _draw_salt_face() -> void:
@@ -144,15 +192,15 @@ func _draw_surface(cell: Cell) -> void:
 			travel = (1.0 - pow(1.0 - release, 4.0)) * (6.0 + 2.5 * (index % 4))
 			drift = _wind_drift(release, heading)
 		if _study == Study.SPALL:
-			drift.y += 45.0 * release * release
-		var at: Vector2 = cell.at + direction * travel + drift
+			drift.y += _spall_fall * release * release
+		var at: Vector2 = cell.at + direction * travel * _burst_travel_scale + drift
 		if throws_chips and index % 3 == 0:
 			var shrink: float = smoothstep(0.45, 1.0, release) if windborne else release
 			var radius: float = 2.8 * (1.0 - shrink)
 			if radius >= 0.75:
 				_draw_chip(at, radius, heading + release * 5.0)
 		else:
-			var grain: Vector2 = direction.normalized() * (1.0 + 0.22 * (index % 3))
+			var grain: Vector2 = direction.normalized() * (1.0 + 0.22 * (index % 3)) * _chip_scale
 			var edge: Vector2 = grain.orthogonal() * 0.6
 			draw_colored_polygon(PackedVector2Array([at - grain, at + edge, at + grain,
 				at + grain - edge]), Color(Color.WHITE, alpha))
@@ -165,7 +213,7 @@ static func _wind_drift(release: float, heading: float) -> Vector2:
 
 
 func _draw_chip(at: Vector2, radius: float, heading: float) -> void:
-	var axis: Vector2 = Vector2.from_angle(heading) * radius
+	var axis: Vector2 = Vector2.from_angle(heading) * radius * _chip_scale
 	var side: Vector2 = axis.orthogonal()
 	var upper_left: Vector2 = at - axis * 0.8 - side * 0.56
 	var upper_right: Vector2 = at + axis * 0.46 - side * 0.8

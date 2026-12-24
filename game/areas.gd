@@ -184,10 +184,18 @@ func _physics_process(delta: float) -> void:
 ## What you could use from here: an exit you're standing in, else the nearest NPC or usable thing
 ## in range.
 func _find_focus(room: Area, p: Player) -> Dictionary:
+	var exit: Exit
+	var exit_priority: int = 0
 	for n: Node in room.get_tree().get_nodes_in_group(&"exit"):
-		var x: Exit = n
-		if x.touches(p.position, p.radius()):
-			return { "kind": "door" if x.door else "edge", "node": x, "label": x.prompt() }
+		var candidate: Exit = n
+		if Area.current(candidate) != room or not candidate.touches(p.global_position, p.radius()):
+			continue
+		var priority: int = candidate.focus_priority()
+		if priority > exit_priority:
+			exit = candidate
+			exit_priority = priority
+	if exit != null:
+		return { "kind": "door" if exit.door else "edge", "node": exit, "label": exit.prompt() }
 	var best: Dictionary = {}
 	var best_d: float = INF
 	for n: Node in room.get_tree().get_nodes_in_group(&"npc"):

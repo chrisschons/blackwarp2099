@@ -455,3 +455,10 @@ func test_water_splashes_follow_the_rain() -> void:
 	assert_float(RainLook.water_splash_rate(d, 0.8)).is_greater(RainLook.water_splash_rate(d, 0.2))
 	assert_float(RainLook.water_splash_power(d, 0.9)).is_greater(RainLook.water_splash_power(d, 0.15))
 	assert_float(RainLook.water_splash_power(d, 0.1, 0.7)).is_greater(RainLook.water_splash_power(d, 0.1))  # big drops
+
+
+func test_dust_only_in_heavier_rain() -> void:
+	assert_float(Rain.dust_fade(0.0, 0.45, 0.9)).is_equal(0.0)
+	assert_float(Rain.dust_fade(0.45, 0.45, 0.9)).is_equal(0.0)
+	assert_float(Rain.dust_fade(0.7, 0.45, 0.9)).is_between(0.01, 0.99)
+	assert_float(Rain.dust_fade(0.95, 0.45, 0.9)).is_equal_approx(1.0, EPS)

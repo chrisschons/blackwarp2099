@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/pieces/salt/vein_chain.gd" id="1_vein"]
+
+[sub_resource type="Curve2D" id="Curve2D_vein"]
+resource_local_to_scene = true
+_data = {
+"points": PackedVector2Array(0, 0, 35, -20, -126, 25, -38, -6, 38, 6, 0, -18, -37, 15, 0, 0, 126, 16)
+}
+point_count = 3
+
+[node name="VeinChain" type="Path2D"]
+curve = SubResource("Curve2D_vein")
+script = ExtResource("1_vein")
+study = 2
+seed = 19333

@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" uid="uid://24gxohnc8dr6" path="res://img/terrain/big-bg-head-2.png" id="7_0guks"]
 [ext_resource type="Texture2D" uid="uid://cmmn0xw8tbwvp" path="res://img/terrain/rock-float-5.png" id="7_5xxuy"]
 [ext_resource type="Texture2D" uid="uid://dbhk0kwylypst" path="res://img/terrain/rock-land.png" id="7_k7clw"]
-[ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_tcy1h"]
 [ext_resource type="Texture2D" uid="uid://dkvjytl4n515w" path="res://img/terrain/rock-float-2.png" id="8_4qjlo"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_g3u03"]
 [ext_resource type="Texture2D" uid="uid://mq35odm3h25k" path="res://img/terrain/big-bg-head-1.png" id="10_umtto"]
@@ -520,19 +519,6 @@ scale = Vector2(0.99999994, 0.99999994)
 position = Vector2(6513, 384)
 script = ExtResource("6_gejbu")
 
-[node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=1350945235]
-position = Vector2(6900, 600)
-script = ExtResource("6_gejbu")
-id = &"from-biome-desert"
-face = -1
-
-[node name="Exit_biome_desert" type="Node2D" parent="Pieces" unique_id=1738670625]
-position = Vector2(7000, -316.55872)
-script = ExtResource("7_tcy1h")
-to = &"biome-desert"
-at = &"from-rail"
-size = Vector2(200, 1611.2361)
-
 [node name="Npc_sequins" type="Node2D" parent="Pieces" unique_id=1619664911]
 position = Vector2(260, 520)
 script = ExtResource("23_npc")
@@ -563,38 +549,6 @@ effect = ExtResource("63_spirit")
 position = Vector2(4328, 150.32025)
 script = ExtResource("56_thing")
 def = ExtResource("57_test_npc")
-
-[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=676950499]
-position = Vector2(6058, 583)
-script = ExtResource("7_tcy1h")
-to = &"down"
-at = &"start"
-door = true
-
-[node name="Entrance_from_skyway" type="Node2D" parent="Pieces" unique_id=21686200]
-position = Vector2(5830, 300)
-script = ExtResource("6_gejbu")
-id = &"from-skyway"
-
-[node name="Exit_skyway" type="Node2D" parent="Pieces" unique_id=1156473792]
-position = Vector2(199.99998, -494.57147)
-scale = Vector2(0.99999994, 0.99999994)
-script = ExtResource("7_tcy1h")
-to = &"skyway"
-at = &"from-rail"
-size = Vector2(6800, 200)
-
-[node name="Entrance_from_biome_ocean" type="Node2D" parent="Pieces" unique_id=254893064]
-position = Vector2(300, 587)
-script = ExtResource("6_gejbu")
-id = &"from-biome-ocean"
-
-[node name="Exit_biome_ocean" type="Node2D" parent="Pieces" unique_id=1502408307]
-position = Vector2(0, -296.62244)
-script = ExtResource("7_tcy1h")
-to = &"biome-ocean"
-at = &"from-rail"
-size = Vector2(200, 1657.9229)
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 position = Vector2(0, 498.67978)

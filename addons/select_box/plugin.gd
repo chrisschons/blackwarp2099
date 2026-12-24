@@ -337,8 +337,36 @@ func _hit(p: Vector2, box: Dictionary) -> Dictionary:
 
 # --- drawing -----------------------------------------------------------------------------------
 
+func _draw_camera_cutoffs(overlay: Control) -> void:
+	var selected: Array[Node] = EditorInterface.get_selection().get_selected_nodes()
+	if selected.size() != 1 or not selected[0] is CanvasItem:
+		return
+	var item: CanvasItem = selected[0]
+	var ancestor: Node = item.get_parent()
+	while ancestor != null and not ancestor is DepthLayer and not ancestor is Area:
+		ancestor = ancestor.get_parent()
+	var layer: DepthLayer = ancestor as DepthLayer
+	if layer == null:
+		return
+	var area: Area = Area.current(layer)
+	if area == null:
+		return
+
+	var view: float = area.view * Tune.DEFAULT_VIEW_SCALE
+	if view <= 0.0:
+		return
+
+	# Project each cutoff with the camera framed against that edge of the level.
+	var edge_offset: float = view / 2.0 * (1.0 / layer.scale_for(view) - 1.0)
+	var to_overlay: Transform2D = _screen_xf(area)
+	for y: float in [-edge_offset, area.size.y + edge_offset]:
+		var screen_y: float = (to_overlay * Vector2(0.0, y)).y
+		overlay.draw_line(Vector2(0.0, screen_y), Vector2(overlay.size.x, screen_y), Color.YELLOW, 1.0)
+
+
 func _forward_canvas_draw_over_viewport(overlay: Control) -> void:
 	_overlay = overlay
+	_draw_camera_cutoffs(overlay)
 	if not _on:
 		return
 	var nodes: Array[Node2D] = _targets()

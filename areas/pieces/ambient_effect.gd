@@ -284,6 +284,12 @@ func edge_length() -> float:
 	return 0.0
 
 
+## Moves where new particles start (in its own space; the rain's dust follows the view with it).
+func set_emit_at(p: Vector2) -> void:
+	if not _inst.is_empty():
+		_inst.at = p
+
+
 ## (Tests and tools.) The particles now, in this node's space.
 func particles() -> Array:
 	return _g.parts

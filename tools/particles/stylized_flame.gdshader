@@ -6,6 +6,9 @@ render_mode unshaded;
 uniform sampler2D ramp : source_color, filter_nearest, repeat_disable;
 uniform float speed : hint_range(0.0, 3.0) = 1.0;
 uniform float elapsed = 0.0;
+uniform vec4 tint : source_color = vec4(1.0);
+uniform vec2 player_gust = vec2(0.0);
+uniform vec2 gust_padding = vec2(0.0);
 uniform float wind : hint_range(-1.0, 1.0) = 0.0;
 
 // Pushes the flame sideways with round bumps that flip left and right,
@@ -30,7 +33,12 @@ float smin(float a, float b, float k) {
 
 void fragment() {
 	vec2 uv = vec2(UV.x, 1.0 - UV.y); // flip it so y = 0 is at the bottom
+	uv = uv * (vec2(1.0) + gust_padding * vec2(2.0, 1.0)) - vec2(gust_padding.x, 0.0);
+	uv.y /= 1.0 + player_gust.y * 0.16;
+	if (uv.y < 0.0 || uv.y > 1.0) discard;
 	uv.x -= wind * uv.y * uv.y * 0.20;
+	// Keep the base fixed and send the upper flame with the passing player.
+	uv.x -= player_gust.x * pow(uv.y, 2.35) * 0.46;
 	float t = elapsed * speed;
 
 	// Tall flame plus a smaller one that pulses and sways out of sync
@@ -53,5 +61,6 @@ void fragment() {
 
 	if (d > 0.0) discard;
 	// The deeper inside, the more to the right of the ramp we read
-	COLOR = vec4(texture(ramp, vec2(-d / 0.18, 0.5)).rgb * 1.8, 1.0);
+	vec4 ramp_color = texture(ramp, vec2(-d / 0.18, 0.5));
+	COLOR = vec4(ramp_color.rgb * 1.8 * tint.rgb, ramp_color.a * tint.a);
 }

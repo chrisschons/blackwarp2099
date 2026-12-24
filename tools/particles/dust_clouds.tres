@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EffectDef" format=3]
+[gd_resource type="Resource" script_class="EffectDef" format=3 uid="uid://00qw5sqcu1q8"]
 
-[ext_resource type="Script" path="res://defs/effect_layer.gd" id="1"]
-[ext_resource type="Script" path="res://defs/effect_def.gd" id="2"]
-[ext_resource type="Texture2D" path="res://tools/particles/dust.png" id="3"]
+[ext_resource type="Script" uid="uid://dlio3dclsa2n3" path="res://defs/effect_layer.gd" id="1"]
+[ext_resource type="Script" uid="uid://bp0two1hmfw3e" path="res://defs/effect_def.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://bpcfc6lh38sxa" path="res://tools/particles/dust.png" id="3"]
 
 [sub_resource type="Curve" id="Fade"]
 _data = [Vector2(0, 0), 0.0, 0.0, 1, 1, Vector2(0.14, 1), 0.0, 0.0, 1, 1, Vector2(0.65, 1), 0.0, 0.0, 1, 1, Vector2(1, 0), 0.0, 0.0, 1, 1]
@@ -10,14 +10,13 @@ point_count = 4
 
 [sub_resource type="Resource" id="Layer1"]
 script = ExtResource("1")
+alpha = 0.17
 alpha_over = SubResource("Fade")
 burst = 22
 rate = 2.8
-alpha = 0.17
 from = 3
 from_size = Vector2(1220, 430)
 aim = 1
-angle = 0.0
 arc = 0.15
 speed = 15.0
 speed_plus = 23.0

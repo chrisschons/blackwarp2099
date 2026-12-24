@@ -10,8 +10,10 @@
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_ao0wv"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="8_m2n6v"]
 [ext_resource type="Script" uid="uid://4tcpf14qccdp" path="res://defs/depth_key.gd" id="9_dk"]
+[ext_resource type="Material" uid="uid://bihgsd1y564bl" path="res://tools/particles/stylized_flame_blue.tres" id="10_3twwi"]
 [ext_resource type="Resource" path="res://content/atmospheres/cave.tres" id="10_cave"]
 [ext_resource type="Resource" path="res://content/atmospheres/deep.tres" id="11_deep"]
+[ext_resource type="Script" uid="uid://g78ui2ihdenc" path="res://areas/color_rect.gd" id="11_nd6xn"]
 [ext_resource type="Script" uid="uid://b6yau4r7watae" path="res://areas/pieces/player_light.gd" id="12_pl"]
 [ext_resource type="Script" uid="uid://donucsecnyam6" path="res://areas/pieces/light_zone.gd" id="13_lz"]
 [ext_resource type="Script" uid="uid://b8ql38mkt40mg" path="res://areas/pieces/ambient_effect.gd" id="14_ae"]
@@ -73,6 +75,7 @@ depth_keys = Array[ExtResource("9_dk")]([SubResource("DepthKey_top"), SubResourc
 depth_preview = 1400.0
 
 [node name="-1000 sky" type="CanvasLayer" parent="." unique_id=1763147435]
+process_priority = 1001
 layer = -10
 script = ExtResource("3_4r0pp")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
@@ -87,6 +90,42 @@ script = ExtResource("4_ut60c")
 [node name="-600" type="Node2D" parent="Layers" unique_id=1940287764]
 z_index = -199
 script = ExtResource("4_ut60c")
+
+[node name="ColorRect9" type="ColorRect" parent="Layers/-600" unique_id=2138800108]
+material = ExtResource("10_3twwi")
+offset_left = 1152.6611
+offset_top = 2272.2324
+offset_right = 1761.3223
+offset_bottom = 5329.465
+rotation = 3.1415927
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect10" type="ColorRect" parent="Layers/-600" unique_id=153347188]
+material = ExtResource("10_3twwi")
+offset_left = 411.66113
+offset_top = 2219.2324
+offset_right = 1020.32227
+offset_bottom = 5276.465
+rotation = 3.1415927
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect11" type="ColorRect" parent="Layers/-600" unique_id=812097743]
+material = ExtResource("10_3twwi")
+offset_left = 1543.0002
+offset_top = 744.0001
+offset_right = 2151.6614
+offset_bottom = 3801.2324
+rotation = 0.7853982
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect12" type="ColorRect" parent="Layers/-600" unique_id=451422167]
+material = ExtResource("10_3twwi")
+offset_left = 1576.0001
+offset_top = 261.00012
+offset_right = 2184.6611
+offset_bottom = 3318.2324
+rotation = 0.7853982
+script = ExtResource("11_nd6xn")
 
 [node name="-300" type="Node2D" parent="Layers" unique_id=1545289737]
 z_index = -198
@@ -179,13 +218,6 @@ script = ExtResource("4_ut60c")
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1003710597]
 position = Vector2(523, 216)
 script = ExtResource("6_oaxhq")
-
-[node name="Exit_nowhere" type="Node2D" parent="Pieces" unique_id=459571608]
-position = Vector2(200, 0)
-script = ExtResource("7_ao0wv")
-to = &"rail"
-at = &"start"
-size = Vector2(700, 200)
 
 [node name="PlayerLight" type="PointLight2D" parent="Pieces" unique_id=2057311685]
 position = Vector2(523, 216)
@@ -291,10 +323,10 @@ star_refract = 1.0
 [node name="OilFall" type="Node2D" parent="Pieces" unique_id=1462266368]
 position = Vector2(993.3721, 596.3546)
 rotation = 3.1415925
-scale = Vector2(1, -1.0182287)
+scale = Vector2(1, -1)
 script = ExtResource("21_fall")
 width = 192.0
-length = 10.0
+length = 10.182286500930786
 spread = 0.0
 lip_push = 0.0
 look = ExtResource("22_oilfall")
@@ -311,6 +343,14 @@ lip_push = 0.0
 pollution = 0.31
 look = ExtResource("22_oilfall")
 
+[node name="ColorRect" type="ColorRect" parent="Pieces" unique_id=608475551]
+material = ExtResource("10_3twwi")
+offset_left = 225.0
+offset_top = 770.0
+offset_right = 371.0
+offset_bottom = 1164.0
+script = ExtResource("11_nd6xn")
+
 [node name="OilFall3" type="Node2D" parent="Pieces" unique_id=104961352]
 position = Vector2(286.9667, 175.3871)
 rotation = 3.1415925
@@ -324,12 +364,68 @@ lip_push = 0.0
 pollution = 0.31
 look = SubResource("Resource_23ii0")
 
+[node name="ColorRect2" type="ColorRect" parent="Pieces" unique_id=1771062210]
+material = ExtResource("10_3twwi")
+offset_left = 284.0
+offset_top = 1001.0
+offset_right = 378.0
+offset_bottom = 1146.0
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect3" type="ColorRect" parent="Pieces" unique_id=340057139]
+material = ExtResource("10_3twwi")
+offset_left = 192.0
+offset_top = 896.0
+offset_right = 286.0
+offset_bottom = 1142.0
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect4" type="ColorRect" parent="Pieces" unique_id=1263733728]
+material = ExtResource("10_3twwi")
+offset_left = 655.9998
+offset_top = 3063.641
+offset_right = 786.8697
+offset_bottom = 6120.8735
+rotation = 3.1415927
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect7" type="ColorRect" parent="Pieces" unique_id=90251802]
+material = ExtResource("10_3twwi")
+offset_left = 118.0
+offset_top = 708.0
+offset_right = 248.86987
+offset_bottom = 1404.5804
+rotation = 3.1415927
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect8" type="ColorRect" parent="Pieces" unique_id=713603406]
+material = ExtResource("10_3twwi")
+offset_left = 34.0
+offset_top = 417.0
+offset_right = 164.86987
+offset_bottom = 1113.5804
+rotation = 6.2831855
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect6" type="ColorRect" parent="Pieces" unique_id=552105295]
+material = ExtResource("10_3twwi")
+offset_left = 744.0
+offset_top = 1154.0
+offset_right = 874.8699
+offset_bottom = 2255.5916
+rotation = 3.1415927
+script = ExtResource("11_nd6xn")
+
+[node name="ColorRect5" type="ColorRect" parent="Pieces" unique_id=1140623551]
+material = ExtResource("10_3twwi")
+offset_left = 114.0
+offset_top = 1081.0
+offset_right = 276.0
+offset_bottom = 1130.0
+script = ExtResource("11_nd6xn")
+
 [node name="FloorSlick" type="Node2D" parent="Pieces" unique_id=1267408373]
 script = ExtResource("20_os")
-
-[node name="Shape" type="Polygon2D" parent="Pieces/FloorSlick" unique_id=892873776]
-color = Color(0.1, 0.1, 0.12, 0.4)
-polygon = PackedVector2Array(40, 1140, 90, 1124, 190, 1118, 300, 1121, 390, 1128, 420, 1140, 300, 1146, 150, 1146)
 
 [node name="Tear" type="Node2D" parent="Pieces" unique_id=6026660]
 position = Vector2(849.1538, 860.2301)
@@ -339,6 +435,19 @@ open_amount = 0.75
 open_time = 1.35
 parallax = 0.0
 
+[node name="Entrance_from_biome_desert" type="Node2D" parent="Pieces" unique_id=185848709]
+position = Vector2(456, 300)
+script = ExtResource("6_oaxhq")
+id = &"from-biome-desert"
+
+[node name="Exit_biome_desert" type="Node2D" parent="Pieces" unique_id=2010419656]
+position = Vector2(200, 0)
+script = ExtResource("7_ao0wv")
+to = &"biome-desert"
+at = &"from-down"
+size = Vector2(700, 200)
+
 [node name="Enemies" type="Node2D" parent="." unique_id=1680308439]
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_m2n6v")]
+position = Vector2(-4, -995)

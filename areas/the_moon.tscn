@@ -10,13 +10,291 @@
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="7_dhlwq"]
 [ext_resource type="PackedScene" uid="uid://lvduaji4adhu" path="res://game/play.tscn" id="7_llq6v"]
 [ext_resource type="Script" uid="uid://bar40qgq4t3ib" path="res://game/enemy.gd" id="9_uebqj"]
-[ext_resource type="Resource" uid="uid://cu38aucxitd5p" path="res://content/enemies/eye_boss.tres" id="10_piuj6"]
-[ext_resource type="Resource" path="res://content/music/steamroller.tres" id="11_music"]
+[ext_resource type="Resource" path="res://content/projectiles/eye_ring_big.tres" id="11_bt06v"]
+[ext_resource type="Resource" uid="uid://dgce01vcqwo20" path="res://content/music/steamroller.tres" id="11_music"]
+[ext_resource type="Resource" uid="uid://cb4v65pg6brfy" path="res://content/enemies/darter_eye.tres" id="12_ixeae"]
+[ext_resource type="Script" uid="uid://c234vflu1f6ff" path="res://behaviours/enemies/eye_boss.gd" id="13_mtu4m"]
+[ext_resource type="Resource" uid="uid://5iv6i3uv23c7" path="res://content/projectiles/eye_ring.tres" id="14_heksv"]
+[ext_resource type="Resource" uid="uid://b3hitmw8ukrfv" path="res://content/enemies/swarmer_eye.tres" id="15_076vd"]
+[ext_resource type="Script" uid="uid://d2w5fbe1mkgij" path="res://defs/eye_iris.gd" id="16_2bhs0"]
+[ext_resource type="Script" uid="uid://dapcdwyuj4rik" path="res://defs/eye_def.gd" id="17_huq0m"]
+[ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="18_hhfme"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_dhlwq")
 background = Color(4.0181346, 13.897844, 13.17932, 1)
 background_strength = 2
+
+[sub_resource type="Resource" id="brain"]
+script = ExtResource("13_mtu4m")
+shot = ExtResource("14_heksv")
+big_shot = ExtResource("11_bt06v")
+pack_of = ExtResource("12_ixeae")
+swarm_of = ExtResource("15_076vd")
+sight = 1100.0
+
+[sub_resource type="Resource" id="iris_a"]
+script = ExtResource("16_2bhs0")
+iris_dark = Color(0, 0, 0, 1)
+iris_light = Color(0, 0, 0, 1)
+at = Vector2(0, -0.48)
+size = 0.24
+
+[sub_resource type="Resource" id="iris_b"]
+script = ExtResource("16_2bhs0")
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
+at = Vector2(0.48, 0)
+size = 0.21
+lag = 0.4
+
+[sub_resource type="Resource" id="iris_c"]
+script = ExtResource("16_2bhs0")
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
+at = Vector2(0, 0.48)
+lag = 0.8
+
+[sub_resource type="Resource" id="iris_d"]
+script = ExtResource("16_2bhs0")
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
+at = Vector2(-0.48, 0)
+size = 0.25
+lag = 0.2
+
+[sub_resource type="Resource" id="Resource_xnmhg"]
+script = ExtResource("16_2bhs0")
+iris_dark = Color(1, 1, 1, 1)
+iris_light = Color(1, 1, 1, 1)
+metadata/_custom_type_script = "uid://d2w5fbe1mkgij"
+
+[sub_resource type="Resource" id="Resource_bt06v"]
+script = ExtResource("17_huq0m")
+radius = 600.0
+white_color = Color(1, 1, 1, 1)
+rim = 0.05
+rim_color = Color(0.85116774, 1.4439225e-06, 0.514823, 1)
+outline = 11.5
+outline_color = Color(0.14475101, 0.58361727, 0.59200823, 1)
+ink_border = 60.0
+iris_size = 0.6699999999999999
+pupil_tell = 0.8
+pupil_outline = 6.0
+sight = 1100.0
+look_speed = 3.0
+saccade_every = 3.5
+saccade_size = 0.15
+pattern_mode = 6
+pattern_color = Color(0, 0, 0, 0.9647059)
+pattern_scale = 87.5
+veins_amount = 0.5
+veins_count = 16
+marble_dot = 30.0
+x_time = 0.3
+death_shake = 14.0
+death_shake_time = 1.0
+dissolve_time = 1.2
+death_camera_shake = 10.0
+death_ink = 50
+irises = Array[ExtResource("16_2bhs0")]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d"), SubResource("Resource_xnmhg")])
+thresholds = PackedFloat32Array()
+orbit_speed = 1.6899999999999995
+roam = 1.0
+roam_speed = 1.81
+spread_ring = 0.62
+retina_fill = 2
+retina_marble = 1
+retina_scale = 586.5
+retina_shared_dark = Color(0, 0, 0, 1)
+retina_shared_light = Color(1, 1, 1, 1)
+retina_outline = 12.0
+
+[sub_resource type="Resource" id="Resource_hqtv8"]
+script = ExtResource("18_hhfme")
+name = "Eye boss"
+color = Color(0.85, 0.2, 0.3, 1)
+eye = SubResource("Resource_bt06v")
+hp = 1192.0
+radius = 200.0
+mass = 0.0
+respawn = 12.0
+layer = -1
+boss_bar = true
+ink = 1
+relic_chance = 1.0
+brain = SubResource("brain")
+
+[sub_resource type="Resource" id="Resource_ixeae"]
+script = ExtResource("17_huq0m")
+radius = 600.0
+white_color = Color(1, 1, 1, 1)
+rim = 0.05
+rim_color = Color(0.85116774, 1.4439225e-06, 0.514823, 1)
+outline = 11.5
+outline_color = Color(0.14475101, 0.58361727, 0.59200823, 1)
+ink_border = 90.0
+iris_size = 0.6699999999999999
+pupil_tell = 0.8
+pupil_outline = 6.0
+sight = 1100.0
+look_speed = 3.0
+saccade_every = 3.5
+saccade_size = 0.15
+pattern_mode = 5
+pattern_color = Color(0, 0, 0, 0.9647059)
+pattern_scale = 176.0
+veins_amount = 0.5
+veins_count = 16
+marble_dot = 30.0
+marble_lines = 16.0
+marble_line_width = 4.75
+x_time = 0.3
+death_shake = 14.0
+death_shake_time = 1.0
+dissolve_time = 1.2
+death_camera_shake = 10.0
+death_ink = 50
+irises = Array[ExtResource("16_2bhs0")]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d"), SubResource("Resource_xnmhg")])
+thresholds = PackedFloat32Array()
+orbit_speed = 1.6899999999999995
+roam = 1.0
+roam_speed = 1.81
+spread_ring = 0.62
+retina_fill = 2
+retina_marble = 3
+retina_scale = 352.5
+retina_shared_dark = Color(0, 0, 0, 1)
+retina_shared_light = Color(1, 1, 1, 1)
+retina_outline = 12.0
+
+[sub_resource type="Resource" id="Resource_86yxh"]
+script = ExtResource("18_hhfme")
+name = "Eye boss"
+color = Color(0.85, 0.2, 0.3, 1)
+eye = SubResource("Resource_ixeae")
+hp = 1192.0
+radius = 200.0
+mass = 0.0
+respawn = 12.0
+layer = -1
+boss_bar = true
+ink = 1
+relic_chance = 1.0
+brain = SubResource("brain")
+
+[sub_resource type="Resource" id="Resource_mtu4m"]
+script = ExtResource("17_huq0m")
+radius = 600.0
+white_color = Color(1, 1, 1, 1)
+rim = 0.05
+rim_color = Color(0.85116774, 1.4439225e-06, 0.514823, 1)
+outline = 15.5
+outline_color = Color(0, 0, 0, 1)
+ink_border = 60.0
+iris_size = 0.6699999999999999
+pupil_tell = 0.8
+pupil_outline = 6.0
+sight = 1100.0
+look_speed = 3.0
+saccade_every = 3.5
+saccade_size = 0.15
+pattern_color = Color(0, 0, 0, 0.9647059)
+pattern_scale = 87.5
+veins_amount = 0.5
+veins_count = 16
+marble_dot = 30.0
+x_time = 0.3
+death_shake = 14.0
+death_shake_time = 1.0
+dissolve_time = 1.2
+death_camera_shake = 10.0
+death_ink = 50
+irises = Array[ExtResource("16_2bhs0")]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d"), SubResource("Resource_xnmhg")])
+thresholds = PackedFloat32Array()
+orbit_speed = 1.6899999999999995
+roam = 1.0
+roam_speed = 1.81
+spread_ring = 0.62
+retina_fill = 2
+retina_marble = 1
+retina_scale = 586.5
+retina_shared_dark = Color(0, 0, 0, 1)
+retina_shared_light = Color(1, 1, 1, 1)
+retina_outline = 12.0
+
+[sub_resource type="Resource" id="Resource_4vqoe"]
+script = ExtResource("18_hhfme")
+name = "Eye boss"
+color = Color(0.85, 0.2, 0.3, 1)
+eye = SubResource("Resource_mtu4m")
+hp = 1192.0
+radius = 200.0
+mass = 0.0
+respawn = 12.0
+layer = -1
+boss_bar = true
+ink = 1
+relic_chance = 1.0
+brain = SubResource("brain")
+
+[sub_resource type="Resource" id="Resource_heksv"]
+script = ExtResource("17_huq0m")
+radius = 600.0
+white_color = Color(1, 1, 1, 1)
+rim = 0.05
+rim_color = Color(0.85116774, 1.4439225e-06, 0.514823, 1)
+outline = 11.5
+outline_color = Color(0.14475101, 0.58361727, 0.59200823, 1)
+ink_border = 30.0
+ink_shed_interval = 0.25
+iris_size = 0.6699999999999999
+pupil_tell = 0.8
+pupil_outline = 6.0
+sight = 1100.0
+look_speed = 3.0
+saccade_every = 3.5
+saccade_size = 0.15
+pattern_mode = 4
+pattern_color = Color(1, 0, 0, 0.9647059)
+pattern_scale = 441.5
+pattern_scroll = Vector2(20, 0)
+veins_amount = 0.5
+veins_count = 16
+marble_dot = 30.0
+x_time = 0.3
+death_shake = 14.0
+death_shake_time = 1.0
+dissolve_time = 1.2
+death_camera_shake = 10.0
+death_ink = 50
+irises = Array[ExtResource("16_2bhs0")]([SubResource("iris_a"), SubResource("iris_b"), SubResource("iris_c"), SubResource("iris_d"), SubResource("Resource_xnmhg")])
+thresholds = PackedFloat32Array()
+orbit_speed = 1.6899999999999995
+roam = 1.0
+roam_speed = 1.81
+spread_ring = 0.62
+retina_fill = 2
+retina_marble = 1
+retina_scale = 586.5
+retina_shared_dark = Color(0, 0, 0, 1)
+retina_shared_light = Color(1, 1, 1, 1)
+retina_outline = 12.0
+
+[sub_resource type="Resource" id="Resource_8t3fv"]
+script = ExtResource("18_hhfme")
+name = "Eye boss"
+color = Color(0.85, 0.2, 0.3, 1)
+eye = SubResource("Resource_heksv")
+hp = 1192.0
+radius = 200.0
+mass = 0.0
+respawn = 12.0
+layer = -1
+boss_bar = true
+ink = 1
+relic_chance = 1.0
+brain = SubResource("brain")
 
 [node name="the_moon" type="Node2D" unique_id=1343575783]
 editor_description = "An area. To make a new one, duplicate this file (or use New area in the World tab).
@@ -27,9 +305,9 @@ script = ExtResource("1_0quvm")
 id = &"the-moon"
 size = Vector2(3600, 2600)
 view = 800.0
-music = ExtResource("11_music")
 atmosphere = SubResource("Resource_idf1s")
 time = 2
+music = ExtResource("11_music")
 debris = false
 gravity = Vector2(0, 0)
 rain_exposure = 0.0
@@ -101,24 +379,24 @@ size = Vector2(3200, 200)
 [node name="EyeBoss" type="Node2D" parent="Enemies" unique_id=115522818]
 position = Vector2(515, 480)
 script = ExtResource("9_uebqj")
-def = ExtResource("10_piuj6")
+def = SubResource("Resource_hqtv8")
 
 [node name="EyeBoss2" type="Node2D" parent="Enemies" unique_id=92687680]
 position = Vector2(2943, 489)
 scale = Vector2(0.99999994, 0.99999994)
 script = ExtResource("9_uebqj")
-def = ExtResource("10_piuj6")
+def = SubResource("Resource_86yxh")
 
 [node name="EyeBoss3" type="Node2D" parent="Enemies" unique_id=455453760]
 position = Vector2(1206, 816)
 scale = Vector2(0.99999994, 0.99999994)
 script = ExtResource("9_uebqj")
-def = ExtResource("10_piuj6")
+def = SubResource("Resource_4vqoe")
 
 [node name="EyeBoss4" type="Node2D" parent="Enemies" unique_id=863648728]
 position = Vector2(1997.5773, 519.15845)
 scale = Vector2(0.9999999, 0.9999999)
 script = ExtResource("9_uebqj")
-def = ExtResource("10_piuj6")
+def = SubResource("Resource_8t3fv")
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("7_llq6v")]

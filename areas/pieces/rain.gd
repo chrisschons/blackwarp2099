@@ -17,6 +17,9 @@ extends Node2D
 ## in heavy rain), drips under overhangs that follow how wet things are (so they go on after the
 ## rain), tiny pokes and rings on the water, and three sound loops crossfaded by the rain (louder in
 ## a sheet, muffled when the area is only partly exposed). Splashes and drips share one cap.
+##
+## Dust: in heavier rain, big soft clouds (content/effects/rain-dust.tres, img/dust-bit.png) blow
+## with the wind behind the rain, parallaxing at `dust_depth` and taking that depth's light and haze.
 
 const SHADER: Shader = preload("res://fx/rain.gdshader")
 const BLUR_SHADER: Shader = preload("res://fx/rain_blur.gdshader")
@@ -35,6 +38,8 @@ const SPLASH: EffectDef = preload("res://content/effects/rain-splash.tres")
 const MIST: EffectDef = preload("res://content/effects/rain-mist.tres")
 const DRIPS: EffectDef = preload("res://content/effects/drips.tres")
 const WATER_SPLASH: EffectDef = preload("res://content/effects/rain-water-splash.tres")
+const DUST: EffectDef = preload("res://content/effects/rain-dust.tres")
+const DEPTH_SHADER: Shader = preload("res://fx/depth.gdshader")
 ## Splashes and drips a second, at most (the cap drops splashes first).
 const SURFACE_CAP: float = 160.0
 ## Water pokes a frame, at most.
@@ -52,6 +57,18 @@ const BUS: StringName = &"Rain"
 @export var bands: Array[RainBand] = []
 ## The rain blurs every layer behind the play layer (depth < 0) by the weather's `blur_max`.
 @export var blur_back: bool = true
+@export_group("Dust")
+## Big soft dust clouds blowing behind the rain as it gets heavy (content/effects/rain-dust.tres).
+@export var dust: bool = true
+## Like a layer's name: it parallaxes and hazes as a layer at this depth (behind the mid band).
+@export_range(-1000, 1000, 10) var dust_depth: float = -600.0
+## The dust fades in from this `rain` to full at `dust_full` (smooth between).
+@export_range(0, 1, 0.01) var dust_from: float = 0.45
+@export_range(0, 1, 0.01) var dust_full: float = 0.9
+## How big the clouds draw: × the effect's sprite size (10: a 256 px picture about 2600 px across).
+@export_range(0.1, 40, 0.1) var dust_scale: float = 10.0
+## × the effect's rate at full.
+@export_range(0, 10, 0.05) var dust_amount: float = 1.0
 
 ## How hard it rains here now (0 dry, ~0.15 drizzle, ~0.4 moderate, ~0.7 heavy, 1 the worst).
 var intensity: float = 0.0
@@ -66,6 +83,8 @@ var _blur_mat: ShaderMaterial
 var _splash: AmbientEffect
 var _mist: AmbientEffect
 var _drips: AmbientEffect
+var _dust: AmbientEffect
+var _dust_mat: ShaderMaterial
 var _poke_acc: float = 0.0
 var _water_splash_acc: float = 0.0
 var _water_splash_fx: FxBudget = FxBudget.new(WATER_SPLASH_RATE, WATER_SPLASH_BURST)
@@ -138,6 +157,8 @@ func _exit_tree() -> void:
 	if _area != null:
 		for b: Band in _bands:
 			_area.untrack_look(b.mat)
+		if _dust_mat != null:
+			_area.untrack_look(_dust_mat)
 
 
 func _ready() -> void:
@@ -169,7 +190,33 @@ func _ready() -> void:
 	_splash = _surface(SPLASH, 400)
 	_mist = _surface(MIST, 120)
 	_drips = _surface(DRIPS, 200)
+	if dust:
+		_make_dust(layers)
 	ensure_bus()
+
+
+## The dust emitter: first in the tree so at the same z it draws behind the bands, with the depth
+## shader for its depth's light and haze. Its copy of the effect gets its box each frame.
+func _make_dust(layers: Array) -> void:
+	_dust = AmbientEffect.new()
+	_dust.name = "Dust"
+	_dust.effect = DUST.duplicate(true)
+	var L: EffectLayer = _dust.effect.layers[0]
+	L.size *= dust_scale
+	L.size_plus *= dust_scale
+	L.grow *= dust_scale
+	_dust.sleep_off_screen = false
+	_dust.cap = 80
+	_dust.rate_scale = 0.0
+	_dust.z_as_relative = false
+	_dust.z_index = z_for(dust_depth, layers)
+	_dust_mat = ShaderMaterial.new()
+	_dust_mat.shader = DEPTH_SHADER
+	_dust.material = _dust_mat
+	add_child(_dust)
+	move_child(_dust, 0)
+	if _area != null:
+		_area.track_look_at(_dust_mat, dust_depth)
 
 
 ## An emitter on the play layer's solids in view, its rate set each frame.
@@ -190,6 +237,7 @@ func _process(delta: float) -> void:
 	var r: Rect2 = _area.view_rect() if _area != null else get_viewport().get_visible_rect()
 	_surfaces(weather, intensity, _area.wet_now() if _area != null else 0.0)
 	_sound(weather, intensity)
+	_dust_step(r)
 	var raining: bool = intensity > 0.0
 	for i: int in _items.size():
 		_items[i].visible = raining and _bands[i].def.on and RainBand.fade(_bands[i].def, intensity) > 0.0
@@ -216,6 +264,30 @@ func _process(delta: float) -> void:
 			_items[i].queue_redraw()
 		else:
 			b.has_center = false  # coming back, the shear starts fresh instead of jumping
+
+
+## The dust's rate by the rain, and its space parallaxing like a layer at `dust_depth` (a point L in
+## it shows at centre + (L − centre) × k), its box covering the view in that space.
+func _dust_step(view: Rect2) -> void:
+	if _dust == null:
+		return
+	_dust.rate_scale = dust_amount * dust_fade(intensity, dust_from, dust_full)
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var v: float = float(cam.get(&"view")) if cam != null and cam.get(&"view") != null else view.size.y
+	var k: float = maxf(band_scale(dust_depth, v, Tune.parallax), 0.0001)
+	var c: Vector2 = view.get_center()
+	_dust.transform = Transform2D(0.0, Vector2(k, k), 0.0, c * (1.0 - k))
+	_dust.set_emit_at(c)
+	var L: EffectLayer = _dust.effect.layers[0]
+	var reach: float = L.size + L.size_plus  # (so a cloud can start just off screen)
+	L.from_size = view.size / k + Vector2(reach, reach) * 2.0
+
+
+## How much dust at this `rain`: 0 up to `from`, 1 from `full` on, smooth between.
+static func dust_fade(rain: float, from: float, full: float) -> float:
+	if rain <= from:
+		return 0.0
+	return smoothstep(from, maxf(full, from + 0.0001), rain)
 
 
 ## Splashes (and mist) on edges facing up by the rain, drips under overhangs by how wet it is.
