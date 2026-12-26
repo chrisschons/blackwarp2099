@@ -1,0 +1,49 @@
+@tool
+class_name DungeonDef
+extends Resource
+## A dungeon: its rooms, and the rules for joining them into a run (plans/dungeons.md).
+## The generator is DungeonLayout. File: content/dungeon.tres.
+
+const PATH: String = "res://content/dungeon.tres"
+
+@export var rooms: Array[DungeonRoomDef] = []
+
+@export_group("Main path")
+## Rooms between the entry and the guardian (a random pick between min and max).
+@export_range(1, 20, 1) var path_min: int = 5
+@export_range(1, 20, 1) var path_max: int = 6
+## Kinds every main path has, one each.
+@export var path_always: Array[DungeonRoomDef.Kind] = [DungeonRoomDef.Kind.LONG, DungeonRoomDef.Kind.TALL,
+	DungeonRoomDef.Kind.ARENA]
+## The rest of the path is picked from these (list a kind twice to see it twice as often).
+@export var path_fill: Array[DungeonRoomDef.Kind] = [DungeonRoomDef.Kind.SMALL, DungeonRoomDef.Kind.SMALL,
+	DungeonRoomDef.Kind.MEDIUM]
+
+@export_group("Side branches")
+## Vaults right off the main path, vaults behind a small room, and rest rooms.
+@export_range(0, 5, 1) var vaults: int = 1
+@export_range(0, 5, 1) var hidden_vaults: int = 1
+@export_range(0, 5, 1) var rests: int = 1
+
+@export_group("Loops")
+## At most this many unused doors that already face each other are joined up.
+@export_range(0, 10, 1) var loops_max: int = 2
+## A loop only joins rooms that are this many doors apart the other way round, so it's a real shortcut.
+@export_range(2, 10, 1) var loop_steps_min: int = 3
+## Layouts to try for one with a loop before settling for one without. 0: don't look for one.
+@export_range(0, 50, 1) var loop_tries: int = 12
+
+@export_group("Length estimate")
+@export_range(50, 1000, 5, "suffix:px/s") var flight_speed: float = 380.0
+## Real flying takes this many times the straight distance.
+@export_range(1, 4, 0.05) var flight_slack: float = 1.5
+## Seconds for each door (the fade).
+@export_range(0, 3, 0.05, "suffix:s") var door_time: float = 0.45
+
+
+static func main() -> DungeonDef:
+	return load(PATH) as DungeonDef
+
+
+func of_kind(kind: DungeonRoomDef.Kind) -> Array[DungeonRoomDef]:
+	return rooms.filter(func(r: DungeonRoomDef) -> bool: return r != null and r.kind == kind)

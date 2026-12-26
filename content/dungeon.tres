@@ -1,0 +1,134 @@
+[gd_resource type="Resource" script_class="DungeonDef" format=3]
+
+[ext_resource type="Script" path="res://defs/dungeon_room_def.gd" id="1_room"]
+[ext_resource type="Script" path="res://defs/dungeon_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Room_entry"]
+resource_name = "entry"
+script = ExtResource("1_room")
+id = &"entry"
+kind = 0
+cells = Vector2i(2, 1)
+doors = PackedStringArray("R0", "T1", "B1")
+fight_time = 0.0
+
+[sub_resource type="Resource" id="Room_small_a"]
+resource_name = "small-a"
+script = ExtResource("1_room")
+id = &"small-a"
+kind = 1
+cells = Vector2i(1, 1)
+doors = PackedStringArray("L0", "R0", "T0", "B0")
+fight_time = 15.0
+
+[sub_resource type="Resource" id="Room_small_b"]
+resource_name = "small-b"
+script = ExtResource("1_room")
+id = &"small-b"
+kind = 1
+cells = Vector2i(1, 1)
+doors = PackedStringArray("L0", "R0", "B0")
+fight_time = 15.0
+
+[sub_resource type="Resource" id="Room_small_c"]
+resource_name = "small-c"
+script = ExtResource("1_room")
+id = &"small-c"
+kind = 1
+cells = Vector2i(1, 1)
+doors = PackedStringArray("L0", "R0", "T0")
+fight_time = 15.0
+
+[sub_resource type="Resource" id="Room_cave_a"]
+resource_name = "cave-a"
+script = ExtResource("1_room")
+id = &"cave-a"
+kind = 2
+cells = Vector2i(2, 2)
+doors = PackedStringArray("L0", "R1", "T1", "B0")
+fight_time = 30.0
+
+[sub_resource type="Resource" id="Room_cave_b"]
+resource_name = "cave-b"
+script = ExtResource("1_room")
+id = &"cave-b"
+kind = 2
+cells = Vector2i(2, 2)
+doors = PackedStringArray("L1", "R0", "T0", "B1")
+fight_time = 30.0
+
+[sub_resource type="Resource" id="Room_hall_a"]
+resource_name = "hall-a"
+script = ExtResource("1_room")
+id = &"hall-a"
+kind = 3
+cells = Vector2i(4, 1)
+doors = PackedStringArray("L0", "R0", "T2", "B1")
+fight_time = 30.0
+
+[sub_resource type="Resource" id="Room_hall_b"]
+resource_name = "hall-b"
+script = ExtResource("1_room")
+id = &"hall-b"
+kind = 3
+cells = Vector2i(5, 1)
+doors = PackedStringArray("L0", "R0", "T1", "B3")
+fight_time = 35.0
+
+[sub_resource type="Resource" id="Room_shaft_a"]
+resource_name = "shaft-a"
+script = ExtResource("1_room")
+id = &"shaft-a"
+kind = 4
+cells = Vector2i(1, 4)
+doors = PackedStringArray("T0", "B0", "L0", "R3")
+fight_time = 30.0
+
+[sub_resource type="Resource" id="Room_shaft_b"]
+resource_name = "shaft-b"
+script = ExtResource("1_room")
+id = &"shaft-b"
+kind = 4
+cells = Vector2i(1, 5)
+doors = PackedStringArray("T0", "B0", "R1", "L3")
+fight_time = 35.0
+
+[sub_resource type="Resource" id="Room_arena"]
+resource_name = "arena"
+script = ExtResource("1_room")
+id = &"arena"
+kind = 5
+cells = Vector2i(3, 2)
+doors = PackedStringArray("L1", "R1", "T1", "B1")
+fight_time = 45.0
+
+[sub_resource type="Resource" id="Room_vault"]
+resource_name = "vault"
+script = ExtResource("1_room")
+id = &"vault"
+kind = 6
+cells = Vector2i(1, 1)
+doors = PackedStringArray("L0", "R0", "T0", "B0")
+fight_time = 5.0
+
+[sub_resource type="Resource" id="Room_rest"]
+resource_name = "rest"
+script = ExtResource("1_room")
+id = &"rest"
+kind = 7
+cells = Vector2i(1, 1)
+doors = PackedStringArray("L0", "R0", "T0", "B0")
+fight_time = 5.0
+
+[sub_resource type="Resource" id="Room_guardian"]
+resource_name = "guardian"
+script = ExtResource("1_room")
+id = &"guardian"
+kind = 8
+cells = Vector2i(3, 2)
+doors = PackedStringArray("L1", "R1", "T1", "B1")
+fight_time = 75.0
+
+[resource]
+script = ExtResource("2_def")
+rooms = Array[ExtResource("1_room")]([SubResource("Room_entry"), SubResource("Room_small_a"), SubResource("Room_small_b"), SubResource("Room_small_c"), SubResource("Room_cave_a"), SubResource("Room_cave_b"), SubResource("Room_hall_a"), SubResource("Room_hall_b"), SubResource("Room_shaft_a"), SubResource("Room_shaft_b"), SubResource("Room_arena"), SubResource("Room_vault"), SubResource("Room_rest"), SubResource("Room_guardian")])
