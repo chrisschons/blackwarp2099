@@ -21,8 +21,16 @@ var visited: Dictionary = {}
 ## The scene Backspace goes back to (debug builds; the bench sets it).
 var back_to: String = ""
 
+## The corner map and the full map (Tab).
+var map: DungeonMap
+
 var _scenes: Dictionary = {}  ## room id → PackedScene, all loaded at the start so doors don't wait
 var _face: int = 0  ## the way you faced going through a top or bottom door
+
+
+func _ready() -> void:
+	map = DungeonMap.new()
+	add_child(map)
 
 
 func active() -> bool:

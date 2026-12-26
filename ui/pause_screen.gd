@@ -102,6 +102,8 @@ func _refresh() -> void:
 	var room: Area = Area.current(p) if p != null else null
 	_rooms.select(Areas.world.order.find(room.id) if room != null else -1)
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
+	if room != null and DungeonRun.holds(room):
+		_where.text = "Dungeon, seed %d: %s" % [DungeonRun.layout.run_seed, room.title]
 
 
 # ---------------- what it changes ----------------
