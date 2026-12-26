@@ -33,6 +33,20 @@ const PATH: String = "res://content/dungeon.tres"
 ## Layouts to try for one with a loop before settling for one without. 0: don't look for one.
 @export_range(0, 50, 1) var loop_tries: int = 12
 
+@export_group("Enemies")
+@export var foes: Array[DungeonFoe] = []
+## Each door further from the entry adds this share to a room's budget.
+@export_range(0, 1, 0.01) var budget_growth: float = 0.08
+## The arena's wave. It has to end.
+@export var arena_wave: WaveDef
+@export var guardian: EnemyDef
+
+@export_group("Weapons and summons")
+## You start with one of each and can hold this many of each.
+@export_range(1, 8, 1) var weapons_max: int = 3
+## Each kill without a drop makes the next one this much likelier to drop one.
+@export_range(0, 0.5, 0.005) var drop_step: float = 0.01
+
 @export_group("Length estimate")
 @export_range(50, 1000, 5, "suffix:px/s") var flight_speed: float = 380.0
 ## Real flying takes this many times the straight distance.

@@ -12,6 +12,8 @@ signal full_charge(slot: StringName)
 signal boost_start
 ## A relic was picked up (its id).
 signal relic_found(id: StringName)
+## A weapon or a summon was picked up.
+signal weapon_found(weapon: WeaponDef)
 ## The player was hurt (and lived through it, or not: player_died follows).
 signal player_hurt
 ## The player's health hit 0.

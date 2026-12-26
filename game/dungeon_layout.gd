@@ -102,7 +102,7 @@ func _path_kinds(rng: RandomNumberGenerator) -> Array[DungeonRoomDef.Kind]:
 	var n: int = rng.randi_range(_def.path_min, maxi(_def.path_min, _def.path_max))
 	while out.size() < n and not _def.path_fill.is_empty():
 		out.append(_def.path_fill[rng.randi_range(0, _def.path_fill.size() - 1)])
-	_shuffle(out, rng)
+	shuffle(out, rng)
 	out.append(DungeonRoomDef.Kind.GUARDIAN)
 	return out
 
@@ -121,7 +121,7 @@ func _branches() -> Array[Array]:
 ## A side branch off a random main path room (not the entry or the guardian).
 func _add_branch(kinds: Array, rng: RandomNumberGenerator) -> bool:
 	var from: Array = Array(path.slice(1, -1))
-	_shuffle(from, rng)
+	shuffle(from, rng)
 	for start: int in from:
 		var rooms_before: int = rooms.size()
 		var last: int = start
@@ -139,12 +139,12 @@ func _add_branch(kinds: Array, rng: RandomNumberGenerator) -> bool:
 ## Rooms used least so far are tried first.
 func _grow(from: int, kind: DungeonRoomDef.Kind, rng: RandomNumberGenerator) -> int:
 	var choices: Array = _def.of_kind(kind)
-	_shuffle(choices, rng)
+	shuffle(choices, rng)
 	var fresh_first: Array = []
 	for times: int in rooms.size() + 1:
 		fresh_first.append_array(choices.filter(func(d: DungeonRoomDef) -> bool: return _times_used(d) == times))
 	var open: Array = open_doors(from)
-	_shuffle(open, rng)
+	shuffle(open, rng)
 	for def: DungeonRoomDef in fresh_first:
 		for door: String in open:
 			var out: Vector2i = rooms[from].at + rooms[from].def.door_out(door)
@@ -178,7 +178,7 @@ func _add_loops(rng: RandomNumberGenerator) -> void:
 				if rooms[other].at + rooms[other].def.door_cell(back) == out \
 						and DungeonRoomDef.side(back) == DungeonRoomDef.FACING[DungeonRoomDef.side(door)]:
 					pairs.append([i, door, other, back])
-	_shuffle(pairs, rng)
+	shuffle(pairs, rng)
 	for p: Array in pairs:
 		if loop_count() >= _def.loops_max:
 			return
@@ -242,7 +242,7 @@ static func _cells_of(r: Rect2i) -> Array[Vector2i]:
 
 
 ## (Array.shuffle uses the global random numbers, which would break the seed.)
-static func _shuffle(a: Array, rng: RandomNumberGenerator) -> void:
+static func shuffle(a: Array, rng: RandomNumberGenerator) -> void:
 	for i: int in range(a.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)
 		var keep: Variant = a[i]

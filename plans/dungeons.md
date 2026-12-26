@@ -1,6 +1,6 @@
 # Plan: randomized dungeons
 
-Status: **DG1–DG3 built 2026-12-26, to review.** Six milestones, DG1–DG6.
+Status: **DG1–DG4 built 2026-12-26, to review.** Six milestones, DG1–DG6.
 
 **Before you start:** read `AGENTS.md` and this file. Stop for review after each milestone.
 
@@ -137,8 +137,8 @@ Load neighbouring rooms in the background so doors don't hitch. Dungeon rooms us
 | **DG1** (built) | Room list, layout generator, tests, a bench that draws layouts | Open `tools/dungeon_bench/dungeon_bench.tscn`, press F6 (Run Current Scene), flip through seeds. Do the shapes look fun to explore? |
 | **DG2** (built) | All 14 grey rooms with background layers, doors, travel | In the bench, press Enter to fly a layout, Backspace to go back. Do size and door feel work? |
 | **DG3** (built) | Full map and corner map | Get lost, then find your way back |
-| **DG4** | Fights, weapon and summon drops, room memory, vaults, rest, dying and retrying | A real run; note the time |
-| **DG5** | The guardian, the exit tear, a door in the world, room changes from play | Start to finish, three seeds |
+| **DG4** (built) | Fights, weapon and summon drops, room memory, vaults, rest, the guardian, the way out, dying and retrying | A real run; note the time |
+| **DG5** | A door in the world, a guardian of its own (it borrows the midboss), room changes from play | Start to finish, three seeds |
 | **DG6** | Tuning: length, budgets, rewards | Runs land at 6–8 minutes |
 
 DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
@@ -173,6 +173,21 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 - **What counts as seen:** being in a room shows all its open doors, even ones off screen in a long or tall room.
 - The corner map's on/off setting lasts until the game closes; it isn't saved.
 - **Checked:** the keys (tap, hold, Escape, not over the pause screen, not during a fade, not outside a dungeon) and four whole runs again. The 4 new tests pass; the full suite has the same 7 failures as before DG1.
+
+## DG4 notes
+
+- **Tune it in `content/dungeon.tres`:** each room's `budget`; `foes` (price, pack size, style); `budget_growth`; `weapons_max`; `drop_step`. The arena is `content/waves/dungeon-arena.tres`, the guardian `content/enemies/dungeon-guardian.tres` (the midboss with 2,400 hp).
+- **New files:** `defs/dungeon_foe.gd`, `game/dungeon_fill.gd` (the rules), `game/dungeon_room.gd` (runs the room you're in), `areas/pieces/dungeon_spot.gd`, `dungeon_offer.gd`, `dungeon_spring.gd`, `ui/dungeon_end.gd`, `tests/test_dungeon_fill.gd`, and the two content files above.
+- **Spots:** rooms have `DungeonSpot` markers for enemies, relics, the spring and the guardian. Move, add or delete them in the editor.
+- **Moved up from DG5:** the guardian's fight and the exit tear, so a run has an end.
+- **Drops:** each kill without a drop makes the next 1% likelier. Clearing the arena always gives one.
+- **Heavies:** you keep the one you're carrying.
+- **Doorways** have an invisible slab at the area's edge, so hoppers don't fall out and crawlers don't walk round the outside.
+- **Fixed on the way, everywhere in the game:**
+  - `game/enemy.gd`: an enemy that doesn't respawn still counted as alive for the rest of the frame it died in, so shots landing together killed it several times and it dropped its ink each time. Waves will give less ink and levels than before.
+  - `game/areas.gd`: the Use prompt said L; the key is O.
+- **Checked by a bot** that can't be hurt and never misses: four whole runs, plus dying, Retry, Return and getting your own loadout back. It took 1:30 to 3:00 a run, so real times need playing. It says nothing about difficulty.
+- The 8 new tests pass; the full suite has the same 7 failures as before DG1.
 
 ## Later
 

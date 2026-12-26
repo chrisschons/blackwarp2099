@@ -11,6 +11,7 @@ const GAP_SIDE: float = 150.0
 const GAP_FLAT: float = 180.0
 ## You go through when your centre is this close to the area's edge.
 const REACH: float = 34.0
+const CAP_IN: float = 16.0
 
 ## Its side (L, R, T, B) and the cell along it, as in content/dungeon.tres: "L0", "R3".
 @export var door: String = "L0":
@@ -19,6 +20,8 @@ const REACH: float = 34.0
 		queue_redraw()
 
 var open: bool = false
+var _plug: PackedVector2Array
+var _body: StaticBody2D  ## while shut
 ## Works once you've been outside its zone, so you can't bounce straight back.
 var _armed: bool = false
 
@@ -29,7 +32,9 @@ func _ready() -> void:
 	open = DungeonRun.leads(door)
 	var plug: AreaShape = get_node_or_null(^"Plug") as AreaShape
 	if plug != null:  # (before the Area builds its collision: children are ready first)
-		plug.solid = not open
+		_plug = plug.polygon
+		if open:  # out of the way, but the gap ends at the area's edge: nothing walks or falls out
+			plug.polygon = cap_of(DungeonRoomDef.side(door))
 		plug.visible = not open
 		plug.outline_width = Area.OUTLINE_PX * 0.5
 	set_physics_process(open)
@@ -45,6 +50,45 @@ func _physics_process(_delta: float) -> void:
 		DungeonRun.go(door)
 	elif not inside:
 		_armed = true
+
+
+## Shuts an open door for now (the guardian's fight): the plug is back.
+func shut() -> void:
+	if not open or _body != null:
+		return
+	_body = StaticBody2D.new()
+	var shape: CollisionPolygon2D = CollisionPolygon2D.new()
+	shape.polygon = _plug
+	_body.add_child(shape)
+	add_child(_body)
+	_show_plug(true)
+
+
+func unshut() -> void:
+	if _body == null:
+		return
+	_body.queue_free()
+	_body = null
+	_show_plug(false)
+
+
+func _show_plug(on: bool) -> void:
+	var plug: AreaShape = get_node(^"Plug")
+	plug.polygon = _plug if on else cap_of(DungeonRoomDef.side(door))
+	plug.visible = on
+	set_physics_process(not on)
+	Sfx.play(&"ui_close", global_position)
+	Combat.current.add_shake(6.0)
+
+
+## A slab over the gap at the area's edge, CAP_IN into it (Solids only has cells inside the area, and
+## you're through before you touch it).
+static func cap_of(side: String) -> PackedVector2Array:
+	var r: Rect2 = { "L": Rect2(-60, -GAP_SIDE / 2.0 - 10.0, 60 + CAP_IN, GAP_SIDE + 20.0),
+		"R": Rect2(-CAP_IN, -GAP_SIDE / 2.0 - 10.0, 60 + CAP_IN, GAP_SIDE + 20.0),
+		"T": Rect2(-GAP_FLAT / 2.0 - 10.0, -60, GAP_FLAT + 20.0, 60 + CAP_IN),
+		"B": Rect2(-GAP_FLAT / 2.0 - 10.0, -CAP_IN, GAP_FLAT + 20.0, 60 + CAP_IN) }[side]
+	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 
 ## The strip along the edge that takes you through, in its own space.

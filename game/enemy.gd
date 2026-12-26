@@ -213,6 +213,7 @@ func die() -> void:
 		if has_status(id) and s.leaves_reach > 0.0 and combat != null:
 			combat.zones.add({ "kind": &"ink", "at": position, "reach": s.leaves_reach + def.radius, "life": s.leaves_life })
 	statuses.clear()
+	dead = INF  # (dead from now, not from when it's freed: more hits this frame mustn't kill it again)
 	if not respawns:
 		queue_free()
 		return

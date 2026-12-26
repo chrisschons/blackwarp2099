@@ -21,6 +21,8 @@ const FACING: Dictionary = { "L": "R", "R": "L", "T": "B", "B": "T" }
 @export var doors: PackedStringArray = []
 ## Seconds its fight should take (for the run length estimate).
 @export_range(0, 300, 1, "suffix:s") var fight_time: float = 15.0
+## What it can spend on enemies (DungeonDef.foes have the prices). 0: none.
+@export_range(0, 100, 1) var budget: int = 0
 
 
 ## World size of the room.

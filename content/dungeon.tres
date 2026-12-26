@@ -2,6 +2,16 @@
 
 [ext_resource type="Script" path="res://defs/dungeon_room_def.gd" id="1_room"]
 [ext_resource type="Script" path="res://defs/dungeon_def.gd" id="2_def"]
+[ext_resource type="Script" path="res://defs/dungeon_foe.gd" id="3_foe"]
+[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="foe_chaser"]
+[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="foe_swarmer"]
+[ext_resource type="Resource" path="res://content/enemies/darter.tres" id="foe_darter"]
+[ext_resource type="Resource" path="res://content/enemies/hopper.tres" id="foe_hopper"]
+[ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="foe_orbiter"]
+[ext_resource type="Resource" path="res://content/enemies/crawler.tres" id="foe_crawler"]
+[ext_resource type="Resource" path="res://content/enemies/turret.tres" id="foe_turret"]
+[ext_resource type="Resource" path="res://content/enemies/dungeon-guardian.tres" id="4_guardian"]
+[ext_resource type="Resource" path="res://content/waves/dungeon-arena.tres" id="5_wave"]
 
 [sub_resource type="Resource" id="Room_entry"]
 resource_name = "entry"
@@ -20,6 +30,7 @@ kind = 1
 cells = Vector2i(1, 1)
 doors = PackedStringArray("L0", "R0", "T0", "B0")
 fight_time = 15.0
+budget = 8
 
 [sub_resource type="Resource" id="Room_small_b"]
 resource_name = "small-b"
@@ -29,6 +40,7 @@ kind = 1
 cells = Vector2i(1, 1)
 doors = PackedStringArray("L0", "R0", "B0")
 fight_time = 15.0
+budget = 8
 
 [sub_resource type="Resource" id="Room_small_c"]
 resource_name = "small-c"
@@ -38,6 +50,7 @@ kind = 1
 cells = Vector2i(1, 1)
 doors = PackedStringArray("L0", "R0", "T0")
 fight_time = 15.0
+budget = 8
 
 [sub_resource type="Resource" id="Room_cave_a"]
 resource_name = "cave-a"
@@ -47,6 +60,7 @@ kind = 2
 cells = Vector2i(2, 2)
 doors = PackedStringArray("L0", "R1", "T1", "B0")
 fight_time = 30.0
+budget = 14
 
 [sub_resource type="Resource" id="Room_cave_b"]
 resource_name = "cave-b"
@@ -56,6 +70,7 @@ kind = 2
 cells = Vector2i(2, 2)
 doors = PackedStringArray("L1", "R0", "T0", "B1")
 fight_time = 30.0
+budget = 14
 
 [sub_resource type="Resource" id="Room_hall_a"]
 resource_name = "hall-a"
@@ -65,6 +80,7 @@ kind = 3
 cells = Vector2i(4, 1)
 doors = PackedStringArray("L0", "R0", "T2", "B1")
 fight_time = 30.0
+budget = 18
 
 [sub_resource type="Resource" id="Room_hall_b"]
 resource_name = "hall-b"
@@ -74,6 +90,7 @@ kind = 3
 cells = Vector2i(5, 1)
 doors = PackedStringArray("L0", "R0", "T1", "B3")
 fight_time = 35.0
+budget = 20
 
 [sub_resource type="Resource" id="Room_shaft_a"]
 resource_name = "shaft-a"
@@ -83,6 +100,7 @@ kind = 4
 cells = Vector2i(1, 4)
 doors = PackedStringArray("T0", "B0", "L0", "R3")
 fight_time = 30.0
+budget = 18
 
 [sub_resource type="Resource" id="Room_shaft_b"]
 resource_name = "shaft-b"
@@ -92,6 +110,7 @@ kind = 4
 cells = Vector2i(1, 5)
 doors = PackedStringArray("T0", "B0", "R1", "L3")
 fight_time = 35.0
+budget = 20
 
 [sub_resource type="Resource" id="Room_arena"]
 resource_name = "arena"
@@ -129,6 +148,72 @@ cells = Vector2i(3, 2)
 doors = PackedStringArray("L1", "R1", "T1", "B1")
 fight_time = 75.0
 
+[sub_resource type="Resource" id="Foe_chaser"]
+resource_name = "chaser"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_chaser")
+style = 0
+cost = 2
+pack = 1
+where = 0
+
+[sub_resource type="Resource" id="Foe_swarmer"]
+resource_name = "swarmer"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_swarmer")
+style = 0
+cost = 4
+pack = 5
+where = 0
+
+[sub_resource type="Resource" id="Foe_darter"]
+resource_name = "darter"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_darter")
+style = 0
+cost = 3
+pack = 1
+where = 0
+
+[sub_resource type="Resource" id="Foe_hopper"]
+resource_name = "hopper"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_hopper")
+style = 1
+cost = 3
+pack = 1
+where = 0
+
+[sub_resource type="Resource" id="Foe_orbiter"]
+resource_name = "orbiter"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_orbiter")
+style = 1
+cost = 4
+pack = 1
+where = 0
+
+[sub_resource type="Resource" id="Foe_crawler"]
+resource_name = "crawler"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_crawler")
+style = 1
+cost = 4
+pack = 1
+where = 1
+
+[sub_resource type="Resource" id="Foe_turret"]
+resource_name = "turret"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_turret")
+style = 1
+cost = 4
+pack = 1
+where = 1
+
 [resource]
 script = ExtResource("2_def")
 rooms = Array[ExtResource("1_room")]([SubResource("Room_entry"), SubResource("Room_small_a"), SubResource("Room_small_b"), SubResource("Room_small_c"), SubResource("Room_cave_a"), SubResource("Room_cave_b"), SubResource("Room_hall_a"), SubResource("Room_hall_b"), SubResource("Room_shaft_a"), SubResource("Room_shaft_b"), SubResource("Room_arena"), SubResource("Room_vault"), SubResource("Room_rest"), SubResource("Room_guardian")])
+foes = Array[ExtResource("3_foe")]([SubResource("Foe_chaser"), SubResource("Foe_swarmer"), SubResource("Foe_darter"), SubResource("Foe_hopper"), SubResource("Foe_orbiter"), SubResource("Foe_crawler"), SubResource("Foe_turret")])
+arena_wave = ExtResource("5_wave")
+guardian = ExtResource("4_guardian")

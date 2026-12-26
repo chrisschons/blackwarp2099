@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://areas/pieces/dungeon_door.gd" id="6_vnn6i"]
 [ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="7_da2iu"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="8_00sqa"]
+[ext_resource type="Script" path="res://areas/pieces/dungeon_spot.gd" id="8_ft8l1"]
 
 [sub_resource type="Resource" id="Resource_igum8"]
 script = ExtResource("2_ft8l1")
@@ -294,6 +295,54 @@ outlined = true
 position = Vector2(100, 0)
 script = ExtResource("7_da2iu")
 id = &"L3"
+
+[node name="Spot_Foe1" type="Node2D" parent="Pieces" unique_id=1664590184]
+position = Vector2(100, 1000)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe2" type="Node2D" parent="Pieces" unique_id=924653744]
+position = Vector2(860, 1760)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe3" type="Node2D" parent="Pieces" unique_id=100313774]
+position = Vector2(600, 1260)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe4" type="Node2D" parent="Pieces" unique_id=883200798]
+position = Vector2(120, 440)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe5" type="Node2D" parent="Pieces" unique_id=1266211424]
+position = Vector2(860, 2300)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe6" type="Node2D" parent="Pieces" unique_id=743473801]
+position = Vector2(100, 2380)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe7" type="Node2D" parent="Pieces" unique_id=611885090]
+position = Vector2(840, 340)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe8" type="Node2D" parent="Pieces" unique_id=257732909]
+position = Vector2(460, 2020)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe9" type="Node2D" parent="Pieces" unique_id=678559874]
+position = Vector2(500, 720)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe10" type="Node2D" parent="Pieces" unique_id=883710873]
+position = Vector2(180, 1460)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe11" type="Node2D" parent="Pieces" unique_id=105082677]
+position = Vector2(480, 360)
+script = ExtResource("8_ft8l1")
+
+[node name="Spot_Foe12" type="Node2D" parent="Pieces" unique_id=2072631528]
+position = Vector2(520, 2360)
+script = ExtResource("8_ft8l1")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=32173546]
 

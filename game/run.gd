@@ -61,6 +61,34 @@ func ricochet() -> int:
 	return n
 
 
+## One more of this relic (found, or taken from a vault).
+func add_relic(id: StringName) -> void:
+	relics[id] = relics.get(id, 0) + 1
+	if not Progress.unlocked_relics.has(String(id)):
+		Progress.unlocked_relics.append(String(id))
+	Events.relic_found.emit(id)
+	changed.emit()
+
+
+## The loadout and pickups as they are, to put back later (a dungeon run starts with its own).
+func put_aside() -> Dictionary:
+	return { "active": active, "primaries": primaries.duplicate(), "specials": specials.duplicate(), "heavy": heavy,
+		"relics": relics.duplicate(), "surge": surge, "ink": ink, "scrap": scrap }
+
+
+func put_back(kept: Dictionary) -> void:
+	end()
+	active = kept.active
+	primaries.assign(kept.primaries)
+	specials.assign(kept.specials)
+	heavy = kept.heavy
+	relics = kept.relics
+	surge = kept.surge
+	ink = kept.ink
+	scrap = kept.scrap
+	changed.emit()
+
+
 ## The run is over: drop the loadout and everything picked up.
 func end() -> void:
 	active = false

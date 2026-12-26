@@ -1,7 +1,9 @@
 extends Node
 ## The dungeon run being played (autoload `DungeonRun`; plans/dungeons.md DG2): the layout, the room
 ## you're in and the rooms you've seen. DungeonDoors ask it where they lead; Areas asks it which
-## door you arrive at. Enemies, rewards and the kit come in DG4.
+## door you arrive at. It also remembers what's done in each room, holds the run's own kit (yours is
+## put aside until it ends) and hands out the weapons and summons that drop. DungeonRoom fills the
+## rooms.
 
 signal entered(room: int)
 
@@ -24,6 +26,17 @@ var back_to: String = ""
 ## The corner map and the full map (Tab).
 var map: DungeonMap
 
+var def: DungeonDef
+## Seconds played and enemies killed this run.
+var time: float = 0.0
+var kills: int = 0
+
+var _down: Dictionary = {}  ## room → { number → true }: enemies killed, or 0 for the one thing in a room
+var _drops: RandomNumberGenerator
+var _drop_chance: float = 0.0
+var _kept: Dictionary = {}  ## your own loadout, while a run has its own (Run.put_aside)
+var _weapons: Array[WeaponDef] = []
+var _end: DungeonEnd
 var _scenes: Dictionary = {}  ## room id → PackedScene, all loaded at the start so doors don't wait
 var _face: int = 0  ## the way you faced going through a top or bottom door
 
@@ -31,6 +44,16 @@ var _face: int = 0  ## the way you faced going through a top or bottom door
 func _ready() -> void:
 	map = DungeonMap.new()
 	add_child(map)
+	_end = DungeonEnd.new()
+	add_child(_end)
+	Areas.entered.connect(func(area: Area) -> void:
+		if holds(area):
+			area.add_child(DungeonRoom.new()))
+
+
+func _process(delta: float) -> void:
+	if active() and not get_tree().paused:
+		time += delta
 
 
 func active() -> bool:
@@ -42,15 +65,65 @@ func start(new_layout: DungeonLayout) -> void:
 	for r: DungeonLayout.Placed in new_layout.rooms:
 		if not _scenes.has(r.def.id):
 			_scenes[r.def.id] = load(scene_path(r.def.id))
+	if _kept.is_empty():
+		_kept = Run.put_aside()
+	def = DungeonDef.main()
 	layout = new_layout
 	visited = {}
+	_down = {}
+	time = 0.0
+	kills = 0
 	_face = 0
+	_drops = DungeonLayout.stream(layout.run_seed, "drops")
+	_drop_chance = 0.0
+	_start_kit()
+	if Combat.current != null and Combat.current.player != null:  # (your health comes along)
+		Combat.current.player.hp = Combat.current.player.max_hp
 	_enter(0, START)
 	Areas.go_scene(_scenes[layout.rooms[0].def.id])
 
 
-## The run is over (or was left).
+## The first weapon and the first summon you carry, and your heavy. (Carrying none, the player's own
+## slots give one of each.)
+func _start_kit() -> void:
+	var one: Array[WeaponDef] = []
+	one.assign((_kept.primaries as Array).slice(0, 1))
+	var two: Array[WeaponDef] = []
+	two.assign((_kept.specials as Array).slice(0, 1))
+	if one.is_empty() and two.is_empty():
+		Run.end()
+	else:
+		Run.begin(one, two)
+	Run.heavy = _kept.heavy
+
+
+## The same layout from the start.
+func retry() -> void:
+	start(layout)
+
+
+## Out: to where the run was started from, else back into the world.
+func give_up() -> void:
+	var to: String = back_to
+	leave()
+	if to != "":
+		get_tree().change_scene_to_file(to)
+	else:
+		Areas.start()
+
+
+## Out through the tear: the run is won.
+func win() -> void:
+	_end.show_for(time, visited.size(), layout.rooms.size(), kills, layout.run_seed)
+
+
+## The run is over (or was left): your own loadout comes back.
 func leave() -> void:
+	if not active():
+		return
+	Run.put_back(_kept)
+	_kept = {}
+	_down = {}
 	layout = null
 	visited = {}
 	_scenes = {}
@@ -77,6 +150,64 @@ func _enter(to: int, door: String) -> void:
 	at = door
 	visited[to] = true
 	entered.emit(to)
+
+
+# ---------------- what's done, what drops ----------------
+
+## Is this one done with in the room you're in: an enemy killed (by its number), or 0 in a room with
+## one thing to do (its wave, vault, spring or guardian)?
+func is_down(number: int) -> bool:
+	return (_down.get(room, {}) as Dictionary).has(number)
+
+
+func set_down(number: int) -> void:
+	if not _down.has(room):
+		_down[room] = {}
+	_down[room][number] = true
+
+
+## A kill: each one without a drop makes the next likelier.
+func maybe_drop(at_: Vector2) -> void:
+	_drop_chance += def.drop_step
+	if _drops.randf() < _drop_chance:
+		drop_weapon(at_)
+
+
+## Drop a weapon or a summon you don't have, if there's room for one.
+func drop_weapon(at_: Vector2) -> void:
+	var pickups: Pickups = Combat.current.pickups
+	var one: Array[WeaponDef] = Run.primaries.duplicate()
+	var two: Array[WeaponDef] = Run.specials.duplicate()
+	for w: WeaponDef in pickups.weapons():  # (counting what's lying about)
+		(one if w.slot == WeaponDef.Slot.PRIMARY else two).append(w)
+	var w: WeaponDef = DungeonFill.pick_weapon(DungeonFill.findable(all_weapons(), one, two, def.weapons_max), _drops)
+	if w != null:
+		_drop_chance = 0.0
+		pickups.drop_weapon(at_, w)
+
+
+func take_weapon(w: WeaponDef) -> void:
+	WeaponDef.add_to(Run.primaries if w.slot == WeaponDef.Slot.PRIMARY else Run.specials, w)
+	Run.changed.emit()
+	Events.weapon_found.emit(w)
+	Sfx.play(&"level_up")
+
+
+func all_weapons() -> Array[WeaponDef]:
+	if _weapons.is_empty():
+		for f: String in ResourceLoader.list_directory("res://content/weapons"):
+			if f.ends_with(".tres"):
+				_weapons.append(load("res://content/weapons".path_join(f)))
+	return _weapons
+
+
+func relic_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for f: String in ResourceLoader.list_directory(RelicDef.DIR):
+		if f.ends_with(".tres"):
+			out.append(StringName(f.get_basename()))
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	return out
 
 
 ## Is this area the room of the run you're in?

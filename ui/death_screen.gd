@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Return. Either ends the run. Retry reloads this room; Return goes to the main scene. In a wave
 ## room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, heavy), so the wave
 ## starts over with the same kit.
+## In a dungeon, Retry starts the same one again and Return leaves it (DungeonRun).
 ## Pauses the game meanwhile.
 
 const FADE: float = 0.6
@@ -51,6 +52,10 @@ func _on_died() -> void:
 
 
 func _retry() -> void:
+	if DungeonRun.active():  # (the same dungeon from its entry, starting over)
+		_leave()
+		DungeonRun.retry()
+		return
 	var keep: bool = _wave_room()
 	var primaries: Array[WeaponDef] = Run.primaries.duplicate()
 	var specials: Array[WeaponDef] = Run.specials.duplicate()
@@ -69,6 +74,9 @@ func _wave_room() -> bool:
 
 func _return() -> void:
 	_leave()
+	if DungeonRun.active():
+		DungeonRun.give_up()
+		return
 	get_tree().change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 
 

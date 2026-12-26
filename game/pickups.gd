@@ -9,13 +9,15 @@ const INK: int = 0
 const SCRAP: int = 1
 const SURGE: int = 2  ## starts a Surge at once
 const RELIC: int = 3  ## a relic (from elites)
-const MAGNET: Array[float] = [300.0, 180.0, 220.0, 220.0]  ## strong pull inside this range, per kind
+const WEAPON: int = 4  ## a weapon or a summon (dungeon runs); comes to you like ink and never fades
+const MAGNET: Array[float] = [300.0, 180.0, 220.0, 220.0, 260.0]  ## strong pull inside this range, per kind
 const SURGE_COLOR: Color = Color("#ff3f7f")
 const INK_DRIFT: float = 70.0
 ## Top speed per kind (px/s): the pull eases them in instead of zooming.
-const MAX_SPEED: Array[float] = [420.0, 600.0, 520.0, 520.0]
+const MAX_SPEED: Array[float] = [420.0, 600.0, 520.0, 520.0, 460.0]
 ## How hard the magnet pulls: (this near, this far) px/s², ink gentler than the rest.
-const PULL: Array[Vector2] = [Vector2(1100.0, 300.0), Vector2(2600.0, 600.0), Vector2(2600.0, 600.0), Vector2(2600.0, 600.0)]
+const PULL: Array[Vector2] = [Vector2(1100.0, 300.0), Vector2(2600.0, 600.0), Vector2(2600.0, 600.0), Vector2(2600.0, 600.0),
+	Vector2(1100.0, 300.0)]
 const LIFETIME: float = 14.0
 const SCRAP_COLOR: Color = Color("#c4582f")
 const INK_RIM: Color = Color(0.925, 0.894, 0.816, 0.55)
@@ -26,6 +28,7 @@ var _pos: PackedVector2Array = []
 var _vel: PackedVector2Array = []
 var _t: PackedFloat32Array = []
 var _spin: PackedFloat32Array = []
+var _weapon: Dictionary = {}  ## a WEAPON's number in the arrays → its WeaponDef
 
 
 func count() -> int:
@@ -48,6 +51,23 @@ func drop_relic(at: Vector2) -> void:
 	_vel.append(Vector2.UP * 160.0)
 	_t.append(0.0)
 	_spin.append(0.0)
+
+
+## A weapon or a summon: picking it up adds it to the run.
+func drop_weapon(at: Vector2, w: WeaponDef) -> void:
+	_weapon[_pos.size()] = w
+	_kind.append(WEAPON)
+	_pos.append(at)
+	_vel.append(Vector2.UP * 200.0)
+	_t.append(0.0)
+	_spin.append(0.0)
+
+
+## Weapons lying about.
+func weapons() -> Array[WeaponDef]:
+	var out: Array[WeaponDef] = []
+	out.assign(_weapon.values())
+	return out
 
 
 ## A surge pickup: a rare drop that starts a Surge at once.
@@ -91,7 +111,7 @@ func _physics_process(delta: float) -> void:
 			var side: Vector2 = v - dir * v.dot(dir)  # sideways speed bleeds off, so it can't orbit
 			v -= side * (1.0 - exp(-delta * 8.0))
 		v *= drag
-		if _kind[i] == INK and t > 0.35:  # a slow creep toward the player from anywhere
+		if (_kind[i] == INK or _kind[i] == WEAPON) and t > 0.35:  # a slow creep toward the player from anywhere
 			var along: float = v.dot(dir)
 			if along < INK_DRIFT:
 				v += dir * (INK_DRIFT - along) * minf(1.0, delta * 6.0)
@@ -103,10 +123,13 @@ func _physics_process(delta: float) -> void:
 		var passed: float = Geometry2D.get_closest_point_to_segment(player.position, _pos[i], _pos[i] + step).distance_to(player.position)
 		_pos[i] += step
 		if minf(d, passed) < reach and t > 0.2 and not player.dead:
-			_collect(_kind[i])
+			if _kind[i] == WEAPON:
+				DungeonRun.take_weapon(_weapon[i])
+			else:
+				_collect(_kind[i])
 			_remove(i)
 			continue
-		if _kind[i] != INK and t >= LIFETIME:
+		if _kind[i] != INK and _kind[i] != WEAPON and t >= LIFETIME:
 			_remove(i)
 			continue
 		i += 1
@@ -126,11 +149,7 @@ func _collect(kind: int) -> void:
 			if f.ends_with(".tres"):
 				ids.append(f.get_basename())
 		if not ids.is_empty():
-			var id: StringName = StringName(ids[randi() % ids.size()])
-			Run.relics[id] = Run.relics.get(id, 0) + 1
-			if not Progress.unlocked_relics.has(String(id)):
-				Progress.unlocked_relics.append(String(id))
-			Events.relic_found.emit(id)
+			Run.add_relic(StringName(ids[randi() % ids.size()]))
 	else:
 		Sfx.play(&"ink")
 		Run.ink += 1
@@ -140,6 +159,10 @@ func _collect(kind: int) -> void:
 
 func _remove(i: int) -> void:
 	var last: int = _pos.size() - 1
+	_weapon.erase(i)
+	if _weapon.has(last):  # the last one moves into its place
+		_weapon[i] = _weapon[last]
+		_weapon.erase(last)
 	_kind[i] = _kind[last]; _pos[i] = _pos[last]; _vel[i] = _vel[last]; _t[i] = _t[last]; _spin[i] = _spin[last]
 	_kind.resize(last); _pos.resize(last); _vel.resize(last); _t.resize(last); _spin.resize(last)
 
@@ -151,6 +174,18 @@ func _draw() -> void:
 			draw_rect(Rect2(-6, -6, 12, 12), Color("#ffd447"))
 			draw_rect(Rect2(-6, -6, 12, 12), Fx.INK, false, 1.5)
 			draw_set_transform(Vector2.ZERO)
+			continue
+		if _kind[i] == WEAPON:  # its colour in a frame: a square one for a weapon, a round one for a summon
+			var w: WeaponDef = _weapon[i]
+			var beat: float = 1.0 + sin(_t[i] * 6.0) * 0.12
+			draw_circle(_pos[i], 20.0 * beat, Color(w.main_color(), 0.22))
+			if w.slot == WeaponDef.Slot.PRIMARY:
+				draw_rect(Rect2(_pos[i] - Vector2(11, 11), Vector2(22, 22)), Fx.INK)
+				draw_rect(Rect2(_pos[i] - Vector2(9, 9), Vector2(18, 18)), Color("#ece4d0"), false, 2.0)
+			else:
+				draw_circle(_pos[i], 12.5, Fx.INK)
+				draw_arc(_pos[i], 10.0, 0.0, TAU, 24, Color("#ece4d0"), 2.0)
+			draw_circle(_pos[i], 5.0 * beat, w.main_color())
 			continue
 		if _kind[i] == SURGE:  # a pulsing star
 			var k: float = 1.0 + sin(_t[i] * 10.0) * 0.2

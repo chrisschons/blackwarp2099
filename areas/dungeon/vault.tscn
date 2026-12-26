@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://areas/pieces/dungeon_door.gd" id="6_n8cj3"]
 [ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="7_mo142"]
 [ext_resource type="PackedScene" path="res://game/play.tscn" id="8_7ss2p"]
+[ext_resource type="Script" path="res://areas/pieces/dungeon_spot.gd" id="8_dhhqx"]
 
 [sub_resource type="Resource" id="Resource_s3oxg"]
 script = ExtResource("2_dhhqx")
@@ -272,6 +273,16 @@ outlined = true
 position = Vector2(0, -100)
 script = ExtResource("7_mo142")
 id = &"B0"
+
+[node name="Spot_Offer1" type="Node2D" parent="Pieces" unique_id=1011040261]
+position = Vector2(330, 240)
+script = ExtResource("8_dhhqx")
+kind = 1
+
+[node name="Spot_Offer2" type="Node2D" parent="Pieces" unique_id=2044743401]
+position = Vector2(630, 240)
+script = ExtResource("8_dhhqx")
+kind = 1
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1396946458]
 
