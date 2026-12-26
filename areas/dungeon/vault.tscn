@@ -24,6 +24,7 @@ script = ExtResource("1_pmlvv")
 id = &"dungeon-vault"
 title = "Vault"
 size = Vector2(960, 540)
+view = 720.0
 atmosphere = SubResource("Resource_s3oxg")
 time = 2
 rain_exposure = 0.0
@@ -163,28 +164,28 @@ true_depth = true
 
 [node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=507404897]
 color = Color(0.22, 0.22, 0.22, 1)
-polygon = PackedVector2Array(44, 345, 44, 375, 61, 419, 95, 468, 288, 493, 360, 496, 390, 496, 390, 660, -120, 660, -120, 345)
+polygon = PackedVector2Array(44, 345, 44, 375, 61, 419, 95, 468, 288, 493, 360, 496, 390, 496, 390, 1000, -460, 1000, -460, 345)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
 
 [node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=271050604]
 color = Color(0.22, 0.22, 0.22, 1)
-polygon = PackedVector2Array(1080, 660, 570, 660, 570, 496, 600, 496, 734, 509, 916, 375, 916, 345, 1080, 345)
+polygon = PackedVector2Array(1420, 1000, 570, 1000, 570, 496, 600, 496, 734, 509, 916, 375, 916, 345, 1420, 345)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
 
 [node name="Shape2" type="Polygon2D" parent="Layers/0 play" unique_id=459433405]
 color = Color(0.22, 0.22, 0.22, 1)
-polygon = PackedVector2Array(1080, 195, 916, 195, 916, 165, 897, 95, 809, 84, 600, 44, 570, 44, 570, -120, 1080, -120)
+polygon = PackedVector2Array(1420, 195, 916, 195, 916, 165, 897, 95, 809, 84, 600, 44, 570, 44, 570, -460, 1420, -460)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
 
 [node name="Shape3" type="Polygon2D" parent="Layers/0 play" unique_id=1521254943]
 color = Color(0.22, 0.22, 0.22, 1)
-polygon = PackedVector2Array(390, 44, 360, 44, 279, 64, 95, 87, 30, 95, 44, 165, 44, 195, -120, 195, -120, -120, 390, -120)
+polygon = PackedVector2Array(390, 44, 360, 44, 279, 64, 95, 87, 30, 95, 44, 165, 44, 195, -460, 195, -460, -460, 390, -460)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
@@ -212,7 +213,7 @@ script = ExtResource("6_n8cj3")
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_L0" unique_id=38463540]
 color = Color(0.29, 0.29, 0.29, 1)
-polygon = PackedVector2Array(-120, -75, 34, -75, 34, 75, -120, 75)
+polygon = PackedVector2Array(-460, -75, 34, -75, 34, 75, -460, 75)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
@@ -229,7 +230,7 @@ door = "R0"
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_R0" unique_id=1336886879]
 color = Color(0.29, 0.29, 0.29, 1)
-polygon = PackedVector2Array(-34, -75, 120, -75, 120, 75, -34, 75)
+polygon = PackedVector2Array(-34, -75, 460, -75, 460, 75, -34, 75)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
@@ -247,7 +248,7 @@ door = "T0"
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_T0" unique_id=432738965]
 color = Color(0.29, 0.29, 0.29, 1)
-polygon = PackedVector2Array(-90, -120, 90, -120, 90, 34, -90, 34)
+polygon = PackedVector2Array(-90, -460, 90, -460, 90, 34, -90, 34)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true
@@ -264,7 +265,7 @@ door = "B0"
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_B0" unique_id=553949265]
 color = Color(0.29, 0.29, 0.29, 1)
-polygon = PackedVector2Array(-90, -34, 90, -34, 90, 120, -90, 120)
+polygon = PackedVector2Array(-90, -34, 90, -34, 90, 460, -90, 460)
 script = ExtResource("5_tvloc")
 solid = true
 outlined = true

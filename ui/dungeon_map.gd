@@ -150,7 +150,7 @@ static func known_bounds(layout: DungeonLayout, rooms: Array[int]) -> Rect2:
 
 ## A place in a room (world px) on the cell grid.
 static func on_grid(layout: DungeonLayout, room: int, p: Vector2) -> Vector2:
-	return Vector2(layout.rooms[room].at) + p / DungeonRoomDef.CELL
+	return Vector2(layout.rooms[room].at) + p / layout.rooms[room].def.cell_size()
 
 
 ## The middle of a door on the cell grid.
@@ -172,6 +172,13 @@ func _draw_corner() -> void:
 	var cell: Vector2 = Vector2(CORNER_CELL, CORNER_CELL * RATIO)
 	_corner.draw_rect(Rect2(Vector2.ZERO, CORNER), Color(INK, 0.62))
 	_draw_map(_corner, CORNER / 2.0 - _you() * cell, cell, false)
+	# The danger along the bottom: how far it's risen toward the most it gets.
+	var k: float = (DungeonRun.danger() - 1.0) / maxf(0.01, DungeonRun.def.danger_max - 1.0)
+	var bar: Rect2 = Rect2(76, CORNER.y - 15.0, CORNER.x - 88.0, 6.0)
+	_corner.draw_rect(Rect2(0, CORNER.y - 24.0, CORNER.x, 24.0), Color(INK, 0.75))
+	_corner.draw_string(ThemeDB.fallback_font, Vector2(12, CORNER.y - 7.0), "DANGER", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, DIM)
+	_corner.draw_rect(bar, Color(PAPER, 0.18))
+	_corner.draw_rect(Rect2(bar.position, Vector2(bar.size.x * k, bar.size.y)), GUARDIAN)
 	_corner.draw_rect(Rect2(Vector2.ONE, CORNER - Vector2.ONE * 2.0), Color(PAPER, 0.35), false, 2.0)
 
 

@@ -1,6 +1,6 @@
 # Plan: randomized dungeons
 
-Status: **DG1–DG4 built 2026-12-26, to review.** Six milestones, DG1–DG6.
+Status: **DG1–DG4 built 2026-12-26 and played; DG4b (bigger, more enemies) to review.** Six milestones, DG1–DG6.
 
 **Before you start:** read `AGENTS.md` and this file. Stop for review after each milestone.
 
@@ -28,19 +28,19 @@ Status: **DG1–DG4 built 2026-12-26, to review.** Six milestones, DG1–DG6.
 
 ## Rooms
 
-**The grid.** One cell is one screen: 960 × 540 at view 540. Room sizes are whole cells.
+**The grid.** One cell is 1920 × 1080 (doubled in DG4b). Room sizes are whole cells. The vault is half size: 960 × 540, though it takes up a whole cell in the layout.
 
 | Kind | Cells | Size | Per run | To make |
 |---|---|---|---|---|
-| Entry | 2 × 1 | 1920 × 540 | 1 | 1 |
-| Small | 1 × 1 | 960 × 540 | 1–4 | 3 |
-| Medium | 2 × 2 | 1920 × 1080 | 0–3 | 2 |
-| **Long** | 4 × 1, 5 × 1 | up to 4800 × 540 | 1 | 2 |
-| **Tall** | 1 × 4, 1 × 5 | up to 960 × 2700 | 1 | 2 |
-| Arena | 3 × 2 | 2880 × 1080 | 1 | 1 |
+| Entry | 2 × 1 | 3840 × 1080 | 1 | 1 |
+| Small | 1 × 1 | 1920 × 1080 | 1–4 | 3 |
+| Medium | 2 × 2 | 3840 × 2160 | 0–3 | 2 |
+| **Long** | 4 × 1, 5 × 1 | up to 9600 × 1080 | 1 | 2 |
+| **Tall** | 1 × 4, 1 × 5 | up to 1920 × 5400 | 1 | 2 |
+| Arena | 3 × 2 | 5760 × 2160 | 1 | 1 |
 | Vault (relic) | 1 × 1 | 960 × 540 | 2 | 1 |
-| Rest (heal) | 1 × 1 | 960 × 540 | 1 | 1 |
-| Guardian | 3 × 2 | 2880 × 1080 | 1 | 1 |
+| Rest (heal) | 1 × 1 | 1920 × 1080 | 1 | 1 |
+| Guardian | 3 × 2 | 5760 × 2160 | 1 | 1 |
 
 That's **14 rooms to make, 11–12 used per run**. Agents build greybox versions; Chris reshapes and draws over them in the editor.
 
@@ -73,11 +73,11 @@ Prefer rooms not used yet this run. Try up to 12 layouts for one with a loop, si
 | | Result |
 |---|---|
 | Layouts that failed, overlapped or had unreachable rooms | 0 |
-| Straight to the guardian | about 4:45 (4:04 to 5:49) |
-| Every room, with backtracking | about 6:05 (5:12 to 7:16) |
+| Straight to the guardian | about 5:40 (4:42 to 6:48) |
+| Every room, with backtracking | about 7:50 (6:31 to 9:33), not counting rooms that refill |
 | Has a loop | 77% |
 
-The times are estimates: flight at 380 px/s with a 1.5× allowance for not flying straight, plus guessed fight lengths (15 s small, 30–35 s long and tall, 45 s arena, 75 s guardian). DG4 replaces them with real playtimes.
+The times are estimates: flight at 380 px/s with a 1.5× allowance for not flying straight, plus fight lengths as the test bot managed them in DG4b (22 s small, 30 s medium, 38 s long and tall, 52 s arena) and 45 s for the guardian.
 
 A sample (one character per cell; E entry, V vault, R rest, G guardian, numbers in path order):
 
@@ -92,16 +92,16 @@ EE113V8....
 
 ## Playing a run
 
-- **Rooms remember.** Killed enemies stay dead and taken rewards stay taken until the run ends. Loose drops vanish when you leave a room.
+- **Rooms fight back.** Each fight is enemies waiting in the room, then waves of the same style out of tears. All dead: the room is clear. One you leave uncleared starts over; a cleared one fills up again if you come back after 30 seconds. Vaults, the spring and the guardian stay done. Loose drops vanish when you leave a room.
 - **Fights.** Rooms carry spawn markers; the run fills them from a budget by room size and distance from the entry. Each room picks **one** style, from the `WIPnotes.md` note about not mixing them:
   - *shooters:* turret, orbiter, hopper, crawler
   - *rushers:* swarmer, chaser, darter
-- **Waves only in the arena.** `WaveSpawner` brings enemies in from off screen but inside the room, so it can't work in a one-screen room. The arena needs a wave that ends; the starter wave is far too long and big.
+- **Danger** starts at 1 and rises by 0.25 a minute, up to 3. It multiplies how many enemies wait in a room and how many come in its waves. The bar under the corner map shows it.
 - **Doors stay open** during fights, except the guardian's, which shuts until it's dead.
 - **Your kit.** You start with one weapon and one summon: the first of each you're carrying. Your other gear and relics are put aside and come back when the run ends.
 - **Drops.** Killed enemies sometimes drop a weapon or a summon you don't have yet. You can hold three of each (the rest of the game allows four); once a slot is full, that kind stops dropping. Chances come in DG4, aiming for most runs to fill up by the guardian. Legendaries stay out for now.
 - **Rewards.** Each vault offers two relics; take one. The rest room heals you fully, once. Health starts at 5 and nothing else heals except levelling up, so the rest room matters.
-- **The guardian.** The existing midboss (400 hp) to start. Beating it gives a relic and opens a tear that takes you out, so there's no flight back.
+- **The guardian** is an eyeball boss: one of the four from the Moon, picked by the seed. Beating it gives a relic and opens a tear that takes you out, so there's no flight back.
 - **Ending.** Winning or dying ends the run. Ink, level and scrap are kept; what you found in the run is lost. Retry starts the same seed again with one weapon and one summon. Quitting mid-run puts you back at the dungeon's door in the world.
 
 ## The map
@@ -188,6 +188,18 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
   - `game/areas.gd`: the Use prompt said L; the key is O.
 - **Checked by a bot** that can't be hurt and never misses: four whole runs, plus dying, Retry, Return and getting your own loadout back. It took 1:30 to 3:00 a run, so real times need playing. It says nothing about difficulty.
 - The 8 new tests pass; the full suite has the same 7 failures as before DG1.
+
+## DG4b notes (after Chris's first runs)
+
+- **Asked for:** the camera further out, every room but the vault doubled, many more enemies ramping up over time, rooms that reset or get more waves, and an eyeball boss like the Moon's.
+- **His first two full runs** took 2:30 and 3:00, with about 35 s on the guardian.
+- **Rooms:** the same shapes at twice the width and height, with more enemy spots. `DungeonDoor.wide` is 2 in them.
+- **View height:** 860 (was 540), caves 960 (was 620), arena and guardian 1080 (was 760), vault 720 (was 540).
+- **Tune it in `content/dungeon.tres`:** per room `budget`, `wave_time`, `wave_count`; for the run `danger_per_minute`, `danger_max`, `reset_after`, `foes_max`, `guardians`. Drops are rarer per kill (`drop_step`), since there are about four times the kills.
+- **The guardians** are `content/enemies/dungeon-eye-a` to `-d.tres`: copies of the Moon's four with 6,000 hp, longer sight and bigger packs. The Moon's own aren't touched.
+- **Shared code changed:** `game/solids.gd` works out an area's walls row by row (the arena went from 284 ms to 4 ms at this size); `game/wave_spawner.gd` can open tears in view when there's no room outside it (off by default), and no longer spreads a crawler pack out of the area.
+- **Checked:** whole runs by the bot (3:40 to 4:25 each, up to 70 enemies at once) and four flown door by door. On the test machine, which is slower than the Mac and has no graphics card, the busiest fights ran below 60 fps, so watch the frame rate.
+- **Tests:** all dungeon tests pass. The full suite has 8 older failures, the same 8 without any dungeon work. (Earlier notes say 7: `test_every_exit_leads_somewhere_and_back` was hidden, because each file stopped at its first failure.)
 
 ## Later
 

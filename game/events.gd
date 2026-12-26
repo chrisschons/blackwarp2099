@@ -14,6 +14,8 @@ signal boost_start
 signal relic_found(id: StringName)
 ## A weapon or a summon was picked up.
 signal weapon_found(weapon: WeaponDef)
+## Every enemy in a dungeon room is dead and no more are coming.
+signal room_cleared
 ## The player was hurt (and lived through it, or not: player_died follows).
 signal player_hurt
 ## The player's health hit 0.

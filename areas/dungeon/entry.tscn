@@ -22,7 +22,8 @@ Doors sit on the edge in the middle of a gap. The Plug under each fills the gap 
 script = ExtResource("1_32sd5")
 id = &"dungeon-entry"
 title = "Gatehouse"
-size = Vector2(1920, 540)
+size = Vector2(3840, 1080)
+view = 860.0
 atmosphere = SubResource("Resource_x4rjl")
 time = 2
 rain_exposure = 0.0
@@ -40,7 +41,7 @@ script = ExtResource("4_uh5f3")
 
 [node name="Shape0" type="Polygon2D" parent="Layers/-1000 backdrop" unique_id=813492596]
 color = Color(0.88, 0.88, 0.88, 1)
-polygon = PackedVector2Array(1730, 180, 1727, 216, 1719, 251, 1705, 284, 1686, 315, 1663, 343, 1635, 366, 1604, 385, 1571, 399, 1536, 407, 1500, 410, 1464, 407, 1429, 399, 1396, 385, 1365, 366, 1337, 343, 1314, 315, 1295, 284, 1281, 251, 1273, 216, 1270, 180, 1273, 144, 1281, 109, 1295, 76, 1314, 45, 1337, 17, 1365, -6, 1396, -25, 1429, -39, 1464, -47, 1500, -50, 1536, -47, 1571, -39, 1604, -25, 1635, -6, 1663, 17, 1686, 45, 1705, 76, 1719, 109, 1727, 144)
+polygon = PackedVector2Array(3460, 360, 3454, 432, 3438, 502, 3410, 568, 3372, 630, 3326, 686, 3270, 732, 3208, 770, 3142, 798, 3072, 814, 3000, 820, 2928, 814, 2858, 798, 2792, 770, 2730, 732, 2674, 686, 2628, 630, 2590, 568, 2562, 502, 2546, 432, 2540, 360, 2546, 288, 2562, 218, 2590, 152, 2628, 90, 2674, 34, 2730, -12, 2792, -50, 2858, -78, 2928, -94, 3000, -100, 3072, -94, 3142, -78, 3208, -50, 3270, -12, 3326, 34, 3372, 90, 3410, 152, 3438, 218, 3454, 288)
 script = ExtResource("5_tghnu")
 
 [node name="-600" type="Node2D" parent="Layers" unique_id=942741781]
@@ -49,37 +50,37 @@ script = ExtResource("4_uh5f3")
 
 [node name="Shape0" type="Polygon2D" parent="Layers/-600" unique_id=1948495819]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(-520, -520, -60, -520, -60, 1060, -150, 1060, -150, 180, -153, 153, -161, 126, -174, 102, -191, 81, -212, 64, -236, 51, -263, 43, -290, 40, -317, 43, -344, 51, -368, 64, -389, 81, -406, 102, -419, 126, -427, 153, -430, 180, -430, 1060)
+polygon = PackedVector2Array(-1040, -1040, -120, -1040, -120, 2120, -300, 2120, -300, 360, -306, 306, -322, 252, -348, 204, -382, 162, -424, 128, -472, 102, -526, 86, -580, 80, -634, 86, -688, 102, -736, 128, -778, 162, -812, 204, -838, 252, -854, 306, -860, 360, -860, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="Shape1" type="Polygon2D" parent="Layers/-600" unique_id=2047588713]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(-60, -520, 400, -520, 400, 1060, 310, 1060, 310, 180, 307, 153, 299, 126, 286, 102, 269, 81, 248, 64, 224, 51, 197, 43, 170, 40, 143, 43, 116, 51, 92, 64, 71, 81, 54, 102, 41, 126, 33, 153, 30, 180, 30, 1060)
+polygon = PackedVector2Array(-120, -1040, 800, -1040, 800, 2120, 620, 2120, 620, 360, 614, 306, 598, 252, 572, 204, 538, 162, 496, 128, 448, 102, 394, 86, 340, 80, 286, 86, 232, 102, 184, 128, 142, 162, 108, 204, 82, 252, 66, 306, 60, 360, 60, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="Shape2" type="Polygon2D" parent="Layers/-600" unique_id=545656199]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(400, -520, 860, -520, 860, 1060, 770, 1060, 770, 180, 767, 153, 759, 126, 746, 102, 729, 81, 708, 64, 684, 51, 657, 43, 630, 40, 603, 43, 576, 51, 552, 64, 531, 81, 514, 102, 501, 126, 493, 153, 490, 180, 490, 1060)
+polygon = PackedVector2Array(800, -1040, 1720, -1040, 1720, 2120, 1540, 2120, 1540, 360, 1534, 306, 1518, 252, 1492, 204, 1458, 162, 1416, 128, 1368, 102, 1314, 86, 1260, 80, 1206, 86, 1152, 102, 1104, 128, 1062, 162, 1028, 204, 1002, 252, 986, 306, 980, 360, 980, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="Shape3" type="Polygon2D" parent="Layers/-600" unique_id=99961456]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(860, -520, 1320, -520, 1320, 1060, 1230, 1060, 1230, 180, 1227, 153, 1219, 126, 1206, 102, 1189, 81, 1168, 64, 1144, 51, 1117, 43, 1090, 40, 1063, 43, 1036, 51, 1012, 64, 991, 81, 974, 102, 961, 126, 953, 153, 950, 180, 950, 1060)
+polygon = PackedVector2Array(1720, -1040, 2640, -1040, 2640, 2120, 2460, 2120, 2460, 360, 2454, 306, 2438, 252, 2412, 204, 2378, 162, 2336, 128, 2288, 102, 2234, 86, 2180, 80, 2126, 86, 2072, 102, 2024, 128, 1982, 162, 1948, 204, 1922, 252, 1906, 306, 1900, 360, 1900, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="Shape4" type="Polygon2D" parent="Layers/-600" unique_id=1276288708]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(1320, -520, 1780, -520, 1780, 1060, 1690, 1060, 1690, 180, 1687, 153, 1679, 126, 1666, 102, 1649, 81, 1628, 64, 1604, 51, 1577, 43, 1550, 40, 1523, 43, 1496, 51, 1472, 64, 1451, 81, 1434, 102, 1421, 126, 1413, 153, 1410, 180, 1410, 1060)
+polygon = PackedVector2Array(2640, -1040, 3560, -1040, 3560, 2120, 3380, 2120, 3380, 360, 3374, 306, 3358, 252, 3332, 204, 3298, 162, 3256, 128, 3208, 102, 3154, 86, 3100, 80, 3046, 86, 2992, 102, 2944, 128, 2902, 162, 2868, 204, 2842, 252, 2826, 306, 2820, 360, 2820, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="Shape5" type="Polygon2D" parent="Layers/-600" unique_id=1041941652]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(1780, -520, 2240, -520, 2240, 1060, 2150, 1060, 2150, 180, 2147, 153, 2139, 126, 2126, 102, 2109, 81, 2088, 64, 2064, 51, 2037, 43, 2010, 40, 1983, 43, 1956, 51, 1932, 64, 1911, 81, 1894, 102, 1881, 126, 1873, 153, 1870, 180, 1870, 1060)
+polygon = PackedVector2Array(3560, -1040, 4480, -1040, 4480, 2120, 4300, 2120, 4300, 360, 4294, 306, 4278, 252, 4252, 204, 4218, 162, 4176, 128, 4128, 102, 4074, 86, 4020, 80, 3966, 86, 3912, 102, 3864, 128, 3822, 162, 3788, 204, 3762, 252, 3746, 306, 3740, 360, 3740, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="Shape6" type="Polygon2D" parent="Layers/-600" unique_id=935083810]
 color = Color(0.55, 0.55, 0.55, 1)
-polygon = PackedVector2Array(2240, -520, 2700, -520, 2700, 1060, 2610, 1060, 2610, 180, 2607, 153, 2599, 126, 2586, 102, 2569, 81, 2548, 64, 2524, 51, 2497, 43, 2470, 40, 2443, 43, 2416, 51, 2392, 64, 2371, 81, 2354, 102, 2341, 126, 2333, 153, 2330, 180, 2330, 1060)
+polygon = PackedVector2Array(4480, -1040, 5400, -1040, 5400, 2120, 5220, 2120, 5220, 360, 5214, 306, 5198, 252, 5172, 204, 5138, 162, 5096, 128, 5048, 102, 4994, 86, 4940, 80, 4886, 86, 4832, 102, 4784, 128, 4742, 162, 4708, 204, 4682, 252, 4666, 306, 4660, 360, 4660, 2120)
 script = ExtResource("5_tghnu")
 
 [node name="-300" type="Node2D" parent="Layers" unique_id=1622227997]
@@ -88,57 +89,57 @@ script = ExtResource("4_uh5f3")
 
 [node name="Shape0" type="Polygon2D" parent="Layers/-300" unique_id=1599289889]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(-520, 399.84567, -370, 399.84567, -370, 1299.8457, -520, 1299.8457)
+polygon = PackedVector2Array(-1040, 799.69135, -740, 799.69135, -740, 2599.6914, -1040, 2599.6914)
 script = ExtResource("5_tghnu")
 
 [node name="Shape1" type="Polygon2D" parent="Layers/-300" unique_id=1240164022]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(-250, 397.93695, -100, 397.93695, -100, 1297.937, -250, 1297.937)
+polygon = PackedVector2Array(-500, 795.8739, -200, 795.8739, -200, 2595.874, -500, 2595.874)
 script = ExtResource("5_tghnu")
 
 [node name="Shape2" type="Polygon2D" parent="Layers/-300" unique_id=1963873341]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(20, 393.90616, 170, 393.90616, 170, 1293.9061, 20, 1293.9061)
+polygon = PackedVector2Array(40, 787.8123, 340, 787.8123, 340, 2587.8123, 40, 2587.8123)
 script = ExtResource("5_tghnu")
 
 [node name="Shape3" type="Polygon2D" parent="Layers/-300" unique_id=1313272529]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(290, 387.87918, 440, 387.87918, 440, 1287.8792, 290, 1287.8792)
+polygon = PackedVector2Array(580, 775.75836, 880, 775.75836, 880, 2575.7583, 580, 2575.7583)
 script = ExtResource("5_tghnu")
 
 [node name="Shape4" type="Polygon2D" parent="Layers/-300" unique_id=1424616574]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(560, 380.0443, 710, 380.0443, 710, 1280.0443, 560, 1280.0443)
+polygon = PackedVector2Array(1120, 760.0886, 1420, 760.0886, 1420, 2560.0886, 1120, 2560.0886)
 script = ExtResource("5_tghnu")
 
 [node name="Shape5" type="Polygon2D" parent="Layers/-300" unique_id=1215247058]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(830, 370.6462, 980, 370.6462, 980, 1270.6462, 830, 1270.6462)
+polygon = PackedVector2Array(1660, 741.2924, 1960, 741.2924, 1960, 2541.2925, 1660, 2541.2925)
 script = ExtResource("5_tghnu")
 
 [node name="Shape6" type="Polygon2D" parent="Layers/-300" unique_id=1652997553]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(1100, 359.97852, 1250, 359.97852, 1250, 1259.9785, 1100, 1259.9785)
+polygon = PackedVector2Array(2200, 719.95703, 2500, 719.95703, 2500, 2519.957, 2200, 2519.957)
 script = ExtResource("5_tghnu")
 
 [node name="Shape7" type="Polygon2D" parent="Layers/-300" unique_id=570703631]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(1370, 348.3744, 1520, 348.3744, 1520, 1248.3744, 1370, 1248.3744)
+polygon = PackedVector2Array(2740, 696.7488, 3040, 696.7488, 3040, 2496.7488, 2740, 2496.7488)
 script = ExtResource("5_tghnu")
 
 [node name="Shape8" type="Polygon2D" parent="Layers/-300" unique_id=2051481737]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(1640, 336.19632, 1790, 336.19632, 1790, 1236.1963, 1640, 1236.1963)
+polygon = PackedVector2Array(3280, 672.39264, 3580, 672.39264, 3580, 2472.3926, 3280, 2472.3926)
 script = ExtResource("5_tghnu")
 
 [node name="Shape9" type="Polygon2D" parent="Layers/-300" unique_id=990432771]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(1910, 323.8247, 2060, 323.8247, 2060, 1223.8247, 1910, 1223.8247)
+polygon = PackedVector2Array(3820, 647.6494, 4120, 647.6494, 4120, 2447.6494, 3820, 2447.6494)
 script = ExtResource("5_tghnu")
 
 [node name="Shape10" type="Polygon2D" parent="Layers/-300" unique_id=1837206327]
 color = Color(0.4, 0.4, 0.4, 1)
-polygon = PackedVector2Array(2180, 311.64597, 2330, 311.64597, 2330, 1211.646, 2180, 1211.646)
+polygon = PackedVector2Array(4360, 623.29193, 4660, 623.29193, 4660, 2423.292, 4360, 2423.292)
 script = ExtResource("5_tghnu")
 
 [node name="-100" type="Node2D" parent="Layers" unique_id=728505325]
@@ -147,7 +148,7 @@ script = ExtResource("4_uh5f3")
 
 [node name="Shape0" type="Polygon2D" parent="Layers/-100" unique_id=300337437]
 color = Color(0.32, 0.32, 0.32, 1)
-polygon = PackedVector2Array(700, 540, 760, 300, 860, 300, 920, 540)
+polygon = PackedVector2Array(1400, 1080, 1520, 600, 1720, 600, 1840, 1080)
 script = ExtResource("5_tghnu")
 
 [node name="0 play" type="Node2D" parent="Layers" unique_id=1383306733]
@@ -157,28 +158,28 @@ true_depth = true
 
 [node name="Shape0" type="Polygon2D" parent="Layers/0 play" unique_id=1170426933]
 color = Color(0.2, 0.2, 0.2, 1)
-polygon = PackedVector2Array(1350, 44, 1320, 44, 1255, 82, 1255, 50, 1015, 34, 1015, 50, 815, 34, 815, 66, 615, 66, 615, 50, 415, 50, 415, 66, 175, 66, 175, 34, 95, 34, 66, 95, 66, 215, 34, 215, 34, 430, 330, 430, 330, 470, 455, 470, 455, 458, 695, 458, 695, 506, 895, 506, 895, 458, 975, 458, 1135, 490, 1135, 458, 1255, 490, 1255, 474, 1320, 496, 1350, 496, 1350, 660, -120, 660, -120, -120, 1350, -120)
+polygon = PackedVector2Array(2700, 88, 2640, 88, 2510, 164, 2510, 100, 2030, 68, 2030, 100, 1630, 68, 1630, 132, 1230, 132, 1230, 100, 830, 100, 830, 132, 350, 132, 350, 68, 190, 68, 132, 190, 132, 430, 68, 430, 68, 860, 660, 860, 660, 940, 910, 940, 910, 916, 1390, 916, 1390, 1012, 1790, 1012, 1790, 916, 1950, 916, 2270, 980, 2270, 916, 2510, 980, 2510, 948, 2640, 992, 2700, 992, 2700, 1320, -240, 1320, -240, -240, 2700, -240)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
 
 [node name="Shape1" type="Polygon2D" parent="Layers/0 play" unique_id=1800271155]
 color = Color(0.2, 0.2, 0.2, 1)
-polygon = PackedVector2Array(2040, 660, 1530, 660, 1530, 496, 1560, 496, 1615, 458, 1615, 474, 1815, 474, 1815, 490, 1825, 490, 1854, 445, 1876, 375, 1876, 345, 2040, 345)
+polygon = PackedVector2Array(4080, 1320, 3060, 1320, 3060, 992, 3120, 992, 3230, 916, 3230, 948, 3630, 948, 3630, 980, 3650, 980, 3708, 890, 3752, 750, 3752, 690, 4080, 690)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
 
 [node name="Shape2" type="Polygon2D" parent="Layers/0 play" unique_id=710200205]
 color = Color(0.2, 0.2, 0.2, 1)
-polygon = PackedVector2Array(2040, 195, 1876, 195, 1876, 165, 1886, 95, 1825, 66, 1655, 66, 1655, 34, 1560, 44, 1530, 44, 1530, -120, 2040, -120)
+polygon = PackedVector2Array(4080, 390, 3752, 390, 3752, 330, 3772, 190, 3650, 132, 3310, 132, 3310, 68, 3120, 88, 3060, 88, 3060, -240, 4080, -240)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
 
 [node name="Shape3" type="Polygon2D" parent="Layers/0 play" unique_id=295978525]
 color = Color(0.2, 0.2, 0.2, 1)
-polygon = PackedVector2Array(1120, 330, 1350, 330, 1350, 364, 1120, 364)
+polygon = PackedVector2Array(2240, 660, 2700, 660, 2700, 728, 2240, 728)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
@@ -189,12 +190,12 @@ script = ExtResource("4_uh5f3")
 
 [node name="Shape0" type="Polygon2D" parent="Layers/200" unique_id=1519413835]
 color = Color(0.06, 0.06, 0.06, 1)
-polygon = PackedVector2Array(-300, -300, 120, -300, 120, 100, -300, 100)
+polygon = PackedVector2Array(-600, -600, 240, -600, 240, 200, -600, 200)
 script = ExtResource("5_tghnu")
 
 [node name="Shape1" type="Polygon2D" parent="Layers/200" unique_id=512161160]
 color = Color(0.06, 0.06, 0.06, 1)
-polygon = PackedVector2Array(1700, -200, 2300, -200, 2300, 160, 1860, 60)
+polygon = PackedVector2Array(3400, -400, 4600, -400, 4600, 320, 3720, 120)
 script = ExtResource("5_tghnu")
 
 [node name="600" type="Node2D" parent="Layers" unique_id=1765225965]
@@ -204,58 +205,61 @@ script = ExtResource("4_uh5f3")
 [node name="Pieces" type="Node2D" parent="." unique_id=1723242193]
 
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1369641903]
-position = Vector2(230, 300)
+position = Vector2(460, 600)
 script = ExtResource("6_2iqyk")
 
 [node name="Door_R0" type="Node2D" parent="Pieces" unique_id=144923955]
-position = Vector2(1920, 270)
+position = Vector2(3840, 540)
 script = ExtResource("7_ypxsn")
 door = "R0"
+wide = 2.0
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_R0" unique_id=913250957]
 color = Color(0.27, 0.27, 0.27, 1)
-polygon = PackedVector2Array(-34, -75, 120, -75, 120, 75, -34, 75)
+polygon = PackedVector2Array(-68, -150, 240, -150, 240, 150, -68, 150)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
 
 [node name="Entrance" type="Node2D" parent="Pieces/Door_R0" unique_id=954919423]
-position = Vector2(-100, 0)
+position = Vector2(-200, 0)
 script = ExtResource("6_2iqyk")
 id = &"R0"
 face = -1
 
 [node name="Door_T1" type="Node2D" parent="Pieces" unique_id=882141462]
-position = Vector2(1440, 0)
+position = Vector2(2880, 0)
 script = ExtResource("7_ypxsn")
 door = "T1"
+wide = 2.0
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_T1" unique_id=2113840427]
 color = Color(0.27, 0.27, 0.27, 1)
-polygon = PackedVector2Array(-90, -120, 90, -120, 90, 34, -90, 34)
+polygon = PackedVector2Array(-180, -240, 180, -240, 180, 68, -180, 68)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
 
 [node name="Entrance" type="Node2D" parent="Pieces/Door_T1" unique_id=756037282]
-position = Vector2(0, 100)
+position = Vector2(0, 200)
 script = ExtResource("6_2iqyk")
 id = &"T1"
 
 [node name="Door_B1" type="Node2D" parent="Pieces" unique_id=1432758640]
-position = Vector2(1440, 540)
+position = Vector2(2880, 1080)
 script = ExtResource("7_ypxsn")
 door = "B1"
+wide = 2.0
 
 [node name="Plug" type="Polygon2D" parent="Pieces/Door_B1" unique_id=1417435835]
 color = Color(0.27, 0.27, 0.27, 1)
-polygon = PackedVector2Array(-90, -34, 90, -34, 90, 120, -90, 120)
+polygon = PackedVector2Array(-180, -68, 180, -68, 180, 240, -180, 240)
 script = ExtResource("5_tghnu")
 solid = true
 outlined = true
 
 [node name="Entrance" type="Node2D" parent="Pieces/Door_B1" unique_id=554016944]
-position = Vector2(0, -100)
+position = Vector2(0, -200)
 script = ExtResource("6_2iqyk")
 id = &"B1"
 

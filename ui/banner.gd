@@ -27,6 +27,9 @@ func _ready() -> void:
 		var r: RelicDef = RelicDef.find(id)
 		_label.text = "RELIC: %s" % (r.name if r != null else String(id)).to_upper()
 		_t = SHOW)
+	Events.room_cleared.connect(func() -> void:
+		_label.text = "CLEAR"
+		_t = SHOW)
 	Events.weapon_found.connect(func(w: WeaponDef) -> void:
 		_label.text = "%s: %s" % ["WEAPON" if w.slot == WeaponDef.Slot.PRIMARY else "SUMMON", w.name.to_upper()]
 		_t = SHOW)

@@ -72,12 +72,27 @@ func bake(size: Vector2) -> void:
 	_rows = ceili(size.y / CELL)
 	_grid.resize(_cols * _rows)
 	_grid.fill(0)
-	for i: int in polys.size():
-		var b: Rect2 = boxes[i]
-		for y: int in range(maxi(0, floori(b.position.y / CELL)), mini(_rows, ceili(b.end.y / CELL))):
-			for x: int in range(maxi(0, floori(b.position.x / CELL)), mini(_cols, ceili(b.end.x / CELL))):
-				if Geometry2D.is_point_in_polygon(Vector2((x + 0.5) * CELL, (y + 0.5) * CELL), polys[i]):
-					_grid[y * _cols + x] = 1
+	for poly: PackedVector2Array in polys:  # row by row: where its edges cross the row's middle, filled in pairs
+		var crossings: Dictionary = {}  # row → the x of each crossing
+		for k: int in poly.size():
+			var a: Vector2 = poly[k]
+			var c: Vector2 = poly[(k + 1) % poly.size()]
+			if a.y > c.y:
+				var swap: Vector2 = a
+				a = c
+				c = swap
+			var slope: float = (c.x - a.x) / (c.y - a.y) if c.y > a.y else 0.0
+			for y: int in range(maxi(0, ceili(a.y / CELL - 0.5)), mini(_rows, ceili(c.y / CELL - 0.5))):
+				if not crossings.has(y):
+					crossings[y] = []
+				(crossings[y] as Array).append(a.x + ((y + 0.5) * CELL - a.y) * slope)
+		for y: int in crossings:
+			var xs: Array = crossings[y]
+			xs.sort()
+			for k: int in range(0, xs.size() - 1, 2):
+				for cell: int in range(y * _cols + clampi(ceili(xs[k] / CELL - 0.5), 0, _cols),
+						y * _cols + clampi(ceili(xs[k + 1] / CELL - 0.5), 0, _cols)):
+					_grid[cell] = 1
 
 
 ## Fast, to the nearest cell. Outside the room counts as clear. Not baked (the effect lab's

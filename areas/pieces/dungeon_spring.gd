@@ -3,7 +3,7 @@ extends Node2D
 ## The rest room's spring: fly into it hurt and it heals you fully, once a run. At full health it
 ## waits.
 
-const REACH: float = 46.0
+const REACH: float = 60.0
 const COLOR: Color = Color("#6cb4dc")
 
 var _t: float = 0.0
@@ -17,17 +17,17 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
 	var p: Player = Combat.current.player if Combat.current != null else null
-	if p == null or p.dead or DungeonRun.is_down(0) or p.hp >= p.max_hp:
+	if p == null or p.dead or DungeonRun.is_down() or p.hp >= p.max_hp:
 		return
 	if p.global_position.distance_to(global_position) < REACH:
 		p.hp = p.max_hp
-		DungeonRun.set_down(0)
+		DungeonRun.set_down()
 		Sfx.play(&"level_up")
 		Combat.current.fx.ink(global_position, Vector2.UP, COLOR, 24, 1.4)
 
 
 func _draw() -> void:
-	var used: bool = DungeonRun.is_down(0)
+	var used: bool = DungeonRun.is_down()
 	var c: Color = Color(0.45, 0.45, 0.47) if used else COLOR
 	var r: float = 20.0
 	if not used:

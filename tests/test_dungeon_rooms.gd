@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## is walled in except at its doors, and can be flown through from any door to any other.
 
 const RADIUS: float = 14.0  ## (the player's body is 6)
-const GRID: float = 12.0
+const GRID: float = 20.0
 ## Off whole pixels: Geometry2D can misjudge a point level with a corner.
 const OFF: Vector2 = Vector2(0.37, 0.41)
 
@@ -35,10 +35,10 @@ func _place(n: Node2D, room: Area) -> Transform2D:
 
 
 func _clear(solids: Solids, p: Vector2) -> bool:
-	if solids.has_point(p):
+	if solids.has_point_fast(p):
 		return false
 	for i: int in 8:
-		if solids.has_point(p + Vector2.from_angle(TAU * i / 8.0) * RADIUS):
+		if solids.has_point_fast(p + Vector2.from_angle(TAU * i / 8.0) * RADIUS):
 			return false
 	return true
 

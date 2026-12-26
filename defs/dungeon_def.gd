@@ -37,15 +37,22 @@ const PATH: String = "res://content/dungeon.tres"
 @export var foes: Array[DungeonFoe] = []
 ## Each door further from the entry adds this share to a room's budget.
 @export_range(0, 1, 0.01) var budget_growth: float = 0.08
-## The arena's wave. It has to end.
-@export var arena_wave: WaveDef
-@export var guardian: EnemyDef
+## At most this many enemies waiting in a room.
+@export_range(1, 200, 1) var foes_max: int = 70
+## Danger starts at 1 and rises by this every minute of the run, up to `danger_max`. Budgets and
+## waves are multiplied by it.
+@export_range(0, 2, 0.05) var danger_per_minute: float = 0.25
+@export_range(1, 10, 0.1) var danger_max: float = 3.0
+## A cleared room fills up again when you come back after this long. One you left uncleared always does.
+@export_range(0, 600, 5, "suffix:s") var reset_after: float = 30.0
+## One of these is the guardian.
+@export var guardians: Array[EnemyDef] = []
 
 @export_group("Weapons and summons")
 ## You start with one of each and can hold this many of each.
 @export_range(1, 8, 1) var weapons_max: int = 3
 ## Each kill without a drop makes the next one this much likelier to drop one.
-@export_range(0, 0.5, 0.005) var drop_step: float = 0.01
+@export_range(0, 0.5, 0.0005) var drop_step: float = 0.0025
 
 @export_group("Length estimate")
 @export_range(50, 1000, 5, "suffix:px/s") var flight_speed: float = 380.0
@@ -57,6 +64,11 @@ const PATH: String = "res://content/dungeon.tres"
 
 static func main() -> DungeonDef:
 	return load(PATH) as DungeonDef
+
+
+## The danger this long into a run.
+func danger_at(seconds: float) -> float:
+	return minf(danger_max, 1.0 + danger_per_minute * seconds / 60.0)
 
 
 func of_kind(kind: DungeonRoomDef.Kind) -> Array[DungeonRoomDef]:

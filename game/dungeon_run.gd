@@ -31,7 +31,10 @@ var def: DungeonDef
 var time: float = 0.0
 var kills: int = 0
 
-var _down: Dictionary = {}  ## room → { number → true }: enemies killed, or 0 for the one thing in a room
+var _down: Dictionary = {}  ## rooms done with
+var _visits: Dictionary = {}  ## room → times you've come in
+var _left: Dictionary = {}  ## room → the run's time when you last left it
+var _prized: Dictionary = {}
 var _drops: RandomNumberGenerator
 var _drop_chance: float = 0.0
 var _kept: Dictionary = {}  ## your own loadout, while a run has its own (Run.put_aside)
@@ -71,6 +74,9 @@ func start(new_layout: DungeonLayout) -> void:
 	layout = new_layout
 	visited = {}
 	_down = {}
+	_visits = {}
+	_left = {}
+	_prized = {}
 	time = 0.0
 	kills = 0
 	_face = 0
@@ -146,6 +152,8 @@ func go(door: String) -> void:
 
 
 func _enter(to: int, door: String) -> void:
+	_left[room] = time
+	_visits[to] = int(_visits.get(to, 0)) + 1
 	room = to
 	at = door
 	visited[to] = true
@@ -154,16 +162,37 @@ func _enter(to: int, door: String) -> void:
 
 # ---------------- what's done, what drops ----------------
 
-## Is this one done with in the room you're in: an enemy killed (by its number), or 0 in a room with
-## one thing to do (its wave, vault, spring or guardian)?
-func is_down(number: int) -> bool:
-	return (_down.get(room, {}) as Dictionary).has(number)
+## The danger now: 1 at the start, rising with the run's time.
+func danger() -> float:
+	return def.danger_at(time)
 
 
-func set_down(number: int) -> void:
-	if not _down.has(room):
-		_down[room] = {}
-	_down[room][number] = true
+## Is the room you're in done with: cleared, its vault or spring used, its guardian dead?
+func is_down() -> bool:
+	return _down.has(room)
+
+
+func set_down() -> void:
+	_down[room] = true
+
+
+## Times you've come into the room you're in (1: the first).
+func visit() -> int:
+	return _visits.get(room, 1)
+
+
+## Coming into a fight: a room you cleared fills up again when you've been away for def.reset_after.
+func refill() -> void:
+	if is_down() and time - float(_left.get(room, time)) >= def.reset_after:
+		_down.erase(room)
+
+
+## True the first time it's asked in each room this run (the arena's prize comes once).
+func first_time() -> bool:
+	if _prized.has(room):
+		return false
+	_prized[room] = true
+	return true
 
 
 ## A kill: each one without a drop makes the next likelier.

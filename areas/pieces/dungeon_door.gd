@@ -6,7 +6,7 @@ extends Node2D
 ## an Entrance with the same id as `door`, just inside the room, and `Plug`, a solid AreaShape that
 ## fills the gap. When the door leads nowhere this run, the plug stays; when it does, it's gone.
 
-## Gaps the rooms leave: on the left and right sides this high, on the top and bottom this wide.
+## Gaps the rooms leave, × `wide`: on the left and right sides this high, on the top and bottom this wide.
 const GAP_SIDE: float = 150.0
 const GAP_FLAT: float = 180.0
 ## You go through when your centre is this close to the area's edge.
@@ -17,6 +17,12 @@ const CAP_IN: float = 16.0
 @export var door: String = "L0":
 	set(v):
 		door = v
+		queue_redraw()
+
+## The gap's size against the ones above. The full size rooms use 2, the vault 1.
+@export_range(0.5, 4, 0.1) var wide: float = 1.0:
+	set(v):
+		wide = v
 		queue_redraw()
 
 var open: bool = false
@@ -34,7 +40,7 @@ func _ready() -> void:
 	if plug != null:  # (before the Area builds its collision: children are ready first)
 		_plug = plug.polygon
 		if open:  # out of the way, but the gap ends at the area's edge: nothing walks or falls out
-			plug.polygon = cap_of(DungeonRoomDef.side(door))
+			plug.polygon = cap_of(DungeonRoomDef.side(door), wide)
 		plug.visible = not open
 		plug.outline_width = Area.OUTLINE_PX * 0.5
 	set_physics_process(open)
@@ -74,7 +80,7 @@ func unshut() -> void:
 
 func _show_plug(on: bool) -> void:
 	var plug: AreaShape = get_node(^"Plug")
-	plug.polygon = _plug if on else cap_of(DungeonRoomDef.side(door))
+	plug.polygon = _plug if on else cap_of(DungeonRoomDef.side(door), wide)
 	plug.visible = on
 	set_physics_process(not on)
 	Sfx.play(&"ui_close", global_position)
@@ -83,29 +89,31 @@ func _show_plug(on: bool) -> void:
 
 ## A slab over the gap at the area's edge, CAP_IN into it (Solids only has cells inside the area, and
 ## you're through before you touch it).
-static func cap_of(side: String) -> PackedVector2Array:
-	var r: Rect2 = { "L": Rect2(-60, -GAP_SIDE / 2.0 - 10.0, 60 + CAP_IN, GAP_SIDE + 20.0),
-		"R": Rect2(-CAP_IN, -GAP_SIDE / 2.0 - 10.0, 60 + CAP_IN, GAP_SIDE + 20.0),
-		"T": Rect2(-GAP_FLAT / 2.0 - 10.0, -60, GAP_FLAT + 20.0, 60 + CAP_IN),
-		"B": Rect2(-GAP_FLAT / 2.0 - 10.0, -CAP_IN, GAP_FLAT + 20.0, 60 + CAP_IN) }[side]
+static func cap_of(side: String, k: float) -> PackedVector2Array:
+	var tall: float = GAP_SIDE * k + 20.0
+	var flat: float = GAP_FLAT * k + 20.0
+	var r: Rect2 = { "L": Rect2(-60, -tall / 2.0, 60 + CAP_IN, tall),
+		"R": Rect2(-CAP_IN, -tall / 2.0, 60 + CAP_IN, tall),
+		"T": Rect2(-flat / 2.0, -60, flat, 60 + CAP_IN),
+		"B": Rect2(-flat / 2.0, -CAP_IN, flat, 60 + CAP_IN) }[side]
 	return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
 
 
 ## The strip along the edge that takes you through, in its own space.
 func zone() -> Rect2:
-	return zone_of(DungeonRoomDef.side(door))
+	return zone_of(DungeonRoomDef.side(door), wide)
 
 
-static func zone_of(side: String) -> Rect2:
+static func zone_of(side: String, k: float) -> Rect2:
 	if side in ["L", "R"]:
-		return Rect2(-REACH, -GAP_SIDE / 2.0, REACH * 2.0, GAP_SIDE)
-	return Rect2(-GAP_FLAT / 2.0, -REACH, GAP_FLAT, REACH * 2.0)
+		return Rect2(-REACH, -GAP_SIDE * k / 2.0, REACH * 2.0, GAP_SIDE * k)
+	return Rect2(-GAP_FLAT * k / 2.0, -REACH, GAP_FLAT * k, REACH * 2.0)
 
 
 ## Where a door belongs in a room: on the edge, in the middle of its cell.
 static func place_in(def: DungeonRoomDef, id: String) -> Vector2:
-	var mid: Vector2 = (Vector2(def.door_cell(id)) + Vector2(0.5, 0.5)) * DungeonRoomDef.CELL
-	return mid + Vector2(DungeonRoomDef.STEP[DungeonRoomDef.side(id)]) * DungeonRoomDef.CELL / 2.0
+	var mid: Vector2 = (Vector2(def.door_cell(id)) + Vector2(0.5, 0.5)) * def.cell_size()
+	return mid + Vector2(DungeonRoomDef.STEP[DungeonRoomDef.side(id)]) * def.cell_size() / 2.0
 
 
 func _draw() -> void:

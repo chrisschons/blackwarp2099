@@ -15,3 +15,5 @@ enum Where { AIR, SURFACE }
 @export_range(1, 12, 1) var pack: int = 1
 ## At a spot, or on the nearest terrain to it.
 @export var where: Where = Where.AIR
+## Also comes out of tears in the waves (off for ones that can't move, like the turret).
+@export var in_waves: bool = true

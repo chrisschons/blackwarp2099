@@ -15,15 +15,15 @@ func test_one_style_a_room_within_budget() -> void:
 	for s: int in 100:
 		var l: DungeonLayout = _layout(s)
 		for i: int in l.rooms.size():
-			var lots: Array[DungeonFoe] = DungeonFill.foes(def, l, i)
+			var lots: Array[DungeonFoe] = DungeonFill.foes(def, l, i, 1, 1.0)
 			assert_bool(lots.is_empty()).is_equal(l.rooms[i].def.budget == 0)
 			var spent: int = 0
 			for f: DungeonFoe in lots:
 				spent += f.cost
 				assert_int(f.style).is_equal(lots[0].style)
 				styles[f.style] = true
-			assert_int(spent).is_less_equal(DungeonFill.budget(def, l, i))
-			assert_array(DungeonFill.foes(def, l, i)).is_equal(lots)  # the same every time you come back
+			assert_int(spent).is_less_equal(DungeonFill.budget(def, l, i, 1.0))
+			assert_array(DungeonFill.foes(def, l, i, 1, 1.0)).is_equal(lots)  # the same seed, the same run
 	assert_int(styles.size()).is_equal(2)
 
 
@@ -57,8 +57,54 @@ func test_only_new_weapons_and_only_where_theres_room() -> void:
 	assert_int(two.size()).is_equal(3)
 
 
-func test_the_arena_wave_ends() -> void:
-	assert_float(DungeonDef.main().arena_wave.length()).is_greater(0.0)
+func test_danger_brings_more() -> void:
+	var def: DungeonDef = DungeonDef.main()
+	assert_float(def.danger_at(0.0)).is_equal(1.0)
+	assert_float(def.danger_at(120.0)).is_greater(def.danger_at(60.0))
+	assert_float(def.danger_at(99999.0)).is_equal(def.danger_max)
+	var few: int = 0
+	var many: int = 0
+	for s: int in 30:
+		var l: DungeonLayout = _layout(s)
+		for i: int in l.rooms.size():
+			for f: DungeonFoe in DungeonFill.foes(def, l, i, 1, 1.0):
+				few += f.pack
+			var count: int = 0
+			for f: DungeonFoe in DungeonFill.foes(def, l, i, 1, def.danger_max):
+				count += f.pack
+			assert_int(count).is_less_equal(def.foes_max)
+			many += count
+	assert_int(many).is_greater(few * 2)
+
+
+func test_waves_end_and_keep_the_style() -> void:
+	var def: DungeonDef = DungeonDef.main()
+	for r: DungeonRoomDef in def.rooms:
+		if r.budget == 0:
+			continue
+		for style: DungeonFoe.Style in [DungeonFoe.Style.RUSH, DungeonFoe.Style.SHOOT]:
+			var w: WaveDef = DungeonFill.wave(def, r, style, 2.0)
+			assert_float(w.length()).is_greater(0.0)
+			assert_int(w.target(w.length())).is_equal(r.wave_count * 2)
+			assert_bool(w.mix.is_empty()).is_false()
+			for e: WaveEntry in w.mix:
+				var from: Array = def.foes.filter(func(f: DungeonFoe) -> bool: return f.enemy == e.enemy)
+				assert_bool(from[0].style == style and from[0].in_waves).is_true()
+
+
+func test_cleared_rooms_fill_up_again_later() -> void:
+	DungeonRun.def = DungeonDef.main()
+	DungeonRun.room = 2
+	DungeonRun._down = { 2: true }
+	DungeonRun._left = { 2: 100.0 }
+	DungeonRun.time = 100.0 + DungeonRun.def.reset_after - 1.0
+	DungeonRun.refill()
+	assert_bool(DungeonRun.is_down()).is_true()
+	DungeonRun.time += 2.0
+	DungeonRun.refill()
+	assert_bool(DungeonRun.is_down()).is_false()
+	DungeonRun._left = {}
+	DungeonRun.time = 0.0
 
 
 func test_the_loadout_comes_back() -> void:
