@@ -45,8 +45,9 @@ func _sweep(slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	for e: Enemy in Combat.current.enemies:
 		if not e.alive():
 			continue
-		var off: Vector2 = e.position - at
-		if touches(off, e.def.radius, r) and first_touch(st.hit, e):
+		var part: Vector3 = e.nearest_part(at)  # (x, y, radius)
+		var off: Vector2 = Vector2(part.x, part.y) - at
+		if touches(off, part.z, r) and first_touch(st.hit, e):
 			slot.hit(e, off / maxf(off.length(), 1.0), h)
 	slot.cut_shots(func(q: Vector2) -> bool: return q.distance_to(at) < r, h.color)
 

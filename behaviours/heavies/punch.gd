@@ -31,8 +31,9 @@ func strike(slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	for e: Enemy in Combat.current.enemies:
 		if not e.alive():
 			continue
-		var off: Vector2 = e.position - p.position
-		if reaches(off, e.def.radius, face, reach, half_height):
+		var part: Vector3 = e.nearest_part(p.position)  # (x, y, radius)
+		var off: Vector2 = Vector2(part.x, part.y) - p.position
+		if reaches(off, part.z, face, reach, half_height):
 			slot.hit(e, Vector2(face, off.y / 100.0), h)
 	if slot.reflect(reflect_reach, reflect_damage):
 		Combat.current.add_shake(2.0)

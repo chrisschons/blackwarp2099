@@ -264,6 +264,13 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 		hitstop: float = 0.0, quiet: bool = false, source: HitSource = null, status: bool = false) -> void:
 	if not e.alive():
 		return
+	if e.def.brain != null:
+		dmg = e.def.brain.guard(e, dmg, n, source, status)
+	if e.ward > 0.0 and dmg > 0.0 and (source == null or not source.heavy):  # a Warden's shield on it
+		dmg *= Enemy.WARD_TAKES
+		fx.sparks(e.position - n * e.def.radius, Enemy.WARD_COLOR, 1, 0.4)
+	if dmg <= 0.0:
+		return
 	dmg *= e.damage_taken()
 	e.hp -= dmg
 	e.flash = 0.07
@@ -336,8 +343,9 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 	for e: Enemy in enemies:
 		if not e.alive():
 			continue
-		var to: Vector2 = e.position - p
-		var reach: float = radius + e.def.radius
+		var part: Vector3 = e.nearest_part(p)
+		var to: Vector2 = Vector2(part.x, part.y) - p
+		var reach: float = radius + part.z
 		var d: float = to.length()
 		if d > reach:
 			continue

@@ -63,6 +63,8 @@ func _physics_process(delta: float) -> void:
 ## One step: refresh every occluder's screen shapes and every character's rect, find what covers
 ## what, ease the amounts, apply fades.
 func step(delta: float, view: Rect2, veiled: bool = false) -> void:
+	if Occluder.all.is_empty() and _settled:
+		return  # no front art here (most areas): nothing can cover anyone
 	for o: Occluder in Occluder.all:
 		refresh_occluder(o, view)
 		o.player_behind = false
@@ -85,6 +87,12 @@ func step(delta: float, view: Rect2, veiled: bool = false) -> void:
 			o.apply_fade(Tune.occlude_fade_alpha)
 		elif o.cuts():
 			_feed_holes(o)
+	_settled = Occluder.all.is_empty() and Occludable.all.all(func(c: Occludable) -> bool:
+		return c.amount == 0.0 and c.outline_amount == 0.0)
+
+
+## No front art, and every outline has faded out.
+var _settled: bool = false
 
 
 ## Base-resolution screen px → world px at the usual view (540 world px across the 720 base px), for

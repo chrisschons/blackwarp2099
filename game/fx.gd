@@ -458,7 +458,38 @@ func _fire(inst: Dictionary, L: EffectLayer) -> void:
 
 
 func _emit(inst: Dictionary, L: EffectLayer, n: int) -> void:
-	emit_into(_group(inst), inst, L, n)
+	if not _near_view(inst.at):
+		return
+	var g: Dictionary = _group(inst)
+	emit_into(g, inst, L, share(n, crowd_share(g.parts.size()), randf()))
+
+
+## With this many particles about, each effect starts to bring fewer, down to CROWD_LEAST of its own
+## at CAP_OVER. In a big fight nobody can tell, and it keeps the frame rate up.
+const CROWD: int = 240
+const CROWD_LEAST: float = 0.2
+
+
+## Is p on screen, or within FAR_OFF of it? Nothing is thrown further out (a shot hitting a wall at the
+## other end of a long room). Always yes in the editor.
+const FAR_OFF: float = 700.0
+
+
+func _near_view(p: Vector2) -> bool:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return true
+	if _view_step != Engine.get_physics_frames():
+		_view_step = Engine.get_physics_frames()
+		_view_now = (get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()).grow(FAR_OFF)
+	return _view_now.has_point(p)
+
+
+var _view_step: int = -1
+var _view_now: Rect2
+
+
+static func crowd_share(particles: int) -> float:
+	return lerpf(1.0, CROWD_LEAST, clampf(float(particles - CROWD) / (CAP_OVER - CROWD), 0.0, 1.0))
 
 
 ## Adds n of layer L's particles to group g (`parts`), for the playing instance `inst` (at, dir,
@@ -1236,6 +1267,8 @@ static func _draw_particle(n: CanvasItem, q: Dictionary, L: EffectLayer, size: f
 			dot(n, Vector2.ZERO, size, c)
 			n.draw_set_transform(Vector2.ZERO)
 		EffectLayer.Particle.SPLAT:
+			if size < 0.3:  # (gone: too small to fill)
+				return
 			var pts: PackedFloat32Array = q.pts
 			var poly: PackedVector2Array = []
 			for i: int in pts.size():

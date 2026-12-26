@@ -56,6 +56,15 @@ var _was_tell: float = 0.0
 const HUNT_LEASH: float = 360.0
 const HUNT_SPEED: float = 260.0
 
+## Seconds left of a Warden's shield on it: hits (but a heavy's) do WARD_TAKES of their damage.
+var ward: float = 0.0
+const WARD_TAKES: float = 0.2
+const WARD_COLOR: Color = Color("#7fe3ff")
+## Enemies this far outside the view aren't redrawn.
+const OFF_VIEW: float = 160.0
+static var _view: Rect2
+static var _view_step: int = -1
+
 
 func _ready() -> void:
 	home = position
@@ -214,6 +223,8 @@ func die() -> void:
 			combat.zones.add({ "kind": &"ink", "at": position, "reach": s.leaves_reach + def.radius, "life": s.leaves_life })
 	statuses.clear()
 	dead = INF  # (dead from now, not from when it's freed: more hits this frame mustn't kill it again)
+	if def.brain != null and combat != null:
+		def.brain.died(self, combat)
 	if not respawns:
 		queue_free()
 		return
@@ -363,7 +374,9 @@ func _physics_process(delta: float) -> void:
 		if room != null:
 			position = room.solids.push_out(position, def.radius)
 	_in_water(before)
-	queue_redraw()
+	ward = maxf(0.0, ward - delta)
+	if _in_view():
+		queue_redraw()
 
 
 ## Water (plans/complete/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface
@@ -404,6 +417,27 @@ func _contact(combat: Combat) -> void:
 		def.brain.touched(self)
 
 
+## Its body or whichever part is nearest p: (x, y, radius).
+func nearest_part(p: Vector2) -> Vector3:
+	var best: Vector3 = Vector3(position.x, position.y, def.radius)
+	var best_d: float = p.distance_to(position) - def.radius
+	for i: int in parts.size():
+		var d: float = p.distance_to(parts[i]) - part_radius[i]
+		if d < best_d:
+			best_d = d
+			best = Vector3(parts[i].x, parts[i].y, part_radius[i])
+	return best
+
+
+## Is any of it on screen (or nearly)? Off screen it isn't redrawn.
+func _in_view() -> bool:
+	if _view_step != Engine.get_physics_frames():
+		_view_step = Engine.get_physics_frames()
+		var vp: Viewport = get_viewport()
+		_view = (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(OFF_VIEW)
+	return _view.grow(def.radius + (def.brain.draw_reach() if def.brain != null else 0.0)).has_point(global_position)
+
+
 ## Does a circle at p (radius r) touch it, or any of its parts?
 func touches(p: Vector2, r: float) -> bool:
 	if p.distance_to(position) <= r + def.radius:
@@ -429,8 +463,11 @@ func _draw() -> void:
 	var ink: Color = Color("#0b0a12")
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	draw_set_transform(Vector2(sin(t * 60.0) * wobble, 0.0))
-	if rig == null and eye == null:
+	if rig == null and eye == null and (def.brain == null or not def.brain.draw(self, col, ink, t)):
 		EnemyLooks.draw(self, col, ink, t)
+	draw_set_transform(Vector2.ZERO)
+	if ward > 0.0:
+		draw_arc(Vector2.ZERO, r * 1.45 + 4.0, 0.0, TAU, 28, Color(WARD_COLOR, minf(1.0, ward * 3.0) * 0.8), 2.5)
 	draw_set_transform(Vector2.ZERO)
 	_draw_statuses(t)
 	if hp < def.hp and not def.boss_bar:  # health bar once it's been hurt (a boss's is the HUD's)

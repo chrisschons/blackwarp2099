@@ -345,6 +345,132 @@ script = ExtResource("8_xxxr4")
 position = Vector2(3280, 1480)
 script = ExtResource("8_xxxr4")
 
+[node name="Hazard1" type="Node2D" parent="Pieces" unique_id=1010559176]
+position = Vector2(244, 2031)
+rotation = 0.314
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard2" type="Node2D" parent="Pieces" unique_id=853872310]
+position = Vector2(690, 1445)
+rotation = -0.434
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard3" type="Node2D" parent="Pieces" unique_id=1517063989]
+position = Vector2(1377, 2055)
+rotation = 0.179
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard4" type="Node2D" parent="Pieces" unique_id=367207376]
+position = Vector2(1740, 890)
+rotation = -0.005
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard5" type="Node2D" parent="Pieces" unique_id=1778779079]
+position = Vector2(2285, 2063)
+rotation = -0.396
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard6" type="Node2D" parent="Pieces" unique_id=1997353179]
+position = Vector2(2436, 1012)
+rotation = 0.387
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard7" type="Node2D" parent="Pieces" unique_id=1488403330]
+position = Vector2(2902, 489)
+rotation = 0.113
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard8" type="Node2D" parent="Pieces" unique_id=1780611734]
+position = Vector2(2998, 2056)
+rotation = 0.021
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard9" type="Node2D" parent="Pieces" unique_id=1277207394]
+position = Vector2(241, 113)
+rotation = 3.274
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard10" type="Node2D" parent="Pieces" unique_id=746107316]
+position = Vector2(956, 132)
+rotation = 2.926
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard11" type="Node2D" parent="Pieces" unique_id=1256179007]
+position = Vector2(1677, 108)
+rotation = 2.885
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard12" type="Node2D" parent="Pieces" unique_id=758784867]
+position = Vector2(1870, 1308)
+rotation = 3.365
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard13" type="Node2D" parent="Pieces" unique_id=328203504]
+position = Vector2(2377, 130)
+rotation = 3.28
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard14" type="Node2D" parent="Pieces" unique_id=243831517]
+position = Vector2(3292, 143)
+rotation = 3.454
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard15" type="Node2D" parent="Pieces" unique_id=571527368]
+position = Vector2(970, 1605)
+rotation = 2.877
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard16" type="Node2D" parent="Pieces" unique_id=1599692722]
+position = Vector2(2332, 1280)
+rotation = 2.95
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard17" type="Node2D" parent="Pieces" unique_id=1529675896]
+position = Vector2(123, 962)
+rotation = 1.487
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard18" type="Node2D" parent="Pieces" unique_id=594096511]
+position = Vector2(3717, 918)
+rotation = -1.364
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard19" type="Node2D" parent="Pieces" unique_id=555858273]
+position = Vector2(150, 1625)
+rotation = 1.495
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard20" type="Node2D" parent="Pieces" unique_id=902371275]
+position = Vector2(3712, 272)
+rotation = -1.478
+script = ExtResource("8_xxxr4")
+kind = 4
+
+[node name="Hazard21" type="Node2D" parent="Pieces" unique_id=1933140407]
+position = Vector2(1242, 415)
+rotation = 4.294
+script = ExtResource("8_xxxr4")
+kind = 4
+
 [node name="Enemies" type="Node2D" parent="." unique_id=367671851]
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_tbimy")]

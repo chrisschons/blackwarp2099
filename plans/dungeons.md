@@ -1,6 +1,6 @@
 # Plan: randomized dungeons
 
-Status: **DG1–DG4 built 2026-12-26 and played; DG4b (bigger, more enemies) to review.** Six milestones, DG1–DG6.
+Status: **DG1–DG4 built 2026-12-26 and played; DG4b (bigger, more enemies) played; DG4c (new enemies) and DG4d (hazards) to review.** Six milestones, DG1–DG6.
 
 **Before you start:** read `AGENTS.md` and this file. Stop for review after each milestone.
 
@@ -138,6 +138,8 @@ Load neighbouring rooms in the background so doors don't hitch. Dungeon rooms us
 | **DG2** (built) | All 14 grey rooms with background layers, doors, travel | In the bench, press Enter to fly a layout, Backspace to go back. Do size and door feel work? |
 | **DG3** (built) | Full map and corner map | Get lost, then find your way back |
 | **DG4** (built) | Fights, weapon and summon drops, room memory, vaults, rest, the guardian, the way out, dying and retrying | A real run; note the time |
+| **DG4c** | 19 new enemies, shields only a heavy breaks, faster busy fights | Kinds mix well, tells read, frame rate |
+| **DG4d** | Hazards in the terrain, with warnings | Fair, readable, a few per run |
 | **DG5** | A door in the world, a guardian of its own (it borrows the midboss), room changes from play | Start to finish, three seeds |
 | **DG6** | Tuning: length, budgets, rewards | Runs land at 6–8 minutes |
 
@@ -200,6 +202,46 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 - **Shared code changed:** `game/solids.gd` works out an area's walls row by row (the arena went from 284 ms to 4 ms at this size); `game/wave_spawner.gd` can open tears in view when there's no room outside it (off by default), and no longer spreads a crawler pack out of the area.
 - **Checked:** whole runs by the bot (3:40 to 4:25 each, up to 70 enemies at once) and four flown door by door. On the test machine, which is slower than the Mac and has no graphics card, the busiest fights ran below 60 fps, so watch the frame rate.
 - **Tests:** all dungeon tests pass. The full suite has 8 older failures, the same 8 without any dungeon work. (Earlier notes say 7: `test_every_exit_leads_somewhere_and_back` was hidden, because each file stopped at its first failure.)
+
+## DG4c notes: the enemies
+
+- **Asked for:** nothing smaller than the darter, a flying snake, a jumbo snake that breaks up, shields that must be punched, one that carries a shield, a tough walker that blinks and explodes in rings, a four-legged laser tank, and a dozen of our own design.
+- **All placeholders:** drawn in code. Each is a script in `behaviours/enemies/` with its numbers in `content/enemies/`.
+
+| Enemy | What it does |
+|---|---|
+| Wyrm | Flying snake. Roams, stops to aim, darts |
+| Jumbo Wyrm | Mid-boss size. Loses its tail in pieces as it's hurt; each is two small quick wyrms |
+| Husk, Ward Orb | Shield all round. The husk charges, the orb fires fans |
+| Bulwark | Carries its shield toward you, turning slowly. Its back is open. Fast bursts |
+| Powderkeg | Walks, blinks, three rings of shots; one more when it dies |
+| Strider | Four legs that find their own footing. A laser that locks on, and bursts from its turret |
+| Glider | Passes over you dropping bombs |
+| Pinwheel | Four arms, shots in a spiral |
+| Splitter | Bouncing crystal: breaks into three, then two each |
+| Lancer | Aims, crosses the room, sticks in the wall |
+| Mortar | Toad. Lobs shells over the terrain; markers show where they land |
+| Jelly | Trailing tentacles, then a shock in a circle |
+| Gemini | Two orbs joined by a beam that goes on and off |
+| Hive | Lets out swarmers |
+| Warden | Shields the enemies near it. Doesn't fight |
+| Phantom | Vanishes, comes back near you, fires crosses |
+| Burrower | Comes up out of the terrain where it shakes |
+| Roller | Spiked wheel on floors, walls and ceilings |
+
+- **Shields:** any heavy breaks one, not only the punch, because you may have a different heavy. Everything else bounces off.
+- **Sizes:** the swarmer went from radius 6 to 13 and the chaser from 9 to 12 (the darter is 11). These are shared files, so they changed outside the dungeon too.
+- **Rooms** pick 3–4 kinds of one style (`DungeonDef.kinds_min`, `kinds_max`), one big kind at most, and their waves bring the same ones. Per enemy in `content/dungeon.tres`: `weight`, `most`, `min_danger`, `big`, `cost`.
+- **Fewer at once, but bigger:** 40 at most, was 70. Chris's hitch log showed 22–45 fps in busy fights. Also: effects thin out when there are many, nothing is thrown far off screen, enemies off screen aren't redrawn, enemy shots chip the walls less often.
+- **Heavies and blasts** now hit body parts, not only the head.
+
+## DG4d notes: the hazards
+
+- **Six kinds** (`HazardDef`, in `content/dungeon.tres`; run by `areas/pieces/dungeon_hazard.gd`): heat flame, geyser (throws you up), engine burst (430 px high, half the screen), arc gate, loose spike (falls when you pass under), tentacle nest (`TentacleArm`; can be shot off, grows back).
+- **One warning for all but the tentacles:** the space it will fill lights up red. Tentacles rear back before they strike.
+- **A run uses 1–3 kinds**, a room 1–3 hazards, and about 30% of fight rooms none. Fields: `hazard_kinds_min`/`max`, `hazards_min`/`max`, `hazard_rooms`.
+- **They hurt enemies too**, and terrain shelters you from them.
+- **Where:** at `HAZARD` spots in the rooms (Pieces/Hazard1…). Move, turn, add or delete them; the line shows which way it fires.
 
 ## Later
 

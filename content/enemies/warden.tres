@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/warden.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 190.0
+sight = 1200.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Warden"
+color = Color(0.4157, 0.7843, 0.8471, 1)
+hp = 26.0
+radius = 22.0
+mass = 0.8
+respawn = 4.0
+touch_damage = 0.0
+ink = 4
+scrap = 3
+brain = SubResource("Brain")

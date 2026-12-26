@@ -1,0 +1,238 @@
+class_name FoeKit
+extends RefCounted
+## Shared pieces for enemy brains (plans/dungeons.md DG4c): walking on terrain, beams, rings of shots, shields
+## and the shapes they're drawn with. Each brain keeps its own numbers and its enemy's `state`.
+
+const INK: Color = Color("#0b0a12")
+const CREAM: Color = Color("#ece4d0")
+const SHIELD: Color = Color("#7fe3ff")
+
+
+# ---------------- moving ----------------
+
+static func solids_of(e: Enemy) -> Solids:
+	var room: Area = Area.current(e)
+	return room.solids if room != null else null
+
+
+## The top of the ground under p, within `reach` below it (NAN: none). p in solid: the top of that, if
+## it's within `reach` above.
+static func floor_y(solids: Solids, p: Vector2, reach: float) -> float:
+	var y: float = 0.0
+	if solids.has_point_fast(p):
+		while y < reach:
+			y += 6.0
+			if not solids.has_point_fast(p - Vector2(0, y)):
+				while not solids.has_point_fast(p - Vector2(0, y - 1.0)):
+					y -= 1.0
+				return p.y - y + 1.0
+		return NAN
+	while y <= reach:
+		if solids.has_point_fast(p + Vector2(0, y)):
+			while y > 0.0 and solids.has_point_fast(p + Vector2(0, y - 1.0)):
+				y -= 1.0
+			return p.y + y
+		y += 6.0
+	return NAN
+
+
+## Which way it slides off ground at p steeper than about 60° (−1 left, 1 right, 0: it stands).
+static func slide(solids: Solids, p: Vector2) -> float:
+	var left: float = floor_y(solids, p + Vector2(-10, -20), 120.0)
+	var right: float = floor_y(solids, p + Vector2(10, -20), 120.0)
+	left = p.y + 100.0 if is_nan(left) else left
+	right = p.y + 100.0 if is_nan(right) else right
+	return signf(right - left) if absf(right - left) > 36.0 and maxf(left, right) > p.y + 16.0 else 0.0
+
+
+## One step on foot at `vx`: it falls, lands, follows slopes and stops at walls (state.blocked). `tall`:
+## from its middle down to its feet.
+static func walk(e: Enemy, vx: float, tall: float, delta: float) -> void:
+	var solids: Solids = solids_of(e)
+	if solids == null:
+		return
+	e.vel.y = minf(e.vel.y + 1400.0 * delta, 900.0)
+	var x: float = e.position.x + vx * delta
+	e.state.blocked = vx != 0.0 and solids.has_point_fast(Vector2(x + signf(vx) * e.def.radius, e.position.y - tall * 0.9))
+	if e.state.blocked:
+		x = e.position.x
+	var ground: float = floor_y(solids, Vector2(x, e.position.y), tall + maxf(14.0, e.vel.y * delta + 2.0))
+	e.state.ground = not is_nan(ground)
+	if e.state.ground:
+		x += slide(solids, Vector2(x, ground)) * 200.0 * delta  # too steep to stand on
+		e.position = Vector2(x, move_toward(e.position.y, ground - tall, maxf(absf(e.vel.y), 260.0) * delta))
+		e.vel.y = 0.0
+	else:
+		e.position = Vector2(x, e.position.y + e.vel.y * delta)
+	keep_in(e, e.def.radius)
+
+
+## Keeps it inside the room.
+static func keep_in(e: Enemy, margin: float) -> void:
+	var room: Area = Area.current(e)
+	if room != null:
+		e.position = e.position.clamp(Vector2.ONE * margin, room.size - Vector2.ONE * margin)
+
+
+## Body parts that follow the head like beads on a string, `spacing` apart.
+static func follow(e: Enemy, spacing: float) -> void:
+	var pts: PackedVector2Array = e.parts
+	var before: Vector2 = e.position
+	for i: int in pts.size():
+		var d: Vector2 = pts[i] - before
+		var l: float = d.length()
+		pts[i] = before + (d / l * spacing if l > 0.01 else Vector2.DOWN * spacing)
+		before = pts[i]
+	e.parts = pts
+
+
+## `count` body parts laid out behind it along -`dir`, shrinking from `r0` to `r1`.
+static func grow_body(e: Enemy, count: int, spacing: float, dir: Vector2, r0: float, r1: float) -> void:
+	var pts: PackedVector2Array = []
+	var radii: PackedFloat32Array = []
+	for i: int in count:
+		pts.append(e.position - dir * spacing * (i + 1))
+		radii.append(lerpf(r0, r1, float(i) / maxf(1.0, count - 1)))
+	e.parts = pts
+	e.part_radius = radii
+
+
+# ---------------- hurting ----------------
+
+## How far a beam from `at` along `dir` gets before terrain stops it.
+static func beam_length(solids: Solids, at: Vector2, dir: Vector2, reach: float) -> float:
+	if solids == null:
+		return reach
+	var t: float = 0.0
+	while t < reach:
+		if solids.has_point_fast(at + dir * t):
+			while t > 0.0 and solids.has_point_fast(at + dir * (t - 4.0)):
+				t -= 4.0
+			return maxf(0.0, t)
+		t += 24.0
+	return reach
+
+
+## Hurts the player if they're within `half` of the line a–b. True if they were.
+static func hurt_line(combat: Combat, a: Vector2, b: Vector2, half: float, damage: float = 1.0) -> bool:
+	var p: Vector2 = combat.player.position
+	var q: Vector2 = Geometry2D.get_closest_point_to_segment(p, a, b)
+	if p.distance_to(q) > half + combat.player.radius():
+		return false
+	var away: Vector2 = (p - q).normalized() if p.distance_to(q) > 0.5 else (b - a).normalized().orthogonal()
+	combat.hurt_player(away, damage)
+	return true
+
+
+## A full ring of n shots.
+static func ring(e: Enemy, shot: ProjectileDef, n: int, speed: float, turn: float = 0.0, from: Vector2 = Vector2.ZERO) -> void:
+	for i: int in n:
+		e.shoot(shot, Vector2.from_angle(turn + TAU * i / n) * speed, from)
+
+
+## A fan of n shots, `arc` wide, about `dir`.
+static func fan(e: Enemy, shot: ProjectileDef, n: int, arc: float, speed: float, dir: Vector2, from: Vector2 = Vector2.ZERO) -> void:
+	for i: int in n:
+		var a: float = (float(i) / maxf(1.0, n - 1) - 0.5) * arc if n > 1 else 0.0
+		e.shoot(shot, dir.rotated(a) * speed, from)
+
+
+# ---------------- shields only a heavy breaks ----------------
+
+## Is a hit going along n on the side a shield faces? (No `front`: it's all round. No n: a blast right
+## on it, or a status; the shield takes it.)
+static func covers(front: Vector2, arc: float, n: Vector2) -> bool:
+	return front == Vector2.ZERO or n == Vector2.ZERO or absf((-n).angle_to(front)) <= arc
+
+
+## The hit against a shield: a heavy breaks it (and still hurts), anything else bounces off. `front`:
+## the shield only covers this side (its facing, within `arc` radians either way); ZERO: all round.
+## Returns the damage that gets through.
+static func shielded(e: Enemy, dmg: float, n: Vector2, source: HitSource, stun: float,
+		front: Vector2 = Vector2.ZERO, arc: float = PI) -> float:
+	if e.state.get("broken", false):
+		return dmg
+	if not covers(front, arc, n):
+		return dmg
+	if source != null and source.heavy:
+		e.state.broken = true
+		e.state.stun = stun
+		var c: Combat = Combat.current
+		c.fx.sparks(e.position + front * e.def.radius, SHIELD, 14, 1.4)
+		c.fx.ring(e.position, e.def.radius * 2.2, SHIELD)
+		c.add_shake(5.0)
+		Sfx.play(&"ice_shatter", e.position)
+		return dmg
+	e.state.block = 0.12
+	if Engine.get_physics_frames() - int(e.state.get("block_f", -99)) > 3:  # (not a shower for every pellet)
+		e.state.block_f = Engine.get_physics_frames()
+		Combat.current.fx.sparks(e.position - n * e.def.radius * 1.3, SHIELD, 2, 0.6)
+		Sfx.play(&"block", e.position)
+	return 0.0
+
+
+## Counts down what shielded() set. True while it's stunned from its shield breaking.
+static func stunned(e: Enemy, delta: float) -> bool:
+	e.state.block = maxf(0.0, float(e.state.get("block", 0.0)) - delta)
+	e.state.stun = maxf(0.0, float(e.state.get("stun", 0.0)) - delta)
+	return e.state.stun > 0.0
+
+
+## A shield all round: six panes that flare when hit.
+static func draw_bubble(e: Enemy, r: float, t: float) -> void:
+	if e.state.get("broken", false):
+		if float(e.state.get("stun", 0.0)) > 0.0:
+			for i: int in 3:  # dizzy
+				var a: float = t * 6.0 + TAU * i / 3.0
+				e.draw_circle(Vector2(cos(a) * r * 0.8, -r - 4.0 + sin(a) * 4.0), 3.0, Color("#ffe36a"))
+		return
+	var hit: float = clampf(float(e.state.get("block", 0.0)) / 0.12, 0.0, 1.0)
+	var pts: PackedVector2Array = []
+	for i: int in 7:
+		pts.append(Vector2.from_angle(t * 0.6 + TAU * i / 6.0) * r)
+	e.draw_colored_polygon(pts.slice(0, 6), Color(SHIELD, 0.14 + 0.35 * hit))
+	e.draw_polyline(pts, INK, 6.0)
+	e.draw_polyline(pts, SHIELD.lerp(Color.WHITE, hit), 3.0)
+
+
+# ---------------- shapes ----------------
+
+static func disc(e: Enemy, p: Vector2, r: float, fill: Color, line: float = 2.0) -> void:
+	e.draw_circle(p, r + line * 0.5, INK)
+	e.draw_circle(p, r - line * 0.5, fill)
+
+
+static func poly(e: Enemy, pts: PackedVector2Array, fill: Color, line: float = 2.0) -> void:
+	e.draw_colored_polygon(pts, fill)
+	pts.append(pts[0])
+	e.draw_polyline(pts, INK, line)
+
+
+## An eye looking along `look`.
+static func eye(e: Enemy, p: Vector2, r: float, look: Vector2, lid: Color = Color.TRANSPARENT) -> void:
+	disc(e, p, r, CREAM)
+	e.draw_circle(p + look.limit_length(1.0) * r * 0.4, r * 0.45, INK)
+	if lid.a > 0.0:
+		e.draw_line(p + Vector2(-r, -r * 0.7), p + Vector2(r, -r * 0.35), lid, r * 0.5)
+
+
+## A thin aiming line that closes in as `k` goes 0 → 1.
+static func aim_line(e: Enemy, a: Vector2, b: Vector2, k: float, color: Color) -> void:
+	e.draw_line(a, b, Color(color, 0.15 + 0.45 * k), lerpf(14.0, 2.0, k))
+	e.draw_line(a, b, Color(1, 1, 1, 0.3 * k), 1.5)
+
+
+## A thick beam: ink edge, colour, white core.
+static func beam(e: Enemy, a: Vector2, b: Vector2, width: float, color: Color, t: float) -> void:
+	var w: float = width * (1.0 + 0.08 * sin(t * 50.0))
+	e.draw_line(a, b, INK, w + 8.0)
+	e.draw_line(a, b, color, w)
+	e.draw_line(a, b, Color.WHITE, w * 0.4)
+	e.draw_circle(a, w * 0.75, color)
+	e.draw_circle(b, w * (0.8 + 0.2 * sin(t * 40.0)), color)
+	e.draw_circle(b, w * 0.45, Color.WHITE)
+
+
+## White on its blinks while it's winding up (k: 0 → 1, blinking faster).
+static func blink(col: Color, k: float) -> Color:
+	return Color.WHITE if k > 0.0 and fmod(k * k * 9.0, 1.0) > 0.5 else col

@@ -21,7 +21,6 @@ var _exit: Tear
 var _waiting: Array[Enemy] = []  ## holding still until WAIT is over
 var _t: float = 0.0
 var _fighting: bool = false
-var _placed: Array[Enemy] = []
 var _waves: WaveSpawner
 var _boss: Enemy
 
@@ -42,6 +41,7 @@ func _ready() -> void:
 		DungeonRoomDef.Kind.GUARDIAN:
 			_guardian()
 		_:
+			_hazards()
 			_fight()
 
 
@@ -51,6 +51,21 @@ func spots(kind: DungeonSpot.Kind) -> PackedVector2Array:
 		if (n as DungeonSpot).kind == kind:
 			out.append((n as DungeonSpot).global_position)
 	return out
+
+
+## The room's hazards (DungeonHazard), at some of its HAZARD spots.
+func _hazards() -> void:
+	var at: Array[Dictionary] = []
+	for n: Node in _area.find_children("*", "DungeonSpot"):
+		if (n as DungeonSpot).kind == DungeonSpot.Kind.HAZARD:
+			at.append({ "at": (n as DungeonSpot).global_position, "turn": (n as DungeonSpot).global_rotation })
+	for h: Dictionary in DungeonFill.hazards(DungeonRun.def, DungeonRun.layout, DungeonRun.room, at, _area.solids):
+		var made: DungeonHazard = DungeonHazard.new()
+		made.def = h.def
+		made.offset = h.offset
+		made.position = at[h.at].at
+		made.rotation = at[h.at].turn
+		_area.add_child(made)
 
 
 # ---------------- enemies ----------------
@@ -70,9 +85,9 @@ func _fight() -> void:
 	DungeonLayout.shuffle(at, DungeonLayout.stream(DungeonRun.layout.run_seed, "spots:%d:%d" % [DungeonRun.room, DungeonRun.visit()]))
 	for i: int in lots.size():
 		for k: int in lots[i].pack:
-			_placed.append(_put(lots[i].enemy, _place(lots[i], at[i % at.size()], k + lots[i].pack * (i / at.size()))))
+			_put(lots[i].enemy, _place(lots[i], at[i % at.size()], k + lots[i].pack * (i / at.size())))
 	_waves = WaveSpawner.new()
-	_waves.wave = DungeonFill.wave(DungeonRun.def, DungeonRun.layout.rooms[DungeonRun.room].def, lots[0].style, danger)
+	_waves.wave = DungeonFill.wave(DungeonRun.def, DungeonRun.layout.rooms[DungeonRun.room].def, DungeonFill.cast(DungeonRun.def, DungeonRun.layout, DungeonRun.room, DungeonRun.visit(), danger), danger)
 	_waves.in_view = true
 	_area.add_child(_waves)
 	_fighting = true
@@ -93,8 +108,12 @@ func _place(foe: DungeonFoe, at: Vector2, k: int) -> Vector2:
 		if not edge.is_empty():
 			var p: Dictionary = _area.solids.edge_point(edge)
 			return (p.point as Vector2) + (p.normal as Vector2) * r * 0.8
+	if foe.where == DungeonFoe.Where.GROUND:
+		var from: Vector2 = _area.solids.push_out(at + Vector2(k * APART, 0.0), r)
+		var y: float = FoeKit.floor_y(_area.solids, from, 1500.0)
+		return Vector2(from.x, y - r) if not is_nan(y) else from
 	if k == 0:
-		return at
+		return _area.solids.push_out(at, r)
 	return _area.solids.push_out(at + Vector2.from_angle(k * 2.4) * APART * sqrt(float(k)), r)
 
 
@@ -191,9 +210,12 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(_waiting[i]):
 				_waiting[i].set_physics_process(true)
 		_waiting.clear()
-	if _fighting and _waves.all_clear and not _placed.any(func(e: Variant) -> bool:
-			return is_instance_valid(e) and (e as Enemy).alive()):
-		_cleared()
+	if _fighting and _waves.all_clear:  # (all of them: pieces of ones that broke, and what a hive let out)
+		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is TentacleTarget)
+		for e: Enemy in left:
+			e.hunts = true  # the last ones come to you
+		if left.is_empty():
+			_cleared()
 	if _exit == null or _exit.open_amount < 0.8 or Combat.current == null or Combat.current.player.dead:
 		return
 	if Combat.current.player.position.distance_to(_exit.global_position) < EXIT_REACH:

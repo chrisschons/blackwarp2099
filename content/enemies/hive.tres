@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/hive.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/enemies/swarmer.tres" id="lets_out"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 26.0
+sight = 1100.0
+lets_out = ExtResource("lets_out")
+
+[resource]
+script = ExtResource("2_def")
+name = "Hive"
+color = Color(0.851, 0.6431, 0.2549, 1)
+hp = 60.0
+radius = 38.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 6
+scrap = 4
+brain = SubResource("Brain")

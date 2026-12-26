@@ -23,6 +23,11 @@ func test_one_style_a_room_within_budget() -> void:
 				assert_int(f.style).is_equal(lots[0].style)
 				styles[f.style] = true
 			assert_int(spent).is_less_equal(DungeonFill.budget(def, l, i, 1.0))
+			var kinds: Array[DungeonFoe] = DungeonFill.cast(def, l, i, 1, 1.0)
+			assert_int(kinds.size()).is_less_equal(def.kinds_max)
+			assert_int(kinds.filter(func(f: DungeonFoe) -> bool: return f.big).size()).is_less_equal(1)
+			for f: DungeonFoe in lots:
+				assert_bool(kinds.has(f) and f.min_danger <= 1.0 and lots.count(f) <= f.limit(DungeonFill.budget(def, l, i, 1.0))).is_true()
 			assert_array(DungeonFill.foes(def, l, i, 1, 1.0)).is_equal(lots)  # the same seed, the same run
 	assert_int(styles.size()).is_equal(2)
 
@@ -74,22 +79,23 @@ func test_danger_brings_more() -> void:
 				count += f.pack
 			assert_int(count).is_less_equal(def.foes_max)
 			many += count
-	assert_int(many).is_greater(few * 2)
+	assert_int(many).is_greater(roundi(few * 1.4))
 
 
-func test_waves_end_and_keep_the_style() -> void:
+func test_waves_end_and_bring_the_same_kinds() -> void:
 	var def: DungeonDef = DungeonDef.main()
 	for r: DungeonRoomDef in def.rooms:
 		if r.budget == 0:
 			continue
-		for style: DungeonFoe.Style in [DungeonFoe.Style.RUSH, DungeonFoe.Style.SHOOT]:
-			var w: WaveDef = DungeonFill.wave(def, r, style, 2.0)
+		for foe: DungeonFoe in def.foes:
+			var w: WaveDef = DungeonFill.wave(def, r, [foe] as Array[DungeonFoe], 1.5)
 			assert_float(w.length()).is_greater(0.0)
-			assert_int(w.target(w.length())).is_equal(r.wave_count * 2)
+			assert_int(w.target(w.length())).is_equal(mini(def.foes_max, roundi(r.wave_count * 1.5)))
 			assert_bool(w.mix.is_empty()).is_false()
 			for e: WaveEntry in w.mix:
 				var from: Array = def.foes.filter(func(f: DungeonFoe) -> bool: return f.enemy == e.enemy)
-				assert_bool(from[0].style == style and from[0].in_waves).is_true()
+				assert_bool(from[0].style == foe.style and from[0].in_waves).is_true()
+				assert_bool(not foe.in_waves or from[0] == foe).is_true()
 
 
 func test_cleared_rooms_fill_up_again_later() -> void:

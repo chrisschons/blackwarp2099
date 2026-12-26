@@ -261,6 +261,30 @@ script = ExtResource("8_ih6o0")
 position = Vector2(560, 360)
 script = ExtResource("8_ih6o0")
 
+[node name="Hazard1" type="Node2D" parent="Pieces" unique_id=1377085614]
+position = Vector2(277, 982)
+rotation = -0.089
+script = ExtResource("8_ih6o0")
+kind = 4
+
+[node name="Hazard2" type="Node2D" parent="Pieces" unique_id=486360243]
+position = Vector2(1301, 645)
+rotation = -0.149
+script = ExtResource("8_ih6o0")
+kind = 4
+
+[node name="Hazard3" type="Node2D" parent="Pieces" unique_id=255289396]
+position = Vector2(271, 103)
+rotation = 3.2
+script = ExtResource("8_ih6o0")
+kind = 4
+
+[node name="Hazard4" type="Node2D" parent="Pieces" unique_id=384541946]
+position = Vector2(990, 132)
+rotation = 3.117
+script = ExtResource("8_ih6o0")
+kind = 4
+
 [node name="Enemies" type="Node2D" parent="." unique_id=2055852643]
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_nxfna")]

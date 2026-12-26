@@ -529,6 +529,144 @@ script = ExtResource("8_nwgb0")
 position = Vector2(1080, 680)
 script = ExtResource("8_nwgb0")
 
+[node name="Hazard1" type="Node2D" parent="Pieces" unique_id=327499509]
+position = Vector2(237, 952)
+rotation = 0.12
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard2" type="Node2D" parent="Pieces" unique_id=988662274]
+position = Vector2(940, 946)
+rotation = -0.125
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard3" type="Node2D" parent="Pieces" unique_id=641133412]
+position = Vector2(1509, 539)
+rotation = -0.105
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard4" type="Node2D" parent="Pieces" unique_id=1511609660]
+position = Vector2(2093, 956)
+rotation = 0.086
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard5" type="Node2D" parent="Pieces" unique_id=332522772]
+position = Vector2(2814, 1010)
+rotation = 0.072
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard6" type="Node2D" parent="Pieces" unique_id=1368119786]
+position = Vector2(3516, 946)
+rotation = -0.082
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard7" type="Node2D" parent="Pieces" unique_id=1436356479]
+position = Vector2(4231, 985)
+rotation = -0.016
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard8" type="Node2D" parent="Pieces" unique_id=1786307562]
+position = Vector2(4896, 702)
+rotation = -0.083
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard9" type="Node2D" parent="Pieces" unique_id=1235592197]
+position = Vector2(5545, 964)
+rotation = 0.07
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard10" type="Node2D" parent="Pieces" unique_id=1983629417]
+position = Vector2(6271, 994)
+rotation = -0.008
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard11" type="Node2D" parent="Pieces" unique_id=1588826318]
+position = Vector2(248, 108)
+rotation = 3.339
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard12" type="Node2D" parent="Pieces" unique_id=756637869]
+position = Vector2(959, 143)
+rotation = 3.067
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard13" type="Node2D" parent="Pieces" unique_id=719602329]
+position = Vector2(1681, 133)
+rotation = 3.228
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard14" type="Node2D" parent="Pieces" unique_id=518933375]
+position = Vector2(2399, 161)
+rotation = 3.089
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard15" type="Node2D" parent="Pieces" unique_id=1707920364]
+position = Vector2(3301, 100)
+rotation = 3.206
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard16" type="Node2D" parent="Pieces" unique_id=216631970]
+position = Vector2(3930, 460)
+rotation = 3.142
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard17" type="Node2D" parent="Pieces" unique_id=376887977]
+position = Vector2(4562, 159)
+rotation = 3.165
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard18" type="Node2D" parent="Pieces" unique_id=426392313]
+position = Vector2(5259, 80)
+rotation = 3.351
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard19" type="Node2D" parent="Pieces" unique_id=633709795]
+position = Vector2(6150, 420)
+rotation = 3.142
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard20" type="Node2D" parent="Pieces" unique_id=742912759]
+position = Vector2(6782, 119)
+rotation = 3.218
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard21" type="Node2D" parent="Pieces" unique_id=65673564]
+position = Vector2(9398, 941)
+rotation = -1.034
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard22" type="Node2D" parent="Pieces" unique_id=2073500442]
+position = Vector2(6288, 166)
+rotation = 1.759
+script = ExtResource("8_nwgb0")
+kind = 4
+
+[node name="Hazard23" type="Node2D" parent="Pieces" unique_id=698435345]
+position = Vector2(6054, 284)
+rotation = 4.524
+script = ExtResource("8_nwgb0")
+kind = 4
+
 [node name="Enemies" type="Node2D" parent="." unique_id=1733851931]
 
 [node name="Play" parent="." unique_id=1295507236 instance=ExtResource("8_yprra")]

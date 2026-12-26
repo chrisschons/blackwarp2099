@@ -8,6 +8,8 @@ extends RefCounted
 var weapon: WeaponDef
 var proc: float = 1.0
 var from_relic: bool = false
+## A heavy strike (the beast's punch, swipe…): breaks shields.
+var heavy: bool = false
 ## The relic it came from (from_relic only; the Workshop counts procs per relic).
 var relic: StringName = &""
 
