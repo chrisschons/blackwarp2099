@@ -152,6 +152,11 @@ func _go_to_room() -> void:
 	Areas.go(Areas.world.order[i])
 
 
+func _dungeon_run() -> void:
+	close()
+	Dungeon.start()
+
+
 func _respawn() -> void:
 	close()
 	get_tree().reload_current_scene()
@@ -168,6 +173,7 @@ func _start_over() -> void:
 		_new_game.text = "Sure? Clears the save"
 		return
 	close()
+	Dungeon.active = false
 	Run.end()
 	Progress.reset()
 	Progress.save_file()
@@ -395,7 +401,7 @@ func _build_you(box: VBoxContainer) -> void:
 	resume.text = "Resume"
 	resume.pressed.connect(close)
 	box.add_child(resume)
-	for item: Array in [["Respawn", _respawn], ["Save", _save]]:
+	for item: Array in [["New dungeon run", _dungeon_run], ["Respawn", _respawn], ["Save", _save]]:
 		var b: Button = Button.new()
 		b.text = item[0]
 		b.pressed.connect(item[1])

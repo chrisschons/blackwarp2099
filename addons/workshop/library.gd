@@ -29,6 +29,7 @@ const KINDS: Array[Dictionary] = [
 	{ "id": &"sky", "title": "Sky", "dir": "res://content/sky", "ext": "tres" },
 	{ "id": &"core", "title": "Planet core", "dir": "res://content/core", "ext": "tres" },
 	{ "id": &"eyes", "title": "Eyes", "dir": "res://content/eyes", "ext": "tres" },
+	{ "id": &"dungeon", "title": "Dungeon runs", "dir": "res://content/dungeon", "ext": "tres" },
 ]
 
 

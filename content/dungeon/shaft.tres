@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WaveDef" format=3]
+
+[ext_resource type="Script" path="res://defs/wave_def.gd" id="wave"]
+[ext_resource type="Script" path="res://defs/wave_entry.gd" id="entry"]
+[ext_resource type="Script" path="res://defs/wave_elite.gd" id="elite"]
+[ext_resource type="Resource" path="res://content/enemies/drifter.tres" id="drifter"]
+[ext_resource type="Resource" path="res://content/enemies/chaser.tres" id="chaser"]
+[ext_resource type="Resource" path="res://content/enemies/orbiter.tres" id="orbiter"]
+
+[sub_resource type="Resource" id="Entry_drifter"]
+script = ExtResource("entry")
+enemy = ExtResource("drifter")
+weight = 1.5
+
+[sub_resource type="Resource" id="Entry_chaser"]
+script = ExtResource("entry")
+enemy = ExtResource("chaser")
+weight = 2.0
+
+[sub_resource type="Resource" id="Entry_orbiter"]
+script = ExtResource("entry")
+enemy = ExtResource("orbiter")
+weight = 1.0
+from = 12.0
+
+[resource]
+script = ExtResource("wave")
+endless = false
+duration = 40.0
+start_delay = 1.5
+build_up_time = 22.0
+count_max = 12
+tear_gap_min = 0.50
+tear_gap_max = 1.10
+per_tear_min = 1
+per_tear_max = 3
+mix = Array[ExtResource("entry")]([SubResource("Entry_drifter"), SubResource("Entry_chaser"), SubResource("Entry_orbiter")])

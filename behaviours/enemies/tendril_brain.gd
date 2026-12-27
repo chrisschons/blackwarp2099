@@ -10,7 +10,7 @@ extends MidbossBrain
 
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
-	release(e, combat, delta, mult_for(e.hp / maxf(e.def.hp, 0.001), max_mult))
+	release(e, combat, delta, mult_for(e.hp / maxf(e.max_hp, 0.001), max_mult))
 
 
 ## × this at `share` of its hp left: 1 at full, max_mult at none, straight between.

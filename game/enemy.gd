@@ -14,6 +14,10 @@ extends Node2D
 @export var once: bool = false
 
 var hp: float = 0.0
+## Its full health: the def's × `health` × the dungeon's (deeper dungeons are tougher).
+var max_hp: float = 1.0
+## Its own share of the def's health (a dungeon's boss).
+var health: float = 1.0
 var vel: Vector2 = Vector2.ZERO
 var flash: float = 0.0
 var wobble: float = 0.0
@@ -231,7 +235,7 @@ func shows_boss_bar(player_pos: Vector2) -> bool:
 		return false
 	var sight: float = def.brain.sight if def.brain != null and def.brain.sight > 0.0 else 900.0
 	var d: float = player_pos.distance_to(global_position)
-	return d <= sight or (hp < def.hp and d <= sight * 2.0)
+	return d <= sight or (hp < max_hp and d <= sight * 2.0)
 
 
 ## Where its boss bar gets notches (hp fractions): a boss eye's retina thresholds.
@@ -289,7 +293,8 @@ func _remember() -> void:
 
 
 func _spawn() -> void:
-	hp = def.hp
+	max_hp = def.hp * health * Dungeon.enemy_health()
+	hp = max_hp
 	position = home
 	vel = Vector2.ZERO
 	flash = 0.0
@@ -344,7 +349,7 @@ func _physics_process(delta: float) -> void:
 		_was_flash = flash
 		var n: int = Eye.specs_of(def.eye).size()
 		if n > 1:  # a boss eye: retinas go at its thresholds (the last goes with the death)
-			eye.set_left(maxi(1, Eye.irises_left(hp / def.hp, n, def.eye.thresholds)))
+			eye.set_left(maxi(1, Eye.irises_left(hp / max_hp, n, def.eye.thresholds)))
 	var brain: EnemyBrain = def.brain
 	var before: Vector2 = position
 	if hunts:
@@ -432,10 +437,10 @@ func _draw() -> void:
 		EnemyLooks.draw(self, col, ink, t)
 	draw_set_transform(Vector2.ZERO)
 	_draw_statuses(t)
-	if hp < def.hp and not def.boss_bar:  # health bar once it's been hurt (a boss's is the HUD's)
+	if hp < max_hp and not def.boss_bar:  # health bar once it's been hurt (a boss's is the HUD's)
 		var w: float = maxf(24.0, r * 2.0)
 		draw_rect(Rect2(-w / 2.0, -r - 14.0, w, 4.5), Color(0.043, 0.04, 0.07, 0.8))
-		draw_rect(Rect2(-w / 2.0, -r - 14.0, w * maxf(0.0, hp) / def.hp, 4.5), def.color)
+		draw_rect(Rect2(-w / 2.0, -r - 14.0, w * maxf(0.0, hp) / max_hp, 4.5), def.color)
 
 
 ## Its colour, tinted by its statuses.

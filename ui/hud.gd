@@ -52,7 +52,7 @@ func _process(_delta: float) -> void:
 		if e == null:
 			_boss_lag.erase(id)
 		else:
-			var k: float = maxf(e.hp, 0.0) / e.def.hp
+			var k: float = maxf(e.hp, 0.0) / e.max_hp
 			var trailing: float = _boss_lag[id]
 			_boss_lag[id] = k if k > trailing else move_toward(trailing, k, _delta * 0.6)
 
@@ -129,7 +129,7 @@ func _boss_bars(p: Player) -> void:
 	for e: Enemy in Combat.current.enemies:
 		if not is_instance_valid(e) or not e.shows_boss_bar(p.global_position):
 			continue
-		var k: float = clampf(e.hp / e.def.hp, 0.0, 1.0)
+		var k: float = clampf(e.hp / e.max_hp, 0.0, 1.0)
 		var id: int = e.get_instance_id()
 		var trailing: float = _boss_lag.get_or_add(id, k)
 		var x: float = (size.x - w) / 2.0

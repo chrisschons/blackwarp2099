@@ -73,7 +73,13 @@ func talking() -> bool:
 ## The scene a new game (or a continue) starts in: the saved room, else the world's start, else
 ## its first room. An old save naming a room that's gone lands there too. With no rooms at all
 ## (a fresh world) it opens the playground.
+## A dungeon run that was going when you quit goes on first, from the start of its dungeon.
 func start() -> void:
+	if Dungeon.resume():
+		Progress.room = String(Dungeon.rooms[0])
+		Progress.at = ""
+		get_tree().change_scene_to_file.call_deferred(WorldDef.scene_path(Dungeon.rooms[0]))
+		return
 	var id: StringName = start_room(world, StringName(Progress.room))
 	if id != StringName(Progress.room):
 		Progress.at = ""
@@ -298,15 +304,19 @@ func _toggle_picker() -> void:
 	bg.set_border_width_all(1)
 	bg.set_content_margin_all(6)
 	_picker.add_theme_stylebox_override(&"panel", bg)
+	_picker.add_item("  >> New dungeon run")
 	for id: StringName in world.order:
 		var visited: bool = Progress.visited.has(String(id))
 		_picker.add_item(("• " if visited else "  ") + String(id))
 	_picker.item_activated.connect(func(i: int) -> void:
 		_close_picker()
-		go(world.order[i]))
+		if i == 0:
+			Dungeon.start()
+		else:
+			go(world.order[i - 1]))
 	add_child(_picker)
 	_picker.grab_focus()
-	_picker.select(maxi(0, world.order.find(StringName(Progress.room))))
+	_picker.select(world.order.find(StringName(Progress.room)) + 1)
 	get_tree().paused = true
 
 
