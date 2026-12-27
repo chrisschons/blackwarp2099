@@ -20,7 +20,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	e.state.brood = brood
 	e.tell = 0.0
 	if to.length() > sight or e.confused() or brood.size() >= most \
-			or combat.enemies.size() >= DungeonRun.crowd(10000):
+			or combat.enemies.filter(func(o: Enemy) -> bool: return not o is Breakable).size() >= DungeonRun.crowd(10000):
 		e.fire = maxf(e.fire, TELL)
 		return
 	e.fire -= delta

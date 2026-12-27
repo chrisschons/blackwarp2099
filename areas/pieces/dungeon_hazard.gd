@@ -142,7 +142,7 @@ func _burn(combat: Combat, delta: float) -> void:
 		return
 	_tick = TICK
 	for e: Enemy in combat.enemies.duplicate():
-		if e.alive() and not e is TentacleTarget and covers(to_local(e.global_position), e.def.radius * 0.5):
+		if e.alive() and not e is TentacleTarget and not e is Breakable and covers(to_local(e.global_position), e.def.radius * 0.5):
 			combat.damage_enemy(e, def.enemy_damage, up, 20.0, 0.0, 0.0, true, null, true)
 
 
@@ -199,7 +199,7 @@ func _step_spike(combat: Combat, delta: float) -> void:
 			FoeKit.hurt_line(combat, root, tip, def.width * 0.3, def.damage)
 			if _tick <= 0.0:
 				for e: Enemy in combat.enemies.duplicate():
-					if e.alive() and not e is TentacleTarget and absf(e.position.x - root.x) < def.width * 0.4 + e.def.radius \
+					if e.alive() and not e is TentacleTarget and not e is Breakable and absf(e.position.x - root.x) < def.width * 0.4 + e.def.radius \
 							and e.position.y > root.y - 40.0 and e.position.y < tip.y + e.def.radius:
 						combat.damage_enemy(e, def.enemy_damage, Vector2.DOWN, 100.0, 0.0, 0.0, true, null, true)
 						_tick = TICK

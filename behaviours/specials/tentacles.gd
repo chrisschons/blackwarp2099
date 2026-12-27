@@ -58,16 +58,7 @@ func tick_special(slot: SpecialSlot, _w: WeaponDef, st: Dictionary, delta: float
 
 
 func _nearest(combat: Combat, at: Vector2, r: float, taken: Array[Enemy]) -> Enemy:
-	var best: Enemy = null
-	var bd: float = r
-	for e: Enemy in combat.enemies:
-		if not e.alive() or taken.has(e):
-			continue
-		var d: float = at.distance_to(e.position) - e.def.radius
-		if d < bd:
-			bd = d
-			best = e
-	return best
+	return combat.nearest_target(at, r, taken)
 
 
 ## The lash from the player (origin) + its offset.

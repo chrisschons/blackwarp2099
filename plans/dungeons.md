@@ -258,6 +258,15 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 - **They hurt enemies too**, and terrain shelters you from them.
 - **Where:** at `HAZARD` spots in the rooms (Pieces/Hazard1…). Move, turn, add or delete them; the line shows which way it fires.
 
+## Breakables (2026-12-27)
+
+- **Asked for:** things to destroy in the quiet parts, so a run goes quiet, breaking things, then a fight.
+- **Five kinds** (`BreakableDef`, in `content/dungeon.tres`; run by `areas/pieces/breakable.gd`): urn, crystals, ink sac, pod (hangs from the ceiling), fire pot (blows up and takes what's near with it, enemies too, never you).
+- **Where:** groups along the terrain in every room but the guardian's, more where nobody fights (`clusters_quiet`, `clusters_fight`: groups per cell; `cluster_min`/`max`: how many in one). They keep clear of doors, hazards, offers and the spring. The seed places them, so a layout always has the same ones.
+- **What they give:** 1 or 2 ink (a fire pot none), and 1–1.5% of the super's meter each (`meter`). They have scrap set too, for when scrap drops are back on (`Tune.scrap_drops`). Broken ones stay broken for the rest of the dungeon.
+- **Not enemies:** a room clears with them still standing, they don't count as kills, hazards don't break them, and homing shots and lightning only go for them with no enemy in reach.
+- Enemy counts are unchanged.
+
 ## Later
 
 Locks and keys, secret rooms, a shop for scrap, curses, longer runs with several floors, themed room sets by biome, a daily seed, saving mid-run.

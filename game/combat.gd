@@ -179,6 +179,8 @@ func on_blow(b: OnBlowDef, at: Vector2, color: Color, source: HitSource) -> void
 		OnBlowDef.Kind.BEAMS:
 			var targets: Array[Enemy] = enemies.filter(func(e: Enemy) -> bool:
 				return e.alive() and e.position.distance_to(at) < b.beam_within)
+			if targets.any(func(e: Enemy) -> bool: return not e is Breakable):  # (enemies first)
+				targets = targets.filter(func(e: Enemy) -> bool: return not e is Breakable)
 			targets.sort_custom(func(p: Enemy, q: Enemy) -> bool: return p.position.distance_to(at) < q.position.distance_to(at))
 			var dirs: Array[float] = []
 			for e: Enemy in targets.slice(0, b.beam_count):
@@ -203,15 +205,7 @@ func chain_from(at: Vector2, reach: float, hops: int, dmg: float, color: Color, 
 	var from: Vector2 = at
 	var r: float = reach
 	for i: int in hops + 1:
-		var best: Enemy = null
-		var bd: float = r
-		for e: Enemy in enemies:
-			if not e.alive() or hit.has(e):
-				continue
-			var d: float = from.distance_to(e.position) - e.def.radius
-			if d < bd:
-				bd = d
-				best = e
+		var best: Enemy = nearest_target(from, r, hit)
 		if best == null:
 			break
 		hit.append(best)
@@ -315,6 +309,9 @@ func _knock(e: Enemy, n: Vector2, knock: float) -> void:
 
 
 func _kill(e: Enemy, n: Vector2, source: HitSource) -> void:
+	if e is Breakable:  # not an enemy: no kill, no relics
+		(e as Breakable).smash(n, source)
+		return
 	if e.frozen():  # frozen solid: it shatters (the Frost Scepter's doubled scrap comes out of this)
 		shatter(e)
 	e.die()
@@ -405,10 +402,29 @@ func hurt_player(n: Vector2, damage: float = 1.0) -> void:
 func nearest_enemy(p: Vector2, max_d: float = INF) -> Enemy:
 	var best: Enemy = null
 	for e: Enemy in enemies:
-		if not e.alive():
+		if not e.alive() or e is Breakable:
 			continue
 		var d: float = p.distance_to(e.position) - e.def.radius
 		if d < max_d:
 			max_d = d
+			best = e
+	return best
+
+
+## The nearest enemy, or with none in reach the nearest breakable thing. Not one of `but`.
+func nearest_target(p: Vector2, max_d: float = INF, but: Array[Enemy] = []) -> Enemy:
+	var best: Enemy = null
+	var best_d: float = max_d
+	for e: Enemy in enemies:
+		if not e.alive() or but.has(e):
+			continue
+		var d: float = p.distance_to(e.position) - e.def.radius
+		if d >= max_d:
+			continue
+		var better: bool = d < best_d
+		if best != null and (best is Breakable) != (e is Breakable):
+			better = best is Breakable
+		if better:
+			best_d = d
 			best = e
 	return best
