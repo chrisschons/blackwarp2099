@@ -3063,6 +3063,14 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Moving solids (the tendril crossings) are now bucketed by 256 px cells, so a shot only checks the crossings near it instead of all of them every frame. This applies to both cores.
 - Measured in a Linux VM with software rendering: 200 → 134 ms a frame at the same spot. CoreField's CPU time is about the same as before (+0.3 ms). Try a fight in both cores on the Mac to compare. Next: tune the billowing by eye (variation, wave length, speed, lobes) and decide whether the end should keep scattered ink drops, which the line tapers off instead.
 
+## Dungeon runs (DR1–DR3)
+
+- Pick **New dungeon run** at the top of F8, or on the P screen. A dungeon is two fight rooms and a boss. The doors open when a room is clear, and the last few enemies are pointed at from the edge of the screen. You start with Crystals and Charge shards. Plan: `plans/dungeon-runs.md`.
+- The boss leaves three random weapons or summons and you keep one. You have three weapon slots and three summon slots, and copies stack in a slot (×2). With full slots, a new kind opens a screen to choose what it replaces, and that whole stack goes. This applies outside dungeons too: the P screen has a count for each weapon.
+- Each dungeon has 15% more enemy health and more enemies at once. The mid-boss and a lighter eye boss take turns. Dying starts over at dungeon 1. Quitting brings you back to the start of the dungeon you were in.
+- All the numbers are in `content/dungeon/dungeon.tres`. The rooms are plain shapes for now, with no painted art.
+- Try: clear two dungeons, stack a summon twice, then swap it away. Next: tune the difficulty by playing, more fight rooms, and a third boss.
+
 ## SA1: super attacks from bombs and drills (2026-12-27)
 
 `plans/super-attacks.md`. Built on the three-slot loadout with stacks.

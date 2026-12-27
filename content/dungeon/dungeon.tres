@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DungeonDef" format=3]
+
+[ext_resource type="Script" path="res://defs/dungeon_def.gd" id="def"]
+[ext_resource type="Script" path="res://defs/dungeon_boss.gd" id="boss"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="weapon"]
+[ext_resource type="Resource" path="res://content/enemies/midboss.tres" id="midboss"]
+[ext_resource type="Resource" path="res://content/enemies/eye_boss.tres" id="eye_boss"]
+[ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
+[ext_resource type="Resource" path="res://content/weapons/shards.tres" id="shards"]
+
+[sub_resource type="Resource" id="Midboss"]
+script = ExtResource("boss")
+enemy = ExtResource("midboss")
+
+[sub_resource type="Resource" id="EyeBoss"]
+script = ExtResource("boss")
+enemy = ExtResource("eye_boss")
+health = 0.4
+
+[resource]
+script = ExtResource("def")
+fight_rooms = Array[StringName]([&"dungeon-hall", &"dungeon-shaft", &"dungeon-ribs"])
+boss_room = &"dungeon-boss"
+bosses = Array[ExtResource("boss")]([SubResource("Midboss"), SubResource("EyeBoss")])
+start_weapons = Array[ExtResource("weapon")]([ExtResource("crystals"), ExtResource("shards")])

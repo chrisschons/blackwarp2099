@@ -233,3 +233,12 @@ func test_an_ink_run_stays_readable() -> void:
 		most = maxi(most, Combat.current.zones._list.filter(
 			func(z: Dictionary) -> bool: return z.kind == &"ink").size())
 	assert_int(most).is_between(1, 2)
+
+
+func test_the_replace_screen_names_the_super_you_would_have() -> void:
+	Run.begin([_w("crystals")] as Array[WeaponDef],
+		[_w("bomb"), _w("drill_launcher"), _w("shards")] as Array[WeaponDef])
+	assert_str(SwapScreen.super_after(_w("shards"), _w("bomb_ink"), 1)).is_equal("Carpet bombing + drills")
+	assert_str(SwapScreen.super_after(_w("bomb"), _w("drillspears"), 1)).is_equal("Twin drills")
+	Run.begin([_w("crystals")] as Array[WeaponDef], [_w("bomb"), _w("shards"), _w("quake")] as Array[WeaponDef])
+	assert_str(SwapScreen.super_after(_w("bomb"), _w("tentacles"), 1)).is_equal("Surge")

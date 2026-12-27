@@ -32,6 +32,8 @@ Areas="*res://game/areas.gd"
 Pause="*res://ui/pause_screen.gd"
 Sfx="*res://game/sfx.gd"
 MenuPad="*res://ui/menu_pad.gd"
+Dungeon="*res://game/dungeon.gd"
+SwapScreen="*res://ui/swap_screen.gd"
 
 [display]
 

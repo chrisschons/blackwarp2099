@@ -1,0 +1,195 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/area.gd" id="area"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="air"]
+[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="backdrop"]
+[ext_resource type="Script" path="res://areas/depth_layer.gd" id="layer"]
+[ext_resource type="Script" path="res://areas/area_shape.gd" id="shape"]
+[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="entrance"]
+[ext_resource type="Script" path="res://areas/pieces/dungeon_room.gd" id="room"]
+[ext_resource type="Script" path="res://areas/pieces/dungeon_door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="play"]
+[ext_resource type="Resource" path="res://content/music/shadow_mesa.tres" id="music"]
+[ext_resource type="Script" path="res://game/wave_spawner.gd" id="spawner"]
+[ext_resource type="Resource" path="res://content/dungeon/hall.tres" id="wave"]
+
+[sub_resource type="Resource" id="Air"]
+script = ExtResource("air")
+background = Color(0.42, 0.3, 0.55, 1)
+background_strength = 65
+foreground = Color(0.03, 0.02, 0.05, 1)
+
+[node name="dungeon_hall" type="Node2D"]
+editor_description = "A dungeon room (plans/dungeon-runs.md). DungeonRoom runs it and opens the DungeonDoors; which rooms a dungeon uses is set in content/dungeon/dungeon.tres."
+script = ExtResource("area")
+id = &"dungeon-hall"
+title = "Dungeon: the hall"
+size = Vector2(2400, 1300)
+view = 640.0
+atmosphere = SubResource("Air")
+time = 2
+music = ExtResource("music")
+rain_exposure = 0.0
+weather_override = 2
+
+[node name="-1000 sky" type="CanvasLayer" parent="."]
+layer = -10
+script = ExtResource("backdrop")
+color = Color(0.2, 0.13, 0.3, 1)
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="-600" type="Node2D" parent="Layers"]
+z_index = -199
+script = ExtResource("layer")
+
+[node name="Shape0" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(28, 1300, 28, 454, 93, 422, 200, 457, 200, 1300)
+script = ExtResource("shape")
+
+[node name="Shape1" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(408, 1300, 408, 680, 482, 620, 604, 723, 604, 1300)
+script = ExtResource("shape")
+
+[node name="Shape2" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(677, 1300, 677, 509, 752, 497, 877, 579, 877, 1300)
+script = ExtResource("shape")
+
+[node name="Shape3" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(913, 1300, 913, 611, 969, 611, 1061, 720, 1061, 1300)
+script = ExtResource("shape")
+
+[node name="Shape4" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(1327, 1300, 1327, 788, 1378, 759, 1461, 854, 1461, 1300)
+script = ExtResource("shape")
+
+[node name="Shape5" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(1536, 1300, 1536, 407, 1589, 405, 1676, 428, 1676, 1300)
+script = ExtResource("shape")
+
+[node name="Shape6" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(1968, 1300, 1968, 612, 2006, 585, 2068, 659, 2068, 1300)
+script = ExtResource("shape")
+
+[node name="Shape7" type="Polygon2D" parent="Layers/-600"]
+color = Color(0.24, 0.19, 0.36, 1)
+polygon = PackedVector2Array(2104, 1300, 2104, 559, 2167, 503, 2270, 586, 2270, 1300)
+script = ExtResource("shape")
+
+[node name="-300" type="Node2D" parent="Layers"]
+z_index = -198
+script = ExtResource("layer")
+
+[node name="Shape0" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.19, 0.15, 0.29, 1)
+polygon = PackedVector2Array(99, 1300, 99, 674, 133, 628, 189, 669, 189, 1300)
+script = ExtResource("shape")
+
+[node name="Shape1" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.19, 0.15, 0.29, 1)
+polygon = PackedVector2Array(552, 1300, 552, 922, 594, 895, 664, 992, 664, 1300)
+script = ExtResource("shape")
+
+[node name="Shape2" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.19, 0.15, 0.29, 1)
+polygon = PackedVector2Array(862, 1300, 862, 953, 920, 933, 1016, 1008, 1016, 1300)
+script = ExtResource("shape")
+
+[node name="Shape3" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.19, 0.15, 0.29, 1)
+polygon = PackedVector2Array(1358, 1300, 1358, 844, 1412, 775, 1502, 851, 1502, 1300)
+script = ExtResource("shape")
+
+[node name="Shape4" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.19, 0.15, 0.29, 1)
+polygon = PackedVector2Array(1801, 1300, 1801, 606, 1844, 603, 1915, 669, 1915, 1300)
+script = ExtResource("shape")
+
+[node name="Shape5" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.19, 0.15, 0.29, 1)
+polygon = PackedVector2Array(2189, 1300, 2189, 833, 2234, 779, 2309, 866, 2309, 1300)
+script = ExtResource("shape")
+
+[node name="0 play" type="Node2D" parent="Layers"]
+z_index = -60
+script = ExtResource("layer")
+true_depth = true
+
+[node name="Shape0" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(0, 0, 2400, 0, 2400, 50, 0, 50)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Shape1" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(0, 1240, 2400, 1240, 2400, 1300, 0, 1300)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Shape2" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(0, 50, 40, 50, 40, 1240, 0, 1240)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Shape3" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(2360, 50, 2400, 50, 2400, 1240, 2360, 1240)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Shape4" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(560, 820, 920, 800, 900, 850, 600, 865)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Shape5" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(1480, 820, 1840, 840, 1800, 885, 1500, 870)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Shape6" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.13, 0.1, 0.2, 1)
+polygon = PackedVector2Array(1010, 430, 1390, 430, 1340, 480, 1060, 480)
+script = ExtResource("shape")
+solid = true
+outlined = true
+
+[node name="Pieces" type="Node2D" parent="."]
+
+[node name="Entrance_start" type="Node2D" parent="Pieces"]
+position = Vector2(200, 1000)
+script = ExtResource("entrance")
+
+[node name="Door_on" type="Node2D" parent="Pieces"]
+position = Vector2(2220, 1240)
+script = ExtResource("door")
+leads = 0
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="DungeonRoom" type="Node2D" parent="Enemies"]
+script = ExtResource("room")
+
+[node name="WaveSpawner" type="Node2D" parent="Enemies"]
+script = ExtResource("spawner")
+wave = ExtResource("wave")
+autostart = false
+
+[node name="Play" parent="." instance=ExtResource("play")]

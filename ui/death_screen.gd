@@ -2,13 +2,17 @@ extends CanvasLayer
 ## Autoload `DeathScreen`. When the player dies: the world fades out (a placeholder for Pon's pull-back), then Retry or
 ## Return. Either ends the run. Retry reloads this room; Return goes to the main scene. In a wave
 ## room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, heavy), so the wave
-## starts over with the same kit.
+## starts over with the same kit. In a dungeon the whole chain is over: Retry (New run) starts a fresh
+## one from dungeon 1.
 ## Pauses the game meanwhile.
 
 const FADE: float = 0.6
 
 var _shade: ColorRect
 var _box: VBoxContainer
+var _title: Label
+## It was a dungeon run that ended.
+var _dungeon: bool = false
 
 
 func _ready() -> void:
@@ -25,10 +29,9 @@ func _ready() -> void:
 	_box = VBoxContainer.new()
 	_box.modulate.a = 0.0
 	center.add_child(_box)
-	var title: Label = Label.new()
-	title.text = "You fell."
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_box.add_child(title)
+	_title = Label.new()
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(_title)
 	_box.add_child(_button("Retry", _retry))
 	_box.add_child(_button("Return", _return))
 	Events.player_died.connect(_on_died)
@@ -42,6 +45,11 @@ func _button(text: String, on_press: Callable) -> Button:
 
 
 func _on_died() -> void:
+	# (Dungeon hears it too, and ends the run; so ask the room, not Dungeon.active.)
+	var scene: Node = get_tree().current_scene
+	_dungeon = scene != null and not scene.find_children("*", "DungeonRoom", true, false).is_empty()
+	_title.text = "You fell in dungeon %d." % Dungeon.number if _dungeon else "You fell."
+	(_box.get_child(1) as Button).text = "New run" if _dungeon else "Retry"
 	visible = true
 	get_tree().paused = true
 	var t: Tween = create_tween()
@@ -51,6 +59,10 @@ func _on_died() -> void:
 
 
 func _retry() -> void:
+	if _dungeon:
+		_leave()
+		Dungeon.start()
+		return
 	var keep: bool = _wave_room()
 	var kit: Dictionary = Run.to_save()
 	_leave()
