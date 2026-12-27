@@ -8,12 +8,12 @@ Status: **DG1–DG4d built and played. DG5 (2026-12-27: joined with the chained 
 
 ## How a run works now (DG5)
 
-- **A run is a chain of dungeons.** Each has a new layout. Start one from F8 or the P screen (**New dungeon run**), or with a chosen layout from the bench.
+- **A run is a chain of dungeons.** Each has a new layout. Start one from the title screen (**Dungeon Run**), F8 or the P screen (**New dungeon run**), or with a chosen layout from the bench.
 - **You start fresh** with Crystals and Charge shards (`start_weapons`). Three weapon slots and three summon slots; copies stack. Everything carries into the next dungeon.
 - **Only the guardian gives weapons and summons:** three random ones, you keep one. With full slots you choose what it replaces. Vaults (relics) and the rest room are unchanged.
 - **The first fight in a room blocks its passages** with rubble that flies apart when the last enemy dies. After that the room never closes again, even when it fills up on a later visit (`reset_after`). If nothing has died for 45 seconds and only stragglers are left, the passages open anyway.
 - **The way out** is a tear beside the offers: on to the next dungeon, or leave and keep what you carry.
-- **Dying ends the run.** The next starts at dungeon 1; your level stays. **Quitting** brings you back to the start of the dungeon you were in, same layout.
+- **Dying ends the run.** The next starts at dungeon 1; your level stays. **Quitting** keeps the run: **Continue** on the title screen brings you back to the start of the dungeon you were in, same layout.
 - **Danger** starts at 0.5 (it was 1), rises 0.08 a minute by at most 0.5, and each dungeon starts 0.35 higher. It scales the enemies waiting, the waves and the most in a room at once (`crowd_at`), the guardian's small eyes included. Waves now count everyone in the room, so new ones come as you clear.
 - **Shields come later:** Husk and Ward Orb from dungeon 2, Bulwark and Warden from dungeon 3 (`DungeonFoe.from_dungeon`). The big ones wait for some danger (`min_danger`).
 - **Health:** each dungeon adds 15% (`health_step`). The guardian has a quarter of its 6,000 in dungeon 1 (`guardian_health`), since you fight it with your starting kit.

@@ -3107,3 +3107,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Phantoms fire one diagonal cross (12 shots, was 24). Pinwheels fire 28 shots a volley (was 56): `gap` 0.32 (was 0.16), same rhythm.
 - The player's heavy strikes make no sound of their own; hits, blocks and reflected shots still do.
 - Hazards have no red area before they go off: their animations are the warning. The arc's ends now crackle further out as it charges, since it had the smallest cue.
+
+## Title screen (2026-12-27)
+
+- The game opens on a title screen: **Explore** (the world, where you left it) and **Dungeon Run** (a new run from dungeon 1). With a run saved, **Continue** comes first and goes back to the start of its dungeon.
+- Exploring keeps the saved run. Dungeon Run asks once before it replaces one. Starting from F8 or the P screen replaces it without asking, as before.
+- The P screen has **Title screen**, and the death screen's Return goes there too.
+- "The Black Warp" is a placeholder name. The scene is `ui/title_screen.tscn`: the art, the tear and the music are set there.
+- Try: start a run, press P, go to the title screen, Explore, then come back and Continue. Next: the final name and title art.
