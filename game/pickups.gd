@@ -7,7 +7,7 @@ extends Node2D
 
 const INK: int = 0
 const SCRAP: int = 1
-const SURGE: int = 2  ## starts a Surge at once
+const SURGE: int = 2  ## fills the super's meter, or starts a Surge at once
 const RELIC: int = 3  ## a relic (from elites)
 const MAGNET: Array[float] = [300.0, 180.0, 220.0, 220.0]  ## strong pull inside this range, per kind
 const SURGE_COLOR: Color = Color("#ff3f7f")
@@ -50,7 +50,7 @@ func drop_relic(at: Vector2) -> void:
 	_spin.append(0.0)
 
 
-## A surge pickup: a rare drop that starts a Surge at once.
+## A surge pickup: a rare drop that fills the super's meter (or starts a Surge at once: Surge.collect).
 func drop_surge(at: Vector2) -> void:
 	_kind.append(SURGE)
 	_pos.append(at)
@@ -119,18 +119,14 @@ func _collect(kind: int) -> void:
 		Run.scrap += 1
 		Progress.scrap += 1
 	elif kind == SURGE:
-		Combat.current.surge.start()
+		Combat.current.surge.collect()
 	elif kind == RELIC:
 		var ids: PackedStringArray = []
 		for f: String in DirAccess.get_files_at(RelicDef.DIR):
 			if f.ends_with(".tres"):
 				ids.append(f.get_basename())
 		if not ids.is_empty():
-			var id: StringName = StringName(ids[randi() % ids.size()])
-			Run.relics[id] = Run.relics.get(id, 0) + 1
-			if not Progress.unlocked_relics.has(String(id)):
-				Progress.unlocked_relics.append(String(id))
-			Events.relic_found.emit(id)
+			Run.add_relic(StringName(ids[randi() % ids.size()]))
 	else:
 		Sfx.play(&"ink")
 		Run.ink += 1

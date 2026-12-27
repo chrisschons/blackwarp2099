@@ -73,7 +73,12 @@ func talking() -> bool:
 ## The scene a new game (or a continue) starts in: the saved room, else the world's start, else
 ## its first room. An old save naming a room that's gone lands there too. With no rooms at all
 ## (a fresh world) it opens the playground.
+## A dungeon run that was going when you quit goes on first, from the start of its dungeon.
 func start() -> void:
+	if DungeonRun.resume():
+		get_tree().change_scene_to_packed.call_deferred(DungeonRun.scene())
+		return
+	DungeonRun.leave()
 	var id: StringName = start_room(world, StringName(Progress.room))
 	if id != StringName(Progress.room):
 		Progress.at = ""
@@ -101,6 +106,27 @@ func go(to: StringName, at: StringName = &"") -> void:
 	if not world.has_room(to):
 		push_warning("Areas: no area \"%s\"" % to)
 		return
+	_travel(func() -> Error: return get_tree().change_scene_to_file(WorldDef.scene_path(to)), func() -> void:
+		DungeonRun.leave()
+		Progress.room = String(to)
+		Progress.at = String(at))
+
+
+## Go to a scene that isn't one of the world's areas (a dungeon room): the same fade, and your health
+## comes along, but your place in the world stays what it was.
+func go_scene(scene: PackedScene) -> void:
+	if not _going:
+		_travel(func() -> Error: return get_tree().change_scene_to_packed(scene), Callable())
+
+
+## Between two areas now.
+func going() -> bool:
+	return _going
+
+
+## Fade out, `change` the scene, fade in. `changed` runs once the change is under way: the new area
+## reads Progress during arrival, before scene_changed fires.
+func _travel(change: Callable, changed: Callable) -> void:
 	_going = true
 	Sfx.play(&"travel")
 	var p: Player = _player()
@@ -111,16 +137,15 @@ func go(to: StringName, at: StringName = &"") -> void:
 	var t: Tween = create_tween()
 	t.tween_property(_shade, "color:a", 1.0, FADE_OUT)
 	await t.finished
-	var error: Error = tree.change_scene_to_file(WorldDef.scene_path(to))
+	var error: Error = change.call()
 	if error == OK:
-		# The new area reads these during arrival, before scene_changed fires.
-		Progress.room = String(to)
-		Progress.at = String(at)
+		if changed.is_valid():
+			changed.call()
 		_hp = carried_hp
 		await tree.scene_changed
 		tree.paused = false
 	else:
-		push_warning("Areas: couldn't open area \"%s\" (%s)" % [to, error_string(error)])
+		push_warning("Areas: couldn't open the next area (%s)" % error_string(error))
 		tree.paused = was_paused
 	t = create_tween()
 	t.tween_property(_shade, "color:a", 0.0, FADE_IN)
@@ -133,7 +158,7 @@ func go(to: StringName, at: StringName = &"") -> void:
 ## and saves.
 func arrive(room: Area, p: Player) -> Entrance:
 	var want: StringName = StringName(Progress.at) if Progress.room == String(room.id) else &""
-	var e: Entrance = room.entrance(want)
+	var e: Entrance = DungeonRun.arrival(room) if DungeonRun.holds(room) else room.entrance(want)
 	if room.id != &"" and world.has_room(room.id):
 		Progress.room = String(room.id)
 		Progress.at = String(e.id) if e != null else ""
@@ -271,9 +296,9 @@ func _draw_prompt() -> void:
 	_bubble.draw_string(font, Vector2(bx + pad * 2.0 + kw, by + h / 2.0 + 5.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(cream, a))
 
 
-## The key shown in the prompt (LB on a pad).
+## The key shown in the prompt (Y on a pad).
 func _use_key() -> String:
-	return "L"
+	return "O"
 
 
 # ---------------- F8: every room (a debug picker) ----------------
@@ -298,15 +323,19 @@ func _toggle_picker() -> void:
 	bg.set_border_width_all(1)
 	bg.set_content_margin_all(6)
 	_picker.add_theme_stylebox_override(&"panel", bg)
+	_picker.add_item("  >> New dungeon run")
 	for id: StringName in world.order:
 		var visited: bool = Progress.visited.has(String(id))
 		_picker.add_item(("• " if visited else "  ") + String(id))
 	_picker.item_activated.connect(func(i: int) -> void:
 		_close_picker()
-		go(world.order[i]))
+		if i == 0:
+			DungeonRun.begin()
+		else:
+			go(world.order[i - 1]))
 	add_child(_picker)
 	_picker.grab_focus()
-	_picker.select(maxi(0, world.order.find(StringName(Progress.room))))
+	_picker.select(world.order.find(StringName(Progress.room)) + 1)
 	get_tree().paused = true
 
 

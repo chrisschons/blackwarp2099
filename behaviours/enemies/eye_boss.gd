@@ -127,13 +127,14 @@ func _summons(e: Enemy, combat: Combat, delta: float, lost: int) -> void:
 	var out: Array = (e.state.get("out", []) as Array).filter(func(o: Variant) -> bool:
 		return is_instance_valid(o) and (o as Enemy).alive())
 	e.state.out = out
-	if out.size() >= most:
+	var cap_: int = DungeonRun.crowd(most)
+	if out.size() >= cap_:
 		return
 	e.state.turn = not e.state.get("turn", false)
 	var kind: EnemyDef = pack_of if e.state.turn else swarm_of
 	if kind == null:
 		return
-	var n: int = mini(most - out.size(), pack if e.state.turn else swarm)
+	var n: int = mini(cap_ - out.size(), pack if e.state.turn else swarm)
 	var holder: Node2D = e.get_parent() as Node2D
 	for i: int in n:
 		var a: float = TAU * i / n

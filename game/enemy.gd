@@ -14,6 +14,10 @@ extends Node2D
 @export var once: bool = false
 
 var hp: float = 0.0
+## Its full health: the def's × `health` × the dungeon's (deeper dungeons are tougher).
+var max_hp: float = 1.0
+## Its own share of the def's health (a dungeon's boss).
+var health: float = 1.0
 var vel: Vector2 = Vector2.ZERO
 var flash: float = 0.0
 var wobble: float = 0.0
@@ -55,6 +59,15 @@ var _was_tell: float = 0.0
 ## A hunter's home stays this close to the player (under every brain's sight), moving at HUNT_SPEED.
 const HUNT_LEASH: float = 360.0
 const HUNT_SPEED: float = 260.0
+
+## Seconds left of a Warden's shield on it: hits (but a heavy's) do WARD_TAKES of their damage.
+var ward: float = 0.0
+const WARD_TAKES: float = 0.2
+const WARD_COLOR: Color = Color("#7fe3ff")
+## Enemies this far outside the view aren't redrawn.
+const OFF_VIEW: float = 160.0
+static var _view: Rect2
+static var _view_step: int = -1
 
 
 func _ready() -> void:
@@ -213,6 +226,9 @@ func die() -> void:
 		if has_status(id) and s.leaves_reach > 0.0 and combat != null:
 			combat.zones.add({ "kind": &"ink", "at": position, "reach": s.leaves_reach + def.radius, "life": s.leaves_life })
 	statuses.clear()
+	dead = INF  # (dead from now, not from when it's freed: more hits this frame mustn't kill it again)
+	if def.brain != null and combat != null:
+		def.brain.died(self, combat)
 	if not respawns:
 		queue_free()
 		return
@@ -231,7 +247,7 @@ func shows_boss_bar(player_pos: Vector2) -> bool:
 		return false
 	var sight: float = def.brain.sight if def.brain != null and def.brain.sight > 0.0 else 900.0
 	var d: float = player_pos.distance_to(global_position)
-	return d <= sight or (hp < def.hp and d <= sight * 2.0)
+	return d <= sight or (hp < max_hp and d <= sight * 2.0)
 
 
 ## Where its boss bar gets notches (hp fractions): a boss eye's retina thresholds.
@@ -289,7 +305,8 @@ func _remember() -> void:
 
 
 func _spawn() -> void:
-	hp = def.hp
+	max_hp = def.hp * health * DungeonRun.enemy_health()
+	hp = max_hp
 	position = home
 	vel = Vector2.ZERO
 	flash = 0.0
@@ -344,7 +361,7 @@ func _physics_process(delta: float) -> void:
 		_was_flash = flash
 		var n: int = Eye.specs_of(def.eye).size()
 		if n > 1:  # a boss eye: retinas go at its thresholds (the last goes with the death)
-			eye.set_left(maxi(1, Eye.irises_left(hp / def.hp, n, def.eye.thresholds)))
+			eye.set_left(maxi(1, Eye.irises_left(hp / max_hp, n, def.eye.thresholds)))
 	var brain: EnemyBrain = def.brain
 	var before: Vector2 = position
 	if hunts:
@@ -362,7 +379,9 @@ func _physics_process(delta: float) -> void:
 		if room != null:
 			position = room.solids.push_out(position, def.radius)
 	_in_water(before)
-	queue_redraw()
+	ward = maxf(0.0, ward - delta)
+	if _in_view():
+		queue_redraw()
 
 
 ## Water (plans/complete/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface
@@ -403,6 +422,27 @@ func _contact(combat: Combat) -> void:
 		def.brain.touched(self)
 
 
+## Its body or whichever part is nearest p: (x, y, radius).
+func nearest_part(p: Vector2) -> Vector3:
+	var best: Vector3 = Vector3(position.x, position.y, def.radius)
+	var best_d: float = p.distance_to(position) - def.radius
+	for i: int in parts.size():
+		var d: float = p.distance_to(parts[i]) - part_radius[i]
+		if d < best_d:
+			best_d = d
+			best = Vector3(parts[i].x, parts[i].y, part_radius[i])
+	return best
+
+
+## Is any of it on screen (or nearly)? Off screen it isn't redrawn.
+func _in_view() -> bool:
+	if _view_step != Engine.get_physics_frames():
+		_view_step = Engine.get_physics_frames()
+		var vp: Viewport = get_viewport()
+		_view = (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(OFF_VIEW)
+	return _view.grow(def.radius + (def.brain.draw_reach() if def.brain != null else 0.0)).has_point(global_position)
+
+
 ## Does a circle at p (radius r) touch it, or any of its parts?
 func touches(p: Vector2, r: float) -> bool:
 	if p.distance_to(position) <= r + def.radius:
@@ -428,14 +468,17 @@ func _draw() -> void:
 	var ink: Color = Color("#0b0a12")
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	draw_set_transform(Vector2(sin(t * 60.0) * wobble, 0.0))
-	if rig == null and eye == null:
+	if rig == null and eye == null and (def.brain == null or not def.brain.draw(self, col, ink, t)):
 		EnemyLooks.draw(self, col, ink, t)
 	draw_set_transform(Vector2.ZERO)
+	if ward > 0.0:
+		draw_arc(Vector2.ZERO, r * 1.45 + 4.0, 0.0, TAU, 28, Color(WARD_COLOR, minf(1.0, ward * 3.0) * 0.8), 2.5)
+	draw_set_transform(Vector2.ZERO)
 	_draw_statuses(t)
-	if hp < def.hp and not def.boss_bar:  # health bar once it's been hurt (a boss's is the HUD's)
+	if hp < max_hp and not def.boss_bar:  # health bar once it's been hurt (a boss's is the HUD's)
 		var w: float = maxf(24.0, r * 2.0)
 		draw_rect(Rect2(-w / 2.0, -r - 14.0, w, 4.5), Color(0.043, 0.04, 0.07, 0.8))
-		draw_rect(Rect2(-w / 2.0, -r - 14.0, w * maxf(0.0, hp) / def.hp, 4.5), def.color)
+		draw_rect(Rect2(-w / 2.0, -r - 14.0, w * maxf(0.0, hp) / max_hp, 4.5), def.color)
 
 
 ## Its colour, tinted by its statuses.

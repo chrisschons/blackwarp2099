@@ -34,6 +34,8 @@ var hour: float = START_HOUR
 var day: int = 0
 ## The world's weather (WorldWeather runs it): { id, t, dry }. Empty: a new game.
 var weather: Dictionary = {}
+## A dungeon run to come back to (DungeonRun.checkpoint): { number, kit, seed }. Empty: none.
+var dungeon: Dictionary = {}
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH
 
@@ -92,6 +94,7 @@ func reset() -> void:
 	hour = START_HOUR
 	day = 0
 	weather = {}
+	dungeon = {}
 	changed.emit()
 
 
@@ -168,6 +171,7 @@ func to_dict() -> Dictionary:
 		"hour": hour,
 		"day": day,
 		"weather": weather,
+		"dungeon": dungeon,
 	}
 
 
@@ -187,6 +191,7 @@ func from_dict(d: Dictionary) -> void:
 	weather = { "id": str(w.get("id", "")), "t": float(w.get("t", 0.0)), "dry": float(w.get("dry", -1.0)),
 		"wet": float(w.get("wet", 0.0)) } \
 		if w is Dictionary and not (w as Dictionary).is_empty() else {}
+	dungeon = d.get("dungeon", {}) if d.get("dungeon") is Dictionary else {}
 	flags = d.get("flags", {}) if d.get("flags") is Dictionary else {}
 	cleared = {}
 	var c: Variant = d.get("cleared", {})

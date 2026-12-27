@@ -4,8 +4,9 @@ extends Node2D
 ## fills over Tune.charge_time. Let go: every special that's off cooldown fires, each with
 ## round(charge × charges_max) charges (at least 1), as a volley `volley_every` apart. At full
 ## charge each projectile carries the weapon's `full_charge`. (Port of abilities.js + bomb.js.)
-## Draws the orb ring: the charge while charging (7 at full), otherwise one orb per ready special.
+## Draws the orb ring: the charge while charging (charge_limit() at full), otherwise one orb per ready special.
 
+## The most charges any special takes, and so the most orbs in the ring.
 const RING_ORBS: int = 7
 ## A full-charge release sets off relics this much more strongly (JS FULL_PROC).
 const FULL_PROC: float = 1.5
@@ -26,7 +27,7 @@ var _was_held: bool = false
 ## hold gets Tune.mouse_release_grace).
 var _mouse_up_for: float = 0.0
 var _mouse_hold: bool = false
-var _cool: PackedFloat32Array = []
+var _cool: Dictionary = {}  ## WeaponDef → seconds until it's ready
 var _volleys: Array[Dictionary] = []  ## { w, n, i, t, split, source, charges }
 var _states: Dictionary = {}  ## WeaponDef → a special behaviour's own state
 
@@ -69,16 +70,45 @@ static func is_full(c: float) -> bool:
 	return c >= 1.0
 
 
+## How many charges a full charge is: as many as the summons held, copies included (the summon
+## level), at least 1 and at most 7.
+static func limit_for(level: int, extra: int) -> int:
+	return clampi(level + extra, 1, RING_ORBS)
+
+
+## The strength a release at charge `c` has under that limit, as the share of 7 charges that the
+## specials' own numbers work in.
+static func strength(c: float, limit: int) -> float:
+	return c * limit / RING_ORBS
+
+
+## The limit now. The playground's and the Workshop's slots always go to 7.
+func charge_limit() -> int:
+	return limit_for(Run.summon_level(), Tune.charge_extra) if from_run and Tune.charge_from_copies else RING_ORBS
+
+
+## A special that's been swapped out: forget its cooldown and whatever it had going.
+func _forget_gone(ws: Array[WeaponDef]) -> void:
+	for w: WeaponDef in _cool.keys():
+		if not ws.has(w):
+			_cool.erase(w)
+	for w: WeaponDef in _states.keys():
+		if not ws.has(w):
+			_states.erase(w)
+
+
 func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if Combat.frozen():
 		return
 	var ws: Array[WeaponDef] = list()
-	_cool.resize(ws.size())
+	_forget_gone(ws)
 	var ready: Array[int] = []
 	for i: int in mini(ws.size(), Tune.specials_max):
-		_cool[i] = maxf(0.0, _cool[i] - delta)
-		if ws[i] != null and _cool[i] == 0.0:
+		if ws[i] == null:
+			continue
+		_cool[ws[i]] = maxf(0.0, float(_cool.get(ws[i], 0.0)) - delta)
+		if _cool[ws[i]] == 0.0:
 			ready.append(i)
 	for w: WeaponDef in ws:  # behaviours with things still going (tentacles lashing)
 		if w != null and w.behaviour is SpecialBehaviour:
@@ -86,8 +116,8 @@ func _physics_process(delta: float) -> void:
 
 	if auto_charge >= 0.0:
 		for i: int in ready:
-			_release(ws[i], auto_charge)
-			_cool[i] = Combat.cooldown_of(ws[i])
+			_release(ws[i], auto_charge, is_full(auto_charge))
+			_cool[ws[i]] = Combat.cooldown_of(ws[i])
 		if not ready.is_empty():
 			_release_sound(ws, ready, auto_charge)
 		_run_volleys(delta)
@@ -113,8 +143,8 @@ func _physics_process(delta: float) -> void:
 		var c: float = 1.0 if Run.surging else charge  # Surge: every release is a full charge
 		charge = 0.0
 		for i: int in ready:
-			_release(ws[i], c)
-			_cool[i] = Combat.cooldown_of(ws[i])
+			_release(ws[i], strength(c, charge_limit()), is_full(c))
+			_cool[ws[i]] = Combat.cooldown_of(ws[i])
 		if is_full(c) and not ready.is_empty():
 			Events.full_charge.emit(&"special")
 		if not ready.is_empty():
@@ -131,7 +161,7 @@ func _release_sound(ws: Array[WeaponDef], ready: Array[int], c: float) -> void:
 		return
 	var n: int = 0
 	for i: int in ready:
-		n = maxi(n, charges_for(c, ws[i].charges_max))
+		n = maxi(n, charges_for(strength(c, charge_limit()), ws[i].charges_max))
 	Sfx.weapons.release(is_full(c), n)
 
 
@@ -141,16 +171,16 @@ func _state(w: WeaponDef) -> Dictionary:
 	return _states[w]
 
 
-## Let go at charge c: a special behaviour does its own thing; otherwise a volley of throws (one per
+## Let go at strength c (`full`: a full charge, whatever the limit): a special behaviour does its own thing; otherwise a volley of throws (one per
 ## charge) or one throw carrying the charges, with kick, shake and sparks growing per charge.
-func _release(w: WeaponDef, c: float) -> void:
+func _release(w: WeaponDef, c: float, full: bool) -> void:
 	shots += 1
 	var n: int = charges_for(c, w.charges_max)
-	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if is_full(c) else 1.0)
+	var source: HitSource = HitSource.of_weapon(w, FULL_PROC if full else 1.0)
 	if w.behaviour is SpecialBehaviour:
 		(w.behaviour as SpecialBehaviour).release(self, w, _state(w), c, n, source)
 		return
-	var split: FullChargeDef = w.full_charge if is_full(c) else null
+	var split: FullChargeDef = w.full_charge if full else null
 	var raw: int = roundi(c * w.charges_max)
 	if w.charges_as == WeaponDef.ChargesAs.ONE_SHOT:
 		_volleys.append({ "w": w, "n": 1, "i": 0, "t": 0.0, "split": split, "source": source, "charges": raw })
@@ -201,7 +231,7 @@ func ready_count() -> int:
 	var ws: Array[WeaponDef] = list()
 	var n: int = 0
 	for i: int in mini(ws.size(), Tune.specials_max):
-		if ws[i] != null and (i >= _cool.size() or _cool[i] == 0.0):
+		if ws[i] != null and float(_cool.get(ws[i], 0.0)) == 0.0:
 			n += 1
 	return n
 
@@ -213,7 +243,7 @@ func _draw() -> void:
 	for w: WeaponDef in ws:
 		if w != null and w.behaviour is SpecialBehaviour:
 			(w.behaviour as SpecialBehaviour).draw_special(self, w, _state(w))
-	var n: int = maxi(1, roundi(charge * RING_ORBS)) if charge > 0.0 else ready_count()
+	var n: int = maxi(1, roundi(charge * charge_limit())) if charge > 0.0 else ready_count()
 	var t: float = Combat.current.t if Combat.current != null else 0.0
 	for i: int in mini(n, RING_ORBS):
 		var a: float = t * 2.2 + float(i) / maxf(n, 1) * TAU

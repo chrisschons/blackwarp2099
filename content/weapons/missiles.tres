@@ -13,6 +13,7 @@ color = Color(1, 0.60784316, 0.36862746, 1)
 script = ExtResource("4_xqdnu")
 name = "Homing missiles"
 slot = 1
+family = 3
 cooldown = 0.8
 behaviour = SubResource("Resource_a3yvg")
 on_fire = Array[ExtResource("2_gxrms")]([ExtResource("3_lh1u6")])

@@ -28,11 +28,16 @@ static func draw(e: Enemy, col: Color, ink: Color, t: float) -> void:
 		EnemyDef.Look.SWARMER:  # a dot with buzzing wings
 			e.draw_circle(Vector2.ZERO, r, col)
 			e.draw_circle(Vector2.ZERO, r, ink, false, 2.0)
-			var f: float = sin(t * 80.0 + e.clock) * 3.0
-			e.draw_set_transform(wob + Vector2(-2, -r - f * 0.3), 0.4, Vector2(1.0, 0.5))
-			e.draw_circle(Vector2.ZERO, 3.0, Color(1, 1, 1, 0.6))
-			e.draw_set_transform(wob + Vector2(2, -r + f * 0.3), -0.4, Vector2(1.0, 0.5))
-			e.draw_circle(Vector2.ZERO, 3.0, Color(1, 1, 1, 0.6))
+			var f: float = sin(t * 80.0 + e.clock) * r * 0.3
+			e.draw_set_transform(wob + Vector2(-r * 0.5, -r - f * 0.5), 0.4, Vector2(1.0, 0.5))
+			e.draw_circle(Vector2.ZERO, r * 0.65, Color(1, 1, 1, 0.6))
+			e.draw_set_transform(wob + Vector2(r * 0.5, -r + f * 0.5), -0.4, Vector2(1.0, 0.5))
+			e.draw_circle(Vector2.ZERO, r * 0.65, Color(1, 1, 1, 0.6))
+			e.draw_set_transform(wob)  # a face, now it's big enough to have one
+			var look: Vector2 = e.vel.limit_length(1.0) * r * 0.25
+			for side: float in [-1.0, 1.0]:
+				e.draw_circle(look + Vector2(side * r * 0.35, -r * 0.1), r * 0.24, ink)
+			e.draw_line(look + Vector2(-r * 0.3, r * 0.45), look + Vector2(r * 0.3, r * 0.45), ink, 2.0)
 		EnemyDef.Look.CHASER:  # an arrowhead along its path
 			e.draw_set_transform(wob, e.vel.angle() if e.vel.length() > 1.0 else 0.0)
 			_poly(e, [Vector2(r * 1.4, 0), Vector2(-r, -r), Vector2(-r * 0.5, 0), Vector2(-r, r)], col, ink)

@@ -1,0 +1,377 @@
+class_name DungeonRoom
+extends Node2D
+## What happens in the dungeon room you're in (plans/dungeons.md DG4). DungeonRun adds one to each
+## room as you arrive: it runs the fight, with the passages blocked the first time, sets out a vault's
+## relics and the rest room's spring, and runs the guardian's fight, its offers and the way out.
+
+## Enemies of a pack come out this far apart.
+const APART: float = 34.0
+## Enemies hold still this long as you arrive (the fade is still lifting).
+const WAIT: float = 0.8
+## The passages close this long after you arrive; the offers and the way out come this long after the
+## guardian dies.
+const SHUT_AFTER: float = 0.4
+const EXIT_AFTER: float = 2.5
+## The way out opens this far to the side of the offers.
+const EXIT_ASIDE: float = 900.0
+const OFFER_GAP: float = 210.0
+## No more are coming and nothing has been killed for this long: the passages open anyway, so one
+## stuck out of reach can't keep you in.
+const STUCK_AFTER: float = 45.0
+## The last few enemies are pointed at from the screen's edge.
+const POINT_AT: int = 6
+const TITLE_TIME: float = 3.0
+## Fly this close to the way out to take it.
+const EXIT_REACH: float = 110.0
+
+var _area: Area
+var _kind: DungeonRoomDef.Kind
+var _exit: Tear
+var _waiting: Array[Enemy] = []  ## holding still until WAIT is over
+var _t: float = 0.0
+var _fighting: bool = false
+var _waves: WaveSpawner
+var _boss: Enemy
+var _offers: Array[DungeonOffer] = []
+var _exit_ready: bool = true  ## off until you've moved away from the way out you turned down
+var _since_kill: float = 0.0
+var _title: float = 0.0
+var _hud: Control
+
+
+func _ready() -> void:
+	name = "DungeonRoom"
+	_area = Area.current(self)
+	_kind = DungeonRun.layout.rooms[DungeonRun.room].def.kind
+	Events.kill.connect(_on_kill)
+	if DungeonRun.visited.size() == 1 and DungeonRun.visit() == 1:
+		_title = TITLE_TIME
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.layer = 4  # with the HUD
+	add_child(layer)
+	_hud = Control.new()
+	_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.draw.connect(_draw_hud)
+	layer.add_child(_hud)
+	match _kind:
+		DungeonRoomDef.Kind.VAULT:
+			_vault()
+		DungeonRoomDef.Kind.REST:
+			for at: Vector2 in spots(DungeonSpot.Kind.HEAL):
+				var spring: DungeonSpring = DungeonSpring.new()
+				spring.position = at
+				_area.add_child(spring)
+		DungeonRoomDef.Kind.GUARDIAN:
+			_guardian()
+		_:
+			_hazards()
+			_fight()
+
+
+func spots(kind: DungeonSpot.Kind) -> PackedVector2Array:
+	var out: PackedVector2Array = []
+	for n: Node in _area.find_children("*", "DungeonSpot"):
+		if (n as DungeonSpot).kind == kind:
+			out.append((n as DungeonSpot).global_position)
+	return out
+
+
+## The room's hazards (DungeonHazard), at some of its HAZARD spots.
+func _hazards() -> void:
+	var at: Array[Dictionary] = []
+	for n: Node in _area.find_children("*", "DungeonSpot"):
+		if (n as DungeonSpot).kind == DungeonSpot.Kind.HAZARD:
+			at.append({ "at": (n as DungeonSpot).global_position, "turn": (n as DungeonSpot).global_rotation })
+	for h: Dictionary in DungeonFill.hazards(DungeonRun.def, DungeonRun.layout, DungeonRun.room, at, _area.solids):
+		var made: DungeonHazard = DungeonHazard.new()
+		made.def = h.def
+		made.offset = h.offset
+		made.position = at[h.at].at
+		made.rotation = at[h.at].turn
+		_area.add_child(made)
+
+
+# ---------------- enemies ----------------
+
+## A fight: enemies waiting at the room's spots, then more of the same style out of tears for a
+## while. All dead: the room is clear. It starts over each time you come back, unless you cleared it
+## a moment ago (DungeonRun.refill). The first time, the passages are blocked until it's won; after
+## that you come and go as you like.
+func _fight() -> void:
+	DungeonRun.refill()
+	if DungeonRun.is_down():
+		return
+	var danger: float = DungeonRun.danger()
+	var lots: Array[DungeonFoe] = DungeonFill.foes(DungeonRun.def, DungeonRun.layout, DungeonRun.room, DungeonRun.visit(), DungeonRun.number, danger)
+	var at: Array = Array(spots(DungeonSpot.Kind.FOE))
+	if at.is_empty() or lots.is_empty():
+		return
+	DungeonLayout.shuffle(at, DungeonLayout.stream(DungeonRun.layout.run_seed, "spots:%d:%d" % [DungeonRun.room, DungeonRun.visit()]))
+	for i: int in lots.size():
+		for k: int in lots[i].pack:
+			_put(lots[i].enemy, _place(lots[i], at[i % at.size()], k + lots[i].pack * (i / at.size())))
+	_waves = WaveSpawner.new()
+	_waves.wave = DungeonFill.wave(DungeonRun.def, DungeonRun.layout.rooms[DungeonRun.room].def, DungeonFill.cast(DungeonRun.def, DungeonRun.layout, DungeonRun.room, DungeonRun.visit(), DungeonRun.number, danger), DungeonRun.number, danger)
+	_waves.in_view = true
+	_waves.count_all = true
+	_area.add_child(_waves)
+	_fighting = true
+	if not DungeonRun.opened():
+		_shut_in(func() -> bool: return _fighting and not DungeonRun.opened())
+
+
+func _cleared() -> void:
+	_fighting = false
+	DungeonRun.set_down()
+	Events.room_cleared.emit()
+	_free()
+
+
+## Block the passages once you're well inside, if `still` says so by then.
+func _shut_in(still: Callable) -> void:
+	await get_tree().create_timer(SHUT_AFTER, false).timeout
+	if still.call():
+		_doors(true)
+
+
+## The passages clear, for good.
+func _free() -> void:
+	if DungeonRun.opened():
+		return
+	DungeonRun.set_opened()
+	_doors(false)
+
+
+func _place(foe: DungeonFoe, at: Vector2, k: int) -> Vector2:
+	var r: float = foe.enemy.radius
+	if foe.where == DungeonFoe.Where.SURFACE:
+		var edge: Dictionary = _area.solids.nearest_edge(at + Vector2(k * APART, 0.0), 900.0)
+		if not edge.is_empty():
+			var p: Dictionary = _area.solids.edge_point(edge)
+			return (p.point as Vector2) + (p.normal as Vector2) * r * 0.8
+	if foe.where == DungeonFoe.Where.GROUND:
+		var from: Vector2 = _area.solids.push_out(at + Vector2(k * APART, 0.0), r)
+		var y: float = FoeKit.floor_y(_area.solids, from, 1500.0)
+		return Vector2(from.x, y - r) if not is_nan(y) else from
+	if k == 0:
+		return _area.solids.push_out(at, r)
+	return _area.solids.push_out(at + Vector2.from_angle(k * 2.4) * APART * sqrt(float(k)), r)
+
+
+func _put(def: EnemyDef, at: Vector2, health: float = 1.0) -> Enemy:
+	var e: Enemy = Enemy.new()
+	e.def = def
+	e.respawns = false
+	e.health = health
+	e.position = at
+	_area.add_child(e)
+	e.set_physics_process(false)
+	_waiting.append(e)
+	return e
+
+
+func _on_kill(_source: HitSource, e: Enemy) -> void:
+	DungeonRun.kills += 1
+	_since_kill = 0.0
+	if _kind == DungeonRoomDef.Kind.GUARDIAN:
+		if e == _boss:
+			_won.call_deferred()  # (not in the middle of the shots' own step)
+
+
+# ---------------- vaults ----------------
+
+func _vault() -> void:
+	if DungeonRun.is_down():
+		return
+	var at: PackedVector2Array = spots(DungeonSpot.Kind.OFFER)
+	var ids: Array[StringName] = DungeonFill.offers(DungeonRun.layout, DungeonRun.room, DungeonRun.relic_ids())
+	var made: Array[RelicOffer] = []
+	for i: int in mini(at.size(), ids.size()):
+		var o: RelicOffer = RelicOffer.new()
+		o.relic = RelicDef.find(ids[i])
+		o.id = ids[i]
+		o.position = at[i]
+		_area.add_child(o)
+		made.append(o)
+	for o: RelicOffer in made:  # take one and the others go
+		o.taken.connect(func() -> void:
+			DungeonRun.set_down()
+			for other: RelicOffer in made:
+				if other != o:
+					other.fade())
+
+
+# ---------------- the guardian ----------------
+
+func _guardian() -> void:
+	var at: PackedVector2Array = spots(DungeonSpot.Kind.BOSS)
+	if at.is_empty() or DungeonRun.def.guardians.is_empty():
+		return
+	if DungeonRun.is_down():
+		_lay_out(at[0])
+		_open_exit(at[0])
+		return
+	_boss = _put(DungeonFill.guardian(DungeonRun.def, DungeonRun.layout), at[0], DungeonRun.def.guardian_health)
+	_shut_in(func() -> bool: return is_instance_valid(_boss) and _boss.alive())
+
+
+func _won() -> void:
+	DungeonRun.set_down()
+	_free()
+	var combat: Combat = Combat.current
+	for e: Enemy in combat.enemies.duplicate():  # what it let out goes with it
+		if e.alive() and e != _boss:
+			combat.damage_enemy(e, 99999.0, Vector2.ZERO, 0.0)
+			if e.alive():  # (shielded)
+				e.die()
+	combat.bullets.cut_enemy_shots(func(_p: Vector2, _r: float) -> bool: return true, Color("#ece4d0"))
+	if combat.player.dead:
+		return
+	combat.player.hp = combat.player.max_hp
+	DungeonRun.reward = DungeonDef.draw_offers(DungeonDef.pool(), DungeonRun.def.offers,
+		DungeonLayout.stream(DungeonRun.layout.run_seed, "reward:%d" % DungeonRun.number))
+	var at: Vector2 = spots(DungeonSpot.Kind.BOSS)[0]
+	await get_tree().create_timer(EXIT_AFTER, false).timeout  # (its body breaks up there first)
+	_lay_out(at)
+	_open_exit(at)
+
+
+# ---------------- its offers ----------------
+
+## What the guardian left, in a row round `at`.
+func _lay_out(at: Vector2) -> void:
+	var left: Array[WeaponDef] = DungeonRun.reward
+	for i: int in left.size():
+		_put_down(left[i], 1, at + Vector2((i - (left.size() - 1) / 2.0) * OFFER_GAP, 0.0), true)
+
+
+func _put_down(w: WeaponDef, n: int, at: Vector2, fresh: bool) -> void:
+	var o: DungeonOffer = DungeonOffer.new()
+	o.weapon = w
+	o.copies = n
+	o.fresh = fresh
+	o.position = at
+	o.taken.connect(_on_taken)
+	_offers.append(o)
+	_area.add_child(o)
+
+
+## One was taken: the guardian's others go, what you gave up stays here till you leave the room, and
+## the run is kept from the next dungeon on (so quitting now doesn't lose it).
+func _on_taken(o: DungeonOffer, dropped: WeaponDef, n: int) -> void:
+	Sfx.play(&"ui_select")
+	for x: DungeonOffer in _offers.duplicate():
+		if x == o or (o.fresh and x.fresh):
+			Combat.current.fx.sparks(x.global_position, x.weapon.main_color(), 14 if x == o else 6, 0.7)
+			_offers.erase(x)
+			x.queue_free()
+	if o.fresh:
+		DungeonRun.reward = []
+	if dropped != null:
+		_put_down(dropped, n, o.position, false)
+	DungeonRun.checkpoint(DungeonRun.number + 1, -1)
+
+
+# ---------------- the passages and the way out ----------------
+
+func _doors(shut: bool) -> void:
+	for n: Node in _area.find_children("*", "DungeonDoor"):
+		if shut:
+			(n as DungeonDoor).shut()
+		else:
+			(n as DungeonDoor).unshut()
+
+
+## The way out, clear of the offers at `at`: on the side with more room.
+func _open_exit(at: Vector2) -> void:
+	var side: Vector2 = Vector2(EXIT_ASIDE, 0.0)
+	if _area.solids.has_point(at + side):
+		side = -side
+	at = _area.solids.push_out(at + side, EXIT_REACH)
+	_exit = Tear.new()
+	_exit.size = Vector2(460, 460)
+	_exit.start_open = false
+	_exit.debug_key = KEY_NONE
+	_exit.position = at
+	_area.add_child(_exit)
+	_exit.open()
+
+
+func _physics_process(delta: float) -> void:
+	_t += delta
+	_title = maxf(0.0, _title - delta)
+	_hud.queue_redraw()
+	if _t >= WAIT and not _waiting.is_empty():
+		for i: int in _waiting.size():
+			if is_instance_valid(_waiting[i]):
+				_waiting[i].set_physics_process(true)
+		_waiting.clear()
+	if _fighting and _waves.all_clear:  # (all of them: pieces of ones that broke, and what a hive let out)
+		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is TentacleTarget)
+		for e: Enemy in left:
+			e.hunts = true  # the last ones come to you
+		if left.is_empty():
+			_cleared()
+		_since_kill += delta
+		if _since_kill > STUCK_AFTER:
+			_free()
+	if _exit == null or _exit.open_amount < 0.8 or Combat.current == null or Combat.current.player.dead:
+		return
+	var near: bool = Combat.current.player.position.distance_to(_exit.global_position) < EXIT_REACH
+	if near and _exit_ready:
+		DungeonRun.win()
+	_exit_ready = not near
+
+
+# ---------------- on the HUD: where you are, and the last enemies ----------------
+
+func _alive() -> Array[Enemy]:
+	return Combat.current.enemies.filter(func(e: Enemy) -> bool:
+		return is_instance_valid(e) and e.alive() and not e is TentacleTarget)
+
+
+func _status() -> String:
+	if _kind == DungeonRoomDef.Kind.GUARDIAN:
+		if not DungeonRun.is_down():
+			return "Beat the guardian"
+		return ("Take one, then the way out" if not DungeonRun.reward.is_empty() else "The way out is open") if _exit != null else ""
+	if not _fighting:
+		return ""
+	if _waves.all_clear:
+		return "%d left" % _alive().size()
+	return "Clear the room"
+
+
+func _draw_hud() -> void:
+	if Combat.current == null or not DungeonRun.active():
+		return
+	var status: String = _status()
+	var w: float = _hud.size.x
+	# (on one line: the HUD's banners come in just under it)
+	_text("DUNGEON %d%s" % [DungeonRun.number, "  ·  " + status if status != "" else ""], Vector2(w / 2.0, 34.0), 18, Color("#ece4d0"))
+	if _title > 0.0:
+		_text("DUNGEON %d" % DungeonRun.number, Vector2(w / 2.0, _hud.size.y * 0.3), 64, Color(Color("#ece4d0"), minf(1.0, _title / 0.6)))
+	if not _fighting or not _waves.all_clear:
+		return
+	var left: Array[Enemy] = _alive()
+	if left.size() > POINT_AT:
+		return
+	var ct: Transform2D = get_viewport().get_canvas_transform()
+	for e: Enemy in left:
+		var mark: Dictionary = WaveSpawner.edge_mark(ct * e.global_position, _hud.size, 26.0)
+		if mark.is_empty():
+			continue
+		var out: Vector2 = mark.out
+		var tip: PackedVector2Array = [mark.at + out * 14.0, mark.at - out * 8.0 + mark.along * 13.0,
+			mark.at - out * 8.0 - mark.along * 13.0]
+		_hud.draw_colored_polygon(tip, e.def.color)
+		tip.append(tip[0])
+		_hud.draw_polyline(tip, Fx.INK, 3.0)
+
+
+func _text(line: String, at: Vector2, size: int, color: Color) -> void:
+	var font: Font = ThemeDB.fallback_font
+	at.x -= font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2.0
+	_hud.draw_string_outline(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(5, size / 6), Color(Fx.INK, color.a))
+	_hud.draw_string(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)

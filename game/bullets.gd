@@ -66,6 +66,9 @@ var _mm: MultiMesh
 var _buf: PackedFloat32Array = []
 var _custom: int = 0  ## bullets with a `look` polygon (drawn in _draw)
 
+## Enemy shots chip the wall this often (they come in rings of dozens).
+const FOE_CHIPS: float = 0.25
+
 ## Last physics step and last draw, in microseconds (shown on the debug readout).
 var step_usec: int = 0
 var draw_usec: int = 0
@@ -458,6 +461,7 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 	var source: HitSource = _src[i]
 	var charges: int = _charges[i]
 	var dir: float = _dir[i]
+	var foe: bool = _enemy[i] == 1
 	_remove(i)
 	var mine: bool = def.on_blow != null and def.on_blow.kind == OnBlowDef.Kind.MINE
 	if mine:  # settles, arms, and blows (its own blast) when something comes close
@@ -473,8 +477,9 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
 				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed, null, source)
 	elif wall:
-		combat.fx.sparks(p, def.color, 4, 0.6)
-		combat.terrain_hit(p, 16.0, 0.5, false, 2)  # a chip or two off the wall
+		combat.fx.sparks(p, def.color, 2 if foe else 4, 0.6)
+		if not foe or randf() < FOE_CHIPS:
+			combat.terrain_hit(p, 16.0, 0.5, false, 2)  # a chip or two off the wall
 	if def.on_blow != null and not mine:
 		combat.on_blow(def.on_blow, p, def.color, source)
 	if def.split_into != null:  # its own split: a fan upward, or a ring

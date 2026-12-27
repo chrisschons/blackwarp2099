@@ -12,6 +12,8 @@ signal full_charge(slot: StringName)
 signal boost_start
 ## A relic was picked up (its id).
 signal relic_found(id: StringName)
+## Every enemy in a dungeon room is dead and no more are coming.
+signal room_cleared
 ## The player was hurt (and lived through it, or not: player_died follows).
 signal player_hurt
 ## The player's health hit 0.
@@ -23,3 +25,5 @@ signal surge_ready
 ## Surge began / ended (T2).
 signal surge_start
 signal surge_end
+## A super attack was fired.
+signal super_fired(recipe: SuperRecipe)

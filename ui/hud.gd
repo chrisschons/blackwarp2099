@@ -16,7 +16,6 @@ const INK: Color = Color("#0b0a12")
 const PEACE: Color = Color("#9fe0a8")
 const FONT_SIZE: int = 13
 const BAR_W: float = 120.0
-const CHARGE_PIPS: int = 7
 
 ## The boss bar: its width (share of the screen, at most BOSS_W_MAX), height, gap from the bottom.
 const BOSS_W: float = 0.5
@@ -52,7 +51,7 @@ func _process(_delta: float) -> void:
 		if e == null:
 			_boss_lag.erase(id)
 		else:
-			var k: float = maxf(e.hp, 0.0) / e.def.hp
+			var k: float = maxf(e.hp, 0.0) / e.max_hp
 			var trailing: float = _boss_lag[id]
 			_boss_lag[id] = k if k > trailing else move_toward(trailing, k, _delta * 0.6)
 
@@ -84,9 +83,9 @@ func _draw_hud() -> void:
 	if special != null:
 		var ws: Array[WeaponDef] = special.list()
 		var end_x: float = _row(y, "SPECIAL", _names(ws), special.ready_count() == 0 and special.charge == 0.0)
-		var lit: int = roundi(special.charge * CHARGE_PIPS)
+		var lit: int = roundi(special.charge * special.charge_limit())
 		var col: Color = ws[0].main_color() if not ws.is_empty() and ws[0] != null else PAPER
-		for i: int in CHARGE_PIPS:
+		for i: int in special.charge_limit():  # as many as you can charge to
 			var r: Rect2 = Rect2(end_x + 8.0 + i * 9.0, y + 3.0, 7.0, 9.0)
 			_canvas.draw_rect(r, col if i < lit else FAINT)
 			_canvas.draw_rect(r, INK, false, 1.0)
@@ -104,14 +103,18 @@ func _draw_hud() -> void:
 		_row(y, "RELICS", "  ".join(names))
 		y += 18.0
 	# Surge: the meter; "R" when it's ready; draining while it runs
-	_text(Vector2(X, y + 10), "SURGE", LABEL)
+	# (or the super's, with its name: SuperRecipe)
+	var recipe: SuperRecipe = SuperRecipe.held() if not Run.surging else null
+	_text(Vector2(X, y + 10), "SURGE" if recipe == null else "SUPER", LABEL)
 	var full: bool = Run.surge >= 1.0 and not Run.surging
 	var col: Color = SURGE if not full or int(Time.get_ticks_msec() / 150) % 2 == 0 else PAPER
 	_bar(Vector2(X + 66, y + 3), BAR_W, 6.0, Run.surge, col)
 	if full:
-		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "R", PAPER)
+		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "R" if recipe == null else "R  " + recipe.title(), PAPER)
 	elif Run.surging:
 		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "SURGE!", SURGE)
+	elif recipe != null:
+		_text(Vector2(X + 66 + BAR_W + 10, y + 10), recipe.title(), LABEL)
 	# A peaceful room: weapons are stowed (heavies still work)
 	if Area.peaceful(p):
 		y += 18.0
@@ -129,7 +132,7 @@ func _boss_bars(p: Player) -> void:
 	for e: Enemy in Combat.current.enemies:
 		if not is_instance_valid(e) or not e.shows_boss_bar(p.global_position):
 			continue
-		var k: float = clampf(e.hp / e.def.hp, 0.0, 1.0)
+		var k: float = clampf(e.hp / e.max_hp, 0.0, 1.0)
 		var id: int = e.get_instance_id()
 		var trailing: float = _boss_lag.get_or_add(id, k)
 		var x: float = (size.x - w) / 2.0
@@ -162,7 +165,8 @@ func _names(ws: Array[WeaponDef]) -> String:
 	var out: PackedStringArray = []
 	for w: WeaponDef in ws:
 		if w != null:
-			out.append(w.name)
+			var n: int = Run.copies(w)
+			out.append(w.name if n <= 1 else "%s ×%d" % [w.name, n])
 	return " + ".join(out) if not out.is_empty() else "-"
 
 

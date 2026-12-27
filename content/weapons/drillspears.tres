@@ -8,6 +8,7 @@
 script = ExtResource("3_h1cdi")
 name = "Drill spears"
 slot = 1
+family = 2
 cooldown = 0.6
 on_fire = Array[ExtResource("1_dx10s")]([ExtResource("2_igv0p")])
 from = Vector2(10, -4)

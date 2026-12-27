@@ -88,7 +88,7 @@ func plain_tick(w: WeaponDef, st: Dictionary, held: bool, delta: float) -> bool:
 func fire(w: WeaponDef, extra_jitter: float = 0.0, pitch: float = 1.0) -> void:
 	var combat: Combat = Combat.current
 	var source: HitSource = source_of(w)
-	if w.limit > 0 and combat.bullets.count_from(source) >= w.limit:
+	if w.limit > 0 and combat.bullets.count_from(source) >= w.limit + maxi(0, Run.copies(w) - 1):
 		return
 	shots += 1
 	if not Tune.music_weapons or w.legendary:  # with music weapons, the loop is the sound

@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The P screen (autoload `Pause`; replaces the JS debug panel's loadout and relic sections):
 ## P pauses and shows it, P or Resume closes it. From here: pick the primaries and specials you
-## carry (up to Tune.primaries_max / specials_max), the heavy, how many of each relic, your level
+## carry (up to Tune.primaries_max / specials_max kinds, copies stacking), the heavy, how many of each relic, your level
 ## and health, god mode; respawn, save, or start a new game. Changes apply at once.
 
 const WEAPONS_DIR: String = "res://content/weapons"
@@ -13,6 +13,7 @@ const DIM: Color = Color("#9a92ae")
 
 var _root: Control
 var _weapon_boxes: Dictionary = {}  ## path → CheckBox
+var _weapon_counts: Dictionary = {}  ## path → { "n": Label, "less": Button, "more": Button }
 var _relic_counts: Dictionary = {}  ## relic id → Label
 var _heavy: OptionButton
 var _heavy_paths: Array[String] = []
@@ -80,12 +81,14 @@ func _player() -> Player:
 func _refresh() -> void:
 	for path: String in _weapon_boxes:
 		var w: WeaponDef = load(path)
-		var list: Array[WeaponDef] = Run.primaries if w.slot == WeaponDef.Slot.PRIMARY else Run.specials
-		var cap: int = Tune.primaries_max if w.slot == WeaponDef.Slot.PRIMARY else Tune.specials_max
 		var box: CheckBox = _weapon_boxes[path]
-		var carried: bool = list.any(func(x: WeaponDef) -> bool: return x.resource_path == path)
-		box.set_pressed_no_signal(carried)
-		box.disabled = not carried and list.size() >= cap  # full: take one out first
+		var n: int = Run.copies(w)
+		box.set_pressed_no_signal(n > 0)
+		box.disabled = Run.would_take(w) == Run.Took.FULL  # take one out first
+		var count: Dictionary = _weapon_counts[path]
+		count.n.text = str(n) if n > 0 else ""
+		count.less.disabled = n == 0
+		count.more.disabled = box.disabled or (w.legendary and n > 0)
 	for id: StringName in _relic_counts:
 		var n: int = int(Run.relics.get(id, 0))
 		var l: Label = _relic_counts[id]
@@ -102,18 +105,16 @@ func _refresh() -> void:
 	var room: Area = Area.current(p) if p != null else null
 	_rooms.select(Areas.world.order.find(room.id) if room != null else -1)
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
+	if room != null and DungeonRun.holds(room):
+		_where.text = "Dungeon %d, seed %d: %s" % [DungeonRun.number, DungeonRun.layout.run_seed, room.title]
 
 
 # ---------------- what it changes ----------------
 
-func _toggle_weapon(path: String, on: bool) -> void:
+func _set_copies(path: String, n: int) -> void:
 	var w: WeaponDef = load(path)
-	var list: Array[WeaponDef] = Run.primaries if w.slot == WeaponDef.Slot.PRIMARY else Run.specials
-	if on:
-		WeaponDef.add_to(list, w)
-	elif list.size() > 1:  # keep at least one in each slot
-		list.assign(list.filter(func(x: WeaponDef) -> bool: return x.resource_path != path))
-	Run.changed.emit()
+	if n > 0 or Run.slots_for(w).size() > 1:  # keep at least one primary and one special
+		Run.set_copies(w, n)
 	_refresh()
 
 
@@ -153,6 +154,11 @@ func _go_to_room() -> void:
 	Areas.go(Areas.world.order[i])
 
 
+func _dungeon_run() -> void:
+	close()
+	DungeonRun.begin()
+
+
 func _respawn() -> void:
 	close()
 	get_tree().reload_current_scene()
@@ -169,6 +175,7 @@ func _start_over() -> void:
 		_new_game.text = "Sure? Clears the save"
 		return
 	close()
+	DungeonRun.leave()
 	Run.end()
 	Progress.reset()
 	Progress.save_file()
@@ -283,9 +290,21 @@ func _build_loadout(box: VBoxContainer) -> void:
 				cb.tooltip_text = w.caption
 				for c: StringName in [&"font_color", &"font_pressed_color", &"font_hover_color", &"font_hover_pressed_color"]:
 					cb.add_theme_color_override(c, WeaponDef.LEGENDARY_COLOR)
-			cb.toggled.connect(func(on: bool) -> void: _toggle_weapon(path, on))
-			box.add_child(cb)
+			cb.toggled.connect(func(on: bool) -> void: _set_copies(path, 1 if on else 0))
+			cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var row: HBoxContainer = HBoxContainer.new()
+			row.add_child(cb)
+			var less: Button = _small("−", func() -> void: _set_copies(path, Run.copies(w) - 1))
+			row.add_child(less)
+			var n: Label = Label.new()
+			n.custom_minimum_size.x = 22
+			n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			row.add_child(n)
+			var more: Button = _small("+", func() -> void: _set_copies(path, Run.copies(w) + 1))
+			row.add_child(more)
+			box.add_child(row)
 			_weapon_boxes[path] = cb
+			_weapon_counts[path] = { "n": n, "less": less, "more": more }
 
 
 func _build_relics(box: VBoxContainer) -> void:
@@ -384,7 +403,7 @@ func _build_you(box: VBoxContainer) -> void:
 	resume.text = "Resume"
 	resume.pressed.connect(close)
 	box.add_child(resume)
-	for item: Array in [["Respawn", _respawn], ["Save", _save]]:
+	for item: Array in [["New dungeon run", _dungeon_run], ["Respawn", _respawn], ["Save", _save]]:
 		var b: Button = Button.new()
 		b.text = item[0]
 		b.pressed.connect(item[1])

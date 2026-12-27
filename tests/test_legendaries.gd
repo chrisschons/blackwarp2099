@@ -47,7 +47,9 @@ func test_run_begin_and_ensure_refuse_a_second_copy() -> void:
 	var w: WeaponDef = _test_legendary()
 	var c: WeaponDef = load(CRYSTALS)
 	Run.begin([w, w, c, c], [])
-	assert_int(Run.primaries.size()).is_equal(3)
+	assert_int(Run.primaries.size()).is_equal(2)  # one slot each; the ordinary one stacks
+	assert_int(Run.copies(w)).is_equal(1)
+	assert_int(Run.copies(c)).is_equal(2)
 	Run.end()
 	Run.ensure(&"primary", [w, w])
 	assert_int(Run.primaries.size()).is_equal(1)

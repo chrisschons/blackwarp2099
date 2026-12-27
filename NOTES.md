@@ -3062,3 +3062,48 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - The new `drawing` setting on CoreField switches between Shapes and Lines (`areas/pieces/ink_line.gd`, `fx/ink_line.gdshader`). Take 2's tendrils use their own copy of the def (`content/core/ink_tendril_lines.tres`); its Lines group has the billowing settings. The lines are built once; the shader moves them and changes their width, so nothing is rebuilt per frame. Rebuilding each frame cost about 2 ms.
 - Moving solids (the tendril crossings) are now bucketed by 256 px cells, so a shot only checks the crossings near it instead of all of them every frame. This applies to both cores.
 - Measured in a Linux VM with software rendering: 200 → 134 ms a frame at the same spot. CoreField's CPU time is about the same as before (+0.3 ms). Try a fight in both cores on the Mac to compare. Next: tune the billowing by eye (variation, wave length, speed, lobes) and decide whether the end should keep scattered ink drops, which the line tapers off instead.
+
+## Dungeon runs (DR1–DR3)
+
+- Pick **New dungeon run** at the top of F8, or on the P screen. A dungeon is two fight rooms and a boss. The doors open when a room is clear, and the last few enemies are pointed at from the edge of the screen. You start with Crystals and Charge shards. Plan: now part of `plans/dungeons.md`.
+- The boss leaves three random weapons or summons and you keep one. You have three weapon slots and three summon slots, and copies stack in a slot (×2). With full slots, a new kind opens a screen to choose what it replaces, and that whole stack goes. This applies outside dungeons too: the P screen has a count for each weapon.
+- Each dungeon has 15% more enemy health and more enemies at once. The mid-boss and a lighter eye boss take turns. Dying starts over at dungeon 1. Quitting brings you back to the start of the dungeon you were in.
+- All the numbers are in `content/dungeon/dungeon.tres`. The rooms are plain shapes for now, with no painted art.
+- Try: clear two dungeons, stack a summon twice, then swap it away. Next: tune the difficulty by playing, more fight rooms, and a third boss.
+
+## SA1: super attacks from bombs and drills (2026-12-27)
+
+`plans/super-attacks.md`. Built on the three-slot loadout with stacks.
+
+**What changed**
+
+- **R at a full meter fires a super attack** made from the specials you hold (`SuperRecipe`, `SuperAttack`). Bombs make a bombing run, drills a giant drill; hold both and each takes on the other's effect. Two or more copies of the base make it bigger: a second pass, a second drill coming back. The HUD row names it.
+- **Copies set how far you can charge:** all your specials' copies added up, to 7 at most, so the start charges to 1. `Tune.charge_extra` loosens that.
+- The super's own hits don't fill the meter, the pink star fills the meter instead of firing, and nothing fires in a peaceful room.
+- **Surge is still there:** `Tune.super_attacks` off brings it back, and R still does it when you hold no bomb or drill. All the numbers are in Tune → Super.
+- A special's cooldown and state now go with the special, not its place in the list, so a swap can't hand them on.
+
+**What to try**
+
+1. P screen: hold Bomb, Ink bomb and Drill launcher. F7 fills the meter, R fires.
+2. Then Drill launcher, Drill spears and Bomb. Does it feel like a different attack? Can you tell what each one added?
+3. Stack copies with + on the P screen and hold K: is charging to 1 at the start too flat?
+4. Watch the frame rate (F1) with a super in a full wave; it hasn't been measured on real hardware.
+
+**Next:** SA2 with the dungeon runs (boss choices, the replace screen), then SA3 takes Surge out.
+
+## Dungeons joined: maps, enemies, chained runs and supers (DG5, 2026-12-27)
+
+The `dungeons` branch and the chained runs with super attacks are now one game. Plan: `plans/dungeons.md`, "How a run works now".
+
+- Runs use the generated layouts, map, new enemies, hazards and eyeball guardians, with the chain, loadout, offers and supers on top. The four hand-made chain rooms are gone.
+- A combat room's passages are blocked by rubble until you win its first fight, then stay open for good.
+- Dungeon 1 is much emptier and grows from there. No shielded enemies until dungeon 2.
+- Try: **New dungeon run** from F8 or P. Clear two dungeons. Is dungeon 1 too quiet now? Does the first shield in dungeon 2 come at the right time? Watch F1 with a super in a full room.
+- Next: tune by playing, then a way in from the world.
+
+### Tuning after Chris's play (2026-12-27)
+
+- Phantoms fire one diagonal cross (12 shots, was 24). Pinwheels fire 28 shots a volley (was 56): `gap` 0.32 (was 0.16), same rhythm.
+- The player's heavy strikes make no sound of their own; hits, blocks and reflected shots still do.
+- Hazards have no red area before they go off: their animations are the warning. The arc's ends now crackle further out as it charges, since it had the smallest cue.

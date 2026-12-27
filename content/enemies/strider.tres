@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/strider.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_burst.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 130.0
+sight = 1700.0
+every = 6.5
+burst_every = 1.5
+burst = 5
+shot = ExtResource("shot")
+
+[resource]
+script = ExtResource("2_def")
+name = "Strider"
+color = Color(0.5529, 0.5961, 0.6588, 1)
+hp = 260.0
+radius = 44.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 14
+scrap = 8
+relic_chance = 0.25
+brain = SubResource("Brain")

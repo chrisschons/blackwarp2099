@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/mortar.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_ring.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 190.0
+sight = 1300.0
+shot = ExtResource("shot")
+
+[resource]
+script = ExtResource("2_def")
+name = "Mortar"
+color = Color(0.498, 0.6902, 0.2902, 1)
+hp = 36.0
+radius = 26.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 4
+scrap = 2
+brain = SubResource("Brain")

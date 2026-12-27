@@ -92,13 +92,39 @@ const DEFAULT_PARALLAX: float = 6.0
 ## Chance a kill drops a surge pickup (starts a Surge at once).
 @export_range(0, 1, 0.005) var surge_drop: float = 0.01
 
+@export_group("Super")
+## The surge button fires a super made from the bombs and drills you hold (plans/super-attacks.md).
+## Off, or with neither held: it's Surge.
+@export var super_attacks: bool = true
+## All of a super's damage × this.
+@export_range(0.1, 10, 0.1) var super_damage: float = 2.0
+## Each summon level above 1 adds this share of damage.
+@export_range(0, 1, 0.01) var super_damage_per_level: float = 0.1
+## Everything holds this long as a super fires, and the ink wash flashes this long.
+@export_range(0, 0.5, 0.01, "suffix:s") var super_freeze: float = 0.12
+@export_range(0, 1, 0.01, "suffix:s") var super_flash: float = 0.15
+## Bombing run: bombs in one pass, at size 1 / size 2 (which makes two passes), and the gap between them.
+@export_range(1, 40, 1) var super_bombs: int = 10
+@export_range(1, 40, 1) var super_bombs_big: int = 14
+@export_range(0.01, 0.5, 0.005, "suffix:s") var super_bomb_every: float = 0.06
+## Giant drill: half its height, its speed, and its damage on touching an enemy and every 0.1 s after.
+@export_range(10, 200, 1, "suffix:px") var super_drill_radius: float = 42.0
+@export_range(100, 3000, 10, "suffix:px/s") var super_drill_speed: float = 900.0
+@export_range(0, 100, 0.5) var super_drill_hit: float = 8.0
+@export_range(0, 50, 0.5) var super_drill_grind: float = 3.0
+## With bombs held too, it leaves an explosion behind every this far.
+@export_range(20, 600, 5, "suffix:px") var super_drill_bomb_gap: float = 110.0
+
 @export_group("Drops")
 ## Kills drop scrap. Off for now (lots of it slowed things down; maybe rarer gems later).
 @export var scrap_drops: bool = false
 
 @export_group("Kit")
-@export_range(1, 8, 1) var primaries_max: int = 4
-@export_range(1, 8, 1) var specials_max: int = 4
+## Slots: how many kinds of primary and special you carry. Copies stack in a slot.
+@export_range(1, 8, 1) var primaries_max: int = 3
+@export_range(1, 8, 1) var specials_max: int = 3
+## Each extra copy stacked on a primary makes it fire this much faster (0.25 = 25%).
+@export_range(0, 2, 0.05) var stack_fire_rate: float = 0.25
 ## Seconds from the end of a tap to the special slot's full charge.
 @export_range(0.2, 3, 0.05, "suffix:s") var charge_time: float = 1.0
 ## A special press shorter than this is a tap; the charge starts after it.
@@ -106,6 +132,11 @@ const DEFAULT_PARALLAX: float = 6.0
 ## A right mouse hold that lets go for less than this is still held (a lightly held button bounces
 ## up for a moment and let a charged special go). The keys and pad let go at once.
 @export_range(0, 0.3, 0.01, "suffix:s") var mouse_release_grace: float = 0.08
+## How far you can charge follows how many summons you hold, copies included: 5 copies, 5 charges
+## (at most 7). Off: always 7.
+@export var charge_from_copies: bool = true
+## Added to that limit (if a run's start feels flat, 1 or 2).
+@export_range(0, 6, 1) var charge_extra: int = 0
 ## Speed while charging (1 = full speed).
 @export_range(0, 1, 0.05) var charge_slow: float = 0.5
 
