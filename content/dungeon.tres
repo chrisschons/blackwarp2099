@@ -34,6 +34,7 @@
 [ext_resource type="Resource" path="res://content/weapons/shards.tres" id="shards"]
 [ext_resource type="Script" path="res://defs/enemy_def.gd" id="5_enemy"]
 [ext_resource type="Script" path="res://defs/hazard_def.gd" id="6_hazard"]
+[ext_resource type="Script" path="res://defs/breakable_def.gd" id="9_breakable"]
 [ext_resource type="Script" path="res://defs/tentacle_def.gd" id="7_tentacle"]
 [ext_resource type="Resource" path="res://content/enemies/dungeon-eye-a.tres" id="4_eye_a"]
 [ext_resource type="Resource" path="res://content/enemies/dungeon-eye-b.tres" id="4_eye_b"]
@@ -679,10 +680,103 @@ most = 2
 arms = 3
 tentacle = SubResource("Tentacle")
 
+[sub_resource type="Resource" id="Breakable_urn"]
+resource_name = "urn"
+script = ExtResource("9_breakable")
+kind = 0
+meter = 0.01
+on_floor = true
+on_walls = false
+on_ceiling = false
+hang = 0.0
+weight = 3.0
+name = "Urn"
+color = Color(0.8784, 0.6471, 0.2471, 1)
+hp = 4.0
+radius = 26.0
+mass = 0.0
+ink = 1
+scrap = 1
+
+[sub_resource type="Resource" id="Breakable_crystals"]
+resource_name = "crystals"
+script = ExtResource("9_breakable")
+kind = 1
+meter = 0.01
+on_floor = true
+on_walls = true
+on_ceiling = true
+hang = 0.0
+weight = 1.3
+name = "Crystals"
+color = Color(0.4941, 0.7686, 0.8392, 1)
+hp = 7.0
+radius = 28.0
+mass = 0.0
+ink = 1
+scrap = 3
+
+[sub_resource type="Resource" id="Breakable_sac"]
+resource_name = "sac"
+script = ExtResource("9_breakable")
+kind = 2
+meter = 0.015
+on_floor = true
+on_walls = true
+on_ceiling = true
+hang = 0.0
+weight = 1.1
+name = "Ink sac"
+color = Color(0.6549, 0.4196, 1.0, 1)
+hp = 5.0
+radius = 28.0
+mass = 0.0
+ink = 2
+scrap = 0
+
+[sub_resource type="Resource" id="Breakable_pod"]
+resource_name = "pod"
+script = ExtResource("9_breakable")
+kind = 3
+meter = 0.01
+on_floor = false
+on_walls = false
+on_ceiling = true
+hang = 60.0
+weight = 1.8
+name = "Pod"
+color = Color(0.9333, 0.8667, 0.5882, 1)
+hp = 3.0
+radius = 23.0
+mass = 0.0
+ink = 1
+scrap = 1
+
+[sub_resource type="Resource" id="Breakable_fire_pot"]
+resource_name = "fire-pot"
+script = ExtResource("9_breakable")
+kind = 4
+meter = 0.01
+blast_radius = 150.0
+blast_damage = 14.0
+on_floor = true
+on_walls = false
+on_ceiling = false
+hang = 0.0
+weight = 1.5
+name = "Fire pot"
+color = Color(1.0, 0.4784, 0.1804, 1)
+hp = 3.0
+radius = 26.0
+mass = 0.0
+ink = 0
+scrap = 1
+
 [resource]
 script = ExtResource("2_def")
 rooms = Array[ExtResource("1_room")]([SubResource("Room_entry"), SubResource("Room_small_a"), SubResource("Room_small_b"), SubResource("Room_small_c"), SubResource("Room_cave_a"), SubResource("Room_cave_b"), SubResource("Room_hall_a"), SubResource("Room_hall_b"), SubResource("Room_shaft_a"), SubResource("Room_shaft_b"), SubResource("Room_arena"), SubResource("Room_vault"), SubResource("Room_rest"), SubResource("Room_guardian")])
 foes = Array[ExtResource("3_foe")]([SubResource("Foe_chaser"), SubResource("Foe_swarmer"), SubResource("Foe_darter"), SubResource("Foe_wyrm"), SubResource("Foe_husk"), SubResource("Foe_splitter"), SubResource("Foe_lancer"), SubResource("Foe_jelly"), SubResource("Foe_gemini"), SubResource("Foe_roller"), SubResource("Foe_burrower"), SubResource("Foe_hive"), SubResource("Foe_jumbo_wyrm"), SubResource("Foe_hopper"), SubResource("Foe_orbiter"), SubResource("Foe_crawler"), SubResource("Foe_turret"), SubResource("Foe_bulwark"), SubResource("Foe_ward_orb"), SubResource("Foe_glider"), SubResource("Foe_pinwheel"), SubResource("Foe_phantom"), SubResource("Foe_mortar"), SubResource("Foe_warden"), SubResource("Foe_powderkeg"), SubResource("Foe_strider")])
 guardians = Array[ExtResource("5_enemy")]([ExtResource("4_eye_a"), ExtResource("4_eye_b"), ExtResource("4_eye_c"), ExtResource("4_eye_d")])
 hazards = Array[ExtResource("6_hazard")]([SubResource("Hazard_flame"), SubResource("Hazard_geyser"), SubResource("Hazard_engine"), SubResource("Hazard_arc"), SubResource("Hazard_spike"), SubResource("Hazard_tentacles")])
+breakables = Array[ExtResource("9_breakable")]([SubResource("Breakable_urn"), SubResource("Breakable_crystals"), SubResource("Breakable_sac"), SubResource("Breakable_pod"), SubResource("Breakable_fire_pot")])
 start_weapons = Array[ExtResource("8_weapon")]([ExtResource("crystals"), ExtResource("shards")])

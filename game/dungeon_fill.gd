@@ -135,6 +135,86 @@ static func hazards(def: DungeonDef, layout: DungeonLayout, room: int, spots: Ar
 
 const HAZARDS_APART: float = 480.0
 
+const BREAKABLES_CLEAR: float = 170.0  ## breakables keep this far from doors, hazards, offers and springs
+const CLUSTERS_APART: float = 380.0
+const IN_CLUSTER: float = 14.0  ## between two side by side
+const MARGIN: float = 40.0  ## from the area's edge
+
+
+## The things to break in a room, in small groups along its terrain: { def, at, turn }. More where
+## nobody fights (the entry, vaults, the rest room), none with the guardian. The same every time
+## you're there. `clear`: places to keep free.
+static func breakables(def: DungeonDef, layout: DungeonLayout, room: int, size: Vector2, clear: PackedVector2Array, solids: Solids) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var here: DungeonRoomDef = layout.rooms[room].def
+	if def.breakables.is_empty() or here.kind == DungeonRoomDef.Kind.GUARDIAN:
+		return out
+	var rng: RandomNumberGenerator = DungeonLayout.stream(layout.run_seed, "breakables:%d" % room)
+	var want: int = roundi(here.cells.x * here.cells.y * (def.clusters_quiet if here.budget <= 0 else def.clusters_fight))
+	var starts: PackedVector2Array = []
+	for i: int in want * 40:
+		if starts.size() >= want:
+			break
+		var p: Vector2 = Vector2(rng.randf() * size.x, rng.randf() * size.y)
+		if solids.has_point_fast(p):
+			continue
+		var edge: Dictionary = solids.nearest_edge(p, 280.0)
+		if edge.is_empty():
+			continue
+		var from: Vector2 = solids.edge_point(edge).point
+		if Array(starts).any(func(q: Vector2) -> bool: return q.distance_to(from) < CLUSTERS_APART):
+			continue
+		var n: int = rng.randi_range(def.cluster_min, maxi(def.cluster_min, def.cluster_max))
+		var got: int = 0
+		var last: BreakableDef = null
+		for k: int in n:
+			var on: Dictionary = solids.edge_point(edge)
+			var can: Array[BreakableDef] = def.breakables.filter(func(b: BreakableDef) -> bool: return b.takes(on.normal))
+			if can.is_empty():
+				break
+			var pick: BreakableDef = last if can.has(last) and rng.randf() < 0.6 else _weighted_breakable(can, rng)
+			var at: Vector2 = pick.centre(on.point, on.normal)
+			if _has_room(pick, at, on, size, clear, solids, out):
+				out.append({ "def": pick, "at": at, "turn": pick.out_of(on.normal).angle() + PI / 2.0 })
+				got += 1
+			last = pick
+			solids.crawl(edge, pick.radius * 2.0 + IN_CLUSTER, 1)
+		if got > 0:
+			starts.append(from)
+	return out
+
+
+static func _weighted_breakable(from: Array[BreakableDef], rng: RandomNumberGenerator) -> BreakableDef:
+	var total: float = 0.0
+	for b: BreakableDef in from:
+		total += b.weight
+	var at: float = rng.randf() * total
+	for b: BreakableDef in from:
+		at -= b.weight
+		if at <= 0.0:
+			return b
+	return from.back()
+
+
+## In the open, clear of what's there already, with flat enough terrain under it.
+static func _has_room(b: BreakableDef, at: Vector2, on: Dictionary, size: Vector2, clear: PackedVector2Array, solids: Solids, others: Array[Dictionary]) -> bool:
+	if not Rect2(Vector2.ZERO, size).grow(-MARGIN).has_point(at):
+		return false
+	for q: Vector2 in clear:
+		if q.distance_to(at) < BREAKABLES_CLEAR:
+			return false
+	for o: Dictionary in others:
+		if (o.at as Vector2).distance_to(at) < (o.def as BreakableDef).radius + b.radius:
+			return false
+	var up: Vector2 = b.out_of(on.normal)
+	var side: Vector2 = up.orthogonal() * b.radius
+	for k: float in [-0.8, 0.0, 0.8]:
+		if solids.has_point_fast(at + side * k) or solids.has_point_fast(at + side * k + up * b.radius * 1.2):
+			return false
+		if b.hang <= 0.0 and not solids.has_point_fast(at + side * k - up * b.radius * 1.5):
+			return false
+	return true
+
 
 ## The run's guardian.
 static func guardian(def: DungeonDef, layout: DungeonLayout) -> EnemyDef:

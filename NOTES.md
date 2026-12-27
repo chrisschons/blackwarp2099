@@ -3107,3 +3107,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Phantoms fire one diagonal cross (12 shots, was 24). Pinwheels fire 28 shots a volley (was 56): `gap` 0.32 (was 0.16), same rhythm.
 - The player's heavy strikes make no sound of their own; hits, blocks and reflected shots still do.
 - Hazards have no red area before they go off: their animations are the warning. The arc's ends now crackle further out as it charges, since it had the smallest cue.
+
+### Things to break in the dungeon rooms (2026-12-27)
+
+- Urns, crystals, ink sacs, hanging pods and fire pots along the terrain of every dungeon room but the guardian's, more in the entry, vaults and rest room. They give ink and a little of the super's meter. `plans/dungeons.md`, "Breakables".
+- **Try:** start a dungeon run and shoot up the entry; break a fire pot beside other things or enemies.
+- **Next:** survival wave rooms, after Chris has played this. Enemy counts were left alone.

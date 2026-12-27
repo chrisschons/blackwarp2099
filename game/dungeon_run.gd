@@ -38,6 +38,7 @@ var _down: Dictionary = {}  ## rooms done with
 var _visits: Dictionary = {}  ## room → times you've come in
 var _left: Dictionary = {}  ## room → the run's time when you last left it
 var _opened: Dictionary = {}  ## combat rooms you've beaten once: their passages never close again
+var _broken: Dictionary = {}  ## room → { which: true }: the breakable things broken in it
 var _began: float = 0.0  ## the run's time when this dungeon began
 ## What the guardian left and you haven't taken.
 var reward: Array[WeaponDef] = []
@@ -123,6 +124,7 @@ func _set_dungeon(n: int, in_layout: DungeonLayout = null) -> void:
 	_visits = {}
 	_left = {}
 	_opened = {}
+	_broken = {}
 	reward = []
 	_began = time
 	_face = 0
@@ -247,6 +249,15 @@ func opened() -> bool:
 
 func set_opened() -> void:
 	_opened[room] = true
+
+
+## Breakable things stay broken for the rest of this dungeon (they'd be free ink otherwise).
+func set_broken(which: int) -> void:
+	(_broken.get_or_add(room, {}) as Dictionary)[which] = true
+
+
+func is_broken(which: int) -> bool:
+	return (_broken.get(room, {}) as Dictionary).has(which)
 
 
 func relic_ids() -> Array[StringName]:

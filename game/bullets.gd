@@ -267,7 +267,7 @@ func _steer(i: int, def: ProjectileDef, delta: float, combat: Combat) -> void:
 		if _age[i] < def.dart_after:
 			v *= exp(-delta * def.dart_drag)
 		else:
-			var e: Enemy = combat.nearest_enemy(_pos[i], 700.0)
+			var e: Enemy = combat.nearest_target(_pos[i], 700.0)
 			var to: Vector2 = e.position - _pos[i] if e != null else v
 			v = to.normalized() * def.dart_speed
 			_darted[i] = 1
@@ -275,7 +275,7 @@ func _steer(i: int, def: ProjectileDef, delta: float, combat: Combat) -> void:
 		if _age[i] < def.home_after:
 			v = v.rotated(_curl[i] * delta)
 		else:
-			var e: Enemy = combat.nearest_enemy(_pos[i], 700.0)
+			var e: Enemy = combat.nearest_target(_pos[i], 700.0)
 			if e != null:
 				var turn: float = wrapf((e.position - _pos[i]).angle() - v.angle(), -PI, PI)
 				v = v.rotated(clampf(turn, -def.home_rate * delta, def.home_rate * delta))
