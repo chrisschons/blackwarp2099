@@ -3120,6 +3120,12 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Try: a run to dungeon 3 or later. Is charge 3 a good start? Is the barrage worth a full meter? Is carpet bombing (two bombs or more) now too strong?
 - Next: the summon organization pass (which types there are, how they combine, what each super does).
 
+### Things to break in the dungeon rooms (2026-12-27)
+
+- Urns, crystals, ink sacs, hanging pods and fire pots along the terrain of every dungeon room but the guardian's, more in the entry, vaults and rest room. They give ink and a little of the super's meter. `plans/dungeons.md`, "Breakables".
+- **Try:** start a dungeon run and shoot up the entry; break a fire pot beside other things or enemies.
+- **Next:** survival wave rooms, after Chris has played this. Enemy counts were left alone.
+
 ## Title screen (2026-12-27)
 
 - The game opens on a title screen: **Explore** (the world, where you left it) and **Dungeon Run** (a new run from dungeon 1). With a run saved, **Continue** comes first and goes back to the start of its dungeon.

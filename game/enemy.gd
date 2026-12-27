@@ -198,7 +198,7 @@ func arc_hit(dmg: float, combat: Combat) -> void:
 		var best: Enemy = null
 		var bd: float = s.arc_reach
 		for o: Enemy in combat.enemies:
-			if o == self or not o.alive():
+			if o == self or not o.alive() or o is Breakable:
 				continue
 			var d: float = o.position.distance_to(position) - o.def.radius
 			if d < bd:

@@ -70,6 +70,15 @@ const WEAPONS_DIR: String = "res://content/weapons"
 ## The share of fight rooms with hazards.
 @export_range(0, 1, 0.05) var hazard_rooms: float = 0.7
 
+@export_group("Breakables")
+@export var breakables: Array[BreakableDef] = []
+## Groups of them for each cell of the room: where nobody fights (entry, vaults, rest), and in a fight room.
+@export_range(0, 20, 0.5) var clusters_quiet: float = 5.0
+@export_range(0, 20, 0.5) var clusters_fight: float = 3.0
+## How many in a group.
+@export_range(1, 20, 1) var cluster_min: int = 3
+@export_range(1, 20, 1) var cluster_max: int = 6
+
 @export_group("Weapons and summons")
 ## What a run starts with. (How many you can hold: Tune.primaries_max, specials_max.)
 @export var start_weapons: Array[WeaponDef] = []

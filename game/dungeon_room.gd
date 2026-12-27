@@ -56,6 +56,7 @@ func _ready() -> void:
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.draw.connect(_draw_hud)
 	layer.add_child(_hud)
+	_breakables()
 	match _kind:
 		DungeonRoomDef.Kind.VAULT:
 			_vault()
@@ -92,6 +93,26 @@ func _hazards() -> void:
 		made.position = at[h.at].at
 		made.rotation = at[h.at].turn
 		_area.add_child(made)
+
+
+## Things to break (Breakable), along the terrain. The same ones each time; broken ones stay broken.
+func _breakables() -> void:
+	var clear: PackedVector2Array = []
+	for n: Node in _area.find_children("*", "DungeonDoor") + _area.find_children("*", "Entrance"):
+		clear.append((n as Node2D).global_position)
+	for n: Node in _area.find_children("*", "DungeonSpot"):
+		if (n as DungeonSpot).kind != DungeonSpot.Kind.FOE:
+			clear.append((n as DungeonSpot).global_position)
+	var made: Array[Dictionary] = DungeonFill.breakables(DungeonRun.def, DungeonRun.layout, DungeonRun.room, _area.size, clear, _area.solids)
+	for i: int in made.size():
+		if DungeonRun.is_broken(i):
+			continue
+		var b: Breakable = Breakable.new()
+		b.def = made[i].def
+		b.position = made[i].at
+		b.rotation = made[i].turn
+		b.broke.connect(DungeonRun.set_broken.bind(i))
+		_area.add_child(b)
 
 
 # ---------------- enemies ----------------
@@ -336,7 +357,7 @@ func _physics_process(delta: float) -> void:
 				_waiting[i].set_physics_process(true)
 		_waiting.clear()
 	if _fighting and _waves.all_clear:  # (all of them: pieces of ones that broke, and what a hive let out)
-		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is TentacleTarget)
+		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is TentacleTarget and not e is Breakable)
 		for e: Enemy in left:
 			e.hunts = true  # the last ones come to you
 		if left.is_empty():
@@ -356,7 +377,7 @@ func _physics_process(delta: float) -> void:
 
 func _alive() -> Array[Enemy]:
 	return Combat.current.enemies.filter(func(e: Enemy) -> bool:
-		return is_instance_valid(e) and e.alive() and not e is TentacleTarget)
+		return is_instance_valid(e) and e.alive() and not e is TentacleTarget and not e is Breakable)
 
 
 func _status() -> String:

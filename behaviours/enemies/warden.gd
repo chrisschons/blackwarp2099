@@ -19,7 +19,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	if e.state.look_t <= 0.0:
 		e.state.look_t = 0.4
 		var near: Array[Enemy] = combat.enemies.filter(func(o: Enemy) -> bool:
-			return o != e and o.alive() and not o is TentacleTarget and not o.def.brain is WardenBrain and o.position.distance_to(e.position) < reach)
+			return o != e and o.alive() and not o is TentacleTarget and not o is Breakable and not o.def.brain is WardenBrain and o.position.distance_to(e.position) < reach)
 		near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.max_hp > b.max_hp)
 		e.state.links = near.slice(0, most)
 	var links: Array = e.state.get("links", []).filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Enemy).alive())
@@ -35,7 +35,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	elif links.is_empty():  # nobody: goes to find someone
 		var other: Enemy = null
 		for o: Enemy in combat.enemies:
-			if o != e and o.alive() and not o is TentacleTarget and not o.def.brain is WardenBrain and (other == null
+			if o != e and o.alive() and not o is TentacleTarget and not o is Breakable and not o.def.brain is WardenBrain and (other == null
 					or o.position.distance_squared_to(e.position) < other.position.distance_squared_to(e.position)):
 				other = o
 		if other != null:
