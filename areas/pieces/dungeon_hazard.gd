@@ -1,8 +1,8 @@
 class_name DungeonHazard
 extends Node2D
 ## A hazard set in the terrain (HazardDef; plans/dungeons.md, "Hazards"). Its up (−Y) is the way it
-## fires. DungeonRoom puts them at a room's HAZARD spots. Whatever the kind, the same warning: the
-## space it will fill lights up in WARNING, brighter and faster until it goes off.
+## fires. DungeonRoom puts them at a room's HAZARD spots. A hazard's own
+## animation is its only warning: a pilot flame, bubbling, glowing ribs, crackling ends, a shaking spike.
 
 const WARNING: Color = Color("#ff5a3d")
 const FLAME: PackedScene = preload("res://areas/pieces/flame/stylized_flame.tscn")
@@ -249,8 +249,6 @@ func _draw() -> void:
 		HazardDef.Kind.ARC:
 			_draw_arc(warn)
 			return
-	if warn > 0.0:
-		_draw_warning(warn)
 	match def.kind:
 		HazardDef.Kind.FLAME:
 			_draw_vent(warn)
@@ -258,26 +256,6 @@ func _draw() -> void:
 			_draw_geyser(warn)
 		HazardDef.Kind.ENGINE:
 			_draw_engine(warn)
-
-
-## The space it will fill: an outline that follows the terrain, filling up, with bars running out along it.
-func _draw_warning(k: float) -> void:
-	var beat: float = 0.5 + 0.5 * sin(k * k * 60.0)
-	var step: float = def.width / STRIPS
-	var x0: float = -def.width * 0.5
-	for i: int in STRIPS:
-		var long: float = _strips[i]
-		draw_rect(Rect2(x0 + i * step, -long, step + 0.5, long), Color(WARNING, 0.07 + 0.1 * k + 0.08 * beat * k))
-		var run: float = fposmod(_t * 420.0, 120.0)
-		while run < long:  # chevrons
-			var y0: float = absf(i - (STRIPS - 1) * 0.5) * step * 0.35
-			var y: float = -run + y0
-			if y < 0.0:
-				draw_line(Vector2(x0 + i * step, y + (step * 0.35 if i < STRIPS / 2 else 0.0)), Vector2(x0 + (i + 1) * step, y + (step * 0.35 if i > STRIPS / 2 else 0.0)), Color(WARNING, 0.35 * k), 4.0)
-			run += 120.0
-	for s: int in [0, STRIPS - 1]:
-		var x: float = x0 if s == 0 else -x0
-		draw_dashed_line(Vector2(x, 0), Vector2(x, -_strips[s]), Color(WARNING, 0.4 + 0.6 * k), 3.0, 18.0)
 
 
 func _draw_vent(warn: float) -> void:
@@ -375,9 +353,6 @@ func _draw_arc(warn: float) -> void:
 	var end: Vector2 = Vector2(0, -_strips[STRIPS / 2])
 	var start: Vector2 = Vector2(0, -30)
 	end.y += 30.0
-	if warn > 0.0:
-		draw_line(start, end, Color(WARNING, 0.12 + 0.2 * warn), def.width)
-		draw_dashed_line(start, end, Color(WARNING, 0.5 + 0.5 * warn), 3.0, 14.0)
 	if _phase == HazardDef.Phase.ACTIVE:
 		var n: int = maxi(4, int(start.distance_to(end) / 42.0))
 		draw_line(start, end, Color(def.color, 0.25), def.width)
@@ -395,6 +370,12 @@ func _draw_arc(warn: float) -> void:
 		var base: PackedVector2Array = [at + Vector2(-26, 44 * s), at + Vector2(-16, 6 * s), at + Vector2(16, 6 * s), at + Vector2(26, 44 * s)]
 		draw_colored_polygon(base, Color("#2c2b33"))
 		draw_polyline(base, FoeKit.INK, 4.0)
+		if warn > 0.0:  # it crackles, reaching further as it charges
+			for b: int in 4:
+				var tip: Vector2 = Vector2(randf_range(-0.7, 0.7), -s).normalized() * (24.0 + 70.0 * warn) * randf_range(0.6, 1.0)
+				var bolt: PackedVector2Array = [at, at + tip * 0.5 + Vector2(randf_range(-10.0, 10.0), 0), at + tip]
+				draw_polyline(bolt, FoeKit.INK, 7.0)
+				draw_polyline(bolt, def.color, 3.5)
 		draw_circle(at, 15.0, FoeKit.INK)
 		draw_circle(at, 11.0, def.color.lerp(Color.WHITE, 1.0 if _phase == HazardDef.Phase.ACTIVE else warn) if warn > 0.0 or _phase == HazardDef.Phase.ACTIVE else def.color.darkened(0.55))
 
@@ -406,11 +387,6 @@ func _draw_spike() -> void:
 	match _spike:
 		1:
 			at = Vector2(sin(_t * 70.0) * 4.0, 0)
-			var k: float = _spike_t / SPIKE_WAIT
-			var long: float = _strips[STRIPS / 2]
-			draw_rect(Rect2(-w * 0.6, -long, w * 1.2, long), Color(WARNING, 0.12 + 0.16 * k))
-			for s: float in [-1.0, 1.0]:
-				draw_dashed_line(Vector2(s * w * 0.6, 0), Vector2(s * w * 0.6, -long), Color(WARNING, 0.5 + 0.5 * k), 3.0, 18.0)
 		2:
 			at = Vector2(0, -_spike_y)
 		3:

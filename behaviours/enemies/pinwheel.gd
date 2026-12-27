@@ -10,7 +10,7 @@ extends EnemyBrain
 @export var shot: ProjectileDef
 @export_range(0, 10, 0.1, "suffix:s") var every: float = 2.0
 @export_range(0, 10, 0.1, "suffix:s") var volley: float = 2.2
-@export_range(0, 1, 0.01, "suffix:s") var gap: float = 0.16
+@export_range(0, 1, 0.01, "suffix:s") var gap: float = 0.32
 @export_range(0, 2000, 10, "suffix:px/s") var shot_speed: float = 210.0
 const TELL: float = 0.6
 

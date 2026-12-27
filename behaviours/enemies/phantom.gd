@@ -1,15 +1,15 @@
 @tool
 class_name PhantomBrain
 extends EnemyBrain
-## Fades out and comes back somewhere else near you (a ghost of it shows where first), fires a cross
-## of shots, then a turned one, and goes again. Nothing hits it while it's gone.
+## Fades out and comes back somewhere else near you (a ghost of it shows where first), fires one
+## diagonal cross of shots, and goes again. Nothing hits it while it's gone.
 
 @export_range(0, 10, 0.1, "suffix:s") var stay: float = 2.0
 @export_range(0, 5, 0.05, "suffix:s") var gone: float = 0.8
 @export_range(0, 2000, 10, "suffix:px") var near_min: float = 220.0
 @export_range(0, 2000, 10, "suffix:px") var near_max: float = 420.0
 @export var shot: ProjectileDef
-## Each cross: this many ways, this many shots deep.
+## The cross: this many ways, this many shots deep.
 @export_range(2, 12, 1) var ways: int = 4
 @export_range(1, 6, 1) var deep: int = 3
 @export_range(0, 1000, 10, "suffix:px/s") var shot_speed: float = 260.0
@@ -35,22 +35,21 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		if e.state.gone <= 0.0:
 			e.position = e.state.next
 			e.state.t = 0.0
-			e.state.shots = 0
+			e.state.fired = false
 			combat.fx.ring(e.position, e.def.radius * 2.0, e.def.color)
 		return
 	e.tell = 0.0
 	if to.length() > sight * 1.6 or e.confused():
 		return
 	e.state.t = float(e.state.get("t", 0.0)) + delta
-	var n: int = e.state.get("shots", 0)
-	var due: float = stay * (0.35 if n == 0 else 0.7)
-	if n < 2:
+	if not e.state.get("fired", false):
+		var due: float = stay * 0.5
 		e.tell = clampf(1.0 - (due - e.state.t) / (stay * 0.3), 0.0, 1.0)
 		if e.state.t >= due:
-			e.state.shots = n + 1
+			e.state.fired = true
 			e.tell = 0.0
 			for k: int in deep:
-				FoeKit.ring(e, shot, ways, shot_speed * (1.0 - 0.16 * k), PI / ways * n)
+				FoeKit.ring(e, shot, ways, shot_speed * (1.0 - 0.16 * k), PI / ways)
 	if e.state.t >= stay:
 		var solids: Solids = FoeKit.solids_of(e)
 		var room: Area = Area.current(e)

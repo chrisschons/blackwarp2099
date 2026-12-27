@@ -520,12 +520,8 @@ func _hook_events() -> void:
 	Events.relic_found.connect(func(_id: StringName) -> void: play(&"relic"))
 	Events.player_hurt.connect(func() -> void: play(&"hurt"))
 	Events.player_died.connect(func() -> void: play(&"death"))
-	Events.heavy.connect(func(strike: StringName) -> void:
-		if Tune.music_weapons:
-			play(&"mw_heavy")
-			return
-		var own: StringName = StringName("heavy_" + String(strike))
-		play(own if def_of(own) != null else &"heavy"))
+	# (Events.heavy is silent on purpose: Chris found the strike's sound distracting. Hits, blocks and
+	# reflected shots still sound.)
 	Events.surge_ready.connect(func() -> void: play(&"surge_ready"))
 	Events.surge_start.connect(func() -> void: play(&"surge_start"))
 	Events.surge_end.connect(func() -> void: play(&"surge_end"))

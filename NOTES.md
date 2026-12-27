@@ -3101,3 +3101,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Dungeon 1 is much emptier and grows from there. No shielded enemies until dungeon 2.
 - Try: **New dungeon run** from F8 or P. Clear two dungeons. Is dungeon 1 too quiet now? Does the first shield in dungeon 2 come at the right time? Watch F1 with a super in a full room.
 - Next: tune by playing, then a way in from the world.
+
+### Tuning after Chris's play (2026-12-27)
+
+- Phantoms fire one diagonal cross (12 shots, was 24). Pinwheels fire 28 shots a volley (was 56): `gap` 0.32 (was 0.16), same rhythm.
+- The player's heavy strikes make no sound of their own; hits, blocks and reflected shots still do.
+- Hazards have no red area before they go off: their animations are the warning. The arc's ends now crackle further out as it charges, since it had the smallest cue.

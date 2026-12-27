@@ -232,7 +232,7 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 | Powderkeg | Walks, blinks, three rings of shots; one more when it dies |
 | Strider | Four legs that find their own footing. A laser that locks on, and bursts from its turret |
 | Glider | Passes over you dropping bombs |
-| Pinwheel | Four arms, shots in a spiral |
+| Pinwheel | Four arms, shots in a loose spiral |
 | Splitter | Bouncing crystal: breaks into three, then two each |
 | Lancer | Aims, crosses the room, sticks in the wall |
 | Mortar | Toad. Lobs shells over the terrain; markers show where they land |
@@ -240,7 +240,7 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 | Gemini | Two orbs joined by a beam that goes on and off |
 | Hive | Lets out swarmers |
 | Warden | Shields the enemies near it. Doesn't fight |
-| Phantom | Vanishes, comes back near you, fires crosses |
+| Phantom | Vanishes, comes back near you, fires a diagonal cross |
 | Burrower | Comes up out of the terrain where it shakes |
 | Roller | Spiked wheel on floors, walls and ceilings |
 
@@ -253,7 +253,7 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 ## DG4d notes: the hazards
 
 - **Six kinds** (`HazardDef`, in `content/dungeon.tres`; run by `areas/pieces/dungeon_hazard.gd`): heat flame, geyser (throws you up), engine burst (430 px high, half the screen), arc gate, loose spike (falls when you pass under), tentacle nest (`TentacleArm`; can be shot off, grows back).
-- **One warning for all but the tentacles:** the space it will fill lights up red. Tentacles rear back before they strike.
+- **The warning is each hazard's own animation:** a pilot flame, bubbling water, glowing ribs, crackling ends, a shaking spike, tentacles rearing back. (The red area that lit up first was taken out on 2026-12-27.)
 - **A run uses 1–3 kinds**, a room 1–3 hazards, and about 30% of fight rooms none. Fields: `hazard_kinds_min`/`max`, `hazards_min`/`max`, `hazard_rooms`.
 - **They hurt enemies too**, and terrain shelters you from them.
 - **Where:** at `HAZARD` spots in the rooms (Pieces/Hazard1…). Move, turn, add or delete them; the line shows which way it fires.
