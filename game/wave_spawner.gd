@@ -27,6 +27,11 @@ const WARP: Color = Color("#ff3f7f")
 @export var wave: WaveDef
 ## On: the wave starts when the room does. Off: it waits for `start()` (a trigger, a boss phase).
 @export var autostart: bool = true
+## When no spot outside the view fits (a room hardly bigger than the screen), tears open in view.
+@export var in_view: bool = false
+## Counts every enemy in the room toward the wave's number (ones already there, pieces, broods), not
+## only its own.
+@export var count_all: bool = false
 
 ## Seconds into the wave (from the end of its start delay).
 var time: float = 0.0
@@ -142,7 +147,8 @@ func _physics_process(delta: float) -> void:
 		_tear(one, true)
 	target = wave.target(time)
 	_gap -= delta
-	var coming: int = alive_count() + _tears_holding()
+	var here: int = combat.enemies.filter(func(e: Enemy) -> bool: return e.alive()).size() if count_all else alive_count()
+	var coming: int = here + _tears_holding()
 	if _gap <= 0.0 and coming < target:
 		_gap = _rng.randf_range(wave.tear_gap_min, maxf(wave.tear_gap_min, wave.tear_gap_max))
 		var entry: WaveEntry = wave.pick(time, _rng.randf())
@@ -208,7 +214,7 @@ func _come_out(tear: Dictionary) -> void:
 		e.drops = true
 		e.hunts = true
 		e.elite = tear.get("elite", false)
-		var p: Vector2 = _spread(room.solids, at, def, i)
+		var p: Vector2 = _spread(room, at, def, i)
 		e.position = p
 		_mine.append(e)
 		if not tear.get("elite", false):
@@ -225,9 +231,10 @@ func _come_out(tear: Dictionary) -> void:
 
 ## Where the i-th of a group comes out: the first at the spot, the rest round it (hoppers side
 ## by side, crawlers further along the outline).
-func _spread(solids: Solids, at: Vector2, def: EnemyDef, i: int) -> Vector2:
+func _spread(room: Area, at: Vector2, def: EnemyDef, i: int) -> Vector2:
 	if i == 0:
 		return at
+	var solids: Solids = room.solids
 	var r: float = def.radius
 	if def.brain is HopperBrain:
 		var q: Vector2 = at + Vector2(ceili(i / 2.0) * (1.0 if i % 2 == 1 else -1.0) * r * 3.0, 0.0)
@@ -239,7 +246,8 @@ func _spread(solids: Solids, at: Vector2, def: EnemyDef, i: int) -> Vector2:
 		solids.crawl(edge, r * 1.45 * 7.0 * ceili(i / 2.0), 1 if i % 2 == 1 else -1)  # a body's length apart
 		var e: Dictionary = solids.edge_point(edge)
 		var q: Vector2 = (e.point as Vector2) + (e.normal as Vector2) * r * 0.8
-		return at if solids.has_point_fast(q) else q  # (onto an edge buried in another shape)
+		# (onto an edge buried in another shape, or out through a gap in the room's edge)
+		return at if solids.has_point(q) or not Rect2(Vector2.ZERO, room.size).has_point(q) else q
 	var p: Vector2 = at + Vector2.from_angle(_rng.randf() * TAU) * r * 2.5 * sqrt(float(i))
 	return solids.push_out(p, r)
 
@@ -309,6 +317,19 @@ func _find_spot(room: Area, def: EnemyDef) -> Variant:
 		p = solids.push_out(p, r)
 		if not solids.has_point(p) and spot_ok(p, r, view, margin, area, player, near):
 			return p
+	if in_view:
+		for i: int in TRIES:
+			var p: Vector2 = Vector2(_rng.randf(), _rng.randf()) * room.size
+			if def.brain is CrawlerBrain:
+				var at: Dictionary = solids.nearest_edge(p, 900.0)
+				if at.is_empty():
+					continue
+				var q: Dictionary = solids.edge_point(at)
+				p = (q.point as Vector2) + (q.normal as Vector2) * r * 0.8
+			elif solids.has_point(p) or not solids.nearest_edge(p, r * 2.0).is_empty():
+				continue
+			if area.grow(-r).has_point(p) and not solids.has_point_fast(p) and p.distance_to(player) >= near:
+				return p
 	return null
 
 

@@ -34,7 +34,7 @@ var hour: float = START_HOUR
 var day: int = 0
 ## The world's weather (WorldWeather runs it): { id, t, dry }. Empty: a new game.
 var weather: Dictionary = {}
-## A dungeon run to come back to (Dungeon.checkpoint): { number, kit, home, home_at }. Empty: none.
+## A dungeon run to come back to (DungeonRun.checkpoint): { number, kit, seed }. Empty: none.
 var dungeon: Dictionary = {}
 ## Where it saves (tests point it elsewhere).
 var path: String = PATH

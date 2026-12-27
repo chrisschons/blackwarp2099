@@ -45,10 +45,8 @@ func _button(text: String, on_press: Callable) -> Button:
 
 
 func _on_died() -> void:
-	# (Dungeon hears it too, and ends the run; so ask the room, not Dungeon.active.)
-	var scene: Node = get_tree().current_scene
-	_dungeon = scene != null and not scene.find_children("*", "DungeonRoom", true, false).is_empty()
-	_title.text = "You fell in dungeon %d." % Dungeon.number if _dungeon else "You fell."
+	_dungeon = DungeonRun.active()
+	_title.text = "You fell in dungeon %d." % DungeonRun.number if _dungeon else "You fell."
 	(_box.get_child(1) as Button).text = "New run" if _dungeon else "Retry"
 	visible = true
 	get_tree().paused = true
@@ -61,7 +59,7 @@ func _on_died() -> void:
 func _retry() -> void:
 	if _dungeon:
 		_leave()
-		Dungeon.start()
+		DungeonRun.begin()
 		return
 	var keep: bool = _wave_room()
 	var kit: Dictionary = Run.to_save()
@@ -80,6 +78,9 @@ func _wave_room() -> bool:
 
 func _return() -> void:
 	_leave()
+	if DungeonRun.active():
+		DungeonRun.give_up()
+		return
 	get_tree().change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 
 

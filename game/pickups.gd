@@ -126,11 +126,7 @@ func _collect(kind: int) -> void:
 			if f.ends_with(".tres"):
 				ids.append(f.get_basename())
 		if not ids.is_empty():
-			var id: StringName = StringName(ids[randi() % ids.size()])
-			Run.relics[id] = Run.relics.get(id, 0) + 1
-			if not Progress.unlocked_relics.has(String(id)):
-				Progress.unlocked_relics.append(String(id))
-			Events.relic_found.emit(id)
+			Run.add_relic(StringName(ids[randi() % ids.size()]))
 	else:
 		Sfx.play(&"ink")
 		Run.ink += 1

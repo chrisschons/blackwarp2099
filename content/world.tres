@@ -4,15 +4,11 @@
 
 [resource]
 script = ExtResource("1_2q6yp")
-order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core", &"planet-core-arena", &"planet-core-2", &"rail-2", &"death-valley", &"salt-flats", &"particle-land", &"dungeon-hall", &"dungeon-shaft", &"dungeon-ribs", &"dungeon-boss"])
+order = Array[StringName]([&"rail", &"biome-desert", &"wave", &"town", &"room", &"down", &"skyway", &"the-moon", &"biome-jungle", &"biome-ocean", &"planet-core", &"planet-core-arena", &"planet-core-2", &"rail-2", &"death-valley", &"salt-flats", &"particle-land"])
 positions = {
 &"biome-desert": Vector2(780, -16),
 &"biome-jungle": Vector2(-272, 366),
 &"biome-ocean": Vector2(-455, -37),
-&"dungeon-boss": Vector2(2712, 749),
-&"dungeon-hall": Vector2(1812, 749),
-&"dungeon-ribs": Vector2(1812, 1149),
-&"dungeon-shaft": Vector2(2262, 749),
 &"death-valley": Vector2(-956, -37),
 &"down": Vector2(928, 260),
 &"particle-land": Vector2(-325, -891),

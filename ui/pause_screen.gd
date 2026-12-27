@@ -105,6 +105,8 @@ func _refresh() -> void:
 	var room: Area = Area.current(p) if p != null else null
 	_rooms.select(Areas.world.order.find(room.id) if room != null else -1)
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
+	if room != null and DungeonRun.holds(room):
+		_where.text = "Dungeon %d, seed %d: %s" % [DungeonRun.number, DungeonRun.layout.run_seed, room.title]
 
 
 # ---------------- what it changes ----------------
@@ -154,7 +156,7 @@ func _go_to_room() -> void:
 
 func _dungeon_run() -> void:
 	close()
-	Dungeon.start()
+	DungeonRun.begin()
 
 
 func _respawn() -> void:
@@ -173,7 +175,7 @@ func _start_over() -> void:
 		_new_game.text = "Sure? Clears the save"
 		return
 	close()
-	Dungeon.active = false
+	DungeonRun.leave()
 	Run.end()
 	Progress.reset()
 	Progress.save_file()

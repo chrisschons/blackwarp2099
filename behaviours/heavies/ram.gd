@@ -44,8 +44,9 @@ func _sweep(slot: HeavySlot, h: HeavyDef, st: Dictionary, delta: float) -> void:
 	for e: Enemy in Combat.current.enemies:
 		if not e.alive():
 			continue
-		var off: Vector2 = e.position - p.position
-		if touches(off, e.def.radius, face, radius) and first_touch(st.hit, e):
+		var part: Vector3 = e.nearest_part(p.position)  # (x, y, radius)
+		var off: Vector2 = Vector2(part.x, part.y) - p.position
+		if touches(off, part.z, face, radius) and first_touch(st.hit, e):
 			slot.hit(e, Vector2(face, off.y / 60.0), h)
 	slot.reflect(reflect_reach, reflect_damage)
 	if randf() < delta * 60.0:

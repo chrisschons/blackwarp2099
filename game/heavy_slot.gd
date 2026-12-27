@@ -61,6 +61,7 @@ func strike() -> void:
 		return
 	_cool = h.cooldown
 	_source.proc = h.proc
+	_source.heavy = true
 	if h.behaviour != null:
 		h.behaviour.strike(self, h, _st)
 	Events.heavy.emit(StringName(h.name.to_snake_case()))

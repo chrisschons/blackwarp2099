@@ -1,6 +1,6 @@
 class_name DungeonOffer
 extends Node2D
-## A weapon or summon floating where a dungeon's boss died, or one you swapped out. Nothing is
+## A weapon or summon floating where a dungeon's guardian died, or one you swapped out. Nothing is
 ## picked up by accident: come close to see what it does, Use to take it. With its slots full, the
 ## swap screen asks which one goes.
 

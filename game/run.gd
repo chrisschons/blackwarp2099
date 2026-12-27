@@ -203,6 +203,15 @@ func ricochet() -> int:
 	return n
 
 
+## One more of this relic (found, or taken from a vault).
+func add_relic(id: StringName) -> void:
+	relics[id] = relics.get(id, 0) + 1
+	if not Progress.unlocked_relics.has(String(id)):
+		Progress.unlocked_relics.append(String(id))
+	Events.relic_found.emit(id)
+	changed.emit()
+
+
 ## The run is over: drop the loadout and everything picked up.
 func end() -> void:
 	active = false

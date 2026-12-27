@@ -28,8 +28,9 @@ func strike(slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	for e: Enemy in Combat.current.enemies:
 		if not e.alive():
 			continue
-		var off: Vector2 = e.position - at
-		if reaches(off, e.def.radius, face, reach, half_height):
+		var part: Vector3 = e.nearest_part(at)  # (x, y, radius)
+		var off: Vector2 = Vector2(part.x, part.y) - at
+		if reaches(off, part.z, face, reach, half_height):
 			slot.hit(e, Vector2(face, signf(off.y) * 0.2), h)
 	slot.cut_shots(func(q: Vector2) -> bool:
 		var dx: float = (q.x - at.x) * face

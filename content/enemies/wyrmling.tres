@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/snake.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 360.0
+sight = 1100.0
+segments = 6
+turn = 3.8
+every = 2.6
+aim_time = 0.45
+dash_time = 0.42
+dash_speed = 900.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Wyrmling"
+color = Color(1.0, 0.6902, 0.2353, 1)
+hp = 9.0
+radius = 13.0
+mass = 0.4
+respawn = 4.0
+touch_damage = 1.0
+ink = 1
+scrap = 0
+brain = SubResource("Brain")

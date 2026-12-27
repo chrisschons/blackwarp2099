@@ -3065,7 +3065,7 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 
 ## Dungeon runs (DR1–DR3)
 
-- Pick **New dungeon run** at the top of F8, or on the P screen. A dungeon is two fight rooms and a boss. The doors open when a room is clear, and the last few enemies are pointed at from the edge of the screen. You start with Crystals and Charge shards. Plan: `plans/dungeon-runs.md`.
+- Pick **New dungeon run** at the top of F8, or on the P screen. A dungeon is two fight rooms and a boss. The doors open when a room is clear, and the last few enemies are pointed at from the edge of the screen. You start with Crystals and Charge shards. Plan: now part of `plans/dungeons.md`.
 - The boss leaves three random weapons or summons and you keep one. You have three weapon slots and three summon slots, and copies stack in a slot (×2). With full slots, a new kind opens a screen to choose what it replaces, and that whole stack goes. This applies outside dungeons too: the P screen has a count for each weapon.
 - Each dungeon has 15% more enemy health and more enemies at once. The mid-boss and a lighter eye boss take turns. Dying starts over at dungeon 1. Quitting brings you back to the start of the dungeon you were in.
 - All the numbers are in `content/dungeon/dungeon.tres`. The rooms are plain shapes for now, with no painted art.
@@ -3091,3 +3091,13 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 4. Watch the frame rate (F1) with a super in a full wave; it hasn't been measured on real hardware.
 
 **Next:** SA2 with the dungeon runs (boss choices, the replace screen), then SA3 takes Surge out.
+
+## Dungeons joined: maps, enemies, chained runs and supers (DG5, 2026-12-27)
+
+The `dungeons` branch and the chained runs with super attacks are now one game. Plan: `plans/dungeons.md`, "How a run works now".
+
+- Runs use the generated layouts, map, new enemies, hazards and eyeball guardians, with the chain, loadout, offers and supers on top. The four hand-made chain rooms are gone.
+- A combat room's passages are blocked by rubble until you win its first fight, then stay open for good.
+- Dungeon 1 is much emptier and grows from there. No shielded enemies until dungeon 2.
+- Try: **New dungeon run** from F8 or P. Clear two dungeons. Is dungeon 1 too quiet now? Does the first shield in dungeon 2 come at the right time? Watch F1 with a super in a full room.
+- Next: tune by playing, then a way in from the world.

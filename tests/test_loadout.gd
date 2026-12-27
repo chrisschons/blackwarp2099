@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Slots and stacks in Run (plans/dungeon-runs.md): copies share a slot, a 4th kind needs a swap,
+## Slots and stacks in Run (plans/dungeons.md): copies share a slot, a 4th kind needs a swap,
 ## a swap loses the whole stack, and the loadout survives a save.
 
 const W: String = "res://content/weapons/%s.tres"

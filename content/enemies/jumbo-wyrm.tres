@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/snake.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/enemies/wyrmling.tres" id="breaks_into"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 230.0
+sight = 1400.0
+segments = 15
+turn = 1.7
+weave = 0.55
+every = 5.0
+aim_time = 0.9
+dash_time = 0.8
+dash_speed = 780.0
+pieces = 3
+per_piece = 2
+at_death = 4
+breaks_into = ExtResource("breaks_into")
+
+[resource]
+script = ExtResource("2_def")
+name = "Jumbo Wyrm"
+color = Color(0.851, 0.3098, 0.3608, 1)
+hp = 420.0
+radius = 46.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 20
+scrap = 12
+relic_chance = 0.5
+brain = SubResource("Brain")
