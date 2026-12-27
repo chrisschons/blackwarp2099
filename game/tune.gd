@@ -97,8 +97,11 @@ const DEFAULT_PARALLAX: float = 6.0
 @export var scrap_drops: bool = false
 
 @export_group("Kit")
-@export_range(1, 8, 1) var primaries_max: int = 4
-@export_range(1, 8, 1) var specials_max: int = 4
+## Slots: how many kinds of primary and special you carry. Copies stack in a slot.
+@export_range(1, 8, 1) var primaries_max: int = 3
+@export_range(1, 8, 1) var specials_max: int = 3
+## Each extra copy stacked on a primary makes it fire this much faster (0.25 = 25%).
+@export_range(0, 2, 0.05) var stack_fire_rate: float = 0.25
 ## Seconds from the end of a tap to the special slot's full charge.
 @export_range(0.2, 3, 0.05, "suffix:s") var charge_time: float = 1.0
 ## A special press shorter than this is a tap; the charge starts after it.

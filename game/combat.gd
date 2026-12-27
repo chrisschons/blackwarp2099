@@ -84,6 +84,8 @@ static func cooldown_of(w: WeaponDef, base: float = -1.0) -> float:
 	var c: float = w.cooldown if base < 0.0 else base
 	if Run.surging:
 		c = w.surge_cooldown if w.surge_cooldown > 0.0 else c / Tune.surge_fire_rate
+	if w.slot == WeaponDef.Slot.PRIMARY:
+		c /= Run.stack_rate(w)
 	return c / fire_rate()
 
 

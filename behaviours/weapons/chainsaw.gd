@@ -53,7 +53,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 				slot.source_of(w))
 			combat.fx.sparks(Vector2(x0 + face * clampf(along, 0.0, length), y0), SPARK, 3, 0.7)
 	if st.tick <= 0.0:
-		st.tick = w.cooldown
+		st.tick = w.cooldown / Run.stack_rate(w)
 	combat.bullets.cut_enemy_shots(func(q: Vector2, _r: float) -> bool:
 		var a: float = (q.x - x0) * face
 		return a > 0.0 and a < length + 6.0 and absf(q.y - y0) < half + 6.0, color)

@@ -162,7 +162,8 @@ func _names(ws: Array[WeaponDef]) -> String:
 	var out: PackedStringArray = []
 	for w: WeaponDef in ws:
 		if w != null:
-			out.append(w.name)
+			var n: int = Run.copies(w)
+			out.append(w.name if n <= 1 else "%s ×%d" % [w.name, n])
 	return " + ".join(out) if not out.is_empty() else "-"
 
 

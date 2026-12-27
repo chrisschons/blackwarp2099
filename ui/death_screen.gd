@@ -52,13 +52,12 @@ func _on_died() -> void:
 
 func _retry() -> void:
 	var keep: bool = _wave_room()
-	var primaries: Array[WeaponDef] = Run.primaries.duplicate()
-	var specials: Array[WeaponDef] = Run.specials.duplicate()
-	var heavy: HeavyDef = Run.heavy
+	var kit: Dictionary = Run.to_save()
 	_leave()
 	if keep:
-		Run.begin(primaries, specials)
-		Run.heavy = heavy
+		kit.relics = {}
+		kit.surge = 0.0
+		Run.from_save(kit)
 	get_tree().reload_current_scene()
 
 
