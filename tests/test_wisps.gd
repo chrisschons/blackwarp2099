@@ -133,7 +133,7 @@ func test_host_particles_stay_in_the_world() -> void:
 	for q: Dictionary in fx._over.parts:
 		before.append(q.p)
 	host.position = Vector2(300, 0)
-	fx._physics_process(0.016)
+	fx.step(0.016)
 	for i: int in before.size():
 		assert_vector((fx._over.parts[i] as Dictionary).p).is_equal_approx(before[i], Vector2(0.01, 0.01))
 
@@ -152,7 +152,7 @@ func _emitted_over(speed: float) -> int:
 	fx.play(_wisp_def(20.0, true), { "host": host })
 	for i: int in 60:
 		host.position.x += speed / 60.0
-		fx._physics_process(1.0 / 60.0)
+		fx.step(1.0 / 60.0)
 	return (fx._over.parts as Array).size()
 
 
@@ -229,13 +229,13 @@ func test_tongue_trails_stay_in_the_world() -> void:
 	d.layers = [_tongue_layer(false)]
 	fx.play(d, { "host": host })
 	for i: int in 10:
-		fx._physics_process(1.0 / 60.0)
+		fx.step(1.0 / 60.0)
 	assert_int((fx._over.ribbons as Array).size()).is_equal(4)
 	var r: Dictionary = fx._over.ribbons[0]
 	var before: PackedVector2Array = r.p
 	assert_int(before.size()).is_greater(2)
 	host.position = Vector2(400, 0)
-	fx._physics_process(1.0 / 60.0)
+	fx.step(1.0 / 60.0)
 	var pts: PackedVector2Array = r.p
 	var shift: int = 0 if pts[0].is_equal_approx(before[0]) else 1  # (a new head may have gone in at the front)
 	for i: int in mini(before.size(), pts.size() - shift):  # the old points are where they were

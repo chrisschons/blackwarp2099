@@ -41,7 +41,7 @@ func source_of(w: WeaponDef) -> HitSource:
 
 func _physics_process(delta: float) -> void:
 	if _canvas != null:
-		_canvas.queue_redraw()
+		Redraw.once(_canvas)
 	if Combat.frozen() or player.dead:
 		return
 	var calm: bool = Area.peaceful(player)  # a peaceful room: weapons stowed

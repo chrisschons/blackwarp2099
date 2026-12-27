@@ -52,7 +52,7 @@ func _physics_process(delta: float) -> void:
 			&"column":
 				_column(z, combat)
 	_list = _list.filter(func(z: Dictionary) -> bool: return z.t < z.life)
-	queue_redraw()
+	Redraw.once(self)
 
 
 ## Pulls enemies (with mass) and enemy shots in; grinds what's at its heart; pops at the end.

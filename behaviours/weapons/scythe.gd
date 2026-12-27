@@ -64,7 +64,7 @@ func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: fl
 	st.on = held
 	st.cool = maxf(0.0, st.get("cool", 0.0) - delta)
 	st.anim = maxf(0.0, st.get("anim", 0.0) - delta)
-	_glow_node(slot, w, st).queue_redraw()
+	Redraw.once(_glow_node(slot, w, st))
 	_tick_lashes(w, st, delta, combat)
 	if held and st.cool == 0.0:
 		st.cool = Combat.cooldown_of(w)

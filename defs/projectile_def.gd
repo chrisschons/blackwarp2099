@@ -7,6 +7,10 @@ extends Resource
 ## Outline points around (0, 0), facing right. Empty: a circle of `radius`.
 @export var look: PackedVector2Array = PackedVector2Array()
 @export var color: Color = Color("#ece4d0")
+## An edge this wide round a plain dot (no `look`, `ring` or blast), in `outline_color`, so it shows on
+## any background. It's outside `radius`: what hits is the dot. 0: none.
+@export_range(0, 20, 0.5, "suffix:px") var outline: float = 0.0
+@export var outline_color: Color = Color("#ff2f9e")
 ## Drawn as a ring of this line width (px) round `radius`, with an ink edge, instead of a dot (it
 ## still hits as a disc). 0: off. (The boss eye's big shots.)
 @export_range(0, 40, 0.5, "suffix:px") var ring: float = 0.0

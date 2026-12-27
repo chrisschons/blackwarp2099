@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-color = Color(1.0, 0.4784, 0.851, 1)
+color = Color(1, 1, 1, 1)
+outline = 3.0
+outline_color = Color(1, 0.1843, 0.6196, 1)
 life = 4.0
 damage = 1.0
 radius = 7.0

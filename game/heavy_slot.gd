@@ -30,7 +30,7 @@ func def() -> HeavyDef:
 
 
 func _physics_process(delta: float) -> void:
-	queue_redraw()
+	Redraw.once(self)
 	var h: HeavyDef = def()
 	if h != _st_for:  # a new heavy (the P screen) starts with fresh state
 		_st = {}

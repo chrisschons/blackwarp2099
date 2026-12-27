@@ -49,6 +49,7 @@ var _smoke_t: PackedFloat32Array = []
 var _bore: Array = []  ## per bullet: null, or { t, tick, enemy } while grinding through an enemy
 var _bore_len: PackedFloat32Array = []  ## how long it bores through each enemy
 var _grind: PackedFloat32Array = []  ## its bore damage every 0.1 s
+var _plain: PackedByteArray = []  ## 1: an enemy's shot that just flies straight on (most of them)
 var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
 var _room: Area
@@ -138,6 +139,15 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_bore_len.append(over.get("bore_time", def.bore_time))
 	var grind: float = over.get("bore_grind", def.bore_grind)
 	_grind.append(grind if enemy else grind * Combat.damage_scale())
+	_plain.append(1 if enemy and is_plain(def) else 0)
+
+
+## Does a shot of this kind only fly straight on until it hits something: no pull, tail, turns, bounces or
+## sticking? An enemy's then skips all of that in _step.
+static func is_plain(def: ProjectileDef) -> bool:
+	return def.gravity == 0.0 and def.tail_length == 0 and def.smoke_every == 0.0 and def.dart_after == 0.0 \
+		and def.home_rate == 0.0 and def.returns_after == 0.0 and def.wave == 0.0 and def.bounces == 0 \
+		and def.dig == 0.0 and def.stick_wall_time == 0.0 and def.bore_time == 0.0
 
 
 func clear() -> void:
@@ -149,8 +159,11 @@ func _physics_process(_delta: float) -> void:
 		return
 	var t0: int = Time.get_ticks_usec()
 	_step(get_physics_process_delta_time())
-	_fill_multimesh()
 	step_usec = Time.get_ticks_usec() - t0
+
+
+func _process(_delta: float) -> void:
+	_fill_multimesh()  # (once per drawn frame, not per tick)
 	queue_redraw()
 
 
@@ -159,9 +172,25 @@ func _step(delta: float) -> void:
 	var view: Rect2 = _view_rect().grow(OFFSCREEN)
 	var solids: Solids = _room.solids if _room != null else null
 	var waters: Array[Water] = _room.waters if _room != null else ([] as Array[Water])
-	var hash: Dictionary = _enemy_hash(combat)
+	var hash: Dictionary = _enemy_hash(combat) if _enemy.has(0) else {}  # (only your shots look for them)
+	var open_air: bool = waters.is_empty() and (_room == null or _room.falls.is_empty())
 	var i: int = 0
 	while i < _pos.size():
+		if _plain[i] == 1 and open_air:
+			var left: float = _life[i] - delta
+			var at: Vector2 = _pos[i] + _vel[i] * delta
+			_life[i] = left
+			_age[i] += delta
+			_pos[i] = at
+			if left <= 0.0 or (_screen[i] == 1 and not view.has_point(at)):
+				_end(i, combat, false)
+			elif solids != null and solids.has_point_fast(at):
+				_end(i, combat, true)
+			elif _hit_player(i, at, combat):
+				_remove(i)
+			else:
+				i += 1
+			continue
 		if _stick[i] != null:
 			if not _step_stuck(i, delta, combat):
 				i += 1
@@ -477,7 +506,7 @@ func _end(i: int, combat: Combat, wall: bool) -> void:
 				var a: float = -PI / 2.0 + (float(k) / maxf(1.0, split.split_count - 1) - 0.5) * split.split_arc
 				add(split.split_into, p, Vector2.from_angle(a) * split.split_speed, null, source)
 	elif wall:
-		combat.fx.sparks(p, def.color, 2 if foe else 4, 0.6)
+		combat.fx.sparks(p, def.outline_color if foe and def.outline > 0.0 else def.color, 2 if foe else 4, 0.6)
 		if not foe or randf() < FOE_CHIPS:
 			combat.terrain_hit(p, 16.0, 0.5, false, 2)  # a chip or two off the wall
 	if def.on_blow != null and not mine:
@@ -519,6 +548,7 @@ func reflect(at: Vector2, face: float, reach: float, damage: float, source: HitS
 		if d.x * face < -6.0 or d.length() > reach:
 			continue
 		_enemy[i] = 0
+		_plain[i] = 0
 		_vel[i] = Vector2(face * REFLECT_SPEED, d.y * 2.0)
 		_damage[i] = damage * Combat.damage_scale()
 		_color[i] = REFLECT_COLOR
@@ -624,6 +654,7 @@ func _remove(i: int) -> void:
 	_scale[i] = _scale[last]; _dir[i] = _dir[last]; _ricochet[i] = _ricochet[last]
 	_trail[i] = _trail[last]; _smoke_t[i] = _smoke_t[last]; _wet[i] = _wet[last]
 	_bore[i] = _bore[last]; _bore_len[i] = _bore_len[last]; _grind[i] = _grind[last]
+	_plain[i] = _plain[last]
 	_resize(last)
 
 
@@ -635,7 +666,7 @@ func _resize(n: int) -> void:
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
 	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n); _wet.resize(n)
-	_bore.resize(n); _bore_len.resize(n); _grind.resize(n)
+	_bore.resize(n); _bore_len.resize(n); _grind.resize(n); _plain.resize(n)
 
 
 ## A looping area wrapped the player by `step`: every shot (and its tail) shifts with it.
@@ -657,8 +688,8 @@ func _view_rect() -> Rect2:
 ## Plain shots: a dot stretched along its speed (the JS default shot), one MultiMesh instance each.
 func _fill_multimesh() -> void:
 	var n: int = _pos.size()
-	if _mm.instance_count < n:
-		_mm.instance_count = maxi(maxi(n, _mm.instance_count * 2), 256)
+	if _mm.instance_count < n * 2:  # (two each: one with an outline is a bigger dot under its own)
+		_mm.instance_count = maxi(maxi(n * 2, _mm.instance_count * 2), 256)
 		_buf.resize(_mm.instance_count * FLOATS)
 	var k: int = 0
 	_custom = 0
@@ -679,16 +710,22 @@ func _fill_multimesh() -> void:
 			s = v.y / speed
 		var r: float = _radius[i]
 		var stretch: float = minf(18.0, speed * 0.018)
-		var rx: float = r + stretch * 0.5
-		var p: Vector2 = _pos[i]
-		var o: int = k * FLOATS
-		_buf[o] = c * rx; _buf[o + 1] = -s * r; _buf[o + 2] = 0.0; _buf[o + 3] = p.x - c * stretch * 0.5
-		_buf[o + 4] = s * rx; _buf[o + 5] = c * r; _buf[o + 6] = 0.0; _buf[o + 7] = p.y - s * stretch * 0.5
-		var col: Color = _color[i]
-		_buf[o + 8] = col.r; _buf[o + 9] = col.g; _buf[o + 10] = col.b; _buf[o + 11] = col.a
+		var at: Vector2 = _pos[i] - Vector2(c, s) * stretch * 0.5
+		if def.outline > 0.0 and _enemy[i] == 1:
+			_put_dot(k, at, c, s, r + def.outline + stretch * 0.5, r + def.outline, def.outline_color)
+			k += 1
+		_put_dot(k, at, c, s, r + stretch * 0.5, r, _color[i])
 		k += 1
 	_mm.buffer = _buf
 	_mm.visible_instance_count = k
+
+
+## MultiMesh instance k: a dot at `at`, `rx` long along (c, s) and `ry` across.
+func _put_dot(k: int, at: Vector2, c: float, s: float, rx: float, ry: float, col: Color) -> void:
+	var o: int = k * FLOATS
+	_buf[o] = c * rx; _buf[o + 1] = -s * ry; _buf[o + 2] = 0.0; _buf[o + 3] = at.x
+	_buf[o + 4] = s * rx; _buf[o + 5] = c * ry; _buf[o + 6] = 0.0; _buf[o + 7] = at.y
+	_buf[o + 8] = col.r; _buf[o + 9] = col.g; _buf[o + 10] = col.b; _buf[o + 11] = col.a
 
 
 ## Shots with a custom look polygon, ring shots, and blast shots without one.

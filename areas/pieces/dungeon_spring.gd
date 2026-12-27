@@ -15,7 +15,7 @@ func _enter_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_t += delta
-	queue_redraw()
+	Redraw.once(self)
 	var p: Player = Combat.current.player if Combat.current != null else null
 	if p == null or p.dead or DungeonRun.is_down() or p.hp >= p.max_hp:
 		return
