@@ -8,6 +8,7 @@
 script = ExtResource("3_11xuj")
 name = "Gjallarhorn"
 slot = 1
+family = 3
 cooldown = 0.6
 on_fire = Array[ExtResource("1_snw87")]([ExtResource("2_ru10q")])
 from = Vector2(16, 0)

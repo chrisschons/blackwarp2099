@@ -13,6 +13,7 @@ color = Color(0.76862746, 0.34509805, 0.18431373, 1)
 script = ExtResource("4_drlwd")
 name = "Drill launcher"
 slot = 1
+family = 2
 cooldown = 0.6
 behaviour = SubResource("Resource_drlbh")
 on_fire = Array[ExtResource("2_drlpd")]([ExtResource("3_drlpr")])

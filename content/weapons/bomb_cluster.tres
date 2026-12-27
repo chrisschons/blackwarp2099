@@ -17,6 +17,7 @@ split_arc = 2.4
 script = ExtResource("5_us6ul")
 name = "Cluster bomb"
 slot = 1
+family = 1
 cooldown = 0.55
 on_fire = Array[ExtResource("3_fyb5f")]([ExtResource("4_piv8g")])
 from = Vector2(10, -4)

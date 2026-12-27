@@ -6,6 +6,8 @@ extends Node
 ## meter. While surging (`Run.surging`): weapons fire their surge numbers (or ×Tune.surge_fire_rate),
 ## specials always release at full charge, the no-proc-chain rule is lifted, and the screen flips to
 ## an ink wash. A surge pickup starts one at once. Combat makes one if the room has none.
+## With Tune.super_attacks on and a bomb or drill held, the same meter and button fire a super attack
+## instead (SuperRecipe, SuperAttack; plans/super-attacks.md).
 
 const CLOSE: float = 120.0  ## a hit from within this counts as close range
 
@@ -15,10 +17,14 @@ var _layer: CanvasLayer
 var _wash: ColorRect
 var _look: float = 0.0  ## the ink wash, fading in and out
 var _was_ready: bool = false
+var _flash: float = 0.0  ## a super's flash of the wash, seconds left
+var _super: SuperAttack
 
 
 func _ready() -> void:
-	Events.kill.connect(func(_s: HitSource, _e: Enemy) -> void: fill(Tune.surge_fill_kill))
+	Events.kill.connect(func(s: HitSource, _e: Enemy) -> void:
+		if s == null or not s.from_super:  # (a super doesn't pay for the next one)
+			fill(Tune.surge_fill_kill))
 	Events.hit.connect(_on_hit)
 	_layer = CanvasLayer.new()
 	_layer.layer = 3  # over the world and the halftone, under the HUD
@@ -34,7 +40,7 @@ func _ready() -> void:
 
 
 func _on_hit(source: HitSource, target: Enemy, info: Dictionary) -> void:
-	if info.get("status", false) or (source != null and source.from_relic):
+	if info.get("status", false) or (source != null and (source.from_relic or source.from_super)):
 		return
 	var p: Player = Combat.current.player if Combat.current != null else null
 	if p != null and p.position.distance_to(target.position) < CLOSE + target.def.radius:
@@ -52,6 +58,35 @@ func ready() -> bool:
 	return Run.surge >= 1.0 and not Run.surging
 
 
+## The surge button at a full meter: the super your summons make, else a Surge.
+func fire() -> void:
+	var recipe: SuperRecipe = SuperRecipe.held()
+	if recipe == null:
+		start()
+		return
+	if Area.peaceful(Combat.current):  # stowed, like the weapons; the meter keeps
+		return
+	if _super == null or not is_instance_valid(_super):
+		_super = SuperAttack.new()
+		_super.name = "SuperAttack"
+		Combat.current.get_parent().add_child(_super)
+	Run.surge = 0.0
+	Combat.current.stop = maxf(Combat.current.stop, Tune.super_freeze)
+	Combat.current.add_shake(6.0)
+	_flash = Tune.super_flash
+	_look = 1.0
+	_super.fire(recipe)
+	Events.super_fired.emit(recipe)
+
+
+## A surge pickup: fills the super's meter, so you choose the moment; without a super, a Surge at once.
+func collect() -> void:
+	if SuperRecipe.held() == null:
+		start()
+	else:
+		Run.surge = 1.0
+
+
 ## Start a Surge (from the meter, or at once from a pickup).
 func start() -> void:
 	if Run.surging:
@@ -67,7 +102,7 @@ func start() -> void:
 func _physics_process(delta: float) -> void:
 	var p: Player = Combat.current.player if Combat.current != null else null
 	if p != null and not p.dead and Input.is_action_just_pressed("surge") and ready():
-		start()
+		fire()
 	if ready() and not _was_ready:
 		Events.surge_ready.emit()
 	_was_ready = ready()
@@ -78,7 +113,8 @@ func _physics_process(delta: float) -> void:
 			Run.surging = false
 			Run.surge = 0.0
 			Events.surge_end.emit()
-	_look = move_toward(_look, 1.0 if Run.surging else 0.0, delta * 4.0)
+	_flash = maxf(0.0, _flash - delta)
+	_look = move_toward(_look, 1.0 if Run.surging or _flash > 0.0 else 0.0, delta * 4.0)
 	_wash.visible = _look > 0.0
 	(_wash.material as ShaderMaterial).set_shader_parameter(&"amount", _look)
 

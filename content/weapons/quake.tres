@@ -8,6 +8,7 @@
 script = ExtResource("3_yhjqj")
 name = "Quake"
 slot = 1
+family = 6
 cooldown = 0.9
 on_fire = Array[ExtResource("1_q3l6j")]([ExtResource("2_ycybv")])
 from = Vector2(10, -4)
