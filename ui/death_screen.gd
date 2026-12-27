@@ -1,9 +1,9 @@
 extends CanvasLayer
-## Autoload `DeathScreen`. When the player dies: the world fades out (a placeholder for Pon's pull-back), then Retry or
-## Return. Either ends the run. Retry reloads this room; Return goes to the main scene. In a wave
-## room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, heavy), so the wave
-## starts over with the same kit. In a dungeon the whole chain is over: Retry (New run) starts a fresh
-## one from dungeon 1.
+## Autoload `DeathScreen`. When the player dies: the world fades out (a placeholder for Pon's
+## pull-back), then Retry or the title screen. Either ends the run. Retry reloads this room. In a
+## wave room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, heavy), so the
+## wave starts over with the same kit. In a dungeon the whole chain is over: Retry (New run) starts a
+## fresh one from dungeon 1.
 ## Pauses the game meanwhile.
 
 const FADE: float = 0.6
@@ -33,7 +33,7 @@ func _ready() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(_title)
 	_box.add_child(_button("Retry", _retry))
-	_box.add_child(_button("Return", _return))
+	_box.add_child(_button("Title screen", _return))
 	Events.player_died.connect(_on_died)
 
 
@@ -78,10 +78,10 @@ func _wave_room() -> bool:
 
 func _return() -> void:
 	_leave()
-	if DungeonRun.active():
+	if DungeonRun.active() and DungeonRun.back_to != "":  # (started from the bench)
 		DungeonRun.give_up()
 		return
-	get_tree().change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	get_tree().change_scene_to_file(TitleScreen.SCENE)
 
 
 func _leave() -> void:

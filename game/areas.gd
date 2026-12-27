@@ -70,13 +70,11 @@ func talking() -> bool:
 	return _talk.is_open()
 
 
-## The scene a new game (or a continue) starts in: the saved room, else the world's start, else
-## its first room. An old save naming a room that's gone lands there too. With no rooms at all
-## (a fresh world) it opens the playground.
-## A dungeon run that was going when you quit goes on first, from the start of its dungeon.
+## Into the world: the saved room, else the world's start, else its first room. An old save naming a
+## room that's gone lands there too. With no rooms at all (a fresh world) it opens the playground.
+## You arrive with full health. A saved dungeon run stays saved.
 func start() -> void:
-	if DungeonRun.resume():
-		get_tree().change_scene_to_packed.call_deferred(DungeonRun.scene())
+	if _going:
 		return
 	DungeonRun.leave()
 	var id: StringName = start_room(world, StringName(Progress.room))
@@ -86,7 +84,7 @@ func start() -> void:
 	var path: String = WorldDef.scene_path(id) if id != &"" else PLAYGROUND
 	if id == &"":
 		push_warning("Areas: the world has no areas yet; opening the playground")
-	get_tree().change_scene_to_file.call_deferred(path)
+	_travel(func() -> Error: return get_tree().change_scene_to_file(path), Callable(), false)
 
 
 ## Where to start: `saved` if the world has it, else the world's start, else its first room, else
@@ -125,12 +123,12 @@ func going() -> bool:
 
 
 ## Fade out, `change` the scene, fade in. `changed` runs once the change is under way: the new area
-## reads Progress during arrival, before scene_changed fires.
-func _travel(change: Callable, changed: Callable) -> void:
+## reads Progress during arrival, before scene_changed fires. Your health comes along if `keep_hp`.
+func _travel(change: Callable, changed: Callable, keep_hp: bool = true) -> void:
 	_going = true
 	Sfx.play(&"travel")
 	var p: Player = _player()
-	var carried_hp: int = p.hp if p != null else -1
+	var carried_hp: int = p.hp if p != null and keep_hp else -1
 	var tree: SceneTree = get_tree()
 	var was_paused: bool = tree.paused
 	tree.paused = true
