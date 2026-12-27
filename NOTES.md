@@ -3119,3 +3119,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Measured on six dummies 70 px away: one bomb 303 damage (was 175), one drill 388 (was 112), the barrage 147. At 200 px: 152 (was 43), 130 (was 68), 147.
 - Try: a run to dungeon 3 or later. Is charge 3 a good start? Is the barrage worth a full meter? Is carpet bombing (two bombs or more) now too strong?
 - Next: the summon organization pass (which types there are, how they combine, what each super does).
+
+## Title screen (2026-12-27)
+
+- The game opens on a title screen: **Explore** (the world, where you left it) and **Dungeon Run** (a new run from dungeon 1). With a run saved, **Continue** comes first and goes back to the start of its dungeon.
+- Exploring keeps the saved run. Dungeon Run asks once before it replaces one. Starting from F8 or the P screen replaces it without asking, as before.
+- The P screen has **Title screen**, and the death screen's Return goes there too.
+- "The Black Warp" is a placeholder name. The scene is `ui/title_screen.tscn`: the art, the tear and the music are set there.
+- Try: start a run, press P, go to the title screen, Explore, then come back and Continue. Next: the final name and title art.

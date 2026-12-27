@@ -182,6 +182,13 @@ func _start_over() -> void:
 	Areas.start()
 
 
+## Saves first. A dungeon run waits there under Continue, from the start of its dungeon.
+func _title_screen() -> void:
+	close()
+	Progress.save_file()
+	get_tree().change_scene_to_file(TitleScreen.SCENE)
+
+
 # ---------------- building it ----------------
 
 func _build() -> void:
@@ -403,7 +410,8 @@ func _build_you(box: VBoxContainer) -> void:
 	resume.text = "Resume"
 	resume.pressed.connect(close)
 	box.add_child(resume)
-	for item: Array in [["New dungeon run", _dungeon_run], ["Respawn", _respawn], ["Save", _save]]:
+	for item: Array in [["New dungeon run", _dungeon_run], ["Respawn", _respawn], ["Save", _save],
+			["Title screen", _title_screen]]:
 		var b: Button = Button.new()
 		b.text = item[0]
 		b.pressed.connect(item[1])
