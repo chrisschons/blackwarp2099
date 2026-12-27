@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## The HUD (autoload `Hud`), top-left, drawn like the JS (combat.js drawHud, abilities.js
 ## drawLoadoutHud, progress.js drawProgressHud): health diamonds; level, ink bar and scrap; the
-## loadout (PRIMARY, SPECIAL with its charge pips, HEAVY); the Surge meter. Shows whenever a room
+## loadout (PRIMARY, HEAVY); how far you can charge; the super's meter; then lists of your summons with
+## their levels and your relics. Shows whenever a room
 ## with a player is running and the room's `show_hud` is on. Also holds the level banner.
 
 const X: float = 16.0
@@ -10,12 +11,17 @@ const TEAL: Color = Color("#35e0c0")
 const PAPER: Color = Color("#ece4d0")
 const FAINT: Color = Color(0.925, 0.894, 0.816, 0.15)
 const LABEL: Color = Color(0.925, 0.894, 0.816, 0.5)
+const HEADING: Color = Color(0.925, 0.894, 0.816, 0.8)
 const SCRAP: Color = Color("#c4582f")
 const SURGE: Color = Color("#a66bff")
 const INK: Color = Color("#0b0a12")
 const PEACE: Color = Color("#9fe0a8")
 const FONT_SIZE: int = 13
 const BAR_W: float = 120.0
+## The lists of summons and relics: text size, line height, and the most relics named.
+const LIST_FONT: int = 17
+const LIST_LINE: float = 23.0
+const RELICS_SHOWN: int = 14
 
 ## The boss bar: its width (share of the screen, at most BOSS_W_MAX), height, gap from the bottom.
 const BOSS_W: float = 0.5
@@ -82,44 +88,74 @@ func _draw_hud() -> void:
 	var special: SpecialSlot = p.special
 	if special != null:
 		var ws: Array[WeaponDef] = special.list()
-		var end_x: float = _row(y, "SPECIAL", _names(ws), special.ready_count() == 0 and special.charge == 0.0)
-		var lit: int = roundi(special.charge * special.charge_limit())
+		_text(Vector2(X, y + 10), "CHARGE", LABEL)
+		var limit: int = special.charge_limit()
+		var lit: int = roundi(special.charge * limit)
 		var col: Color = ws[0].main_color() if not ws.is_empty() and ws[0] != null else PAPER
-		for i: int in special.charge_limit():  # as many as you can charge to
-			var r: Rect2 = Rect2(end_x + 8.0 + i * 9.0, y + 3.0, 7.0, 9.0)
+		for i: int in limit:  # as many as you can charge to
+			var r: Rect2 = Rect2(X + 66.0 + i * 13.0, y + 1.0, 10.0, 11.0)
 			_canvas.draw_rect(r, col if i < lit else FAINT)
 			_canvas.draw_rect(r, INK, false, 1.0)
 		y += 18.0
 	if p.heavy != null and p.heavy.def() != null:
 		_row(y, "HEAVY", p.heavy.def().name)
 		y += 18.0
-	# Relics carried
-	var names: PackedStringArray = []
-	for id: StringName in Run.relics:
-		var r: RelicDef = RelicDef.find(id)
-		if r != null and Run.relics[id] > 0:
-			names.append(r.name if Run.relics[id] == 1 else "%s ×%d" % [r.name, Run.relics[id]])
-	if not names.is_empty():
-		_row(y, "RELICS", "  ".join(names))
-		y += 18.0
-	# Surge: the meter; "R" when it's ready; draining while it runs
-	# (or the super's, with its name: SuperRecipe)
-	var recipe: SuperRecipe = SuperRecipe.held() if not Run.surging else null
-	_text(Vector2(X, y + 10), "SURGE" if recipe == null else "SUPER", LABEL)
+	# The super's meter, with its name (SuperRecipe); "R" when it's ready. (A Surge drains it.)
+	var super_name: String = SuperRecipe.held().title()
+	_text(Vector2(X, y + 10), "SURGE" if Run.surging else "SUPER", LABEL)
 	var full: bool = Run.surge >= 1.0 and not Run.surging
 	var col: Color = SURGE if not full or int(Time.get_ticks_msec() / 150) % 2 == 0 else PAPER
 	_bar(Vector2(X + 66, y + 3), BAR_W, 6.0, Run.surge, col)
 	if full:
-		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "R" if recipe == null else "R  " + recipe.title(), PAPER)
+		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "R  " + super_name, PAPER)
 	elif Run.surging:
 		_text(Vector2(X + 66 + BAR_W + 10, y + 10), "SURGE!", SURGE)
-	elif recipe != null:
-		_text(Vector2(X + 66 + BAR_W + 10, y + 10), recipe.title(), LABEL)
+	else:
+		_text(Vector2(X + 66 + BAR_W + 10, y + 10), super_name, LABEL)
+	y += 18.0
 	# A peaceful room: weapons are stowed (heavies still work)
 	if Area.peaceful(p):
-		y += 18.0
 		_text(Vector2(X, y + 10), "PEACEFUL", PEACE)
+		y += 18.0
+	_lists(y + 14.0, special)
 	_boss_bars(p)
+
+
+## Your summons, one a line with its level (how many copies), then your relics.
+func _lists(y: float, special: SpecialSlot) -> void:
+	if special != null and special.from_run and not Run.specials.is_empty():
+		var level: int = Run.summon_level()
+		var next: int = SpecialSlot.next_step(level, Tune.charge_steps)
+		y = _line(y, "SUMMONS  %d" % level + ("   +1 charge at %d" % next if next > 0 else ""), HEADING)
+		for w: WeaponDef in Run.specials:
+			y = _line(y, "%s  LV %d" % [w.name, Run.copies(w)], w.main_color().lerp(PAPER, 0.35))
+		y += 12.0
+	var relics: PackedStringArray = relic_lines(Run.relics, RELICS_SHOWN)
+	if relics.is_empty():
+		return
+	y = _line(y, "RELICS", HEADING)
+	for line: String in relics:
+		y = _line(y, line, PAPER)
+
+
+## The relics carried, one line each ("Mug  ×2"), `most` at most: the rest are counted on a last line.
+static func relic_lines(relics: Dictionary, most: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for id: StringName in relics:
+		var r: RelicDef = RelicDef.find(id)
+		if r != null and relics[id] > 0:
+			out.append(r.name if relics[id] == 1 else "%s  ×%d" % [r.name, relics[id]])
+	if out.size() > most:
+		var more: int = out.size() - most + 1
+		out.resize(most - 1)
+		out.append("+%d more" % more)
+	return out
+
+
+## A line of a list. Returns where the next one goes.
+func _line(y: float, s: String, color: Color) -> float:
+	_text(Vector2(X, y + LIST_FONT), s, color, LIST_FONT)
+	return y + LIST_LINE
 
 
 ## Bosses (EnemyDef.boss_bar) within reach: a big bar each, fixed near the bottom of the screen,
@@ -153,12 +189,9 @@ func _boss_bars(p: Player) -> void:
 
 
 ## A loadout row: grey label, then the names. Returns where the text ends.
-func _row(y: float, label: String, names: String, dim: bool = false) -> float:
+func _row(y: float, label: String, names: String) -> float:
 	_text(Vector2(X, y + 10), label, LABEL)
-	var col: Color = PAPER
-	if dim:
-		col.a = 0.45
-	return _text(Vector2(X + 66, y + 10), names, col)
+	return _text(Vector2(X + 66, y + 10), names, PAPER)
 
 
 func _names(ws: Array[WeaponDef]) -> String:
@@ -171,10 +204,10 @@ func _names(ws: Array[WeaponDef]) -> String:
 
 
 ## Outlined text at `pos` (baseline). Returns its right edge.
-func _text(pos: Vector2, s: String, color: Color) -> float:
-	_canvas.draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 4, INK)
-	_canvas.draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, color)
-	return pos.x + _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+func _text(pos: Vector2, s: String, color: Color, size: int = FONT_SIZE) -> float:
+	_canvas.draw_string_outline(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, INK)
+	_canvas.draw_string(_font, pos, s, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	return pos.x + _font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 
 
 func _bar(pos: Vector2, w: float, h: float, k: float, color: Color) -> void:

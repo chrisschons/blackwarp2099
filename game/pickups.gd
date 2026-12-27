@@ -7,7 +7,7 @@ extends Node2D
 
 const INK: int = 0
 const SCRAP: int = 1
-const SURGE: int = 2  ## fills the super's meter, or starts a Surge at once
+const SURGE: int = 2  ## the pink star: fills the super's meter
 const RELIC: int = 3  ## a relic (from elites)
 const MAGNET: Array[float] = [300.0, 180.0, 220.0, 220.0]  ## strong pull inside this range, per kind
 const SURGE_COLOR: Color = Color("#ff3f7f")
@@ -50,7 +50,7 @@ func drop_relic(at: Vector2) -> void:
 	_spin.append(0.0)
 
 
-## A surge pickup: a rare drop that fills the super's meter (or starts a Surge at once: Surge.collect).
+## The pink star: a rare drop that fills the super's meter (Surge.collect).
 func drop_surge(at: Vector2) -> void:
 	_kind.append(SURGE)
 	_pos.append(at)

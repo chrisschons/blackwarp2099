@@ -51,7 +51,7 @@ static func super_title(specials: Array[WeaponDef], copies: Array[int]) -> Strin
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if c["class"] == SUPER_CLASS:
 			var recipe: Variant = (load(c["path"]) as Script).call(&"of", specials, copies)
-			return str(recipe.call(&"title")) if recipe != null else "Surge"
+			return str(recipe.call(&"title"))
 	return ""
 
 

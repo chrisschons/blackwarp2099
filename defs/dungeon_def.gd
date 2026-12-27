@@ -82,8 +82,11 @@ const WEAPONS_DIR: String = "res://content/weapons"
 @export_group("Weapons and summons")
 ## What a run starts with. (How many you can hold: Tune.primaries_max, specials_max.)
 @export var start_weapons: Array[WeaponDef] = []
-## How many weapons and summons a guardian offers. You keep one; nothing else gives any.
+## How many weapons and summons a guardian offers. You keep one.
 @export_range(1, 5, 1) var offers: int = 3
+## From this dungeon on, summons come faster: winning the arena offers as many summons too, and one of
+## each set of offers is a summon you already hold, to stack.
+@export_range(1, 10, 1) var summons_from: int = 2
 
 @export_group("Length estimate")
 @export_range(50, 1000, 5, "suffix:px/s") var flight_speed: float = 380.0
@@ -130,6 +133,17 @@ static func draw_offers(from: Array[WeaponDef], n: int, rng: RandomNumberGenerat
 	var out: Array[WeaponDef] = []
 	while out.size() < n and not bag.is_empty():
 		out.append(bag.pop_at(rng.randi_range(0, bag.size() - 1)))
+	return out
+
+
+## The same, but one of them (at random) is a summon you hold. Unchanged if one already is, or you
+## hold none that stacks.
+static func with_a_copy(offers_now: Array[WeaponDef], held: Array[WeaponDef], rng: RandomNumberGenerator) -> Array[WeaponDef]:
+	var stacks: Array[WeaponDef] = held.filter(func(w: WeaponDef) -> bool: return not w.legendary)
+	var out: Array[WeaponDef] = offers_now.duplicate()
+	if out.is_empty() or stacks.is_empty() or out.any(func(w: WeaponDef) -> bool: return stacks.has(w)):
+		return out
+	out[rng.randi_range(0, out.size() - 1)] = stacks[rng.randi_range(0, stacks.size() - 1)]
 	return out
 
 

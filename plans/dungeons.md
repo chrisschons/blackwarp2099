@@ -10,7 +10,7 @@ Status: **DG1–DG4d built and played. DG5 (2026-12-27: joined with the chained 
 
 - **A run is a chain of dungeons.** Each has a new layout. Start one from the title screen (**Dungeon Run**), F8 or the P screen (**New dungeon run**), or with a chosen layout from the bench.
 - **You start fresh** with Crystals and Charge shards (`start_weapons`). Three weapon slots and three summon slots; copies stack. Everything carries into the next dungeon.
-- **Only the guardian gives weapons and summons:** three random ones, you keep one. With full slots you choose what it replaces. Vaults (relics) and the rest room are unchanged.
+- **The guardian gives weapons and summons:** three random ones, you keep one. With full slots you choose what it replaces. **From dungeon 2 (`summons_from`) summons come faster:** winning the arena also leaves three summons to pick one from, once a dungeon, and each set of three always has a copy of a summon you hold, so stacks can grow. Always taking a summon gets you to 9 or more by dungeon 5. Regular enemies never drop any. Vaults (relics) and the rest room are unchanged.
 - **The first fight in a room blocks its passages** with rubble that flies apart when the last enemy dies. After that the room never closes again, even when it fills up on a later visit (`reset_after`). If nothing has died for 45 seconds and only stragglers are left, the passages open anyway.
 - **The way out** is a tear beside the offers: on to the next dungeon, or leave and keep what you carry.
 - **Dying ends the run.** The next starts at dungeon 1; your level stays. **Quitting** keeps the run: **Continue** on the title screen brings you back to the start of the dungeon you were in, same layout.

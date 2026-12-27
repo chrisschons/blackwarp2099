@@ -58,6 +58,54 @@ func test_offers_are_different_and_never_legendary() -> void:
 	assert_int(DungeonDef.draw_offers(pool.slice(0, 2), 3, _rng(1)).size()).is_equal(2)
 
 
+func test_a_copy_of_a_summon_you_hold_is_among_the_offers() -> void:
+	var held: Array[WeaponDef] = [_w("shards"), _w("quake")]
+	var pool: Array[WeaponDef] = [_w("bomb"), _w("spread"), _w("missiles"), _w("helix")]
+	for s: int in 20:
+		var out: Array[WeaponDef] = DungeonDef.with_a_copy(DungeonDef.draw_offers(pool, 3, _rng(s)), held, _rng(s))
+		assert_int(out.size()).is_equal(3)
+		assert_int(out.filter(func(w: WeaponDef) -> bool: return held.has(w)).size()).is_equal(1)
+	var none: Array[WeaponDef] = []
+	assert_array(DungeonDef.with_a_copy(pool, none, _rng(1))).is_equal(pool)
+	assert_array(DungeonDef.with_a_copy(held, held, _rng(1))).is_equal(held)  # already there
+
+
+func _room_of(kind: DungeonRoomDef.Kind) -> int:
+	for i: int in DungeonRun.layout.rooms.size():
+		if DungeonRun.layout.rooms[i].def.kind == kind:
+			return i
+	return -1
+
+
+func test_the_arena_gives_summons_once_from_dungeon_two() -> void:
+	Run.begin([_w("crystals")] as Array[WeaponDef], [_w("shards")] as Array[WeaponDef])
+	DungeonRun._set_dungeon(1)
+	DungeonRun.room = _room_of(DungeonRoomDef.Kind.ARENA)
+	assert_array(DungeonRun.room_offers()).is_empty()
+	DungeonRun._set_dungeon(2)
+	DungeonRun.room = _room_of(DungeonRoomDef.Kind.LONG)
+	assert_array(DungeonRun.room_offers()).is_empty()
+	DungeonRun.room = _room_of(DungeonRoomDef.Kind.ARENA)
+	var out: Array[WeaponDef] = DungeonRun.room_offers()
+	assert_int(out.size()).is_equal(DungeonRun.def.offers)
+	assert_bool(out.all(func(w: WeaponDef) -> bool: return w.slot == WeaponDef.Slot.SPECIAL)).is_true()
+	assert_bool(out.has(_w("shards"))).is_true()
+	DungeonRun.found[DungeonRun.room] = []  # taken: beating it again gives nothing
+	assert_array(DungeonRun.room_offers()).is_empty()
+
+
+func test_always_taking_a_summon_reaches_every_charge_by_dungeon_five() -> void:
+	Run.begin([_w("crystals")] as Array[WeaponDef], [_w("shards")] as Array[WeaponDef])
+	for n: int in range(1, 6):
+		DungeonRun._set_dungeon(n)
+		DungeonRun.room = _room_of(DungeonRoomDef.Kind.ARENA)
+		for offers: Array[WeaponDef] in [DungeonRun.room_offers(), DungeonRun.guardian_offers()]:
+			for w: WeaponDef in offers:
+				if w.slot == WeaponDef.Slot.SPECIAL and Run.take(w) != Run.Took.FULL:
+					break
+	assert_int(Run.summon_level()).is_greater_equal(9)
+
+
 func test_quitting_comes_back_to_the_start_of_the_dungeon_with_the_loadout() -> void:
 	Run.begin([_w("crystals")] as Array[WeaponDef], [_w("shards")] as Array[WeaponDef])
 	Run.take(_w("bomb"))
