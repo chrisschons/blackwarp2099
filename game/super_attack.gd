@@ -18,7 +18,7 @@ const DROP_SPEED: float = 260.0
 const DROP_SLANT: float = 90.0
 ## Ink clouds and black holes stay a while, and one per bomb buried the view: only every so manyth
 ## bomb of that sort leaves one, the rest just blow.
-const CLOUD_EVERY: int = 5
+const CLOUD_EVERY: int = 8
 const MAX_TIME: float = 6.0  ## a drill that never gets out of the view (it moves with you) stops
 
 ## A bomb's outline when it drills in: a stubby bit, facing right.

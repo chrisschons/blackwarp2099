@@ -255,7 +255,7 @@ func test_only_some_ink_bombs_leave_a_cloud() -> void:
 	assert_bool(SuperAttack.leaves_cloud(SuperAttack.bomb_def(_w("bomb"), 1.0, false))).is_false()
 	var plain: ProjectileDef = ink.duplicate()
 	var clouds: int = 0
-	for i: int in 14:
+	for i: int in 24:
 		if SuperAttack.nth_def(ink, plain, i) == ink:
 			clouds += 1
 	assert_int(clouds).is_equal(3)

@@ -54,5 +54,5 @@ Later, if it earns it: secret supers for exact sets, a list of supers found, the
 
 ## Risks
 
-- **Clutter.** If two layers on a full-screen attack are unreadable, drop to one layer first. Ink clouds and black holes already come from only every 5th bomb of that sort, as one from each buried the screen.
+- **Clutter.** If two layers on a full-screen attack are unreadable, drop to one layer first. Ink clouds and black holes already come from only every 8th bomb of that sort, as one from each buried the screen.
 - **Frame rate.** Not measured yet: no GPU where SA1 was built. Record it on the Mac with a size 2 super in a full wave.
