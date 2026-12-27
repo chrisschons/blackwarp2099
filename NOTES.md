@@ -3113,3 +3113,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Urns, crystals, ink sacs, hanging pods and fire pots along the terrain of every dungeon room but the guardian's, more in the entry, vaults and rest room. They give ink and a little of the super's meter. `plans/dungeons.md`, "Breakables".
 - **Try:** start a dungeon run and shoot up the entry; break a fire pot beside other things or enemies.
 - **Next:** survival wave rooms, after Chris has played this. Enemy counts were left alone.
+
+## Title screen (2026-12-27)
+
+- The game opens on a title screen: **Explore** (the world, where you left it) and **Dungeon Run** (a new run from dungeon 1). With a run saved, **Continue** comes first and goes back to the start of its dungeon.
+- Exploring keeps the saved run. Dungeon Run asks once before it replaces one. Starting from F8 or the P screen replaces it without asking, as before.
+- The P screen has **Title screen**, and the death screen's Return goes there too.
+- "The Black Warp" is a placeholder name. The scene is `ui/title_screen.tscn`: the art, the tear and the music are set there.
+- Try: start a run, press P, go to the title screen, Explore, then come back and Continue. Next: the final name and title art.

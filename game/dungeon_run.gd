@@ -87,7 +87,13 @@ func next() -> void:
 	_go_in()
 
 
-## A saved run: at the start of its dungeon again, with its loadout (Areas.start opens `scene()`).
+## The dungeon a saved run is in (0: no run is saved).
+func saved() -> int:
+	var d: Dictionary = Progress.dungeon
+	return maxi(1, int(d.get("number", 1))) if d.get("kit") is Dictionary else 0
+
+
+## A saved run: at the start of its dungeon again, with its loadout (then open `scene()`).
 ## False: there's none.
 func resume() -> bool:
 	var d: Dictionary = Progress.dungeon
@@ -158,6 +164,11 @@ func leave() -> void:
 	if not active():
 		return
 	_forget()
+	set_aside()
+
+
+## Out of the run without forgetting it: `resume` comes back to it (the title screen, as quitting does).
+func set_aside() -> void:
 	layout = null
 	visited = {}
 	reward = []
