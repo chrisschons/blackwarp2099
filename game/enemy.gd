@@ -161,6 +161,11 @@ func confused() -> bool:
 func _tick_statuses(delta: float, combat: Combat) -> void:
 	_ice_guard = maxf(0.0, _ice_guard - delta)
 	_shock_cool = maxf(0.0, _shock_cool - delta)
+	if statuses.is_empty():
+		_status_tick -= delta
+		if _status_tick <= 0.0:
+			_status_tick = 0.25
+		return
 	for id: StringName in statuses.keys():
 		var st: Dictionary = statuses[id]
 		var was: bool = st.t > 0.0
@@ -381,7 +386,7 @@ func _physics_process(delta: float) -> void:
 	_in_water(before)
 	ward = maxf(0.0, ward - delta)
 	if _in_view():
-		queue_redraw()
+		Redraw.once(self)
 
 
 ## Water (plans/complete/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface

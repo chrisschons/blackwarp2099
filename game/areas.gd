@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 		elif Input.is_action_just_pressed("back"):
 			_talk.close()
 		_prompt_alpha = 0.0
-		_bubble.queue_redraw()
+		Redraw.once(_bubble)
 		return
 	var p: Player = _player()
 	var room: Area = Area.current(p) if p != null else null
@@ -199,7 +199,7 @@ func _physics_process(delta: float) -> void:
 		delta / (PROMPT_IN if not now.is_empty() else PROMPT_OUT))
 	if now.is_empty() and _prompt_alpha == 0.0:
 		focus = {}
-	_bubble.queue_redraw()
+	Redraw.once(_bubble)
 	if not now.is_empty() and Input.is_action_just_pressed("use") and get_tree().paused == false:
 		_use(now)
 

@@ -597,7 +597,21 @@ static func _gone(h: Node2D) -> bool:
 	return h is Enemy and not (h as Enemy).alive()
 
 
-func _physics_process(delta: float) -> void:
+## Effects move once per drawn frame, not once per physics tick. Nobody sees the ticks in between, and in
+## a slow frame the engine runs up to 8 ticks to catch up: stepping them all then made it slower still.
+## A long frame goes in pieces of STEP_MAX, so nothing skips through a wall; past STEPS_MAX of them the
+## effects just run late.
+const STEP_MAX: float = 1.0 / 30.0
+const STEPS_MAX: int = 2
+
+
+func _process(delta: float) -> void:
+	var n: int = clampi(ceili(delta / STEP_MAX - 0.01), 1, STEPS_MAX)
+	for i: int in n:
+		step(minf(delta / n, STEP_MAX))
+
+
+func step(delta: float) -> void:
 	_t += delta
 	if not _solids_looked and not Engine.is_editor_hint():
 		_solids_looked = true
@@ -888,7 +902,8 @@ static func step_particle(q: Dictionary, L: EffectLayer, delta: float, t: float,
 				tr.resize(L.ghosts)
 			q.trail = tr
 	var from: Vector2 = q.p
-	var to: Vector2 = from + (v + L.drift + wind_push(from, L.wind, t, wind)) * delta
+	var push: Vector2 = wind_push(from, L.wind, t, wind) if L.wind > 0.0 else Vector2.ZERO
+	var to: Vector2 = from + (v + L.drift + push) * delta
 	if q.has("wave_axis"):  # the sway: moved by how much the offset changed this step
 		q.age += delta
 		var off: float = wave_offset(q.age, L.wave_amplitude, L.wave_grow, L.wave_frequency, q.wave_phase)

@@ -241,7 +241,7 @@ func _blow_behind(d: Dictionary) -> void:
 func _physics_process(delta: float) -> void:
 	if not busy():
 		return
-	queue_redraw()
+	Redraw.once(self)
 	if Combat.current == null or Combat.frozen():
 		return
 	if Combat.current.player.dead:

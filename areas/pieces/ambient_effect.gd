@@ -219,11 +219,11 @@ func _physics_process(delta: float) -> void:
 	_landed.clear()
 	if _group != null:
 		Fx.feed_group(_group.material, get_viewport(), _t)
-		_drawer.queue_redraw()
+		Redraw.once(_drawer)
 	else:
 		if _refract != null:
 			Fx.feed_group(_refract, get_viewport(), _t)
-		queue_redraw()
+		Redraw.once(self)
 
 
 ## Eases `rain` toward the area's and rewrites the effect copy when it has moved enough.

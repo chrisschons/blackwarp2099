@@ -42,7 +42,7 @@ func _source(r: RelicDef) -> HitSource:
 
 
 func _physics_process(delta: float) -> void:
-	queue_redraw()
+	Redraw.once(self)
 	var combat: Combat = Combat.current
 	if combat == null or Combat.frozen() or combat.player.dead:
 		return

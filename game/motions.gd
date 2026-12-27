@@ -50,13 +50,34 @@ static func jitter(e: Enemy, amount: float, delta: float) -> void:
 
 ## Keep a little apart from others of its own kind.
 static func separate(e: Enemy, others: Array[Enemy], within: float, push: float, delta: float) -> void:
-	for o: Enemy in others:
-		if o == e or o.def != e.def or not o.alive():
+	for o: Enemy in _kin(e, others):
+		if o == e or not o.alive():
 			continue
 		var away: Vector2 = e.position - o.position
 		var od: float = away.length()
 		if od > 0.0 and od < within:
 			e.vel += away / od * push * delta
+
+
+static var _kinds: Dictionary = {}  ## EnemyDef → the enemies of that kind, sorted out once a tick
+static var _kinds_of: Array[Enemy] = []
+static var _kinds_tick: int = -1
+static var _kinds_size: int = -1
+
+
+## The ones of its own kind in `others` (it too). A crowd each looking through the whole crowd added up.
+static func _kin(e: Enemy, others: Array[Enemy]) -> Array[Enemy]:
+	var tick: int = Engine.get_physics_frames()
+	if tick != _kinds_tick or others.size() != _kinds_size or not is_same(others, _kinds_of):
+		_kinds_tick = tick
+		_kinds_size = others.size()
+		_kinds_of = others
+		_kinds.clear()
+		for o: Enemy in others:
+			if not _kinds.has(o.def):
+				_kinds[o.def] = [] as Array[Enemy]
+			(_kinds[o.def] as Array[Enemy]).append(o)
+	return _kinds.get(e.def, [] as Array[Enemy])
 
 
 ## Never faster than k × speed.

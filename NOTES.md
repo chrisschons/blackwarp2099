@@ -3121,3 +3121,21 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - The P screen has **Title screen**, and the death screen's Return goes there too.
 - "The Black Warp" is a placeholder name. The scene is `ui/title_screen.tscn`: the art, the tear and the music are set there.
 - Try: start a run, press P, go to the title screen, Explore, then come back and Continue. Next: the final name and title art.
+
+## Busy fights: slowdowns, and white shots with a pink edge (2026-12-27)
+
+**What was slow** (from `reports/hitches.log` on Chris's Mac, then `tools/perf_bench`): not the GPU and not the bullets, which were already pooled (packed arrays). The slow frames came with blasts, even in an empty entry room, and it fed itself: physics runs 120 times a second, a late frame runs up to 8 ticks to catch up, and each tick stepped every effect particle **and redrew everything**, because the engine draws what a tick marked with `queue_redraw()` before the next tick.
+
+**What changed**
+
+- **`Redraw.once(item)`** (`game/redraw.gd`): in `_physics_process`, use it instead of `queue_redraw()`. Drawn once a frame. In `_process`, `queue_redraw()` is still right.
+- **Effects step once a frame** (`Fx._process` → `Fx.step`), and so does filling the shots' MultiMesh.
+- **Catching up stops at 4 ticks a frame** (was 8; `project.godot`). Under 30 fps the game slows down instead of stuttering.
+- Enemy shots that only fly straight take a short path; enemies look for their own kind in a list made once a tick.
+- **Pinwheel and phantom shots are white with a pink outline:** `outline` and `outline_color` on ProjectileDef, for any plain dot. The hit size is the same.
+
+**Measured** on the cloud machine (no graphics card, so script and drawing calls only), a frame at 60 fps with 30 blasts a second: 40 enemies 17.9 → 9.3 ms, 80 enemies 26.3 → 13.6 ms (16.7 is the limit). 40 breakables add about 0.3 ms.
+
+**Again:** `godot --headless --fixed-fps 60 res://tools/perf_bench/perf_bench.tscn -- foes=80 blasts=30 breakables=40 low=1` (settings at the top of `perf_bench.gd`).
+
+**To try:** a full charge of bombs into a wall, then a full arena. If it still slows, `reports/hitches.log` has the frames. Next if needed: drawing and stepping the particles, about 5 ms of those frames.

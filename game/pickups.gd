@@ -110,7 +110,7 @@ func _physics_process(delta: float) -> void:
 			_remove(i)
 			continue
 		i += 1
-	queue_redraw()
+	Redraw.once(self)
 
 
 func _collect(kind: int) -> void:

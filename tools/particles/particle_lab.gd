@@ -485,7 +485,7 @@ func _set_paused(value: bool) -> void:
 	if is_instance_valid(_weapon_preview):
 		_weapon_preview.set_physics_process(not value)
 	if is_instance_valid(_fx):
-		_fx.set_physics_process(not value)
+		_fx.set_process(not value)
 	if _flipbook.visible and _is_flipbook():
 		if value:
 			_flipbook.pause()

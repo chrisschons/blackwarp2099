@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 			_burn(combat, delta)
 		_effects(combat, delta)
 	if _seen:
-		queue_redraw()
+		Redraw.once(self)
 
 
 func _changed(combat: Combat) -> void:

@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 	wobble = wobble * exp(-delta * 14.0) if wobble > 0.05 else 0.0
 	var hurt: bool = flash > 0.0 or wobble > 0.0 or not statuses.is_empty()
 	if hurt or _shown_hurt:  # (once more after, to settle)
-		queue_redraw()
+		Redraw.once(self)
 	_shown_hurt = hurt
 
 

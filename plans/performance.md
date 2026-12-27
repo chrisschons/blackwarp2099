@@ -4,6 +4,8 @@ Order: **later**, not urgent. Before release, or sooner if fast motion at 120 FP
 
 **Before you start:** read `AGENTS.md` (coding rules) and this file. Write one `NOTES.md` entry and make one git commit. Stop for review at the end.
 
+**Done 2026-12-27:** slowdowns in busy fights, which were the CPU (everything redrawn every physics tick, effects stepped every tick): see `NOTES.md`, "Busy fights: slowdowns". The fullscreen 120 FPS goal below is still open.
+
 ## Why
 
 Fullscreen on macOS jittered while moving; windowed (maximised or any size) was smooth. Tests on 2026-11-24:

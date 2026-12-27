@@ -322,7 +322,7 @@ func _open_exit(at: Vector2) -> void:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	_title = maxf(0.0, _title - delta)
-	_hud.queue_redraw()
+	Redraw.once(_hud)
 	if _t >= WAIT and not _waiting.is_empty():
 		for i: int in _waiting.size():
 			if is_instance_valid(_waiting[i]):

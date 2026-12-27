@@ -98,7 +98,7 @@ func _forget_gone(ws: Array[WeaponDef]) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	queue_redraw()
+	Redraw.once(self)
 	if Combat.frozen():
 		return
 	var ws: Array[WeaponDef] = list()

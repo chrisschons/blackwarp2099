@@ -42,7 +42,7 @@ static func makes_bees(hit_by: HitSource, axe: HitSource) -> bool:
 func tick(slot: PrimarySlot, w: WeaponDef, st: Dictionary, held: bool, delta: float) -> void:
 	var combat: Combat = Combat.current
 	_listen(slot, w, st)
-	_overlay(w, slot, st).queue_redraw()
+	Redraw.once(_overlay(w, slot, st))
 	slot.plain_tick(w, st, held, delta)
 	var src: HitSource = _bee_source(w, st)
 	var bees: int = 0

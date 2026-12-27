@@ -126,8 +126,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if waiting:
 		return
-	queue_redraw()
-	_edge.queue_redraw()
+	Redraw.once(self)
+	Redraw.once(_edge)
 	if done:
 		if not all_clear and alive_count() == 0:
 			all_clear = true
