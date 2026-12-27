@@ -81,34 +81,46 @@ const DEFAULT_PARALLAX: float = 6.0
 @export var blast_shake: bool = false
 
 @export_group("Surge")
+## Surge is out of the game for now: the button only fires supers. On: the rare pink star starts one
+## at once (an occasional power-up). Off: the star fills the super's meter.
+@export var surge_pickup: bool = false
 ## How long a Surge lasts.
 @export_range(1, 20, 0.5, "suffix:s") var surge_time: float = 6.0
-## What fills the meter (1 = full): a kill, an ink drop, a hit from close range (within 120).
+## What fills the super's meter (1 = full): a kill, an ink drop, a hit from close range (within 120).
 @export_range(0, 1, 0.005) var surge_fill_kill: float = 0.05
 @export_range(0, 1, 0.005) var surge_fill_ink: float = 0.01
 @export_range(0, 1, 0.001) var surge_fill_close_hit: float = 0.004
 ## Weapons without their own surge numbers fire this much faster while surging.
 @export_range(1, 10, 0.5) var surge_fire_rate: float = 3.0
-## Chance a kill drops a surge pickup (starts a Surge at once).
+## Chance a kill drops the pink star (see surge_pickup).
 @export_range(0, 1, 0.005) var surge_drop: float = 0.01
 
 @export_group("Super")
-## The surge button fires a super made from the bombs and drills you hold (plans/super-attacks.md).
-## Off, or with neither held: it's Surge.
-@export var super_attacks: bool = true
 ## All of a super's damage × this.
-@export_range(0.1, 10, 0.1) var super_damage: float = 2.0
+@export_range(0.1, 10, 0.1) var super_damage: float = 3.5
 ## Each summon level above 1 adds this share of damage.
 @export_range(0, 1, 0.01) var super_damage_per_level: float = 0.1
 ## Everything holds this long as a super fires, and the ink wash flashes this long.
 @export_range(0, 0.5, 0.01, "suffix:s") var super_freeze: float = 0.12
 @export_range(0, 1, 0.01, "suffix:s") var super_flash: float = 0.15
+## Crystal barrage (the default, with no bomb or drill held): crystals in the ring, the gap between
+## them, and each one's damage.
+@export_range(1, 24, 1) var super_crystals: int = 6
+@export_range(0, 0.3, 0.005, "suffix:s") var super_crystal_every: float = 0.035
+@export_range(0, 200, 0.5) var super_crystal_damage: float = 7.0
+## Its size and how long a crystal lasts at summon level 1, and what each level adds, until
+## `super_crystal_level_max`.
+@export_range(1, 60, 0.5, "suffix:px") var super_crystal_radius: float = 12.0
+@export_range(0, 10, 0.25, "suffix:px") var super_crystal_radius_per_level: float = 1.75
+@export_range(0.05, 3, 0.01, "suffix:s") var super_crystal_life: float = 0.3
+@export_range(0, 0.5, 0.005, "suffix:s") var super_crystal_life_per_level: float = 0.04
+@export_range(1, 30, 1) var super_crystal_level_max: int = 10
 ## Bombing run: bombs in one pass, at size 1 / size 2 (which makes two passes), and the gap between them.
-@export_range(1, 40, 1) var super_bombs: int = 10
-@export_range(1, 40, 1) var super_bombs_big: int = 14
-@export_range(0.01, 0.5, 0.005, "suffix:s") var super_bomb_every: float = 0.06
+@export_range(1, 40, 1) var super_bombs: int = 16
+@export_range(1, 40, 1) var super_bombs_big: int = 20
+@export_range(0.01, 0.5, 0.005, "suffix:s") var super_bomb_every: float = 0.045
 ## Giant drill: half its height, its speed, and its damage on touching an enemy and every 0.1 s after.
-@export_range(10, 200, 1, "suffix:px") var super_drill_radius: float = 42.0
+@export_range(10, 200, 1, "suffix:px") var super_drill_radius: float = 60.0
 @export_range(100, 3000, 10, "suffix:px/s") var super_drill_speed: float = 900.0
 @export_range(0, 100, 0.5) var super_drill_hit: float = 8.0
 @export_range(0, 50, 0.5) var super_drill_grind: float = 3.0
@@ -132,11 +144,10 @@ const DEFAULT_PARALLAX: float = 6.0
 ## A right mouse hold that lets go for less than this is still held (a lightly held button bounces
 ## up for a moment and let a charged special go). The keys and pad let go at once.
 @export_range(0, 0.3, 0.01, "suffix:s") var mouse_release_grace: float = 0.08
-## How far you can charge follows how many summons you hold, copies included: 5 copies, 5 charges
-## (at most 7). Off: always 7.
-@export var charge_from_copies: bool = true
-## Added to that limit (if a run's start feels flat, 1 or 2).
-@export_range(0, 6, 1) var charge_extra: int = 0
+## How far you can charge: this many charges, and one more at each of these totals of summons held,
+## copies included (7 at most).
+@export_range(1, 7, 1) var charge_base: int = 3
+@export var charge_steps: Array[int] = [3, 6, 9]
 ## Speed while charging (1 = full speed).
 @export_range(0, 1, 0.05) var charge_slow: float = 0.5
 

@@ -70,10 +70,19 @@ static func is_full(c: float) -> bool:
 	return c >= 1.0
 
 
-## How many charges a full charge is: as many as the summons held, copies included (the summon
-## level), at least 1 and at most 7.
-static func limit_for(level: int, extra: int) -> int:
-	return clampi(level + extra, 1, RING_ORBS)
+## How many charges a full charge is: `base`, and one more for each of `steps` that the summons held
+## (copies included: the summon level) have reached. At most 7.
+static func limit_for(level: int, base: int, steps: Array[int]) -> int:
+	return clampi(base + steps.filter(func(at: int) -> bool: return level >= at).size(), 1, RING_ORBS)
+
+
+## The summon level the next charge comes at (0: there are no more).
+static func next_step(level: int, steps: Array[int]) -> int:
+	var next: int = 0
+	for at: int in steps:
+		if at > level and (next == 0 or at < next):
+			next = at
+	return next
 
 
 ## The strength a release at charge `c` has under that limit, as the share of 7 charges that the
@@ -84,7 +93,7 @@ static func strength(c: float, limit: int) -> float:
 
 ## The limit now. The playground's and the Workshop's slots always go to 7.
 func charge_limit() -> int:
-	return limit_for(Run.summon_level(), Tune.charge_extra) if from_run and Tune.charge_from_copies else RING_ORBS
+	return limit_for(Run.summon_level(), Tune.charge_base, Tune.charge_steps) if from_run else RING_ORBS
 
 
 ## A special that's been swapped out: forget its cooldown and whatever it had going.
