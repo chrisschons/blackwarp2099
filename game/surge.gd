@@ -1,13 +1,15 @@
 class_name Surge
 extends Node
-## Surge: a few seconds of being completely juiced (docs/design/attacks.md; never built in the JS).
-## A meter (`Run.surge`, 0 to 1) fills from kills, ink and close-range hits; at full, `surge` starts
-## it: Tune.surge_time seconds (longer with the surge_time relic stat), then a hard stop and an empty
+## The super's meter and button. The meter (`Run.surge`, 0 to 1) fills from kills, ink and close-range
+## hits; at full, `surge` fires the super your summons make (SuperRecipe, SuperAttack;
+## plans/super-attacks.md).
+##
+## And Surge itself, which nothing starts now but the Workshop, the playground and, with
+## Tune.surge_pickup on, the pink star (`start`): a few seconds of being completely juiced, for
+## Tune.surge_time seconds (longer with the surge_time relic stat), then a hard stop and an empty
 ## meter. While surging (`Run.surging`): weapons fire their surge numbers (or ×Tune.surge_fire_rate),
 ## specials always release at full charge, the no-proc-chain rule is lifted, and the screen flips to
-## an ink wash. A surge pickup starts one at once. Combat makes one if the room has none.
-## With Tune.super_attacks on and a bomb or drill held, the same meter and button fire a super attack
-## instead (SuperRecipe, SuperAttack; plans/super-attacks.md).
+## an ink wash. Combat makes one of these if the room has none.
 
 const CLOSE: float = 120.0  ## a hit from within this counts as close range
 
@@ -58,12 +60,9 @@ func ready() -> bool:
 	return Run.surge >= 1.0 and not Run.surging
 
 
-## The surge button at a full meter: the super your summons make, else a Surge.
+## The button at a full meter: the super your summons make.
 func fire() -> void:
 	var recipe: SuperRecipe = SuperRecipe.held()
-	if recipe == null:
-		start()
-		return
 	if Area.peaceful(Combat.current):  # stowed, like the weapons; the meter keeps
 		return
 	if _super == null or not is_instance_valid(_super):
@@ -79,15 +78,15 @@ func fire() -> void:
 	Events.super_fired.emit(recipe)
 
 
-## A surge pickup: fills the super's meter, so you choose the moment; without a super, a Surge at once.
+## The pink star: fills the super's meter, so you choose the moment (Tune.surge_pickup: a Surge at once).
 func collect() -> void:
-	if SuperRecipe.held() == null:
+	if Tune.surge_pickup:
 		start()
 	else:
 		Run.surge = 1.0
 
 
-## Start a Surge (from the meter, or at once from a pickup).
+## Start a Surge.
 func start() -> void:
 	if Run.surging:
 		return

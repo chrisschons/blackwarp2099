@@ -3,7 +3,8 @@ extends Node2D
 ## Super attacks going on (plans/super-attacks.md): Surge fires them at a full meter, SuperRecipe says
 ## which. The bombing run drops the bombs you hold across the view; the giant drill crosses it at your
 ## height, grinding what it meets. Each takes on the other's effect when you hold both: bombs drill in
-## before they blow, the drill leaves explosions behind it.
+## before they blow, the drill leaves explosions behind it. With neither held, the crystal barrage
+## bursts out round you and breaks shields.
 
 const PROC: float = 0.2  ## a super hits a lot: each hit sets off relics this strongly
 const TICK: float = 0.1
@@ -23,6 +24,11 @@ const MAX_TIME: float = 6.0  ## a drill that never gets out of the view (it move
 ## A bomb's outline when it drills in: a stubby bit, facing right.
 const BIT: PackedVector2Array = [Vector2(16, 0), Vector2(3, 8), Vector2(-9, 6), Vector2(-9, -6), Vector2(3, -8)]
 
+const CRYSTAL: ProjectileDef = preload("res://content/projectiles/super_crystal.tres")
+## The crystals start this far out from you.
+const CRYSTAL_FROM: float = 22.0
+
+var _crystals: Array[Dictionary] = []  ## { t, angle, def, source }: crystals still to go
 var _drops: Array[Dictionary] = []  ## { t, u, side, down, def, source }: bombs still to drop
 var _drills: Array[Dictionary] = []  ## { wait, side, down, ... }: see _add_drill
 
@@ -33,7 +39,7 @@ func _enter_tree() -> void:
 
 
 func busy() -> bool:
-	return not _drops.is_empty() or not _drills.is_empty()
+	return not _drops.is_empty() or not _drills.is_empty() or not _crystals.is_empty()
 
 
 func fire(r: SuperRecipe) -> void:
@@ -51,6 +57,8 @@ func fire(r: SuperRecipe) -> void:
 			_add_drill(r, side, down, 0.0)
 			if r.size > 1:  # the second comes back the other way
 				_add_drill(r, -side, down, 0.55)
+		_:
+			_barrage(r)
 
 
 ## The view's half width and height along `axis`.
@@ -168,6 +176,40 @@ func _solid() -> Callable:
 	return room.solids.has_point_fast
 
 
+# ---------------- the crystal barrage ----------------
+
+## The crystal at this summon level: each level makes it bigger and last longer.
+static func crystal_def(level: int, power: float) -> ProjectileDef:
+	var d: ProjectileDef = CRYSTAL.duplicate()
+	var more: int = clampi(level, 1, Tune.super_crystal_level_max) - 1
+	d.radius = Tune.super_crystal_radius + Tune.super_crystal_radius_per_level * more
+	d.life = Tune.super_crystal_life + Tune.super_crystal_life_per_level * more
+	d.damage = Tune.super_crystal_damage * power
+	var k: float = d.radius / CRYSTAL.radius  # (its outline is drawn for the file's radius)
+	d.look = Transform2D.IDENTITY.scaled(Vector2(k, k)) * CRYSTAL.look
+	return d
+
+
+## A ring of them, one after another, the first at the nearest enemy (or the way you face).
+func _barrage(r: SuperRecipe) -> void:
+	var p: Player = Combat.current.player
+	var def: ProjectileDef = crystal_def(r.level, r.power())
+	var source: HitSource = _source(null)
+	source.heavy = true  # (it breaks shields)
+	var near: Enemy = Combat.current.nearest_enemy(p.position, def.speed * def.life + CRYSTAL_FROM)
+	var first: float = (near.position - p.position).angle() if near != null else (0.0 if p.face > 0.0 else PI)
+	for i: int in Tune.super_crystals:
+		_crystals.append({ "t": i * Tune.super_crystal_every, "def": def, "source": source,
+			"angle": first + TAU * i / Tune.super_crystals })
+
+
+func _send_crystal(d: Dictionary) -> void:
+	var out: Vector2 = Vector2.from_angle(d.angle)
+	var def: ProjectileDef = d.def
+	Combat.current.bullets.add(def, Combat.current.player.position + out * CRYSTAL_FROM, out * def.speed,
+		null, d.source)
+
+
 # ---------------- the giant drill ----------------
 
 func _add_drill(r: SuperRecipe, side: Vector2, down: Vector2, wait: float) -> void:
@@ -245,9 +287,15 @@ func _physics_process(delta: float) -> void:
 	if Combat.current == null or Combat.frozen():
 		return
 	if Combat.current.player.dead:
+		_crystals.clear()
 		_drops.clear()
 		_drills.clear()
 		return
+	for d: Dictionary in _crystals:
+		d.t -= delta
+		if d.t <= 0.0:
+			_send_crystal(d)
+	_crystals = _crystals.filter(func(d: Dictionary) -> bool: return d.t > 0.0)
 	for d: Dictionary in _drops:
 		d.t -= delta
 		if d.t <= 0.0:

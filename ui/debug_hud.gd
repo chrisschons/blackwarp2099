@@ -1,7 +1,7 @@
 extends Label
 ## Top-left readout: FPS, bullets, enemies. F2: the bullet stress test (2,000 bullets at once).
 ## F6: the spark stress test (500 sparks at once).
-## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the Surge meter. F3: halftone on/off. F4: reset progress
+## F1: show or hide this readout (hidden at start). Hitches (frames over 25 ms): HitchLog. F7: fill the super's meter. F3: halftone on/off. F4: reset progress
 ## (level 1, no ink or scrap). Environment (debug builds): 1 / 2 / 3 hold day / sunset / night,
 ## 4 / 5 adjust rain, 6 / 7 adjust wind, 0 restores the clock and weather, 9 starts the next
 ## weather, 8 skips a phase, Shift+8 toggles 10× weather speed.
@@ -78,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var w: Water = Water.at(get_tree(), at.x)
 		if w != null:
 			w.poke(w.to_local(at).x, WATER_POKE * (-1.0 if k.shift_pressed else 1.0))
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the Surge meter
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F7:  # fill the super's meter
 		Run.surge = 1.0
 	if k != null and k.pressed and OS.is_debug_build():
 		_weather_key(k)

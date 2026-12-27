@@ -15,6 +15,8 @@ const EXIT_AFTER: float = 2.5
 ## The way out opens this far to the side of the offers.
 const EXIT_ASIDE: float = 900.0
 const OFFER_GAP: float = 210.0
+## Open air each summon in a fight room needs round it.
+const OFFER_ROOM: float = 45.0
 ## No more are coming and nothing has been killed for this long: the passages open anyway, so one
 ## stuck out of reach can't keep you in.
 const STUCK_AFTER: float = 45.0
@@ -99,6 +101,7 @@ func _hazards() -> void:
 ## a moment ago (DungeonRun.refill). The first time, the passages are blocked until it's won; after
 ## that you come and go as you like.
 func _fight() -> void:
+	_lay_out_found()
 	DungeonRun.refill()
 	if DungeonRun.is_down():
 		return
@@ -126,6 +129,10 @@ func _cleared() -> void:
 	DungeonRun.set_down()
 	Events.room_cleared.emit()
 	_free()
+	var summons: Array[WeaponDef] = DungeonRun.room_offers()
+	if not summons.is_empty() and not Combat.current.player.dead:
+		DungeonRun.found[DungeonRun.room] = summons
+		_lay_out_found()
 
 
 ## Block the passages once you're well inside, if `still` says so by then.
@@ -209,7 +216,7 @@ func _guardian() -> void:
 	if at.is_empty() or DungeonRun.def.guardians.is_empty():
 		return
 	if DungeonRun.is_down():
-		_lay_out(at[0])
+		_lay_out(DungeonRun.reward, at[0])
 		_open_exit(at[0])
 		return
 	_boss = _put(DungeonFill.guardian(DungeonRun.def, DungeonRun.layout), at[0], DungeonRun.def.guardian_health)
@@ -229,21 +236,39 @@ func _won() -> void:
 	if combat.player.dead:
 		return
 	combat.player.hp = combat.player.max_hp
-	DungeonRun.reward = DungeonDef.draw_offers(DungeonDef.pool(), DungeonRun.def.offers,
-		DungeonLayout.stream(DungeonRun.layout.run_seed, "reward:%d" % DungeonRun.number))
+	DungeonRun.reward = DungeonRun.guardian_offers()
 	var at: Vector2 = spots(DungeonSpot.Kind.BOSS)[0]
 	await get_tree().create_timer(EXIT_AFTER, false).timeout  # (its body breaks up there first)
-	_lay_out(at)
+	_lay_out(DungeonRun.reward, at)
 	_open_exit(at)
 
 
-# ---------------- its offers ----------------
+# ---------------- offers ----------------
 
-## What the guardian left, in a row round `at`.
-func _lay_out(at: Vector2) -> void:
-	var left: Array[WeaponDef] = DungeonRun.reward
+## What a guardian or a fight left, in a row round `at`.
+func _lay_out(left: Array[WeaponDef], at: Vector2) -> void:
 	for i: int in left.size():
-		_put_down(left[i], 1, at + Vector2((i - (left.size() - 1) / 2.0) * OFFER_GAP, 0.0), true)
+		_put_down(left[i], 1, at + _in_row(i, left.size()), true)
+
+
+static func _in_row(i: int, n: int) -> Vector2:
+	return Vector2((i - (n - 1) / 2.0) * OFFER_GAP, 0.0)
+
+
+## The summons this room's fight left, at the enemy spot nearest you with open air for all of them.
+func _lay_out_found() -> void:
+	var left: Array[WeaponDef] = []
+	left.assign(DungeonRun.found.get(DungeonRun.room, []))
+	if left.is_empty():
+		return
+	var from: Vector2 = Combat.current.player.position
+	var best: Vector2 = Vector2.INF
+	for at: Vector2 in spots(DungeonSpot.Kind.FOE):
+		var open: bool = range(left.size()).all(func(i: int) -> bool:
+			return _area.solids.push_out(at + _in_row(i, left.size()), OFFER_ROOM).is_equal_approx(at + _in_row(i, left.size())))
+		if open and (best == Vector2.INF or at.distance_to(from) < best.distance_to(from)):
+			best = at
+	_lay_out(left, best if best != Vector2.INF else _area.solids.push_out(from, OFFER_ROOM))
 
 
 func _put_down(w: WeaponDef, n: int, at: Vector2, fresh: bool) -> void:
@@ -257,8 +282,8 @@ func _put_down(w: WeaponDef, n: int, at: Vector2, fresh: bool) -> void:
 	_area.add_child(o)
 
 
-## One was taken: the guardian's others go, what you gave up stays here till you leave the room, and
-## the run is kept from the next dungeon on (so quitting now doesn't lose it).
+## One was taken: the others go, and what you gave up stays here till you leave the room. After a
+## guardian the run is kept from the next dungeon on (so quitting now doesn't lose it).
 func _on_taken(o: DungeonOffer, dropped: WeaponDef, n: int) -> void:
 	Sfx.play(&"ui_select")
 	for x: DungeonOffer in _offers.duplicate():
@@ -266,11 +291,14 @@ func _on_taken(o: DungeonOffer, dropped: WeaponDef, n: int) -> void:
 			Combat.current.fx.sparks(x.global_position, x.weapon.main_color(), 14 if x == o else 6, 0.7)
 			_offers.erase(x)
 			x.queue_free()
-	if o.fresh:
+	if o.fresh and _kind == DungeonRoomDef.Kind.GUARDIAN:
 		DungeonRun.reward = []
+	elif o.fresh:
+		DungeonRun.found[DungeonRun.room] = []
 	if dropped != null:
 		_put_down(dropped, n, o.position, false)
-	DungeonRun.checkpoint(DungeonRun.number + 1, -1)
+	if _kind == DungeonRoomDef.Kind.GUARDIAN:
+		DungeonRun.checkpoint(DungeonRun.number + 1, -1)
 
 
 # ---------------- the passages and the way out ----------------
@@ -337,10 +365,15 @@ func _status() -> String:
 			return "Beat the guardian"
 		return ("Take one, then the way out" if not DungeonRun.reward.is_empty() else "The way out is open") if _exit != null else ""
 	if not _fighting:
-		return ""
+		return "Take a summon" if _summons_left() else ""
 	if _waves.all_clear:
 		return "%d left" % _alive().size()
 	return "Clear the room"
+
+
+## Are there summons here from the fight you won?
+func _summons_left() -> bool:
+	return _kind != DungeonRoomDef.Kind.GUARDIAN and _offers.any(func(o: DungeonOffer) -> bool: return o.fresh)
 
 
 func _draw_hud() -> void:
@@ -352,22 +385,31 @@ func _draw_hud() -> void:
 	_text("DUNGEON %d%s" % [DungeonRun.number, "  ·  " + status if status != "" else ""], Vector2(w / 2.0, 34.0), 18, Color("#ece4d0"))
 	if _title > 0.0:
 		_text("DUNGEON %d" % DungeonRun.number, Vector2(w / 2.0, _hud.size.y * 0.3), 64, Color(Color("#ece4d0"), minf(1.0, _title / 0.6)))
-	if not _fighting or not _waves.all_clear:
+	if not _fighting:
+		if _summons_left():
+			for o: DungeonOffer in _offers:
+				_point_at(o.global_position, o.weapon.main_color())
+		return
+	if not _waves.all_clear:
 		return
 	var left: Array[Enemy] = _alive()
 	if left.size() > POINT_AT:
 		return
-	var ct: Transform2D = get_viewport().get_canvas_transform()
 	for e: Enemy in left:
-		var mark: Dictionary = WaveSpawner.edge_mark(ct * e.global_position, _hud.size, 26.0)
-		if mark.is_empty():
-			continue
-		var out: Vector2 = mark.out
-		var tip: PackedVector2Array = [mark.at + out * 14.0, mark.at - out * 8.0 + mark.along * 13.0,
-			mark.at - out * 8.0 - mark.along * 13.0]
-		_hud.draw_colored_polygon(tip, e.def.color)
-		tip.append(tip[0])
-		_hud.draw_polyline(tip, Fx.INK, 3.0)
+		_point_at(e.global_position, e.def.color)
+
+
+## An arrow at the screen's edge toward `at`, while it's off screen.
+func _point_at(at: Vector2, color: Color) -> void:
+	var mark: Dictionary = WaveSpawner.edge_mark(get_viewport().get_canvas_transform() * at, _hud.size, 26.0)
+	if mark.is_empty():
+		return
+	var out: Vector2 = mark.out
+	var tip: PackedVector2Array = [mark.at + out * 14.0, mark.at - out * 8.0 + mark.along * 13.0,
+		mark.at - out * 8.0 - mark.along * 13.0]
+	_hud.draw_colored_polygon(tip, color)
+	tip.append(tip[0])
+	_hud.draw_polyline(tip, Fx.INK, 3.0)
 
 
 func _text(line: String, at: Vector2, size: int, color: Color) -> void:

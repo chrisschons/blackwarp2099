@@ -68,9 +68,29 @@ func test_sizes() -> void:
 	assert_array([1, 2, 3, 4, 9].map(func(n: int) -> int: return SuperRecipe.size_for(n))).is_equal([1, 2, 2, 3, 3])
 
 
-func test_unbuilt_types_make_nothing_but_count_for_power() -> void:
-	assert_object(_make(["shards", "tentacles"], [2, 1])).is_null()
-	assert_object(_make([], [])).is_null()
+func test_with_no_bomb_or_drill_its_the_crystal_barrage() -> void:
+	for held: Array in [[["shards"], [1], 1], [["shards", "tentacles"], [2, 1], 3], [[], [], 0]]:
+		var ids: Array[String] = []
+		var copies: Array[int] = []
+		ids.assign(held[0])
+		copies.assign(held[1])
+		var r: SuperRecipe = _make(ids, copies)
+		assert_str(r.title()).is_equal("Crystal barrage")
+		assert_int(r.level).is_equal(held[2])
+		assert_float(r.power()).is_greater_equal(Tune.super_damage)
+
+
+func test_crystals_grow_and_last_longer_with_the_level_up_to_a_limit() -> void:
+	var one: ProjectileDef = SuperAttack.crystal_def(1, 1.0)
+	var five: ProjectileDef = SuperAttack.crystal_def(5, 1.0)
+	assert_float(one.radius).is_equal(Tune.super_crystal_radius)
+	assert_float(five.radius).is_greater(one.radius)
+	assert_float(five.life).is_greater(one.life)
+	assert_float(one.speed * one.life).is_less(260.0)  # short: only what's near you
+	assert_float(SuperAttack.crystal_def(50, 1.0).radius).is_equal(SuperAttack.crystal_def(Tune.super_crystal_level_max, 1.0).radius)
+
+
+func test_other_types_count_for_power() -> void:
 	var r: SuperRecipe = _make(["shards", "bomb"], [3, 1])
 	assert_int(r.base).is_equal(F.BOMB)
 	assert_int(r.level).is_equal(4)
@@ -79,12 +99,14 @@ func test_unbuilt_types_make_nothing_but_count_for_power() -> void:
 
 # ---------------- the charge limit ----------------
 
-func test_charge_limit_follows_the_copies() -> void:
-	assert_int(SpecialSlot.limit_for(1, 0)).is_equal(1)
-	assert_int(SpecialSlot.limit_for(5, 0)).is_equal(5)
-	assert_int(SpecialSlot.limit_for(12, 0)).is_equal(7)
-	assert_int(SpecialSlot.limit_for(0, 0)).is_equal(1)
-	assert_int(SpecialSlot.limit_for(1, 2)).is_equal(3)
+func test_charge_starts_at_three_and_grows_at_3_6_and_9_summons() -> void:
+	var steps: Array[int] = [3, 6, 9]
+	assert_int(Tune.charge_base).is_equal(3)
+	assert_array(Tune.charge_steps).is_equal(steps)
+	assert_array([0, 1, 2, 3, 5, 6, 8, 9, 20].map(func(n: int) -> int: return SpecialSlot.limit_for(n, 3, steps))) \
+		.is_equal([3, 3, 3, 4, 4, 5, 5, 6, 6])
+	assert_int(SpecialSlot.limit_for(20, 6, steps)).is_equal(SpecialSlot.RING_ORBS)
+	assert_array([1, 3, 8, 9].map(func(n: int) -> int: return SpecialSlot.next_step(n, steps))).is_equal([3, 6, 9, 0])
 	for level: int in range(1, 8):  # a full charge at level n is n charges
 		assert_int(SpecialSlot.charges_for(SpecialSlot.strength(1.0, level), 7)).is_equal(level)
 
@@ -177,19 +199,35 @@ func test_a_supers_own_hits_dont_fill_the_meter() -> void:
 	assert_float(Run.surge).is_equal_approx(Tune.surge_fill_kill, 0.0001)
 
 
-func test_without_a_bomb_or_drill_its_still_surge() -> void:
-	await _room(["shards"])
+func test_the_barrage_hits_near_you_breaks_shields_and_is_never_surge() -> void:
+	var runner: GdUnitSceneRunner = await _room(["shards"])
+	var combat: Combat = Combat.current
+	for e: Enemy in combat.enemies.duplicate():
+		e.queue_free()
+	await runner.simulate_frames(2, 16)
+	var made: Array[Enemy] = []
+	for at: Vector2 in [Vector2(90, -60), Vector2(600, 0)]:
+		var e: Enemy = Enemy.new()
+		e.def = load("res://content/enemies/husk.tres")
+		e.position = combat.player.position + at
+		combat.get_parent().add_child(e)
+		e.set_physics_process(false)
+		made.append(e)
 	Run.surge = 1.0
-	Combat.current.surge.fire()
+	combat.surge.fire()
+	assert_bool(Run.surging).is_false()
+	await runner.simulate_frames(60, 16)
+	assert_bool(made[0].state.get("broken", false)).is_true()
+	assert_bool(made[1].state.get("broken", false)).is_false()
+	assert_bool(combat.surge._super.busy()).is_false()
+
+
+func test_surge_comes_back_as_a_pickup_with_its_switch() -> void:
+	await _room(["shards"])
+	Tune.surge_pickup = true
+	Combat.current.surge.collect()
+	Tune.surge_pickup = false
 	assert_bool(Run.surging).is_true()
-
-
-func test_the_switch_brings_surge_back() -> void:
-	await _room(["bomb"])
-	Tune.super_attacks = false
-	assert_object(SuperRecipe.held()).is_null()
-	Tune.super_attacks = true
-	assert_object(SuperRecipe.held()).is_not_null()
 
 
 func test_the_star_pickup_fills_the_meter() -> void:
@@ -241,4 +279,4 @@ func test_the_replace_screen_names_the_super_you_would_have() -> void:
 	assert_str(SwapScreen.super_after(_w("shards"), _w("bomb_ink"), 1)).is_equal("Carpet bombing + drills")
 	assert_str(SwapScreen.super_after(_w("bomb"), _w("drillspears"), 1)).is_equal("Twin drills")
 	Run.begin([_w("crystals")] as Array[WeaponDef], [_w("bomb"), _w("shards"), _w("quake")] as Array[WeaponDef])
-	assert_str(SwapScreen.super_after(_w("bomb"), _w("tentacles"), 1)).is_equal("Surge")
+	assert_str(SwapScreen.super_after(_w("bomb"), _w("tentacles"), 1)).is_equal("Crystal barrage")

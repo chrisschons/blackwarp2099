@@ -29,7 +29,9 @@ The bomb super drops the bombs you hold, taking turns; a bigger stack gets more 
 | Shard | Rings of shards dart outward | Hits split into shards |
 | Quake | Blasts run along the ground both ways | Hits send a run of blasts along the ground |
 
-**Charge:** the summon level is also how far you can charge, up to 7. Reaching your limit counts as a full charge, and still takes about a second. `Tune.charge_extra` raises every limit if the start feels flat; `Tune.charge_from_copies` off goes back to 7 for everyone.
+**No bomb or drill held: the crystal barrage,** the default super. Six medium crystals burst out round you, first at the nearest enemy, and break shields. They are short-lived, so they only reach what is near. Each summon level makes them bigger and last longer, up to level 10.
+
+**Charge:** you start at 3 charges and get one more at 3, 6 and 9 summons in total, copies included (`Tune.charge_base`, `charge_steps`). Reaching your limit counts as a full charge, and still takes about a second.
 
 **The meter** fills as Surge's did, but not from the super's own hits and kills. The pink star fills it instead of firing. It can't fire in a peaceful room.
 
@@ -39,8 +41,8 @@ Each ends with Chris playing it.
 
 - **SA1, is mixing fun?** Bombs and drills, sizes 1 and 2, both layers, the shared charge level. `Tune.super_attacks` off brings Surge back. *Built, to review.* Done when 2 bombs + 1 drill and 2 drills + 1 bomb feel like different attacks, and you can tell what each summon added.
 - **SA2, the hunt.** Boss choices, the label with the super you'd have, the replace screen, saving on quit. Built with the dungeon runs. Done when you can chain dungeons until you get a super you picked in advance, and the wait feels worth it.
-- **SA3, Surge out.** Remove the 6 second window, the ×3 fire rate, the Surge numbers of Spread, Gatling and Chainsaw, relics setting off relics, the Surge end sound and music loop. Keep the meter, the key and a short ink flip (`Occlusion` reads `Surge._look`). The Workshop and playground buttons become "Fire super". Done when nothing says Surge.
-- **SA4, the other four types,** one at a time, then size 3 for all six (`SuperRecipe.BUILT`, `SIZE_BUILT`). Until then those types make no super themselves but count toward the level; with no bomb or drill held, R still does Surge.
+- **SA3, Surge out.** *Built 2026-12-27, to review.* R only ever fires a super. Surge itself stays in the code, as Chris may want it back as an occasional power-up: `Tune.surge_pickup` makes the pink star start one. The Workshop and playground buttons still start it.
+- **SA4, the other four types,** one at a time, then size 3 for all six (`SuperRecipe.BUILT`, `SIZE_BUILT`). Until then those types make no super themselves but count toward the level.
 
 Later, if it earns it: secret supers for exact sets, a list of supers found, the sideways waterfall as a super.
 

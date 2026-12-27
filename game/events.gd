@@ -20,7 +20,7 @@ signal player_hurt
 signal player_died
 ## The heavy struck.
 signal heavy(strike: StringName)
-## The Surge meter filled (Surge can start).
+## The super's meter filled.
 signal surge_ready
 ## Surge began / ended (T2).
 signal surge_start

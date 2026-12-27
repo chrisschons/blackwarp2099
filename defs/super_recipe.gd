@@ -6,20 +6,24 @@ extends RefCounted
 ## - `layers`: every other type held, each adding its effect;
 ## - `level`: every copy held, more damage each.
 ## Bombs and drills are built so far (BUILT, SIZE_BUILT): other types count toward the level but
-## make nothing yet.
+## make nothing of their own yet. With neither held it's the default, the crystal barrage, which grows
+## with the level.
 
 const BUILT: Array[WeaponDef.Family] = [WeaponDef.Family.BOMB, WeaponDef.Family.DRILL]
 const SIZE_BUILT: int = 2
+## The super when nothing held makes its own.
+const DEFAULT: WeaponDef.Family = WeaponDef.Family.SHARD
 const NAMES: Dictionary = {
 	WeaponDef.Family.BOMB: ["Bombing run", "Carpet bombing"],
 	WeaponDef.Family.DRILL: ["Giant drill", "Twin drills"],
+	DEFAULT: ["Crystal barrage"],
 }
 const LAYER_NAMES: Dictionary = {
 	WeaponDef.Family.BOMB: "bombs",
 	WeaponDef.Family.DRILL: "drills",
 }
 
-var base: WeaponDef.Family = WeaponDef.Family.NONE
+var base: WeaponDef.Family = DEFAULT
 var size: int = 1
 var layers: Array[WeaponDef.Family] = []
 var level: int = 0
@@ -28,7 +32,7 @@ var kinds: Dictionary = {}
 
 
 ## The super these specials make: one entry per slot in the order picked up, and how many copies
-## of each. Null if none of them make one.
+## of each.
 static func of(specials: Array[WeaponDef], copies: Array[int]) -> SuperRecipe:
 	var r: SuperRecipe = SuperRecipe.new()
 	var held_as: Dictionary = {}  # family → [[weapon, copies]], in the order picked up
@@ -41,7 +45,7 @@ static func of(specials: Array[WeaponDef], copies: Array[int]) -> SuperRecipe:
 		if BUILT.has(w.family):
 			(held_as.get_or_add(w.family, []) as Array).append([w, n])
 	if held_as.is_empty():
-		return null
+		return r
 	var most: int = 0
 	for f: WeaponDef.Family in held_as:
 		r.kinds[f] = _take_turns(held_as[f])
@@ -55,10 +59,8 @@ static func of(specials: Array[WeaponDef], copies: Array[int]) -> SuperRecipe:
 	return r
 
 
-## The super the run's summons make now; null with supers off (Tune) or nothing that makes one.
+## The super the run's summons make now.
 static func held() -> SuperRecipe:
-	if not Tune.super_attacks:
-		return null
 	var copies: Array[int] = []
 	for w: WeaponDef in Run.specials:
 		copies.append(Run.copies(w))
@@ -75,7 +77,7 @@ func has_layer(f: WeaponDef.Family) -> bool:
 
 ## Its damage, × the usual numbers.
 func power() -> float:
-	return Tune.super_damage * (1.0 + Tune.super_damage_per_level * (level - 1))
+	return Tune.super_damage * (1.0 + Tune.super_damage_per_level * maxi(0, level - 1))
 
 
 ## "Carpet bombing + drills".

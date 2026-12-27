@@ -3107,3 +3107,15 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Phantoms fire one diagonal cross (12 shots, was 24). Pinwheels fire 28 shots a volley (was 56): `gap` 0.32 (was 0.16), same rhythm.
 - The player's heavy strikes make no sound of their own; hits, blocks and reflected shots still do.
 - Hazards have no red area before they go off: their animations are the warning. The arc's ends now crackle further out as it charges, since it had the smallest cue.
+
+## Charge, supers and summon drops (SA3, 2026-12-27)
+
+- **Charge** starts at 3 and goes up by one at 3, 6 and 9 summons in total, copies included. Tune → Kit.
+- **Summons come faster from dungeon 2:** winning the arena leaves three to pick one from, as well as the guardian's three. Each set has a copy of one you hold, or stacks would hardly grow once your slots are full.
+- **Surge is out.** R always fires a super. `Tune.surge_pickup` brings Surge back as what the pink star does.
+- **Crystal barrage** is the default super, whenever you hold no bomb or drill: six crystals round you that break shields, bigger and longer-lasting with each summon level.
+- **Bomb and drill supers hit harder:** ×3.5 damage (was ×2), 16 bombs a pass (was 10; 20 at size 2, was 14), and a drill 60 px in radius (was 42).
+- **HUD:** your summons with their levels and your relics, one a line on the left, and the total the next charge comes at.
+- Measured on six dummies 70 px away: one bomb 303 damage (was 175), one drill 388 (was 112), the barrage 147. At 200 px: 152 (was 43), 130 (was 68), 147.
+- Try: a run to dungeon 3 or later. Is charge 3 a good start? Is the barrage worth a full meter? Is carpet bombing (two bombs or more) now too strong?
+- Next: the summon organization pass (which types there are, how they combine, what each super does).

@@ -41,6 +41,8 @@ var _opened: Dictionary = {}  ## combat rooms you've beaten once: their passages
 var _began: float = 0.0  ## the run's time when this dungeon began
 ## What the guardian left and you haven't taken.
 var reward: Array[WeaponDef] = []
+## Room → the summons its fight left that you haven't taken (empty: taken).
+var found: Dictionary = {}
 var _end: DungeonEnd
 var _scenes: Dictionary = {}  ## room id → PackedScene, all loaded at the start so doors don't wait
 var _face: int = 0  ## the way you faced going through a top or bottom door
@@ -124,6 +126,7 @@ func _set_dungeon(n: int, in_layout: DungeonLayout = null) -> void:
 	_left = {}
 	_opened = {}
 	reward = []
+	found = {}
 	_began = time
 	_face = 0
 
@@ -218,6 +221,27 @@ func danger() -> float:
 ## `most` enemies at once, or fewer when that's too many for the danger now (in a run only).
 func crowd(most: int) -> int:
 	return mini(most, def.crowd_at(danger())) if active() else most
+
+
+## What the guardian offers: any weapons and summons, one of them a copy of a summon you hold once
+## summons come faster (def.summons_from).
+func guardian_offers() -> Array[WeaponDef]:
+	return _offers(DungeonDef.pool(), "reward:%d" % number)
+
+
+## What winning this room's fight offers: summons, in the arena, from dungeon def.summons_from on.
+## Once a dungeon, so none if it already has.
+func room_offers() -> Array[WeaponDef]:
+	if number < def.summons_from or found.has(room) or layout.rooms[room].def.kind != DungeonRoomDef.Kind.ARENA:
+		return []
+	return _offers(DungeonDef.pool().filter(func(w: WeaponDef) -> bool: return w.slot == WeaponDef.Slot.SPECIAL),
+		"summons:%d" % number)
+
+
+func _offers(pool: Array[WeaponDef], stream: String) -> Array[WeaponDef]:
+	var rng: RandomNumberGenerator = DungeonLayout.stream(layout.run_seed, stream)
+	var out: Array[WeaponDef] = DungeonDef.draw_offers(pool, def.offers, rng)
+	return DungeonDef.with_a_copy(out, Run.specials, rng) if number >= def.summons_from else out
 
 
 ## Is the room you're in done with: cleared, its vault or spring used, its guardian dead?

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProjectileDef" format=3]
+
+[ext_resource type="Script" path="res://defs/projectile_def.gd" id="1_supcr"]
+
+[resource]
+script = ExtResource("1_supcr")
+look = PackedVector2Array(30, 0, 12, -9, -16, -10, -24, 0, -16, 10, 12, 9)
+color = Color(0.47843137, 1, 0.78431374, 1)
+speed = 640.0
+life = 0.3
+damage = 12.0
+radius = 12.0
+knock = 160.0
+pierce = 6
