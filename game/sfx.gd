@@ -529,4 +529,5 @@ func _hook_events() -> void:
 	Events.surge_ready.connect(func() -> void: play(&"surge_ready"))
 	Events.surge_start.connect(func() -> void: play(&"surge_start"))
 	Events.surge_end.connect(func() -> void: play(&"surge_end"))
+	Events.super_fired.connect(func(_r: SuperRecipe) -> void: play(&"surge_start"))
 	Progress.leveled.connect(func(_lv: int) -> void: play(&"level_up"))

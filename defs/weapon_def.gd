@@ -10,12 +10,16 @@ enum Throw { LOB, FORWARD }
 ## What a special's charges become: a volley (one throw per charge), or one throw that carries them
 ## (its split count and ground run grow with them).
 enum ChargesAs { VOLLEY, ONE_SHOT }
+## What kind of summon a special is: a super is made from these (SuperRecipe).
+enum Family { NONE, BOMB, DRILL, MISSILE, TENTACLE, SHARD, QUAKE }
 
 @export var name: String = ""
 @export var slot: Slot = Slot.PRIMARY:
 	set(v):
 		slot = v
 		notify_property_list_changed()
+## Specials: its type, for the super.
+@export var family: Family = Family.NONE
 ## Primary: seconds between shots. Special: seconds after a release before the next charge.
 @export_range(0, 5, 0.005, "suffix:s") var cooldown: float = 0.0
 ## How strongly its hits set off relics (many small bullets: less).
@@ -117,7 +121,7 @@ const LEGENDARY_COLOR: Color = Color("#ffc94a")
 
 
 func _validate_property(property: Dictionary) -> void:
-	var special_only: Array[String] = ["charges_max", "full_charge", "throw", "charges_as",
+	var special_only: Array[String] = ["family", "charges_max", "full_charge", "throw", "charges_as",
 		"volley_flatter", "kick_per_charge", "shake_per_charge",
 		"volley_every", "volley_farther", "volley_higher", "Charge", "Volley"]
 	if slot != Slot.SPECIAL and property.name in special_only:

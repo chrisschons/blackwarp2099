@@ -23,3 +23,5 @@ signal surge_ready
 ## Surge began / ended (T2).
 signal surge_start
 signal surge_end
+## A super attack was fired.
+signal super_fired(recipe: SuperRecipe)

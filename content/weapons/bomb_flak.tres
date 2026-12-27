@@ -17,6 +17,7 @@ split_arc = 2.4
 script = ExtResource("5_snf25")
 name = "Flak bomb"
 slot = 1
+family = 1
 cooldown = 0.55
 on_fire = Array[ExtResource("3_ndb06")]([ExtResource("4_a3665")])
 from = Vector2(10, -4)

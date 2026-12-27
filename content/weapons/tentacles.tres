@@ -12,6 +12,7 @@ color = Color(0.6509804, 0.41960785, 1, 1)
 script = ExtResource("3_4ptcf")
 name = "Tentacles"
 slot = 1
+family = 4
 cooldown = 0.7
 behaviour = SubResource("Resource_4cy07")
 charges_max = 7

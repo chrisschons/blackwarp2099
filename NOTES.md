@@ -3070,3 +3070,24 @@ Done in one go (Chris asked for a single pass), so one commit for all four.
 - Each dungeon has 15% more enemy health and more enemies at once. The mid-boss and a lighter eye boss take turns. Dying starts over at dungeon 1. Quitting brings you back to the start of the dungeon you were in.
 - All the numbers are in `content/dungeon/dungeon.tres`. The rooms are plain shapes for now, with no painted art.
 - Try: clear two dungeons, stack a summon twice, then swap it away. Next: tune the difficulty by playing, more fight rooms, and a third boss.
+
+## SA1: super attacks from bombs and drills (2026-12-27)
+
+`plans/super-attacks.md`. Built on the three-slot loadout with stacks.
+
+**What changed**
+
+- **R at a full meter fires a super attack** made from the specials you hold (`SuperRecipe`, `SuperAttack`). Bombs make a bombing run, drills a giant drill; hold both and each takes on the other's effect. Two or more copies of the base make it bigger: a second pass, a second drill coming back. The HUD row names it.
+- **Copies set how far you can charge:** all your specials' copies added up, to 7 at most, so the start charges to 1. `Tune.charge_extra` loosens that.
+- The super's own hits don't fill the meter, the pink star fills the meter instead of firing, and nothing fires in a peaceful room.
+- **Surge is still there:** `Tune.super_attacks` off brings it back, and R still does it when you hold no bomb or drill. All the numbers are in Tune → Super.
+- A special's cooldown and state now go with the special, not its place in the list, so a swap can't hand them on.
+
+**What to try**
+
+1. P screen: hold Bomb, Ink bomb and Drill launcher. F7 fills the meter, R fires.
+2. Then Drill launcher, Drill spears and Bomb. Does it feel like a different attack? Can you tell what each one added?
+3. Stack copies with + on the P screen and hold K: is charging to 1 at the start too flat?
+4. Watch the frame rate (F1) with a super in a full wave; it hasn't been measured on real hardware.
+
+**Next:** SA2 with the dungeon runs (boss choices, the replace screen), then SA3 takes Surge out.
