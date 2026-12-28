@@ -3168,3 +3168,10 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Measured** on the cloud machine (no graphics card), dungeon 5, one layout, all weapons and supers firing, about 20 enemies on average: 8.6 ms a frame in the middle, 15.5 for the slowest 5% (16.7 is the limit). Without the new enemies: 6.5 and 11.4.
 - **Try:** `tools/dungeon_bench/dungeon_bench.tscn`, F6, then 1 to 5 for that dungeon's guardian. It replaces a saved dungeon run, as flying a layout from the bench does. Is 4 crazy enough? Does 5 stay smooth on the Mac (`reports/hitches.log`)? Does the guardian live long enough for the room to fill up?
 - **Next:** punch combos.
+
+## Mid-size enemies (2026-12-28)
+
+- **Four new ones,** with attacks that cover an area instead of many shots: Weaver (a web that closes round you, from dungeon 2), then Toller (a circular wave with gaps), Kiln (a cone of fire) and Discus (throws its shield) from dungeon 3. The last three are shielded. `plans/dungeons.md`, "Mid-size enemies".
+- **Measured** with `tools/perf_bench` on the cloud machine (no graphics card), 54 enemies, blasts and supers: 10.3 ms a frame with them in the mix, 10.5 without (16.7 is the limit).
+- **Try:** a run to dungeon 3, or the dungeon bench's 4 and 5 for guardian fights. Is the Toller's gap reachable in a crowd? Is the web too easy to leave? Do Kiln and Discus stay open long enough?
+- **Next:** punch combos.

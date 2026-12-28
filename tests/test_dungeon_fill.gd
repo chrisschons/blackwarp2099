@@ -69,7 +69,7 @@ func test_danger_brings_more() -> void:
 
 
 func _shielded(e: EnemyDef) -> bool:
-	return e.resource_path.get_file().get_basename() in ["husk", "ward-orb", "bulwark", "warden"]
+	return e.resource_path.get_file().get_basename() in ["husk", "ward-orb", "bulwark", "warden", "toller", "kiln", "discus"]
 
 
 func test_no_shields_in_the_first_dungeon() -> void:
@@ -185,3 +185,29 @@ func test_the_guardian_lets_out_no_more_than_its_room_holds() -> void:
 	assert_int(DungeonRun.crowd(1000)).is_equal(DungeonRun.def.crowd_at(DungeonRun.danger()))
 	DungeonRun.set_aside()
 	DungeonRun.number = 0
+
+
+func test_mid_size_ones_come_later_and_seldom() -> void:
+	var def: DungeonDef = DungeonDef.main()
+	var mid: Array[DungeonFoe] = def.foes.filter(func(f: DungeonFoe) -> bool: return f.wave_weight < 1.0)
+	assert_int(mid.size()).is_equal(4)
+	var met: Dictionary = {}
+	for f: DungeonFoe in mid:
+		assert_int(f.from_dungeon).is_greater_equal(3 if _shielded(f.enemy) else 2)
+	for s: int in 60:
+		var l: DungeonLayout = _layout(s)
+		for i: int in l.rooms.size():
+			for f: DungeonFoe in DungeonFill.cast(def, l, i, 1, 3, def.danger_at(3, 120.0)):
+				met[f] = true
+		for n: int in range(1, 7):  # beside the guardian: never most of what comes
+			var w: WaveDef = DungeonFill.guardian_wave(def, l, n, def.danger_at(n, 240.0))
+			var all: float = 0.0
+			var theirs: float = 0.0
+			for e: WaveEntry in w.mix:
+				all += e.weight
+				if mid.any(func(f: DungeonFoe) -> bool: return f.enemy == e.enemy):
+					theirs += e.weight
+					assert_int(n).is_greater_equal(3)
+			assert_float(theirs / all).is_less(0.25)
+	for f: DungeonFoe in mid:
+		assert_bool(met.has(f)).is_true()

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/discus.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_fan.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("shot")
+speed = 140.0
+sight = 1100.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Discus"
+color = Color(0.3529, 0.6667, 0.6039, 1)
+hp = 75.0
+radius = 40.0
+mass = 1.8
+respawn = 4.0
+touch_damage = 1.0
+ink = 6
+scrap = 4
+brain = SubResource("Brain")

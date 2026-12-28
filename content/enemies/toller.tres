@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/toller.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 130.0
+sight = 1000.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Toller"
+color = Color(0.8627, 0.6863, 0.2745, 1)
+hp = 70.0
+radius = 42.0
+mass = 1.8
+respawn = 4.0
+touch_damage = 1.0
+ink = 6
+scrap = 4
+brain = SubResource("Brain")

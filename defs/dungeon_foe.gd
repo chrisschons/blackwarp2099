@@ -21,6 +21,8 @@ enum Where { AIR, SURFACE, GROUND }
 @export var where: Where = Where.AIR
 ## Also comes out of tears in the waves (off for ones that can't move, like the turret).
 @export var in_waves: bool = true
+## How often it comes out of a tear against the wave's other kinds (the mid-size ones: seldom).
+@export_range(0.05, 10, 0.05) var wave_weight: float = 1.0
 ## How often it's picked, against the others.
 @export_range(0, 10, 0.1) var weight: float = 1.0
 ## This many lots of it in a small room (a budget of MOST_PER), more with a bigger budget; waves
