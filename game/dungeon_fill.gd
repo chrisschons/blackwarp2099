@@ -128,7 +128,7 @@ static func guardian_wave(def: DungeonDef, layout: DungeonLayout, dungeon: int, 
 	for f: DungeonFoe in kinds:
 		var e: WaveEntry = _entry(f)
 		if f.from_dungeon > 1:  # shielded: a few among the rest, or they'd be all that's left
-			e.weight = 0.3
+			e.weight = minf(e.weight, 0.3)
 		w.mix.append(e)
 	if dungeon >= def.guardian_wild_from:
 		var bigs: Array = def.foes.filter(func(f: DungeonFoe) -> bool:  # (ones that fly to you)
@@ -147,6 +147,7 @@ static func guardian_wave(def: DungeonDef, layout: DungeonLayout, dungeon: int, 
 static func _entry(f: DungeonFoe) -> WaveEntry:
 	var e: WaveEntry = WaveEntry.new()
 	e.enemy = f.enemy
+	e.weight = f.wave_weight
 	e.own_per_tear = true
 	e.per_tear_min = f.pack
 	e.per_tear_max = f.pack + (1 if f.cost <= 4 else 0)

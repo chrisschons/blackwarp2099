@@ -15,7 +15,7 @@ Status: **DG1–DG4d built and played. DG5 (2026-12-27: joined with the chained 
 - **The way out** is a tear beside the offers: on to the next dungeon, or leave and keep what you carry.
 - **Dying ends the run.** The next starts at dungeon 1; your level stays. **Quitting** keeps the run: **Continue** on the title screen brings you back to the start of the dungeon you were in, same layout.
 - **Danger** starts at 0.5 (it was 1), rises 0.08 a minute by at most 0.5, and each dungeon starts 0.35 higher. It scales the enemies waiting, the waves and the most in a room at once (`crowd_at`), the guardian's small eyes included. Waves now count everyone in the room, so new ones come as you clear.
-- **Shields come later:** Husk and Ward Orb from dungeon 2, Bulwark and Warden from dungeon 3 (`DungeonFoe.from_dungeon`). The big ones wait for some danger (`min_danger`).
+- **Shields come later:** Husk and Ward Orb from dungeon 2, Bulwark, Warden, Toller, Kiln and Discus from dungeon 3 (`DungeonFoe.from_dungeon`). The big ones wait for some danger (`min_danger`).
 - **Health:** each dungeon adds 15% (`health_step`). The guardian has a quarter of its 6,000 in dungeon 1 (`guardian_health`), since you fight it with your starting kit.
 - **The guardian doesn't fight alone:** enemies come out of tears until it's dead. See "The guardian's fight" below.
 - **Code:** `game/dungeon_run.gd` has the chain, saving and what's done in each room; `game/dungeon_room.gd` what happens in a room; `game/dungeon_offer.gd` the guardian's offers; `areas/pieces/relic_offer.gd` a vault's. All the numbers are in `content/dungeon.tres`.
@@ -276,6 +276,22 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 - **How fast:** builds up over 15 s in dungeon 1 (`guardian_build_up`), from nothing. By dungeon 5 it starts half full and takes 9 s.
 - **When the guardian dies** everyone else stops, and goes in a wave spreading out from it.
 - **To try one without the run before it:** in the dungeon bench, press 1 to 5 for that dungeon's guardian, with about the loadout you'd have by then.
+
+## Mid-size enemies (2026-12-28)
+
+- **Asked for:** a few more mid-size enemies, shielded more often, with more interesting or larger area attacks.
+
+| Enemy | Attack | Shield | From |
+|---|---|---|---|
+| Weaver | Throws three spindles round you; the threads draw tight, then cut you if you're still inside | None | Dungeon 2 |
+| Toller | A wave spreads from it in a circle, with two gaps. Terrain stops it | All round | Dungeon 3 |
+| Kiln | Breathes a wide cone of fire that slowly follows you | A shell. Open while it breathes and 1.5 s after | Dungeon 3 |
+| Discus | Throws its shield, which hangs spinning, then flies back | In front, and none while it's thrown | Dungeon 3 |
+
+- **Areas, not shots:** only a Discus whose shield is broken fires any (three at a time).
+- **A heavy still breaks every shield.** The Kiln and the Discus can also be beaten without one, by waiting for them to open up.
+- **How many:** one lot for each 24 of a room's budget, and seldom out of tears (`DungeonFoe.wave_weight`, 0.25 for these). Beside the guardian from dungeon 4, by their cost.
+- **Tune them** in `content/enemies/` (each one's Brain) and `content/dungeon.tres`.
 
 ## Later
 

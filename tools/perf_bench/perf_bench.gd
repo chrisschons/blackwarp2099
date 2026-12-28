@@ -7,7 +7,8 @@ extends Node
 ## At 120 ticks a second a tick has 8.3 ms, less the drawing: past that the game slows down.
 
 const CAST: Array[String] = ["pinwheel", "phantom", "chaser", "swarmer", "wyrm", "husk", "splitter", "jelly",
-	"gemini", "roller", "hive", "bulwark", "glider", "mortar", "warden", "strider", "turret", "orbiter"]
+	"gemini", "roller", "hive", "bulwark", "glider", "mortar", "warden", "strider", "turret", "orbiter",
+	"toller", "kiln", "weaver", "discus"]
 
 var foes: int = 40
 var blasts: float = 4.0  ## a second

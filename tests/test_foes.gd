@@ -71,3 +71,103 @@ func test_walkers_slide_off_cliffs() -> void:
 	assert_float(FoeKit.slide(s, Vector2(200, 300))).is_equal(0.0)
 	assert_float(FoeKit.slide(s, Vector2(50, 500))).is_equal(-1.0)
 	assert_float(FoeKit.slide(s, Vector2(350, 500))).is_equal(1.0)
+
+
+# ---------------- the mid-size ones ----------------
+
+const MID: Array[String] = ["toller", "kiln", "weaver", "discus"]
+
+
+## One of them in a real room, with the player `off` from it.
+func _face(id: String, off: Vector2) -> Enemy:
+	var room: Area = (load("res://areas/dungeon/arena.tscn") as PackedScene).instantiate()
+	auto_free(room)
+	add_child(room)
+	var e: Enemy = Enemy.new()
+	e.def = load(DIR + id + ".tres")
+	e.respawns = false
+	e.position = room.size * Vector2(0.5, 0.35)
+	room.add_child(e)
+	e.set_physics_process(false)
+	Combat.current.player.set_physics_process(false)
+	Combat.current.player.position = e.position + off
+	return e
+
+
+## Runs it until `done` (at most 12 s of its time). True if that came.
+func _until(e: Enemy, done: Callable) -> bool:
+	for i: int in 1440:
+		if done.call():
+			return true
+		e._physics_process(1.0 / 120.0)
+	return false
+
+
+func _hit(e: Enemy, heavy: bool) -> bool:  # from the player's side; true: it hurt
+	var was: float = e.hp
+	var s: HitSource = HitSource.new()
+	s.heavy = heavy
+	Combat.current.damage_enemy(e, 1.0, (e.position - Combat.current.player.position).normalized(), 0.0, 0.0, 0.0, true, s)
+	return e.hp < was
+
+
+func test_each_mid_size_attack_lands_on_someone_who_stays_put() -> void:
+	for id: String in MID:
+		var e: Enemy = _face(id, Vector2(-260, 0))
+		var p: Player = Combat.current.player
+		assert_bool(_until(e, func() -> bool: return p.hurt > 0.0)).override_failure_message(id).is_true()
+		e.get_parent().free()
+
+
+func test_a_toll_has_gaps_and_stops_at_terrain() -> void:
+	assert_bool(TollerBrain.in_gap(0.1, 0.0, 2, 0.8)).is_true()
+	assert_bool(TollerBrain.in_gap(PI, 0.0, 2, 0.8)).is_true()
+	assert_bool(TollerBrain.in_gap(PI / 2.0, 0.0, 2, 0.8)).is_false()
+	for safe: String in ["gap", "wall", ""]:
+		var e: Enemy = _face("toller", Vector2(-300, 0))
+		var p: Player = Combat.current.player
+		assert_bool(_until(e, func() -> bool: return not (e.state.get("waves", []) as Array).is_empty())).is_true()
+		var w: Dictionary = e.state.waves[0]
+		var a: float = (p.position - (w.at as Vector2)).angle()
+		w.gap = a if safe == "gap" else a + PI / 2.0
+		if safe == "wall":
+			var lens: PackedFloat32Array = w.lens
+			lens.fill(150.0)
+			w.lens = lens  # (terrain 150 px away all round)
+		_until(e, func() -> bool: return p.hurt > 0.0 or not (e.state.waves as Array).has(w))
+		assert_bool(p.hurt > 0.0).is_equal(safe == "")
+		e.get_parent().free()
+
+
+func test_a_kiln_is_only_open_round_its_fire() -> void:
+	assert_bool(KilnBrain.in_cone(Vector2(200, 0), 0.0, 0.4, 400.0, 10.0)).is_true()
+	assert_bool(KilnBrain.in_cone(Vector2(0, 200), 0.0, 0.4, 400.0, 10.0)).is_false()
+	assert_bool(KilnBrain.in_cone(Vector2(500, 0), 0.0, 0.4, 400.0, 10.0)).is_false()
+	var e: Enemy = _face("kiln", Vector2(-260, 0))
+	e._physics_process(1.0 / 120.0)
+	assert_bool(_hit(e, false)).is_false()
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("cooling", 0.0)) > 0.0)).is_true()
+	assert_bool(_hit(e, false)).is_true()
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("open", 0.0)) <= 0.0)).is_true()
+	assert_bool(_hit(e, false)).is_false()
+	assert_bool(_hit(e, true) and e.state.get("broken", false)).is_true()
+	assert_bool(_hit(e, false)).is_true()
+
+
+func test_a_discus_is_bare_while_its_shield_is_out() -> void:
+	var e: Enemy = _face("discus", Vector2(-420, 0))
+	e._physics_process(1.0 / 120.0)
+	assert_bool(_hit(e, false)).is_false()
+	assert_bool(_until(e, func() -> bool: return e.state.has("disc"))).is_true()
+	assert_bool(_hit(e, false)).is_true()
+	assert_bool(_until(e, func() -> bool: return not e.state.has("disc"))).is_true()  # it comes back
+	assert_bool(_hit(e, false)).is_false()
+	assert_bool(_hit(e, true) and e.state.get("broken", false)).is_true()
+	assert_bool(_until(e, func() -> bool: return e.state.has("disc"))).is_false()  # never thrown again
+
+
+func test_a_web_cuts_only_whats_inside() -> void:
+	var web: PackedVector2Array = [Vector2(0, -200), Vector2(200, 150), Vector2(-200, 150)]
+	assert_bool(WeaverBrain.caught(web, Vector2.ZERO, 8.0)).is_true()
+	assert_bool(WeaverBrain.caught(web, Vector2(0, 155), 8.0)).is_true()
+	assert_bool(WeaverBrain.caught(web, Vector2(0, 220), 8.0)).is_false()
