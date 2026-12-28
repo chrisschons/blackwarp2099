@@ -60,6 +60,18 @@ const WEAPONS_DIR: String = "res://content/weapons"
 ## Each dungeon after the first, enemies and guardians have this much more health (0.15 = 15%).
 @export_range(0, 2, 0.01) var health_step: float = 0.15
 
+@export_group("Guardian's fight")
+## Enemies alive in the guardian's room, its own small eyes included, once the fight has built up.
+## One number for each dungeon from the first; deeper ones use the last.
+@export var guardian_crowd: PackedInt32Array = [8, 16, 28, 42, 54]
+## Seconds the fight takes to build up to that in dungeon 1; quicker in later ones, down to 0.6 of it in
+## the fifth.
+@export_range(0, 120, 1, "suffix:s") var guardian_build_up: float = 15.0
+## From this dungeon on, enemies that shoot come as well as ones that rush you, and big ones arrive.
+@export_range(1, 20, 1) var guardian_wild_from: int = 4
+## When the big ones arrive: the first in `guardian_wild_from`, one more in each dungeon after it.
+@export var guardian_big_at: PackedFloat32Array = [10.0, 24.0]
+
 @export_group("Hazards")
 @export var hazards: Array[HazardDef] = []
 ## A run uses this many kinds of hazard, and this many in each room that has any.
@@ -109,6 +121,11 @@ func danger_at(n: int, seconds: float) -> float:
 ## The most enemies in a room at this danger.
 func crowd_at(danger: float) -> int:
 	return maxi(1, roundi(foes_max * minf(1.0, danger / danger_max)))
+
+
+## The most enemies in the guardian's room in dungeon `n`.
+func guardian_crowd_at(n: int) -> int:
+	return guardian_crowd[clampi(n - 1, 0, guardian_crowd.size() - 1)] if not guardian_crowd.is_empty() else 0
 
 
 ## Dungeon n's health multiplier.

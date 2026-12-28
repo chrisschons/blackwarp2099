@@ -17,6 +17,7 @@ Status: **DG1–DG4d built and played. DG5 (2026-12-27: joined with the chained 
 - **Danger** starts at 0.5 (it was 1), rises 0.08 a minute by at most 0.5, and each dungeon starts 0.35 higher. It scales the enemies waiting, the waves and the most in a room at once (`crowd_at`), the guardian's small eyes included. Waves now count everyone in the room, so new ones come as you clear.
 - **Shields come later:** Husk and Ward Orb from dungeon 2, Bulwark and Warden from dungeon 3 (`DungeonFoe.from_dungeon`). The big ones wait for some danger (`min_danger`).
 - **Health:** each dungeon adds 15% (`health_step`). The guardian has a quarter of its 6,000 in dungeon 1 (`guardian_health`), since you fight it with your starting kit.
+- **The guardian doesn't fight alone:** enemies come out of tears until it's dead. See "The guardian's fight" below.
 - **Code:** `game/dungeon_run.gd` has the chain, saving and what's done in each room; `game/dungeon_room.gd` what happens in a room; `game/dungeon_offer.gd` the guardian's offers; `areas/pieces/relic_offer.gd` a vault's. All the numbers are in `content/dungeon.tres`.
 - **Replaced:** the four hand-made chain rooms, their waves and their plan; random weapon drops from kills; your own gear being put aside during a run.
 - **To be decided:** stacking items that change things like bomb count and fire rate.
@@ -266,6 +267,15 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 - **What they give:** 1 or 2 ink (a fire pot none), and 1–1.5% of the super's meter each (`meter`). They have scrap set too, for when scrap drops are back on (`Tune.scrap_drops`). Broken ones stay broken for the rest of the dungeon.
 - **Not enemies:** a room clears with them still standing, they don't count as kills, hazards don't break them, and homing shots and lightning only go for them with no enemy in reach.
 - Enemy counts are unchanged.
+
+## The guardian's fight (2026-12-28)
+
+- **Asked for:** more enemies in the boss rooms, kind of crazy by dungeon 4 or 5.
+- **Alive at once,** the guardian's own small eyes included (`guardian_crowd`): 8, 16, 28, 42, then 54 from dungeon 5 on. The guardian may let out its own up to a quarter past that, so it still does when the room is full.
+- **Which ones:** in dungeon 1 three cheap kinds that rush you. More kinds in each dungeon. From dungeon 4 (`guardian_wild_from`) ones that shoot too, on purpose against the one-style rule of the other rooms, and a big one (hive or jumbo wyrm); a second big one from dungeon 5 (`guardian_big_at`). At most one shielded kind, and not many of it. No Wardens, as they would shield the guardian.
+- **How fast:** builds up over 15 s in dungeon 1 (`guardian_build_up`), from nothing. By dungeon 5 it starts half full and takes 9 s.
+- **When the guardian dies** everyone else stops, and goes in a wave spreading out from it.
+- **To try one without the run before it:** in the dungeon bench, press 1 to 5 for that dungeon's guardian, with about the loadout you'd have by then.
 
 ## Later
 

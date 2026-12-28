@@ -87,13 +87,70 @@ static func wave(def: DungeonDef, room: DungeonRoomDef, kinds: Array[DungeonFoe]
 	if from.is_empty() and not kinds.is_empty():
 		from = def.foes.filter(func(f: DungeonFoe) -> bool: return f.style == kinds[0].style and f.in_waves and f.cost <= 4 and f.ready(dungeon, danger))
 	for f: DungeonFoe in from:
-		var e: WaveEntry = WaveEntry.new()
-		e.enemy = f.enemy
-		e.own_per_tear = true
-		e.per_tear_min = f.pack
-		e.per_tear_max = f.pack + (1 if f.cost <= 4 else 0)
-		w.mix.append(e)
+		w.mix.append(_entry(f))
 	return w
+
+
+## The kinds that come during the guardian's fight, more of them in each dungeon: cheap ones that rush
+## you at first (the guardian does the shooting), then any that do, then the ones that shoot too. One
+## shielded kind at most.
+static func guardian_cast(def: DungeonDef, layout: DungeonLayout, dungeon: int, danger: float) -> Array[DungeonFoe]:
+	var out: Array[DungeonFoe] = []
+	var rng: RandomNumberGenerator = DungeonLayout.stream(layout.run_seed, "guardian cast")
+	while out.size() < 2 + mini(dungeon, 4):
+		var can: Array[DungeonFoe] = def.foes.filter(func(f: DungeonFoe) -> bool:
+			return f.in_waves and not f.big and f.cost <= 2 + 2 * dungeon and f.ready(dungeon, danger) and not out.has(f) \
+				and (f.style == DungeonFoe.Style.RUSH or dungeon >= def.guardian_wild_from) \
+				and not (f.from_dungeon > 1 and out.any(func(o: DungeonFoe) -> bool: return o.from_dungeon > 1)))
+		if can.is_empty():
+			break
+		out.append(_weighted(can, rng))
+	return out
+
+
+## The guardian's fight: more and more out of tears until it's dead (null: none come).
+static func guardian_wave(def: DungeonDef, layout: DungeonLayout, dungeon: int, danger: float) -> WaveDef:
+	var kinds: Array[DungeonFoe] = guardian_cast(def, layout, dungeon, danger)
+	var most: int = def.guardian_crowd_at(dungeon)
+	if kinds.is_empty() or most <= 0:
+		return null
+	var w: WaveDef = WaveDef.new()
+	w.endless = true
+	var hurry: float = clampf((dungeon - 1) / 4.0, 0.0, 1.0)  # (the first dungeon to the fifth)
+	w.start_delay = lerpf(4.0, 2.0, hurry)
+	w.build_up_time = def.guardian_build_up * lerpf(1.0, 0.6, hurry)
+	w.count_max = most
+	w.count_curve = Curve.new()  # (none at first in dungeon 1, half of them in the fifth)
+	w.count_curve.add_point(Vector2(0.0, hurry * 0.5), 0.0, 0.0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+	w.count_curve.add_point(Vector2.ONE, 0.0, 0.0, Curve.TANGENT_LINEAR, Curve.TANGENT_LINEAR)
+	w.tear_gap_min = lerpf(1.0, 0.15, hurry)
+	w.tear_gap_max = lerpf(2.0, 0.45, hurry)
+	for f: DungeonFoe in kinds:
+		var e: WaveEntry = _entry(f)
+		if f.from_dungeon > 1:  # shielded: a few among the rest, or they'd be all that's left
+			e.weight = 0.3
+		w.mix.append(e)
+	if dungeon >= def.guardian_wild_from:
+		var bigs: Array = def.foes.filter(func(f: DungeonFoe) -> bool:  # (ones that fly to you)
+			return f.big and f.style == DungeonFoe.Style.RUSH and f.where == DungeonFoe.Where.AIR and f.ready(dungeon, danger))
+		DungeonLayout.shuffle(bigs, DungeonLayout.stream(layout.run_seed, "guardian big"))
+		for i: int in mini(def.guardian_big_at.size(), 1 + dungeon - def.guardian_wild_from):
+			if bigs.is_empty():
+				break
+			var el: WaveElite = WaveElite.new()
+			el.enemy = (bigs[i % bigs.size()] as DungeonFoe).enemy
+			el.at = def.guardian_big_at[i]
+			w.elites.append(el)
+	return w
+
+
+static func _entry(f: DungeonFoe) -> WaveEntry:
+	var e: WaveEntry = WaveEntry.new()
+	e.enemy = f.enemy
+	e.own_per_tear = true
+	e.per_tear_min = f.pack
+	e.per_tear_max = f.pack + (1 if f.cost <= 4 else 0)
+	return e
 
 
 ## The kinds of hazard this run uses.

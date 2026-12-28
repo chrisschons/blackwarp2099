@@ -83,6 +83,33 @@ func begin(first: DungeonLayout = null) -> void:
 	_go_in()
 
 
+## Straight to the guardian of dungeon `n` (the bench), four minutes in, with about what you'd carry by
+## then: a weapon and two summons more for each dungeon before it, from the layout's seed.
+func practise(n: int, in_layout: DungeonLayout) -> void:
+	var primaries: Array[WeaponDef] = []
+	var specials: Array[WeaponDef] = []
+	for w: WeaponDef in def.start_weapons:
+		(primaries if w.slot == WeaponDef.Slot.PRIMARY else specials).append(w)
+	Run.begin(primaries, specials)
+	var rng: RandomNumberGenerator = DungeonLayout.stream(in_layout.run_seed, "practise")
+	for slot: WeaponDef.Slot in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
+		var pool: Array[WeaponDef] = DungeonDef.pool().filter(func(w: WeaponDef) -> bool: return w.slot == slot)
+		var held: Array[WeaponDef] = Run.slots_for(pool[0])
+		for i: int in (n - 1) * (1 if slot == WeaponDef.Slot.PRIMARY else 2):
+			var full: bool = held.size() >= Run.slots_max(pool[0])
+			var from: Array[WeaponDef] = held if full else pool
+			Run.take(from[rng.randi_range(0, from.size() - 1)])
+	time = 0.0
+	kills = 0
+	_set_dungeon(n, in_layout)
+	_began = -240.0
+	var to: int = layout.guardian()
+	for door: String in layout.rooms[to].def.doors:
+		if not layout.through(to, door).is_empty():
+			_enter(to, door)
+	Areas.go_scene(scene())
+
+
 ## On to the next dungeon with everything you carry.
 func next() -> void:
 	_set_dungeon(number + 1)
@@ -233,7 +260,23 @@ func danger() -> float:
 
 ## `most` enemies at once, or fewer when that's too many for the danger now (in a run only).
 func crowd(most: int) -> int:
-	return mini(most, def.crowd_at(danger())) if active() else most
+	if not active():
+		return most
+	return mini(most, def.guardian_crowd_at(number) if with_guardian() else def.crowd_at(danger()))
+
+
+## Are you in the guardian's room?
+func with_guardian() -> bool:
+	return active() and layout.rooms[room].def.kind == DungeonRoomDef.Kind.GUARDIAN
+
+
+## How many more the guardian may let out itself: it can go a quarter over its room's crowd, so it
+## still does when the waves have filled the room, and never further. No limit anywhere else.
+func guardian_space() -> int:
+	if not with_guardian() or Combat.current == null:
+		return 1000
+	var here: int = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is Breakable).size()
+	return maxi(0, roundi(def.guardian_crowd_at(number) * 1.25) - here)
 
 
 ## What the guardian offers: any weapons and summons, one of them a copy of a summon you hold once

@@ -3160,3 +3160,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **To change it:** open `areas/tutorial/tutorial.tscn`. Each lesson is a `TutorialStep` under `Tutorial`: its title, text and goal are in the inspector, and its enemies, rings and entrance are children you can move. The dashed line is where it starts.
 - **Try:** the whole thing with the mouse, then with a pad. Is the last fight too easy? Is anything missing?
 - **Next:** the heavy lesson changes when punch combos are built.
+
+## Busier boss rooms (2026-12-28)
+
+- **Enemies come out of tears all through the guardian's fight:** 8 at once in dungeon 1 (hardly more than before), 16, 28, 42, then 54 in dungeon 5. Shooters and big ones join in from dungeon 4. When the guardian dies, the rest go with it.
+- **Tune it** in `content/dungeon.tres`, group "Guardian's fight".
+- **Measured** on the cloud machine (no graphics card), dungeon 5, one layout, all weapons and supers firing, about 20 enemies on average: 8.6 ms a frame in the middle, 15.5 for the slowest 5% (16.7 is the limit). Without the new enemies: 6.5 and 11.4.
+- **Try:** `tools/dungeon_bench/dungeon_bench.tscn`, F6, then 1 to 5 for that dungeon's guardian. It replaces a saved dungeon run, as flying a layout from the bench does. Is 4 crazy enough? Does 5 stay smooth on the Mac (`reports/hitches.log`)? Does the guardian live long enough for the room to fill up?
+- **Next:** punch combos.

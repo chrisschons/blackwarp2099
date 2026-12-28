@@ -83,6 +83,14 @@ func start() -> void:
 	waiting = false
 
 
+## No more come, and tears still opening close again. What's out stays.
+func stop() -> void:
+	waiting = true
+	_tears.clear()
+	Redraw.once(self)
+	Redraw.once(_edge)
+
+
 ## Start the wave over: its enemies and tears gone, the clock at 0, the start delay again.
 func restart() -> void:
 	for e: Enemy in _mine:

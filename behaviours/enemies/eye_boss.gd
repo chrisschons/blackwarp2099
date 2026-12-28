@@ -127,7 +127,7 @@ func _summons(e: Enemy, combat: Combat, delta: float, lost: int) -> void:
 	var out: Array = (e.state.get("out", []) as Array).filter(func(o: Variant) -> bool:
 		return is_instance_valid(o) and (o as Enemy).alive())
 	e.state.out = out
-	var cap_: int = DungeonRun.crowd(most)
+	var cap_: int = mini(DungeonRun.crowd(most), out.size() + DungeonRun.guardian_space())
 	if out.size() >= cap_:
 		return
 	e.state.turn = not e.state.get("turn", false)

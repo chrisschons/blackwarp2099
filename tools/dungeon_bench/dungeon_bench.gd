@@ -1,7 +1,7 @@
 extends Control
 ## Bench for dungeon layouts (plans/dungeons.md DG1). Open dungeon_bench.tscn and press F6.
 ## Left / Right: the last or next seed. R: a random one. G: many at once (click one to open it).
-## C: copy the seed. Enter: fly this layout (Backspace comes back here). T: test 1,000 seeds. Edit content/dungeon.tres to change rooms and rules.
+## 1 to 5: straight to that dungeon's guardian. C: copy the seed. Enter: fly this layout (Backspace comes back here). T: test 1,000 seeds. Edit content/dungeon.tres to change rooms and rules.
 
 const BG: Color = Color("#17171a")
 const INK: Color = Color("#0c0c0e")
@@ -72,6 +72,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					DungeonRun.back_to = scene_file_path
 					_last_seed = seed_now
 					DungeonRun.begin(_layout)
+			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
+				if not gallery and _layout != null:
+					DungeonRun.back_to = scene_file_path
+					_last_seed = seed_now
+					DungeonRun.practise(k.physical_keycode - KEY_0, _layout)
 			KEY_T:
 				_result = test_seeds(1000)
 				queue_redraw()
@@ -161,7 +166,7 @@ func _draw_panel() -> void:
 	y = _text(Vector2(66, y), "Main path", DIM, 16)
 	draw_line(Vector2(36, y - 6), Vector2(54, y - 6), LOOP_LINE, 3.0)
 	y = _text(Vector2(66, y), "Loop", DIM, 16) + 20
-	for line: String in ["Left / Right: seed", "R: random seed", "G: many at once", "Enter: fly it (Backspace: back)", "C: copy the seed", "T: test 1,000 seeds"]:
+	for line: String in ["Left / Right: seed", "R: random seed", "G: many at once", "Enter: fly it (Backspace: back)", "1 to 5: fight that dungeon's guardian", "C: copy the seed", "T: test 1,000 seeds"]:
 		y = _text(Vector2(36, y), line, DIM, 16)
 	y += 20
 	for line: String in _result.split("\n", false):
