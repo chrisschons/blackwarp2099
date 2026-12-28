@@ -146,3 +146,42 @@ func test_an_enemy_dies_once() -> void:  # two hits in one frame: one kill
 	e.die()
 	assert_bool(e.alive()).is_false()
 	room.free()
+
+
+func test_the_guardians_fight_builds_up_from_dungeon_to_dungeon() -> void:
+	var def: DungeonDef = DungeonDef.main()
+	for s: int in 40:
+		var l: DungeonLayout = _layout(s)
+		var before: int = 0
+		for n: int in range(1, 8):
+			var danger: float = def.danger_at(n, 240.0)
+			var w: WaveDef = DungeonFill.guardian_wave(def, l, n, danger)
+			assert_float(w.length()).is_equal(0.0)  # until it's dead
+			assert_int(w.count_max).is_greater_equal(before)
+			before = w.count_max
+			assert_int(w.elites.size()).is_equal(clampi(n - def.guardian_wild_from + 1, 0, def.guardian_big_at.size()))
+			var shoots: bool = false
+			for e: WaveEntry in w.mix:
+				var foe: DungeonFoe = def.foes.filter(func(f: DungeonFoe) -> bool: return f.enemy == e.enemy)[0]
+				assert_bool(foe.in_waves and foe.ready(n, danger) and not foe.big).is_true()
+				shoots = shoots or foe.style == DungeonFoe.Style.SHOOT
+				if n == 1:
+					assert_bool(foe.cost <= 4 and not _shielded(e.enemy)).is_true()
+			if n < def.guardian_wild_from:
+				assert_bool(shoots).is_false()
+	assert_int(def.guardian_crowd_at(1)).is_less_equal(10)
+	assert_int(def.guardian_crowd_at(5)).is_greater_equal(def.guardian_crowd_at(1) * 5)
+
+
+func test_the_guardian_lets_out_no_more_than_its_room_holds() -> void:
+	assert_int(DungeonRun.guardian_space()).is_equal(1000)  # (not in a run)
+	DungeonRun._set_dungeon(5, _layout(1))
+	DungeonRun.room = DungeonRun.layout.guardian()
+	assert_int(DungeonRun.crowd(30)).is_equal(30)
+	assert_int(DungeonRun.crowd(1000)).is_equal(DungeonRun.def.guardian_crowd_at(5))
+	DungeonRun._set_dungeon(1, _layout(1))
+	assert_int(DungeonRun.crowd(30)).is_equal(DungeonRun.def.guardian_crowd_at(1))
+	DungeonRun.room = 0
+	assert_int(DungeonRun.crowd(1000)).is_equal(DungeonRun.def.crowd_at(DungeonRun.danger()))
+	DungeonRun.set_aside()
+	DungeonRun.number = 0

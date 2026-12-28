@@ -15,6 +15,10 @@ const EXIT_AFTER: float = 2.5
 ## The way out opens this far to the side of the offers.
 const EXIT_ASIDE: float = 900.0
 const OFFER_GAP: float = 210.0
+## When the guardian dies the rest go too, in a wave spreading from it this fast. It's over (pieces of
+## the ones that break included) after SWEEP_TIME.
+const SWEEP_SPEED: float = 5000.0
+const SWEEP_TIME: float = 1.6
 ## Open air each summon in a fight room needs round it.
 const OFFER_ROOM: float = 45.0
 ## No more are coming and nothing has been killed for this long: the passages open anyway, so one
@@ -34,6 +38,8 @@ var _t: float = 0.0
 var _fighting: bool = false
 var _waves: WaveSpawner
 var _boss: Enemy
+var _boss_at: Vector2
+var _sweep: float = -1.0  ## seconds since the guardian died, while the rest are going
 var _offers: Array[DungeonOffer] = []
 var _exit_ready: bool = true  ## off until you've moved away from the way out you turned down
 var _since_kill: float = 0.0
@@ -204,6 +210,7 @@ func _on_kill(_source: HitSource, e: Enemy) -> void:
 	_since_kill = 0.0
 	if _kind == DungeonRoomDef.Kind.GUARDIAN:
 		if e == _boss:
+			_boss_at = e.position
 			_won.call_deferred()  # (not in the middle of the shots' own step)
 
 
@@ -242,18 +249,23 @@ func _guardian() -> void:
 		return
 	_boss = _put(DungeonFill.guardian(DungeonRun.def, DungeonRun.layout), at[0], DungeonRun.def.guardian_health)
 	_shut_in(func() -> bool: return is_instance_valid(_boss) and _boss.alive())
+	var wave: WaveDef = DungeonFill.guardian_wave(DungeonRun.def, DungeonRun.layout, DungeonRun.number, DungeonRun.danger())
+	if wave != null:
+		_waves = WaveSpawner.new()
+		_waves.wave = wave
+		_waves.in_view = true
+		_waves.count_all = true
+		_area.add_child(_waves)
 
 
 func _won() -> void:
 	DungeonRun.set_down()
 	_free()
 	var combat: Combat = Combat.current
-	for e: Enemy in combat.enemies.duplicate():  # what it let out goes with it
-		if e.alive() and e != _boss:
-			combat.damage_enemy(e, 99999.0, Vector2.ZERO, 0.0)
-			if e.alive():  # (shielded)
-				e.die()
-	combat.bullets.cut_enemy_shots(func(_p: Vector2, _r: float) -> bool: return true, Color("#ece4d0"))
+	if _waves != null:
+		_waves.stop()
+	_sweep = 0.0
+	_sweep_out()
 	if combat.player.dead:
 		return
 	combat.player.hp = combat.player.max_hp
@@ -262,6 +274,20 @@ func _won() -> void:
 	await get_tree().create_timer(EXIT_AFTER, false).timeout  # (its body breaks up there first)
 	_lay_out(DungeonRun.reward, at)
 	_open_exit(at)
+
+
+## Everyone left stops where they are, and goes when the wave from the guardian reaches them.
+func _sweep_out() -> void:
+	var combat: Combat = Combat.current
+	for e: Enemy in combat.enemies.duplicate():
+		if not e.alive() or e is Breakable or e is TentacleTarget:
+			continue
+		e.set_physics_process(false)
+		if e.position.distance_to(_boss_at) <= _sweep * SWEEP_SPEED:
+			combat.damage_enemy(e, 99999.0, Vector2.ZERO, 0.0)
+			if e.alive():  # (shielded)
+				e.die()
+	combat.bullets.cut_enemy_shots(func(_p: Vector2, _r: float) -> bool: return true, Color("#ece4d0"))
 
 
 # ---------------- offers ----------------
@@ -356,6 +382,11 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(_waiting[i]):
 				_waiting[i].set_physics_process(true)
 		_waiting.clear()
+	if _sweep >= 0.0:
+		_sweep += delta
+		_sweep_out()
+		if _sweep >= SWEEP_TIME:
+			_sweep = -1.0
 	if _fighting and _waves.all_clear:  # (all of them: pieces of ones that broke, and what a hive let out)
 		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is TentacleTarget and not e is Breakable)
 		for e: Enemy in left:
