@@ -1,7 +1,7 @@
 class_name TitleScreen
 extends Control
 ## The title screen (`ui/title_screen.tscn`, opened by `game/boot.tscn`): Continue when a dungeon run
-## is saved, Explore (the world, where you left off) and Dungeon Run (a new run from dungeon 1).
+## is saved, Explore (the world, where you left off), Dungeon Run (a new run from dungeon 1) and Tutorial.
 ## Getting here puts a run aside, as quitting does: it stays saved at the start of its dungeon.
 ## Mouse, keys (arrows or W / S, Enter) or a pad (stick or d-pad, A).
 
@@ -20,6 +20,7 @@ const NOTE_FONT: int = 20
 var _continue: Button
 var _explore: Button
 var _dungeon: Button
+var _tutorial: Button
 var _notes: Dictionary[Button, Label] = {}
 ## Dungeon Run was pressed once with a run saved: the next press starts over.
 var _armed: bool = false
@@ -35,6 +36,8 @@ func _ready() -> void:
 	_explore = _option("Explore", _on_explore)
 	_dungeon = _option("Dungeon Run", _on_dungeon)
 	_dungeon.focus_exited.connect(_disarm)
+	_tutorial = _option("Tutorial", Tutorial.begin)
+	_notes[_tutorial].text = "Learn to fly, fight and use your summons"
 	_refresh()
 
 

@@ -3151,3 +3151,12 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **Again:** `godot --headless --fixed-fps 60 res://tools/perf_bench/perf_bench.tscn -- foes=80 blasts=30 breakables=40 low=1` (settings at the top of `perf_bench.gd`).
 
 **To try:** a full charge of bombs into a wall, then a full arena. If it still slows, `reports/hitches.log` has the frames. Next if needed: drawing and stepping the particles, about 5 ms of those frames.
+
+## Tutorial (2026-12-28)
+
+- **Tutorial** on the title screen opens a level of ten short lessons in six chambers: fly, boost, shoot, turn round, break things, charge a summon, smash a shield, take a summon, fire a super, then a small fight. Rubble blocks the way on until a chamber's lessons are done, and a tear at the end leads to a dungeon run or the title screen.
+- What to press comes from the input map, for the keyboard and mouse or the pad, whichever was touched last (`ui/input_names.gd`). The "O  Take" bubble uses it too, so it says Y on a pad.
+- Dying starts again at that chamber with what you carried. Health refills after each lesson. A saved dungeon run and your place in the world aren't touched. Ink you pick up counts, as anywhere.
+- **To change it:** open `areas/tutorial/tutorial.tscn`. Each lesson is a `TutorialStep` under `Tutorial`: its title, text and goal are in the inspector, and its enemies, rings and entrance are children you can move. The dashed line is where it starts.
+- **Try:** the whole thing with the mouse, then with a pad. Is the last fight too easy? Is anything missing?
+- **Next:** the heavy lesson changes when punch combos are built.

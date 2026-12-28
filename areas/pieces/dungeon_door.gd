@@ -70,18 +70,22 @@ func _physics_process(_delta: float) -> void:
 func shut() -> void:
 	if not open or _body != null:
 		return
+	set_physics_process(false)
+	_block()
+	var t: Tween = create_tween()
+	t.tween_method(_set_rubble, 0.0, 1.0, RUBBLE_IN)
+	Sfx.play(&"ui_close", global_position)
+	Combat.current.add_shake(6.0)
+
+
+func _block() -> void:
 	_body = StaticBody2D.new()
 	var shape: CollisionPolygon2D = CollisionPolygon2D.new()
 	shape.polygon = _plug
 	_body.add_child(shape)
 	add_child(_body)
-	set_physics_process(false)
 	_make_chunks()
 	z_index = 3
-	var t: Tween = create_tween()
-	t.tween_method(_set_rubble, 0.0, 1.0, RUBBLE_IN)
-	Sfx.play(&"ui_close", global_position)
-	Combat.current.add_shake(6.0)
 
 
 ## The rubble flies apart and the way is free.

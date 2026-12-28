@@ -294,9 +294,13 @@ func _draw_prompt() -> void:
 	_bubble.draw_string(font, Vector2(bx + pad * 2.0 + kw, by + h / 2.0 + 5.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(cream, a))
 
 
-## The key shown in the prompt (Y on a pad).
+## The key shown in the prompt (its button on a pad).
 func _use_key() -> String:
-	return "O"
+	return InputNames.short(&"use")
+
+
+func _input(event: InputEvent) -> void:
+	InputNames.note(event)
 
 
 # ---------------- F8: every room (a debug picker) ----------------

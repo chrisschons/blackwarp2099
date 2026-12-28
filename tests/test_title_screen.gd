@@ -76,3 +76,11 @@ func test_a_saved_run_that_cant_be_opened_is_dropped() -> void:
 	t._on_continue()
 	assert_int(DungeonRun.saved()).is_equal(0)
 	assert_bool(t._continue.is_visible_in_tree()).is_false()
+
+
+func test_the_tutorial_is_offered_and_keeps_the_saved_run() -> void:
+	_save_run(2)
+	var t: TitleScreen = _title()
+	assert_bool(t._tutorial.is_visible_in_tree()).is_true()
+	assert_bool(t._tutorial.pressed.is_connected(Tutorial.begin)).is_true()
+	assert_int(DungeonRun.saved()).is_equal(2)
