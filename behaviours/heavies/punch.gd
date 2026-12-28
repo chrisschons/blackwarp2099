@@ -1,7 +1,7 @@
 @tool
 class_name PunchBehaviour
 extends HeavyBehaviour
-## A straight punch: a small lunge, hits a box in front, and knocks enemy shots back.
+## A straight punch, left and right in turn: a small lunge, hits a box in front, and knocks enemy shots back.
 ## (Port of behaviours/heavies.js punch.)
 
 ## How long the fist shows.
@@ -27,6 +27,7 @@ func strike(slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	var p: Player = slot.player
 	var face: float = p.face
 	st.anim = anim
+	st.flip = not st.get("flip", false)
 	p.position.x += face * lunge
 	for e: Enemy in Combat.current.enemies:
 		if not e.alive():
@@ -50,4 +51,5 @@ func draw(canvas: Node2D, slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	var k: float = 1.0 - left / anim  # the fist, swinging out and back
 	var c: Color = h.color
 	c.a = 0.9 - k * 0.6
-	canvas.draw_circle(Vector2(slot.player.face * (30.0 + 60.0 * sin(k * PI)), 0.0), 14.0, c)
+	var side: float = -9.0 if st.get("flip", false) else 9.0
+	canvas.draw_circle(Vector2(slot.player.face * (30.0 + (reach - 60.0) * sin(k * PI)), side), 14.0, c)

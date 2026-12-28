@@ -9,6 +9,7 @@ const KINDS: Array[Dictionary] = [
 	{ "id": &"weapons", "title": "Weapons", "dir": "res://content/weapons", "ext": "tres" },
 	{ "id": &"projectiles", "title": "Projectiles", "dir": "res://content/projectiles", "ext": "tres" },
 	{ "id": &"heavies", "title": "Heavies", "dir": "res://content/heavies", "ext": "tres" },
+	{ "id": &"combos", "title": "Punch combos", "dir": "res://content/combos", "ext": "tres" },
 	{ "id": &"enemies", "title": "Enemies", "dir": "res://content/enemies", "ext": "tres" },
 	{ "id": &"rigs", "title": "Rigs", "dir": "res://rigs", "ext": "tscn" },
 	{ "id": &"effects", "title": "Effects", "dir": "res://content/effects", "ext": "tres" },

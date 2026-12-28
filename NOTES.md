@@ -3159,7 +3159,7 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Dying starts again at that chamber with what you carried. Health refills after each lesson. A saved dungeon run and your place in the world aren't touched. Ink you pick up counts, as anywhere.
 - **To change it:** open `areas/tutorial/tutorial.tscn`. Each lesson is a `TutorialStep` under `Tutorial`: its title, text and goal are in the inspector, and its enemies, rings and entrance are children you can move. The dashed line is where it starts.
 - **Try:** the whole thing with the mouse, then with a pad. Is the last fight too easy? Is anything missing?
-- **Next:** the heavy lesson changes when punch combos are built.
+- **Next:** the heavy lesson changes when punch combos are built. (Done, see Punch combos.)
 
 ## Busier boss rooms (2026-12-28)
 
@@ -3175,3 +3175,15 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Measured** with `tools/perf_bench` on the cloud machine (no graphics card), 54 enemies, blasts and supers: 10.3 ms a frame with them in the mix, 10.5 without (16.7 is the limit).
 - **Try:** a run to dungeon 3, or the dungeon bench's 4 and 5 for guardian fights. Is the Toller's gap reachable in a crowd? Is the web too easy to leave? Do Kiln and Discus stay open long enough?
 - **Next:** punch combos.
+
+## Punch combos (2026-12-28)
+
+- **The heavy you start with is now the Punch,** not the Swipe, and it's quick: every 0.18 s (the Swipe was 0.32), left and right in turn. Taps during the cooldown or hitstop aren't lost. Any one hit still breaks a shield; it still makes no sound of its own.
+- **Tap on after two punches and the combo builds,** each move bigger and stronger than a punch: Swipe, Uppercut, Long swipe, Shockwave. Each joins once it's found, in that order whatever order you find them in. A miss doesn't break the combo; a gap of about half a second does. The HUD's HEAVY row shows a box for each strike.
+- **Where they are in Explore:** Swipe in `rail-2`, Uppercut on the moon (bottom left, away from the eyes), Long swipe in the desert (top left), Shockwave over the ocean (right). Learned for good and saved at once; dungeon runs have them too. New game clears them.
+- **Measured,** tapping for 10 s, damage a second to one dummy in front: Swipe before 11.6, Punch 15.0, with all four 18.8 plus 6 to 10 to each of three others around you.
+- **Tune it:** `content/heavies/punch.tres` (its Combo group has the order, punches first and the gap allowed) and `content/combos/`. To hide one somewhere else, move the `Combo_…` node under the area's Pieces.
+- **Try:** P screen, "Punch combos found" switches each on and off. Is the base quick enough? Does the Uppercut's hop get in the way? Is the Shockwave worth reaching?
+- A dungeon run saved before this keeps the Swipe; start a new one.
+- **Found on the way, not changed:** `rail`, where a new game starts, has no exit, and in `rail` and `down` the Play node is offset, so you're drawn away from where you are (499 px and 995 px). No combos are hidden there for that reason.
+- **Next:** the summon organization pass.

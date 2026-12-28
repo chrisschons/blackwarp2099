@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The heavies (H1): the Punch through its behaviour must play as it did in T1.3.
+## The heavies: the Punch, its combo and what every heavy shares.
 
 const PUNCH: String = "res://content/heavies/punch.tres"
 
@@ -9,19 +9,19 @@ func _room() -> GdUnitSceneRunner:
 	return scene_runner("res://tests/scenes/test_area.tscn")
 
 
-func test_punch_numbers_unchanged() -> void:
+func test_punch_numbers() -> void:
 	var h: HeavyDef = load(PUNCH)
 	var b: PunchBehaviour = h.behaviour
 	assert_object(b).is_not_null()
-	assert_float(h.cooldown).is_equal(0.38)
-	assert_float(h.damage).is_equal(4.5)
-	assert_float(h.knock).is_equal(520.0)
-	assert_float(h.shake).is_equal(5.0)
-	assert_float(h.hitstop).is_equal(0.06)
-	assert_float(b.anim).is_equal(0.18)
-	assert_float(b.lunge).is_equal(14.0)
+	assert_float(h.cooldown).is_equal(0.18)
+	assert_float(h.damage).is_equal(3.0)
+	assert_float(h.knock).is_equal(200.0)
+	assert_float(h.shake).is_equal(2.0)
+	assert_float(h.hitstop).is_equal(0.02)
+	assert_float(b.anim).is_equal(0.14)
+	assert_float(b.lunge).is_equal(8.0)
 	assert_float(b.reach).is_equal(120.0)
-	assert_float(b.half_height).is_equal(45.0)
+	assert_float(b.half_height).is_equal(55.0)
 	assert_float(b.reflect_reach).is_equal(110.0)
 	assert_float(b.reflect_damage).is_equal(2.0)
 	assert_float(h.block_after).is_equal(0.22)
@@ -49,8 +49,8 @@ func test_punch_hits_dummy_with_hitstop_and_lunge() -> void:
 	var x0: float = player.position.x
 	assert_float(dummy.hp).is_equal(30.0)
 	slot.strike()
-	assert_float(dummy.hp).is_equal_approx(30.0 - 4.5 * Combat.damage_scale(), 0.001)
-	assert_float(player.position.x).is_equal_approx(x0 + 14.0, 0.001)
+	assert_float(dummy.hp).is_equal_approx(30.0 - 3.0 * Combat.damage_scale(), 0.001)
+	assert_float(player.position.x).is_equal_approx(x0 + 8.0, 0.001)
 	assert_float(Combat.current.stop).is_greater(0.0)
 
 
@@ -96,7 +96,7 @@ func test_every_heavy_loads_in_order_with_a_behaviour() -> void:
 		var h: HeavyDef = load(path)
 		assert_object(h.behaviour).override_failure_message(path).is_not_null()
 		assert_float(h.block_after).override_failure_message(path).is_greater(0.0)  # every heavy blocks
-		assert_float(h.proc).is_equal(1.5)
+		assert_float(h.proc).is_equal(1.0 if path == PUNCH else 1.5)  # (the punch lands more often)
 
 
 func test_every_heavy_hits_a_dummy_in_front_once() -> void:
@@ -110,8 +110,9 @@ func test_every_heavy_hits_a_dummy_in_front_once() -> void:
 		dummy.position = player.position + Vector2(60, 0)
 		player.heavy.strike()
 		await runner.simulate_frames(30, 16)
-		assert_float(dummy.hp).override_failure_message(path) \
+		assert_float(dummy.hp).override_failure_message("%s left %s" % [path, dummy.hp]) \
 			.is_equal_approx(30.0 - Run.heavy.damage * Combat.damage_scale(), 0.001)
+		(player.get_node("Shape") as CollisionShape2D).disabled = true  # (this room stays till the test ends: out of the next one's way)
 
 
 func test_ram_and_uppercut_move_the_player() -> void:
@@ -141,3 +142,125 @@ func test_swipe_cuts_a_shot_in_front() -> void:
 		Vector2(-50, 0), null, null, true)
 	player.heavy.strike()
 	assert_int(bullets.count()).is_equal(0)
+
+
+# ---------------- the punch combo ----------------
+
+const SAVE: String = "user://test_heavies_progress.json"
+const ALL: Array[String] = ["swipe", "uppercut", "long_swipe", "shockwave"]
+
+var _path: String
+var _found: Array[String]
+
+
+func before_test() -> void:
+	_path = Progress.path
+	_found = Progress.unlocked_combos.duplicate()
+	Progress.path = SAVE
+	Progress.unlocked_combos = []
+
+
+func after_test() -> void:
+	Input.action_release("heavy")
+	Progress.path = _path
+	Progress.unlocked_combos = _found
+	if FileAccess.file_exists(SAVE):
+		DirAccess.remove_absolute(SAVE)
+
+
+func _names(moves: Array[HeavyDef]) -> Array:
+	return moves.map(func(m: HeavyDef) -> String: return m.name)
+
+
+func test_combo_moves_join_in_their_own_order() -> void:
+	var h: HeavyDef = load(PUNCH)
+	assert_array(_names(h.moves([]))).is_equal(["Punch", "Punch"])
+	assert_array(_names(h.moves(["shockwave", "swipe"]))).is_equal(["Punch", "Punch", "Swipe", "Shockwave"])
+	assert_array(_names(h.moves(ALL))).is_equal(["Punch", "Punch", "Swipe", "Uppercut", "Long swipe", "Shockwave"])
+
+
+func test_combo_builds_in_damage() -> void:
+	var last: float = 0.0
+	for m: HeavyDef in (load(PUNCH) as HeavyDef).moves(ALL):
+		assert_float(m.damage).is_greater_equal(last)
+		assert_object(m.behaviour).is_not_null()
+		last = m.damage
+
+
+func test_strikes_walk_the_combo_and_a_gap_starts_it_over() -> void:
+	var runner: GdUnitSceneRunner = _room()
+	var slot: HeavySlot = (runner.find_child("Player") as Player).heavy
+	Progress.unlocked_combos = ["swipe"]
+	await runner.simulate_frames(2)
+	var struck: Array = []
+	var note: Callable = func(s: StringName) -> void: struck.append(String(s))
+	Events.heavy.connect(note)
+	for i: int in 4:
+		slot.strike()
+	Events.heavy.disconnect(note)
+	assert_array(struck).is_equal(["punch", "punch", "swipe", "punch"])
+	assert_int(slot.step).is_equal(1)
+	slot._combo_left = 0.01
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_int(slot.step).is_equal(0)
+
+
+func test_the_shockwave_outlasts_the_next_strike() -> void:
+	var runner: GdUnitSceneRunner = _room()
+	var player: Player = runner.find_child("Player")
+	var dummy: Enemy = runner.find_child("Dummy1")
+	Progress.unlocked_combos = ["shockwave"]
+	await runner.simulate_frames(2)
+	player.face = 1
+	dummy.position = player.position + Vector2(-180, 0)  # behind, where only the ring gets
+	player.heavy.step = 2
+	player.heavy.strike()
+	player.heavy.strike()
+	await runner.simulate_frames(30, 16)
+	assert_float(dummy.hp).is_equal_approx(30.0 - 12.0 * Combat.damage_scale(), 0.001)
+
+
+func test_a_press_during_hitstop_or_cooldown_still_strikes() -> void:
+	var runner: GdUnitSceneRunner = _room()
+	var slot: HeavySlot = (runner.find_child("Player") as Player).heavy
+	await runner.simulate_frames(2)
+	slot.strike()
+	slot._cool = 0.05
+	Combat.current.stop = 0.05
+	Input.action_press("heavy")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("heavy")
+	assert_int(slot.step).is_equal(1)
+	for i: int in 20:
+		await get_tree().physics_frame
+	assert_int(slot.step).is_equal(0)  # (two punches: round to the first again)
+
+
+func test_learning_a_combo_is_saved_and_a_new_run_keeps_it() -> void:
+	var runner: GdUnitSceneRunner = _room()
+	await runner.simulate_frames(2)
+	var find: ComboFind = ComboFind.new()
+	find.combo = load("res://content/combos/swipe.tres")
+	runner.scene().add_child(find)
+	find.use()
+	find.use()
+	assert_array(Progress.unlocked_combos).is_equal(["swipe"])
+	Run.end()
+	Progress.unlocked_combos = []
+	Progress.load_file()
+	assert_array(Progress.unlocked_combos).is_equal(["swipe"])
+	var again: ComboFind = ComboFind.new()
+	again.combo = find.combo
+	runner.scene().add_child(again)
+	assert_bool(again.is_queued_for_deletion()).is_true()
+
+
+func test_every_combo_can_be_found_in_the_world() -> void:
+	var text: String = ""
+	for id: StringName in Areas.world.order:
+		text += FileAccess.get_file_as_string("res://areas/%s.tscn" % String(id).replace("-", "_"))
+	for m: HeavyDef in (load(PUNCH) as HeavyDef).chain:
+		assert_str(text).contains('combo = ExtResource("combo_%s")' % m.id())

@@ -18,6 +18,8 @@ signal room_cleared
 signal player_hurt
 ## The player's health hit 0.
 signal player_died
+## A punch combo was found, for good (content/combos).
+signal combo_found(combo: HeavyDef)
 ## The heavy struck.
 signal heavy(strike: StringName)
 ## The super's meter filled.

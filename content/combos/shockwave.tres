@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/heavies/slam.gd" id="1_behaviour"]
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_strike"]
+script = ExtResource("1_behaviour")
+reach = 250.0
+time = 0.3
+thump = 7.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Shockwave"
+color = Color(0.47843137, 0.72156864, 1, 1)
+behaviour = SubResource("Resource_strike")
+cooldown = 0.55
+damage = 12.0
+knock = 700.0
+shake = 2.0
+hitstop = 0.03
+proc = 1.5
+caption = "A ring that hits everything round you and wipes shots."
