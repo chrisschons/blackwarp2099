@@ -2,7 +2,8 @@
 class_name ConductorBrain
 extends EnemyBrain
 ## Doesn't fight itself: four helpers circle it and do the shooting. First they fire at you one after
-## another; then they fly out, make a ring round you and all shoot inward. Each can be shot down, and
+## another; then they fly out, make a ring round you and all shoot inward; or they make a square round you, joined
+## by beams, that turns and closes in. They fly through terrain. Each can be shot down (that opens the square), and
 ## it calls another every few seconds. Without them it only runs. They go when it dies.
 
 @export var helper: EnemyDef
@@ -27,7 +28,17 @@ extends EnemyBrain
 @export_range(0, 5, 0.05, "suffix:s") var aiming: float = 0.65
 @export_range(1, 10, 1) var volleys: int = 3
 @export_range(0, 2, 0.01, "suffix:s") var volley_gap: float = 0.28
-enum Doing { CIRCLE, IN_TURN, ROUND_YOU }
+@export_group("Fence")
+@export_range(0, 1000, 5, "suffix:px") var fence_from: float = 300.0
+## It has closed in to this by the end.
+@export_range(0, 1000, 5, "suffix:px") var fence_to: float = 165.0
+@export_range(0, 10, 0.05, "suffix:s") var fence_warn: float = 0.8
+@export_range(0, 20, 0.1, "suffix:s") var fence_time: float = 2.8
+@export_range(-5, 5, 0.05, "suffix:rad/s") var fence_turn: float = 0.45
+@export_range(1, 100, 1, "suffix:px") var fence_width: float = 13.0
+enum Doing { CIRCLE, IN_TURN, ROUND_YOU, FENCE }
+## What it does, one after another.
+const TURNS: Array[Doing] = [Doing.IN_TURN, Doing.ROUND_YOU, Doing.IN_TURN, Doing.FENCE]
 
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
@@ -37,10 +48,11 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var here: Array = choir.filter(func(o: Variant) -> bool: return o != null)
 	var near: bool = to.length() < sight and not e.confused()
 	var doing: Doing = e.state.get("doing", Doing.CIRCLE)
-	e.state.turn = float(e.state.get("turn", 0.0)) + spin * (0.35 if doing == Doing.ROUND_YOU else 1.0) * delta
+	e.state.turn = float(e.state.get("turn", 0.0)) + { Doing.ROUND_YOU: spin * 0.35, Doing.FENCE: fence_turn }.get(doing, spin) * delta
 	e.state.t = float(e.state.get("t", 0.0)) + delta
 	if doing != Doing.CIRCLE and here.is_empty():
 		_rest(e)
+		doing = Doing.CIRCLE
 	match doing:
 		Doing.CIRCLE:
 			e.state.mid = e.position
@@ -48,8 +60,9 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			if near and not here.is_empty():
 				e.fire -= delta
 				if e.fire <= 0.0:
-					e.state.doing = Doing.ROUND_YOU if e.state.get("last", Doing.ROUND_YOU) == Doing.IN_TURN else Doing.IN_TURN
-					e.state.last = e.state.doing
+					var nth: int = e.state.get("nth", 0)
+					e.state.nth = nth + 1
+					e.state.doing = TURNS[nth % TURNS.size()]
 					e.state.t = 0.0
 					e.state.fired = 0
 					e.state.at = combat.player.position + combat.player.velocity * 0.25
@@ -58,6 +71,8 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			_in_turn(e, combat, choir)
 		Doing.ROUND_YOU:
 			_round_you(e, choir)
+		Doing.FENCE:
+			_fence(e, combat, choir)
 	if here.is_empty() and near:
 		e.vel -= to.normalized() * speed * 3.0 * delta
 	elif near:
@@ -72,6 +87,11 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 func _rest(e: Enemy) -> void:
 	e.state.doing = Doing.CIRCLE
 	e.fire = every
+	for o: Variant in e.state.get("choir", []):
+		if o != null and is_instance_valid(o):
+			(o as Enemy).state.beam = 0.0
+			(o as Enemy).state.erase("far")
+			(o as Enemy).tell = 0.0
 
 
 ## Its helpers by place in the ring (null: missing), calling one if it's time to.
@@ -122,7 +142,7 @@ func _in_turn(e: Enemy, combat: Combat, choir: Array) -> void:
 		var o: Enemy = choir[int(e.state.fired) % count]
 		e.state.fired += 1
 		if o != null:
-			o.shoot(shot, o.aim * shot_speed, o.aim * o.def.radius)
+			_fire(o)
 	if int(e.state.fired) >= count * rounds:
 		_rest(e)
 
@@ -140,11 +160,53 @@ func _round_you(e: Enemy, choir: Array) -> void:
 		o.aim = ((e.state.at as Vector2) - o.position).normalized()
 		o.tell = clampf((t - fly) / maxf(aiming, 0.01), 0.0, 1.0) if t < over else 0.0
 		if shoot:
-			o.shoot(shot, o.aim * shot_speed, o.aim * o.def.radius)
+			_fire(o)
 	if shoot:
 		e.state.fired += 1
 	if t >= over + 0.25:
 		_rest(e)
+
+
+## A helper's shot. It may be inside terrain: then it starts where that ends (none, if that's far).
+func _fire(o: Enemy) -> void:
+	var solids: Solids = FoeKit.solids_of(o)
+	var from: float = o.def.radius
+	while solids != null and from < 260.0 and solids.has_point_fast(o.position + o.aim * from):
+		from += 12.0
+	if from < 260.0:
+		o.shoot(shot, o.aim * shot_speed, o.aim * from)
+
+
+## A square round you, each helper's beam ending at the next one. It turns and closes in.
+func _fence(e: Enemy, combat: Combat, choir: Array) -> void:
+	var t: float = e.state.t
+	var k: float = smoothstep(0.0, fly, t)
+	var on: float = t - fly - fence_warn
+	e.state.mid = e.position.lerp(e.state.at, k)
+	e.state.ring = lerpf(orbit, fence_from, k) if on < 0.0 else lerpf(fence_from, fence_to, clampf(on / fence_time, 0.0, 1.0))
+	if on >= fence_time:
+		_rest(e)
+		return
+	for i: int in choir.size():
+		var o: Enemy = choir[i]
+		var next: Enemy = choir[(i + 1) % choir.size()]
+		if o == null:
+			continue
+		if next == null:  # a gap in it
+			o.state.beam = 0.0
+			o.tell = 0.0
+			o.aim = ((e.state.at as Vector2) - o.position).normalized()
+			continue
+		var to: Vector2 = next.position - o.position
+		o.aim = to.normalized()
+		o.tell = clampf((t - fly) / maxf(fence_warn, 0.01), 0.0, 1.0) if on < 0.0 else 0.0
+		o.state.far = to.length()
+		o.state.beam = fence_width * clampf(minf(on / 0.12, (fence_time - on) / 0.12), 0.0, 1.0)
+		if on > 0.06 and fence_time - on > 0.06:
+			FoeKit.hurt_line(combat, o.position, next.position, fence_width * 0.4)
+	if on >= 0.0 and not e.state.get("humming", false):
+		Sfx.play(&"release_full", e.state.at)
+	e.state.humming = on >= 0.0
 
 
 func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:

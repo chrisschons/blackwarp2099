@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/enemies/idol.gd" id="brain"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_gold.tres" id="boss_gold"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+shot = ExtResource("boss_gold")
+speed = 300.0
+every = 1.3
+hand_radius = 54.0
+hands_at = PackedVector2Array(270, 130, 345, -40, 270, -205)
+above = 330.0
+slam_tell = 0.62
+slam_rest = 0.32
+slam_shots = 5
+slams = 3
+slams_angry = 6
+clap_tell = 1.15
+clap_shots = 20
+volleys = 9
+volley_every = 0.32
+sight = 3000.0
+
+[resource]
+script = ExtResource("def")
+name = "The Six-Handed Idol"
+color = Color(0.72, 0.36, 0.3, 1)
+hp = 1700.0
+radius = 120.0
+mass = 0.0
+layer = 0
+boss_bar = true
+touch_damage = 1.0
+ink = 1
+relic_chance = 1.0
+brain = SubResource("Brain")

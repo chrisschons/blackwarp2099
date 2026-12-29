@@ -4,11 +4,28 @@
 [ext_resource type="Script" path="res://behaviours/enemies/moth_queen.gd" id="brain"]
 [ext_resource type="Resource" path="res://content/projectiles/boss_scale.tres" id="boss_scale"]
 [ext_resource type="Resource" path="res://content/projectiles/boss_dust.tres" id="boss_dust"]
+[ext_resource type="Script" path="res://behaviours/enemies/larva.gd" id="larva"]
+
+[sub_resource type="Resource" id="LarvaBrain"]
+script = ExtResource("larva")
+speed = 150.0
+sight = 3000.0
+
+[sub_resource type="Resource" id="Larva"]
+script = ExtResource("def")
+name = "Larva"
+color = Color(0.95, 0.86, 0.66, 1)
+hp = 16.0
+radius = 19.0
+mass = 0.0
+touch_damage = 0.0
+brain = SubResource("LarvaBrain")
 
 [sub_resource type="Resource" id="Brain"]
 script = ExtResource("brain")
 scale_shot = ExtResource("boss_scale")
 dust_shot = ExtResource("boss_dust")
+larva = SubResource("Larva")
 speed = 380.0
 sight = 3000.0
 

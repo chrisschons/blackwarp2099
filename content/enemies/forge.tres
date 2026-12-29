@@ -12,8 +12,11 @@ every = 3.0
 wind_up = 1.3
 breath = 1.6
 cool = 1.7
-reach = 1700.0
-turn = 0.26
+reach = 2600.0
+turn = 0.13
+follows = 1.4
+wind_up_turn = 1.2
+commits = 0.55
 near = 900.0
 
 [resource]

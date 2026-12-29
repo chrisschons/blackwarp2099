@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-color = Color(1, 0.42, 0.14, 1)
+color = Color(0.62, 0.34, 1, 1)
 gravity = 620.0
 life = 5.0
 damage = 1.0

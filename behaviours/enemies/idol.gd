@@ -1,13 +1,15 @@
 @tool
 class_name IdolBrain
 extends BossBrain
-## A huge stone mask with two hands floating beside it. By turns a fist drops on you and sends shots out
-## along the ground, both hands clap shut on where you are, and the fingers take aim. Below half
-## health the mask cracks, and both fists drop, one after the other. Its hands can be hit too.
+## A huge stone mask with hands floating beside it, two or more (`hands_at`: one place for each pair). By turns
+## fists drop on you and send shots out along the ground, the hands clap shut on where you are, each pair from its
+## own way, and the fingers take aim. Below half health the mask cracks, and more fists drop, one after the other.
+## Its hands can be hit too. Get a fist to come down on an IdolSpike and it's stuck there: the Idol is stunned,
+## and everything hurts it more.
 
 @export_range(0, 1000, 5, "suffix:px") var hand_radius: float = 66.0
-## Where the hands float beside the mask.
-@export var hands_at: Vector2 = Vector2(290, 70)
+## Where each pair of hands floats: the right one, from the mask (the left is its mirror).
+@export var hands_at: PackedVector2Array = [Vector2(290, 70)]
 @export_range(0, 2000, 10, "suffix:px") var above: float = 295.0
 @export var shot: ProjectileDef
 @export_group("Slam")
@@ -16,6 +18,15 @@ extends BossBrain
 ## It lies there this long after: hit it.
 @export_range(0, 5, 0.05, "suffix:s") var slam_rest: float = 0.9
 @export_range(0, 40, 1) var slam_shots: int = 9
+## Fists one after another; and below half health.
+@export_range(1, 12, 1) var slams: int = 1
+@export_range(1, 12, 1) var slams_angry: int = 2
+@export_group("Stuck")
+@export_range(0, 20, 0.1, "suffix:s") var stuck_time: float = 3.6
+## Hits do this much more meanwhile.
+@export_range(1, 10, 0.1) var stuck_takes: float = 1.6
+## Spikes it brings along if the area has none.
+@export_range(0, 10, 1) var spikes: int = 3
 @export_group("Clap")
 @export_range(0, 5, 0.05, "suffix:s") var clap_tell: float = 1.0
 @export_range(0, 2000, 10, "suffix:px") var clap_reach: float = 430.0
@@ -35,17 +46,118 @@ func draw_reach() -> float:
 	return 1400.0
 
 
-func start(e: Enemy, _combat: Combat) -> void:
-	e.parts = [home_of(e, 0), home_of(e, 1)]
-	e.part_radius = [hand_radius, hand_radius]
+## How many hands it has.
+func hands() -> int:
+	return hands_at.size() * 2
+
+
+func guard(e: Enemy, dmg: float, _n: Vector2, _source: HitSource, _status: bool) -> float:
+	return dmg * stuck_takes if e.state.get("mode", &"") == &"stuck" else dmg
+
+
+func start(e: Enemy, combat: Combat) -> void:
+	var pts: PackedVector2Array = []
+	var radii: PackedFloat32Array = []
+	var fists: Array = []
+	for i: int in hands():
+		pts.append(home_of(e, i))
+		radii.append(hand_radius)
+		fists.append(0.0)
+	e.parts = pts
+	e.part_radius = radii
 	e.state.hand = 0
-	e.state.fist = [0.0, 0.0]
+	e.state.used = []
+	e.state.fist = fists
+	if spikes_in(e).is_empty():
+		for i: int in spikes:
+			var at: Vector2 = _spot(e, combat, i)
+			if at != Vector2.INF:
+				var s: IdolSpike = IdolSpike.new()
+				s.owned_by = e
+				s.position = at
+				e.get_parent().add_child.call_deferred(s)
 
 
-## Where hand i floats: 0 on its left, 1 on its right.
+## The spikes in its area.
+static func spikes_in(e: Enemy) -> Array[IdolSpike]:
+	var out: Array[IdolSpike] = []
+	if e.is_inside_tree():
+		for s: Node in e.get_tree().get_nodes_in_group(IdolSpike.GROUP):
+			if not s.is_queued_for_deletion() and (s as IdolSpike).get_parent() == e.get_parent() or (s as IdolSpike).owned_by == e:
+				out.append(s as IdolSpike)
+	return out
+
+
+## Ground for its i-th spike, on one side of you or the other (INF: none).
+func _spot(e: Enemy, combat: Combat, i: int) -> Vector2:
+	var solids: Solids = FoeKit.solids_of(e)
+	var room: Area = Area.current(e)
+	if solids == null:
+		return Vector2.INF
+	var p: Vector2 = combat.player.position
+	for k: int in 24:
+		var x: float = p.x + (i - (spikes - 1) * 0.5) * 430.0 + randf_range(-1.0, 1.0) * (60.0 + k * 25.0)
+		var y: float = FoeKit.floor_y(solids, Vector2(x, p.y - 60.0), 1000.0)
+		if x < 120.0 or x > room.size.x - 120.0 or is_nan(y) or absf(y - (p.y - 60.0)) < 30.0:
+			continue
+		var level: bool = true  # (not on a slope or an edge)
+		for s: float in [-40.0, 40.0]:
+			var by: float = FoeKit.floor_y(solids, Vector2(x + s, y - 60.0), 120.0)
+			level = level and not is_nan(by) and absf(by - y) < 26.0
+		if level and not solids.has_point_fast(Vector2(x, y - 170.0)):
+			return Vector2(x, y + 3.0)
+	return Vector2.INF
+
+
+## Its own spikes come along when you've gone somewhere else.
+func always(e: Enemy, combat: Combat, delta: float) -> void:
+	e.state.look = float(e.state.get("look", 0.5)) - delta
+	if e.state.look > 0.0:
+		return
+	e.state.look = 0.5
+	var i: int = 0
+	for s: IdolSpike in spikes_in(e):
+		if s.owned_by == e and s != e.state.get("spike") and s.position.distance_to(combat.player.position) > 1100.0:
+			var at: Vector2 = _spot(e, combat, i)
+			if at != Vector2.INF:
+				s.move_to(at)
+		i += 1
+
+
+## The spike hand i has just come down on (null: none).
+func _caught(e: Enemy, i: int) -> IdolSpike:
+	for s: IdolSpike in spikes_in(e):
+		if s.catches(e.parts[i], hand_radius * 0.9):
+			return s
+	return null
+
+
+func _stick(e: Enemy, combat: Combat, i: int, s: IdolSpike) -> void:
+	s.hold(true)
+	e.state.spike = s
+	e.state.hand = i
+	e.state.stun = stuck_time
+	e.tell = 0.0
+	combat.fx.sparks(s.tip(), IdolSpike.GOLD, 18, 1.8)
+	combat.fx.ring(s.tip(), 120.0, IdolSpike.GOLD)
+	combat.add_shake(9.0)
+	Sfx.play(&"kill_elite", s.position)
+	go(e, &"stuck", stuck_time)
+
+
+## Where hand i floats: even ones on its left, odd on its right.
 func home_of(e: Enemy, i: int) -> Vector2:
-	var s: float = -1.0 if i == 0 else 1.0
-	return e.position + Vector2(hands_at.x * s, hands_at.y + sin(e.clock * 1.9 + i * 2.0) * 22.0)
+	var at: Vector2 = hands_at[i / 2]
+	return e.position + Vector2(at.x * _side(i), at.y + sin(e.clock * 1.9 + i * 2.0) * 22.0)
+
+
+static func _side(i: int) -> float:
+	return -1.0 if i % 2 == 0 else 1.0
+
+
+## The way pair j claps along: each its own.
+func _axis(j: int) -> float:
+	return PI * j / hands_at.size()
 
 
 func _hand(e: Enemy, i: int, to: Vector2, rate: float, delta: float, fist: float = 0.0) -> void:
@@ -61,14 +173,15 @@ func _float(e: Enemy, combat: Combat, delta: float, k: float = 1.0) -> void:
 
 func idle(e: Enemy, combat: Combat, delta: float) -> void:
 	_float(e, combat, delta)
-	for i: int in 2:
+	for i: int in hands():
 		_hand(e, i, home_of(e, i), 5.0, delta)
 
 
 func begin(e: Enemy, combat: Combat, attack: StringName) -> void:
 	match attack:
 		&"slam":
-			e.state.slams = 2 if angry(e) else 1
+			e.state.slams = slams_angry if angry(e) else slams
+			e.state.used = []
 			_raise(e, combat)
 		&"fingers":
 			e.state.n = volleys
@@ -77,10 +190,17 @@ func begin(e: Enemy, combat: Combat, attack: StringName) -> void:
 			go(e, &"open", clap_tell)
 
 
-## The hand nearer you goes up.
+## The hand nearest you goes up (not one that has just been, while there are others).
 func _raise(e: Enemy, combat: Combat) -> void:
-	var x: float = combat.player.position.x
-	e.state.hand = 0 if absf(e.parts[0].x - x) < absf(e.parts[1].x - x) else 1
+	var used: Array = e.state.used
+	if used.size() >= hands():
+		used.clear()
+	var best: int = -1
+	for i: int in hands():
+		if not used.has(i) and (best < 0 or absf(e.parts[i].x - combat.player.position.x) < absf(e.parts[best].x - combat.player.position.x)):
+			best = i
+	used.append(best)
+	e.state.hand = best
 	go(e, &"raise", slam_tell)
 
 
@@ -90,7 +210,10 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 	var h: int = e.state.hand
 	if mode in [&"raise", &"drop", &"down"]:
 		_float(e, combat, delta, 0.35)
-		_hand(e, 1 - h, home_of(e, 1 - h), 5.0, delta)
+	if mode in [&"raise", &"drop", &"down", &"stuck"]:
+		for i: int in hands():
+			if i != h:
+				_hand(e, i, home_of(e, i) + (Vector2(0, 90) if mode == &"stuck" else Vector2.ZERO), 5.0, delta)
 	match mode:
 		&"raise":  # over you, then still for a moment
 			e.tell = clampf(1.0 - t / slam_tell, 0.001, 1.0)
@@ -105,15 +228,19 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 			var solids: Solids = FoeKit.solids_of(e)
 			var step: float = slam_speed * delta
 			var hit: bool = false
+			var on: IdolSpike = null
 			var foot: Vector2 = pts[h] + Vector2(0, hand_radius * 0.8)
-			while step > 0.0 and not hit:  # (small steps, or it'd sink into the floor)
+			while step > 0.0 and not hit and on == null:  # (small steps, or it'd sink into the floor)
 				foot.y += minf(step, 6.0)
 				step -= 6.0
 				# Out of any terrain it was raised into first: that isn't the ground under you.
 				hit = solids != null and foot.y > p.y - 40.0 and solids.has_point_fast(foot)
-			pts[h] = foot - Vector2(0, hand_radius * 0.8)
-			e.parts = pts
-			if hit or t <= 0.0:
+				pts[h] = foot - Vector2(0, hand_radius * 0.8)
+				e.parts = pts
+				on = _caught(e, h)
+			if on != null:
+				_stick(e, combat, h, on)
+			elif hit or t <= 0.0:
 				_landed(e, combat, foot)
 				go(e, &"down", slam_rest * (rage if angry(e) else 1.0))
 		&"down":
@@ -123,23 +250,43 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 					_raise(e, combat)
 				else:
 					rest(e)
+		&"stuck":  # it tugs at it, dizzy
+			FoeKit.stunned(e, delta)
+			glide(e, e.position, delta)
+			var s: Variant = e.state.get("spike")
+			var gone: bool = s == null or not is_instance_valid(s)
+			if not gone:
+				_hand(e, h, (s as IdolSpike).tip() + Vector2(sin(e.clock * 40.0) * 5.0, hand_radius * 0.35 - absf(sin(e.clock * 7.0)) * 10.0), 14.0, delta, 1.0)
+			if t <= 0.0 or gone:
+				if not gone:
+					(s as IdolSpike).hold(false)
+				e.state.erase("spike")
+				e.state.stun = 0.0
+				combat.add_shake(5.0)
+				rest(e)
 		&"open":  # a hand either side of you
 			_float(e, combat, delta, 0.5)
 			e.tell = clampf(1.0 - t / clap_tell, 0.001, 1.0)
 			if e.tell < 0.75:
 				e.state.over = p
-			for i: int in 2:
-				_hand(e, i, (e.state.over as Vector2) + Vector2(-clap_reach if i == 0 else clap_reach, 0), 8.0, delta)
+			for i: int in hands():
+				_hand(e, i, (e.state.over as Vector2) + Vector2(_side(i) * clap_reach, 0).rotated(_axis(i / 2)), 8.0, delta)
 			if t <= 0.0:
 				e.tell = 0.0
 				go(e, &"clap", 1.5)
 		&"clap":
 			var pts: PackedVector2Array = e.parts
 			var mid: Vector2 = e.state.over
-			for i: int in 2:
-				pts[i] = pts[i].move_toward(mid + Vector2(-0.6 if i == 0 else 0.6, 0) * hand_radius, clap_speed * delta)
+			for i: int in hands():
+				var far: float = hand_radius * (0.6 + 0.35 * (hands_at.size() - 1))
+				pts[i] = pts[i].move_toward(mid + Vector2(_side(i) * far, 0).rotated(_axis(i / 2)), clap_speed * delta)
 			e.parts = pts
-			if pts[0].distance_to(pts[1]) < hand_radius * 1.3 or t <= 0.0:
+			for i: int in hands():
+				var on: IdolSpike = _caught(e, i)
+				if on != null:
+					_stick(e, combat, i, on)
+					return
+			if pts[0].distance_to(pts[1]) < hand_radius * (1.3 + 0.7 * (hands_at.size() - 1)) or t <= 0.0:
 				FoeKit.ring(e, shot, clap_shots, shot_speed * 0.85, randf() * TAU, mid - e.position)
 				combat.fx.ring(mid, 150.0, e.def.color)
 				combat.add_shake(8.0)
@@ -150,8 +297,8 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 				rest(e)
 		&"fingers":  # one hand, then the other: five fingers, five shots
 			_float(e, combat, delta, 0.5)
-			var i: int = int(e.state.n) % 2
-			for k: int in 2:
+			var i: int = int(e.state.n) % hands()
+			for k: int in hands():
 				_hand(e, k, home_of(e, k) + (Vector2(0, -60) if k == i else Vector2.ZERO), 7.0, delta)
 			e.state.hand = i
 			e.tell = clampf(1.0 - t / volley_every, 0.001, 1.0)
@@ -190,14 +337,15 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	var gold: Color = Color("#f2b632")
 	_mask(e, col, gold, t)
 	var mode: StringName = e.state.mode
-	for i: int in mini(2, e.parts.size()):
-		var tells: bool = e.tell > 0.0 and (mode == &"open" or i == int(e.state.hand))
+	for i: int in e.parts.size():
+		var tells: bool = e.tell > 0.0 and i < hands() and (mode == &"open" or i == int(e.state.hand))
 		var c: Color = FoeKit.blink(col, e.tell) if tells and mode != &"fingers" else col
 		var turn: float = 0.0
 		if mode in [&"open", &"clap", &"held"]:
-			turn = PI / 2.0 if i == 0 else -PI / 2.0  # palms in
-		_draw_hand(e, e.parts[i] - e.position, -1.0 if i == 0 else 1.0, turn, e.state.fist[i], c, gold if not (tells and mode == &"fingers") else gold.lerp(Color.WHITE, e.tell))
+			turn = -_side(i) * PI / 2.0 + _axis(i / 2)  # palms in
+		_draw_hand(e, e.parts[i] - e.position, _side(i), turn, e.state.fist[i], c, gold if not (tells and mode == &"fingers") else gold.lerp(Color.WHITE, e.tell))
 	e.draw_set_transform(Vector2.ZERO)
+	FoeKit.dizzy(e, e.def.radius * 1.5, t)
 	if mode == &"raise":  # where it will come down
 		var at: Vector2 = e.parts[int(e.state.hand)] - e.position
 		e.draw_line(at + Vector2(0, hand_radius), at + Vector2(0, hand_radius + 700.0 * e.tell), Color(gold, 0.45 * e.tell), 10.0)

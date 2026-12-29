@@ -75,8 +75,6 @@ static func draw(e: Enemy, col: Color, ink: Color, t: float) -> void:
 			e.draw_rect(Rect2(r * 0.8 - 4, r * 0.7, 4, 5), ink)
 		EnemyDef.Look.CRAWLER:
 			_crawler(e, col, ink, t, tell_on)
-		EnemyDef.Look.MIDBOSS:
-			_midboss(e, col, ink, t)
 	e.draw_set_transform(Vector2.ZERO)
 
 
@@ -125,29 +123,3 @@ static func _crawler(e: Enemy, col: Color, ink: Color, t: float, tell_on: bool) 
 	_poly(e, head, Color.WHITE if tell_on else col, ink)
 	e.draw_circle(Vector2(-r * 0.4, -r * 0.3), 2.0, ink)
 	e.draw_circle(Vector2(r * 0.4, -r * 0.3), 2.0, ink)
-
-
-## A big floating eye in a ring of spikes; it swells and the eye glows before it lets a pack out.
-## Enraged: a pulsing red glow behind it, and it goes red.
-static func _midboss(e: Enemy, col: Color, ink: Color, t: float) -> void:
-	var r: float = e.def.radius
-	var rage: bool = e.state.get("rage", false)
-	if rage:
-		var pulse: float = 0.5 + 0.5 * sin(t * 8.0)
-		e.draw_circle(Vector2.ZERO, r * (1.6 + 0.2 * pulse), Color(1.0, 0.16, 0.24, 0.18 + 0.2 * pulse))
-		if e.flash <= 0.0:
-			col = Color((190.0 + 50.0 * pulse) / 255.0, 40.0 / 255.0, 70.0 / 255.0)
-	var swell: float = 1.0 + e.tell * 0.12
-	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2(swell, swell))
-	for i: int in 10:  # spikes, slowly turning
-		var a: float = e.clock * 0.4 + TAU * i / 10.0
-		_poly(e, [Vector2.from_angle(a - 0.15) * r * 0.9, Vector2.from_angle(a) * r * 1.3,
-			Vector2.from_angle(a + 0.15) * r * 0.9], col, ink)
-	e.draw_circle(Vector2.ZERO, r, col)
-	e.draw_circle(Vector2.ZERO, r, ink, false, 2.0)
-	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2(swell * 0.55, swell * 0.4))
-	e.draw_circle(Vector2.ZERO, r, Color("#ece4d0"))  # the eye
-	e.draw_set_transform(Vector2.ZERO, 0.0, Vector2(swell, swell))
-	var look: float = (Combat.current.player.position - e.position).angle() if Combat.current != null else 0.0
-	var pupil: Color = Color(1.0, (63.0 + 150.0 * (1.0 - e.tell)) / 255.0, 0.5) if e.tell > 0.0 else ink
-	e.draw_circle(Vector2(cos(look) * r * 0.22, sin(look) * r * 0.15), r * 0.2, pupil)

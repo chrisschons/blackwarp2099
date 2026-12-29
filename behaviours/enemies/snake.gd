@@ -2,7 +2,7 @@
 class_name SnakeBrain
 extends EnemyBrain
 ## A flying snake: roams the room on its own way, weaving, and every so often stops, takes aim and
-## darts at you. Hits anywhere on it count. A jumbo one (`breaks_into` set) loses its tail in pieces as
+## darts past where you are, then eases back into its own way. Hits anywhere on it count. A jumbo one (`breaks_into` set) loses its tail in pieces as
 ## it's hurt, each a small quick snake, and falls apart into the rest when it dies.
 
 @export_range(1, 40, 1) var segments: int = 10
@@ -14,6 +14,10 @@ extends EnemyBrain
 @export_range(0, 20, 0.1, "suffix:s") var every: float = 4.0
 @export_range(0, 3, 0.05, "suffix:s") var aim_time: float = 0.65
 @export_range(0, 3, 0.05, "suffix:s") var dash_time: float = 0.6
+## Goes this far past where you were.
+@export_range(0, 2000, 10, "suffix:px") var overshoot: float = 150.0
+## Takes this long after to turn as tightly as it does.
+@export_range(0.05, 5, 0.05, "suffix:s") var recovers: float = 0.9
 @export_range(0, 3000, 10, "suffix:px/s") var dash_speed: float = 820.0
 @export_group("Breaking up")
 ## What its pieces are. None: it stays whole.
@@ -45,7 +49,9 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		&"roam":
 			e.tell = 0.0
 			h = _roam(e, combat, solids, h, delta)
-			e.position += Vector2.from_angle(h) * speed * delta
+			var after: float = clampf(float(e.state.get("after", 0.0)) - delta / recovers, 0.0, 1.0)
+			e.state.after = after
+			e.position += Vector2.from_angle(h) * speed * (1.0 + 0.6 * after * after) * delta
 			e.state.cool -= delta
 			if e.state.cool <= 0.0 and to.length() < sight and not e.confused():
 				e.state.mode = &"aim"
@@ -56,13 +62,19 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			e.position -= Vector2.from_angle(h) * speed * 0.35 * delta
 			if e.state.t <= 0.0:
 				e.state.mode = &"dash"
-				e.state.t = dash_time
+				e.state.left = dash_length(to.length())
+				e.state.whole = e.state.left
 				e.tell = 0.0
 		&"dash":
-			e.position += Vector2.from_angle(h) * dash_speed * delta
-			if e.state.t <= 0.0 or solids.has_point_fast(e.position + Vector2.from_angle(h) * r):
+			var step: float = maxf(speed * 1.6, dash_speed * dash_pace(1.0 - e.state.left / e.state.whole)) * delta
+			e.position += Vector2.from_angle(h) * step
+			e.state.left -= step
+			if e.state.left <= 0.0 or solids.has_point_fast(e.position + Vector2.from_angle(h) * r):
 				e.state.mode = &"roam"
 				e.state.cool = every * (0.7 + randf() * 0.6)
+				e.state.after = 1.0  # on the way it was going, then round
+				e.state.goal = e.position + Vector2.from_angle(h + (0.7 if randf() < 0.5 else -0.7)) * 420.0
+				e.state.goal_t = recovers * 1.4
 	e.state.heading = h
 	e.vel = Vector2.from_angle(h) * speed
 	e.position = solids.push_out(e.position, r * 0.8)
@@ -70,6 +82,16 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	FoeKit.follow(e, r * spacing)
 	if breaks_into != null:
 		_break_up(e, combat)
+
+
+## How far it darts at you from `away`.
+func dash_length(away: float) -> float:
+	return clampf(away + overshoot, dash_speed * dash_time * 0.6, dash_speed * dash_time * 2.2)
+
+
+## Its speed k (0 to 1) of the way along a dart: off at once, slowing down over the last of it.
+static func dash_pace(k: float) -> float:
+	return 1.0 - 0.75 * smoothstep(0.55, 1.0, k)
 
 
 ## Its way: toward a spot near you (mostly) or anywhere, swinging side to side, turning off walls.
@@ -80,11 +102,11 @@ func _roam(e: Enemy, combat: Combat, solids: Solids, h: float, delta: float) -> 
 		e.state.goal = about + Vector2.from_angle(randf() * TAU) * randf_range(220.0, 620.0)
 		e.state.goal_t = randf_range(1.6, 3.6)
 	var want: float = ((e.state.goal as Vector2) - e.position).angle() + sin(e.clock * 3.2) * weave
-	var rate: float = turn
+	var rate: float = turn * (1.0 - 0.8 * float(e.state.get("after", 0.0)))
 	var ahead: Vector2 = e.position + Vector2.from_angle(h) * (e.def.radius + 80.0)
 	if solids.has_point_fast(ahead):
 		want = solids.normal_at(ahead, 200.0, -Vector2.from_angle(h)).angle()
-		rate *= 2.5
+		rate = turn * 2.5
 	return rotate_toward(h, want, rate * delta)
 
 
@@ -159,6 +181,6 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	for s: float in [-1.0, 1.0]:
 		FoeKit.eye(e, Vector2(r * 0.1, s * r * 0.55), r * 0.26, Vector2.RIGHT)
 	if e.tell > 0.0:
-		FoeKit.aim_line(e, Vector2(r * 1.8, 0), Vector2(dash_speed * dash_time, 0), e.tell, e.def.color)
+		FoeKit.aim_line(e, Vector2(r * 1.8, 0), Vector2(dash_length(e.position.distance_to(Combat.current.player.position)) if Combat.current != null else 400.0, 0), e.tell, e.def.color)
 	e.draw_set_transform(Vector2.ZERO)
 	return true

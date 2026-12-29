@@ -21,6 +21,11 @@ extends EnemyBrain
 @export_range(0, 5, 0.05, "suffix:rad/s") var turn: float = 0.45
 ## Starts within this.
 @export_range(0, 1000, 10, "suffix:px") var near: float = 390.0
+@export_group("Aiming")
+## How fast it turns after you before it opens, and as it winds up; it stops this far through that.
+@export_range(0, 10, 0.05, "suffix:rad/s") var follows: float = 3.0
+@export_range(0, 10, 0.05, "suffix:rad/s") var wind_up_turn: float = 4.0
+@export_range(0, 1, 0.05) var commits: float = 0.7
 const RAYS: int = 7
 
 
@@ -87,8 +92,8 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		if e.tell <= 0.0:
 			e.fire = wind_up
 		e.tell = clampf(1.0 - e.fire / wind_up, 0.001, 1.0)
-		if e.tell < 0.7:  # (then it's committed)
-			e.state.face = rotate_toward(e.state.face, to.angle(), 4.0 * delta)
+		if e.tell < commits:  # (then it's committed)
+			e.state.face = rotate_toward(e.state.face, to.angle(), wind_up_turn * delta)
 		Motions.brake(e, 5.0, delta)
 		if e.fire <= 0.0:
 			e.tell = 0.0
@@ -98,7 +103,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			Sfx.play(&"release", e.position)
 		return
 	e.fire = maxf(e.fire, wind_up * 0.5)
-	e.state.face = rotate_toward(e.state.face, to.angle(), 3.0 * delta)
+	e.state.face = rotate_toward(e.state.face, to.angle(), follows * delta)
 	Motions.keep_distance(e, to, keep, speed, 3.0, 0.5, delta)
 	Motions.separate(e, combat.enemies, e.def.radius * 4.0, 700.0, delta)
 	Motions.cap(e, speed, 1.0)

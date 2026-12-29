@@ -2,13 +2,21 @@
 class_name MothQueenBrain
 extends BossBrain
 ## A giant moth. By turns she beats out curtains of scales with a way through each, swoops across you
-## leaving scales hanging in the air, and blows a gale that pushes you back and carries more of them.
+## leaving scales hanging in the air, lays fat little larvae that come after you (kill them before they burst and
+## web you: LarvaBrain), and blows a gale that pushes you back and carries more scales.
 ## Her wings can be hit; the spots on them open before she does anything.
 
 @export var scale_shot: ProjectileDef
 ## What she leaves hanging on a swoop.
 @export var dust_shot: ProjectileDef
 @export_range(0, 2000, 10, "suffix:px") var keep: float = 430.0
+@export_group("Brood")
+@export var larva: EnemyDef
+@export_range(0, 20, 1) var brood: int = 3
+@export_range(0, 20, 1) var brood_angry: int = 5
+## No more than this many of them at once.
+@export_range(0, 40, 1) var brood_most: int = 8
+@export_range(0.05, 5, 0.05, "suffix:s") var lays_every: float = 0.4
 @export_group("Curtains")
 @export_range(1, 20, 1) var beats: int = 4
 @export_range(0.1, 5, 0.05, "suffix:s") var beat_every: float = 0.7
@@ -30,7 +38,7 @@ extends BossBrain
 
 
 func attacks() -> Array[StringName]:
-	return [&"curtains", &"swoop", &"gale", &"swoop"]
+	return [&"curtains", &"brood", &"swoop", &"gale", &"swoop"]
 
 
 func draw_reach() -> float:
@@ -54,6 +62,9 @@ func begin(e: Enemy, combat: Combat, attack: StringName) -> void:
 		&"swoop":
 			e.state.again = angry(e)
 			_aim_swoop(e, combat)
+		&"brood":
+			e.state.n = brood_angry if angry(e) else brood
+			go(e, &"brood", 0.7)
 		&"gale":
 			go(e, &"breathe", gale_tell)
 
@@ -82,6 +93,16 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 				_curtain(e, p)
 				e.state.n -= 1
 				e.state.t = beat_every * (0.8 if angry(e) else 1.0)
+				if e.state.n <= 0:
+					rest(e)
+		&"brood":  # she curls up and drops them one by one
+			glide(e, p + Vector2(sin(e.clock) * 200.0, -keep * 0.8), delta, 0.4)
+			e.state.beat = 14.0
+			e.tell = clampf(1.0 - t / lays_every, 0.001, 1.0)
+			if t <= 0.0:
+				_lay(e)
+				e.state.n -= 1
+				e.state.t = lays_every
 				if e.state.n <= 0:
 					rest(e)
 		&"poise":  # wings up, still
@@ -138,6 +159,17 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 				rest(e)
 
 
+func _lay(e: Enemy) -> void:
+	var out: Array = (e.state.get("larvae", []) as Array).filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Enemy).alive())
+	if larva != null and out.size() < brood_most:
+		var at: Vector2 = e.position + Vector2(0, e.def.radius * 1.3)
+		var o: Enemy = spawn(e, larva, at, Vector2(randf_range(-260.0, 260.0), 220.0))
+		out.append(o)
+		Combat.current.fx.ink(at, Vector2.DOWN, larva.color, 6, 1.0)
+		Sfx.play(&"enemy_shot", at)
+	e.state.larvae = out
+
+
 ## A fan of scales toward you, but for a gap that moves over from one to the next.
 func _curtain(e: Enemy, player: Vector2) -> void:
 	var a: float = (player - e.position).angle()
@@ -172,6 +204,10 @@ func _wings(e: Enemy) -> void:
 func died(e: Enemy, combat: Combat) -> void:
 	for p: Vector2 in e.parts:
 		combat.fx.sparks(p, e.def.color, 14, 1.6)
+	for o: Variant in e.state.get("larvae", []):  # they go with her
+		if is_instance_valid(o) and (o as Enemy).alive():
+			(o as Enemy).state.spent = true
+			(o as Enemy).die()
 
 
 func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
@@ -213,7 +249,8 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 			var at: Vector2 = root.lerp(mid, i / 3.0) if i < 3 else mid.lerp(tip, (i - 3) / 3.0)
 			e.draw_line(at, at + Vector2(s * r * 0.26, r * 0.05), FoeKit.INK, 4.0)
 	for i: int in range(4, -1, -1):  # her body, banded
-		FoeKit.disc(e, Vector2(0, r * (0.05 + i * 0.27)), r * (0.42 - i * 0.055), pale if i % 2 == 0 else dark, 4.0)
+		var laying: float = 0.16 * absf(sin(e.tell * PI)) if e.state.mode == &"brood" and i > 1 else 0.0
+		FoeKit.disc(e, Vector2(0, r * (0.05 + i * 0.27)), r * (0.42 - i * 0.055 + laying), pale if i % 2 == 0 else dark, 4.0)
 	FoeKit.disc(e, Vector2(0, -r * 0.32), r * 0.46, pale, 5.0)  # a ruff
 	FoeKit.disc(e, Vector2(0, -r * 0.68), r * 0.34, dark, 5.0)
 	for s: float in [-1.0, 1.0]:

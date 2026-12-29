@@ -1,8 +1,9 @@
 @tool
 class_name ScribeBrain
 extends EnemyBrain
-## An inkpot with a quill, in a shield all round. It writes a line everywhere you fly, a moment behind
-## you; then the line goes off from its start to its end. Keep moving, and don't fly back over it.
+## An inkpot with a quill, in a shield all round. It draws a line in ink, from between you and it out to you and
+## then everywhere you fly, a moment behind you; then the line goes off from its start to its end. Keep moving,
+## and don't let it close on itself: a loop tears open into a WarpAnomaly. Several of them draw side by side.
 ## A heavy breaks the shield.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
@@ -14,6 +15,14 @@ extends EnemyBrain
 @export_range(0, 10, 0.1, "suffix:s") var writes: float = 2.6
 ## …this far behind you.
 @export_range(0, 3, 0.05, "suffix:s") var behind: float = 0.4
+## Starts this share of the way from it to you.
+@export_range(0, 1, 0.05) var starts: float = 0.68
+## The nib gets to where it's going this fast.
+@export_range(100, 5000, 50, "suffix:px/s") var nib_speed: float = 900.0
+## How far apart the lines of several of them are.
+@export_range(0, 500, 5, "suffix:px") var apart: float = 105.0
+## A loop smaller than this (px²) doesn't count.
+@export_range(0, 100000, 500) var loop_area: float = 5000.0
 ## From the last of it written to the first going off.
 @export_range(0, 5, 0.05, "suffix:s") var dries: float = 0.35
 ## The whole line goes off in this long.
@@ -23,6 +32,10 @@ extends EnemyBrain
 ## Half its width as it burns.
 @export_range(1, 100, 1, "suffix:px") var width: float = 17.0
 const EVERY_PX: float = 14.0
+const EDGE: Color = Color("#e9defc")
+const BURN: Color = Color("#8a4dff")
+## The end of a line this near an earlier bit of it joins it.
+const JOINS: float = 16.0
 
 
 func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, _status: bool) -> float:
@@ -37,6 +50,38 @@ func draw_reach() -> float:
 static func burning(n: int, t: float, all_in: float, each: float) -> Vector2i:
 	var per: float = all_in / maxf(1.0, n)
 	return Vector2i(clampi(floori((t - each) / per) + 1, 0, n), clampi(floori(t / per) + 1, 0, n))
+
+
+## Where the last of a line meets an earlier bit of it, closing a loop of `least` px² or more: that bit's index
+## (the loop is from there on). −1: it doesn't.
+static func closes(line: PackedVector2Array, least: float) -> int:
+	var n: int = line.size()
+	if n < 8:
+		return -1
+	for i: int in range(n - 6, -1, -1):
+		if line[i].distance_to(line[i + 1]) > 200.0:  # (a room that goes round breaks it)
+			return -1
+		if Geometry2D.segment_intersects_segment(line[i], line[i + 1], line[n - 2], line[n - 1]) != null or line[i].distance_to(line[n - 1]) < JOINS:
+			if WarpAnomaly.area(line.slice(i)) >= least:
+				return i
+	return -1
+
+
+## How far to the side of you the line in this lane runs: the first right on you, others round it.
+func lane_offset(lane: int) -> Vector2:
+	return Vector2.ZERO if lane == 0 else Vector2.from_angle(0.7 + 2.4 * (lane - 1)) * apart * (1.0 + 0.5 * ((lane - 1) / 3))
+
+
+## The first lane no other of them is drawing in.
+func _free_lane(e: Enemy, combat: Combat) -> int:
+	var taken: Dictionary = {}
+	for o: Enemy in combat.enemies:
+		if o != e and is_instance_valid(o) and o.def != null and o.def.brain is ScribeBrain and o.state.has("line"):
+			taken[int(o.state.get("lane", 0))] = true
+	var lane: int = 0
+	while taken.has(lane):
+		lane += 1
+	return lane
 
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
@@ -58,7 +103,9 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			if e.fire <= 0.0:
 				e.tell = 0.0
 				e.fire = every
-				e.state.line = PackedVector2Array()
+				e.state.lane = _free_lane(e, combat)
+				e.state.nib = e.position.lerp(combat.player.position + lane_offset(e.state.lane), starts)
+				e.state.line = PackedVector2Array([e.state.nib])
 				e.state.seen = []
 				e.state.line_t = 0.0
 				Sfx.play(&"enemy_shot", e.position)
@@ -78,16 +125,28 @@ func _line(e: Enemy, combat: Combat, delta: float) -> void:
 		return
 	var was: float = e.state.line_t
 	e.state.line_t = was + delta
+	if was <= 0.0:
+		e.state.erase("goal")
 	var t: float = e.state.line_t
 	var line: PackedVector2Array = e.state.line
 	if t < writes + behind:
 		var seen: Array = e.state.seen  # where you've been, [when, where]
 		seen.append([t, combat.player.position])
 		while not seen.is_empty() and seen[0][0] <= t - behind:
-			var p: Vector2 = seen.pop_front()[1]
-			e.state.nib = p
-			if line.is_empty() or line[-1].distance_to(p) >= EVERY_PX:
-				line.append(p)
+			e.state.goal = (seen.pop_front()[1] as Vector2) + lane_offset(int(e.state.lane))
+		if e.state.has("goal"):
+			var nib: Vector2 = e.state.nib
+			var goal: Vector2 = e.state.goal
+			# (a room that goes round: it starts again on the other side)
+			nib = goal if nib.distance_to(goal) > 1200.0 else nib.move_toward(goal, nib_speed * delta)
+			e.state.nib = nib
+			if line[-1].distance_to(nib) >= EVERY_PX:
+				line.append(nib)
+				var at: int = closes(line, loop_area)
+				if at >= 0:  # it tears open; what led up to it goes off as usual
+					WarpAnomaly.open(e, line.slice(at))
+					line = line.slice(0, at + 1)
+					e.state.line_t = writes + behind
 		e.state.line = line
 		return
 	var off: float = t - writes - behind - dries
@@ -150,11 +209,11 @@ func _draw_line(e: Enemy, t: float, writing: bool) -> void:
 		pieces[-1].append((e.state.nib as Vector2) - e.position + Vector2(0.5, 0))
 	for p: PackedVector2Array in pieces:
 		if p.size() > 1:
-			e.draw_polyline(p, FoeKit.INK, 13.0)
-			e.draw_polyline(p, e.def.color.lerp(Color.WHITE, 0.7 * dry * absf(sin(t * 30.0))), 6.0)
+			e.draw_polyline(p, EDGE, 15.0)
+			e.draw_polyline(p, FoeKit.INK.lerp(BURN, dry * absf(sin(t * 30.0))), 10.0)
 	if fire.size() > 1:
 		var n: int = fire.size() - 1
-		for layer: Array in [[1.0, 5.0, FoeKit.INK], [1.0, 0.0, e.def.color], [0.45, 0.0, Color.WHITE]]:
+		for layer: Array in [[1.0, 8.0, EDGE], [1.0, 4.0, FoeKit.INK], [0.62, 0.0, BURN], [0.25, 0.0, Color.WHITE]]:
 			var half: PackedFloat32Array = []
 			for i: int in fire.size():
 				half.append(width * layer[0] * minf(1.0, 2.2 * minf(i + 0.4, n - i + 0.4) / maxf(1.0, n)) * (1.0 + 0.22 * sin(i * 2.4 + t * 50.0)) + layer[1])

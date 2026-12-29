@@ -1,8 +1,9 @@
 @tool
 class_name ConductorHelperBrain
 extends EnemyBrain
-## One of a Conductor's helpers: it flies to its place in the ring, and the Conductor says when it
-## shoots (ConductorBrain). Without one it falls apart.
+## One of a Conductor's helpers: it flies to its place in the ring, through terrain, and the Conductor says when
+## it shoots (ConductorBrain). `state.beam` > 0: a beam that wide along its aim, `state.far` long. Without a
+## Conductor it falls apart.
 
 const ALONE: float = 0.4
 
@@ -12,7 +13,7 @@ func moves_itself() -> bool:
 
 
 func draw_reach() -> float:
-	return 300.0
+	return 700.0
 
 
 func think(e: Enemy, _combat: Combat, delta: float) -> void:
@@ -20,6 +21,7 @@ func think(e: Enemy, _combat: Combat, delta: float) -> void:
 	if host == null or not is_instance_valid(host) or not (host as Enemy).alive():
 		e.state.alone = float(e.state.get("alone", 0.0)) + delta
 		e.tell = 0.0
+		e.state.beam = 0.0
 		if e.state.alone > ALONE:
 			e.die()
 		return
@@ -31,20 +33,19 @@ func think(e: Enemy, _combat: Combat, delta: float) -> void:
 	if h.state.get("doing", 0) == ConductorBrain.Doing.CIRCLE:
 		e.tell = 0.0
 		e.aim = h.aim
-	var solids: Solids = FoeKit.solids_of(e)
-	if solids != null:
-		e.position = solids.push_out(e.position, e.def.radius)
 
 
 func died(e: Enemy, combat: Combat) -> void:
 	combat.fx.sparks(e.position, e.def.color, 6, 0.8)
 
 
-func draw(e: Enemy, col: Color, _ink: Color, _t: float) -> bool:
+func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	var r: float = e.def.radius
 	var hot: Color = FoeKit.blink(col, e.tell)
 	if e.tell > 0.0:
-		FoeKit.aim_line(e, e.aim * r, e.aim * 270.0, e.tell, e.def.color)
+		FoeKit.aim_line(e, e.aim * r, e.aim * float(e.state.get("far", 270.0)), e.tell, e.def.color)
+	if float(e.state.get("beam", 0.0)) > 0.5:
+		FoeKit.beam(e, e.aim * r, e.aim * float(e.state.far), e.state.beam, e.def.color, t)
 	e.draw_set_transform(Vector2.ZERO, e.aim.angle())
 	for s: float in [-1.0, 1.0]:
 		FoeKit.poly(e, [Vector2(r * 0.2, s * r * 0.5), Vector2(-r * 1.25, s * r * 1.35), Vector2(-r * 0.6, s * r * 0.3)], FoeKit.CREAM, 3.0)

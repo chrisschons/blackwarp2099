@@ -2,11 +2,14 @@
 class_name ForgeBrain
 extends KilnBrain
 ## A Kiln with a furnace for a gun: same shell, same rules, but it keeps its distance and opens up into a
-## very wide laser. Two lines show how wide before it fires; it turns slowly after you while it does.
+## very wide laser, right across the screen and through terrain. Two lines show where before it fires; it turns
+## slowly the whole time, so you can get out from under it.
 ## (Kiln's `reach`, `turn`, `breath` and `near` are the beam's; `arc` isn't used.)
 
 ## The whole beam.
 @export_range(10, 600, 5, "suffix:px") var width: float = 170.0
+## Terrain doesn't stop it.
+@export var through: bool = true
 const LINES: int = 7
 const BEAM: Color = Color("#ffc23c")
 
@@ -22,6 +25,11 @@ func _measure(e: Enemy) -> void:
 	var solids: Solids = FoeKit.solids_of(e)
 	var d: Vector2 = Vector2.from_angle(e.state.face)
 	var far: PackedFloat32Array = []
+	if through:
+		far.resize(LINES)
+		far.fill(reach)
+		e.state.far = far
+		return
 	for i: int in LINES:
 		var from: Vector2 = e.position + d.orthogonal() * _across(i)
 		far.append(FoeKit.beam_length(solids, from, d, reach) if solids == null or not solids.has_point_fast(from + d * e.def.radius) else 0.0)
@@ -64,7 +72,7 @@ func draw(e: Enemy, col: Color, ink: Color, t: float) -> bool:
 				e.draw_line(Vector2(r * 2.0, y), Vector2(maxf(r * 2.0, far[i]), y), Color(line[0], e.tell), line[1])
 	elif far.size() == LINES and float(e.state.get("fire_left", 0.0)) > 0.0:
 		var thick: float = float(e.state.get("out", 1.0)) * minf(1.0, float(e.state.fire_left) * 10.0)
-		_draw_beam(e, far, thick * (1.0 + 0.03 * sin(t * 60.0)), r)
+		draw_wide(e, far, width * thick * (1.0 + 0.03 * sin(t * 60.0)), r, BEAM)
 	e.draw_set_transform(Vector2.ZERO)
 	super(e, col, ink, t)
 	if not e.state.get("broken", false):  # a ring of rivets round the mouth, to tell it from the Kiln
@@ -75,13 +83,14 @@ func draw(e: Enemy, col: Color, ink: Color, t: float) -> bool:
 	return true
 
 
-## Flat bands, one inside the other, each stopping where the terrain does.
-func _draw_beam(e: Enemy, far: PackedFloat32Array, thick: float, r: float) -> void:
-	for band: Array in [[1.0, 14.0, FoeKit.INK], [1.0, 0.0, BEAM.darkened(0.12)], [0.76, 0.0, BEAM.lightened(0.35)], [0.42, 0.0, Color.WHITE]]:
-		var half: float = width * 0.5 * thick * band[0] + band[1] * 0.5
+## A very wide beam along x from a mouth r in size: flat bands, one inside the other, ending at `far` (lines side
+## by side across it).
+static func draw_wide(e: Enemy, far: PackedFloat32Array, wide: float, r: float, color: Color) -> void:
+	for band: Array in [[1.0, 14.0, FoeKit.INK], [1.0, 0.0, color.darkened(0.12)], [0.76, 0.0, color.lightened(0.35)], [0.42, 0.0, Color.WHITE]]:
+		var half: float = wide * 0.5 * band[0] + band[1] * 0.5
 		var pts: PackedVector2Array = [Vector2(r * 0.4, -minf(half, r * 0.5 + band[1] * 0.5)), Vector2(r * 1.7, -half)]
-		for i: int in LINES:
-			pts.append(Vector2(maxf(r * 1.8, far[i]) + band[1] * 0.5, half * (2.0 * i / (LINES - 1) - 1.0)))
+		for i: int in far.size():
+			pts.append(Vector2(maxf(r * 1.8, far[i]) + band[1] * 0.5, half * (2.0 * i / (far.size() - 1) - 1.0)))
 		pts.append(Vector2(r * 1.7, half))
 		pts.append(Vector2(r * 0.4, minf(half, r * 0.5 + band[1] * 0.5)))
 		e.draw_colored_polygon(pts, band[2])

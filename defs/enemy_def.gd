@@ -4,12 +4,12 @@ extends Resource
 ## One kind of enemy (port of content/entities/*.json). What it does is its `brain` (a behaviour
 ## script with its own numbers); how it's drawn is its `look`. Every number at 0 means off.
 
-enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET, HOPPER, CRAWLER, MIDBOSS }
+enum Look { DUMMY, BIG_DUMMY, DRIFTER, SWARMER, CHASER, DARTER, ORBITER, TURRET, HOPPER, CRAWLER }
 
 @export var name: String = ""
 @export var color: Color = Color.WHITE
 @export var look: Look = Look.DUMMY
-## A rig scene drawn instead of its look (the midboss: test_bossman).
+## A rig scene drawn instead of its look .
 @export var rig: PackedScene
 ## An eye drawn instead of its look (plans/eyeballs.md EY3; no rig then). Drawn at `radius`.
 @export var eye: EyeDef

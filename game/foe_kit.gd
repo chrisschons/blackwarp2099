@@ -137,6 +137,19 @@ static func carried(e: Enemy, p: Vector2, lag: float = 0.0) -> Vector2:
 	return Vector2(p.x * k, p.y + absf(p.x) * 0.35 * maxf(0.0, 1.0 - k * k))
 
 
+# ---------------- dragging ----------------
+
+## Drags the player toward `at`: `fast` px/s right there, half that at `reach` and nothing beyond (INF: the same
+## from anywhere). `k`: how much of it now, 0 to 1. Terrain stops them.
+static func suck(combat: Combat, at: Vector2, fast: float, reach: float, k: float, delta: float) -> void:
+	var p: Player = combat.player
+	var to: Vector2 = at - p.position
+	var d: float = to.length()
+	if k <= 0.0 or d > reach or d < 6.0 or p.fixed or p.dead or p.dashing():
+		return
+	p.move_and_collide(to / d * minf(d, fast * k * (1.0 if is_inf(reach) else lerpf(1.0, 0.5, d / reach)) * delta))
+
+
 # ---------------- hurting ----------------
 
 ## How far a beam from `at` along `dir` gets before terrain stops it.

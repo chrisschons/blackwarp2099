@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/gunner.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_tracer.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("shot")
+scatter = 38.0
+speed = 210.0
+sight = 1500.0
+keep = 470.0
+every = 2.2
+wind_up = 0.9
+
+[resource]
+script = ExtResource("2_def")
+name = "Gunner"
+color = Color(0.6627, 0.4314, 0.2745, 1)
+hp = 190.0
+radius = 52.0
+mass = 2.6
+respawn = 4.0
+touch_damage = 1.0
+ink = 9
+scrap = 6
+brain = SubResource("Brain")

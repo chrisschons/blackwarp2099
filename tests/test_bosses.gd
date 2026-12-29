@@ -37,7 +37,7 @@ func _hurts(e: Enemy, at: Enemy = null) -> bool:
 	return at.hp < was
 
 
-func test_each_does_all_its_attacks(id: String, _test_parameters := [["bone-dragon"], ["fire-worm"], ["warded-eye"], ["idol"], ["moth-queen"]]) -> void:
+func test_each_does_all_its_attacks(id: String, _test_parameters := [["bone-dragon"], ["warp-wyrm"], ["warded-eye"], ["idol"], ["idol-six"], ["moth-queen"], ["maw"]]) -> void:
 	var e: Enemy = _face(id)
 	var brain: BossBrain = e.def.brain
 	var room: Area = Area.current(e)
@@ -46,7 +46,7 @@ func test_each_does_all_its_attacks(id: String, _test_parameters := [["bone-drag
 	var full: int = brain.attacks().size() + 1
 	var ok: Array[bool] = [true]
 	assert_bool(_until(e, func() -> bool:
-		if id != "fire-worm" and not inside.has_point(e.position):
+		if id != "warp-wyrm" and not inside.has_point(e.position):
 			ok[0] = false
 		fired[0] = maxi(fired[0], Combat.current.bullets.count())
 		return int(e.state.get("turn", 0)) >= full, 60.0)).is_true()
@@ -79,27 +79,106 @@ func test_every_bone_fires_and_the_tail_comes_together_again() -> void:
 		assert_float(e.parts[i].distance_to(e.parts[i - 1])).is_equal_approx(b.spacing * e.def.radius, 1.0)
 
 
-func test_the_worm_is_out_of_reach_under_the_floor_and_comes_up_to_you() -> void:
-	var e: Enemy = _face("fire-worm")
+func test_a_broken_bone_hurts_the_dragon_stays_a_ghost_and_doesnt_fire() -> void:
+	var e: Enemy = _face("bone-dragon")
+	var b: BoneDragonBrain = e.def.brain
+	e._physics_process(STEP)
+	await get_tree().process_frame  # (they join at the end of the frame)
+	var part: EnemyPart = e.state.bones[3]
+	var was: float = e.hp
+	Combat.current.damage_enemy(part, part.max_hp * 0.5, Vector2.RIGHT, 0.0)
+	assert_float(was - e.hp).is_equal_approx(part.max_hp * 0.5, 0.01)
+	assert_bool(b.whole(e, 3)).is_true()
+	Combat.current.damage_enemy(part, part.max_hp, Vector2.RIGHT, 0.0)
+	assert_bool(b.whole(e, 3)).is_false()
+	assert_int(b.bones_left(e).size()).is_equal(b.segments - 1)
+	assert_bool(_until(e, func() -> bool: return e.state.mode == &"volley")).is_true()
+	assert_bool(is_nan(b.fires_in(e, 3))).is_true()
+	assert_int(e.parts.size()).is_equal(b.segments)  # (its ghost's place on the tail)
+	assert_bool(_until(e, func() -> bool: return e.state.mode == &"gather")).is_true()
+	assert_int(e.state.fired).is_equal((b.segments - 1) * b.volleys)
+
+
+func test_the_wyrm_comes_out_of_terrain_and_goes_back_into_it() -> void:
+	var e: Enemy = _face("warp-wyrm")
 	e._physics_process(STEP)
 	assert_bool(_hurts(e)).is_false()
 	assert_bool(_until(e, func() -> bool: return e.state.mode == &"leap")).is_true()
+	var solids: Solids = FoeKit.solids_of(e)
+	for on: Dictionary in [e.state.from, e.state.to]:
+		assert_bool(solids.has_point((on.at as Vector2) - (on.n as Vector2) * 3.0)).is_true()
+		assert_bool(solids.has_point((on.at as Vector2) + (on.n as Vector2) * 24.0)).is_false()
+	assert_bool(_until(e, func() -> bool: return e.state.head_out)).is_true()
 	assert_bool(_hurts(e)).is_true()
-	var top: Array[float] = [INF]
-	assert_bool(_until(e, func() -> bool:
-		top[0] = minf(top[0], e.position.y)
-		return e.state.mode == &"rest")).is_true()
-	assert_float(top[0]).is_less(Combat.current.player.position.y)
+	assert_bool(_until(e, func() -> bool: return e.state.mode == &"rest")).is_true()
 	assert_bool(_hurts(e)).is_false()
 	assert_int(e.parts.size()).is_equal(0)
 
 
-func test_the_worms_body_follows_its_path() -> void:
-	var trail: PackedVector2Array = [Vector2(0, 100), Vector2(0, 0), Vector2(100, 0)]
-	var pts: PackedVector2Array = FireWormBrain.along(trail, Vector2(100, 0), 3, 50.0)
-	assert_vector(pts[0]).is_equal_approx(Vector2(50, 0), Vector2.ONE * 0.01)
-	assert_vector(pts[1]).is_equal_approx(Vector2(0, 0), Vector2.ONE * 0.01)
-	assert_vector(pts[2]).is_equal_approx(Vector2(0, 50), Vector2.ONE * 0.01)
+func test_the_wyrms_body_follows_its_path() -> void:
+	var path: PackedVector2Array = [Vector2(0, 100), Vector2(0, 0), Vector2(100, 0)]
+	var pts: PackedVector2Array = WarpWyrmBrain.along(path, 200.0, 4, 50.0)
+	for i: int in 4:
+		assert_vector(pts[i]).is_equal_approx([Vector2(100, 0), Vector2(50, 0), Vector2(0, 0), Vector2(0, 50)][i], Vector2.ONE * 0.01)
+	assert_float(WarpWyrmBrain.through(-5.0, 500.0, 50.0)).is_equal(0.0)
+	assert_float(WarpWyrmBrain.through(250.0, 500.0, 50.0)).is_equal(1.0)
+	assert_float(WarpWyrmBrain.through(510.0, 500.0, 50.0)).is_equal(0.0)
+
+
+func test_the_wyrms_leap_goes_over_you() -> void:
+	var path: PackedVector2Array = WarpWyrmBrain.arc_over(Vector2(-400, 300), Vector2.UP, Vector2.ZERO, Vector2(400, 300), Vector2.UP)
+	var near: float = INF
+	for p: Vector2 in path:
+		near = minf(near, p.length())
+	assert_float(near).is_less(40.0)
+
+
+func test_a_fist_on_a_spike_is_stuck_and_the_idol_stunned() -> void:
+	for id: String in ["idol", "idol-six"]:
+		var e: Enemy = _face(id)
+		var b: IdolBrain = e.def.brain
+		e._physics_process(STEP)
+		assert_int(e.parts.size()).is_equal(b.hands())
+		await get_tree().process_frame
+		var spikes: Array[IdolSpike] = b.spikes_in(e)
+		assert_int(spikes.size()).is_greater(0)
+		for i: int in 100:
+			spikes[0]._physics_process(STEP)
+		assert_bool(spikes[0].up()).is_true()
+		Combat.current.player.position = spikes[0].tip() - Vector2(0, 40)
+		assert_bool(_until(e, func() -> bool: return e.state.get("mode") == &"stuck")).override_failure_message(id).is_true()
+		var was: float = e.hp
+		Combat.current.damage_enemy(e, 10.0, Vector2.RIGHT, 0.0)
+		assert_float(was - e.hp).is_equal_approx(10.0 * b.stuck_takes, 0.01)
+		assert_bool(_until(e, func() -> bool: return e.state.mode != &"stuck", b.stuck_time + 0.2)).is_true()
+		assert_bool(spikes[0].up()).is_false()
+		e.get_parent().free()
+
+
+func test_a_larva_left_alone_bursts_and_wraps_you() -> void:
+	var e: Enemy = _face("moth-queen")
+	assert_bool(_until(e, func() -> bool: return not (e.state.get("larvae", []) as Array).is_empty())).is_true()
+	await get_tree().process_frame
+	var larva: Enemy = e.state.larvae[0]
+	var p: Player = Combat.current.player
+	larva.set_physics_process(false)
+	p.webs.clear()
+	p.position = larva.position + Vector2(400, 0)
+	assert_bool(_until(larva, func() -> bool: return not larva.alive(), 9.0)).is_true()
+	assert_bool(p.webs.stuck()).is_true()
+	assert_float(p.webs.speed()).is_equal(0.0)
+
+
+func test_the_maw_drags_you_from_anywhere_and_bites() -> void:
+	var e: Enemy = _face("maw", Vector2(-420, 0))
+	var b: MawBrain = e.def.brain
+	var p: Player = Combat.current.player
+	assert_int(b.tentacles).is_greater(3)
+	assert_bool(_until(e, func() -> bool: return e.state.get("mode") == &"vacuum")).is_true()
+	var far: float = p.position.distance_to(e.position)
+	assert_bool(_until(e, func() -> bool: return p.position.distance_to(e.position) < far - 60.0, 1.5)).is_true()
+	assert_bool(_until(e, func() -> bool: return e.state.mode == &"shut", b.breath)).is_true()
+	assert_float(p.hurt).is_greater(0.0)
 
 
 func test_the_eye_is_shielded_until_its_wards_are_gone_and_they_come_back() -> void:

@@ -1,20 +1,20 @@
 [gd_resource type="Resource" script_class="EnemyDef" format=3]
 
 [ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
-[ext_resource type="Script" path="res://behaviours/enemies/fire_worm.gd" id="brain"]
-[ext_resource type="Resource" path="res://content/projectiles/boss_lava.tres" id="boss_lava"]
+[ext_resource type="Script" path="res://behaviours/enemies/warp_wyrm.gd" id="brain"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_warp.tres" id="boss_warp"]
 
 [sub_resource type="Resource" id="Brain"]
 script = ExtResource("brain")
-shot = ExtResource("boss_lava")
+shot = ExtResource("boss_warp")
 speed = 520.0
 sight = 6000.0
 every = 0.5
 
 [resource]
 script = ExtResource("def")
-name = "Fire Worm"
-color = Color(1, 0.46, 0.14, 1)
+name = "Warp Wyrm"
+color = Color(0.48, 0.2, 0.86, 1)
 hp = 1400.0
 radius = 78.0
 mass = 0.0
