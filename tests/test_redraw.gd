@@ -47,9 +47,11 @@ func test_enemy_shot_flies_hits_and_shows_its_outline() -> void:
 	bullets._step(0.1)
 	assert_vector(bullets._pos[0]).is_equal_approx(at + Vector2(-20, 0), Vector2(0.01, 0.01))
 	bullets._fill_multimesh()
-	assert_int(bullets._mm.visible_instance_count).is_equal(2)  # the outline, then the dot
-	var first: Color = Color(bullets._buf[8], bullets._buf[9], bullets._buf[10])
-	assert_bool(first.is_equal_approx(spiral.outline_color)).is_true()
+	assert_int(bullets._mm.visible_instance_count).is_equal(3)  # the dark edge, its own outline, then the dot
+	for k: int in 2:
+		var o: int = k * Bullets.FLOATS + 8
+		var c: Color = Color(bullets._buf[o], bullets._buf[o + 1], bullets._buf[o + 2])
+		assert_bool(c.is_equal_approx([Fx.INK, spiral.outline_color][k])).is_true()
 	for i: int in 10:
 		bullets._step(0.05)
 	assert_int(bullets.count()).is_equal(0)  # it hit the player
