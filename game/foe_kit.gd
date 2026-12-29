@@ -236,6 +236,36 @@ static func eye(e: Enemy, p: Vector2, r: float, look: Vector2, lid: Color = Colo
 		e.draw_line(p + Vector2(-r, -r * 0.7), p + Vector2(r, -r * 0.35), lid, r * 0.5)
 
 
+## A ribbon through `pts`, `half` wide each side at each of them (flames, limbs): flat colour, no caps.
+static func ribbon(e: Enemy, pts: PackedVector2Array, half: PackedFloat32Array, color: Color) -> void:
+	var colors: PackedColorArray = [color]
+	var uvs: PackedVector2Array = []
+	var a: Vector2
+	var b: Vector2
+	for i: int in pts.size():
+		var along: Vector2 = pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]
+		var side: Vector2 = along.orthogonal().normalized() * half[i]
+		var c: Vector2 = pts[i] + side
+		var d: Vector2 = pts[i] - side
+		if i > 0:
+			e.draw_primitive([a, c, d, b], colors, uvs)
+		a = c
+		b = d
+
+
+## A limb through `pts`, from `r0` thick (half) at its root to `r1` at its tip, with an ink edge.
+static func limb(e: Enemy, pts: PackedVector2Array, r0: float, r1: float, color: Color, line: float = 3.0) -> void:
+	var inner: PackedFloat32Array = []
+	var outer: PackedFloat32Array = []
+	for i: int in pts.size():
+		inner.append(lerpf(r0, r1, float(i) / maxf(1.0, pts.size() - 1)))
+		outer.append(inner[i] + line)
+	ribbon(e, pts, outer, INK)
+	e.draw_circle(pts[-1], r1 + line, INK)
+	ribbon(e, pts, inner, color)
+	e.draw_circle(pts[-1], r1, color)
+
+
 ## A thin aiming line that closes in as `k` goes 0 → 1.
 static func aim_line(e: Enemy, a: Vector2, b: Vector2, k: float, color: Color) -> void:
 	e.draw_line(a, b, Color(color, 0.15 + 0.45 * k), lerpf(14.0, 2.0, k))

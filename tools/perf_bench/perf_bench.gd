@@ -8,7 +8,7 @@ extends Node
 
 const CAST: Array[String] = ["pinwheel", "phantom", "chaser", "swarmer", "wyrm", "husk", "splitter", "jelly",
 	"gemini", "roller", "hive", "bulwark", "glider", "mortar", "warden", "strider", "turret", "orbiter",
-	"toller", "kiln", "weaver", "discus"]
+	"toller", "kiln", "weaver", "discus", "clasper", "torcher", "conductor", "anvil", "gulper", "scribe"]
 
 var foes: int = 40
 var blasts: float = 4.0  ## a second

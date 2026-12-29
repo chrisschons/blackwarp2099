@@ -33,6 +33,12 @@
 [ext_resource type="Resource" path="res://content/enemies/kiln.tres" id="foe_kiln"]
 [ext_resource type="Resource" path="res://content/enemies/weaver.tres" id="foe_weaver"]
 [ext_resource type="Resource" path="res://content/enemies/discus.tres" id="foe_discus"]
+[ext_resource type="Resource" path="res://content/enemies/clasper.tres" id="foe_clasper"]
+[ext_resource type="Resource" path="res://content/enemies/torcher.tres" id="foe_torcher"]
+[ext_resource type="Resource" path="res://content/enemies/conductor.tres" id="foe_conductor"]
+[ext_resource type="Resource" path="res://content/enemies/gulper.tres" id="foe_gulper"]
+[ext_resource type="Resource" path="res://content/enemies/anvil.tres" id="foe_anvil"]
+[ext_resource type="Resource" path="res://content/enemies/scribe.tres" id="foe_scribe"]
 [ext_resource type="Script" path="res://defs/weapon_def.gd" id="8_weapon"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
 [ext_resource type="Resource" path="res://content/weapons/shards.tres" id="shards"]
@@ -579,8 +585,8 @@ cost = 9
 pack = 1
 where = 0
 in_waves = true
-wave_weight = 0.25
-weight = 1.6
+wave_weight = 0.1
+weight = 0.7
 most = 1
 min_danger = 0.0
 from_dungeon = 3
@@ -595,8 +601,8 @@ cost = 10
 pack = 1
 where = 0
 in_waves = true
-wave_weight = 0.25
-weight = 1.6
+wave_weight = 0.1
+weight = 0.7
 most = 1
 min_danger = 0.0
 from_dungeon = 3
@@ -611,8 +617,8 @@ cost = 8
 pack = 1
 where = 0
 in_waves = true
-wave_weight = 0.25
-weight = 1.6
+wave_weight = 0.1
+weight = 0.7
 most = 1
 min_danger = 0.0
 from_dungeon = 2
@@ -627,8 +633,104 @@ cost = 10
 pack = 1
 where = 0
 in_waves = true
-wave_weight = 0.25
-weight = 1.8
+wave_weight = 0.1
+weight = 0.7
+most = 1
+min_danger = 0.0
+from_dungeon = 3
+big = false
+
+[sub_resource type="Resource" id="Foe_clasper"]
+resource_name = "clasper"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_clasper")
+style = 0
+cost = 8
+pack = 1
+where = 0
+in_waves = true
+wave_weight = 0.1
+weight = 0.7
+most = 1
+min_danger = 0.0
+from_dungeon = 2
+big = false
+
+[sub_resource type="Resource" id="Foe_torcher"]
+resource_name = "torcher"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_torcher")
+style = 0
+cost = 9
+pack = 1
+where = 0
+in_waves = true
+wave_weight = 0.1
+weight = 0.7
+most = 1
+min_danger = 0.0
+from_dungeon = 2
+big = false
+
+[sub_resource type="Resource" id="Foe_conductor"]
+resource_name = "conductor"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_conductor")
+style = 1
+cost = 10
+pack = 1
+where = 0
+in_waves = true
+wave_weight = 0.1
+weight = 0.7
+most = 1
+min_danger = 0.0
+from_dungeon = 2
+big = false
+
+[sub_resource type="Resource" id="Foe_gulper"]
+resource_name = "gulper"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_gulper")
+style = 0
+cost = 9
+pack = 1
+where = 0
+in_waves = true
+wave_weight = 0.1
+weight = 0.7
+most = 1
+min_danger = 0.0
+from_dungeon = 2
+big = false
+
+[sub_resource type="Resource" id="Foe_anvil"]
+resource_name = "anvil"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_anvil")
+style = 0
+cost = 10
+pack = 1
+where = 0
+in_waves = true
+wave_weight = 0.1
+weight = 0.7
+most = 1
+min_danger = 0.0
+from_dungeon = 3
+big = false
+
+[sub_resource type="Resource" id="Foe_scribe"]
+resource_name = "scribe"
+script = ExtResource("3_foe")
+enemy = ExtResource("foe_scribe")
+style = 1
+cost = 10
+pack = 1
+where = 0
+in_waves = true
+wave_weight = 0.1
+weight = 0.7
 most = 1
 min_danger = 0.0
 from_dungeon = 3
@@ -843,7 +945,7 @@ scrap = 1
 [resource]
 script = ExtResource("2_def")
 rooms = Array[ExtResource("1_room")]([SubResource("Room_entry"), SubResource("Room_small_a"), SubResource("Room_small_b"), SubResource("Room_small_c"), SubResource("Room_cave_a"), SubResource("Room_cave_b"), SubResource("Room_hall_a"), SubResource("Room_hall_b"), SubResource("Room_shaft_a"), SubResource("Room_shaft_b"), SubResource("Room_arena"), SubResource("Room_vault"), SubResource("Room_rest"), SubResource("Room_guardian")])
-foes = Array[ExtResource("3_foe")]([SubResource("Foe_chaser"), SubResource("Foe_swarmer"), SubResource("Foe_darter"), SubResource("Foe_wyrm"), SubResource("Foe_husk"), SubResource("Foe_splitter"), SubResource("Foe_lancer"), SubResource("Foe_jelly"), SubResource("Foe_gemini"), SubResource("Foe_roller"), SubResource("Foe_burrower"), SubResource("Foe_hive"), SubResource("Foe_jumbo_wyrm"), SubResource("Foe_hopper"), SubResource("Foe_orbiter"), SubResource("Foe_crawler"), SubResource("Foe_turret"), SubResource("Foe_bulwark"), SubResource("Foe_ward_orb"), SubResource("Foe_glider"), SubResource("Foe_pinwheel"), SubResource("Foe_phantom"), SubResource("Foe_mortar"), SubResource("Foe_warden"), SubResource("Foe_powderkeg"), SubResource("Foe_strider"), SubResource("Foe_toller"), SubResource("Foe_kiln"), SubResource("Foe_weaver"), SubResource("Foe_discus")])
+foes = Array[ExtResource("3_foe")]([SubResource("Foe_chaser"), SubResource("Foe_swarmer"), SubResource("Foe_darter"), SubResource("Foe_wyrm"), SubResource("Foe_husk"), SubResource("Foe_splitter"), SubResource("Foe_lancer"), SubResource("Foe_jelly"), SubResource("Foe_gemini"), SubResource("Foe_roller"), SubResource("Foe_burrower"), SubResource("Foe_hive"), SubResource("Foe_jumbo_wyrm"), SubResource("Foe_hopper"), SubResource("Foe_orbiter"), SubResource("Foe_crawler"), SubResource("Foe_turret"), SubResource("Foe_bulwark"), SubResource("Foe_ward_orb"), SubResource("Foe_glider"), SubResource("Foe_pinwheel"), SubResource("Foe_phantom"), SubResource("Foe_mortar"), SubResource("Foe_warden"), SubResource("Foe_powderkeg"), SubResource("Foe_strider"), SubResource("Foe_toller"), SubResource("Foe_kiln"), SubResource("Foe_weaver"), SubResource("Foe_discus"), SubResource("Foe_clasper"), SubResource("Foe_torcher"), SubResource("Foe_conductor"), SubResource("Foe_gulper"), SubResource("Foe_anvil"), SubResource("Foe_scribe")])
 guardians = Array[ExtResource("5_enemy")]([ExtResource("4_eye_a"), ExtResource("4_eye_b"), ExtResource("4_eye_c"), ExtResource("4_eye_d")])
 hazards = Array[ExtResource("6_hazard")]([SubResource("Hazard_flame"), SubResource("Hazard_geyser"), SubResource("Hazard_engine"), SubResource("Hazard_arc"), SubResource("Hazard_spike"), SubResource("Hazard_tentacles")])
 breakables = Array[ExtResource("9_breakable")]([SubResource("Breakable_urn"), SubResource("Breakable_crystals"), SubResource("Breakable_sac"), SubResource("Breakable_pod"), SubResource("Breakable_fire_pot")])
