@@ -1,0 +1,125 @@
+@tool
+class_name LasherBrain
+extends EnemyBrain
+## A floating shell with one long tentacle. It comes close, curls the tentacle back, then whips it
+## round through a wide arc in front of it, and back again. The tentacle hurts to touch at any time;
+## hitting it hurts the Lasher.
+
+@export_range(0, 2000, 10, "suffix:px") var keep: float = 260.0
+@export_range(50, 1000, 10, "suffix:px") var length: float = 360.0
+@export_group("Whip")
+@export_range(0, 20, 0.1, "suffix:s") var every: float = 2.4
+@export_range(0, 5, 0.05, "suffix:s") var wind_up: float = 0.75
+## Starts within this.
+@export_range(0, 1000, 10, "suffix:px") var near: float = 370.0
+## Half the arc.
+@export_range(0, 3.1, 0.05, "suffix:rad") var arc: float = 1.25
+@export_range(0.05, 3, 0.01, "suffix:s") var lash: float = 0.3
+## Lashes in a row, back and forth, this long apart.
+@export_range(1, 6, 1) var lashes: int = 2
+@export_range(0, 3, 0.05, "suffix:s") var pause: float = 0.28
+const LINKS: int = 14
+
+
+func draw_reach() -> float:
+	return length + 40.0
+
+
+## The tip's angle off its aim, k (0 → 1) through a lash going `way`.
+static func swing(k: float, half: float, way: float) -> float:
+	return way * half * (2.0 * smoothstep(0.0, 1.0, k) - 1.0)
+
+
+func think(e: Enemy, combat: Combat, delta: float) -> void:
+	var to: Vector2 = combat.player.position - e.position
+	var close: bool = to.length() < sight and not e.confused()
+	var arm: FoeArm = e.state.get("arm")
+	if arm == null:
+		arm = FoeArm.new(e.position, Vector2.DOWN, length, LINKS, e.def.radius * 0.5, 6.0)
+		e.state.arm = arm
+		e.state.way = 1.0 if randf() < 0.5 else -1.0
+		e.aim = to.normalized()
+	var way: float = e.state.way
+	var left: int = e.state.get("left", 0)
+	if left > 0:  # whipping
+		e.tell = 0.0
+		e.state.k = float(e.state.k) + delta
+		var k: float = clampf(e.state.k / lash, 0.0, 1.0)
+		var d: Vector2 = e.aim.rotated(swing(k, arc, way))
+		arm.reach(e.position, d, e.position + d * length, INF, delta)
+		Motions.brake(e, 4.0, delta)
+		if e.state.k >= lash + pause:
+			e.state.left = left - 1
+			e.state.way = -way
+			e.state.k = 0.0
+			if left > 1:
+				Sfx.play(&"enemy_shot", e.position)
+			else:
+				e.fire = every
+	else:
+		e.fire -= delta if close or e.tell > 0.0 else 0.0
+		if e.fire < wind_up and (e.tell > 0.0 or to.length() < near and close):
+			if e.tell <= 0.0:
+				e.fire = wind_up
+			e.tell = clampf(1.0 - e.fire / wind_up, 0.001, 1.0)
+			if e.tell < 0.7:  # (then it's committed)
+				e.aim = to.normalized()
+			Motions.brake(e, 4.0, delta)
+			var back: Vector2 = e.aim.rotated(-way * (arc + 0.5))
+			arm.reach(e.position, back, e.position + back.rotated(-way * 0.9) * length * 0.55, 7.0, delta)
+			if e.fire <= 0.0:
+				e.tell = 0.0
+				e.state.left = lashes
+				e.state.k = 0.0
+				Sfx.play(&"release", e.position)
+		else:
+			e.fire = maxf(e.fire, wind_up * 0.9)
+			e.tell = 0.0
+			e.aim = e.aim.slerp(to.normalized(), 1.0 - exp(-4.0 * delta)) if to.length() > 1.0 else e.aim
+			var trail: Vector2 = (Vector2.DOWN * 90.0 - e.vel).normalized()
+			var sway: Vector2 = trail.orthogonal() * sin(e.clock * 2.6) * length * 0.35
+			arm.reach(e.position, trail, e.position + trail * length * 0.75 + sway, 4.0, delta)
+			if close:
+				Motions.keep_distance(e, to, keep, speed, 3.0, 0.8, delta)
+			else:
+				Motions.go_home(e, speed, 2.0, delta)
+			Motions.separate(e, combat.enemies, length * 0.6, 700.0, delta)
+			Motions.cap(e, speed, 1.0)
+	var parts: PackedVector2Array = []
+	var radii: PackedFloat32Array = []
+	arm.add_parts(parts, radii, 1)
+	e.parts = parts
+	e.part_radius = radii
+
+
+func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
+	var r: float = e.def.radius
+	var hot: Color = FoeKit.blink(col, e.tell)
+	if e.tell > 0.0:  # where it will whip
+		var a: float = e.aim.angle()
+		for line: Array in [[FoeKit.INK, 7.0], [e.def.color.lightened(0.4), 3.0]]:
+			var c: Color = Color(line[0], 0.3 + 0.7 * e.tell)
+			e.draw_arc(Vector2.ZERO, length, a - arc * e.tell, a + arc * e.tell, 32, c, line[1])
+	var arm: FoeArm = e.state.get("arm")
+	if arm != null:
+		FoeArm.draw(e, arm.shape(e), arm.r0, arm.r1, hot, float(e.state.way))
+	var flip: float = -1.0 if e.aim.x < 0.0 else 1.0
+	e.draw_set_transform(Vector2(0, sin(t * 2.4 + e.clock) * 2.0), 0.0, Vector2(flip, 1.0))
+	for i: int in 3:  # little feelers under its face
+		var x: float = r * (0.35 + 0.28 * i)
+		e.draw_polyline([Vector2(x, r * 0.4), Vector2(x + sin(t * 5.0 + i) * 4.0, r * 0.95), Vector2(x + sin(t * 5.0 + i - 0.8) * 8.0, r * 1.35)], FoeKit.INK, 7.0)
+		e.draw_polyline([Vector2(x, r * 0.4), Vector2(x + sin(t * 5.0 + i) * 4.0, r * 0.95), Vector2(x + sin(t * 5.0 + i - 0.8) * 8.0, r * 1.35)], hot, 3.0)
+	FoeKit.disc(e, Vector2(r * 0.55, r * 0.15), r * 0.62, hot, 4.0)
+	var shell: PackedVector2Array = []
+	for i: int in 15:  # a curled shell, widening to its mouth
+		var a: float = lerpf(0.35, TAU - 0.35, i / 14.0)
+		shell.append(Vector2.from_angle(-a) * r * lerpf(1.3, 1.0, i / 14.0) + Vector2(-r * 0.25, -r * 0.1))
+	var plate: Color = FoeKit.CREAM.darkened(0.12) if e.flash <= 0.0 else Color.WHITE
+	FoeKit.poly(e, shell, plate, 4.0)
+	for i: int in 5:  # its stripes
+		var a: float = -1.0 - i * 0.85
+		e.draw_line(Vector2(-r * 0.25, -r * 0.1) + Vector2.from_angle(a) * r * 0.45, Vector2(-r * 0.25, -r * 0.1) + Vector2.from_angle(a - 0.25) * r * 1.08, e.def.color.darkened(0.25), 6.0)
+	e.draw_arc(Vector2(-r * 0.25, -r * 0.1), r * 0.4, 0.4, 5.6, 16, FoeKit.INK, 4.0)
+	FoeKit.eye(e, Vector2(r * 0.68, r * 0.02), r * 0.28, Vector2(e.aim.x * flip, e.aim.y))
+	e.draw_set_transform(Vector2.ZERO)
+	return true

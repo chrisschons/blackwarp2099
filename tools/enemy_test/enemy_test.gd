@@ -3,6 +3,7 @@ extends Node2D
 ## Every kind of enemy, a batch at a time, and you can't die. Open enemy_test.tscn and press F6.
 ## Kill a batch and the next kind comes; after the last, the first again.
 ## N / B: the next or last kind. H: straight to the mid-size ones (Weaver, Toller, Kiln, Discus).
+## G: the newest ones, one kind after another (NEWEST).
 ## P: your weapons and relics (Respawn there starts this kind again).
 ## New enemies in content/enemies/ join by themselves. Those in content/dungeon.tres come first, the
 ## cheapest first and in batches sized by their cost there; bosses come last, one at a time.
@@ -10,6 +11,8 @@ extends Node2D
 const ENEMIES: String = "res://content/enemies/"
 ## Targets that do nothing.
 const SKIP: Array[String] = ["dummy", "bigdummy"]
+## What G goes through: the kinds to look at now. Change it as new ones come.
+const NEWEST: Array[String] = ["tumbler", "squib", "lasher", "delver", "firewheel", "forge", "reaper", "calliope"]
 ## Next batch this long after the last one dies (and pieces of ones that broke have come out).
 const REST: float = 1.6
 ## They hold still this long as they arrive.
@@ -111,6 +114,19 @@ static func mid_size(foe: DungeonFoe) -> bool:
 	return foe.wave_weight < 1.0
 
 
+## The next of the NEWEST after this kind (the first of them after the last).
+func newest_after(i: int) -> int:
+	for id: String in NEWEST.slice(NEWEST.find(_id(i)) + 1) + NEWEST:
+		for k: int in kinds.size():
+			if _id(k) == id:
+				return k
+	return i
+
+
+func _id(i: int) -> String:
+	return kinds[i].enemy.resource_path.get_file().get_basename()
+
+
 ## Bring in this kind, in place of what's here.
 func go(i: int) -> void:
 	at = posmod(i, kinds.size())
@@ -190,6 +206,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			go(at - 1)
 		KEY_H:
 			go(kinds.find_custom(mid_size))
+		KEY_G:
+			go(newest_after(at))
 
 
 # ---------------- on the HUD ----------------
@@ -208,7 +226,7 @@ func _draw_hud() -> void:
 	DungeonRoom.label(_hud, title(at), Vector2(mid, 44.0), 32, CREAM)
 	var state: String = "%d left" % left.size() if not left.is_empty() else "Next: " + title((at + 1) % kinds.size())
 	DungeonRoom.label(_hud, "%d / %d   ·   %s" % [at + 1, kinds.size(), state], Vector2(mid, 72.0), 18, CREAM)
-	DungeonRoom.label(_hud, "N  next    B  back    H  mid-size    P  weapons", Vector2(mid, _hud.size.y - 24.0), 16, Color(CREAM, 0.7))
+	DungeonRoom.label(_hud, "N  next    B  back    H  mid-size    G  newest    P  weapons", Vector2(mid, _hud.size.y - 24.0), 16, Color(CREAM, 0.7))
 	if left.size() <= POINT_AT:
 		for e: Enemy in left:
 			DungeonRoom.point_at(_hud, e.global_position, e.def.color)

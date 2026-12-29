@@ -3196,3 +3196,18 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - What a broken one leaves counts too: a batch isn't over until the pieces and broods are dead. No ink or scrap drops, so your real level stays as it is.
 - **Fixed on the way:** when an enemy wearing an effect (the Taken drifter) died for good, every effect in the area stopped moving from then on (`game/fx.gd`).
 - **Try:** H, then each mid-size one. Are two at a time right?
+
+## New regular enemies (2026-12-29)
+
+- **Eight new ones,** each a file in `content/enemies/` (its numbers are in its Brain) with its script in `behaviours/enemies/`:
+  - **Tumbler:** Roller and Hopper in one. Rolls round the terrain, squats, leaps at you, fires three shots at the top, rolls on from where it lands.
+  - **Squib:** kamikaze. Weaves in, lines up, darts and goes off. Shot down first, its blast hurts the enemies round it and not you.
+  - **Lasher:** a floating shell that whips one long tentacle through a wide arc, there and back.
+  - **Delver:** a bulb on the ground that digs its tentacles in; they burst out of the ground nearest you.
+  - **Firewheel:** the fire pinwheel. Three flames, whipping back and forth, with a gap between each two.
+  - **Forge:** the Kiln's shell and rules, with a very wide laser.
+  - **Reaper:** a fast walker on two legs with scythe arms; each cut throws a crescent.
+  - **Calliope:** a low walker on six legs; organ pipes fire a fan of beams, then again into the gaps.
+- The two walkers have the Strider's weak leg joints.
+- **Only in the enemy test scene for now,** not in dungeon runs (`content/dungeon.tres`).
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each new one in turn.

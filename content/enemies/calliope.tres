@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/calliope.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 110.0
+sight = 1700.0
+leg_x = PackedFloat32Array(-2.5, -1.6, -0.7, 0.7, 1.6, 2.5)
+stand = 125.0
+keep = 420.0
+every = 3.0
+width = 28.0
+reach = 1800.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Calliope"
+color = Color(0.3529, 0.5451, 0.5059, 1)
+hp = 240.0
+radius = 46.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 14
+scrap = 8
+relic_chance = 0.25
+brain = SubResource("Brain")
