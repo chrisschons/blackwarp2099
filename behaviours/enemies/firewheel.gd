@@ -92,13 +92,14 @@ func _burn(e: Enemy, combat: Combat) -> void:
 	e.state.lens = lens
 
 
-## The middle of an arm's flame, dragged back as it swings (in the enemy's own coordinates).
-func flame(e: Enemy, i: int, length: float) -> PackedVector2Array:
+## The middle of an arm's flame, dragged back as it swings (in the enemy's own coordinates); or its first
+## `share` of the way.
+func flame(e: Enemy, i: int, length: float, share: float = 1.0) -> PackedVector2Array:
 	var d: Vector2 = Vector2.from_angle(float(e.state.a) + TAU * i / arms)
 	var lag: float = float(e.state.get("rate", 0.0)) * -9.0
 	var line: PackedVector2Array = []
 	for k: int in POINTS + 1:
-		var u: float = float(k) / POINTS
+		var u: float = share * k / POINTS
 		line.append(d * (e.def.radius * arm_length + length * u) + d.orthogonal() * lag * -u * u)
 	return line
 
@@ -135,7 +136,7 @@ func _draw_flame(e: Enemy, i: int, length: float, t: float) -> void:
 	if length < 20.0:
 		return
 	for layer: Array in [[1.0, 1.0, Color("#ff5a1f")], [0.82, 0.66, Color("#ffb03c")], [0.6, 0.34, Color("#fff3c4")]]:
-		var mid: PackedVector2Array = flame(e, i, length * layer[0])
+		var mid: PackedVector2Array = flame(e, i, length, layer[0])
 		var left: PackedVector2Array = []
 		var right: PackedVector2Array = []
 		for k: int in mid.size() - 1:

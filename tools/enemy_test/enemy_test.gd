@@ -13,6 +13,8 @@ const ENEMIES: String = "res://content/enemies/"
 const SKIP: Array[String] = ["dummy", "bigdummy"]
 ## What G goes through: the kinds to look at now. Change it as new ones come.
 const NEWEST: Array[String] = ["tumbler", "squib", "lasher", "delver", "firewheel", "forge", "reaper", "calliope"]
+## Kinds that do nothing alone come with these, close by, one of it at a time.
+const COMPANY: Dictionary[String, Array] = { "warden": ["bulwark", "orbiter", "orbiter", "chaser", "chaser", "chaser"] }
 ## Next batch this long after the last one dies (and pieces of ones that broke have come out).
 const REST: float = 1.6
 ## They hold still this long as they arrive.
@@ -106,7 +108,12 @@ static func all_kinds() -> Array[DungeonFoe]:
 
 ## How many of this kind come at once.
 func batch_size(foe: DungeonFoe) -> int:
-	return 1 if foe.enemy.boss_bar else clampi(roundi(float(budget) / foe.cost), 1, lots_max) * foe.pack
+	return 1 if foe.enemy.boss_bar or not company(foe).is_empty() else clampi(roundi(float(budget) / foe.cost), 1, lots_max) * foe.pack
+
+
+## Who comes along with one of this kind.
+static func company(foe: DungeonFoe) -> Array:
+	return COMPANY.get(foe.enemy.resource_path.get_file().get_basename(), [])
 
 
 ## The mid-size ones: seldom out of a tear.
@@ -141,20 +148,30 @@ func go(i: int) -> void:
 	var n: int = batch_size(foe)
 	var turn: float = randf() * TAU
 	for k: int in n:
-		var e: Enemy = Enemy.new()
-		e.def = foe.enemy
-		e.respawns = false
-		e.drops = false  # (ink here would level you up in your real save)
-		e.hunts = true
-		if DungeonDef.main().guardians.has(foe.enemy):
-			e.health = DungeonDef.main().guardian_health
-		e.position = _spot(foe, turn + TAU * k / n)
-		_area.add_child(e)
-		e.set_physics_process(false)
-		_waiting.append(e)
-		combat.fx.play(EffectDef.find(&"dissolve-burst"), { "at": e.position, "color": foe.enemy.color })
+		_bring(foe, _spot(foe, turn + TAU * k / n))
+	var first: Vector2 = _waiting[0].position
+	for id: String in company(foe):
+		var other: DungeonFoe = DungeonFoe.new()
+		other.enemy = load(ENEMIES + id + ".tres")
+		_bring(other, _spot(other, (first - combat.player.position).angle() + randf_range(-0.35, 0.35)))
 	Sfx.play(&"tear", combat.player.position)
 	_wait = WAIT
+
+
+func _bring(foe: DungeonFoe, at_: Vector2) -> void:
+	var combat: Combat = Combat.current
+	var e: Enemy = Enemy.new()
+	e.def = foe.enemy
+	e.respawns = false
+	e.drops = false  # (ink here would level you up in your real save)
+	e.hunts = true
+	if DungeonDef.main().guardians.has(foe.enemy):
+		e.health = DungeonDef.main().guardian_health
+	e.position = at_
+	_area.add_child(e)
+	e.set_physics_process(false)
+	_waiting.append(e)
+	combat.fx.play(EffectDef.find(&"dissolve-burst"), { "at": e.position, "color": foe.enemy.color })
 
 
 ## Open air (or ground, or a wall) round you, this way if there's any.

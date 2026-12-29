@@ -231,7 +231,7 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 | Husk, Ward Orb | Shield all round. The husk charges, the orb fires fans |
 | Bulwark | Carries its shield toward you, turning slowly. Its back is open. Fast bursts |
 | Powderkeg | Walks, blinks, three rings of shots; one more when it dies |
-| Strider | Four legs that find their own footing. A laser that locks on, and bursts from its turret |
+| Strider | Four legs that find their own footing. A laser that locks on, and bursts from its turret. Armoured: takes a third of the damage until enough hits on its leg joints drop it, stunned for 4 s |
 | Glider | Passes over you dropping bombs |
 | Pinwheel | Four arms, shots in a loose spiral |
 | Splitter | Bouncing crystal: breaks into three, then two each |
@@ -285,11 +285,11 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 |---|---|---|---|
 | Weaver | Throws three spindles round you; the threads draw tight, then cut you if you're still inside | None | Dungeon 2 |
 | Toller | A wave spreads from it in a circle, with two gaps. Terrain stops it | All round | Dungeon 3 |
-| Kiln | Breathes a wide cone of fire that slowly follows you | A shell. Open while it breathes and 1.5 s after | Dungeon 3 |
-| Discus | Throws its shield, which hangs spinning, then flies back | In front, and none while it's thrown | Dungeon 3 |
+| Kiln | Breathes a wide cone of fire that slowly follows you | A shell. Open while it breathes and 1.5 s after. Shut, nothing gets in; three punches break it | Dungeon 3 |
+| Discus | Throws its shield, which hangs spinning, then flies back | In front, and none while it's thrown. Can be shot to pieces, held or flying; then it goes into a rage: fast dashes, each ending in a fan of shots | Dungeon 3 |
 
 - **Areas, not shots:** only a Discus whose shield is broken fires any (three at a time).
-- **A heavy still breaks every shield.** The Kiln and the Discus can also be beaten without one, by waiting for them to open up.
+- **A heavy still breaks every shield,** the Kiln's in three. The Kiln and the Discus can also be beaten without one, by waiting for them to open up.
 - **How many:** one lot for each 24 of a room's budget, and seldom out of tears (`DungeonFoe.wave_weight`, 0.25 for these). Beside the guardian from dungeon 4, by their cost.
 - **Tune them** in `content/enemies/` (each one's Brain) and `content/dungeon.tres`.
 

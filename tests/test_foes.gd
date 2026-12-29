@@ -179,6 +179,27 @@ func test_a_discus_is_bare_while_its_shield_is_out() -> void:
 	assert_bool(_until(e, func() -> bool: return e.state.has("disc"))).is_false()  # never thrown again
 
 
+func test_a_discus_whose_disc_is_shot_down_loses_its_temper() -> void:
+	for where: String in ["hand", "air"]:
+		var e: Enemy = _face("discus", Vector2(-420, 0))
+		var b: DiscusBrain = e.def.brain
+		e._physics_process(1.0 / 120.0)
+		if where == "air":
+			assert_bool(_until(e, func() -> bool: return e.state.has("disc"))).is_true()
+			await get_tree().process_frame  # (it joins at the end of the frame)
+		var target: Enemy = e.state.part if where == "air" else e
+		var hits: int = 0
+		while not e.state.get("broken", false) and hits < 200:
+			Combat.current.damage_enemy(target, 2.0, Vector2.RIGHT, 0.0)
+			hits += 1
+		assert_int(hits).override_failure_message(where).is_equal(ceili(e.max_hp * b.disc_health / 2.0))
+		assert_float(e.hp).is_equal(e.max_hp)
+		assert_bool(e.state.has("disc")).is_false()
+		assert_bool(_until(e, func() -> bool: return e.vel.length() > b.speed * 4.0)).override_failure_message(where).is_true()  # it dashes
+		assert_bool(_until(e, func() -> bool: return Combat.current.bullets.count() > 0)).is_true()
+		e.get_parent().free()
+
+
 func test_a_web_cuts_only_whats_inside() -> void:
 	var web: PackedVector2Array = [Vector2(0, -200), Vector2(200, 150), Vector2(-200, 150)]
 	assert_bool(WeaverBrain.caught(web, Vector2.ZERO, 8.0)).is_true()
