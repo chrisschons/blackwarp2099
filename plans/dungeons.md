@@ -15,7 +15,7 @@ Status: **DG1–DG4d built and played. DG5 (2026-12-27: joined with the chained 
 - **The way out** is a tear beside the offers: on to the next dungeon, or leave and keep what you carry.
 - **Dying ends the run.** The next starts at dungeon 1; your level stays. **Quitting** keeps the run: **Continue** on the title screen brings you back to the start of the dungeon you were in, same layout.
 - **Danger** starts at 0.5 (it was 1), rises 0.08 a minute by at most 0.5, and each dungeon starts 0.35 higher. It scales the enemies waiting, the waves and the most in a room at once (`crowd_at`), the guardian's small eyes included. Waves now count everyone in the room, so new ones come as you clear.
-- **Shields come later:** Husk and Ward Orb from dungeon 2, Bulwark, Warden, Toller, Kiln and Discus from dungeon 3 (`DungeonFoe.from_dungeon`). The big ones wait for some danger (`min_danger`).
+- **Shields come later:** Husk and Ward Orb from dungeon 2, Bulwark, Warden, Toller, Kiln, Discus, Anvil and Scribe from dungeon 3 (`DungeonFoe.from_dungeon`). The big ones wait for some danger (`min_danger`).
 - **Health:** each dungeon adds 15% (`health_step`). The guardian has a quarter of its 6,000 in dungeon 1 (`guardian_health`), since you fight it with your starting kit.
 - **The guardian doesn't fight alone:** enemies come out of tears until it's dead. See "The guardian's fight" below.
 - **Code:** `game/dungeon_run.gd` has the chain, saving and what's done in each room; `game/dungeon_room.gd` what happens in a room; `game/dungeon_offer.gd` the guardian's offers; `areas/pieces/relic_offer.gd` a vault's. All the numbers are in `content/dungeon.tres`.
@@ -287,10 +287,16 @@ DG1 is code only, so it suits a cloud thread. DG2 onward needs Chris at the Mac.
 | Toller | A wave spreads from it in a circle, with two gaps. Terrain stops it | All round | Dungeon 3 |
 | Kiln | Breathes a wide cone of fire that slowly follows you | A shell. Open while it breathes and 1.5 s after. Shut, nothing gets in; three punches break it | Dungeon 3 |
 | Discus | Throws its shield, which hangs spinning, then flies back | In front, and none while it's thrown. Can be shot to pieces, held or flying; then it goes into a rage: fast dashes, each ending in a fan of shots | Dungeon 3 |
+| Clasper | Spreads two long tentacles either side of you, then claps them shut and drags you in | None | Dungeon 2 |
+| Torcher | Sprays a jet of fire that trails behind its aim; terrain it touches burns for a while | None. Its tank, at the back, takes double | Dungeon 2 |
+| Conductor | Four helpers circle it: they fire one after another, then make a ring round you and all shoot inward. It calls new ones | None | Dungeon 2 |
+| Gulper | Breathes in: drags you toward it and swallows shots fired into its mouth, then spits out a spread, bigger for each one | None. A heavy in the mouth chokes it | Dungeon 2 |
+| Anvil | Flies over you and drops; spikes run out both ways along the ground | All over. Open for 1.7 s while stuck in the ground | Dungeon 3 |
+| Scribe | Writes a line where you fly, a moment behind you; then the line burns from its start to its end | All round | Dungeon 3 |
 
-- **Areas, not shots:** only a Discus whose shield is broken fires any (three at a time).
+- **Areas, not shots:** only the Conductor's helpers, the Gulper and a Discus whose shield is broken fire any.
 - **A heavy still breaks every shield,** the Kiln's in three. The Kiln and the Discus can also be beaten without one, by waiting for them to open up.
-- **How many:** one lot for each 24 of a room's budget, and seldom out of tears (`DungeonFoe.wave_weight`, 0.25 for these). Beside the guardian from dungeon 4, by their cost.
+- **How many:** one lot for each 24 of a room's budget, and seldom out of tears (`DungeonFoe.wave_weight`, 0.1 for these). Beside the guardian from dungeon 4, by their cost.
 - **Tune them** in `content/enemies/` (each one's Brain) and `content/dungeon.tres`.
 
 ## Later

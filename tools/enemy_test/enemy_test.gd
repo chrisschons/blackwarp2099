@@ -2,7 +2,7 @@ class_name EnemyTest
 extends Node2D
 ## Every kind of enemy, a batch at a time, and you can't die. Open enemy_test.tscn and press F6.
 ## Kill a batch and the next kind comes; after the last, the first again.
-## N / B: the next or last kind. H: straight to the mid-size ones (Weaver, Toller, Kiln, Discus).
+## N / B: the next or last kind. H: the next mid-size one (Weaver, Clasper, Torcher and the rest).
 ## P: your weapons and relics (Respawn there starts this kind again).
 ## New enemies in content/enemies/ join by themselves. Those in content/dungeon.tres come first, the
 ## cheapest first and in batches sized by their cost there; bosses come last, one at a time.
@@ -120,6 +120,14 @@ static func mid_size(foe: DungeonFoe) -> bool:
 	return foe.wave_weight < 1.0
 
 
+## The next mid-size kind after this one, round again after the last.
+func next_mid_size() -> int:
+	for i: int in range(1, kinds.size() + 1):
+		if mid_size(kinds[(at + i) % kinds.size()]):
+			return (at + i) % kinds.size()
+	return at
+
+
 ## Bring in this kind, in place of what's here.
 func go(i: int) -> void:
 	at = posmod(i, kinds.size())
@@ -208,7 +216,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		KEY_B:
 			go(at - 1)
 		KEY_H:
-			go(kinds.find_custom(mid_size))
+			go(next_mid_size())
 
 
 # ---------------- on the HUD ----------------
@@ -227,7 +235,7 @@ func _draw_hud() -> void:
 	DungeonRoom.label(_hud, title(at), Vector2(mid, 44.0), 32, CREAM)
 	var state: String = "%d left" % left.size() if not left.is_empty() else "Next: " + title((at + 1) % kinds.size())
 	DungeonRoom.label(_hud, "%d / %d   ·   %s" % [at + 1, kinds.size(), state], Vector2(mid, 72.0), 18, CREAM)
-	DungeonRoom.label(_hud, "N  next    B  back    H  mid-size    P  weapons", Vector2(mid, _hud.size.y - 24.0), 16, Color(CREAM, 0.7))
+	DungeonRoom.label(_hud, "N  next    B  back    H  next mid-size    P  weapons", Vector2(mid, _hud.size.y - 24.0), 16, Color(CREAM, 0.7))
 	if left.size() <= POINT_AT:
 		for e: Enemy in left:
 			DungeonRoom.point_at(_hud, e.global_position, e.def.color)

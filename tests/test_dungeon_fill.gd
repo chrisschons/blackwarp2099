@@ -69,7 +69,7 @@ func test_danger_brings_more() -> void:
 
 
 func _shielded(e: EnemyDef) -> bool:
-	return e.resource_path.get_file().get_basename() in ["husk", "ward-orb", "bulwark", "warden", "toller", "kiln", "discus"]
+	return e.resource_path.get_file().get_basename() in ["husk", "ward-orb", "bulwark", "warden", "toller", "kiln", "discus", "anvil", "scribe"]
 
 
 func test_no_shields_in_the_first_dungeon() -> void:
@@ -190,7 +190,7 @@ func test_the_guardian_lets_out_no_more_than_its_room_holds() -> void:
 func test_mid_size_ones_come_later_and_seldom() -> void:
 	var def: DungeonDef = DungeonDef.main()
 	var mid: Array[DungeonFoe] = def.foes.filter(func(f: DungeonFoe) -> bool: return f.wave_weight < 1.0)
-	assert_int(mid.size()).is_equal(4)
+	assert_int(mid.size()).is_equal(10)
 	var met: Dictionary = {}
 	for f: DungeonFoe in mid:
 		assert_int(f.from_dungeon).is_greater_equal(3 if _shielded(f.enemy) else 2)
