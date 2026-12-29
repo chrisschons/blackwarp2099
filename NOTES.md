@@ -3208,6 +3208,21 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - They share `BossBrain` (`behaviours/enemies/boss_brain.gd`): one attack at a time, shorter rests below half health. Numbers are in `content/enemies/<id>.tres`. They aren't in dungeon runs yet.
 - **Try:** each to the end. Which ones stay? Is the health right with a real loadout?
 
+## New regular enemies (2026-12-29)
+
+- **Eight new ones,** each a file in `content/enemies/` (its numbers are in its Brain) with its script in `behaviours/enemies/`:
+  - **Tumbler:** Roller and Hopper in one. Rolls round the terrain, squats, leaps at you, fires three shots at the top, rolls on from where it lands.
+  - **Squib:** kamikaze. Weaves in, lines up, darts and goes off. Shot down first, its blast hurts the enemies round it and not you.
+  - **Lasher:** a floating shell that whips one long tentacle through a wide arc, there and back.
+  - **Delver:** a bulb on the ground that digs its tentacles in; they burst out of the ground nearest you.
+  - **Firewheel:** the fire pinwheel. Three flames, whipping back and forth, with a gap between each two.
+  - **Forge:** the Kiln's shell and rules, with a very wide laser.
+  - **Reaper:** a fast walker on two legs with scythe arms; each cut throws a crescent.
+  - **Calliope:** a low walker on six legs; organ pipes fire a fan of beams, then again into the gaps.
+- The two walkers have the Strider's weak leg joints.
+- **Only in the enemy test scene for now,** not in dungeon runs (`content/dungeon.tres`).
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each new one in turn.
+
 ## Enemy fixes from Chris's notes (2026-12-29)
 
 - **Enemy attacks use plain dots and rings only:** the halftone dust and melting smoke are gone from the Burrower, Lancer and Strider. A test keeps shader effects out of `behaviours/enemies/`.

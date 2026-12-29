@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/reaper.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_crescent.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 260.0
+sight = 1700.0
+leg_x = PackedFloat32Array(-1.0, 1.0)
+stand = 200.0
+keep = 150.0
+every = 2.0
+shot_speed = 520.0
+shot = ExtResource("shot")
+
+[resource]
+script = ExtResource("2_def")
+name = "Reaper"
+color = Color(0.4902, 0.3725, 0.5686, 1)
+hp = 190.0
+radius = 38.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 10
+scrap = 6
+relic_chance = 0.2
+brain = SubResource("Brain")

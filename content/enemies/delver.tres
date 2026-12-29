@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/delver.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 90.0
+sight = 1200.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Delver"
+color = Color(0.8471, 0.3412, 0.5373, 1)
+hp = 48.0
+radius = 32.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 4
+scrap = 2
+brain = SubResource("Brain")

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/firewheel.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 190.0
+sight = 1000.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Firewheel"
+color = Color(0.7569, 0.2902, 0.2706, 1)
+hp = 42.0
+radius = 27.0
+mass = 1.4
+respawn = 4.0
+touch_damage = 1.0
+ink = 4
+scrap = 2
+brain = SubResource("Brain")
