@@ -139,7 +139,7 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 			if left <= 0.0:
 				e.tell = 0.0
 				go(e, &"lunge", lunge_time)
-				Sfx.play(&"heavy_ram", e.position)
+				Sfx.play(&"beast_ram", e.position)
 		&"lunge":
 			var before: Vector2 = e.position
 			shift(e, (e.state.way as Vector2) * lunge_speed * delta)

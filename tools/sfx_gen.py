@@ -147,7 +147,7 @@ def click(lp=4000.0, dur=0.02, gain=0.6):
 
 
 SOUNDS = {
-    # --- the player: primaries (one each), the special, the heavies, moving, hurt ---
+    # --- the player: primaries (one each), the special, the beasts, moving, hurt ---
     # Weapons: mostly filtered noise (air and grit) over a short low body, little pure tone.
     # Small and natural rather than blips: a "pft", "thup" or "chuff", not a "bloop".
     "fire": S([{"wave": "noise", "f0": 16000, "dur": 0.05, "decay": 3.0, "lp": 2500, "hp": 300},
@@ -184,23 +184,23 @@ SOUNDS = {
     "release_full": S([{"wave": "noise", "f0": 16000, "dur": 0.4, "decay": 1.8, "lp": 2000, "lp1": 250, "hp": 40},
                        {"wave": "sine", "f0": 80, "f1": 35, "dur": 0.35, "decay": 1.4, "gain": 0.9}],
                       vol=-10, voices=2, gap=0.12, pos=False),
-    "heavy": S([{"wave": "sine", "f0": 150, "f1": 50, "dur": 0.13, "decay": 1.6}, click(3000, 0.03, 0.6)],
+    "beast": S([{"wave": "sine", "f0": 150, "f1": 50, "dur": 0.13, "decay": 1.6}, click(3000, 0.03, 0.6)],
                vol=-9, voices=2, gap=0.05, pos=False),
-    "heavy_punch": S([{"wave": "sine", "f0": 160, "f1": 48, "dur": 0.13, "decay": 1.5},
+    "beast_punch": S([{"wave": "sine", "f0": 160, "f1": 48, "dur": 0.13, "decay": 1.5},
                       {"wave": "square", "f0": 90, "f1": 45, "dur": 0.08, "duty": 0.5, "decay": 2.0, "lp": 700, "gain": 0.5},
                       click(3500, 0.03, 0.7)], vol=-9, voices=2, gap=0.05, pos=False),
-    "heavy_swipe": S([{"wave": "noise", "f0": 12000, "dur": 0.15, "attack": 0.03, "decay": 1.5, "lp": 900, "lp1": 4000, "hp": 300}],
+    "beast_swipe": S([{"wave": "noise", "f0": 12000, "dur": 0.15, "attack": 0.03, "decay": 1.5, "lp": 900, "lp1": 4000, "hp": 300}],
                      vol=-10, voices=2, gap=0.05, pos=False),
-    "heavy_long_swipe": S([{"wave": "noise", "f0": 12000, "dur": 0.24, "attack": 0.05, "decay": 1.4, "lp": 700, "lp1": 3500, "hp": 250},
+    "beast_long_swipe": S([{"wave": "noise", "f0": 12000, "dur": 0.24, "attack": 0.05, "decay": 1.4, "lp": 700, "lp1": 3500, "hp": 250},
                            {"wave": "sine", "f0": 180, "f1": 120, "dur": 0.2, "decay": 1.5, "gain": 0.3}],
                           vol=-10, voices=2, gap=0.05, pos=False),
-    "heavy_uppercut": S([{"wave": "sine", "f0": 110, "f1": 320, "dur": 0.18, "decay": 1.4},
+    "beast_uppercut": S([{"wave": "sine", "f0": 110, "f1": 320, "dur": 0.18, "decay": 1.4},
                          {"wave": "noise", "f0": 10000, "dur": 0.16, "attack": 0.02, "lp": 1200, "lp1": 4000, "gain": 0.5}],
                         vol=-10, voices=2, gap=0.05, pos=False),
-    "heavy_ram": S([{"wave": "saw", "f0": 95, "f1": 60, "dur": 0.3, "decay": 1.2, "lp": 900},
+    "beast_ram": S([{"wave": "saw", "f0": 95, "f1": 60, "dur": 0.3, "decay": 1.2, "lp": 900},
                     {"wave": "noise", "f0": 8000, "dur": 0.28, "attack": 0.03, "lp": 1500, "gain": 0.5}],
                    vol=-10, voices=2, gap=0.05, pos=False),
-    "heavy_shockwave": S([{"wave": "sine", "f0": 85, "f1": 30, "dur": 0.5, "decay": 1.3},
+    "beast_shockwave": S([{"wave": "sine", "f0": 85, "f1": 30, "dur": 0.5, "decay": 1.3},
                           {"wave": "noise", "f0": 6000, "dur": 0.45, "decay": 1.6, "lp": 700, "lp1": 200, "gain": 0.7}],
                          vol=-8, voices=2, gap=0.05, pos=False),
     "block": S([{"wave": "square", "f0": 520, "dur": 0.08, "duty": 0.5, "decay": 2.5, "lp": 3000},

@@ -3253,6 +3253,13 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn.
 - **Next:** the mid bosses, two hoverboard soldiers and the bosses from the same notes.
 
+## Attack names: Fast, Heavy, Beast (2026-12-29)
+
+- **Fast** is the basic attack, **Heavy** the three charged ones (was Summon), **Beast** the melee (was Heavy). Changed everywhere the player sees them: HUD, P screen, dungeon offers and swap screen, tutorial, title screen, Workshop, playground.
+- **Code:** the melee is now `beast` throughout (`BeastDef`, `BeastSlot`, `content/beasts/`, the `beast` input, `beast_*` sounds). Fast and Heavy keep `primary` and `special` in code, so `heavy` never means two things. A hit that breaks shields is `HitSource.breaks_shields` (was `heavy`).
+- Saves from before the change still load. Notes above this one, and the plans, use the old names.
+- **Try:** the tutorial (its wording is new), then a dungeon fight for the offers and the swap screen.
+
 ## Ripper (2026-12-29)
 
 - **A new attack for the charge slot.** It claws the air open at the nearest enemies: a cut, then a tear that stays open and hurts whatever touches it. One rip per charge, shared among the enemies in reach; more on the same enemy land as claw marks. With nothing in reach it rips in front of you.

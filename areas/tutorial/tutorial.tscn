@@ -445,8 +445,8 @@ gate = NodePath("../../Pieces/Gate1")
 position = Vector2(2070, 540)
 script = ExtResource("step")
 goal = 2
-title = "Shoot"
-text = "Hold {primary} to shoot straight ahead. Break both targets."
+title = "Fast attack"
+text = "Hold {primary} for your Fast attack. It shoots straight ahead. Break both targets."
 count = 1
 
 [node name="Entrance" type="Node2D" parent="Tutorial/Shoot"]
@@ -515,8 +515,8 @@ kind = 0
 position = Vector2(3990, 540)
 script = ExtResource("step")
 goal = 3
-title = "Charge your summon"
-text = "Hold {special} until every CHARGE box at the top left is lit, then let go. The more summons you carry, the higher you can charge."
+title = "Heavy attack"
+text = "Hold {special} until every HEAVY box at the top left is lit, then let go to tear a rift and pull through what waits behind it. The more Heavies you carry, the higher you can charge."
 count = 2
 gate = NodePath("../../Pieces/Gate3")
 
@@ -544,8 +544,8 @@ def = ExtResource("dummy")
 position = Vector2(5910, 540)
 script = ExtResource("step")
 goal = 2
-title = "Smash the shield"
-text = "Shots bounce off a shield. Get close and punch it with {heavy} to smash it, then keep tapping. A punch also knocks shots back, and holding it blocks."
+title = "Beast attack"
+text = "Shots bounce off a shield. Get close and press {beast}: your beast punches it to pieces. Then keep tapping. A punch also knocks shots back, and holding it blocks."
 count = 1
 gate = NodePath("../../Pieces/Gate4")
 
@@ -563,8 +563,8 @@ def = SubResource("SlowBulwark")
 position = Vector2(7830, 540)
 script = ExtResource("step")
 goal = 4
-title = "Take a summon"
-text = "Fly up to one and press {use}. Every summon you carry fires together, and what you carry decides your super."
+title = "Take a Heavy"
+text = "Fly up to one and press {use}. All the Heavies you carry are summoned together, and what you carry decides your super."
 count = 1
 offers = Array[ExtResource("weapon")]([ExtResource("bomb"), ExtResource("drill")])
 

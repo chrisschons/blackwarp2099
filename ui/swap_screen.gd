@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Autoload `SwapScreen`: you're taking a weapon or summon and its slots are full. The game pauses
+## Autoload `SwapScreen`: you're taking a Fast or Heavy attack and its slots are full. The game pauses
 ## and shows the new one over the three you hold; pick the one it replaces (its whole stack goes),
 ## or keep what you have. Mouse, keys (arrows and Enter, Escape to keep) or a pad (A, B).
 
@@ -46,7 +46,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## The super these summons make, or "" while the game has none (SuperRecipe, plans/super-attacks.md).
+## The super these Heavies make, or "" while the game has none (SuperRecipe, plans/super-attacks.md).
 static func super_title(specials: Array[WeaponDef], copies: Array[int]) -> String:
 	for c: Dictionary in ProjectSettings.get_global_class_list():
 		if c["class"] == SUPER_CLASS:
@@ -69,7 +69,7 @@ static func super_after(old: WeaponDef, w: WeaponDef, n: int) -> String:
 
 
 func _build(w: WeaponDef, n: int, on_pick: Callable) -> void:
-	var summon: bool = w.slot == WeaponDef.Slot.SPECIAL
+	var heavy: bool = w.slot == WeaponDef.Slot.SPECIAL
 	_root = Control.new()
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_root)
@@ -83,16 +83,16 @@ func _build(w: WeaponDef, n: int, on_pick: Callable) -> void:
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 22)
 	center.add_child(_box)
-	_label("NEW %s" % DungeonOffer.kind(w), 16, DIM)
+	_label("NEW %s ATTACK" % DungeonOffer.kind(w), 16, DIM)
 	_label(DungeonOffer.label(w, n), 40, w.main_color().lerp(Color.WHITE, 0.25))
-	_label("Your %s slots are full. Which one does it replace?" % ("summon" if summon else "weapon"), 20, CREAM)
+	_label("Your %s slots are full. Which one does it replace?" % ("Heavy" if heavy else "Fast"), 20, CREAM)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
 	_box.add_child(row)
 	var first: Button
 	for old: WeaponDef in Run.slots_for(w):
-		var b: Button = _card(old, super_after(old, w, n) if summon else "")
+		var b: Button = _card(old, super_after(old, w, n) if heavy else "")
 		b.pressed.connect(func() -> void:
 			close()
 			on_pick.call(old))

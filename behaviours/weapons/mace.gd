@@ -4,7 +4,7 @@ extends WeaponBehaviour
 ## THE BURNING MACE (L4): hold for a heavy overhead swing every `cooldown`. It lands partway
 ## through the swing: everything in the arc in front takes a big hit (hitstop, shake) and catches
 ## `burns` (green fire, which spreads through a crowd). A black spiked head wrapped in green flames.
-## (A primary for now; as a heavy, the arc would move into a HeavyBehaviour.)
+## (A primary for now; as a Beast attack, the arc would move into a BeastBehaviour.)
 
 ## How far the swing reaches, and half its width (each way from straight ahead).
 @export_range(0, 400, 1, "suffix:px") var reach: float = 110.0

@@ -6,7 +6,7 @@ extends Area
 ## the embedded Game view) as it resizes, rebuilding the walls and the camera's limits.
 ## The Workshop tab launches it (play_custom_scene) and drives it over the debugger
 ## ("workshop:<name>" messages; the tab's end is addons/workshop/bridge.gd):
-##   setup { weapon, extras[], heavy, relics{}, auto, charge, enemy, count, shape, distance, time_scale,
+##   setup { weapon, extras[], beast, relics{}, auto, charge, enemy, count, shape, distance, time_scale,
 ##           paused, surge, trajectory, click{kind, path}, rows, brains, trace }   (all at once; resets the numbers)
 ##   pause [on], step, surge [on], fit, reset, ping, mute [on], music_weapons [on],
 ##   effect { path, args }  (the saved file, at the row)
@@ -31,7 +31,7 @@ const WALL: float = 24.0  ## wall thickness, world units
 const WALL_COLOR: Color = Color(0.85, 0.82, 0.92, 0.18)
 const PICK_PX: float = 10.0  ## how close (in screen pixels) a press must be to grab a body
 const DEFAULT: Dictionary = {
-	"weapon": "", "extras": [], "heavy": "", "relics": {}, "auto": true, "charge": 2,
+	"weapon": "", "extras": [], "beast": "", "relics": {}, "auto": true, "charge": 2,
 	"enemy": "res://content/enemies/dummy.tres", "count": 5, "shape": "wall", "distance": 450.0, "time_scale": 1.0,
 	"paused": false, "surge": false, "trajectory": true, "click": {}, "rows": true, "brains": true, "trace": true,
 }
@@ -281,7 +281,7 @@ func _keep_inside() -> void:
 
 # ---------------- setup ----------------
 
-## Put the config in place: weapons, heavy, relics, auto-fire, time, Surge; rebuild the row; zero the numbers.
+## Put the config in place: weapons, Beast attack, relics, auto-fire, time, Surge; rebuild the row; zero the numbers.
 func _apply() -> void:
 	var c: Dictionary = _config
 	_apply_time()
@@ -289,7 +289,7 @@ func _apply() -> void:
 	for id: Variant in c.relics:
 		if int(c.relics[id]) > 0:
 			Run.relics[StringName(id)] = int(c.relics[id])
-	var heavy: HeavyDef = _load(c.heavy) as HeavyDef
+	var beast: BeastDef = _load(c.beast) as BeastDef
 	var main: WeaponDef = _load(c.weapon) as WeaponDef
 	var ws: Array[WeaponDef] = []
 	if main != null:
@@ -308,8 +308,8 @@ func _apply() -> void:
 	p.special.weapons = spec.slice(0, Tune.specials_max)
 	p.primary.auto_fire = c.auto
 	p.special.auto_charge = CHARGES[clampi(int(c.charge), 0, 2)] if c.auto else -1.0
-	if heavy != null:
-		p.heavy.heavy = heavy
+	if beast != null:
+		p.beast.beast = beast
 	var tr: Node2D = _lane.trajectory
 	tr.visible = c.trajectory
 	tr.set(&"weapon", main)

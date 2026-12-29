@@ -149,7 +149,7 @@ func _burst(e: Enemy, combat: Combat, at: Vector2) -> void:
 	FoeKit.dirt(combat, at + Vector2(0, -6), Vector2.UP, 24, 2.0)
 	combat.fx.sparks(at + Vector2(0, -10), Color("#ffb03c"), 16, 1.6)
 	combat.add_shake(8.0)
-	Sfx.play(&"heavy_shockwave", at)
+	Sfx.play(&"beast_shockwave", at)
 
 
 func _radii(e: Enemy) -> void:

@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_77ixo")
 name = "Humming capacitor"
-caption = "A capacitor that won't stop humming. The special charges faster."
+caption = "A capacitor that won't stop humming. Your Heavy charges faster."
 color = Color(0.47843137, 0.81960785, 1, 1)
 charge_speed = 0.15

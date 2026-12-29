@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Area categories: what a peaceful room allows (no primaries or specials, no spawns; heavies fine),
+## Area categories: what a peaceful room allows (no primaries or specials, no spawns; Beast attacks fine),
 ## and finding whether a node is in one.
 
 

@@ -64,16 +64,21 @@ func test_a_stacked_primary_fires_faster_and_a_stacked_special_cools_down_as_bef
 
 func test_the_loadout_survives_a_json_save() -> void:
 	Run.take(_w("bomb"), 3)
-	Run.heavy = load("res://content/heavies/punch.tres")
+	Run.beast = load("res://content/beasts/punch.tres")
 	Run.relics[&"mug"] = 2
 	var kept: Dictionary = JSON.parse_string(JSON.stringify(Run.to_save()))
 	Run.end()
 	Run.from_save(kept)
 	assert_array(Run.specials).is_equal([_w("shards"), _w("bomb")])
 	assert_int(Run.copies(_w("bomb"))).is_equal(3)
-	assert_str(Run.heavy.resource_path).is_equal("res://content/heavies/punch.tres")
+	assert_str(Run.beast.resource_path).is_equal("res://content/beasts/punch.tres")
 	assert_int(int(Run.relics[&"mug"])).is_equal(2)
 	assert_bool(Run.active).is_true()
+
+
+func test_a_save_from_before_the_beast_was_named_keeps_it() -> void:
+	Run.from_save({ "primaries": [[W % "crystals", 1]], "heavy": "res://content/heavies/swipe.tres" })
+	assert_str(Run.beast.resource_path).is_equal("res://content/beasts/swipe.tres")
 
 
 func test_a_save_naming_a_weapon_that_is_gone_skips_it() -> void:

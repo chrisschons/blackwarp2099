@@ -17,7 +17,7 @@ extends EnemyBrain
 ## Drags you this fast right at its mouth, half that at the far end.
 @export_range(0, 2000, 10, "suffix:px/s") var pull: float = 290.0
 @export_range(0, 5, 0.05, "suffix:rad/s") var turn: float = 0.9
-## Choking after a heavy in the mouth.
+## Choking after a Beast attack in the mouth.
 @export_range(0, 10, 0.1, "suffix:s") var choke: float = 2.0
 @export_group("Spitting")
 @export_range(0, 5, 0.05, "suffix:s") var chew: float = 0.5
@@ -48,7 +48,7 @@ static func drag_at(to: Vector2, face: float, half: float, far: float, fast: flo
 func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, status: bool) -> float:
 	if status or float(e.state.get("in", 0.0)) <= 0.0 or not in_mouth(e.state.get("face", 0.0), n):
 		return dmg
-	if source != null and source.heavy:
+	if source != null and source.breaks_shields:
 		e.state["in"] = 0.0
 		e.state.stun = choke
 		e.state.fed = 0

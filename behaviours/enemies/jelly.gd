@@ -34,7 +34,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			e.state.zap = 0.25
 			combat.fx.ring(e.position, reach, e.def.color)
 			FoeKit.hurt_line(combat, e.position, e.position + Vector2(1, 0), reach)
-			Sfx.play(&"heavy_shockwave", e.position)
+			Sfx.play(&"beast_shockwave", e.position)
 	else:
 		e.state.beat = float(e.state.get("beat", 0.0)) + delta
 		if e.state.beat > pulse:

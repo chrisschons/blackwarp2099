@@ -37,7 +37,7 @@ func _ready() -> void:
 	_dungeon = _option("Dungeon Run", _on_dungeon)
 	_dungeon.focus_exited.connect(_disarm)
 	_tutorial = _option("Tutorial", Tutorial.begin)
-	_notes[_tutorial].text = "Learn to fly, fight and use your summons"
+	_notes[_tutorial].text = "Learn to fly, and your Fast, Heavy and Beast attacks"
 	_refresh()
 
 

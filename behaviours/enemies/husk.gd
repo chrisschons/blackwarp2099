@@ -1,7 +1,7 @@
 @tool
 class_name HuskBrain
 extends EnemyBrain
-## In a shield all round that nothing but a heavy breaks. A rammer (`shot` empty) closes in, winds up
+## In a shield all round that nothing but a Beast attack breaks. A rammer (`shot` empty) closes in, winds up
 ## and charges; a gunner keeps its distance and fires fans of shots. Breaking the shield stuns it.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.4

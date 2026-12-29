@@ -6,7 +6,7 @@ extends EnemyBrain
 ## anything hurts it. Punches crack the shell, open or shut; `shell` of them break it for good.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
-## Punches (any heavy) its shell takes.
+## Punches (any Beast attack) its shell takes.
 @export_range(1, 20, 1) var shell: int = 3
 @export_range(0, 1000, 10, "suffix:px") var keep: float = 230.0
 @export_group("Fire")
@@ -27,7 +27,7 @@ const RAYS: int = 7
 func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, _status: bool) -> float:
 	if e.state.get("broken", false):
 		return dmg
-	if source != null and source.heavy and not source.from_super:
+	if source != null and source.breaks_shields and not source.from_super:
 		e.state.cracks = int(e.state.get("cracks", 0)) + 1
 		if e.state.cracks >= shell:
 			return FoeKit.shielded(e, dmg, n, source, stun)  # (breaks it)

@@ -95,7 +95,7 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 				e.tell = 0.0
 				e.state.dust = 0.0
 				go(e, &"swoop", swoop_time)
-				Sfx.play(&"heavy_ram", e.position)
+				Sfx.play(&"beast_ram", e.position)
 		&"swoop":
 			e.state.beat = 0.0
 			e.state.flap = -0.5

@@ -195,7 +195,7 @@ func _barrage(r: SuperRecipe) -> void:
 	var p: Player = Combat.current.player
 	var def: ProjectileDef = crystal_def(r.level, r.power())
 	var source: HitSource = _source(null)
-	source.heavy = true  # (it breaks shields)
+	source.breaks_shields = true
 	var near: Enemy = Combat.current.nearest_target(p.position, def.speed * def.life + CRYSTAL_FROM)
 	var first: float = (near.position - p.position).angle() if near != null else (0.0 if p.face > 0.0 else PI)
 	for i: int in Tune.super_crystals:

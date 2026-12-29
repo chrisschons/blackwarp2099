@@ -8,14 +8,14 @@
 [ext_resource type="Script" uid="uid://bo7br2wlbljvi" path="res://game/fx.gd" id="fx"]
 [ext_resource type="Shader" uid="uid://crf3yy8m81por" path="res://fx/halftone.gdshader" id="halftone_shader"]
 [ext_resource type="Script" path="res://fx/screen_halftone.gd" id="screen_halftone"]
-[ext_resource type="Script" uid="uid://b68lxykvs15b0" path="res://game/heavy_slot.gd" id="heavy_slot"]
+[ext_resource type="Script" uid="uid://b68lxykvs15b0" path="res://game/beast_slot.gd" id="beast_slot"]
 [ext_resource type="Script" uid="uid://bnpa4msiuv4mh" path="res://ui/debug_hud.gd" id="hud"]
 [ext_resource type="Shader" uid="uid://cv6r2u6y37fh1" path="res://fx/metablob.gdshader" id="metablob_shader"]
 [ext_resource type="Script" uid="uid://tpvwdv0ngfdg" path="res://game/player.gd" id="player"]
 [ext_resource type="Resource" uid="uid://dgbmsiq3d10rh" path="res://content/weapons/shards.tres" id="shards_weapon"]
 [ext_resource type="Script" uid="uid://d23aq0y6p547s" path="res://game/primary_slot.gd" id="slot"]
 [ext_resource type="Script" uid="uid://i7cfg2udos10" path="res://game/special_slot.gd" id="special_slot"]
-[ext_resource type="Resource" uid="uid://d3ajal2e5gq62" path="res://content/heavies/punch.tres" id="punch"]
+[ext_resource type="Resource" uid="uid://d3ajal2e5gq62" path="res://content/beasts/punch.tres" id="punch"]
 [ext_resource type="Texture2D" uid="uid://5cmenelxw5kp" path="res://img/player.png" id="tex"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
@@ -84,9 +84,9 @@ weapons = Array[ExtResource("5_q0y2x")]([ExtResource("crystals")])
 script = ExtResource("special_slot")
 weapons = Array[ExtResource("5_q0y2x")]([ExtResource("shards_weapon")])
 
-[node name="HeavySlot" type="Node2D" parent="Player" unique_id=736622260]
-script = ExtResource("heavy_slot")
-heavy = ExtResource("punch")
+[node name="BeastSlot" type="Node2D" parent="Player" unique_id=736622260]
+script = ExtResource("beast_slot")
+beast = ExtResource("punch")
 
 [node name="Bullets" type="Node2D" parent="." unique_id=923464651 groups=["glow"]]
 script = ExtResource("bullets")

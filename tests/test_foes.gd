@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The dungeon's enemies (plans/dungeons.md DG4c): sizes, shields only a heavy breaks, and the ones that come
+## The dungeon's enemies (plans/dungeons.md DG4c): sizes, shields only a Beast attack breaks, and the ones that come
 ## apart. Their looks and moves are Chris's to judge; these are the rules.
 
 const DIR: String = "res://content/enemies/"
@@ -103,10 +103,10 @@ func _until(e: Enemy, done: Callable) -> bool:
 	return false
 
 
-func _hit(e: Enemy, heavy: bool) -> bool:  # from the player's side; true: it hurt
+func _hit(e: Enemy, beast: bool) -> bool:  # from the player's side; true: it hurt
 	var was: float = e.hp
 	var s: HitSource = HitSource.new()
-	s.heavy = heavy
+	s.breaks_shields = beast
 	Combat.current.damage_enemy(e, 1.0, (e.position - Combat.current.player.position).normalized(), 0.0, 0.0, 0.0, true, s)
 	return e.hp < was
 
@@ -155,7 +155,7 @@ func test_a_kiln_is_only_open_round_its_fire() -> void:
 	Combat.current.explode(e.position, 200.0, 50.0, Color.WHITE)
 	Combat.current.damage_enemy(e, 50.0, Vector2.ZERO, 0.0, 0.0, 0.0, true, null, true)
 	var super_hit: HitSource = HitSource.new()
-	super_hit.heavy = true
+	super_hit.breaks_shields = true
 	super_hit.from_super = true
 	Combat.current.damage_enemy(e, 50.0, Vector2.RIGHT, 0.0, 0.0, 0.0, true, super_hit)
 	assert_float(e.hp).is_equal(hp)
@@ -266,7 +266,7 @@ func test_anvil_spikes_follow_the_ground_and_stop_at_a_drop() -> void:
 	assert_bool(is_nan(AnvilBrain.next_spike(s, Vector2(390, 300), 1.0).y)).is_true()
 
 
-func test_a_gulper_swallows_shots_and_chokes_on_a_heavy() -> void:
+func test_a_gulper_swallows_shots_and_chokes_on_a_beast() -> void:
 	assert_bool(GulperBrain.in_mouth(0.0, Vector2.LEFT)).is_true()  # a shot going left, into it
 	assert_bool(GulperBrain.in_mouth(0.0, Vector2.RIGHT)).is_false()
 	assert_float(GulperBrain.drag_at(Vector2(100, 0), 0.0, 0.5, 600.0, 300.0)).is_greater(150.0)

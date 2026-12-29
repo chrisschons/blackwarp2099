@@ -15,7 +15,7 @@ func _ready() -> void:
 	Events.kill.connect(_on_kill)
 	Events.full_charge.connect(func(_slot: StringName) -> void: _on_event(RelicDef.Trigger.ON_FULL_CHARGE))
 	Events.boost_start.connect(func() -> void: _on_event(RelicDef.Trigger.ON_BOOST))
-	Events.heavy.connect(func(_s: StringName) -> void: _on_event(RelicDef.Trigger.ON_HEAVY))
+	Events.beast.connect(func(_s: StringName) -> void: _on_event(RelicDef.Trigger.ON_BEAST))
 	Events.surge_start.connect(func() -> void: _on_event(RelicDef.Trigger.ON_SURGE))
 	Events.surge_end.connect(func() -> void: _on_event(RelicDef.Trigger.ON_SURGE_END))
 

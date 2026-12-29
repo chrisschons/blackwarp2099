@@ -51,7 +51,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 				var tip: Vector2 = e.position + Vector2.from_angle(e.state.face) * float(e.state.far) * 0.7
 				combat.fx.sparks(tip, e.def.color, 10, 1.2)
 				combat.add_shake(5.0)
-				Sfx.play(&"heavy_swipe", tip)
+				Sfx.play(&"beast_swipe", tip)
 		elif e.state.clap >= snap + hold:
 			e.state.clap = 0.0
 			e.fire = every

@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The HUD (autoload `Hud`), top-left, drawn like the JS (combat.js drawHud, abilities.js
 ## drawLoadoutHud, progress.js drawProgressHud): health diamonds; level, ink bar and scrap; the
-## loadout (PRIMARY, HEAVY); how far you can charge; the super's meter; then lists of your summons with
+## loadout (FAST, HEAVY with how far you can charge, BEAST); the super's meter; then lists of your Heavies with
 ## their levels and your relics. Shows whenever a room
 ## with a player is running and the room's `show_hud` is on. Also holds the level banner.
 
@@ -18,7 +18,7 @@ const INK: Color = Color("#0b0a12")
 const PEACE: Color = Color("#9fe0a8")
 const FONT_SIZE: int = 13
 const BAR_W: float = 120.0
-## The lists of summons and relics: text size, line height, and the most relics named.
+## The lists of Heavies and relics: text size, line height, and the most relics named.
 const LIST_FONT: int = 17
 const LIST_LINE: float = 23.0
 const RELICS_SHOWN: int = 14
@@ -83,12 +83,12 @@ func _draw_hud() -> void:
 	y += 22.0
 	# Loadout
 	if p.primary != null:
-		_row(y, "PRIMARY", _names(p.primary.list()))
+		_row(y, "FAST", _names(p.primary.list()))
 		y += 18.0
 	var special: SpecialSlot = p.special
 	if special != null:
 		var ws: Array[WeaponDef] = special.list()
-		_text(Vector2(X, y + 10), "CHARGE", LABEL)
+		_text(Vector2(X, y + 10), "HEAVY", LABEL)
 		var limit: int = special.charge_limit()
 		var lit: int = roundi(special.charge * limit)
 		var col: Color = ws[0].main_color() if not ws.is_empty() and ws[0] != null else PAPER
@@ -97,8 +97,8 @@ func _draw_hud() -> void:
 			_canvas.draw_rect(r, col if i < lit else FAINT)
 			_canvas.draw_rect(r, INK, false, 1.0)
 		y += 18.0
-	if p.heavy != null and p.heavy.def() != null:
-		_combo(_row(y, "HEAVY", p.heavy.def().name) + 10.0, y, p.heavy)
+	if p.beast != null and p.beast.def() != null:
+		_combo(_row(y, "BEAST", p.beast.def().name) + 10.0, y, p.beast)
 		y += 18.0
 	# The super's meter, with its name (SuperRecipe); "R" when it's ready. (A Surge drains it.)
 	var super_name: String = SuperRecipe.held().title()
@@ -113,7 +113,7 @@ func _draw_hud() -> void:
 	else:
 		_text(Vector2(X + 66 + BAR_W + 10, y + 10), super_name, LABEL)
 	y += 18.0
-	# A peaceful room: weapons are stowed (heavies still work)
+	# A peaceful room: weapons are stowed (Beast attacks still work)
 	if Area.peaceful(p):
 		_text(Vector2(X, y + 10), "PEACEFUL", PEACE)
 		y += 18.0
@@ -121,12 +121,12 @@ func _draw_hud() -> void:
 	_boss_bars(p)
 
 
-## Your summons, one a line with its level (how many copies), then your relics.
+## Your Heavies, one a line with its level (how many copies), then your relics.
 func _lists(y: float, special: SpecialSlot) -> void:
 	if special != null and special.from_run and not Run.specials.is_empty():
 		var level: int = Run.summon_level()
 		var next: int = SpecialSlot.next_step(level, Tune.charge_steps)
-		y = _line(y, "SUMMONS  %d" % level + ("   +1 charge at %d" % next if next > 0 else ""), HEADING)
+		y = _line(y, "HEAVIES  %d" % level + ("   +1 charge at %d" % next if next > 0 else ""), HEADING)
 		for w: WeaponDef in Run.specials:
 			y = _line(y, "%s  LV %d" % [w.name, Run.copies(w)], w.main_color().lerp(PAPER, 0.35))
 		y += 12.0
@@ -195,8 +195,8 @@ func _row(y: float, label: String, names: String) -> float:
 
 
 ## The combo found so far, a box a strike in its colour: lit as far as you've got.
-func _combo(x: float, y: float, slot: HeavySlot) -> void:
-	var all: Array[HeavyDef] = slot.moves()
+func _combo(x: float, y: float, slot: BeastSlot) -> void:
+	var all: Array[BeastDef] = slot.moves()
 	if all.size() <= slot.def().chain_after:  # nothing found yet
 		return
 	for i: int in all.size():

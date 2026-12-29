@@ -19,9 +19,9 @@ EXT = [("Script", "res://rooms/room.gd", "room"), ("Script", "res://game/player.
        ("Script", "res://game/combat.gd", "combat"), ("Script", "res://game/bullets.gd", "bullets"),
        ("Script", "res://game/fx.gd", "fx"), ("Script", "res://game/enemy.gd", "enemy"),
        ("Script", "res://game/primary_slot.gd", "slot"), ("Script", "res://game/special_slot.gd", "special_slot"),
-       ("Script", "res://game/heavy_slot.gd", "heavy_slot"), ("Script", "res://ui/debug_hud.gd", "hud"),
+       ("Script", "res://game/beast_slot.gd", "beast_slot"), ("Script", "res://ui/debug_hud.gd", "hud"),
        ("Resource", "res://content/weapons/crystals.tres", "crystals"),
-       ("Resource", "res://content/weapons/bomb.tres", "bomb"), ("Resource", "res://content/heavies/punch.tres", "punch")]
+       ("Resource", "res://content/weapons/bomb.tres", "bomb"), ("Resource", "res://content/beasts/punch.tres", "punch")]
 
 
 def pts(p):
@@ -65,7 +65,7 @@ out.append(node("PrimarySlot", "Node", "Player", script='ExtResource("slot")',
                 weapons='Array[Resource]([ExtResource("crystals")])'))
 out.append(node("SpecialSlot", "Node2D", "Player", script='ExtResource("special_slot")',
                 weapons='Array[Resource]([ExtResource("bomb")])'))
-out.append(node("HeavySlot", "Node2D", "Player", script='ExtResource("heavy_slot")', heavy='ExtResource("punch")'))
+out.append(node("BeastSlot", "Node2D", "Player", script='ExtResource("beast_slot")', beast='ExtResource("punch")'))
 out.append(node("Bullets", "Node2D", ".", script='ExtResource("bullets")'))
 out.append(node("Fx", "Node2D", ".", script='ExtResource("fx")'))
 out.append(node("Camera", "Camera2D", ".", ' node_paths=PackedStringArray("target")', process_callback="0",

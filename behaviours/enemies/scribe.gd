@@ -3,7 +3,7 @@ class_name ScribeBrain
 extends EnemyBrain
 ## An inkpot with a quill, in a shield all round. It writes a line everywhere you fly, a moment behind
 ## you; then the line goes off from its start to its end. Keep moving, and don't fly back over it.
-## A heavy breaks the shield.
+## A Beast attack breaks the shield.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
 @export_range(0, 2000, 10, "suffix:px") var keep: float = 460.0

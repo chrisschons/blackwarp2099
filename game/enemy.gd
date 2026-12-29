@@ -60,7 +60,7 @@ var _was_tell: float = 0.0
 const HUNT_LEASH: float = 360.0
 const HUNT_SPEED: float = 260.0
 
-## Seconds left of a Warden's shield on it: hits (but a heavy's) do WARD_TAKES of their damage.
+## Seconds left of a Warden's shield on it: hits (but a Beast attack's) do WARD_TAKES of their damage.
 var ward: float = 0.0
 const WARD_TAKES: float = 0.2
 const WARD_COLOR: Color = Color("#7fe3ff")

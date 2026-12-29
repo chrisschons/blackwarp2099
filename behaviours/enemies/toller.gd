@@ -3,7 +3,7 @@ class_name TollerBrain
 extends EnemyBrain
 ## A big bell in a shield all round. It drifts in, swings back, and tolls: a wave spreads from it in a
 ## circle, with gaps to fly through (cracks of light show where, while it swings). Terrain stops the
-## wave. A heavy breaks the shield.
+## wave. A Beast attack breaks the shield.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
 @export_range(0, 1000, 10, "suffix:px") var keep: float = 260.0
@@ -76,7 +76,7 @@ func _toll(e: Enemy, combat: Combat) -> void:
 	e.state.waves = list
 	combat.fx.ring(e.position, e.def.radius * 2.0, e.def.color)
 	combat.add_shake(4.0)
-	Sfx.play(&"heavy_shockwave", e.position)
+	Sfx.play(&"beast_shockwave", e.position)
 
 
 func _waves(e: Enemy, combat: Combat, delta: float) -> void:
