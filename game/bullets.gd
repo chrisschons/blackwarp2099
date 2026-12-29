@@ -12,6 +12,8 @@ const MAX_LIFE: float = 4.0  ## safety net for shots that never leave the screen
 const HASH_CELL: float = 64.0
 const HASH_MARGIN: float = 16.0  ## largest bullet radius the enemy hash allows for
 const FLOATS: int = 12  ## per MultiMesh instance: 2D transform (8) + colour (4)
+## Every enemy shot has a dark edge this wide, outside any `outline` of its own, so it shows on any backdrop.
+const FOE_RIM: float = 3.0
 const REFLECT_COLOR: Color = Color("#35e0c0")
 const REFLECT_SPEED: float = 720.0
 const REFLECT_LIFE: float = 1.2
@@ -688,8 +690,8 @@ func _view_rect() -> Rect2:
 ## Plain shots: a dot stretched along its speed (the JS default shot), one MultiMesh instance each.
 func _fill_multimesh() -> void:
 	var n: int = _pos.size()
-	if _mm.instance_count < n * 2:  # (two each: one with an outline is a bigger dot under its own)
-		_mm.instance_count = maxi(maxi(n * 2, _mm.instance_count * 2), 256)
+	if _mm.instance_count < n * 3:  # (up to three each: an enemy's has a dark edge and maybe an outline under it)
+		_mm.instance_count = maxi(maxi(n * 3, _mm.instance_count * 2), 256)
 		_buf.resize(_mm.instance_count * FLOATS)
 	var k: int = 0
 	_custom = 0
@@ -711,6 +713,10 @@ func _fill_multimesh() -> void:
 		var r: float = _radius[i]
 		var stretch: float = minf(18.0, speed * 0.018)
 		var at: Vector2 = _pos[i] - Vector2(c, s) * stretch * 0.5
+		if _enemy[i] == 1:
+			var rim: float = r + def.outline + FOE_RIM
+			_put_dot(k, at, c, s, rim + stretch * 0.5, rim, Fx.INK)
+			k += 1
 		if def.outline > 0.0 and _enemy[i] == 1:
 			_put_dot(k, at, c, s, r + def.outline + stretch * 0.5, r + def.outline, def.outline_color)
 			k += 1
@@ -749,16 +755,22 @@ func _draw() -> void:
 		if def.ring > 0.0:  # a ring: ink edge under, its colour over, breathing a little
 			draw_set_transform(Vector2.ZERO)
 			var rr: float = _radius[i] * (1.0 + 0.06 * sin(_age[i] * 14.0)) - def.ring * 0.5
-			draw_arc(_pos[i], rr, 0.0, TAU, 40, Fx.INK, def.ring + 4.0, true)
+			draw_arc(_pos[i], rr, 0.0, TAU, 40, Fx.INK, def.ring + (FOE_RIM * 2.0 if _enemy[i] == 1 else 4.0), true)
 			draw_arc(_pos[i], rr, 0.0, TAU, 40, _color[i], def.ring, true)
 		elif not def.look.is_empty():
 			var rot: float = _age[i] * def.spin if def.spin != 0.0 else _vel[i].angle()
 			if _stick[i] != null:
 				rot = _stick[i].ang
 			draw_set_transform(_pos[i], rot, Vector2(_scale[i], _scale[i]))
+			if _enemy[i] == 1:
+				var edge: PackedVector2Array = def.look.duplicate()
+				edge.append_array([def.look[0], def.look[1]])  # (closes the last corner too)
+				draw_polyline(edge, Fx.INK, FOE_RIM * 2.0)
 			draw_colored_polygon(def.look, _color[i])
 		elif def.blast_radius > 0.0:  # a blast shot with no look of its own (the Bomb's): its colour, with a blinking core
 			draw_set_transform(Vector2.ZERO)
+			if _enemy[i] == 1:
+				draw_circle(_pos[i], def.radius + FOE_RIM, Fx.INK)
 			draw_circle(_pos[i], def.radius, _color[i])
 			var core: Color = Color("#ff3f7f") if int(_age[i] * 10.0) % 2 == 1 else Fx.INK
 			draw_circle(_pos[i], def.radius * 0.4, core)

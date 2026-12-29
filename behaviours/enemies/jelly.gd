@@ -64,7 +64,9 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 		for i: int in 9:  # bolts
 			var a: float = TAU * i / 9.0 + randf() * 0.4
 			var mid: Vector2 = Vector2.from_angle(a + randf_range(-0.3, 0.3)) * reach * 0.55
-			e.draw_polyline([Vector2.from_angle(a) * r, mid, Vector2.from_angle(a) * reach], Color.WHITE, 4.0)
+			var bolt: PackedVector2Array = [Vector2.from_angle(a) * r, mid, Vector2.from_angle(a) * reach]
+			e.draw_polyline(bolt, FoeKit.INK, 9.0)
+			e.draw_polyline(bolt, Color.WHITE, 4.0)
 	for k: int in tentacles:
 		var line: PackedVector2Array = [Vector2((k - (tentacles - 1) * 0.5) * r * 0.5, r * 0.25)]
 		for j: int in joints:

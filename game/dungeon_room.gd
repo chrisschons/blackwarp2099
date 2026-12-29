@@ -281,7 +281,7 @@ func _won() -> void:
 func _sweep_out() -> void:
 	var combat: Combat = Combat.current
 	for e: Enemy in combat.enemies.duplicate():
-		if not e.alive() or e is Breakable or e is TentacleTarget:
+		if not e.alive() or not e.is_foe():
 			continue
 		e.set_physics_process(false)
 		if e.position.distance_to(_boss_at) <= _sweep * SWEEP_SPEED:
@@ -389,7 +389,7 @@ func _physics_process(delta: float) -> void:
 		if _sweep >= SWEEP_TIME:
 			_sweep = -1.0
 	if _fighting and _waves.all_clear:  # (all of them: pieces of ones that broke, and what a hive let out)
-		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is TentacleTarget and not e is Breakable)
+		var left: Array[Enemy] = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and e.is_foe())
 		for e: Enemy in left:
 			e.hunts = true  # the last ones come to you
 		if left.is_empty():
@@ -409,7 +409,7 @@ func _physics_process(delta: float) -> void:
 
 func _alive() -> Array[Enemy]:
 	return Combat.current.enemies.filter(func(e: Enemy) -> bool:
-		return is_instance_valid(e) and e.alive() and not e is TentacleTarget and not e is Breakable)
+		return is_instance_valid(e) and e.alive() and e.is_foe())
 
 
 func _status() -> String:

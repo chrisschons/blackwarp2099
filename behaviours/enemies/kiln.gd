@@ -1,11 +1,13 @@
 @tool
 class_name KilnBrain
 extends EnemyBrain
-## An armoured shell with a fire in it. Shut, nothing but a heavy gets in. It comes close, opens its
-## jaws and breathes a wide cone of fire that slowly follows you, then hangs open to cool: that's when
-## anything hurts it. A heavy cracks the shell for good.
+## An armoured shell with a fire in it. Shut, no shot, blast, status or super gets in. It comes close, opens
+## its jaws and breathes a wide cone of fire that slowly follows you, then hangs open to cool: that's when
+## anything hurts it. Punches crack the shell, open or shut; `shell` of them break it for good.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
+## Punches (any heavy) its shell takes.
+@export_range(1, 20, 1) var shell: int = 3
 @export_range(0, 1000, 10, "suffix:px") var keep: float = 230.0
 @export_group("Fire")
 @export_range(0, 20, 0.1, "suffix:s") var every: float = 2.6
@@ -23,9 +25,18 @@ const RAYS: int = 7
 
 
 func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, _status: bool) -> float:
-	if float(e.state.get("open", 0.0)) > 0.5 and (source == null or not source.heavy):
+	if e.state.get("broken", false):
 		return dmg
-	return FoeKit.shielded(e, dmg, n, source, stun)
+	if source != null and source.heavy and not source.from_super:
+		e.state.cracks = int(e.state.get("cracks", 0)) + 1
+		if e.state.cracks >= shell:
+			return FoeKit.shielded(e, dmg, n, source, stun)  # (breaks it)
+		FoeKit.bounce_off(e, n)
+		return dmg
+	if float(e.state.get("open", 0.0)) > 0.5:
+		return dmg
+	FoeKit.bounce_off(e, n)
+	return 0.0
 
 
 func draw_reach() -> float:
@@ -157,6 +168,10 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 				pts.append(Vector2(r * (1.6 - i * 0.3), s * r * (0.02 if i % 2 == 0 else 0.24)))
 			FoeKit.poly(e, pts, col.lerp(Color.WHITE, hit), 4.0)
 			e.draw_arc(Vector2(r * 0.72, 0), r * 0.8, s * 0.7, s * 2.4, 10, FoeKit.INK, 3.0)
+			for i: int in int(e.state.get("cracks", 0)) * 2:  # a couple more for each punch
+				var d: Vector2 = Vector2.from_angle(s * (0.55 + fmod(i * 0.83, 2.1)))
+				var mid: Vector2 = Vector2(r * 0.72, 0)
+				e.draw_polyline([mid + d * r * 1.1, mid + d.rotated(0.16) * r * 0.86, mid + d.rotated(-0.1) * r * 0.66, mid + d.rotated(0.08) * r * 0.42], FoeKit.INK, 5.0)
 		else:  # what's left of it
 			FoeKit.poly(e, [pts[0], pts[2], pts[3], Vector2(r * 0.35, s * r * 0.7), Vector2(r * 0.1, s * r * 0.3)], col, 4.0)
 	e.draw_set_transform(Vector2.ZERO)

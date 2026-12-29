@@ -275,7 +275,7 @@ func with_guardian() -> bool:
 func guardian_space() -> int:
 	if not with_guardian() or Combat.current == null:
 		return 1000
-	var here: int = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is Breakable).size()
+	var here: int = Combat.current.enemies.filter(func(e: Enemy) -> bool: return e.alive() and e.is_foe()).size()
 	return maxi(0, roundi(def.guardian_crowd_at(number) * 1.25) - here)
 
 

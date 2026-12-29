@@ -160,7 +160,7 @@ func _spot(foe: DungeonFoe, angle: float) -> Vector2:
 ## What's left of the batch: pieces of ones that broke and what a hive let out count too.
 func alive() -> Array[Enemy]:
 	return Combat.current.enemies.filter(func(e: Enemy) -> bool:
-		return is_instance_valid(e) and not e.is_queued_for_deletion() and e.alive() and not e is Breakable and not e is TentacleTarget)
+		return is_instance_valid(e) and not e.is_queued_for_deletion() and e.alive() and e.is_foe())
 
 
 func _physics_process(delta: float) -> void:

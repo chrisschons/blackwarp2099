@@ -220,6 +220,11 @@ func alive() -> bool:
 	return dead <= 0.0
 
 
+## An enemy in its own right: not a thing to break, a hazard's tentacle or a piece of another enemy.
+func is_foe() -> bool:
+	return true
+
+
 func die() -> void:
 	var combat: Combat = Combat.current
 	if eye != null:  # the eye plays its death apart from us (EyeDeath); a new one comes on respawn

@@ -37,7 +37,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		&"under":
 			_bury(e)
 			if e.state.has("normal") and randf() < delta * 1.5:  # now and then: it's about here
-				combat.fx.play(EffectDef.find(&"dust-puff"), { "at": e.position, "dir": e.state.normal, "power": 0.4 })
+				FoeKit.dirt(combat, e.position, e.state.normal, 3, 0.5)
 			if e.state.t <= 0.0:
 				e.state.t = 0.5  # (nowhere to come up: tries again in a moment)
 				if not e.confused() and _pick(e, combat, solids):
@@ -47,7 +47,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			e.tell = 1.0 - maxf(0.0, e.state.t) / warn
 			_bury(e)
 			if randf() < delta * 7.0:
-				combat.fx.play(EffectDef.find(&"dust-puff"), { "at": e.position, "dir": e.state.normal, "power": 0.5 + e.tell })
+				FoeKit.dirt(combat, e.position, e.state.normal, 4, 0.6 + 0.5 * e.tell)
 			if e.state.t <= 0.0:
 				var to: Vector2 = combat.player.position - e.position
 				var way: Vector2 = (to.normalized() + (e.state.normal as Vector2) * 0.8).normalized()
@@ -58,7 +58,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 				FoeKit.grow_body(e, segments, 1.0, way, r * 0.92, r * 0.5)
 				FoeKit.fan(e, shot, spray, 1.8, 260.0, e.state.normal, (e.state.normal as Vector2) * r)
 				combat.terrain_hit(e.position, 60.0, 2.0, false, 10)
-				combat.fx.play(EffectDef.find(&"debris"), { "at": e.position, "dir": e.state.normal })
+				FoeKit.dirt(combat, e.position, e.state.normal, 14, 1.4)
 				combat.add_shake(5.0)
 				Sfx.play(&"heavy_shockwave", e.position)
 		&"out":
@@ -71,7 +71,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 				if not e.state.get("dive", false):
 					e.state.dive = true
 					e.state.t = minf(e.state.t, r * spacing * segments / maxf(200.0, e.vel.length()))
-					combat.fx.play(EffectDef.find(&"dust-cloud"), { "at": e.position, "dir": Vector2.UP })
+					FoeKit.dirt(combat, e.position, Vector2.UP, 14, 1.2)
 				elif e.state.t <= 0.0:  # all of it is in
 					e.state.dive = false
 					e.state.mode = &"under"

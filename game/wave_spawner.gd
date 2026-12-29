@@ -155,7 +155,7 @@ func _physics_process(delta: float) -> void:
 		_tear(one, true)
 	target = wave.target(time)
 	_gap -= delta
-	var here: int = combat.enemies.filter(func(e: Enemy) -> bool: return e.alive() and not e is Breakable).size() if count_all else alive_count()
+	var here: int = combat.enemies.filter(func(e: Enemy) -> bool: return e.alive() and e.is_foe()).size() if count_all else alive_count()
 	var coming: int = here + _tears_holding()
 	if _gap <= 0.0 and coming < target:
 		_gap = _rng.randf_range(wave.tear_gap_min, maxf(wave.tear_gap_min, wave.tear_gap_max))

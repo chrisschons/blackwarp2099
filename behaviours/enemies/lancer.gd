@@ -61,7 +61,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 					e.state.mode = &"stuck"
 					e.state.t = stuck_time
 					combat.terrain_hit(e.position + d * e.def.radius * 1.8, 40.0, 2.0, false, 8)
-					combat.fx.play(EffectDef.find(&"dust-puff"), { "at": e.position + d * e.def.radius * 1.5, "dir": -d })
+					FoeKit.dirt(combat, e.position + d * e.def.radius * 1.5, -d, 8, 1.0)
 					combat.add_shake(4.0)
 					break
 			if e.state.mode == &"dash" and e.state.t <= 0.0:

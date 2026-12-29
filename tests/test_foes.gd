@@ -149,8 +149,21 @@ func test_a_kiln_is_only_open_round_its_fire() -> void:
 	assert_bool(_until(e, func() -> bool: return float(e.state.get("cooling", 0.0)) > 0.0)).is_true()
 	assert_bool(_hit(e, false)).is_true()
 	assert_bool(_until(e, func() -> bool: return float(e.state.get("open", 0.0)) <= 0.0)).is_true()
-	assert_bool(_hit(e, false)).is_false()
-	assert_bool(_hit(e, true) and e.state.get("broken", false)).is_true()
+	var hp: float = e.hp
+	for i: int in 200:  # shut: no shot, blast, status or super gets in, or cracks it
+		_hit(e, false)
+	Combat.current.explode(e.position, 200.0, 50.0, Color.WHITE)
+	Combat.current.damage_enemy(e, 50.0, Vector2.ZERO, 0.0, 0.0, 0.0, true, null, true)
+	var super_hit: HitSource = HitSource.new()
+	super_hit.heavy = true
+	super_hit.from_super = true
+	Combat.current.damage_enemy(e, 50.0, Vector2.RIGHT, 0.0, 0.0, 0.0, true, super_hit)
+	assert_float(e.hp).is_equal(hp)
+	for i: int in (e.def.brain as KilnBrain).shell:  # punches break it
+		assert_bool(e.state.get("broken", false)).is_false()
+		assert_bool(_hit(e, false)).is_false()
+		assert_bool(_hit(e, true)).is_true()
+	assert_bool(e.state.get("broken", false)).is_true()
 	assert_bool(_hit(e, false)).is_true()
 
 
@@ -171,3 +184,65 @@ func test_a_web_cuts_only_whats_inside() -> void:
 	assert_bool(WeaverBrain.caught(web, Vector2.ZERO, 8.0)).is_true()
 	assert_bool(WeaverBrain.caught(web, Vector2(0, 155), 8.0)).is_true()
 	assert_bool(WeaverBrain.caught(web, Vector2(0, 220), 8.0)).is_false()
+
+
+# ---------------- the walker's leg joints ----------------
+
+func test_a_walkers_joints_bring_it_down() -> void:
+	var e: Enemy = _face("strider", Vector2(-500, 0))
+	var b: StriderBrain = e.def.brain
+	assert_bool(_until(e, func() -> bool: return not (e.state.get("joints", []) as Array).is_empty())).is_true()
+	await get_tree().process_frame  # (they join at the end of the frame)
+	var joints: Array = e.state.joints
+	assert_int(joints.size()).is_equal(b.leg_x.size())
+	for j: Enemy in joints:
+		assert_bool(Combat.current.enemies.has(j) and not j.is_foe()).is_true()
+	var combat: Combat = Combat.current
+	var hp: float = e.hp
+	combat.damage_enemy(e, 10.0, Vector2.RIGHT, 0.0)
+	assert_float(hp - e.hp).is_equal_approx(10.0 * b.armour_takes, 0.01)  # armoured
+	assert_float(e.state.get("bent", 0.0)).is_equal(0.0)
+	var hits: int = 0
+	while float(e.state.get("stun", 0.0)) <= 0.0 and hits < 100:
+		combat.damage_enemy(joints[1], 4.0, Vector2.RIGHT, 0.0)
+		hits += 1
+	assert_int(hits).is_equal(ceili(e.max_hp * b.joint_health / 4.0))
+	hp = e.hp
+	combat.damage_enemy(e, 10.0, Vector2.RIGHT, 0.0)
+	assert_float(hp - e.hp).is_equal_approx(10.0, 0.01)  # down: in full
+	var up: float = e.position.y
+	for i: int in 120:
+		e._physics_process(1.0 / 120.0)
+	assert_float(e.position.y).is_greater(up + 40.0)
+	assert_float(e.tell).is_equal(0.0)
+	assert_bool(_until(e, func() -> bool: return e.state.stun <= 0.0 and e.state.down <= 0.0)).is_true()
+	hp = e.hp
+	combat.damage_enemy(e, 10.0, Vector2.RIGHT, 0.0)
+	assert_float(hp - e.hp).is_equal_approx(10.0 * b.armour_takes, 0.01)  # up again
+	e.die()
+	assert_bool((joints[0] as Enemy).alive()).is_false()  # they go with it
+
+
+# ---------------- how attacks look ----------------
+
+func test_enemy_attacks_use_only_plain_effects() -> void:
+	var find: RegEx = RegEx.create_from_string("EffectDef\\.find\\(&\"([^\"]+)\"\\)")
+	for file: String in DirAccess.get_files_at("res://behaviours/enemies"):
+		if not file.ends_with(".gd"):
+			continue
+		for m: RegExMatch in find.search_all(FileAccess.get_file_as_string("res://behaviours/enemies/" + file)):
+			for l: EffectLayer in EffectDef.find(StringName(m.get_string(1))).layers:  # (blobs and halftone are shader layers)
+				assert_bool(l.shader == &"").override_failure_message("%s: %s" % [file, m.get_string(1)]).is_true()
+
+
+func test_every_enemy_shot_has_a_dark_edge() -> void:
+	_face("strider", Vector2(-500, 0))
+	var bullets: Bullets = Combat.current.bullets
+	for id: String in ["enemy_orbiter", "foe_spiral"]:
+		bullets.clear()
+		var shot: ProjectileDef = load("res://content/projectiles/%s.tres" % id)
+		bullets.add(shot, Combat.current.player.position + Vector2(200, 0), Vector2.RIGHT, null, null, true)
+		bullets._fill_multimesh()
+		assert_int(bullets._mm.visible_instance_count).is_equal(3 if shot.outline > 0.0 else 2)
+		assert_float(bullets._buf[8]).is_equal_approx(Fx.INK.r, 0.001)  # under the rest
+		assert_float(bullets._buf[0]).is_greater(shot.radius + shot.outline)

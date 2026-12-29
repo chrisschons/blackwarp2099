@@ -17,6 +17,10 @@ static func def_for(t: TentacleDef) -> EnemyDef:
 	return d
 
 
+func is_foe() -> bool:
+	return false
+
+
 func _ready() -> void:
 	respawns = false
 	drops = false

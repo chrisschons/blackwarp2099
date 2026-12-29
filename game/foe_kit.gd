@@ -5,6 +5,7 @@ extends RefCounted
 
 const INK: Color = Color("#0b0a12")
 const CREAM: Color = Color("#ece4d0")
+const DIRT: Color = Color("#b8ab99")
 const SHIELD: Color = Color("#7fe3ff")
 
 
@@ -97,6 +98,12 @@ static func grow_body(e: Enemy, count: int, spacing: float, dir: Vector2, r0: fl
 	e.part_radius = radii
 
 
+## Dirt thrown up along `dir`: plain dots. Enemy attacks use nothing fancier for now (no melting blobs,
+## no halftone: test_foes checks).
+static func dirt(combat: Combat, at: Vector2, dir: Vector2, count: int, power: float = 1.0) -> void:
+	combat.fx.ink(at, dir, DIRT, count, power)
+
+
 # ---------------- hurting ----------------
 
 ## How far a beam from `at` along `dir` gets before terrain stops it.
@@ -163,12 +170,17 @@ static func shielded(e: Enemy, dmg: float, n: Vector2, source: HitSource, stun: 
 		c.add_shake(5.0)
 		Sfx.play(&"ice_shatter", e.position)
 		return dmg
+	bounce_off(e, n)
+	return 0.0
+
+
+## A hit that does nothing to it: the shield flares, with sparks and a clank.
+static func bounce_off(e: Enemy, n: Vector2) -> void:
 	e.state.block = 0.12
 	if Engine.get_physics_frames() - int(e.state.get("block_f", -99)) > 3:  # (not a shower for every pellet)
 		e.state.block_f = Engine.get_physics_frames()
 		Combat.current.fx.sparks(e.position - n * e.def.radius * 1.3, SHIELD, 2, 0.6)
 		Sfx.play(&"block", e.position)
-	return 0.0
 
 
 ## Counts down what shielded() set. True while it's stunned from its shield breaking.
@@ -178,13 +190,21 @@ static func stunned(e: Enemy, delta: float) -> bool:
 	return e.state.stun > 0.0
 
 
+## Stars over its head while it's stunned.
+static func dizzy(e: Enemy, r: float, t: float) -> void:
+	if float(e.state.get("stun", 0.0)) <= 0.0:
+		return
+	for i: int in 3:
+		var a: float = t * 6.0 + TAU * i / 3.0
+		var p: Vector2 = Vector2(cos(a) * r * 0.8, -r - 4.0 + sin(a) * 4.0)
+		e.draw_circle(p, 5.0, INK)
+		e.draw_circle(p, 3.0, Color("#ffe36a"))
+
+
 ## A shield all round: six panes that flare when hit.
 static func draw_bubble(e: Enemy, r: float, t: float) -> void:
 	if e.state.get("broken", false):
-		if float(e.state.get("stun", 0.0)) > 0.0:
-			for i: int in 3:  # dizzy
-				var a: float = t * 6.0 + TAU * i / 3.0
-				e.draw_circle(Vector2(cos(a) * r * 0.8, -r - 4.0 + sin(a) * 4.0), 3.0, Color("#ffe36a"))
+		dizzy(e, r, t)
 		return
 	var hit: float = clampf(float(e.state.get("block", 0.0)) / 0.12, 0.0, 1.0)
 	var pts: PackedVector2Array = []

@@ -14,6 +14,10 @@ const FUSE: float = 0.12  ## a fire pot goes off this long after it breaks, so r
 var _shown_hurt: bool = false
 
 
+func is_foe() -> bool:
+	return false
+
+
 func _ready() -> void:
 	home = position
 	respawns = false
