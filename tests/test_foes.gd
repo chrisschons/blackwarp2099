@@ -75,7 +75,7 @@ func test_walkers_slide_off_cliffs() -> void:
 
 # ---------------- the mid-size ones ----------------
 
-const MID: Array[String] = ["toller", "kiln", "weaver", "discus"]
+const MID: Array[String] = ["toller", "kiln", "weaver", "discus", "clasper", "torcher", "anvil", "gulper", "scribe"]
 
 
 ## One of them in a real room, with the player `off` from it.
@@ -205,6 +205,97 @@ func test_a_web_cuts_only_whats_inside() -> void:
 	assert_bool(WeaverBrain.caught(web, Vector2.ZERO, 8.0)).is_true()
 	assert_bool(WeaverBrain.caught(web, Vector2(0, 155), 8.0)).is_true()
 	assert_bool(WeaverBrain.caught(web, Vector2(0, 220), 8.0)).is_false()
+
+
+func test_a_torchers_tank_is_on_its_back() -> void:
+	assert_bool(TorcherBrain.on_tank(0.0, Vector2.RIGHT)).is_true()  # from behind, the way it faces
+	assert_bool(TorcherBrain.on_tank(0.0, Vector2.LEFT)).is_false()
+	assert_bool(TorcherBrain.on_tank(0.0, Vector2.ZERO)).is_false()  # (a blast right on it)
+
+
+func test_a_conductors_helpers_circle_it_come_back_and_go_with_it() -> void:
+	var e: Enemy = _face("conductor", Vector2(-420, 0))
+	var brain: ConductorBrain = e.def.brain
+	var helpers: Callable = func() -> Array:
+		return Combat.current.enemies.filter(func(o: Enemy) -> bool: return is_instance_valid(o) and o.def == brain.helper and o.alive())
+	e._physics_process(1.0 / 120.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_int(helpers.call().size()).is_equal(brain.count)
+	e._physics_process(1.0 / 120.0)
+	var p: Player = Combat.current.player  # they shoot whoever stays put
+	for i: int in 720:
+		if p.hurt > 0.0:
+			break
+		e._physics_process(1.0 / 120.0)
+		for o: Enemy in helpers.call():
+			o._physics_process(1.0 / 120.0)
+		Combat.current.bullets._step(1.0 / 120.0)
+	assert_bool(p.hurt > 0.0).is_true()
+	(helpers.call()[0] as Enemy).die()
+	await get_tree().process_frame
+	assert_int(helpers.call().size()).is_equal(brain.count - 1)
+	for i: int in ceili(brain.calls * 120.0) + 5:
+		e._physics_process(1.0 / 120.0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert_int(helpers.call().size()).is_equal(brain.count)
+	e.free()
+	for o: Enemy in helpers.call():
+		for i: int in 60:
+			o._physics_process(1.0 / 120.0)
+	assert_int(helpers.call().size()).is_equal(0)
+
+
+func test_an_anvil_is_only_open_while_stuck() -> void:
+	var e: Enemy = _face("anvil", Vector2(0, 300))
+	e._physics_process(1.0 / 120.0)
+	assert_bool(_hit(e, false)).is_false()
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("stuck", 0.0)) > 0.0)).is_true()
+	assert_bool(_hit(e, false)).is_true()
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("stuck", 0.0)) <= 0.0)).is_true()
+	assert_bool(_hit(e, false)).is_false()
+	assert_bool(_hit(e, true) and e.state.get("broken", false)).is_true()
+	assert_bool(_hit(e, false)).is_true()
+
+
+func test_anvil_spikes_follow_the_ground_and_stop_at_a_drop() -> void:
+	var s: Solids = Solids.new()
+	s.add(PackedVector2Array([Vector2(0, 300), Vector2(400, 300), Vector2(400, 500), Vector2(0, 500)]))
+	assert_float(AnvilBrain.next_spike(s, Vector2(200, 300), 1.0).y).is_between(298.0, 302.0)
+	assert_bool(is_nan(AnvilBrain.next_spike(s, Vector2(390, 300), 1.0).y)).is_true()
+
+
+func test_a_gulper_swallows_shots_and_chokes_on_a_heavy() -> void:
+	assert_bool(GulperBrain.in_mouth(0.0, Vector2.LEFT)).is_true()  # a shot going left, into it
+	assert_bool(GulperBrain.in_mouth(0.0, Vector2.RIGHT)).is_false()
+	assert_float(GulperBrain.drag_at(Vector2(100, 0), 0.0, 0.5, 600.0, 300.0)).is_greater(150.0)
+	assert_float(GulperBrain.drag_at(Vector2(0, 100), 0.0, 0.5, 600.0, 300.0)).is_equal(0.0)
+	assert_float(GulperBrain.drag_at(Vector2(700, 0), 0.0, 0.5, 600.0, 300.0)).is_equal(0.0)
+	var e: Enemy = _face("gulper", Vector2(-420, 0))
+	assert_bool(_hit(e, false)).is_true()  # shut
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("in", 0.0)) > 0.0)).is_true()
+	assert_bool(_hit(e, false)).is_false()
+	assert_int(e.state.fed).is_equal(1)
+	assert_bool(_hit(e, true)).is_true()
+	assert_float(e.state["in"]).is_equal(0.0)
+	assert_bool(_hit(e, false)).is_true()  # choking
+
+
+func test_a_scribes_line_goes_off_from_its_start() -> void:
+	assert_vector(ScribeBrain.burning(10, 0.0, 1.0, 0.3)).is_equal(Vector2i(0, 1))
+	assert_vector(ScribeBrain.burning(10, 0.55, 1.0, 0.3)).is_equal(Vector2i(3, 6))
+	assert_vector(ScribeBrain.burning(10, 1.4, 1.0, 0.3)).is_equal(Vector2i(10, 10))
+	var e: Enemy = _face("scribe", Vector2(-420, 0))
+	var p: Player = Combat.current.player
+	var from: Vector2 = p.position
+	assert_bool(_until(e, func() -> bool: return e.state.has("line"))).is_true()
+	for i: int in 1440:  # flying straight on: never hit
+		if not e.state.has("line"):
+			break
+		p.position = from + Vector2(-250.0 * i / 120.0, 0.0)
+		e._physics_process(1.0 / 120.0)
+	assert_bool(p.hurt > 0.0).is_false()
 
 
 # ---------------- the walker's leg joints ----------------

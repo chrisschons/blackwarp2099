@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/gulper.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_burst.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("shot")
+speed = 150.0
+sight = 1000.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Gulper"
+color = Color(0.8627, 0.4314, 0.7451, 1)
+hp = 70.0
+radius = 42.0
+mass = 1.6
+respawn = 4.0
+touch_damage = 1.0
+ink = 5
+scrap = 3
+brain = SubResource("Brain")

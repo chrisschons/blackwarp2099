@@ -3223,3 +3223,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **The Taken drifter is gone.** Its effect (`content/effects/taken.tres`) stays.
 - **New:** `EnemyPart` (`game/enemy_part.gd`), a piece of an enemy that's hit apart from its body, and `Enemy.is_foe()`.
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6. Is the Strider too tough without its joints? Is the angry Discus fair?
+
+## Six more mid bosses (2026-12-29)
+
+- **Six new ones:** Clasper (two long tentacles that clap together round you), Torcher (a flamethrower that sweeps like a hose and sets terrain on fire), Conductor (four helpers that circle it and shoot you), Anvil (drops on you, spikes run out along the ground), Gulper (sucks you in, swallows your shots and spits them back) and Scribe (writes a line behind you that then burns). `plans/dungeons.md`, "Mid-size enemies".
+- **In dungeons too:** the first four from dungeon 2 (Clasper, Torcher, Conductor, Gulper), the shielded two (Anvil, Scribe) from dungeon 3. There are ten mid-size kinds now, so each is picked less often: about as many in all as before.
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then H for the next mid-size kind (two at a time). Can you get out of the Clasper's arms in time? Is the Gulper's pull too strong? Is the Scribe's line clear enough to avoid?

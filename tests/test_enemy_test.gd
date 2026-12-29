@@ -20,7 +20,7 @@ func test_has_every_kind_once() -> void:
 	var files: Array = EnemyTest.all_kinds().map(func(f: DungeonFoe) -> String: return f.enemy.resource_path.get_file().get_basename())
 	for f: DungeonFoe in DungeonDef.main().foes:
 		assert_int(files.count(f.enemy.resource_path.get_file().get_basename())).is_equal(1)
-	for id: String in ["weaver", "toller", "kiln", "discus", "midboss", "eye_boss", "watcher", "drifter"]:
+	for id: String in ["weaver", "toller", "kiln", "discus", "clasper", "torcher", "conductor", "anvil", "gulper", "scribe", "midboss", "eye_boss", "watcher", "drifter"]:
 		assert_int(files.count(id)).override_failure_message(id).is_equal(1)
 	for id: String in ["dummy", "bigdummy", "splitter-small", "wyrmling", "taken-drifter"]:
 		assert_int(files.count(id)).override_failure_message(id).is_equal(0)
@@ -87,3 +87,14 @@ func test_you_cant_die_and_only_here() -> void:
 	assert_bool(p.dead).is_false()
 	remove_child(t)
 	assert_bool(Tune.god).is_equal(was)
+
+
+func test_the_mid_size_ones_come_in_twos_and_h_goes_through_them() -> void:
+	var t: EnemyTest = _open()
+	var met: Dictionary = {}
+	for f: DungeonFoe in t.kinds.filter(EnemyTest.mid_size):
+		assert_int(t.batch_size(f)).override_failure_message(f.enemy.name).is_equal(2)
+		t.go(t.next_mid_size())
+		assert_bool(EnemyTest.mid_size(t.kinds[t.at])).is_true()
+		met[t.at] = true
+	assert_int(met.size()).is_equal(t.kinds.filter(EnemyTest.mid_size).size())
