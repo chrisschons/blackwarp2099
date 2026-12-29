@@ -3,7 +3,7 @@ extends Node2D
 ## Every kind of enemy, a batch at a time, and you can't die. Open enemy_test.tscn and press F6.
 ## Kill a batch and the next kind comes; after the last, the first again.
 ## N / B: the next or last kind. H: the next mid-size one (Weaver, Clasper, Torcher and the rest).
-## G: the next of the newest regular ones (NEWEST).
+## G: the next of the newest or just changed ones (NEWEST), mid-size and bosses last.
 ## P: your weapons and relics (Respawn there starts this kind again).
 ## New enemies in content/enemies/ join by themselves. Those in content/dungeon.tres come first, the
 ## cheapest first and in batches sized by their cost there; bosses come last, one at a time.
@@ -13,7 +13,9 @@ const ENEMIES: String = "res://content/enemies/"
 const SKIP: Array[String] = ["dummy", "bigdummy"]
 ## What G goes through: the kinds to look at now. Change it as new ones come.
 const NEWEST: Array[String] = ["splitter", "turret-gun", "turret-heavy", "tumbler", "lasher", "firewheel", "gemini",
-	"weaver", "mortar", "torcher", "hive", "strider", "calliope"]
+	"weaver", "mortar", "torcher", "hive", "strider", "calliope",
+	"gulper", "conductor", "scribe", "forge", "jumbo-wyrm", "reaper", "cannoneer", "gunner",
+	"bone-dragon", "warp-wyrm", "idol", "idol-six", "moth-queen", "maw"]
 ## Kinds that do nothing alone come with these, close by, one of it at a time.
 const COMPANY: Dictionary[String, Array] = { "warden": ["bulwark", "orbiter", "orbiter", "chaser", "chaser", "chaser"] }
 ## Those not in content/dungeon.tres that stand on terrain (the rest start in the air).

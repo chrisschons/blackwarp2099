@@ -318,7 +318,7 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 		if apart:
 			a = lerp_angle(a, t * 2.0 + i, 0.5)
 		if not whole(e, i):
-			_ghost(e, q, a, float(e.state.sizes[i]) * 0.62, i, t)
+			_ghost(e, q, a, float(e.state.sizes[i]) * 0.72, i, t)
 			continue
 		var soon: float = fires_in(e, i)
 		var hurt: bool = (e.state.bones[i] as Enemy).flash > 0.0

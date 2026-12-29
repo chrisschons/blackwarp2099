@@ -3276,3 +3276,18 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Super is on either bumper**, in both schemes. Keys and mouse are unchanged.
 - **Number:** `Tune.trigger_boost_hold` (Flight). Code: `game/trigger_facing.gd`.
 - **Try:** a fight with it off, then on. Do quick turns ever boost by accident (raise the hold), or does the boost feel late (lower it)?
+
+## Enemy pass 2, part 2: mid bosses, soldiers and bosses (2026-12-29)
+
+- **The Maw** (new boss, `maw.tres`): breathes in and drags you toward its teeth from anywhere on the screen, with five tentacles that whip at you. Its throat takes more damage while it does.
+- **Cannoneer and Gunner** (new, mid-size): soldiers on hoverboards that always face you. A shoulder cannon with the Forge's beam and an energy back blast that burns; a gatling with an ammo tank, a stream of level bullets at varied heights.
+- **Bone Dragon:** each bone can be shot to pieces (it hurts the dragon as much) and leaves a small smoky ghost that does nothing.
+- **Warp Wyrm** (was Fire Worm): black and purple, comes out of and goes into any terrain, however thin.
+- **Idol:** spikes on the ground (`IdolSpike`). A fist that lands on one is stuck and the Idol stunned for 3.6 s, taking more damage. It brings its own unless the area has some. **Six-Handed Idol** (`idol-six.tres`) is the second kind.
+- **Moth Queen:** lays larvae that chase you; left alive for about 6 s, or touched, they burst and wrap you in silk.
+- **Scribe:** draws in ink, starting nearer you than itself; a line that closes on itself opens a `WarpAnomaly` that pulls you in. Several draw side by side. It turns up more often in dungeons.
+- **Conductor:** helpers go through terrain, and by turns fence you into a square of beams. **Gulper:** a tongue lash if it draws you close. **Forge:** turns slower, commits earlier, and its beam crosses the whole screen, through terrain. **Jumbo Wyrm:** darts past you, then eases back into roaming. **Reaper:** long strides instead of stomping; comes back beside you after 2 s off screen.
+- **Midboss is gone.**
+- **Enemy test scene only for now:** The Maw, the two soldiers, the Six-Handed Idol and the two turrets are not in dungeons yet.
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn. Can you outfly the Maw's pull? Is it clear that the spikes are for the fists?
+- **Next:** sort the enemies into types and factions, before art.

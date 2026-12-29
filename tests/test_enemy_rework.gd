@@ -156,3 +156,120 @@ func test_the_new_turrets_fire_bursts() -> void:
 		assert_int(b.burst).is_greater(2)
 	assert_int(((load(DIR + "turret-gun.tres") as EnemyDef).brain as TurretBrain).burst).is_greater(
 		((load(DIR + "turret-heavy.tres") as EnemyDef).brain as TurretBrain).burst * 2)
+
+
+func test_a_gulpers_tongue_lashes_who_it_has_drawn_close() -> void:
+	var e: Enemy = _face("gulper", Vector2(-180, 0))
+	assert_bool(_until(e, func() -> bool: return e.state.has("lick"))).is_true()
+	var b: GulperBrain = e.def.brain
+	assert_float(b.out_at(0.0)).is_equal(0.0)
+	assert_bool(_until(e, func() -> bool: return Combat.current.player.hurt > 0.0, 2.0)).is_true()
+	assert_bool(_until(e, func() -> bool: return not e.state.has("lick"), 4.0)).is_true()
+
+
+func test_a_conductors_helpers_fence_you_in() -> void:
+	var e: Enemy = _face("conductor", Vector2(-350, 0))
+	var b: ConductorBrain = e.def.brain
+	assert_array(b.TURNS).contains([ConductorBrain.Doing.ROUND_YOU, ConductorBrain.Doing.FENCE])
+	_run(e, 0.1)
+	await get_tree().process_frame  # (they join at the end of the frame)
+	var choir: Array = e.state.choir
+	for o: Enemy in choir:
+		o.set_physics_process(false)
+	e.state.nth = b.TURNS.find(ConductorBrain.Doing.FENCE)
+	var shut: bool = false
+	for i: int in 120 * 12:
+		e._physics_process(1.0 / 120.0)
+		for o: Enemy in choir:
+			o._physics_process(1.0 / 120.0)
+		Combat.current.player.hurt = 1.0
+		if choir.all(func(o: Enemy) -> bool: return float(o.state.get("beam", 0.0)) > b.fence_width * 0.9):
+			shut = true
+			break
+	assert_bool(shut).is_true()
+	var mid: Vector2 = Vector2.ZERO
+	for o: Enemy in choir:
+		mid += o.position / choir.size()
+	assert_float(mid.distance_to(e.state.at)).is_less(40.0)  # (round where you were)
+	assert_float(Combat.current.player.position.distance_to(mid)).is_less(b.fence_from)
+
+
+func test_a_scribes_loop_opens_a_warp_anomaly_that_pulls() -> void:
+	var ring: PackedVector2Array = []
+	for i: int in 27:
+		ring.append(Vector2.from_angle(TAU * i / 24.0) * 100.0)
+	assert_int(ScribeBrain.closes(ring, 5000.0)).is_greater_equal(0)
+	assert_int(ScribeBrain.closes(ring, 90000.0)).is_equal(-1)  # (too small a loop)
+	assert_int(ScribeBrain.closes(ring.slice(0, 15), 5000.0)).is_equal(-1)
+	assert_float(WarpAnomaly.area([Vector2.ZERO, Vector2(10, 0), Vector2(10, 10), Vector2(0, 10)])).is_equal_approx(100.0, 0.01)
+	var e: Enemy = _face("scribe", Vector2(-400, 0))
+	var a: WarpAnomaly = WarpAnomaly.open(e, ring)
+	await get_tree().process_frame
+	a.set_physics_process(false)
+	a.position = e.position
+	var p: Player = Combat.current.player
+	p.position = e.position + Vector2(-a.reach * 0.6, 0)
+	var was: float = p.position.distance_to(a.position)
+	for i: int in 120:
+		a._physics_process(1.0 / 120.0)
+	assert_float(a.opened()).is_equal_approx(1.0, 0.01)
+	assert_float(p.position.distance_to(a.position)).is_less(was - 10.0)
+
+
+func test_scribes_draw_side_by_side() -> void:
+	var e: Enemy = _face("scribe", Vector2(-400, 0))
+	var b: ScribeBrain = e.def.brain
+	var o: Enemy = _add(e.def, e.position + Vector2(60, -200), e.get_parent())
+	for one: Enemy in [e, o]:
+		assert_bool(_until(one, func() -> bool: return one.state.has("line"))).is_true()
+	assert_int(e.state.lane).is_not_equal(o.state.lane)
+	for i: int in range(1, 6):
+		assert_float(b.lane_offset(i).distance_to(b.lane_offset(i - 1))).is_greater(b.apart * 0.9)
+	# It starts nearer to you than to the scribe.
+	var start: Vector2 = (e.state.line as PackedVector2Array)[0]
+	assert_float(start.distance_to(Combat.current.player.position)).is_less(start.distance_to(e.position))
+
+
+func test_a_jumbo_wyrms_dart_goes_past_you_and_eases_off() -> void:
+	var b: SnakeBrain = (load(DIR + "jumbo-wyrm.tres") as EnemyDef).brain
+	assert_float(b.dash_length(500.0)).is_greater(500.0 + b.overshoot * 0.8)
+	assert_float(SnakeBrain.dash_pace(1.0)).is_less(SnakeBrain.dash_pace(0.4))
+
+
+func test_a_reaper_left_behind_comes_back_to_you() -> void:
+	var e: Enemy = _face("reaper", Vector2(-1500, 0))
+	var b: ReaperBrain = e.def.brain
+	assert_bool(_until(e, func() -> bool: return e.position.distance_to(Combat.current.player.position) < b.lands * 1.8, b.lost_after + 1.5)).is_true()
+	assert_bool(_until(e, func() -> bool: return not e.state.has("jump"), 1.0)).is_true()
+	assert_vector(e.scale).is_equal(Vector2.ONE)
+
+
+func test_the_soldiers_face_you_and_the_gunner_fires_level() -> void:
+	for id: String in ["cannoneer", "gunner"]:
+		for off: float in [-400.0, 400.0]:
+			var e: Enemy = _face(id, Vector2(off, 0))
+			_run(e, 0.1)
+			assert_float(e.state.side).override_failure_message(id).is_equal(signf(off))
+			e.get_parent().free()
+	var g: Enemy = _face("gunner", Vector2(-420, 0))
+	assert_bool(_until(g, func() -> bool: return float(g.state.get("left", 0.0)) > 0.0)).is_true()
+	var bullets: Bullets = Combat.current.bullets
+	bullets.clear()
+	_run(g, 1.0)
+	assert_int(bullets.count()).is_greater(15)
+	var top: float = INF
+	var low: float = -INF
+	for i: int in bullets.count():
+		assert_float(bullets._vel[i].y).is_equal(0.0)
+		top = minf(top, bullets._pos[i].y)
+		low = maxf(low, bullets._pos[i].y)
+	assert_float(low - top).is_greater(20.0)
+
+
+func test_the_cannons_back_blast_burns() -> void:
+	var e: Enemy = _face("cannoneer", Vector2(-420, 0))
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("left", 0.0)) > 0.0)).is_true()
+	_run(e, 0.3)
+	Combat.current.player.hurt = 0.0
+	Combat.current.player.position = e.position + Vector2(e.def.radius * 1.75 + 60.0, 0) + (e.def.brain as CannoneerBrain)._shoulder(e)
+	assert_bool(_until(e, func() -> bool: return Combat.current.player.hurt > 0.0, 0.8)).is_true()

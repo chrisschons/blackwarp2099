@@ -34,6 +34,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		e.state.left = fuse * randf_range(0.9, 1.15)
 		e.state.heading = e.vel.angle() if e.vel.length() > 1.0 else to.angle()
 		e.state.push = e.vel
+		e.state.phase = randf() * TAU
 		FoeKit.grow_body(e, SEGMENTS, e.def.radius * 0.95, Vector2.from_angle(e.state.heading), e.def.radius * 0.95, e.def.radius * 0.6)
 	e.state.left -= delta
 	var left: float = e.state.left
@@ -41,11 +42,17 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	if left <= 0.0 or (to.length() < e.def.radius + combat.player.radius() + 4.0 and left < fuse - 0.8):
 		_burst(e, combat, to)
 		return
-	var h: float = rotate_toward(e.state.heading, to.angle() + sin(e.clock * 4.0) * 0.6, turn * delta)
+	var h: float = rotate_toward(e.state.heading, to.angle() + sin(e.clock * 4.0 + e.state.phase) * 0.6, turn * delta)
 	e.state.heading = h
-	var hump: float = 0.55 + 0.45 * sin(e.clock * 9.0)  # it goes in little heaves
+	var hump: float = 0.55 + 0.45 * sin(e.clock * 9.0 + e.state.phase)  # it goes in little heaves
 	var fast: float = speed * lerpf(1.0, 1.9, 1.0 - clampf(left / fuse, 0.0, 1.0)) * hump * (0.35 if e.tell > 0.0 else 1.4)
 	e.state.push = (e.state.push as Vector2) * exp(-3.0 * delta)
+	for o: Enemy in combat.enemies:  # (they don't bunch up)
+		if o != e and is_instance_valid(o) and o.def == e.def and o.alive():
+			var off: Vector2 = e.position - o.position
+			var room_for: float = e.def.radius * 5.0
+			if off.length() < room_for and off.length() > 0.5:
+				e.state.push += off.normalized() * 900.0 * (1.0 - off.length() / room_for) * delta
 	e.position += (Vector2.from_angle(h) * fast + (e.state.push as Vector2)) * delta
 	e.vel = Vector2.from_angle(h) * fast
 	var solids: Solids = FoeKit.solids_of(e)
