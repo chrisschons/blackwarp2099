@@ -1,14 +1,16 @@
 @tool
 class_name HiveBrain
 extends EnemyBrain
-## A floating nest: it hardly moves, and lets out swarmers from its holes while fewer than `most` of
-## its own are about (none while a dungeon room is full). Breaking it lets out the last few.
+## A floating nest: it hardly moves, and pours swarmers out of its holes, `at_once` a time, while fewer than
+## `most` of its own are about (none while a dungeon room is full). Breaking it lets out the last of them.
 
 @export var lets_out: EnemyDef
-@export_range(0, 20, 0.1, "suffix:s") var every: float = 2.6
-@export_range(1, 10, 1) var at_once: int = 2
-@export_range(0, 30, 1) var most: int = 6
-@export_range(0, 10, 1) var at_death: int = 3
+@export_range(0, 20, 0.1, "suffix:s") var every: float = 3.0
+@export_range(1, 40, 1) var at_once: int = 9
+@export_range(0, 100, 1) var most: int = 27
+@export_range(0, 40, 1) var at_death: int = 9
+## Between one coming out and the next.
+@export_range(0, 1, 0.01, "suffix:s") var gap: float = 0.05
 const TELL: float = 0.7
 
 
@@ -19,8 +21,11 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var brood: Array = (e.state.get("brood", []) as Array).filter(func(o: Variant) -> bool: return is_instance_valid(o) and (o as Enemy).alive())
 	e.state.brood = brood
 	e.tell = 0.0
-	if to.length() > sight or e.confused() or brood.size() >= most \
-			or combat.enemies.filter(func(o: Enemy) -> bool: return o.is_foe()).size() >= DungeonRun.crowd(10000):
+	var full: bool = brood.size() >= most or combat.enemies.filter(func(o: Enemy) -> bool: return o.is_foe()).size() >= DungeonRun.crowd(10000)
+	if int(e.state.get("pouring", 0)) > 0:
+		_pour(e, combat, to, brood, full, delta)
+		return
+	if to.length() > sight or e.confused() or full:
 		e.fire = maxf(e.fire, TELL)
 		return
 	e.fire -= delta
@@ -28,10 +33,22 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		e.tell = 1.0 - maxf(0.0, e.fire) / TELL
 	if e.fire <= 0.0:
 		e.fire = every
-		for i: int in at_once:
-			var d: Vector2 = Vector2.from_angle(to.angle() + randf_range(-0.9, 0.9))
-			brood.append(spawn(e, lets_out, e.position + d * e.def.radius * 1.2, d * 380.0))
-			combat.fx.ink(e.position + d * e.def.radius, d, e.def.color, 5, 0.8)
+		e.state.pouring = at_once
+		e.state.gap = 0.0
+
+
+## One after another, out of whichever hole.
+func _pour(e: Enemy, combat: Combat, to: Vector2, brood: Array, full: bool, delta: float) -> void:
+	e.tell = 1.0
+	e.state.gap -= delta
+	while e.state.gap <= 0.0 and int(e.state.pouring) > 0:
+		e.state.gap += maxf(gap, 0.001)
+		e.state.pouring = 0 if full or brood.size() >= most else int(e.state.pouring) - 1
+		if full or brood.size() >= most:
+			return
+		var d: Vector2 = Vector2.from_angle(to.angle() + randf_range(-1.3, 1.3))
+		brood.append(spawn(e, lets_out, e.position + d * e.def.radius * 1.2, d * randf_range(300.0, 520.0)))
+		combat.fx.ink(e.position + d * e.def.radius, d, e.def.color, 2, 0.8)
 
 
 func died(e: Enemy, _combat: Combat) -> void:

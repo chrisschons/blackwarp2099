@@ -42,6 +42,8 @@ var _bubbles: Dictionary = {}  ## the bubble trail's effect while under water
 const BUBBLES_FROM: float = 0.75
 ## Dash ghosts while boosting or dashing (game/afterimage.gd).
 var afterimage: Afterimage
+## Webs on it, slowing it (game/player_webs.gd).
+var webs: PlayerWebs = PlayerWebs.new()
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
@@ -67,6 +69,7 @@ func _ready() -> void:
 			rider = rider_rig.instantiate()
 			rider.rig_color = rider_color
 			seat.add_child(rider)
+	add_child(webs)
 	max_hp = Progress.max_hp_for(Progress.level)
 	hp = max_hp
 	Progress.leveled.connect(_on_leveled)
@@ -102,6 +105,7 @@ func take_damage(amount: int) -> bool:
 	if hp == 0:
 		dead = true
 		visual.visible = false
+		webs.clear()
 		afterimage.emitting = false
 		_water_look(0.0)
 		Events.player_died.emit()
@@ -126,6 +130,7 @@ func _physics_process(delta: float) -> void:
 	if Combat.frozen() or dead:
 		return
 	hurt = maxf(0.0, hurt - delta)
+	webs.step(delta)
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var was_boosting: bool = boosting
@@ -146,7 +151,7 @@ func _physics_process(delta: float) -> void:
 		slow = minf(slow, primary.speed())
 	var wet: float = Water.submerged_in(_area(), position, Tune.water_blend)
 	var boost_k: float = Water.water_boost(Tune.boost, Tune.water_boost, wet) if boosting else 1.0
-	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * boost_k * slow
+	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * boost_k * slow * webs.speed()
 	if wet > 0.0:  # in water: slower, lifted toward the surface, floatier
 		target = Water.water_target(target, wet, Tune.water_drag, Tune.water_lift)
 
@@ -161,6 +166,9 @@ func _physics_process(delta: float) -> void:
 	if _dash > 0.0:  # a dash overrides movement while it lasts
 		_dash -= delta
 		velocity = _dash_velocity
+	if webs.stuck():
+		velocity = Vector2.ZERO
+		_dash = 0.0
 
 	_update_facing(delta)
 	move_and_slide()
@@ -204,7 +212,7 @@ func _water_look(wet: float) -> void:
 ## Moves the player at `vel` for `time` seconds, overriding movement (heavies: the ram, the
 ## uppercut's hop). Nothing while `fixed`; walls and the room's bounds still stop it.
 func dash(time: float, vel: Vector2) -> void:
-	if fixed:
+	if fixed or webs.stuck():
 		return
 	_dash = time
 	_dash_velocity = vel

@@ -1,8 +1,8 @@
 @tool
 class_name FirewheelBrain
 extends EnemyBrain
-## A pinwheel that spins fire: its arms are burners. They glow, then breathe flames while it whips fast
-## back and forth, coming at you. The flames never quite meet: there's a gap between each two.
+## A pinwheel that spins fire: its arms are burners. They glow, then pour out flames while it goes twice right
+## round, coming at you. The flames trail behind the arms in a spiral; go round with a gap between two.
 
 @export_range(2, 8, 1) var arms: int = 3
 @export_range(0, 5, 0.05) var arm_length: float = 1.8
@@ -14,14 +14,18 @@ extends EnemyBrain
 @export_range(0, 10, 0.1, "suffix:s") var burn: float = 3.0
 ## From the end of an arm.
 @export_range(0, 1000, 10, "suffix:px") var reach: float = 270.0
-## Half its thickness where it's widest.
-@export_range(1, 100, 1, "suffix:px") var width: float = 22.0
-## How far it swings each way, and how long there and back takes.
-@export_range(0, 3.1, 0.05, "suffix:rad") var swing: float = 0.75
-@export_range(0.1, 5, 0.05, "suffix:s") var beat: float = 0.85
+## Half a flame's width at its biggest.
+@export_range(1, 100, 1, "suffix:px") var width: float = 30.0
+## Whole turns it makes while it burns, gathering speed and slowing down again.
+@export_range(0.25, 10, 0.25) var turns: float = 2.0
 ## Starts within this.
 @export_range(0, 2000, 10, "suffix:px") var near: float = 460.0
-const POINTS: int = 8
+const PUFFS: float = 26.0  ## flames a second, from each arm
+
+
+## How far through its turning it is, k (0 → 1) through the burn.
+static func spun(k: float) -> float:
+	return k - sin(TAU * k) / TAU * 0.7
 
 
 func draw_reach() -> float:
@@ -38,16 +42,14 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	if burning > 0.0:
 		e.state.burning = burning - delta
 		var t: float = burn - e.state.burning
-		e.state.a = float(e.state.mid) + swing * sin(t * TAU / beat)
-		e.state.rate = swing * TAU / beat * cos(t * TAU / beat)
+		e.state.a = float(e.state.mid) + float(e.state.way) * turns * TAU * spun(t / burn)
 		e.state.out = clampf(minf(t / 0.25, e.state.burning / 0.2), 0.0, 1.0)
-		_burn(e, combat)
+		_burn(e, delta)
 		if e.state.burning <= 0.0:
 			e.fire = every
 			e.state.out = 0.0
 	else:
 		e.state.a = a + turn * (1.0 - e.tell) * delta
-		e.state.rate = 0.0
 		if close or e.fire < wind_up:
 			e.fire -= delta
 		if e.fire < wind_up:
@@ -61,6 +63,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 					e.tell = 0.0
 					e.state.lit = false
 					e.state.mid = e.state.a
+					e.state.way = 1.0 if randf() < 0.5 else -1.0
 					e.state.burning = burn
 					Sfx.play(&"release", e.position)
 	if close:
@@ -69,6 +72,9 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		Motions.go_home(e, speed, 2.0, delta)
 	Motions.separate(e, combat.enemies, r * 7.0, 600.0, delta)
 	Motions.cap(e, speed, 0.7 if burning > 0.0 else 1.0)
+	if e.state.has("flames"):
+		(e.state.flames as FoeFlames).step(delta, FoeKit.solids_of(e))
+		(e.state.flames as FoeFlames).hurt(combat)
 	var tips: PackedVector2Array = []
 	var radii: PackedFloat32Array = []
 	for i: int in arms:
@@ -78,40 +84,28 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	e.part_radius = radii
 
 
-func _burn(e: Enemy, combat: Combat) -> void:
-	var solids: Solids = FoeKit.solids_of(e)
-	var lens: PackedFloat32Array = []
-	for i: int in arms:
-		var d: Vector2 = Vector2.from_angle(e.state.a + TAU * i / arms)
-		var from: Vector2 = e.position + d * e.def.radius * arm_length
-		lens.append(FoeKit.beam_length(solids, from, d, reach * e.state.out))
-		var line: PackedVector2Array = flame(e, i, lens[i])
-		for k: int in line.size() - 1:
-			if FoeKit.hurt_line(combat, e.position + line[k], e.position + line[k + 1], width * 0.6):
-				break
-	e.state.lens = lens
-
-
-## The middle of an arm's flame, dragged back as it swings (in the enemy's own coordinates); or its first
-## `share` of the way.
-func flame(e: Enemy, i: int, length: float, share: float = 1.0) -> PackedVector2Array:
-	var d: Vector2 = Vector2.from_angle(float(e.state.a) + TAU * i / arms)
-	var lag: float = float(e.state.get("rate", 0.0)) * -9.0
-	var line: PackedVector2Array = []
-	for k: int in POINTS + 1:
-		var u: float = share * k / POINTS
-		line.append(d * (e.def.radius * arm_length + length * u) + d.orthogonal() * lag * -u * u)
-	return line
+## Flames out of the end of each arm.
+func _burn(e: Enemy, delta: float) -> void:
+	if not e.state.has("flames"):
+		var made: FoeFlames = FoeFlames.new()
+		made.drag = 1.6
+		made.rise = 200.0
+		e.state.flames = made
+	e.state.next = float(e.state.get("next", 0.0)) - delta
+	while e.state.next <= 0.0:
+		e.state.next += 1.0 / PUFFS
+		for i: int in arms:
+			var d: Vector2 = Vector2.from_angle(e.state.a + TAU * i / arms)
+			# (slowing as they go, they get `reach` far)
+			(e.state.flames as FoeFlames).puff(e.position + d * e.def.radius * (arm_length + 0.15), d * reach * 2.1 * float(e.state.out) + e.vel, width, 0.75, 1, 0.1)
 
 
 func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	var r: float = e.def.radius
 	var a: float = e.state.get("a", 0.0)
 	var hot: Color = Color("#ff7a2e").lerp(Color("#fff3c4"), e.tell)
-	var lens: PackedFloat32Array = e.state.get("lens", PackedFloat32Array())
-	if float(e.state.get("out", 0.0)) > 0.0 and lens.size() == arms:
-		for i: int in arms:
-			_draw_flame(e, i, lens[i], t)
+	if e.state.has("flames"):
+		(e.state.flames as FoeFlames).draw(e)
 	for i: int in arms:
 		var d: Vector2 = Vector2.from_angle(a + TAU * i / arms)
 		var side: Vector2 = d.orthogonal() * r
@@ -129,29 +123,3 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	var look: Vector2 = (Combat.current.player.position - e.position).normalized() if Combat.current != null else Vector2.RIGHT
 	FoeKit.eye(e, Vector2.ZERO, r * 0.42, look)
 	return true
-
-
-## Flat tongues of fire, one inside the other, with a dark edge.
-func _draw_flame(e: Enemy, i: int, length: float, t: float) -> void:
-	if length < 20.0:
-		return
-	for layer: Array in [[1.0, 1.0, Color("#ff5a1f")], [0.82, 0.66, Color("#ffb03c")], [0.6, 0.34, Color("#fff3c4")]]:
-		var mid: PackedVector2Array = flame(e, i, length, layer[0])
-		var left: PackedVector2Array = []
-		var right: PackedVector2Array = []
-		for k: int in mid.size() - 1:
-			var u: float = float(k) / POINTS
-			var w: float = width * layer[1] * lerpf(0.4, 1.0, minf(1.0, u * 2.5)) * (1.0 - 0.45 * u * u)
-			w *= 1.0 + 0.22 * sin(t * 31.0 - k * 1.9 + i)
-			var side: Vector2 = (mid[k + 1] - mid[k]).normalized().orthogonal() * w
-			left.append(mid[k] + side)
-			right.append(mid[k] - side)
-		right.reverse()
-		var pts: PackedVector2Array = left
-		pts.append(mid[mid.size() - 1])
-		pts.append_array(right)
-		if layer[0] == 1.0:
-			var edge: PackedVector2Array = pts.duplicate()
-			edge.append(pts[0])
-			e.draw_polyline(edge, FoeKit.INK, 9.0)
-		e.draw_colored_polygon(pts, layer[2])

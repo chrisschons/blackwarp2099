@@ -1,7 +1,7 @@
 @tool
 class_name TumblerBrain
 extends EnemyBrain
-## A spiked wheel on springs: half Roller, half Hopper. It rolls round the outline of the terrain,
+## A spiked wheel: half Roller, half Hopper. It rolls round the outline of the terrain,
 ## walls and ceilings too; near you it squats, leaps right at where you are, fires a few shots at the
 ## top of the leap, and rolls on at speed from wherever it lands.
 
@@ -145,17 +145,6 @@ func draw(e: Enemy, col: Color, _ink: Color, _t: float) -> bool:
 		n = e.vel.normalized()
 	var squash: float = 1.0 - 0.35 * e.tell if not air else 1.12
 	var turn: float = n.angle() + PI / 2.0
-	if air or e.tell > 0.0:  # its springs: folded under it as it squats, trailing as it flies
-		e.draw_set_transform(Vector2.ZERO, turn)
-		var down: float = r * (2.1 if air else 1.15)
-		for s: float in [-1.0, 1.0]:
-			var leg: PackedVector2Array = []
-			for i: int in 7:
-				leg.append(Vector2(s * r * 0.55 + (r * 0.22 if i % 2 == 0 else -r * 0.22), lerpf(r * 0.4, down, i / 6.0)))
-			e.draw_polyline(leg, FoeKit.INK, 8.0)
-			e.draw_polyline(leg, FoeKit.CREAM, 3.5)
-			FoeKit.poly(e, [Vector2(s * r * 0.55 - r * 0.4, down + 5.0), Vector2(s * r * 0.55 - r * 0.25, down - 5.0),
-				Vector2(s * r * 0.55 + r * 0.25, down - 5.0), Vector2(s * r * 0.55 + r * 0.4, down + 5.0)], col.darkened(0.35), 3.0)
 	e.draw_set_transform_matrix(Transform2D(turn, Vector2.ZERO) * Transform2D(0.0, Vector2(1.0 / squash, squash), 0.0, Vector2.ZERO)
 		* Transform2D(float(e.state.get("spin", 0.0)) - turn, Vector2.ZERO))
 	var wheel: PackedVector2Array = []

@@ -6,7 +6,6 @@
 
 [sub_resource type="Resource" id="Brain"]
 script = ExtResource("1_brain")
-speed = 190.0
 sight = 1300.0
 shot = ExtResource("shot")
 

@@ -12,9 +12,12 @@ const ENEMIES: String = "res://content/enemies/"
 ## Targets that do nothing.
 const SKIP: Array[String] = ["dummy", "bigdummy"]
 ## What G goes through: the kinds to look at now. Change it as new ones come.
-const NEWEST: Array[String] = ["tumbler", "squib", "lasher", "delver", "firewheel", "forge", "reaper", "calliope"]
+const NEWEST: Array[String] = ["splitter", "turret-gun", "turret-heavy", "tumbler", "lasher", "firewheel", "gemini",
+	"weaver", "mortar", "torcher", "hive", "strider", "calliope"]
 ## Kinds that do nothing alone come with these, close by, one of it at a time.
 const COMPANY: Dictionary[String, Array] = { "warden": ["bulwark", "orbiter", "orbiter", "chaser", "chaser", "chaser"] }
+## Those not in content/dungeon.tres that stand on terrain (the rest start in the air).
+const PLACED: Dictionary[String, DungeonFoe.Where] = { "turret-gun": DungeonFoe.Where.SURFACE, "turret-heavy": DungeonFoe.Where.SURFACE }
 ## Next batch this long after the last one dies (and pieces of ones that broke have come out).
 const REST: float = 1.6
 ## They hold still this long as they arrive.
@@ -100,6 +103,7 @@ static func all_kinds() -> Array[DungeonFoe]:
 			var f: DungeonFoe = DungeonFoe.new()
 			f.enemy = e
 			f.cost = clampi(roundi(e.hp / 5.0), 3, 20)
+			f.where = PLACED.get(e.resource_path.get_file().get_basename(), DungeonFoe.Where.AIR)
 			out.append(f)
 	var order: Dictionary = {}  # (sort_custom doesn't keep ties in order)
 	for i: int in out.size():

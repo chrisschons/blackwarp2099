@@ -3241,6 +3241,18 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **In dungeons too:** the first four from dungeon 2 (Clasper, Torcher, Conductor, Gulper), the shielded two (Anvil, Scribe) from dungeon 3. There are ten mid-size kinds now, so each is picked less often: about as many in all as before.
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then H for the next mid-size kind (two at a time). Can you get out of the Clasper's arms in time? Is the Gulper's pull too strong? Is the Scribe's line clear enough to avoid?
 
+## Enemy pass 2, part 1: regular enemies (2026-12-29)
+
+- **New:** Gun Turret (small; a long burst of tracers) and Heavy Turret (big; four large shells while it follows you). `turret-gun.tres`, `turret-heavy.tres`. Enemy test scene only for now.
+- **Fire is loose pieces now** (`FoeFlames`): they swell, drift up and burn out. The Torcher and Firewheel use it; the Firewheel turns two full times.
+- **Webs slow you, and stack** (`PlayerWebs` on the player): inside a Weaver's web, and for each one you're caught in.
+- **Splitter:** its last pieces chase you and burst. **Gemini:** farther apart, and every second beam is a big wide spin. **Mortar:** a launcher that stays where it stands. **Tumbler:** no legs. **Hive:** nine swarmers at a time, 27 at most.
+- **Lasher:** the whip gathers speed, goes past its end and comes back (`FoeArm.whip`).
+- **Strider:** one leg at a time, and a second turret under its body. **Calliope:** one leg from each side at a time.
+- **Turning round is instant, what it carries eases after it** (`FoeKit.turn_to`, `trailing`, `carried`).
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn.
+- **Next:** the mid bosses, two hoverboard soldiers and the bosses from the same notes.
+
 ## Ripper (2026-12-29)
 
 - **A new attack for the charge slot.** It claws the air open at the nearest enemies: a cut, then a tear that stays open and hurts whatever touches it. One rip per charge, shared among the enemies in reach; more on the same enemy land as claw marks. With nothing in reach it rips in front of you.

@@ -10,6 +10,7 @@ var r0: float = 14.0
 var r1: float = 5.0
 ## The most one joint can turn from the last.
 var bend: float = 0.6
+var _from: PackedFloat32Array = []  ## each link's angle off the aim as a lash began
 
 
 func _init(root: Vector2, dir: Vector2, length_: float, links: int, r0_: float, r1_: float) -> void:
@@ -31,6 +32,36 @@ func reach(root: Vector2, dir: Vector2, goal: Vector2, eager: float, delta: floa
 	at = root + (at - root).limit_length(length * 0.98)
 	pts = frame * TentacleArm.solve(frame.affine_inverse() * pts, frame.affine_inverse() * at,
 		length / (pts.size() - 1), 2, bend)
+
+
+## A lash is starting toward `way` round `aim`: from however it's lying now.
+func start_whip(aim: Vector2, way: float) -> void:
+	_from = []
+	for i: int in pts.size() - 1:
+		var a: float = angle_difference(aim.angle(), (pts[i + 1] - pts[i]).angle())
+		_from.append(a - TAU * way if a * way > 1.8 else a)  # (wound back past straight behind)
+
+
+## How far through its arc a link is, x of the way through its own lash: it gathers speed, goes past the
+## end, slows and comes back a little.
+static func whip_curve(x: float) -> float:
+	if x <= 0.0:
+		return 0.0
+	if x < 1.0:
+		return 1.18 * smoothstep(0.0, 1.0, x)
+	return lerpf(1.18, 0.88, smoothstep(0.0, 0.8, x - 1.0))
+
+
+## `t` s into the lash: the root leads and each link follows a little after the one before it, so it cracks
+## like a whip. `half`: the arc each side of `aim`; `lash`: how long one link takes; `lag`: root to tip.
+func whip(root: Vector2, t: float, aim: Vector2, half: float, way: float, lash: float, lag: float) -> void:
+	var n: int = pts.size() - 1
+	if _from.size() != n:
+		start_whip(aim, way)
+	pts[0] = root
+	for i: int in n:
+		var x: float = (t - lag * i / maxf(1.0, n - 1)) / lash
+		pts[i + 1] = pts[i] + Vector2.from_angle(aim.angle() + lerpf(_from[i], way * half, whip_curve(x))) * length / n
 
 
 ## Adds its joints (every `step`-th, tip first) to an enemy's parts.

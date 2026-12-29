@@ -95,9 +95,11 @@ func test_a_delver_comes_up_out_of_the_ground_near_you() -> void:
 	assert_float(b.shown(b.out + b.hold + b.back)).is_equal(0.0)
 
 
-func test_a_firewheels_flames_never_meet() -> void:
+func test_a_firewheel_turns_two_full_times() -> void:
 	var b: FirewheelBrain = (load(DIR + "firewheel.tres") as EnemyDef).brain
-	assert_float(b.swing * 2.0).is_less(TAU / b.arms - 0.3)
+	assert_float(b.turns).is_equal(2.0)
+	assert_float(FirewheelBrain.spun(0.0)).is_equal(0.0)
+	assert_float(FirewheelBrain.spun(1.0)).is_equal_approx(1.0, 0.001)
 
 
 func test_a_forges_beam_is_wide_and_stops_at_terrain() -> void:

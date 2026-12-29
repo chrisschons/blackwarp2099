@@ -1,14 +1,19 @@
 @tool
 class_name StriderBrain
 extends EnemyBrain
-## A walking tank on four long legs, each finding its own footing. It keeps its range, and by turns:
-## a main laser (a thin line follows you, locks, then the beam, which sweeps slowly after you) and
-## quick bursts from the turret on its back. Its plates take most of any hit; the glowing leg joints
+## A walking tank on four long legs, each finding its own footing, one step at a time. It keeps its range,
+## and by turns: a main laser (a thin line follows you, locks, then the beam, which sweeps slowly after you)
+## and quick bursts from two turrets, one on its back and one under its belly. Its plates take most of any hit; the glowing leg joints
 ## are its weak spot: hurt them enough and it drops, stunned, and everything hurts it in full.
 ## A walker built on this: its own think() starts with `if stunned(e, solids, delta): return` and ends with _walk().
 
 ## Where its legs are, in radii from its middle, left to right (any number of them).
 @export var leg_x: PackedFloat32Array = [-1.75, -0.85, 0.85, 1.75]
+## Its legs in this many groups, left to right: one leg of each group steps at a time.
+@export_range(1, 6, 1) var step_groups: int = 1
+@export_range(0.05, 2, 0.01, "suffix:s") var step_time: float = 0.19
+## A foot steps once it's this far from where it should be, in radii.
+@export_range(0.1, 10, 0.1) var stride: float = 0.5
 
 ## Its joints: their colour, and their radius as a share of its own.
 const WEAK: Color = Color("#ffb03c")
@@ -58,7 +63,8 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var to: Vector2 = combat.player.position - _muzzle(e)
 	if not e.state.has("laser"):
 		e.state.laser = every * 0.6
-		e.state.gun = burst_every
+		e.state.guns = [burst_every, burst_every * 0.5]
+		e.state.lefts = [0, 0]
 		e.state.a = to.angle()
 	var near: bool = to.length() < sight and not e.confused()
 	var firing: float = e.state.get("firing", 0.0)
@@ -140,15 +146,24 @@ func _place_joints(e: Enemy) -> void:
 			(joints[i] as EnemyPart).position = e.position + leg(e, i)[1]
 
 
-func _turret(e: Enemy, to: Vector2, delta: float) -> void:
-	e.state.gun -= delta
-	if e.state.gun > 0.0:
-		return
-	var left: int = e.state.get("left", 0)
-	left = burst - 1 if left == 0 else left - 1
-	e.shoot(shot, (to + Vector2(0, e.def.radius)).normalized().rotated(randf_range(-0.06, 0.06)) * shot_speed, Vector2(0, -e.def.radius * 1.15))
-	e.state.left = left
-	e.state.gun = gap if left > 0 else burst_every
+## Its two turrets, on its back and under it, taking turns at a burst.
+func _turret(e: Enemy, _to: Vector2, delta: float) -> void:
+	for i: int in 2:
+		e.state.guns[i] -= delta
+		if e.state.guns[i] > 0.0:
+			continue
+		var left: int = e.state.lefts[i]
+		left = burst - 1 if left == 0 else left - 1
+		var from: Vector2 = gun_at(e, i)
+		var dir: Vector2 = (Combat.current.player.position - e.position - from).normalized().rotated(randf_range(-0.06, 0.06))
+		e.shoot(shot, dir * shot_speed, from + dir * e.def.radius * 0.9)
+		e.state.lefts[i] = left
+		e.state.guns[i] = gap if left > 0 else burst_every
+
+
+## Where turret i is, from its middle: 0 on its back, 1 under it.
+static func gun_at(e: Enemy, i: int) -> Vector2:
+	return Vector2(0, e.def.radius * (-0.9 if i == 0 else 0.95))
 
 
 ## The body glides at its height; each foot stays put until it's too far behind, then steps over.
@@ -173,24 +188,47 @@ func _walk(e: Enemy, solids: Solids, vx: float, r: float, delta: float) -> void:
 			var at: Vector2 = _footing(solids, e.position + Vector2(leg_x[i] * r, 0))
 			feet.append({ "at": at, "from": at, "to": at, "t": 1.0 })
 		e.state.feet = feet
-	var moving: int = 0
-	for f: Dictionary in feet:
-		if f.t < 1.0:
-			moving += 1
-			f.t = minf(1.0, f.t + delta / 0.26)
-			f.at = (f.from as Vector2).lerp(f.to, f.t) - Vector2(0, sin(f.t * PI) * 46.0)
-			if f.t >= 1.0:
-				FoeKit.dirt(Combat.current, f.to, Vector2.UP, 4, 0.5)
+	var busy: Dictionary = {}  # which groups have a leg in the air
 	for i: int in feet.size():
 		var f: Dictionary = feet[i]
-		var want: Vector2 = e.position + Vector2(leg_x[i] * r + vx * 0.4, 0)
-		var lost: bool = (f.at as Vector2).distance_to(e.position) > stand * 2.2  # (it fell, say)
-		if f.t >= 1.0 and (lost or moving < maxi(1, feet.size() / 2) and absf((f.at as Vector2).x - want.x) > r * 0.6):
-			f.from = f.at
-			f.to = _footing(solids, want)
-			f.t = 0.0
-			moving += 1
+		if f.t < 1.0:
+			busy[_group(i)] = true
+			f.t = minf(1.0, f.t + delta / step_time)
+			f.at = (f.from as Vector2).lerp(f.to, smoothstep(0.0, 1.0, f.t)) - Vector2(0, sin(f.t * PI) * 46.0)
+			if f.t >= 1.0:
+				FoeKit.dirt(Combat.current, f.to, Vector2.UP, 4, 0.5)
+	var worst: Dictionary = {}  # group → the leg that needs to step most
+	var need: Dictionary = {}
+	for i: int in feet.size():
+		var g: int = _group(i)
+		if busy.has(g) or feet[i].t < 1.0:
+			continue
+		var by: float = _overdue(e, feet[i].at, _want(e, i, vx))
+		if by > 1.0 and by > float(need.get(g, 0.0)):
+			worst[g] = i
+			need[g] = by
+	for g: int in worst:
+		var f: Dictionary = feet[worst[g]]
+		f.from = f.at
+		f.to = _footing(solids, _want(e, worst[g], vx))
+		f.t = 0.0
 	_place_joints(e)
+
+
+func _group(i: int) -> int:
+	return i * step_groups / leg_x.size()
+
+
+## Over where foot i should come down: far enough ahead that it's as far behind when its turn comes again.
+func _want(e: Enemy, i: int, vx: float) -> Vector2:
+	var turns: float = float(leg_x.size()) / step_groups
+	return e.position + Vector2(leg_x[i] * e.def.radius + vx * step_time * turns * 0.5, 0)
+
+
+## How badly a foot at `at` needs to step: over 1, it does.
+func _overdue(e: Enemy, at: Vector2, want: Vector2) -> float:
+	var far: float = at.distance_to(e.position) / (stand * 2.2)  # (it fell, say)
+	return maxf(absf(at.x - want.x) / (e.def.radius * stride), far * 10.0 if far > 1.0 else 0.0)
 
 
 func _footing(solids: Solids, from: Vector2) -> Vector2:
@@ -239,14 +277,17 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	var r: float = e.def.radius
 	var dark: Color = col.darkened(0.45)
 	draw_legs(e, col, t)
+	for i: int in 2:  # the turrets
+		var gun: Vector2 = gun_at(e, i)
+		var aim: Vector2 = Combat.current.player.position - e.position - gun if Combat.current != null else Vector2.RIGHT
+		e.draw_set_transform(gun, aim.angle())
+		for s: float in [-1.0, 1.0]:
+			e.draw_rect(Rect2(0, s * r * 0.14 - r * 0.08, r * 0.95, r * 0.16), FoeKit.INK)
+		e.draw_set_transform(Vector2.ZERO)
+		FoeKit.disc(e, gun, r * 0.36, dark, 3.0)
 	FoeKit.poly(e, [Vector2(-r * 1.25, -r * 0.1), Vector2(-r * 0.8, -r * 0.65), Vector2(r * 0.8, -r * 0.65), Vector2(r * 1.25, -r * 0.1),
 		Vector2(r * 0.85, r * 0.55), Vector2(-r * 0.85, r * 0.55)], col, 4.0)
 	e.draw_line(Vector2(-r * 1.1, -r * 0.05), Vector2(r * 1.1, -r * 0.05), FoeKit.INK, 4.0)
-	var aim: Vector2 = Combat.current.player.position - e.position if Combat.current != null else Vector2.RIGHT
-	e.draw_set_transform(Vector2(0, -r * 0.95), aim.angle())  # the turret
-	e.draw_rect(Rect2(0, -r * 0.13, r * 0.95, r * 0.26), FoeKit.INK)
-	e.draw_set_transform(Vector2.ZERO)
-	FoeKit.disc(e, Vector2(0, -r * 0.85), r * 0.38, dark, 3.0)
 	var muzzle: Vector2 = Vector2(0, r * 0.35)
 	var dir: Vector2 = Vector2.from_angle(e.state.get("a", 0.0))
 	var length: float = e.state.get("len", 0.0)

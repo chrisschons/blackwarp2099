@@ -104,6 +104,39 @@ static func dirt(combat: Combat, at: Vector2, dir: Vector2, count: int, power: f
 	combat.fx.ink(at, dir, DIRT, count, power)
 
 
+# ---------------- turning round ----------------
+
+## Which way it faces (`side`: −1 or 1). The turn itself is instant (state.side: draw the body with that);
+## what it carries swings over after it and settles: see trailing() and carried(). Call it every step.
+static func turn_to(e: Enemy, side: float, delta: float) -> void:
+	side = -1.0 if side < 0.0 else 1.0
+	e.state.side = side
+	if not e.state.has("trail"):
+		e.state.trail = PackedFloat32Array([side, 0.0, side, 0.0])
+	var s: PackedFloat32Array = e.state.trail  # a quick spring and a slow one: where, how fast
+	var left: float = minf(delta, 0.1)
+	while left > 0.0:
+		var dt: float = minf(left, 1.0 / 120.0)
+		left -= dt
+		for i: int in [0, 2]:
+			var stiff: float = 260.0 if i == 0 else 95.0
+			s[i + 1] += ((side - s[i]) * stiff - s[i + 1] * (21.0 if i == 0 else 11.5)) * dt
+			s[i] += s[i + 1] * dt
+	e.state.trail = s
+
+
+## How far round a part it carries has swung, −1 to 1 and a little over (`lag`: 0 close to its body, 1 far out).
+static func trailing(e: Enemy, lag: float = 0.0) -> float:
+	var s: PackedFloat32Array = e.state.get("trail", PackedFloat32Array())
+	return lerpf(s[0], s[2], lag) if s.size() == 4 else float(e.state.get("side", 1.0))
+
+
+## Where a part drawn at p (facing right) is now: across to the other side in an arc, not all at once.
+static func carried(e: Enemy, p: Vector2, lag: float = 0.0) -> Vector2:
+	var k: float = trailing(e, lag)
+	return Vector2(p.x * k, p.y + absf(p.x) * 0.35 * maxf(0.0, 1.0 - k * k))
+
+
 # ---------------- hurting ----------------
 
 ## How far a beam from `at` along `dir` gets before terrain stops it.

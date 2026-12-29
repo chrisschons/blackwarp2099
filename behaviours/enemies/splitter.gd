@@ -2,7 +2,7 @@
 class_name SplitterBrain
 extends EnemyBrain
 ## A tumbling crystal: drifts in a straight line, bounces off the terrain and leans a little toward
-## you each time. Broken, it's `count` smaller ones.
+## you each time. Broken, it's `count` smaller ones; the smallest come after you (SplitterShardBrain).
 
 @export var breaks_into: EnemyDef
 @export_range(0, 8, 1) var count: int = 3
