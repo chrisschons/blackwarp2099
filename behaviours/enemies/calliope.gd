@@ -1,7 +1,7 @@
 @tool
 class_name CalliopeBrain
 extends StriderBrain
-## A low, wide walker on six legs with a row of organ pipes on its back. The pipes fan out toward you, thin
+## A low, wide walker on six legs (one from each side steps at a time) with a row of organ pipes on its back. The pipes fan out toward you, thin
 ## lines show where, and they all fire at once; then again with every beam moved into the gaps, and
 ## again. Stand between the beams, then move across. Its leg joints are its weak spot, like the Strider's.
 ## (`width`, `reach`, `every` and `keep` are used; the rest of the Strider's laser and turret isn't.)

@@ -21,6 +21,7 @@ func draw_reach() -> float:
 func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var to: Vector2 = combat.player.position - e.position
 	var mode: StringName = e.state.get("mode", &"seek")
+	FoeKit.turn_to(e, e.aim.x, delta)
 	e.state.t = float(e.state.get("t", 0.0)) - delta
 	if e.confused() and mode != &"dart":
 		e.tell = 0.0
@@ -77,7 +78,7 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	e.draw_set_transform(Vector2.ZERO, e.aim.angle(), Vector2(1.0, flip))
 	var wag: float = sin(e.clock * 16.0) * r * 0.3
 	FoeKit.poly(e, [Vector2(-r * 0.7, 0), Vector2(-r * 1.9, -r * 0.8 + wag), Vector2(-r * 1.5, wag), Vector2(-r * 1.9, r * 0.8 + wag)], col.darkened(0.4), 3.0)
-	FoeKit.poly(e, [Vector2(r * 0.3, -r * 0.7), Vector2(-r * 0.5, -r * 1.6), Vector2(-r * 0.6, -r * 0.6)], col.darkened(0.4), 3.0)
+	FoeKit.poly(e, [Vector2(r * 0.3, -r * 0.7), Vector2(-r * 0.5, -r * 1.6 * FoeKit.trailing(e, 0.5) * flip), Vector2(-r * 0.6, -r * 0.6)], col.darkened(0.4), 3.0)
 	FoeKit.disc(e, Vector2.ZERO, r * swell, FoeKit.blink(col, e.tell), 3.0)
 	e.draw_arc(Vector2.ZERO, r * 0.72 * swell, -2.2, 2.2, 16, FoeKit.INK, 2.5)
 	FoeKit.eye(e, Vector2(r * 0.4, -r * 0.12), r * 0.38, Vector2.RIGHT, FoeKit.INK)

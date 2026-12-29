@@ -2,14 +2,20 @@
 class_name GeminiBrain
 extends EnemyBrain
 ## Two orbs turning round each other, joined by a beam that burns. The beam goes out for a while,
-## then flickers before it comes back; the pair reaches wide, then pulls in.
+## then flickers before it comes back; the pair reaches wide, then pulls in. Every `big_every`-th time the
+## beam comes on, they swing right out and whirl round before they close up again.
 
-@export_range(0, 1000, 5, "suffix:px") var apart_min: float = 90.0
-@export_range(0, 1000, 5, "suffix:px") var apart_max: float = 230.0
+@export_range(0, 1000, 5, "suffix:px") var apart_min: float = 150.0
+@export_range(0, 1000, 5, "suffix:px") var apart_max: float = 380.0
 @export_range(0, 10, 0.05, "suffix:rad/s") var turn: float = 1.1
 @export_range(0, 20, 0.1, "suffix:s") var on_time: float = 3.2
 @export_range(0, 20, 0.1, "suffix:s") var off_time: float = 1.8
 @export_range(0, 5, 0.1, "suffix:s") var warn: float = 0.7
+@export_group("Big spins")
+@export_range(1, 10, 1) var big_every: int = 2
+@export_range(0, 2000, 5, "suffix:px") var big_apart: float = 640.0
+## Turning this many times as fast at its widest.
+@export_range(1, 10, 0.1) var big_turn: float = 2.4
 
 
 func moves_itself() -> bool:
@@ -17,7 +23,13 @@ func moves_itself() -> bool:
 
 
 func draw_reach() -> float:
-	return apart_max
+	return big_apart
+
+
+## How much of a big spin it's in (0 → 1 → 0), `t` s after the beam came on.
+static func big(t: float, all: float) -> float:
+	var k: float = clampf(t / all, 0.0, 1.0)
+	return smoothstep(0.0, 0.45, k) * (1.0 - smoothstep(0.6, 1.0, k))
 
 
 func think(e: Enemy, combat: Combat, delta: float) -> void:
@@ -33,13 +45,23 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	if solids != null:
 		mid = solids.push_out(mid, e.def.radius)
 	e.state.mid = mid
-	e.state.a += turn * delta
-	e.state.beam = fmod(e.state.beam + delta, on_time + off_time)
+	e.state.beam += delta
+	if e.state.beam >= on_time + off_time:
+		e.state.beam -= on_time + off_time
+		e.state.round = int(e.state.get("round", 0)) + 1
 	var on: bool = e.state.beam > off_time
 	e.tell = clampf((e.state.beam - off_time + warn) / warn, 0.0, 1.0) if not on and e.state.beam > off_time - warn else 0.0
-	var half: float = lerpf(apart_min, apart_max, 0.5 + 0.5 * sin(e.clock * 0.9))
-	var d: Vector2 = Vector2.from_angle(e.state.a) * half * 0.5
-	var ends: PackedVector2Array = [mid + d, mid - d]
+	var out: float = big(e.state.beam - off_time, on_time) if on and near and int(e.state.get("round", 0)) % big_every == big_every - 1 else 0.0
+	e.state.out = lerpf(float(e.state.get("out", 0.0)), out, 1.0 - exp(-8.0 * delta))
+	e.state.a += turn * lerpf(1.0, big_turn, e.state.out) * delta
+	var half: float = lerpf(lerpf(apart_min, apart_max, 0.5 + 0.5 * sin(e.clock * 0.9)), big_apart, e.state.out) * 0.5
+	var arms: PackedFloat32Array = e.state.get("arms", PackedFloat32Array([0.0, 0.0]))
+	var ends: PackedVector2Array = []
+	for i: int in 2:  # each reaches as far as the terrain lets it
+		var d: Vector2 = Vector2.from_angle(e.state.a + PI * i)
+		arms[i] = minf(move_toward(arms[i], half, 900.0 * delta), maxf(0.0, FoeKit.beam_length(solids, mid, d, half + e.def.radius) - e.def.radius))
+		ends.append(mid + d * arms[i])
+	e.state.arms = arms
 	if solids != null:
 		for i: int in 2:
 			ends[i] = solids.push_out(ends[i], e.def.radius)

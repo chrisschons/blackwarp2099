@@ -1,13 +1,18 @@
 [gd_resource type="Resource" script_class="EnemyDef" format=3]
 
-[ext_resource type="Script" path="res://behaviours/enemies/splitter.gd" id="1_brain"]
+[ext_resource type="Script" path="res://behaviours/enemies/splitter_shard.gd" id="1_brain"]
 [ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
 
 [sub_resource type="Resource" id="Brain"]
 script = ExtResource("1_brain")
-speed = 290.0
-sight = 900.0
-count = 0
+speed = 270.0
+sight = 1400.0
+near = 260.0
+aim_time = 0.45
+dart_speed = 850.0
+dart_time = 0.5
+blast = 90.0
+foe_damage = 0.0
 
 [resource]
 script = ExtResource("2_def")
@@ -17,7 +22,7 @@ hp = 4.0
 radius = 13.0
 mass = 0.3
 respawn = 4.0
-touch_damage = 1.0
+touch_damage = 0.0
 ink = 1
 scrap = 0
 brain = SubResource("Brain")

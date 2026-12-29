@@ -2,7 +2,8 @@
 class_name WeaverBrain
 extends EnemyBrain
 ## A spider hanging in the air. It throws out spindles round where you are; threads draw tight between
-## them, and then you're cut if you're still inside the shape. Killing it drops the web.
+## them. Inside the shape you're slowed, and if you're still there when they snap shut you're cut and a web
+## sticks to you: that slows you too, and webs stack. Killing it drops the web (not one that's on you).
 
 @export_range(0, 2000, 10, "suffix:px") var keep: float = 440.0
 @export_group("Web")
@@ -15,6 +16,8 @@ extends EnemyBrain
 ## From landing to the cut.
 @export_range(0, 5, 0.05, "suffix:s") var tighten: float = 1.0
 @export_range(0, 5, 0.05, "suffix:s") var cut: float = 0.25
+## A web that caught you stays on you this long.
+@export_range(0, 20, 0.1, "suffix:s") var sticks: float = 3.5
 
 
 func draw_reach() -> float:
@@ -75,6 +78,8 @@ func _web(e: Enemy, combat: Combat, delta: float) -> void:
 	e.state.web_t = was + delta
 	var due: float = flight + tighten
 	var web: PackedVector2Array = e.state.web
+	if e.state.web_t >= flight and e.state.web_t < due and caught(web, combat.player.position, 0.0):
+		combat.player.webs.hold(e.get_instance_id(), 0.12)
 	if was < due and e.state.web_t >= due:
 		for p: Vector2 in web:
 			combat.fx.sparks(p, e.def.color, 4, 1.0)
@@ -84,6 +89,7 @@ func _web(e: Enemy, combat: Combat, delta: float) -> void:
 			var mid: Vector2 = Vector2.ZERO
 			for p: Vector2 in web:
 				mid += p / web.size()
+			combat.player.webs.add(sticks)
 			combat.hurt_player((combat.player.position - mid).normalized())
 	if e.state.web_t >= due + cut:
 		e.state.erase("web")

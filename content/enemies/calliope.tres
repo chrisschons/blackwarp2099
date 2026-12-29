@@ -7,6 +7,8 @@
 script = ExtResource("1_brain")
 speed = 110.0
 sight = 1700.0
+step_groups = 2
+step_time = 0.24
 leg_x = PackedFloat32Array(-2.5, -1.6, -0.7, 0.7, 1.6, 2.5)
 stand = 125.0
 keep = 420.0

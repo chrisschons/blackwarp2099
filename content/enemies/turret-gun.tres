@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/turret.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_tracer.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+range_ = 820.0
+every = 1.9
+tell = 0.45
+shot_speed = 620.0
+shot = ExtResource("shot")
+burst = 12
+gap = 0.055
+spread = 0.06
+turn = 5.0
+turn_firing = 0.7
+barrels = 2
+
+[resource]
+script = ExtResource("2_def")
+name = "Gun Turret"
+color = Color(0.42, 0.72, 0.78, 1)
+hp = 18.0
+radius = 18.0
+mass = 0.0
+respawn = 4.0
+ink = 4
+scrap = 2
+brain = SubResource("Brain")

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/turret.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_shell.tres" id="shot"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+range_ = 1000.0
+every = 2.6
+tell = 0.8
+shot_speed = 430.0
+shot = ExtResource("shot")
+burst = 4
+gap = 0.3
+turn = 2.5
+turn_firing = 1.6
+barrels = 1
+
+[resource]
+script = ExtResource("2_def")
+name = "Heavy Turret"
+color = Color(0.83, 0.36, 0.33, 1)
+hp = 52.0
+radius = 31.0
+mass = 0.0
+respawn = 4.0
+ink = 7
+scrap = 4
+brain = SubResource("Brain")
