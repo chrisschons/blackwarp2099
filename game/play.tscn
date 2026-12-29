@@ -15,7 +15,7 @@
 [ext_resource type="Resource" uid="uid://dgbmsiq3d10rh" path="res://content/weapons/shards.tres" id="shards_weapon"]
 [ext_resource type="Script" uid="uid://d23aq0y6p547s" path="res://game/primary_slot.gd" id="slot"]
 [ext_resource type="Script" uid="uid://i7cfg2udos10" path="res://game/special_slot.gd" id="special_slot"]
-[ext_resource type="Resource" uid="uid://6gll0hy6pixo" path="res://content/heavies/swipe.tres" id="swipe"]
+[ext_resource type="Resource" uid="uid://d3ajal2e5gq62" path="res://content/heavies/punch.tres" id="punch"]
 [ext_resource type="Texture2D" uid="uid://5cmenelxw5kp" path="res://img/player.png" id="tex"]
 
 [sub_resource type="CircleShape2D" id="player_shape"]
@@ -86,7 +86,7 @@ weapons = Array[ExtResource("5_q0y2x")]([ExtResource("shards_weapon")])
 
 [node name="HeavySlot" type="Node2D" parent="Player" unique_id=736622260]
 script = ExtResource("heavy_slot")
-heavy = ExtResource("swipe")
+heavy = ExtResource("punch")
 
 [node name="Bullets" type="Node2D" parent="." unique_id=923464651 groups=["glow"]]
 script = ExtResource("bullets")

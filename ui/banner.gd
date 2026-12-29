@@ -27,6 +27,9 @@ func _ready() -> void:
 		var r: RelicDef = RelicDef.find(id)
 		_label.text = "RELIC: %s" % (r.name if r != null else String(id)).to_upper()
 		_t = SHOW)
+	Events.combo_found.connect(func(c: HeavyDef) -> void:
+		_label.text = "NEW COMBO: %s" % c.name.to_upper()
+		_t = SHOW)
 	Events.room_cleared.connect(func() -> void:
 		_label.text = "CLEAR"
 		_t = SHOW)

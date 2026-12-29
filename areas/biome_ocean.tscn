@@ -19,6 +19,8 @@
 [ext_resource type="Script" uid="uid://carst0kb6fqq1" path="res://areas/pieces/exit.gd" id="18_glx7m"]
 [ext_resource type="Script" uid="uid://ciyo04yt4iduh" path="res://areas/pieces/water_backdrop.gd" id="20_wbd"]
 [ext_resource type="Script" uid="uid://ch3nju47n1byx" path="res://areas/pieces/far_sea.gd" id="21_fsea"]
+[ext_resource type="Script" uid="uid://btx58bcleq6ga" path="res://areas/pieces/combo_find.gd" id="combo_find"]
+[ext_resource type="Resource" path="res://content/combos/shockwave.tres" id="combo_shockwave"]
 
 [sub_resource type="Gradient" id="Gradient_haze"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -250,6 +252,11 @@ z_index = 201
 script = ExtResource("4_hmkgt")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Combo_shockwave" type="Node2D" parent="Pieces"]
+position = Vector2(3300, 400)
+script = ExtResource("combo_find")
+combo = ExtResource("combo_shockwave")
 
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=2118280135]
 position = Vector2(200.00003, 360.56378)

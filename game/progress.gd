@@ -19,6 +19,8 @@ var scrap: int = 0
 ## Weapon and relic ids (their .tres file names).
 var unlocked_weapons: Array[String] = []
 var unlocked_relics: Array[String] = []
+## The punch combos found while exploring (content/combos, their .tres file names).
+var unlocked_combos: Array[String] = []
 var keyholes: Array[String] = []
 ## The room you're in and the entrance you came in by (a new game: empty).
 var room: String = ""
@@ -85,6 +87,7 @@ func reset() -> void:
 	scrap = 0
 	unlocked_weapons = START_WEAPONS.duplicate()
 	unlocked_relics = []
+	unlocked_combos = []
 	keyholes = []
 	room = ""
 	at = ""
@@ -162,6 +165,7 @@ func to_dict() -> Dictionary:
 		"scrap": scrap,
 		"unlocked_weapons": unlocked_weapons,
 		"unlocked_relics": unlocked_relics,
+		"unlocked_combos": unlocked_combos,
 		"keyholes": keyholes,
 		"room": room,
 		"at": at,
@@ -181,6 +185,7 @@ func from_dict(d: Dictionary) -> void:
 	scrap = int(d.get("scrap", 0))
 	unlocked_weapons = _strings(d.get("unlocked_weapons", START_WEAPONS))
 	unlocked_relics = _strings(d.get("unlocked_relics", []))
+	unlocked_combos = _strings(d.get("unlocked_combos", []))
 	keyholes = _strings(d.get("keyholes", []))
 	room = str(d.get("room", ""))
 	at = str(d.get("at", ""))

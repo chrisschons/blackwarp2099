@@ -54,7 +54,8 @@ func draw(canvas: Node2D, slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	c.a = 1.0 - k * 0.8
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2(slot.player.face, 1.0))
 	var mid: float = 0.9 - k * 2.4
-	for i: int in 2:  # a tall crescent, low-front up overhead
-		draw_ellipse_arc(canvas, Vector2(18, -30), Vector2(50.0 + i * 14.0, 85.0 + i * 14.0), mid - 0.7, mid + 0.5,
+	var big: Vector2 = Vector2(reach / 100.0, up / 150.0)
+	for i: int in 2:  # a tall crescent, low-front up overhead, as big as its box
+		draw_ellipse_arc(canvas, Vector2(18, -30) * big, Vector2(50.0 + i * 14.0, 85.0 + i * 14.0) * big, mid - 0.7, mid + 0.5,
 			c, (9.0 - 6.0 * k) * 2.0)
 	canvas.draw_set_transform(Vector2.ZERO)

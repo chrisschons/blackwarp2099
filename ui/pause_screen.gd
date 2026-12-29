@@ -17,6 +17,7 @@ var _weapon_counts: Dictionary = {}  ## path → { "n": Label, "less": Button, "
 var _relic_counts: Dictionary = {}  ## relic id → Label
 var _heavy: OptionButton
 var _heavy_paths: Array[String] = []
+var _combos: Dictionary[String, CheckBox] = {}  ## combo id → its box
 var _level: Label
 var _hp: Label
 var _where: Label
@@ -95,6 +96,8 @@ func _refresh() -> void:
 		l.text = str(n)
 		(l.get_parent() as Control).modulate = Color.WHITE if n > 0 else Color(1, 1, 1, 0.55)
 	_heavy.select(_heavy_paths.find(Run.heavy.resource_path) if Run.heavy != null else -1)
+	for id: String in _combos:
+		_combos[id].set_pressed_no_signal(id in Progress.unlocked_combos)
 	var p: Player = _player()
 	_level.text = str(Progress.level)
 	_hp.text = "%d / %d" % [p.hp, p.max_hp] if p != null else "-"
@@ -116,6 +119,12 @@ func _set_copies(path: String, n: int) -> void:
 	if n > 0 or Run.slots_for(w).size() > 1:  # keep at least one primary and one special
 		Run.set_copies(w, n)
 	_refresh()
+
+
+func _set_combo(id: String, on: bool) -> void:
+	Progress.unlocked_combos.erase(id)
+	if on:
+		Progress.unlocked_combos.append(id)
 
 
 func _add_relic(id: StringName, by: int) -> void:
@@ -283,6 +292,14 @@ func _build_loadout(box: VBoxContainer) -> void:
 		Run.heavy = load(_heavy_paths[i])
 		Run.changed.emit())
 	box.add_child(_heavy)
+	_sub(box, "Punch combos found")
+	for c: HeavyDef in (load(HEAVIES_DIR + "/punch.tres") as HeavyDef).chain:
+		var cb: CheckBox = CheckBox.new()
+		cb.text = c.name
+		cb.tooltip_text = c.caption
+		cb.toggled.connect(func(on: bool) -> void: _set_combo(c.id(), on))
+		box.add_child(cb)
+		_combos[c.id()] = cb
 	var paths: Array[String] = _tres_in(WEAPONS_DIR)
 	for slot: int in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
 		_sub(box, "Primaries (max %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY

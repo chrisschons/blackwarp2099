@@ -23,6 +23,8 @@
 [ext_resource type="Resource" uid="uid://bqwk6tlryea5j" path="res://content/effects/fall-spray.tres" id="19_b1fr6"]
 [ext_resource type="PackedScene" uid="uid://cprty5ilbrbfg" path="res://areas/terrain/float_rock_001.tscn" id="20_qyowe"]
 [ext_resource type="PackedScene" uid="uid://b4g0h3dl6wnx8" path="res://areas/terrain/float_rock_005.tscn" id="21_r03sh"]
+[ext_resource type="Script" uid="uid://btx58bcleq6ga" path="res://areas/pieces/combo_find.gd" id="combo_find"]
+[ext_resource type="Resource" path="res://content/combos/swipe.tres" id="combo_swipe"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_dfu6i")
@@ -222,6 +224,11 @@ z_index = 201
 script = ExtResource("4_2ho67")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Combo_swipe" type="Node2D" parent="Pieces"]
+position = Vector2(3000, 900)
+script = ExtResource("combo_find")
+combo = ExtResource("combo_swipe")
 
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=195071818]
 position = Vector2(383, 1618)

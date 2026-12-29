@@ -23,6 +23,8 @@
 [ext_resource type="Texture2D" uid="uid://dt3eb8bpguvcu" path="res://img/shrine-6.png" id="19_tfuhf"]
 [ext_resource type="Texture2D" uid="uid://cs5w5b7n3fah0" path="res://img/placeholders/scene-decor_0020_Layer-23.png" id="20_36ipw"]
 [ext_resource type="Texture2D" uid="uid://d7qaiw7ocl2m" path="res://img/placeholders/exec-06194f32-f3d7-4f96-9cab-aa4a23d8221e.png" id="30_i38hf"]
+[ext_resource type="Script" uid="uid://btx58bcleq6ga" path="res://areas/pieces/combo_find.gd" id="combo_find"]
+[ext_resource type="Resource" path="res://content/combos/long_swipe.tres" id="combo_long_swipe"]
 
 [sub_resource type="Resource" id="Resource_1ajlw"]
 script = ExtResource("2_nhr6r")
@@ -267,6 +269,11 @@ script = ExtResource("10_0qqgd")
 metadata/_edit_use_anchors_ = true
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Combo_long_swipe" type="Node2D" parent="Pieces"]
+position = Vector2(400, 420)
+script = ExtResource("combo_find")
+combo = ExtResource("combo_long_swipe")
 
 [node name="Entrance_from_wave" type="Node2D" parent="Pieces" unique_id=1731042636]
 position = Vector2(3300, 1200)

@@ -545,7 +545,7 @@ position = Vector2(5910, 540)
 script = ExtResource("step")
 goal = 2
 title = "Smash the shield"
-text = "Shots bounce off a shield. Get close and press {heavy} to smash it. That also cuts shots out of the air, and holding it blocks."
+text = "Shots bounce off a shield. Get close and punch it with {heavy} to smash it, then keep tapping. A punch also knocks shots back, and holding it blocks."
 count = 1
 gate = NodePath("../../Pieces/Gate4")
 

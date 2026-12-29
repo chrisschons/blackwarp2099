@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HeavyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/heavies/long_swipe.gd" id="1_behaviour"]
+[ext_resource type="Script" path="res://defs/heavy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_strike"]
+script = ExtResource("1_behaviour")
+reach = 280.0
+half_height = 75.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Long swipe"
+color = Color(1, 0.7019608, 0.8117647, 1)
+behaviour = SubResource("Resource_strike")
+cooldown = 0.3
+damage = 8.0
+knock = 320.0
+shake = 4.0
+hitstop = 0.045
+proc = 1.5
+caption = "A flat sweep that reaches twice as far as a punch."

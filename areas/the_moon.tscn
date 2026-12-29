@@ -19,6 +19,8 @@
 [ext_resource type="Script" uid="uid://d2w5fbe1mkgij" path="res://defs/eye_iris.gd" id="16_2bhs0"]
 [ext_resource type="Script" uid="uid://dapcdwyuj4rik" path="res://defs/eye_def.gd" id="17_huq0m"]
 [ext_resource type="Script" uid="uid://jubnqqo6064j" path="res://defs/enemy_def.gd" id="18_hhfme"]
+[ext_resource type="Script" uid="uid://btx58bcleq6ga" path="res://areas/pieces/combo_find.gd" id="combo_find"]
+[ext_resource type="Resource" path="res://content/combos/uppercut.tres" id="combo_uppercut"]
 
 [sub_resource type="Resource" id="Resource_idf1s"]
 script = ExtResource("2_dhlwq")
@@ -356,6 +358,11 @@ z_index = 201
 script = ExtResource("4_ae6m0")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=1374256788]
+
+[node name="Combo_uppercut" type="Node2D" parent="Pieces"]
+position = Vector2(400, 2000)
+script = ExtResource("combo_find")
+combo = ExtResource("combo_uppercut")
 
 [node name="Entrance_start" type="Node2D" parent="Pieces" unique_id=1548355729]
 position = Vector2(1812.9999, 2171.7446)

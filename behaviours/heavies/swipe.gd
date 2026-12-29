@@ -51,6 +51,6 @@ func draw(canvas: Node2D, slot: HeavySlot, h: HeavyDef, st: Dictionary) -> void:
 	c.a = 1.0 - k * 0.7
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2(slot.player.face, -1.0 if st.get("flip", false) else 1.0))
 	var mid: float = -1.3 + k * 1.8
-	for i: int in 3:  # three claw marks
-		canvas.draw_arc(Vector2.ZERO, 58.0 + i * 16.0, mid - 0.55, mid + 0.55, 16, c, (8.0 - 5.0 * k) * 2.0, true)
+	for i: int in 3:  # three claw marks, out to its reach
+		canvas.draw_arc(Vector2.ZERO, (58.0 + i * 16.0) * reach / 105.0, mid - 0.55, mid + 0.55, 16, c, (8.0 - 5.0 * k) * 2.0, true)
 	canvas.draw_set_transform(Vector2.ZERO)

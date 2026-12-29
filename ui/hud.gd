@@ -98,7 +98,7 @@ func _draw_hud() -> void:
 			_canvas.draw_rect(r, INK, false, 1.0)
 		y += 18.0
 	if p.heavy != null and p.heavy.def() != null:
-		_row(y, "HEAVY", p.heavy.def().name)
+		_combo(_row(y, "HEAVY", p.heavy.def().name) + 10.0, y, p.heavy)
 		y += 18.0
 	# The super's meter, with its name (SuperRecipe); "R" when it's ready. (A Surge drains it.)
 	var super_name: String = SuperRecipe.held().title()
@@ -192,6 +192,17 @@ func _boss_bars(p: Player) -> void:
 func _row(y: float, label: String, names: String) -> float:
 	_text(Vector2(X, y + 10), label, LABEL)
 	return _text(Vector2(X + 66, y + 10), names, PAPER)
+
+
+## The combo found so far, a box a strike in its colour: lit as far as you've got.
+func _combo(x: float, y: float, slot: HeavySlot) -> void:
+	var all: Array[HeavyDef] = slot.moves()
+	if all.size() <= slot.def().chain_after:  # nothing found yet
+		return
+	for i: int in all.size():
+		var r: Rect2 = Rect2(x + i * 13.0, y + 1.0, 10.0, 11.0)
+		_canvas.draw_rect(r, all[i].color if i < slot.step else Color(all[i].color, 0.25))
+		_canvas.draw_rect(r, INK, false, 1.0)
 
 
 func _names(ws: Array[WeaponDef]) -> String:
