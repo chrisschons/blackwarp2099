@@ -140,7 +140,7 @@ func _fight() -> void:
 	DungeonLayout.shuffle(at, DungeonLayout.stream(DungeonRun.layout.run_seed, "spots:%d:%d" % [DungeonRun.room, DungeonRun.visit()]))
 	for i: int in lots.size():
 		for k: int in lots[i].pack:
-			_put(lots[i].enemy, _place(lots[i], at[i % at.size()], k + lots[i].pack * (i / at.size())))
+			_put(lots[i].enemy, place(_area.solids, lots[i], at[i % at.size()], k + lots[i].pack * (i / at.size())))
 	_waves = WaveSpawner.new()
 	_waves.wave = DungeonFill.wave(DungeonRun.def, DungeonRun.layout.rooms[DungeonRun.room].def, DungeonFill.cast(DungeonRun.def, DungeonRun.layout, DungeonRun.room, DungeonRun.visit(), DungeonRun.number, danger), DungeonRun.number, danger)
 	_waves.in_view = true
@@ -177,20 +177,21 @@ func _free() -> void:
 	_doors(false)
 
 
-func _place(foe: DungeonFoe, at: Vector2, k: int) -> Vector2:
+## Where the k-th of a lot goes, near `at`: in the air, on the nearest terrain or on the ground.
+static func place(solids: Solids, foe: DungeonFoe, at: Vector2, k: int) -> Vector2:
 	var r: float = foe.enemy.radius
 	if foe.where == DungeonFoe.Where.SURFACE:
-		var edge: Dictionary = _area.solids.nearest_edge(at + Vector2(k * APART, 0.0), 900.0)
+		var edge: Dictionary = solids.nearest_edge(at + Vector2(k * APART, 0.0), 900.0)
 		if not edge.is_empty():
-			var p: Dictionary = _area.solids.edge_point(edge)
+			var p: Dictionary = solids.edge_point(edge)
 			return (p.point as Vector2) + (p.normal as Vector2) * r * 0.8
 	if foe.where == DungeonFoe.Where.GROUND:
-		var from: Vector2 = _area.solids.push_out(at + Vector2(k * APART, 0.0), r)
-		var y: float = FoeKit.floor_y(_area.solids, from, 1500.0)
+		var from: Vector2 = solids.push_out(at + Vector2(k * APART, 0.0), r)
+		var y: float = FoeKit.floor_y(solids, from, 1500.0)
 		return Vector2(from.x, y - r) if not is_nan(y) else from
 	if k == 0:
-		return _area.solids.push_out(at, r)
-	return _area.solids.push_out(at + Vector2.from_angle(k * 2.4) * APART * sqrt(float(k)), r)
+		return solids.push_out(at, r)
+	return solids.push_out(at + Vector2.from_angle(k * 2.4) * APART * sqrt(float(k)), r)
 
 
 func _put(def: EnemyDef, at: Vector2, health: float = 1.0) -> Enemy:
@@ -434,13 +435,13 @@ func _draw_hud() -> void:
 	var status: String = _status()
 	var w: float = _hud.size.x
 	# (on one line: the HUD's banners come in just under it)
-	_text("DUNGEON %d%s" % [DungeonRun.number, "  ·  " + status if status != "" else ""], Vector2(w / 2.0, 34.0), 18, Color("#ece4d0"))
+	label(_hud, "DUNGEON %d%s" % [DungeonRun.number, "  ·  " + status if status != "" else ""], Vector2(w / 2.0, 34.0), 18, Color("#ece4d0"))
 	if _title > 0.0:
-		_text("DUNGEON %d" % DungeonRun.number, Vector2(w / 2.0, _hud.size.y * 0.3), 64, Color(Color("#ece4d0"), minf(1.0, _title / 0.6)))
+		label(_hud, "DUNGEON %d" % DungeonRun.number, Vector2(w / 2.0, _hud.size.y * 0.3), 64, Color(Color("#ece4d0"), minf(1.0, _title / 0.6)))
 	if not _fighting:
 		if _summons_left():
 			for o: DungeonOffer in _offers:
-				_point_at(o.global_position, o.weapon.main_color())
+				point_at(_hud, o.global_position, o.weapon.main_color())
 		return
 	if not _waves.all_clear:
 		return
@@ -448,24 +449,25 @@ func _draw_hud() -> void:
 	if left.size() > POINT_AT:
 		return
 	for e: Enemy in left:
-		_point_at(e.global_position, e.def.color)
+		point_at(_hud, e.global_position, e.def.color)
 
 
 ## An arrow at the screen's edge toward `at`, while it's off screen.
-func _point_at(at: Vector2, color: Color) -> void:
-	var mark: Dictionary = WaveSpawner.edge_mark(get_viewport().get_canvas_transform() * at, _hud.size, 26.0)
+static func point_at(hud: Control, at: Vector2, color: Color) -> void:
+	var mark: Dictionary = WaveSpawner.edge_mark(hud.get_viewport().get_canvas_transform() * at, hud.size, 26.0)
 	if mark.is_empty():
 		return
 	var out: Vector2 = mark.out
 	var tip: PackedVector2Array = [mark.at + out * 14.0, mark.at - out * 8.0 + mark.along * 13.0,
 		mark.at - out * 8.0 - mark.along * 13.0]
-	_hud.draw_colored_polygon(tip, color)
+	hud.draw_colored_polygon(tip, color)
 	tip.append(tip[0])
-	_hud.draw_polyline(tip, Fx.INK, 3.0)
+	hud.draw_polyline(tip, Fx.INK, 3.0)
 
 
-func _text(line: String, at: Vector2, size: int, color: Color) -> void:
+## A centred line with an outline, on a HUD.
+static func label(hud: Control, line: String, at: Vector2, size: int, color: Color) -> void:
 	var font: Font = ThemeDB.fallback_font
 	at.x -= font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2.0
-	_hud.draw_string_outline(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(5, size / 6), Color(Fx.INK, color.a))
-	_hud.draw_string(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+	hud.draw_string_outline(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(5, size / 6), Color(Fx.INK, color.a))
+	hud.draw_string(font, at, line, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)

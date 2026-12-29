@@ -3187,3 +3187,12 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - A dungeon run saved before this keeps the Swipe; start a new one.
 - **Found on the way, not changed:** `rail`, where a new game starts, has no exit, and in `rail` and `down` the Play node is offset, so you're drawn away from where you are (499 px and 995 px). No combos are hidden there for that reason.
 - **Next:** the summon organization pass.
+
+## Enemy test scene (2026-12-29)
+
+- **Every kind of enemy, a batch at a time, and you can't die.** Open `tools/enemy_test/enemy_test.tscn` and press F6. Kill a batch and the next kind comes; after the last (41 kinds) it starts again.
+- **Keys:** N next kind, B back, H straight to the mid-size ones, P for weapons and relics (Respawn there starts the same kind again).
+- Order: small to big by their cost in `content/dungeon.tres`, then the bosses one at a time. New files in `content/enemies/` join by themselves. Batch size: `budget` on the scene's root.
+- What a broken one leaves counts too: a batch isn't over until the pieces and broods are dead. No ink or scrap drops, so your real level stays as it is.
+- **Fixed on the way:** when an enemy wearing an effect (the Taken drifter) died for good, every effect in the area stopped moving from then on (`game/fx.gd`).
+- **Try:** H, then each mid-size one. Are two at a time right?

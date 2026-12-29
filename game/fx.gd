@@ -591,8 +591,9 @@ func _screen_shader(L: EffectLayer) -> void:
 
 # ---------------- every step ----------------
 
-static func _gone(h: Node2D) -> bool:
-	if not is_instance_valid(h) or not h.is_inside_tree():
+## (Untyped: a freed node can't be put in a typed variable, and the error would stop every effect.)
+static func _gone(h: Variant) -> bool:
+	if not is_instance_valid(h) or not (h as Node2D).is_inside_tree():
 		return true
 	return h is Enemy and not (h as Enemy).alive()
 
@@ -630,12 +631,12 @@ func step(delta: float) -> void:
 		_lit_under_node.material = lm
 	for inst: Dictionary in _live:
 		var def: EffectDef = inst.def
-		var h: Node2D = inst.host
-		if h != null:
-			if _gone(h):
+		if typeof(inst.host) == TYPE_OBJECT:  # (a freed one equals null, but still has to stop)
+			if _gone(inst.host):
 				inst.stopped = true
 				inst.host = null
 			else:
+				var h: Node2D = inst.host
 				var now: Vector2 = h.global_position
 				if inst.prev != null:
 					var v: Vector2 = (now - (inst.prev as Vector2)) / maxf(delta, 0.0001)
