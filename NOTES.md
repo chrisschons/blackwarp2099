@@ -3259,3 +3259,12 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Code:** the melee is now `beast` throughout (`BeastDef`, `BeastSlot`, `content/beasts/`, the `beast` input, `beast_*` sounds). Fast and Heavy keep `primary` and `special` in code, so `heavy` never means two things. A hit that breaks shields is `HitSource.breaks_shields` (was `heavy`).
 - Saves from before the change still load. Notes above this one, and the plans, use the old names.
 - **Try:** the tutorial (its wording is new), then a dungeon fight for the offers and the swap screen.
+
+## Ripper (2026-12-29)
+
+- **A new attack for the charge slot.** It claws the air open at the nearest enemies: a cut, then a tear that stays open and hurts whatever touches it. One rip per charge, shared among the enemies in reach; more on the same enemy land as claw marks. With nothing in reach it rips in front of you.
+- **More charge:** longer rips, a harder cut, and tears that stay open longer (2.5 s to 4 s). Tears stay where they were made and add up. At most 24 are open; past that the oldest closes.
+- **Numbers:** `content/weapons/ripper.tres` (its Behaviour). Code: `behaviours/specials/ripper.gd`, `game/rip_tear.gd` (the tear), `fx/rip.gdshader` (its look).
+- **Measured** on one dummy that stands still, let go as often as it can: about 107 damage a second at 7 charges (Bomb 107, Tentacles 28), 47 at three (Bomb 36), 13 on a tap (Bomb 18). Enemies that move out of the tears take less.
+- **Dungeons offer it** like the others. It counts toward the super's level, but has no super of its own yet (`plans/super-attacks.md`).
+- **Try:** P, pick Ripper, then hold and let go near a group. Do the tears last long enough to matter against fast enemies? Should they also slow or hold what's in them?

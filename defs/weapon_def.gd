@@ -11,7 +11,7 @@ enum Throw { LOB, FORWARD }
 ## (its split count and ground run grow with them).
 enum ChargesAs { VOLLEY, ONE_SHOT }
 ## What kind of summon a special is: a super is made from these (SuperRecipe).
-enum Family { NONE, BOMB, DRILL, MISSILE, TENTACLE, SHARD, QUAKE }
+enum Family { NONE, BOMB, DRILL, MISSILE, TENTACLE, SHARD, QUAKE, TEAR }
 
 @export var name: String = ""
 @export var slot: Slot = Slot.PRIMARY:
