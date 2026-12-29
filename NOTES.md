@@ -3207,3 +3207,15 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Moth Queen:** curtains of scales with a gap, swoops that leave scales hanging, and a gale that pushes you.
 - They share `BossBrain` (`behaviours/enemies/boss_brain.gd`): one attack at a time, shorter rests below half health. Numbers are in `content/enemies/<id>.tres`. They aren't in dungeon runs yet.
 - **Try:** each to the end. Which ones stay? Is the health right with a real loadout?
+
+## Enemy fixes from Chris's notes (2026-12-29)
+
+- **Enemy attacks use plain dots and rings only:** the halftone dust and melting smoke are gone from the Burrower, Lancer and Strider. A test keeps shader effects out of `behaviours/enemies/`.
+- **Every enemy shot has a dark edge** (`Bullets.FOE_RIM`, 3 px), outside its own outline if it has one. Your own shots are as they were.
+- **Warden:** in the test scene one comes with a Bulwark, two Orbiters and three Chasers (`COMPANY` in `enemy_test.gd`). Dungeon rooms already mix it with other kinds.
+- **Kiln:** shut, no shot, blast, status or super gets in. Punches (any heavy) crack the shell, open or shut; the third breaks it for good (`shell`).
+- **Discus:** its shield breaks after damage worth half its owner's health (`disc_health`), in its hand or in the air; it cracks and reddens on the way. A heavy still smashes it at once. Then it's furious: 2.4 times as fast, one dash after another, a fan of shots after each.
+- **Strider (the walker):** takes 35% of the damage while it's up (`armour_takes`). Its glowing leg joints are the weak spot: enough hits (`joint_health`; the white arc fills) drop it for 4 s (`stun`), and then everything hurts it in full.
+- **The Taken drifter is gone.** Its effect (`content/effects/taken.tres`) stays.
+- **New:** `EnemyPart` (`game/enemy_part.gd`), a piece of an enemy that's hit apart from its body, and `Enemy.is_foe()`.
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6. Is the Strider too tough without its joints? Is the angry Discus fair?
