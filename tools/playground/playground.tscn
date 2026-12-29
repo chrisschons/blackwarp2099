@@ -17,7 +17,6 @@
 [ext_resource type="Texture2D" path="res://img/player.png" id="tex"]
 [ext_resource type="Resource" path="res://content/weapons/crystals.tres" id="crystals"]
 [ext_resource type="Script" path="res://game/enemy.gd" id="enemy"]
-[ext_resource type="Resource" path="res://content/enemies/taken-drifter.tres" id="taken_drifter"]
 [ext_resource type="Script" path="res://tools/playground/wanderer.gd" id="wanderer"]
 [ext_resource type="Script" path="res://areas/pieces/aura.gd" id="aura"]
 [ext_resource type="Resource" path="res://content/effects/spirit.tres" id="spirit"]
@@ -208,11 +207,6 @@ script = ExtResource("aura")
 effect = ExtResource("spirit")
 
 [node name="Enemies" type="Node2D" parent="."]
-
-[node name="TakenDrifter" type="Node2D" parent="Enemies"]
-position = Vector2(1760, 900)
-script = ExtResource("enemy")
-def = ExtResource("taken_drifter")
 
 [node name="Player" type="CharacterBody2D" parent="."]
 position = Vector2(1500, 1000)

@@ -22,7 +22,7 @@ func test_has_every_kind_once() -> void:
 		assert_int(files.count(f.enemy.resource_path.get_file().get_basename())).is_equal(1)
 	for id: String in ["weaver", "toller", "kiln", "discus", "midboss", "eye_boss", "watcher", "drifter"]:
 		assert_int(files.count(id)).override_failure_message(id).is_equal(1)
-	for id: String in ["dummy", "bigdummy", "splitter-small", "wyrmling"]:
+	for id: String in ["dummy", "bigdummy", "splitter-small", "wyrmling", "taken-drifter"]:
 		assert_int(files.count(id)).override_failure_message(id).is_equal(0)
 
 
@@ -33,7 +33,7 @@ func test_every_batch_arrives_dies_and_brings_the_next() -> void:
 	for i: int in t.kinds.size():
 		var what: String = t.title(i)
 		assert_int(t.at).override_failure_message(what).is_equal(i)
-		assert_int(t.alive().size()).override_failure_message(what).is_equal(t.batch_size(t.kinds[i]))
+		assert_int(t.alive().size()).override_failure_message(what).is_equal(t.batch_size(t.kinds[i]) + EnemyTest.company(t.kinds[i]).size())
 		for e: Enemy in t.alive():
 			assert_bool(Rect2(Vector2.ZERO, t._area.size).has_point(e.position)).override_failure_message(what).is_true()
 			assert_bool(t._area.solids.has_point(e.position)).override_failure_message("%s is in the terrain" % what).is_false()
@@ -52,11 +52,21 @@ func test_every_batch_arrives_dies_and_brings_the_next() -> void:
 	assert_dict(now).is_equal(was)
 
 
+func test_a_warden_has_someone_to_shield() -> void:
+	var t: EnemyTest = _open()
+	t.go(t.kinds.find_custom(func(f: DungeonFoe) -> bool: return f.enemy.brain is WardenBrain))
+	for i: int in 240:  # (they arrive, and it finds them)
+		await get_tree().physics_frame
+		if t.alive().any(func(e: Enemy) -> bool: return e.ward > 0.0):
+			return
+	fail("it shields nobody")
+
+
 func test_effects_go_on_when_one_wearing_an_effect_is_freed() -> void:
 	var t: EnemyTest = _open()
 	var worn: Node2D = Node2D.new()
 	t.add_child(worn)
-	var inst: Dictionary = Combat.current.fx.play(load("res://content/enemies/taken-drifter.tres").aura, { "host": worn })
+	var inst: Dictionary = Combat.current.fx.play(EffectDef.find(&"taken"), { "host": worn })
 	worn.free()
 	Combat.current.fx.step(0.01)
 	assert_bool(inst.stopped).is_true()
