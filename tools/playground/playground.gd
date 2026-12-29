@@ -2,7 +2,7 @@ class_name Playground
 extends Area
 ## The weapon playground: the player sits in the middle firing its loadout; click to place enemies
 ## or put statuses on them. The left panel picks one weapon quickly; the Loadout panel on the right
-## picks the heavy, any primaries and specials together, and relics with how many copies. When a weapon's
+## picks the Beast attack, any primaries and specials together, and relics with how many copies. When a weapon's
 ## .tres (or a projectile .tres it links to) is saved, it reloads within half a second, so
 ## inspector changes show while it keeps firing. Run it with F6.
 
@@ -36,7 +36,7 @@ var _pick: OptionButton
 @onready var player: Player = $Player
 @onready var primary: PrimarySlot = $Player/PrimarySlot
 @onready var special: SpecialSlot = $Player/SpecialSlot
-@onready var heavy: HeavySlot = $Player/HeavySlot
+@onready var beast: BeastSlot = $Player/BeastSlot
 @onready var enemies: Node2D = $Enemies
 @onready var trajectory: Node2D = $Trajectory
 
@@ -298,18 +298,18 @@ func _build_loadout() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
 
-	_header(box, "Heavy (L)")
-	var heavies: OptionButton = OptionButton.new()
-	var heavy_paths: Array[String] = HeavyDef.paths()
-	for path: String in heavy_paths:
-		heavies.add_item((load(path) as HeavyDef).name)
-	heavies.select(heavy_paths.find(heavy.heavy.resource_path) if heavy.heavy != null else -1)
-	heavies.item_selected.connect(func(i: int) -> void: heavy.heavy = load(heavy_paths[i]))
-	box.add_child(heavies)
+	_header(box, "Beast (L)")
+	var beasts: OptionButton = OptionButton.new()
+	var beast_paths: Array[String] = BeastDef.paths()
+	for path: String in beast_paths:
+		beasts.add_item((load(path) as BeastDef).name)
+	beasts.select(beast_paths.find(beast.beast.resource_path) if beast.beast != null else -1)
+	beasts.item_selected.connect(func(i: int) -> void: beast.beast = load(beast_paths[i]))
+	box.add_child(beasts)
 
 	for slot: int in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
-		_header(box, "Primaries (up to %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY
-			else "Specials (up to %d)" % Tune.specials_max)
+		_header(box, "Fast (up to %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY
+			else "Heavy (up to %d)" % Tune.specials_max)
 		for path: String in _weapon_paths:
 			var w: WeaponDef = load(path)
 			if w.slot != slot:

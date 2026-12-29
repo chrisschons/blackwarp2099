@@ -1,7 +1,7 @@
 @tool
 class_name WeaponDef
 extends Resource
-## A primary or a special. What it fires lives in `on_fire`; the slot does the timing.
+## A primary (shown as Fast) or a special (shown as Heavy). The melee, Beast, is a BeastDef. What it fires lives in `on_fire`; the slot does the timing.
 
 enum Slot { PRIMARY, SPECIAL }
 enum Pattern { FAN, SCATTER }

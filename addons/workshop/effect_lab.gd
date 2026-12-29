@@ -262,7 +262,7 @@ func _build_settings() -> void:
 	_label_to(r, "  As:")
 	_button(r, "Hit", "enemies", func() -> void: _preset({ "power": 1.0, "count": -1.0, "dir": 180.0, "radius": -1.0, "moving": false }))
 	_button(r, "Muzzle", "weapons", func() -> void: _preset({ "power": 0.6, "count": -1.0, "dir": 0.0, "radius": -1.0, "moving": false }))
-	_button(r, "Blast", "heavies", func() -> void: _preset({ "power": 1.5, "count": -1.0, "dir": 0.0, "radius": 80.0, "moving": false }))
+	_button(r, "Blast", "beasts", func() -> void: _preset({ "power": 1.5, "count": -1.0, "dir": 0.0, "radius": 80.0, "moving": false }))
 
 
 func _label_to(parent: Control, text: String) -> void:

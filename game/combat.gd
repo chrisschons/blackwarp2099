@@ -262,7 +262,7 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 		return
 	if e.def.brain != null:
 		dmg = e.def.brain.guard(e, dmg, n, source, status)
-	if e.ward > 0.0 and dmg > 0.0 and (source == null or not source.heavy):  # a Warden's shield on it
+	if e.ward > 0.0 and dmg > 0.0 and (source == null or not source.breaks_shields):  # a Warden's shield on it
 		dmg *= Enemy.WARD_TAKES
 		fx.sparks(e.position - n * e.def.radius, Enemy.WARD_COLOR, 1, 0.4)
 	if dmg <= 0.0:

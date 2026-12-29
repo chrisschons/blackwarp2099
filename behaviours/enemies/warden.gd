@@ -2,7 +2,7 @@
 class_name WardenBrain
 extends EnemyBrain
 ## Doesn't fight: it hangs back and shields the enemies near it (they take a fifth of the damage;
-## heavies go through). Lines show who it's shielding. It runs from you.
+## Beast attacks go through). Lines show who it's shielding. It runs from you.
 
 @export_range(0, 2000, 10, "suffix:px") var reach: float = 380.0
 @export_range(1, 20, 1) var most: int = 4

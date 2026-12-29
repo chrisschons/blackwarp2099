@@ -60,7 +60,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 				combat.terrain_hit(e.position, 60.0, 2.0, false, 10)
 				FoeKit.dirt(combat, e.position, e.state.normal, 14, 1.4)
 				combat.add_shake(5.0)
-				Sfx.play(&"heavy_shockwave", e.position)
+				Sfx.play(&"beast_shockwave", e.position)
 		&"out":
 			e.state.air += delta
 			e.vel.y += fall * delta

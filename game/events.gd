@@ -19,9 +19,9 @@ signal player_hurt
 ## The player's health hit 0.
 signal player_died
 ## A punch combo was found, for good (content/combos).
-signal combo_found(combo: HeavyDef)
-## The heavy struck.
-signal heavy(strike: StringName)
+signal combo_found(combo: BeastDef)
+## The Beast attack struck.
+signal beast(strike: StringName)
 ## The super's meter filled.
 signal surge_ready
 ## Surge began / ended (T2).

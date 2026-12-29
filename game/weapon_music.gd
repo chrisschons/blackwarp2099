@@ -1,8 +1,8 @@
 class_name WeaponMusic
 extends Node
 ## The music-based weapon sounds (PLAN.md MW), on while `Tune.music_weapons`. `Sfx.weapons`. Three
-## sounds whatever the loadout: ONE primary loop, ONE special charge-and-release, the heavy hit (the
-## last is just `Sfx.play(&"mw_heavy")`). All D minor, 120 BPM; one bar = 2 s.
+## sounds whatever the loadout: ONE primary loop, ONE special charge-and-release, the Beast hit (the
+## last is just `Sfx.play(&"mw_beast")`). All D minor, 120 BPM; one bar = 2 s.
 ##
 ## Primary: the slots call `primary()` every physics step; while any of them fires, one loop plays.
 ## Its step follows the fire-rate multiplier (`Tune.music_primary_steps`), Surge plays the Surge loop.

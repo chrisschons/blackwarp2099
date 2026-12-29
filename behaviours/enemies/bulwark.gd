@@ -2,7 +2,7 @@
 class_name BulwarkBrain
 extends EnemyBrain
 ## Carries a big shield in front and keeps turning it toward you, slowly enough to get round. Hits on
-## the shield do nothing (a heavy smashes it for good); its back is open. It lowers its gun over the
+## the shield do nothing (a Beast attack smashes it for good); its back is open. It lowers its gun over the
 ## shield and lets off fast bursts.
 
 @export_range(0, 10, 0.05, "suffix:rad/s") var turn: float = 1.5

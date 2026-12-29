@@ -301,7 +301,7 @@ func _build_room(id: StringName) -> void:
 	kind.add_item("Normal", Area.Category.NORMAL)
 	kind.add_item("Peaceful", Area.Category.PEACEFUL)
 	kind.select(kind.get_item_index(model.category_of(id)))
-	kind.tooltip_text = "Normal: everything goes.\nPeaceful: no shooting or specials (heavies are fine), and no enemies spawn."
+	kind.tooltip_text = "Normal: everything goes.\nPeaceful: no Fast or Heavy attacks (Beast is fine), and no enemies spawn."
 	kind.item_selected.connect(func(k: int) -> void:
 		model.checkpoint("Kind")
 		model.set_category(id, kind.get_item_id(k) as Area.Category)

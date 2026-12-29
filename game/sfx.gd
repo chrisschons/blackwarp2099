@@ -518,10 +518,10 @@ func _hook_events() -> void:
 			play(&"release_full"))
 	Events.boost_start.connect(func() -> void: play(&"boost"))
 	Events.relic_found.connect(func(_id: StringName) -> void: play(&"relic"))
-	Events.combo_found.connect(func(_c: HeavyDef) -> void: play(&"relic"))
+	Events.combo_found.connect(func(_c: BeastDef) -> void: play(&"relic"))
 	Events.player_hurt.connect(func() -> void: play(&"hurt"))
 	Events.player_died.connect(func() -> void: play(&"death"))
-	# (Events.heavy is silent on purpose: Chris found the strike's sound distracting. Hits, blocks and
+	# (Events.beast is silent on purpose: Chris found the strike's sound distracting. Hits, blocks and
 	# reflected shots still sound.)
 	Events.surge_ready.connect(func() -> void: play(&"surge_ready"))
 	Events.surge_start.connect(func() -> void: play(&"surge_start"))

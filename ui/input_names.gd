@@ -9,7 +9,7 @@ const PAD: Dictionary = { JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X
 const PAD_AXIS: Dictionary = { JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT" }
 const MOVES: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 ## The actions `all` names, besides moving ("move").
-const ACTIONS: Array[StringName] = [&"boost", &"flip", &"primary", &"special", &"heavy", &"surge", &"use", &"pause"]
+const ACTIONS: Array[StringName] = [&"boost", &"flip", &"primary", &"special", &"beast", &"surge", &"use", &"pause"]
 
 ## The last thing touched was a pad (Areas passes every input event to `note`).
 static var pad: bool = false

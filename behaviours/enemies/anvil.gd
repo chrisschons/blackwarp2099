@@ -3,7 +3,7 @@ class_name AnvilBrain
 extends EnemyBrain
 ## A lump of iron. It flies up over you and drops; where it lands, spikes run out along the ground both
 ## ways. Then it's stuck for a moment with its eye open, and anything hurts it. The rest of the time
-## only a heavy gets in, and that cracks it for good.
+## only a Beast attack gets in, and that cracks it for good.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
 ## Flies this high over you.
@@ -24,7 +24,7 @@ const STANDS: float = 0.55  ## how long each stays up
 
 
 func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, _status: bool) -> float:
-	if float(e.state.get("stuck", 0.0)) > 0.0 and (source == null or not source.heavy):
+	if float(e.state.get("stuck", 0.0)) > 0.0 and (source == null or not source.breaks_shields):
 		return dmg
 	return FoeKit.shielded(e, dmg, n, source, stun)
 
@@ -124,7 +124,7 @@ func _fall(e: Enemy, combat: Combat, delta: float) -> void:
 	combat.fx.sparks(at, e.def.color, 8, 1.4)
 	FoeKit.dirt(combat, at, Vector2.UP, 14, 1.4)
 	combat.add_shake(9.0)
-	Sfx.play(&"heavy_shockwave", at)
+	Sfx.play(&"beast_shockwave", at)
 
 
 ## The spikes that are up ([foot, seconds up]), and the two ends still running.

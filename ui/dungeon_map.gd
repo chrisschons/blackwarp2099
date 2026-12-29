@@ -77,7 +77,7 @@ func close() -> void:
 		return
 	_full.visible = false
 	Sfx.play(&"ui_close")
-	# Deferred, as when the talk box closes: pad B is also the heavy.
+	# Deferred, as when the talk box closes: pad B is also the Beast attack.
 	get_tree().set_deferred(&"paused", false)
 
 

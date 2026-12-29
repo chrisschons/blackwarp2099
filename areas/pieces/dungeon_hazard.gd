@@ -114,7 +114,7 @@ func _changed(combat: Combat) -> void:
 		HazardDef.Phase.WARN:
 			Sfx.play(&"enemy_tell", global_position, 0.7)
 		HazardDef.Phase.ACTIVE:
-			Sfx.play(&"heavy_shockwave" if def.kind != HazardDef.Kind.ARC else &"block", global_position)
+			Sfx.play(&"beast_shockwave" if def.kind != HazardDef.Kind.ARC else &"block", global_position)
 			combat.add_shake(10.0 if def.kind == HazardDef.Kind.ENGINE else 3.0)
 
 
@@ -208,7 +208,7 @@ func _step_spike(combat: Combat, delta: float) -> void:
 				combat.fx.play(EffectDef.find(&"debris"), { "at": floor_at - Vector2(0, 8), "dir": Vector2.UP, "power": 1.6, "count": 14 })
 				combat.fx.play(EffectDef.find(&"dust-cloud"), { "at": floor_at - Vector2(0, 8), "dir": Vector2.UP })
 				combat.add_shake(6.0)
-				Sfx.play(&"heavy_shockwave", floor_at)
+				Sfx.play(&"beast_shockwave", floor_at)
 				_spike = 3
 				_spike_t = 0.0
 		3:

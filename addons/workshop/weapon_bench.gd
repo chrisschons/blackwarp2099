@@ -193,7 +193,7 @@ func _build_loadout() -> void:
 	var head: Button = Button.new()
 	head.flat = true
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	head.text = "Loadout: heavy, carry with it, relics"
+	head.text = "Loadout: Beast, carry with it, relics"
 	head.add_theme_color_override(&"font_color", ACCENT)
 	add_child(head)
 	var box: VBoxContainer = VBoxContainer.new()
@@ -206,17 +206,17 @@ func _build_loadout() -> void:
 		(view.get(&"bench") as Dictionary)["fold_loadout"] = box.visible
 		view.call(&"save_bench"))
 	var r: HBoxContainer = _row(box)
-	_label(r, "Heavy (L)")
-	var heavies: Array = WorkshopLibrary.files_in("res://content/heavies", "tres")
-	_pick(r, _names(heavies), heavies.find(str(_opt("heavy", "res://content/heavies/punch.tres"))),
-		func(i: int) -> void: _put("heavy", heavies[i]))
-	# Three columns, Primary | Special | Relic: a third of the width each (stretch 1:1:1), never under CELL.
+	_label(r, "Beast (L)")
+	var beasts: Array = WorkshopLibrary.files_in("res://content/beasts", "tres")
+	_pick(r, _names(beasts), beasts.find(str(_opt("beast", "res://content/beasts/punch.tres"))),
+		func(i: int) -> void: _put("beast", beasts[i]))
+	# Three columns, Fast | Heavy | Relic: a third of the width each (stretch 1:1:1), never under CELL.
 	var cols: HBoxContainer = HBoxContainer.new()
 	cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_theme_constant_override(&"separation", 24)
 	box.add_child(cols)
 	var weapons: Array = WorkshopLibrary.files_in("res://content/weapons", "tres")
-	for slot: Array in [[WeaponDef.Slot.PRIMARY, "Primary"], [WeaponDef.Slot.SPECIAL, "Special"]]:
+	for slot: Array in [[WeaponDef.Slot.PRIMARY, "Fast"], [WeaponDef.Slot.SPECIAL, "Heavy"]]:
 		var col: VBoxContainer = _column(cols, slot[1])
 		for p: String in weapons:
 			var w: WeaponDef = load(p) as WeaponDef

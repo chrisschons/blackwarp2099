@@ -44,7 +44,7 @@ func _ready() -> void:
 	_bubble.draw.connect(_draw_prompt)
 	add_child(_bubble)
 	_talk = TalkBox.new()
-	# Deferred: the press that closed it (pad A is also special, B also heavy) mustn't reach the
+	# Deferred: the press that closed it (pad A is also special, B also beast) mustn't reach the
 	# room, which would otherwise unpause and read it as just pressed this same tick.
 	_talk.closed.connect(func() -> void: get_tree().set_deferred(&"paused", false))
 	add_child(_talk)

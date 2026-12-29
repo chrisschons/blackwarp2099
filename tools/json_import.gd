@@ -13,7 +13,7 @@ const WEAPONS: Array[String] = ["crystals", "bomb", "spread", "helix", "shotgun"
 const SPECIALS: Array[String] = ["shards", "missiles", "gjallarhorn", "drillspears", "quake", "tentacles"]
 const ENEMIES: Array[String] = ["dummy", "drifter", "swarmer", "turret", "chaser", "bigdummy", "darter", "orbiter",
 	"hopper", "crawler", "midboss"]
-const HEAVIES: Array[String] = ["punch", "swipe", "longswipe", "ram", "uppercut", "slam"]
+const BEASTS: Array[String] = ["punch", "swipe", "longswipe", "ram", "uppercut", "slam"]
 ## All 10 bomb types, each a special: the Bomb with its own blow (decision: all come across).
 const RELICS: Array[String] = ["tentacle", "zap", "ricochet", "orbit", "burst", "mines", "bees", "seekerdrills",
 	"inkspit", "teeth", "howl", "poison", "burning", "iced", "weaken", "inked", "confuse", "mug", "plating", "gauge",
@@ -28,7 +28,7 @@ const BOMB_BOUNCES: int = 2
 static func run() -> void:
 	import_weapons(WEAPONS)
 	import_enemies(ENEMIES)
-	import_heavies()
+	import_beasts()
 	import_bomb_types(BOMB_TYPES)
 	import_statuses()
 	import_relics()
@@ -63,7 +63,7 @@ static func import_relics() -> void:
 				"shoot": RelicDef.Trigger.ON_SHOOT, "ready": RelicDef.Trigger.READY,
 				"enemyNear": RelicDef.Trigger.ENEMY_NEAR, "always": RelicDef.Trigger.ALWAYS,
 				"fullCharge": RelicDef.Trigger.ON_FULL_CHARGE, "boost": RelicDef.Trigger.ON_BOOST,
-				"heavy": RelicDef.Trigger.ON_HEAVY, "surge": RelicDef.Trigger.ON_SURGE}.get(when.get("on"), RelicDef.Trigger.NONE)
+				"heavy": RelicDef.Trigger.ON_BEAST, "surge": RelicDef.Trigger.ON_SURGE}.get(when.get("on"), RelicDef.Trigger.NONE)
 		r.within = when.get("within", 0.0)
 		var stat: Dictionary = j.get("stat", {})
 		r.fire_rate = stat.get("fireRate", 0.0)
@@ -365,15 +365,15 @@ static func import_enemies(ids: Array[String]) -> void:
 		_save(_enemy(_read("entities/%s.json" % id)), "res://content/enemies/%s.tres" % id)
 
 
-static func import_heavies() -> void:
-	for id: String in HEAVIES:
-		_save(_heavy(id, _read("weapons/%s.json" % id)), "res://content/heavies/%s.tres" % id)
+static func import_beasts() -> void:
+	for id: String in BEASTS:
+		_save(_beast(id, _read("weapons/%s.json" % id)), "res://content/beasts/%s.tres" % id)
 
 
-## A heavy's strike numbers are under "params", its block under "hold.block". What every heavy
-## shares goes on the HeavyDef; the strike's shape numbers go on its behaviour.
-static func _heavy(id: String, j: Dictionary) -> HeavyDef:
-	var h: HeavyDef = HeavyDef.new()
+## A Beast attack's strike numbers are under "params", its block under "hold.block". What every Beast attack
+## shares goes on the BeastDef; the strike's shape numbers go on its behaviour.
+static func _beast(id: String, j: Dictionary) -> BeastDef:
+	var h: BeastDef = BeastDef.new()
 	var p: Dictionary = j.get("params", {})
 	var b: Dictionary = j.get("hold", {}).get("block", {})
 	h.name = j.get("name", id)
@@ -387,7 +387,7 @@ static func _heavy(id: String, j: Dictionary) -> HeavyDef:
 	h.block_slow = b.get("slow", 1.0)
 	h.block_reach = b.get("reach", 0.0)
 	h.block_damage = b.get("damage", 0.0)
-	h.proc = 1.5  # heavies are close and personal (the design doc gives the Chainsaw 1.5)
+	h.proc = 1.5  # Beast attacks are close and personal (the design doc gives the Chainsaw 1.5)
 	match id:
 		"punch":
 			var punch: PunchBehaviour = PunchBehaviour.new()
@@ -435,7 +435,7 @@ static func _heavy(id: String, j: Dictionary) -> HeavyDef:
 			slam.thump = p.get("thump", 0.0)
 			h.behaviour = slam
 		_:
-			push_warning("JsonImport: %s: no Godot behaviour for this heavy" % id)
+			push_warning("JsonImport: %s: no Godot behaviour for this beast" % id)
 	return h
 
 

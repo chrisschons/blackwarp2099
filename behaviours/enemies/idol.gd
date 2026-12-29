@@ -143,7 +143,7 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 				FoeKit.ring(e, shot, clap_shots, shot_speed * 0.85, randf() * TAU, mid - e.position)
 				combat.fx.ring(mid, 150.0, e.def.color)
 				combat.add_shake(8.0)
-				Sfx.play(&"heavy_shockwave", mid)
+				Sfx.play(&"beast_shockwave", mid)
 				go(e, &"held", 0.45)
 		&"held":
 			if t <= 0.0:
@@ -175,7 +175,7 @@ func _landed(e: Enemy, combat: Combat, foot: Vector2) -> void:
 	FoeKit.dirt(combat, foot + Vector2(0, -6), Vector2.UP, 18, 1.6)
 	combat.fx.ring(foot, 130.0, e.def.color)
 	combat.add_shake(9.0)
-	Sfx.play(&"heavy_shockwave", foot)
+	Sfx.play(&"beast_shockwave", foot)
 
 
 func died(e: Enemy, combat: Combat) -> void:

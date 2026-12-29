@@ -1,12 +1,12 @@
 extends CanvasLayer
 ## The P screen (autoload `Pause`; replaces the JS debug panel's loadout and relic sections):
 ## P pauses and shows it, P or Resume closes it. From here: pick the primaries and specials you
-## carry (up to Tune.primaries_max / specials_max kinds, copies stacking), the heavy, how many of each relic, your level
+## carry (up to Tune.primaries_max / specials_max kinds, copies stacking), the Beast attack, how many of each relic, your level
 ## and health, god mode; respawn, save, or start a new game. Changes apply at once.
 
 const WEAPONS_DIR: String = "res://content/weapons"
 const RELICS_DIR: String = "res://content/relics"
-const HEAVIES_DIR: String = "res://content/heavies"
+const BEASTS_DIR: String = "res://content/beasts"
 const INK: Color = Color("#0b0a12")
 const CREAM: Color = Color("#ece4d0")
 const DIM: Color = Color("#9a92ae")
@@ -15,8 +15,8 @@ var _root: Control
 var _weapon_boxes: Dictionary = {}  ## path → CheckBox
 var _weapon_counts: Dictionary = {}  ## path → { "n": Label, "less": Button, "more": Button }
 var _relic_counts: Dictionary = {}  ## relic id → Label
-var _heavy: OptionButton
-var _heavy_paths: Array[String] = []
+var _beast: OptionButton
+var _beast_paths: Array[String] = []
 var _combos: Dictionary[String, CheckBox] = {}  ## combo id → its box
 var _level: Label
 var _hp: Label
@@ -95,7 +95,7 @@ func _refresh() -> void:
 		var l: Label = _relic_counts[id]
 		l.text = str(n)
 		(l.get_parent() as Control).modulate = Color.WHITE if n > 0 else Color(1, 1, 1, 0.55)
-	_heavy.select(_heavy_paths.find(Run.heavy.resource_path) if Run.heavy != null else -1)
+	_beast.select(_beast_paths.find(Run.beast.resource_path) if Run.beast != null else -1)
 	for id: String in _combos:
 		_combos[id].set_pressed_no_signal(id in Progress.unlocked_combos)
 	var p: Player = _player()
@@ -283,17 +283,17 @@ func _sub(box: VBoxContainer, text: String) -> void:
 
 
 func _build_loadout(box: VBoxContainer) -> void:
-	_sub(box, "Heavy")
-	_heavy = OptionButton.new()
-	_heavy_paths = HeavyDef.paths()
-	for path: String in _heavy_paths:
-		_heavy.add_item((load(path) as HeavyDef).name)
-	_heavy.item_selected.connect(func(i: int) -> void:
-		Run.heavy = load(_heavy_paths[i])
+	_sub(box, "Beast")
+	_beast = OptionButton.new()
+	_beast_paths = BeastDef.paths()
+	for path: String in _beast_paths:
+		_beast.add_item((load(path) as BeastDef).name)
+	_beast.item_selected.connect(func(i: int) -> void:
+		Run.beast = load(_beast_paths[i])
 		Run.changed.emit())
-	box.add_child(_heavy)
+	box.add_child(_beast)
 	_sub(box, "Punch combos found")
-	for c: HeavyDef in (load(HEAVIES_DIR + "/punch.tres") as HeavyDef).chain:
+	for c: BeastDef in (load(BEASTS_DIR + "/punch.tres") as BeastDef).chain:
 		var cb: CheckBox = CheckBox.new()
 		cb.text = c.name
 		cb.tooltip_text = c.caption
@@ -302,8 +302,8 @@ func _build_loadout(box: VBoxContainer) -> void:
 		_combos[c.id()] = cb
 	var paths: Array[String] = _tres_in(WEAPONS_DIR)
 	for slot: int in [WeaponDef.Slot.PRIMARY, WeaponDef.Slot.SPECIAL]:
-		_sub(box, "Primaries (max %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY
-			else "Specials (max %d)" % Tune.specials_max)
+		_sub(box, "Fast (max %d)" % Tune.primaries_max if slot == WeaponDef.Slot.PRIMARY
+			else "Heavy (max %d)" % Tune.specials_max)
 		for path: String in paths:
 			var w: WeaponDef = load(path)
 			if w.slot != slot:

@@ -89,7 +89,7 @@ func _input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or _panel == null or not event is InputEventMouseButton:
 		return
 	if _panel.visible and _panel.get_global_rect().has_point((event as InputEventMouseButton).position):
-		for action: StringName in [&"primary", &"special", &"heavy", &"use"]:
+		for action: StringName in [&"primary", &"special", &"beast", &"use"]:
 			Input.action_release(action)
 
 
