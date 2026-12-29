@@ -3240,3 +3240,12 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Six new ones:** Clasper (two long tentacles that clap together round you), Torcher (a flamethrower that sweeps like a hose and sets terrain on fire), Conductor (four helpers that circle it and shoot you), Anvil (drops on you, spikes run out along the ground), Gulper (sucks you in, swallows your shots and spits them back) and Scribe (writes a line behind you that then burns). `plans/dungeons.md`, "Mid-size enemies".
 - **In dungeons too:** the first four from dungeon 2 (Clasper, Torcher, Conductor, Gulper), the shielded two (Anvil, Scribe) from dungeon 3. There are ten mid-size kinds now, so each is picked less often: about as many in all as before.
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then H for the next mid-size kind (two at a time). Can you get out of the Clasper's arms in time? Is the Gulper's pull too strong? Is the Scribe's line clear enough to avoid?
+
+## Ripper (2026-12-29)
+
+- **A new attack for the charge slot.** It claws the air open at the nearest enemies: a cut, then a tear that stays open and hurts whatever touches it. One rip per charge, shared among the enemies in reach; more on the same enemy land as claw marks. With nothing in reach it rips in front of you.
+- **More charge:** longer rips, a harder cut, and tears that stay open longer (2.5 s to 4 s). Tears stay where they were made and add up. At most 24 are open; past that the oldest closes.
+- **Numbers:** `content/weapons/ripper.tres` (its Behaviour). Code: `behaviours/specials/ripper.gd`, `game/rip_tear.gd` (the tear), `fx/rip.gdshader` (its look).
+- **Measured** on one dummy that stands still, let go as often as it can: about 107 damage a second at 7 charges (Bomb 107, Tentacles 28), 47 at three (Bomb 36), 13 on a tap (Bomb 18). Enemies that move out of the tears take less.
+- **Dungeons offer it** like the others. It counts toward the super's level, but has no super of its own yet (`plans/super-attacks.md`).
+- **Try:** P, pick Ripper, then hold and let go near a group. Do the tears last long enough to matter against fast enemies? Should they also slow or hold what's in them?
