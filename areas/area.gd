@@ -54,7 +54,7 @@ const OUTLINE_PX: float = 3.0
 		apply_air()
 ## Music while in this room (`content/music/*.tres`). Empty: the general game music.
 @export var music: MusicDef
-## What the room allows. Normal: everything. Peaceful: no primaries or specials (every heavy is
+## What the room allows. Normal: everything. Peaceful: no primaries or specials (every Beast attack is
 ## fine) and no enemies (placed ones don't appear, waves don't run). Set in the World tab.
 @export var category: Category = Category.NORMAL
 ## Blasts and shots knock debris (rock chips) off the terrain here. Off: none (space, say).
@@ -670,7 +670,7 @@ static func depth_of(layer: Node) -> float:
 	return DepthLayer.depth_from_name(String(layer.name))
 
 
-## May primaries and specials fire in a room of this category? (Heavies always may.)
+## May primaries and specials fire in a room of this category? (Beast attacks always may.)
 static func weapons_allowed(c: Category) -> bool:
 	return c != Category.PEACEFUL
 

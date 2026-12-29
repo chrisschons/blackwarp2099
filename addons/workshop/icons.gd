@@ -6,7 +6,7 @@ extends RefCounted
 const PATHS: Dictionary = {
 	"weapons": "<circle cx='12' cy='12' r='7'/><path d='M12 3v4M12 17v4M3 12h4M17 12h4'/>",
 	"projectiles": "<circle cx='16' cy='12' r='3'/><path d='M3 9h7M5 12h6M3 15h7'/>",
-	"heavies": "<path d='M7 11V7a2 2 0 0 1 4 0v4M11 10V6a2 2 0 0 1 4 0v5M15 10a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 4 0'/>",
+	"beasts": "<path d='M7 11V7a2 2 0 0 1 4 0v4M11 10V6a2 2 0 0 1 4 0v5M15 10a2 2 0 0 1 4 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 4 0'/>",
 	"enemies": "<path d='M5 20V11a7 7 0 0 1 14 0v9l-3-2-2 2-2-2-2 2-2-2z'/><path d='M10 11h.01M14 11h.01'/>",
 	"rigs": "<circle cx='6' cy='18' r='2'/><circle cx='12' cy='9' r='2'/><circle cx='18' cy='4' r='2'/><path d='M7.5 16.5l3-6M13.5 7.5l3-2.5M12 11v8'/>",
 	"effects": "<path d='M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/><path d='M19 3v3M17.5 4.5h3'/>",

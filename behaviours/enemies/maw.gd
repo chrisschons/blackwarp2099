@@ -167,7 +167,7 @@ func _bite(e: Enemy, combat: Combat, to: Vector2) -> void:
 		combat.player.move_and_collide(away * 30.0)
 	combat.fx.ring(e.position, e.def.radius * 1.3, FoeKit.CREAM)
 	combat.add_shake(12.0)
-	Sfx.play(&"heavy_shockwave", e.position)
+	Sfx.play(&"beast_shockwave", e.position)
 	go(e, &"shut", 0.7)
 
 

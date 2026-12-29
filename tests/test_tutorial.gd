@@ -115,11 +115,14 @@ func test_dying_starts_again_at_the_last_entrance_with_what_you_had() -> void:
 
 
 func test_what_to_press() -> void:
+	var scheme: bool = TriggerFacing.on
+	TriggerFacing.apply(false)
 	assert_str(InputNames.full(&"primary", false)).is_equal("J or left mouse")
 	assert_str(InputNames.full(&"primary", true)).is_equal("X")
 	assert_str(InputNames.short(&"use", false)).is_equal("O")
 	assert_str(InputNames.short(&"use", true)).is_equal("Y")
 	assert_str(InputNames.full(&"boost", true)).is_equal("LT")
+	TriggerFacing.apply(scheme)
 	assert_str(InputNames.all(false)["move"]).is_equal("W A S D or the arrows")
 	var e: InputEventJoypadButton = InputEventJoypadButton.new()
 	InputNames.note(e)

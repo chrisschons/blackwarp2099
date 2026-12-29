@@ -158,23 +158,23 @@ func test_every_sound_has_streams() -> void:
 
 func test_every_sound_the_code_names_exists() -> void:
 	for id: String in ["hit", "kill", "kill_elite", "release", "release_full", "boost", "relic", "hurt",
-			"death", "heavy", "surge_ready", "surge_start", "surge_end", "level_up", "fire", "fire_chainsaw",
+			"death", "beast", "surge_ready", "surge_start", "surge_end", "level_up", "fire", "fire_chainsaw",
 			"charge", "block", "reflect", "flip", "enemy_shot", "enemy_tell", "enrage", "tear", "ink",
 			"scrap", "ui_open", "ui_close", "ui_select", "talk", "travel"]:
 		assert_bool(ResourceLoader.exists(SoundDef.path_of(StringName(id)))) \
 			.override_failure_message("no content/sounds/%s.tres" % id).is_true()
 
 
-func test_each_primary_and_heavy_has_its_own_sound() -> void:
+func test_each_primary_and_beast_has_its_own_sound() -> void:
 	for f: String in DirAccess.get_files_at("res://content/weapons/"):
 		var w: WeaponDef = load("res://content/weapons/" + f) as WeaponDef
 		if w == null or w.slot != WeaponDef.Slot.PRIMARY or f == "blades.tres":  # the blades orbit; no shot
 			continue
 		assert_str(String(sfx.id_for("fire", w, &"fire"))).is_equal("fire_" + f.get_basename())
-	for f: String in DirAccess.get_files_at("res://content/heavies/"):
-		var h: HeavyDef = load("res://content/heavies/" + f) as HeavyDef
+	for f: String in DirAccess.get_files_at("res://content/beasts/"):
+		var h: BeastDef = load("res://content/beasts/" + f) as BeastDef
 		if h != null:
-			var id: String = "heavy_" + h.name.to_snake_case()
+			var id: String = "beast_" + h.name.to_snake_case()
 			assert_bool(ResourceLoader.exists(SoundDef.path_of(StringName(id)))) \
 				.override_failure_message("no %s" % id).is_true()
 

@@ -10,8 +10,8 @@ var proc: float = 1.0
 var from_relic: bool = false
 ## Done by a super: it doesn't fill the super's own meter.
 var from_super: bool = false
-## A heavy strike (the beast's punch, swipe…): breaks shields.
-var heavy: bool = false
+## Breaks shields: a Beast strike (punch, swipe…), or the super's crystals.
+var breaks_shields: bool = false
 ## The relic it came from (from_relic only; the Workshop counts procs per relic).
 var relic: StringName = &""
 

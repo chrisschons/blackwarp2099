@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Autoload `DeathScreen`. When the player dies: the world fades out (a placeholder for Pon's
 ## pull-back), then Retry or the title screen. Either ends the run. Retry reloads this room. In a
-## wave room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, heavy), so the
+## wave room (one with a WaveSpawner), Retry keeps the loadout (primaries, specials, Beast attack), so the
 ## wave starts over with the same kit. In a dungeon the whole chain is over: Retry (New run) starts a
 ## fresh one from dungeon 1.
 ## Pauses the game meanwhile.

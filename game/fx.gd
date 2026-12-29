@@ -195,6 +195,13 @@ func _warm_shaders() -> void:
 	refr.draw.connect(func() -> void: dot(refr, at, 0.5, Color(1, 1, 1, WARM_ALPHA)))
 	add_child(refr)
 	held.append(refr)
+	var rip: Node2D = Node2D.new()  # the Ripper's tears
+	var rip_m: ShaderMaterial = ShaderMaterial.new()
+	rip_m.shader = RipTear.SHADER
+	rip.material = rip_m
+	rip.draw.connect(func() -> void: dot(rip, at, 0.5, Color(1, 1, 1, WARM_ALPHA)))
+	add_child(rip)
+	held.append(rip)
 	for k: StringName in SCREEN_SHADERS:
 		var r: ColorRect = ColorRect.new()
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE

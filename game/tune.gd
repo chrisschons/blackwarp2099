@@ -21,6 +21,8 @@ const DEFAULT_PARALLAX: float = 6.0
 ## 0 = instant. Higher eases into speed (per second).
 @export_range(0, 40, 0.5) var accel: float = 0.0
 @export_range(0, 1, 0.01, "suffix:s") var flip_cooldown: float = 0.33
+## Triggers set facing (TriggerFacing): how long one that turned you is held before it also boosts.
+@export_range(0, 0.5, 0.01, "suffix:s") var trigger_boost_hold: float = 0.15
 ## Face the mouse even when playing with keys.
 @export var always_face_mouse: bool = false
 
@@ -153,7 +155,7 @@ const DEFAULT_PARALLAX: float = 6.0
 
 @export_group("Sound")
 ## The player's weapons play the music-based sounds (MW): one primary loop, one special charge and
-## release, one heavy hit. Off: each weapon's own fire_*, charge, release and heavy_* sounds.
+## release, one Beast hit. Off: each weapon's own fire_*, charge, release and beast_* sounds.
 @export var music_weapons: bool = true
 ## The fire-rate multiplier (Combat.fire_rate()) at which the primary loop steps up: step 1 from
 ## the first, step 2 from the second, step 3 from the third (16ths, 16th triplets, 32nds).

@@ -190,7 +190,7 @@ static func fan(e: Enemy, shot: ProjectileDef, n: int, arc: float, speed: float,
 		e.shoot(shot, dir.rotated(a) * speed, from)
 
 
-# ---------------- shields only a heavy breaks ----------------
+# ---------------- shields only a Beast attack breaks ----------------
 
 ## Is a hit going along n on the side a shield faces? (No `front`: it's all round. No n: a blast right
 ## on it, or a status; the shield takes it.)
@@ -198,7 +198,7 @@ static func covers(front: Vector2, arc: float, n: Vector2) -> bool:
 	return front == Vector2.ZERO or n == Vector2.ZERO or absf((-n).angle_to(front)) <= arc
 
 
-## The hit against a shield: a heavy breaks it (and still hurts), anything else bounces off. `front`:
+## The hit against a shield: a Beast attack breaks it (and still hurts), anything else bounces off. `front`:
 ## the shield only covers this side (its facing, within `arc` radians either way); ZERO: all round.
 ## Returns the damage that gets through.
 static func shielded(e: Enemy, dmg: float, n: Vector2, source: HitSource, stun: float,
@@ -207,7 +207,7 @@ static func shielded(e: Enemy, dmg: float, n: Vector2, source: HitSource, stun: 
 		return dmg
 	if not covers(front, arc, n):
 		return dmg
-	if source != null and source.heavy:
+	if source != null and source.breaks_shields:
 		e.state.broken = true
 		e.state.stun = stun
 		var c: Combat = Combat.current

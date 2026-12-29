@@ -5,7 +5,7 @@ extends Resource
 ## stat relic (each copy adds to the player's numbers) or one that does something when its trigger
 ## goes off. Only the chosen trigger's and action's settings show. Files: content/relics/<id>.tres.
 
-enum Trigger { NONE, ON_HIT, ON_KILL, ON_SHOOT, ON_FULL_CHARGE, ON_BOOST, ON_HEAVY, ON_SURGE,
+enum Trigger { NONE, ON_HIT, ON_KILL, ON_SHOOT, ON_FULL_CHARGE, ON_BOOST, ON_BEAST, ON_SURGE,
 	TIMER, READY, ENEMY_NEAR, ALWAYS, ON_SURGE_END }
 enum Action { NONE, STATUS, SHOOT, CHAIN, WAVE, MINE, ORBIT, RICOCHET, TENTACLE }
 enum Pattern { RING, RING_AT_TARGET, FORWARD_FAN, FORWARD_AT_TARGET, LOB_AT_TARGET }

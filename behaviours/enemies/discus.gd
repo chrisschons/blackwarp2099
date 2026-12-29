@@ -3,7 +3,7 @@ class_name DiscusBrain
 extends EnemyBrain
 ## Carries a big round shield in front, and throws it: it cuts across the room, hangs spinning where it
 ## stops (at terrain, or as far as it goes), then flies back to its hand. While it's out, nothing covers
-## its owner. The shield can be shot to pieces, in its hand or in the air (a heavy smashes it at once).
+## its owner. The shield can be shot to pieces, in its hand or in the air (a Beast attack smashes it at once).
 ## Without it, it's furious: fast, one dash at you after another, each ending in a fan of shots.
 
 @export_range(0, 10, 0.05, "suffix:rad/s") var turn: float = 1.8
@@ -77,7 +77,7 @@ func _on_disc_hit(part: EnemyPart, dmg: float, _n: Vector2, source: HitSource, _
 	var e: Enemy = part.whole
 	if not e.state.has("disc"):
 		return 0.0
-	if source != null and source.heavy:
+	if source != null and source.breaks_shields:
 		_smash(e, stun)
 	else:
 		_wear(e, dmg)
@@ -125,7 +125,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			e.state.way = e.aim
 			e.state.gone = 0.0
 			e.state.hang = hang
-			Sfx.play(&"heavy_swipe", e.position)
+			Sfx.play(&"beast_swipe", e.position)
 	Motions.keep_distance(e, to, keep, speed, 3.0, 0.8, delta)
 	Motions.separate(e, combat.enemies, e.def.radius * 4.0, 700.0, delta)
 	Motions.cap(e, speed, 1.0)
@@ -162,7 +162,7 @@ func _rage(e: Enemy, combat: Combat, to: Vector2, delta: float) -> void:
 				e.state.mode = &"dash"
 				e.state.t = dash_time
 				e.vel = e.aim * dash_speed
-				Sfx.play(&"heavy_swipe", e.position)
+				Sfx.play(&"beast_swipe", e.position)
 		&"dash":
 			if e.vel.dot(e.aim) > 0.0:  # (it bounced off you: it stops there)
 				e.vel = e.aim * dash_speed

@@ -418,7 +418,7 @@ func _status() -> String:
 			return "Beat the guardian"
 		return ("Take one, then the way out" if not DungeonRun.reward.is_empty() else "The way out is open") if _exit != null else ""
 	if not _fighting:
-		return "Take a summon" if _summons_left() else ""
+		return "Take a Heavy" if _summons_left() else ""
 	if _waves.all_clear:
 		return "%d left" % _alive().size()
 	return "Clear the room"

@@ -9,7 +9,7 @@ const PAD: Dictionary = { JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X
 const PAD_AXIS: Dictionary = { JOY_AXIS_TRIGGER_LEFT: "LT", JOY_AXIS_TRIGGER_RIGHT: "RT" }
 const MOVES: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 ## The actions `all` names, besides moving ("move").
-const ACTIONS: Array[StringName] = [&"boost", &"flip", &"primary", &"special", &"heavy", &"surge", &"use", &"pause"]
+const ACTIONS: Array[StringName] = [&"boost", &"flip", &"primary", &"special", &"beast", &"surge", &"use", &"pause"]
 
 ## The last thing touched was a pad (Areas passes every input event to `note`).
 static var pad: bool = false
@@ -22,13 +22,13 @@ static func note(event: InputEvent) -> void:
 		pad = false
 
 
-## Its first key alone ("O"), or its pad button.
+## Its first key alone ("O"), or its first pad button.
 static func short(action: StringName, on_pad: bool = pad) -> String:
 	var names: PackedStringArray = _names(action, on_pad)
 	return names[0] if not names.is_empty() else "?"
 
 
-## Its first key and its mouse button ("J or left mouse"), or its pad button.
+## Its first key and its mouse button ("J or left mouse"), or its pad buttons ("LB or RB").
 static func full(action: StringName, on_pad: bool = pad) -> String:
 	var names: PackedStringArray = _names(action, on_pad)
 	return " or ".join(names) if not names.is_empty() else "?"
@@ -44,21 +44,34 @@ static func all(on_pad: bool = pad) -> Dictionary:
 
 
 static func _names(action: StringName, on_pad: bool) -> PackedStringArray:
+	if on_pad:
+		return _pad_names(action)
 	var key: String = ""
 	var mouse: String = ""
 	for e: InputEvent in InputMap.action_get_events(action):
-		if on_pad and e is InputEventJoypadButton and PAD.has((e as InputEventJoypadButton).button_index):
-			return [PAD[(e as InputEventJoypadButton).button_index]]
-		if on_pad and e is InputEventJoypadMotion and PAD_AXIS.has((e as InputEventJoypadMotion).axis):
-			return [PAD_AXIS[(e as InputEventJoypadMotion).axis]]
-		if not on_pad and key == "" and e is InputEventKey:
+		if key == "" and e is InputEventKey:
 			key = _key(e)
-		elif not on_pad and mouse == "" and e is InputEventMouseButton:
+		elif mouse == "" and e is InputEventMouseButton:
 			mouse = MOUSE.get((e as InputEventMouseButton).button_index, "")
 	var out: PackedStringArray = []
 	for s: String in [key, mouse]:
 		if s != "":
 			out.append(s)
+	return out
+
+
+## Every pad button and trigger for it. While the triggers set the facing, both of them boost and turn.
+static func _pad_names(action: StringName) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var from: Array[StringName] = [action]
+	if TriggerFacing.on and TriggerFacing.REPLACES.has(action):
+		from = [&"face_left", &"face_right"]
+	for a: StringName in from:
+		for e: InputEvent in InputMap.action_get_events(a):
+			if e is InputEventJoypadButton and PAD.has((e as InputEventJoypadButton).button_index):
+				out.append(PAD[(e as InputEventJoypadButton).button_index])
+			elif e is InputEventJoypadMotion and PAD_AXIS.has((e as InputEventJoypadMotion).axis):
+				out.append(PAD_AXIS[(e as InputEventJoypadMotion).axis])
 	return out
 
 

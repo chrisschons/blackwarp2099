@@ -4,7 +4,7 @@ extends EnemyBrain
 ## An inkpot with a quill, in a shield all round. It draws a line in ink, from between you and it out to you and
 ## then everywhere you fly, a moment behind you; then the line goes off from its start to its end. Keep moving,
 ## and don't let it close on itself: a loop tears open into a WarpAnomaly. Several of them draw side by side.
-## A heavy breaks the shield.
+## A Beast attack breaks the shield.
 
 @export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.8
 @export_range(0, 2000, 10, "suffix:px") var keep: float = 460.0

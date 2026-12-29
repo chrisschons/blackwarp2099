@@ -15,7 +15,7 @@ var primaries: Array[WeaponDef] = []
 var specials: Array[WeaponDef] = []
 ## Weapon key → how many of it are stacked in its slot.
 var _copies: Dictionary = {}
-var heavy: HeavyDef
+var beast: BeastDef
 ## Relic id (its file name) → how many carried.
 var relics: Dictionary = {}
 ## True during Surge (T2.5): relic-made hits can set off relics then.
@@ -127,7 +127,7 @@ func stack_rate(w: WeaponDef) -> float:
 
 ## The loadout as plain data (weapon files and copies), and back (`from_save`).
 func to_save() -> Dictionary:
-	var out: Dictionary = { "primaries": [], "specials": [], "heavy": heavy.resource_path if heavy != null else "",
+	var out: Dictionary = { "primaries": [], "specials": [], "beast": beast.resource_path if beast != null else "",
 		"relics": {}, "surge": surge }
 	for w: WeaponDef in primaries:
 		out.primaries.append([w.resource_path, copies(w)])
@@ -150,9 +150,10 @@ func from_save(d: Dictionary) -> void:
 				var w: WeaponDef = load(str(row[0])) as WeaponDef
 				if w != null:
 					_put(w, maxi(1, int(row[1])))
-	var h: String = str(d.get("heavy", ""))
+	# (A save from before the rename has it as "heavy", in content/heavies.)
+	var h: String = str(d.get("beast", d.get("heavy", ""))).replace("/heavies/", "/beasts/")
 	if h != "" and ResourceLoader.exists(h):
-		heavy = load(h) as HeavyDef
+		beast = load(h) as BeastDef
 	var r: Variant = d.get("relics", {})
 	if r is Dictionary:
 		for id: Variant in r:
@@ -218,7 +219,7 @@ func end() -> void:
 	primaries = []
 	specials = []
 	_copies = {}
-	heavy = null
+	beast = null
 	relics = {}
 	surge = 0.0
 	surging = false

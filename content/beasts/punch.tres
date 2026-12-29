@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BeastDef" format=3 uid="uid://d3ajal2e5gq62"]
+
+[ext_resource type="Script" uid="uid://drw20akw0s2os" path="res://behaviours/beasts/punch.gd" id="1_punch"]
+[ext_resource type="Script" uid="uid://b1exq5diu5guj" path="res://defs/beast_def.gd" id="2_dc2hd"]
+[ext_resource type="Resource" path="res://content/combos/swipe.tres" id="swipe"]
+[ext_resource type="Resource" path="res://content/combos/uppercut.tres" id="uppercut"]
+[ext_resource type="Resource" path="res://content/combos/long_swipe.tres" id="long_swipe"]
+[ext_resource type="Resource" path="res://content/combos/shockwave.tres" id="shockwave"]
+
+[sub_resource type="Resource" id="Resource_md3y1"]
+script = ExtResource("1_punch")
+anim = 0.14
+lunge = 8.0
+half_height = 55.0
+
+[resource]
+script = ExtResource("2_dc2hd")
+name = "Punch"
+behaviour = SubResource("Resource_md3y1")
+cooldown = 0.18
+damage = 3.0
+knock = 200.0
+shake = 2.0
+hitstop = 0.02
+proc = 1.0
+chain = Array[ExtResource("2_dc2hd")]([ExtResource("swipe"), ExtResource("uppercut"), ExtResource("long_swipe"), ExtResource("shockwave")])
+block_after = 0.22
+block_slow = 0.5
+block_reach = 46.0
+block_damage = 1.0

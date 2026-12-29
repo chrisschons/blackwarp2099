@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 
 func _go(combat: Combat) -> void:
 	combat.add_shake(5.0)
-	Sfx.play(&"heavy_shockwave", position)
+	Sfx.play(&"beast_shockwave", position)
 	var to: Vector2 = combat.player.position - position
 	if hurts_player and to.length() < radius + combat.player.radius() * 0.6:
 		combat.hurt_player(to.normalized() if to.length() > 0.5 else Vector2.UP)

@@ -1,6 +1,6 @@
 class_name DungeonOffer
 extends Node2D
-## A weapon or summon floating where a dungeon's guardian died, or one you swapped out. Nothing is
+## A Fast or Heavy attack floating where a dungeon's guardian died, or one you swapped out. Nothing is
 ## picked up by accident: come close to see what it does, Use to take it. With its slots full, the
 ## swap screen asks which one goes.
 
@@ -62,7 +62,7 @@ static func label(w: WeaponDef, n: int) -> String:
 
 
 static func kind(w: WeaponDef) -> String:
-	return "WEAPON" if w.slot == WeaponDef.Slot.PRIMARY else "SUMMON"
+	return "FAST" if w.slot == WeaponDef.Slot.PRIMARY else "HEAVY"
 
 
 ## What you'd have after taking it.
@@ -81,7 +81,7 @@ func _draw() -> void:
 	var at: Vector2 = Vector2(0.0, sin(_t * 2.0) * 5.0)
 	draw_circle(at, SIZE * (1.7 + 0.1 * sin(_t * 3.0)), Color(color, 0.16))
 	var pts: PackedVector2Array = []
-	if weapon.slot == WeaponDef.Slot.PRIMARY:  # a weapon: a diamond; a summon: a round orb
+	if weapon.slot == WeaponDef.Slot.PRIMARY:  # Fast: a diamond; Heavy: a round orb
 		pts = [at + Vector2(0, -SIZE), at + Vector2(SIZE, 0), at + Vector2(0, SIZE), at + Vector2(-SIZE, 0)]
 	else:
 		for i: int in 28:

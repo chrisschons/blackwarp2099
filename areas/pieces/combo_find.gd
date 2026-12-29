@@ -10,7 +10,7 @@ const DIM: Color = Color("#b9b2c9")
 const SIZE: float = 24.0
 
 ## One of content/combos.
-@export var combo: HeavyDef:
+@export var combo: BeastDef:
 	set(v):
 		combo = v
 		queue_redraw()
@@ -78,7 +78,7 @@ func _draw() -> void:
 	_line(combo.name, 71.0, 17, CREAM)
 	if _near:
 		_line(combo.caption, 89.0, 12, CREAM)
-		_line("Keep tapping %s to reach it" % InputNames.short(&"heavy"), 105.0, 12, DIM)
+		_line("Keep tapping %s to reach it" % InputNames.short(&"beast"), 105.0, 12, DIM)
 
 
 func _line(text: String, y: float, size: int, color: Color) -> void:

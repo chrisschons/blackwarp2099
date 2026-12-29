@@ -109,7 +109,8 @@ static func way_in(room: Area, p: Vector2, least: float, most: float, not_at: Ve
 		var d: float = at.distance_to(p)
 		if d < least * 0.8 or d > most * 1.2 or not inside.has_point(at) or (not_at != Vector2.INF and at.distance_to(not_at) < apart):
 			continue
-		if not solids.has_point_fast(at + n * 24.0) and not solids.has_point_fast(at + n * 90.0):
+		# (not the very tip of a corner: a hole needs something to be in)
+		if solids.has_point(at - n * 6.0) and not solids.has_point_fast(at + n * 24.0) and not solids.has_point_fast(at + n * 90.0):
 			return { "at": at, "n": n }
 	return {}
 
@@ -216,7 +217,7 @@ func _burst(e: Enemy, combat: Combat, on: Dictionary) -> void:
 	FoeKit.dirt(combat, at + n * 6.0, n, 20, 1.8)
 	combat.fx.sparks(at + n * 10.0, VIOLET, 16, 1.6)
 	combat.add_shake(8.0)
-	Sfx.play(&"heavy_shockwave", at)
+	Sfx.play(&"beast_shockwave", at)
 
 
 func _puff(e: Enemy, on: Dictionary, count: int, power: float) -> void:

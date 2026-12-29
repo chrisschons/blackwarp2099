@@ -3252,3 +3252,27 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Turning round is instant, what it carries eases after it** (`FoeKit.turn_to`, `trailing`, `carried`).
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn.
 - **Next:** the mid bosses, two hoverboard soldiers and the bosses from the same notes.
+
+## Attack names: Fast, Heavy, Beast (2026-12-29)
+
+- **Fast** is the basic attack, **Heavy** the three charged ones (was Summon), **Beast** the melee (was Heavy). Changed everywhere the player sees them: HUD, P screen, dungeon offers and swap screen, tutorial, title screen, Workshop, playground.
+- **Code:** the melee is now `beast` throughout (`BeastDef`, `BeastSlot`, `content/beasts/`, the `beast` input, `beast_*` sounds). Fast and Heavy keep `primary` and `special` in code, so `heavy` never means two things. A hit that breaks shields is `HitSource.breaks_shields` (was `heavy`).
+- Saves from before the change still load. Notes above this one, and the plans, use the old names.
+- **Try:** the tutorial (its wording is new), then a dungeon fight for the offers and the swap screen.
+
+## Ripper (2026-12-29)
+
+- **A new attack for the charge slot.** It claws the air open at the nearest enemies: a cut, then a tear that stays open and hurts whatever touches it. One rip per charge, shared among the enemies in reach; more on the same enemy land as claw marks. With nothing in reach it rips in front of you.
+- **More charge:** longer rips, a harder cut, and tears that stay open longer (2.5 s to 4 s). Tears stay where they were made and add up. At most 24 are open; past that the oldest closes.
+- **Numbers:** `content/weapons/ripper.tres` (its Behaviour). Code: `behaviours/specials/ripper.gd`, `game/rip_tear.gd` (the tear), `fx/rip.gdshader` (its look).
+- **Measured** on one dummy that stands still, let go as often as it can: about 107 damage a second at 7 charges (Bomb 107, Tentacles 28), 47 at three (Bomb 36), 13 on a tap (Bomb 18). Enemies that move out of the tears take less.
+- **Dungeons offer it** like the others. It counts toward the super's level, but has no super of its own yet (`plans/super-attacks.md`).
+- **Try:** P, pick Ripper, then hold and let go near a group. Do the tears last long enough to matter against fast enemies? Should they also slow or hold what's in them?
+
+## Triggers set facing: a controller scheme to compare (2026-12-29)
+
+- **P, "Triggers set facing"** (under Controller; off at first, and remembered). On: LT faces left, RT faces right. A tap turns; a hold also boosts, 0.15 s after the turn, or at once if you already face that way. The boost follows the stick, so you can back away from an enemy while facing it. Off: LT boosts, RT flips, as before.
+- **Both held:** the last one pressed counts; let it go and you face the other way again. The boost carries on through the change. No flip cooldown on the triggers (the mouse has none either).
+- **Super is on either bumper**, in both schemes. Keys and mouse are unchanged.
+- **Number:** `Tune.trigger_boost_hold` (Flight). Code: `game/trigger_facing.gd`.
+- **Try:** a fight with it off, then on. Do quick turns ever boost by accident (raise the hold), or does the boost feel late (lower it)?

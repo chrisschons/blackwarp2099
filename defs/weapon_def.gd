@@ -1,7 +1,7 @@
 @tool
 class_name WeaponDef
 extends Resource
-## A primary or a special. What it fires lives in `on_fire`; the slot does the timing.
+## A primary (shown as Fast) or a special (shown as Heavy). The melee, Beast, is a BeastDef. What it fires lives in `on_fire`; the slot does the timing.
 
 enum Slot { PRIMARY, SPECIAL }
 enum Pattern { FAN, SCATTER }
@@ -11,7 +11,7 @@ enum Throw { LOB, FORWARD }
 ## (its split count and ground run grow with them).
 enum ChargesAs { VOLLEY, ONE_SHOT }
 ## What kind of summon a special is: a super is made from these (SuperRecipe).
-enum Family { NONE, BOMB, DRILL, MISSILE, TENTACLE, SHARD, QUAKE }
+enum Family { NONE, BOMB, DRILL, MISSILE, TENTACLE, SHARD, QUAKE, TEAR }
 
 @export var name: String = ""
 @export var slot: Slot = Slot.PRIMARY:

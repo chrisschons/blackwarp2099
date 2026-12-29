@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/specials/ripper.gd" id="1_ripper"]
+[ext_resource type="Script" path="res://defs/weapon_def.gd" id="2_weapon"]
+
+[sub_resource type="Resource" id="Resource_ripper"]
+script = ExtResource("1_ripper")
+color = Color(0.85, 0.72, 1, 1)
+
+[resource]
+script = ExtResource("2_weapon")
+name = "Ripper"
+slot = 1
+family = 7
+cooldown = 0.7
+behaviour = SubResource("Resource_ripper")
+charges_max = 7

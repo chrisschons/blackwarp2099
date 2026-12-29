@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody2D
 ## Free flight in X and Y, no gravity (port of theblackwarp game/player.js).
 
-## Which device is in use. Mouse buttons switch to MOUSE; flip/primary/special/heavy keys and any
+## Which device is in use. Mouse buttons switch to MOUSE; flip/primary/special/beast keys and any
 ## gamepad button or stick switch to KEYS (facing by flip). Moving the mouse or pressing WASD
 ## doesn't change it (both hands rest there either way).
 enum Device { KEYS, MOUSE }
@@ -18,7 +18,7 @@ const FLIP_QUEUE: float = 0.25
 @export var rider_color: Color = Color("#35e0c0")
 @export var rider_on: StringName = &"saddle"
 
-var beast: Rig
+var mount: Rig
 var rider: Rig
 
 ## 1 = facing right, -1 = facing left.
@@ -33,7 +33,8 @@ var _fixed_at: Vector2
 var device: Device = Device.KEYS
 var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
-var _dash: float = 0.0  ## seconds left of a dash (a heavy's: the ram, the uppercut's hop)
+var _triggers: TriggerFacing = TriggerFacing.new()
+var _dash: float = 0.0  ## seconds left of a dash (a Beast attack's: the ram, the uppercut's hop)
 var _dash_velocity: Vector2
 var _room: Area
 var _wet: float = 0.0  ## how far under water it is (0..1), last step
@@ -49,7 +50,7 @@ var webs: PlayerWebs = PlayerWebs.new()
 @onready var flame: Polygon2D = $Visual/Flame
 @onready var primary: PrimarySlot = get_node_or_null("PrimarySlot")
 @onready var special: SpecialSlot = get_node_or_null("SpecialSlot")
-@onready var heavy: HeavySlot = get_node_or_null("HeavySlot")
+@onready var beast: BeastSlot = get_node_or_null("BeastSlot")
 
 
 func _ready() -> void:
@@ -60,11 +61,11 @@ func _ready() -> void:
 	add_child(afterimage)
 	move_child(afterimage, 0)  # first child: ghosts draw behind the rigs
 	if beast_rig != null:
-		beast = beast_rig.instantiate()
-		add_child(beast)
+		mount = beast_rig.instantiate()
+		add_child(mount)
 		visual.get_node("Sprite").visible = false
 		flame.visible = false
-		var seat: RigSocket = beast.socket(rider_on)
+		var seat: RigSocket = mount.socket(rider_on)
 		if rider_rig != null and seat != null:
 			rider = rider_rig.instantiate()
 			rider.rig_color = rider_color
@@ -83,12 +84,12 @@ func _on_leveled(level: int) -> void:
 
 
 func _update_rigs() -> void:
-	if beast == null:
+	if mount == null:
 		return
-	beast.flip = face
-	beast.heading = velocity
-	beast.visible = visual.visible  # (the hurt blink)
-	beast.set_option(&"boost", &"on" if boosting else &"off")
+	mount.flip = face
+	mount.heading = velocity
+	mount.visible = visual.visible  # (the hurt blink)
+	mount.set_option(&"boost", &"on" if boosting else &"off")
 	if rider != null:
 		rider.flip = face
 
@@ -118,7 +119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		device = Device.MOUSE
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.is_action("flip") or event.is_action("primary") or event.is_action("special") \
-				or event.is_action("heavy") or event.is_action("use"):
+				or event.is_action("beast") or event.is_action("use"):
 			device = Device.KEYS
 	elif event is InputEventJoypadButton and event.pressed:
 		device = Device.KEYS
@@ -134,19 +135,20 @@ func _physics_process(delta: float) -> void:
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var was_boosting: bool = boosting
-	boosting = Input.is_action_pressed("boost")
+	var turn: int = _step_triggers(delta)
+	boosting = Input.is_action_pressed("boost") or _triggers.boosting
 	if boosting and not was_boosting:
 		Events.boost_start.emit()
 	if fixed:  # stays put, even against kick and recoil
 		velocity = Vector2.ZERO
 		position = _fixed_at
-		_update_facing(delta)
+		_update_facing(delta, turn)
 		visual.scale.x = face
 		_update_rigs()
 		return
 	var slow: float = Tune.charge_slow if special != null and special.charge > 0.0 else 1.0
-	if heavy != null and heavy.blocking:
-		slow = minf(slow, heavy.def().block_slow)
+	if beast != null and beast.blocking:
+		slow = minf(slow, beast.def().block_slow)
 	if primary != null:
 		slow = minf(slow, primary.speed())
 	var wet: float = Water.submerged_in(_area(), position, Tune.water_blend)
@@ -170,12 +172,12 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_dash = 0.0
 
-	_update_facing(delta)
+	_update_facing(delta, turn)
 	move_and_slide()
 	_clamp_to_room()
 
 	visual.scale.x = face
-	if beast == null:
+	if mount == null:
 		flame.visible = boosting
 	_update_rigs()
 	afterimage.emitting = Tune.afterimage and (boosting or _dash > 0.0)
@@ -209,7 +211,7 @@ func _water_look(wet: float) -> void:
 		_bubbles = {}
 
 
-## Moves the player at `vel` for `time` seconds, overriding movement (heavies: the ram, the
+## Moves the player at `vel` for `time` seconds, overriding movement (Beast attacks: the ram, the
 ## uppercut's hop). Nothing while `fixed`; walls and the room's bounds still stop it.
 func dash(time: float, vel: Vector2) -> void:
 	if fixed or webs.stuck():
@@ -222,11 +224,26 @@ func dashing() -> bool:
 	return _dash > 0.0
 
 
-func _update_facing(delta: float) -> void:
+## The triggers, while they set the facing (TriggerFacing.on): the way to turn now, or 0.
+func _step_triggers(delta: float) -> int:
+	var left: bool = TriggerFacing.on and Input.is_action_pressed("face_left")
+	var right: bool = TriggerFacing.on and Input.is_action_pressed("face_right")
+	if left or right:
+		device = Device.KEYS
+	return _triggers.step(left, right, face, delta, Tune.trigger_boost_hold)
+
+
+## `turn`: the way a trigger just turned you (-1 or 1; no cooldown, as with the mouse), or 0.
+func _update_facing(delta: float, turn: int = 0) -> void:
 	_flip_timer = maxf(0.0, _flip_timer - delta)
 	if not fixed and (Tune.always_face_mouse or device == Device.MOUSE):
 		face = 1 if get_global_mouse_position().x >= global_position.x else -1
 		return
+	if turn != 0:
+		_flip_queued = 0.0
+		if turn != face:
+			face = turn
+			Sfx.play(&"flip")
 	# A press during the cooldown isn't lost: it's held for a moment and flips as soon as it can.
 	if Input.is_action_just_pressed("flip"):
 		_flip_queued = FLIP_QUEUE
