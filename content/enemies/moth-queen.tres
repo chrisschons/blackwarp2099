@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/enemies/moth_queen.gd" id="brain"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_scale.tres" id="boss_scale"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_dust.tres" id="boss_dust"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+scale_shot = ExtResource("boss_scale")
+dust_shot = ExtResource("boss_dust")
+speed = 380.0
+sight = 3000.0
+
+[resource]
+script = ExtResource("def")
+name = "Moth Queen"
+color = Color(0.78, 0.27, 0.45, 1)
+hp = 1200.0
+radius = 84.0
+mass = 0.0
+layer = 0
+boss_bar = true
+touch_damage = 1.0
+ink = 1
+relic_chance = 1.0
+brain = SubResource("Brain")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/enemies/bone_dragon.gd" id="brain"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_fire.tres" id="boss_fire"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_bone.tres" id="boss_bone"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+breath_shot = ExtResource("boss_fire")
+bone_shot = ExtResource("boss_bone")
+speed = 340.0
+sight = 3000.0
+
+[resource]
+script = ExtResource("def")
+name = "Bone Dragon"
+color = Color(0.93, 0.87, 0.74, 1)
+hp = 1300.0
+radius = 100.0
+mass = 0.0
+layer = 0
+boss_bar = true
+touch_damage = 1.0
+ink = 1
+relic_chance = 1.0
+brain = SubResource("Brain")

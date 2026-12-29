@@ -14,6 +14,8 @@ const SKIP: Array[String] = ["dummy", "bigdummy"]
 const REST: float = 1.6
 ## They hold still this long as they arrive.
 const WAIT: float = 0.8
+## Bosses that are left out: one of the dungeons' eyes is enough here.
+const SKIP_BOSSES: Array[String] = ["eye_boss", "dungeon-eye-b", "dungeon-eye-c", "dungeon-eye-d"]
 ## This far from you.
 const NEAR: float = 380.0
 const FAR: float = 760.0
@@ -81,7 +83,7 @@ static func all_kinds() -> Array[DungeonFoe]:
 	var others: Array[EnemyDef] = []
 	var pieces: Dictionary = {}  # (what others break into come out of those)
 	for file: String in ResourceLoader.list_directory(ENEMIES):
-		if not file.ends_with(".tres") or SKIP.has(file.get_basename()):
+		if not file.ends_with(".tres") or (SKIP + SKIP_BOSSES).has(file.get_basename()):
 			continue
 		var e: EnemyDef = load(ENEMIES + file)
 		if e.brain != null and e.brain.get("breaks_into") != null:

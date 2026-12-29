@@ -20,9 +20,9 @@ func test_has_every_kind_once() -> void:
 	var files: Array = EnemyTest.all_kinds().map(func(f: DungeonFoe) -> String: return f.enemy.resource_path.get_file().get_basename())
 	for f: DungeonFoe in DungeonDef.main().foes:
 		assert_int(files.count(f.enemy.resource_path.get_file().get_basename())).is_equal(1)
-	for id: String in ["weaver", "toller", "kiln", "discus", "midboss", "eye_boss", "watcher", "drifter"]:
+	for id: String in ["weaver", "toller", "kiln", "discus", "midboss", "dungeon-eye-a", "bone-dragon", "fire-worm", "warded-eye", "idol", "moth-queen", "watcher", "drifter"]:
 		assert_int(files.count(id)).override_failure_message(id).is_equal(1)
-	for id: String in ["dummy", "bigdummy", "splitter-small", "wyrmling"]:
+	for id: String in ["dummy", "bigdummy", "splitter-small", "wyrmling", "eye_boss", "dungeon-eye-b"]:
 		assert_int(files.count(id)).override_failure_message(id).is_equal(0)
 
 

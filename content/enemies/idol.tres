@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/enemies/idol.gd" id="brain"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_gold.tres" id="boss_gold"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+shot = ExtResource("boss_gold")
+speed = 300.0
+sight = 3000.0
+
+[resource]
+script = ExtResource("def")
+name = "The Idol"
+color = Color(0.25, 0.62, 0.6, 1)
+hp = 1300.0
+radius = 120.0
+mass = 0.0
+layer = 0
+boss_bar = true
+touch_damage = 1.0
+ink = 1
+relic_chance = 1.0
+brain = SubResource("Brain")

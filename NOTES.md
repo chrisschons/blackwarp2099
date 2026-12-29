@@ -3196,3 +3196,14 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - What a broken one leaves counts too: a batch isn't over until the pieces and broods are dead. No ink or scrap drops, so your real level stays as it is.
 - **Fixed on the way:** when an enemy wearing an effect (the Taken drifter) died for good, every effect in the area stopped moving from then on (`game/fx.gd`).
 - **Try:** H, then each mid-size one. Are two at a time right?
+
+## Five boss tests (2026-12-29)
+
+- **In the enemy test scene** (`tools/enemy_test/enemy_test.tscn`, F6): **B** from the first kind goes back to the last, and the bosses are at that end. Only one of the dungeon's eyes is left there; the others are still in the game (`SKIP_BOSSES`).
+- **Bone Dragon:** the skull is side on, always turned to you, and only tips a little. It breathes a sweep of fire, lunges, and comes apart: each bone of the tail flies out and fires.
+- **Fire Worm:** out of reach under the floor. It bursts out in an arc as high as you are, or rears up and spits lava. Where it breaks the floor, it burns.
+- **The Warded Eye:** six wards shield it. Break them all and it's open for 8 s, then they grow back. A beam, rings with a gap, and wards flung wide.
+- **The Idol:** a mask and two hands. A fist drops on you, the hands clap, the fingers fire. Two fists below half health.
+- **Moth Queen:** curtains of scales with a gap, swoops that leave scales hanging, and a gale that pushes you.
+- They share `BossBrain` (`behaviours/enemies/boss_brain.gd`): one attack at a time, shorter rests below half health. Numbers are in `content/enemies/<id>.tres`. They aren't in dungeon runs yet.
+- **Try:** each to the end. Which ones stay? Is the health right with a real loadout?

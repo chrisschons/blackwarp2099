@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/enemies/warded_eye.gd" id="brain"]
+[ext_resource type="Resource" path="res://content/projectiles/boss_ring.tres" id="boss_ring"]
+[ext_resource type="Script" path="res://defs/eye_def.gd" id="eye"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+shot = ExtResource("boss_ring")
+speed = 260.0
+sight = 3000.0
+
+[sub_resource type="Resource" id="Eye"]
+script = ExtResource("eye")
+radius = 150.0
+rim = 0.2
+rim_color = Color(0.36, 0.55, 0.3, 1)
+outline = 7.0
+iris_size = 0.68
+iris_dark = Color(0.05, 0.27, 0.22, 1)
+iris_light = Color(0.72, 0.95, 0.3, 1)
+pupil_shape = 1
+pupil_base = 0.45
+pupil_focus = 0.2
+pupil_tell = 0.85
+sight = 3000.0
+death_shake = 14.0
+death_shake_time = 1.0
+dissolve_time = 1.2
+death_camera_shake = 10.0
+death_ink = 40
+
+[resource]
+script = ExtResource("def")
+name = "The Warded Eye"
+color = Color(0.62, 0.86, 0.2, 1)
+eye = SubResource("Eye")
+hp = 1000.0
+radius = 150.0
+mass = 0.0
+layer = -1
+boss_bar = true
+touch_damage = 1.0
+ink = 1
+relic_chance = 1.0
+brain = SubResource("Brain")
