@@ -3261,3 +3261,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Measured** on one dummy that stands still, let go as often as it can: about 107 damage a second at 7 charges (Bomb 107, Tentacles 28), 47 at three (Bomb 36), 13 on a tap (Bomb 18). Enemies that move out of the tears take less.
 - **Dungeons offer it** like the others. It counts toward the super's level, but has no super of its own yet (`plans/super-attacks.md`).
 - **Try:** P, pick Ripper, then hold and let go near a group. Do the tears last long enough to matter against fast enemies? Should they also slow or hold what's in them?
+
+## Triggers set facing: a controller scheme to compare (2026-12-29)
+
+- **P, "Triggers set facing"** (under Controller; off at first, and remembered). On: LT faces left, RT faces right. A tap turns; a hold also boosts, 0.15 s after the turn, or at once if you already face that way. The boost follows the stick, so you can back away from an enemy while facing it. Off: LT boosts, RT flips, as before.
+- **Both held:** the last one pressed counts; let it go and you face the other way again. The boost carries on through the change. No flip cooldown on the triggers (the mouse has none either).
+- **Super is on either bumper**, in both schemes. Keys and mouse are unchanged.
+- **Number:** `Tune.trigger_boost_hold` (Flight). Code: `game/trigger_facing.gd`.
+- **Try:** a fight with it off, then on. Do quick turns ever boost by accident (raise the hold), or does the boost feel late (lower it)?

@@ -186,7 +186,7 @@ func _show() -> void:
 		var p: Vector2i = steps[at].progress()
 		title = steps[at].title + ("   %d / %d" % [p.x, p.y] if p.y > 1 else "")
 		text = steps[at].text
-	var all: String = "%s|%s|%d|%s" % [title, text, at, InputNames.pad]
+	var all: String = "%s|%s|%d|%s|%s" % [title, text, at, InputNames.pad, TriggerFacing.on]
 	if all == _shown:
 		return
 	_shown = all

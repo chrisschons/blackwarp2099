@@ -33,6 +33,7 @@ var _fixed_at: Vector2
 var device: Device = Device.KEYS
 var _flip_timer: float = 0.0
 var _flip_queued: float = 0.0
+var _triggers: TriggerFacing = TriggerFacing.new()
 var _dash: float = 0.0  ## seconds left of a dash (a heavy's: the ram, the uppercut's hop)
 var _dash_velocity: Vector2
 var _room: Area
@@ -134,13 +135,14 @@ func _physics_process(delta: float) -> void:
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var was_boosting: bool = boosting
-	boosting = Input.is_action_pressed("boost")
+	var turn: int = _step_triggers(delta)
+	boosting = Input.is_action_pressed("boost") or _triggers.boosting
 	if boosting and not was_boosting:
 		Events.boost_start.emit()
 	if fixed:  # stays put, even against kick and recoil
 		velocity = Vector2.ZERO
 		position = _fixed_at
-		_update_facing(delta)
+		_update_facing(delta, turn)
 		visual.scale.x = face
 		_update_rigs()
 		return
@@ -170,7 +172,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_dash = 0.0
 
-	_update_facing(delta)
+	_update_facing(delta, turn)
 	move_and_slide()
 	_clamp_to_room()
 
@@ -222,11 +224,26 @@ func dashing() -> bool:
 	return _dash > 0.0
 
 
-func _update_facing(delta: float) -> void:
+## The triggers, while they set the facing (TriggerFacing.on): the way to turn now, or 0.
+func _step_triggers(delta: float) -> int:
+	var left: bool = TriggerFacing.on and Input.is_action_pressed("face_left")
+	var right: bool = TriggerFacing.on and Input.is_action_pressed("face_right")
+	if left or right:
+		device = Device.KEYS
+	return _triggers.step(left, right, face, delta, Tune.trigger_boost_hold)
+
+
+## `turn`: the way a trigger just turned you (-1 or 1; no cooldown, as with the mouse), or 0.
+func _update_facing(delta: float, turn: int = 0) -> void:
 	_flip_timer = maxf(0.0, _flip_timer - delta)
 	if not fixed and (Tune.always_face_mouse or device == Device.MOUSE):
 		face = 1 if get_global_mouse_position().x >= global_position.x else -1
 		return
+	if turn != 0:
+		_flip_queued = 0.0
+		if turn != face:
+			face = turn
+			Sfx.play(&"flip")
 	# A press during the cooldown isn't lost: it's held for a moment and flips as soon as it can.
 	if Input.is_action_just_pressed("flip"):
 		_flip_queued = FLIP_QUEUE

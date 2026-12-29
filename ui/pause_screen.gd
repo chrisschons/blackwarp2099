@@ -25,12 +25,14 @@ var _rooms: OptionButton
 var _god: CheckBox
 var _volume: Dictionary = {}  ## bus → its HSlider
 var _mute: CheckBox
+var _trigger_facing: CheckBox
 var _new_game_armed: bool = false
 var _new_game: Button
 
 
 func _ready() -> void:
 	layer = 7  # over everything
+	TriggerFacing.load_settings()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_root.visible = false
@@ -105,6 +107,7 @@ func _refresh() -> void:
 	for bus: StringName in _volume:
 		(_volume[bus] as HSlider).set_value_no_signal(float(Sfx.volumes.get(bus, 1.0)))
 	_mute.set_pressed_no_signal(Sfx.muted)
+	_trigger_facing.set_pressed_no_signal(TriggerFacing.on)
 	var room: Area = Area.current(p) if p != null else null
 	_rooms.select(Areas.world.order.find(room.id) if room != null else -1)
 	_where.text = "%s  (%s)" % [room.title if room.title != "" else String(room.id), Progress.at] if room != null else ""
@@ -396,6 +399,13 @@ func _build_you(box: VBoxContainer) -> void:
 	go.add_child(_rooms)
 	go.add_child(_small("Go", _go_to_room))
 	box.add_child(go)
+
+	_sub(box, "Controller")
+	_trigger_facing = CheckBox.new()
+	_trigger_facing.text = "Triggers set facing"
+	_trigger_facing.tooltip_text = "On: LT faces left, RT faces right; hold to boost too. Off: LT boosts, RT flips."
+	_trigger_facing.toggled.connect(func(on: bool) -> void: TriggerFacing.choose(on))
+	box.add_child(_trigger_facing)
 
 	_sub(box, "Sound")
 	for bus: StringName in [&"SFX", &"Music", &"UI"]:
