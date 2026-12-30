@@ -28,7 +28,7 @@ The bomb super drops the bombs you hold, taking turns; a bigger stack gets more 
 | Tentacle | Tentacles erupt from the nearest ground | Hits grab and hold |
 | Shard | Rings of shards dart outward | Hits split into shards |
 | Quake | Blasts run along the ground both ways | Hits send a run of blasts along the ground |
-| Tear (the Ripper) | To decide | To decide |
+| Tear (the Ripper, the Quill) | To decide | To decide |
 
 **No bomb or drill held: the crystal barrage,** the default super. Six medium crystals burst out round you, first at the nearest enemy, and break shields. They are short-lived, so they only reach what is near. Each summon level makes them bigger and last longer, up to level 10.
 

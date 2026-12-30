@@ -85,6 +85,7 @@ This order is a suggestion. Chris sets the real one.
 7. **Wave room W2–W4 and MW3** (`PLAN.md`): no `NOTES.md` entries found under those names. Check the code before starting.
 8. **Known bug:** `show_hud` off does nothing in areas that use `game/play.tscn`, because `ui/hud.gd` expects the Area to be Combat's direct parent.
 9. **Ideas not planned yet** (`WIPnotes.md`): more biomes, peaceful, hazardous and combat spaces, drifting NPCs, faction music, confirm in menus on a gamepad.
+10. **Beast upgrade: shield bounce** (Chris, 2026-12-29; not planned, don't build yet). Enemy bullets bounce off your shield. **Open, Chris to decide:** how reflected bullets get buffed, by regular relics (burn) or by relics just for the Beast? *Claude's suggestion, not agreed:* regular relics such as burn carry over to reflected bullets, so existing builds just work; Beast relics change the bounce itself (splitting, homing, bouncing back harder).
 
 ## Decisions that stand
 
