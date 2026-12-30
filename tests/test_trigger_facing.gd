@@ -76,6 +76,22 @@ func test_the_switch_moves_only_the_triggers_and_is_kept() -> void:
 	assert_bool(TriggerFacing.on).is_true()
 
 
+func test_its_on_unless_you_turned_it_off() -> void:
+	TriggerFacing.load_settings()  # (nothing saved yet)
+	assert_bool(TriggerFacing.on).is_true()
+	TriggerFacing.choose(false)
+	TriggerFacing.apply(true)
+	TriggerFacing.load_settings()
+	assert_bool(TriggerFacing.on).is_false()
+
+
+func test_the_tutorial_says_how_to_turn() -> void:
+	assert_str(Tutorial.worded("{turn}", true)).contains("RT").contains("turns you round")
+	TriggerFacing.apply(true)
+	assert_str(Tutorial.worded("{turn}", true)).contains("LT").contains("faces left").contains("faces right")
+	assert_str(Tutorial.worded("{turn}", false)).contains("F").contains("turns you round")
+
+
 func test_super_is_on_either_bumper() -> void:
 	assert_str(InputNames.full(&"surge", true)).is_equal("LB or RB")
 

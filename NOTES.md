@@ -3292,6 +3292,30 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn. Can you outfly the Maw's pull? Is it clear that the spikes are for the fists?
 - **Next:** sort the enemies into types and factions, before art.
 
+## Ripper is a horizontal shot (2026-12-30)
+
+- **One claw of a shot, straight ahead.** Where it hits an enemy the air tears open and rips on the same way, cutting what it reaches; the tear stays and hurts whatever touches it. A miss leaves nothing, and terrain stops the tear. The claws at the nearest enemies are gone.
+- **Charge:** from a tap to 7 charges the tear goes from 130 to 520 px long, 22 to 72 wide, 2 to 12 damage a second, open 2.5 to 4 s. The shot grows too.
+- **Measured** on one dummy that stands still: 13 damage a second on a tap (Bomb 19), 40 at three charges (Bomb 37), 78 at seven (Bomb 98). With three in reach, about the same as the Bomb.
+- **Numbers:** `content/weapons/ripper.tres` (its Behaviour), the shot in `content/projectiles/ripper.tres`.
+- **Try:** P, pick Ripper, line up a few enemies and let go. Is a full-charge tear too big, or not big enough?
+
+## Quill: the Scribe's line as a Heavy (2026-12-29)
+
+- **A new Heavy.** While you charge, ink trails behind you. Fly it across itself and it makes a loop. Let go: the line burns from start to end, and each loop tears open into a warp that drags enemies and their shots in and hurts them. It never hurts you.
+- **More charge:** the same loop makes a bigger warp (up to 2.4 times), which also hurts more and stays open longer (2 s to 3.5 s). A closed loop swells as you charge, to show the size its warp will be. Up to three loops in one line.
+- **Forgiving:** a loop that's nearly there closes by itself as you let go; a dashed line shows when it will. Without having flown anywhere, it strokes a short burning line in front of you.
+- **Teal, not purple,** so your warps don't look like the Scribe's. A second copy draws the same again beside it. The Scribe itself hasn't changed.
+- **Numbers:** `content/weapons/quill.tres` (its Behaviour). Code: `behaviours/specials/quill.gd`, `game/quill_line.gd`, `game/quill_warp.gd`.
+- **Measured** on one dummy inside the loop: about 62 damage a second at 7 charges, one loop each time (Bomb 107). It should gain on that against groups, which it pulls together.
+- **Dungeons offer it** like the others. No super of its own yet: it shares the Ripper's type (`plans/super-attacks.md`).
+- **Try:** P, pick Quill, then hold and circle a group. Is drawing a loop at charging speed (half speed) too slow? Is the warp big enough at three charges?
+
+## Triggers set facing is the default (2026-12-30)
+
+- **On from the start** for everyone who hasn't turned it off. The old controls (LT boosts, RT flips) are still there: P, untick "Triggers set facing".
+- **The tutorial** says "LT faces left, RT faces right" on a pad while it's on.
+
 ## Enemy pass 3: Chris's second notes (2026-12-30)
 
 - **Lasher:** the whip is one continuous motion, three swings back and forth without a stop (`FoeArm.swing` and `flow`: each link does what the root did a moment ago). It isn't thrown back any more when it hits you.

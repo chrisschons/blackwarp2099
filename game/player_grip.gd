@@ -7,7 +7,7 @@ extends Node2D
 ## Caught again only this long after getting loose.
 const LOOSE: float = 1.5
 const BUTTONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down", &"boost", &"flip",
-	&"primary", &"special", &"beast", &"surge", &"use"]
+	&"primary", &"special", &"beast", &"surge", &"use", &"face_left", &"face_right"]
 const HOT: Color = Color("#ffd977")
 
 var _by: Enemy

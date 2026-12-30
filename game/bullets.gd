@@ -51,6 +51,7 @@ var _smoke_t: PackedFloat32Array = []
 var _bore: Array = []  ## per bullet: null, or { t, tick, enemy } while grinding through an enemy
 var _bore_len: PackedFloat32Array = []  ## how long it bores through each enemy
 var _grind: PackedFloat32Array = []  ## its bore damage every 0.1 s
+var _on_hit: Array = []  ## per bullet: null, or called with (enemy, where, its velocity) as it hits one
 var _plain: PackedByteArray = []  ## 1: an enemy's shot that just flies straight on (most of them)
 var _tails: int = 0  ## bullets with tails (drawn in _draw)
 
@@ -98,7 +99,7 @@ func count() -> int:
 ## Fire one projectile. vel already includes speed and direction.
 ## side: the weave's and curl's sign (flips across a group fired together). charges: the release's
 ## charges it carries. over: per-shot "radius", "damage", "knock", "bore_time", "bore_grind" in place
-## of the def's.
+## of the def's, and "on_hit", a Callable (see _on_hit).
 func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = null,
 		source: HitSource = null, enemy: bool = false, side: float = 1.0, charges: int = 0,
 		over: Dictionary = {}) -> void:
@@ -141,6 +142,7 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 	_bore_len.append(over.get("bore_time", def.bore_time))
 	var grind: float = over.get("bore_grind", def.bore_grind)
 	_grind.append(grind if enemy else grind * Combat.damage_scale())
+	_on_hit.append(over.get("on_hit"))
 	_plain.append(1 if enemy and is_plain(def) else 0)
 
 
@@ -606,6 +608,8 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 		var def: ProjectileDef = _def[i]
 		if def.on_blow != null and def.on_blow.kind == OnBlowDef.Kind.MINE:
 			continue  # a mine bomb doesn't blow on contact: it settles where it ends up
+		if _on_hit[i] != null:
+			(_on_hit[i] as Callable).call(e, p, _vel[i])
 		for id: StringName in def.inflicts:  # statuses the shot itself puts on
 			combat.apply_status(e, id)
 		if def.bore_time > 0.0:  # grinds through it (in _bore_step), then carries on
@@ -656,7 +660,7 @@ func _remove(i: int) -> void:
 	_scale[i] = _scale[last]; _dir[i] = _dir[last]; _ricochet[i] = _ricochet[last]
 	_trail[i] = _trail[last]; _smoke_t[i] = _smoke_t[last]; _wet[i] = _wet[last]
 	_bore[i] = _bore[last]; _bore_len[i] = _bore_len[last]; _grind[i] = _grind[last]
-	_plain[i] = _plain[last]
+	_plain[i] = _plain[last]; _on_hit[i] = _on_hit[last]
 	_resize(last)
 
 
@@ -668,7 +672,7 @@ func _resize(n: int) -> void:
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
 	_charges.resize(n); _curl.resize(n); _darted.resize(n); _stick.resize(n); _scale.resize(n); _dir.resize(n)
 	_ricochet.resize(n); _trail.resize(n); _smoke_t.resize(n); _wet.resize(n)
-	_bore.resize(n); _bore_len.resize(n); _grind.resize(n); _plain.resize(n)
+	_bore.resize(n); _bore_len.resize(n); _grind.resize(n); _plain.resize(n); _on_hit.resize(n)
 
 
 ## A looping area wrapped the player by `step`: every shot (and its tail) shifts with it.

@@ -469,7 +469,7 @@ position = Vector2(2070, 540)
 script = ExtResource("step")
 goal = 2
 title = "Turn round"
-text = "{flip} turns you round. With the mouse, you face the pointer. Break the target behind you."
+text = "{turn}. With the mouse, you face the pointer. Break the target behind you."
 count = 1
 
 [node name="Dummy1" type="Node2D" parent="Tutorial/Turn"]

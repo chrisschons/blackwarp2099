@@ -9,6 +9,7 @@ render_mode unshaded;
 uniform vec2 rect_size = vec2(152.0, 56.0);
 uniform vec2 slit = vec2(120.0, 24.0);  // length and width, px
 uniform float open : hint_range(0.0, 1.0) = 1.0;
+uniform float grow : hint_range(0.0, 1.0) = 1.0;  // how much of the length is ripped, from the left
 uniform float flash : hint_range(0.0, 1.0) = 0.0;  // the cut: all white
 uniform float seed = 0.0;
 uniform vec4 rim_color : source_color = vec4(0.85, 0.72, 1.0, 1.0);
@@ -28,7 +29,7 @@ void vertex() {
 
 void fragment() {
 	vec2 p = (UV - 0.5) * rect_size;
-	float s = p.x / slit.x + 0.5;  // 0 to 1 along it
+	float s = (p.x + slit.x * 0.5) / max(slit.x * grow, 1.0);  // 0 to 1 along what is ripped
 	float taper = pow(max(sin(clamp(s, 0.0, 1.0) * PI), 0.0), 0.7);
 	// It writhes a little: the middle line wanders, the edges are ragged.
 	float mid = (vnoise(vec2(p.x / 26.0 + seed, TIME * 0.7)) - 0.5) * 9.0 * taper;
