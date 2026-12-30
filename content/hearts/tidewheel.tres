@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/hearts/tidewheel.gd" id="brain"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+hint = "Stand on each plate till it's charged"
+back_color = Color(0.2706, 0.3765, 0.4157, 1)
+shot_color = Color(0.3725, 0.8784, 0.8471, 1)
+plate_color = Color(0.2392, 0.3098, 0.3608, 1)
+junk_kind = 2
+shield_attacks = Array[StringName]([&"sweep", &"fan"])
+open_attacks = Array[StringName]([&"spiral", &"wave", &"lob"])
+shield_every = 2.4
+sight = 4000.0
+
+[resource]
+script = ExtResource("def")
+name = "The Tidewheel"
+color = Color(0.2, 0.55, 0.72, 1)
+hp = 800.0
+radius = 300.0
+mass = 0.0
+boss_bar = true
+touch_damage = 1.0
+brain = SubResource("Brain")

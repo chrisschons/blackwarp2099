@@ -11,6 +11,7 @@ const KINDS: Array[Dictionary] = [
 	{ "id": &"beasts", "title": "Beast attacks", "dir": "res://content/beasts", "ext": "tres" },
 	{ "id": &"combos", "title": "Punch combos", "dir": "res://content/combos", "ext": "tres" },
 	{ "id": &"enemies", "title": "Enemies", "dir": "res://content/enemies", "ext": "tres" },
+	{ "id": &"hearts", "title": "Dungeon hearts", "dir": "res://content/hearts", "ext": "tres" },
 	{ "id": &"rigs", "title": "Rigs", "dir": "res://rigs", "ext": "tscn" },
 	{ "id": &"effects", "title": "Effects", "dir": "res://content/effects", "ext": "tres" },
 	{ "id": &"statuses", "title": "Statuses", "dir": "res://content/statuses", "ext": "tres" },

@@ -298,6 +298,12 @@ func entrance(want: StringName) -> Entrance:
 	return fallback if fallback != null else first
 
 
+## Where the camera heads, when following the player alone would take it to p. (A heart's chamber keeps the
+## heart in the picture: HeartArea.)
+func camera_guide(p: Vector2) -> Vector2:
+	return p
+
+
 ## The world rectangle the camera shows now.
 func view_rect() -> Rect2:
 	var ct: Transform2D = get_viewport().get_canvas_transform()
@@ -530,7 +536,7 @@ func apply_air() -> void:
 				AtmosphereDef.tint(g, null)
 	_glow_mats.clear()
 	_masked.clear()
-	for root: Node in _play_roots:
+	for root: Variant in _play_roots:  # (some may have been freed since)
 		if is_instance_valid(root):
 			light_tree(root, null, true)
 	_play_roots.clear()

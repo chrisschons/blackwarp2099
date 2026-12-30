@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/hearts/glass_heart.gd" id="brain"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+hint = "Block the beam (hold Beast) and send it into the lenses"
+back_color = Color(0.4784, 0.4157, 0.5020, 1)
+shot_color = Color(1.0000, 0.3647, 0.5608, 1)
+plate_color = Color(0.3647, 0.3529, 0.4471, 1)
+junk_kind = 3
+shield_attacks = Array[StringName]([])
+open_attacks = Array[StringName]([&"ring", &"sweep", &"spiral"])
+sight = 4000.0
+
+[resource]
+script = ExtResource("def")
+name = "The Glass Heart"
+color = Color(0.93, 0.45, 0.6, 1)
+hp = 800.0
+radius = 300.0
+mass = 0.0
+boss_bar = true
+touch_damage = 1.0
+brain = SubResource("Brain")

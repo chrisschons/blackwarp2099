@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/hearts/black_sun.gd" id="brain"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+hint = "Carry the embers to the cold lamps"
+back_color = Color(0.5137, 0.3490, 0.2902, 1)
+shot_color = Color(1.0000, 0.4157, 0.2353, 1)
+plate_color = Color(0.1725, 0.1490, 0.2078, 1)
+junk_kind = 6
+shield_attacks = Array[StringName]([&"wave", &"fan"])
+open_attacks = Array[StringName]([&"ring", &"lob", &"sweep"])
+shield_every = 3.4
+sight = 4000.0
+
+[resource]
+script = ExtResource("def")
+name = "The Black Sun"
+color = Color(0.35, 0.25, 0.45, 1)
+hp = 800.0
+radius = 300.0
+mass = 0.0
+boss_bar = true
+touch_damage = 1.0
+brain = SubResource("Brain")

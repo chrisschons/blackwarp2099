@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="def"]
+[ext_resource type="Script" path="res://behaviours/hearts/rooted.gd" id="brain"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("brain")
+hint = "Shoot the knots till the cables snap"
+back_color = Color(0.3098, 0.3608, 0.2588, 1)
+shot_color = Color(0.7765, 0.9412, 0.3529, 1)
+plate_color = Color(0.2902, 0.3176, 0.2510, 1)
+junk_kind = 0
+shield_attacks = Array[StringName]([&"lob"])
+open_attacks = Array[StringName]([&"lob", &"wave", &"ring"])
+shield_every = 4.2
+sight = 4000.0
+
+[resource]
+script = ExtResource("def")
+name = "The Rooted Heart"
+color = Color(0.42, 0.62, 0.28, 1)
+hp = 800.0
+radius = 300.0
+mass = 0.0
+boss_bar = true
+touch_damage = 1.0
+brain = SubResource("Brain")

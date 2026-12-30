@@ -3362,3 +3362,23 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - Tests: `tests/test_flicker.gd`. The full run has the same 8 failures as before (FS2).
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6: the Phantoms, then the Warp Wyrm, holding Fast. Can you still tell when you're hitting the wyrm?
 - **Next:** FS2, the failing tests.
+
+## Dungeon hearts: a test scene (2026-12-30)
+
+`tools/heart_test/heart_test.tscn`, F6. N next, B back, G breaks its shields, H next layer, P weapons. You can't die in it.
+
+- **Every heart:** break its shields its own way, then hit the bare heart for 14 s; three rounds, each a layer deeper and harder. The view is pulled out (1480 px high, 1230 while it's open) and leans toward the heart.
+- **Gravity:** each heart bends it: a direction, a pull in or out, a swirl. The motes and the dial (top right) show the way and strength. Debris streams along it, and lobbed shots bend with it. Shots push and break debris, a punch launches it; it bumps you but doesn't hurt.
+- **The Boiler:** shoot off the pistons; gravity lurches toward each one lost.
+- **The Tidewheel:** stand on the plates until they're charged; gravity swings side to side.
+- **The Storm Organ:** let the lightning shock you, then punch a coil before it goes off; it breathes you outward.
+- **The Glass Heart:** hold Beast to block the beam and turn it into the lenses.
+- **The Rooted Heart:** shoot the knot sliding along each cable; everything falls to the heart.
+- **The Glutton:** punch the glowing ore into its mouth; gravity swirls.
+- **The Music Box:** punch the bells in the order they played; each right note flips gravity.
+- **The Black Sun:** carry embers to the cold lamps; they're heavy, and it pulls hard.
+- **Files:** `behaviours/hearts/`, `content/hearts/` (numbers; also in the Workshop's Library). Shared code: `Area.camera_guide` (where the camera heads), and a fix for changing the atmosphere after something lit has gone.
+- **Checked:** `tests/test_hearts.gd`, and a bot beat all eight. The bot jumps to each spot and shoots nothing itself (the Boiler's and Rooted Heart's pieces were broken for it), so how hard they are to play is untested. The full run has the same 8 failures as before (FS2).
+- For FS2: `test_demo_bench.gd` leaves the Chaser's radius at 9, which fails `test_foes.gd` when it runs after it.
+- **Try:** which ways of breaking the shields are fun? Is the gravity strong enough to feel, or a nuisance? Is 14 s right?
+- **Next:** pick the keepers; then one at the end of a dungeon run.

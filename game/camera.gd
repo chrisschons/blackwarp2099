@@ -71,7 +71,7 @@ func _guide(room: Area) -> Vector2:
 	if room.lock_camera:
 		return locked_at(room.size)
 	var look: float = 0.0 if ZoomZone.at(get_tree(), target.position) != null else Tune.look_ahead
-	var p: Vector2 = target.position + Vector2(look * target.face, 0.0)
+	var p: Vector2 = room.camera_guide(target.position + Vector2(look * target.face, 0.0))
 	return _clamp_view(p, room)
 
 
