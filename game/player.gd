@@ -24,6 +24,9 @@ var rider: Rig
 ## 1 = facing right, -1 = facing left.
 var face: int = 1
 var boosting: bool = false
+var _burst: float = 0.0  ## seconds left of the burst a boost opens with (Tune.boost_burst)
+var _burst_ready: bool = false  ## boosting, but not moving yet: the burst waits for the stick
+var _burst_wait: float = 0.0  ## seconds till the next boost can open with one
 ## Seconds of invulnerability left after a hit (blinks meanwhile).
 var hurt: float = 0.0
 var hp: int = 5
@@ -157,7 +160,9 @@ func _physics_process(delta: float) -> void:
 	if primary != null:
 		slow = minf(slow, primary.speed())
 	var wet: float = Water.submerged_in(_area(), position, Tune.water_blend)
-	var boost_k: float = Water.water_boost(Tune.boost, Tune.water_boost, wet) if boosting else 1.0
+	_step_burst(delta, boosting and not was_boosting, move != Vector2.ZERO)
+	var boost_k: float = Water.water_boost(burst_speed(Tune.boost if boosting else 1.0, Tune.boost_burst,
+			_burst, Tune.boost_burst_time), Tune.water_boost, wet)
 	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * boost_k * slow * webs.speed()
 	if wet > 0.0:  # in water: slower, lifted toward the surface, floatier
 		target = Water.water_target(target, wet, Tune.water_drag, Tune.water_lift)
@@ -185,7 +190,7 @@ func _physics_process(delta: float) -> void:
 	if mount == null:
 		flame.visible = boosting
 	_update_rigs()
-	afterimage.emitting = Tune.afterimage and (boosting or _dash > 0.0)
+	afterimage.emitting = Tune.afterimage and (boosting or _burst > 0.0 or _dash > 0.0)
 
 
 func _exit_tree() -> void:
@@ -223,6 +228,27 @@ func dash(time: float, vel: Vector2) -> void:
 		return
 	_dash = time
 	_dash_velocity = vel
+
+
+## The burst a boost opens with. It starts once you're boosting and moving, and runs its course even if
+## the boost was only tapped.
+func _step_burst(delta: float, started: bool, moving: bool) -> void:
+	_burst = maxf(0.0, _burst - delta)
+	_burst_wait = maxf(0.0, _burst_wait - delta)
+	if started:
+		_burst_ready = _burst_wait == 0.0
+	_burst_ready = _burst_ready and boosting
+	if _burst_ready and moving:
+		_burst_ready = false
+		_burst = Tune.boost_burst_time
+		_burst_wait = Tune.boost_burst_cooldown
+
+
+## The speed factor with `left` of the burst's `time` seconds to go: from `peak` down to `base`.
+static func burst_speed(base: float, peak: float, left: float, time: float) -> float:
+	if left <= 0.0 or time <= 0.0:
+		return base
+	return lerpf(base, maxf(base, peak), minf(1.0, left / time))
 
 
 func dashing() -> bool:

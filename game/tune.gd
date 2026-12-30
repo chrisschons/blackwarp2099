@@ -14,6 +14,13 @@ const DEFAULT_PARALLAX: float = 6.0
 @export_group("Flight")
 @export_range(40, 900, 5) var speed: float = 380.0
 @export_range(1, 3, 0.05) var boost: float = 1.5
+## The boost opens with a burst, like a dodge: this many times normal speed, easing down to the boost
+## (or to normal speed, if it was only tapped). The same as `boost`, or less: no burst.
+@export_range(1, 6, 0.05) var boost_burst: float = 3.0
+## How long the burst takes to ease down.
+@export_range(0, 1, 0.01, "suffix:s") var boost_burst_time: float = 0.3
+## From one burst to the next. Boosting again sooner is a plain boost, so tapping isn't faster than holding.
+@export_range(0, 3, 0.05, "suffix:s") var boost_burst_cooldown: float = 0.6
 ## Ghost trail behind the player while boosting or dashing (tune it on the player's Afterimage).
 @export var afterimage: bool = true
 ## true: ghosts are solid silhouettes in the tint. false: the sprite art, tinted.

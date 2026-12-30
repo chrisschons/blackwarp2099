@@ -3336,3 +3336,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Shorter window (Chris):** once a strike is ready you have 0.3 s to carry the combo on (was 0.4), so 0.44 s from one punch to the next. `chain_window` in `punch.tres`.
 - **Numbers:** `cooldown` in `content/beasts/punch.tres` and `content/combos/*.tres`.
 - **Try:** tap L flat out with all four found. Is it quick enough? Is it now too strong?
+
+## The boost opens with a burst (2026-12-30)
+
+- **Like a dodge:** a boost starts at 3× normal speed and eases down to the usual 1.5× over 0.3 s, about half as far again in that time. A tap gives the whole burst. The way it goes is the way you steer. No invulnerability.
+- **One burst every 0.6 s:** boosting again sooner is a plain boost, so tapping isn't faster than holding. Boosting while still saves the burst for when you move.
+- **All controls.** With "Triggers set facing" on, the trigger for the way you already face bursts at once; the other one turns you first and bursts after its 0.15 s hold (`trigger_boost_hold`).
+- **Numbers:** `boost_burst`, `boost_burst_time`, `boost_burst_cooldown` in `game/tune.gd` (live: Remote → Tune).
+- **Try:** dodge shots with it. Far enough? Does the 0.15 s get in the way when you turn and dodge?
