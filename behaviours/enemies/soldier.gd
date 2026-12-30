@@ -10,7 +10,7 @@ extends EnemyBrain
 
 
 ## Faces you (unless `held`) and rides toward its place beside you, `up` of level with you. `pace`: a share of
-## its speed.
+## its speed. It keeps to the side it's on, or `e.state.post` (1 is left of you, −1 right), `keep` from you, or `e.state.out`.
 func ride(e: Enemy, combat: Combat, held: bool, up: float, pace: float, delta: float) -> void:
 	var to: Vector2 = combat.player.position - e.position
 	var side: float = float(e.state.get("side", 1.0)) if held or absf(to.x) < 14.0 else signf(to.x)
@@ -18,7 +18,7 @@ func ride(e: Enemy, combat: Combat, held: bool, up: float, pace: float, delta: f
 	if to.length() > sight or e.confused():
 		Motions.go_home(e, speed, 2.0, delta)
 	else:
-		var want: Vector2 = Vector2(to.x - side * keep, to.y - up)
+		var want: Vector2 = Vector2(to.x - float(e.state.get("post", side)) * float(e.state.get("out", keep)), to.y - up)
 		e.vel += (want * 3.5).limit_length(speed * 4.0) * pace * delta
 	e.vel.y += cos(e.clock * 2.1) * 55.0 * delta
 	Motions.separate(e, combat.enemies, e.def.radius * 5.0, 700.0, delta)

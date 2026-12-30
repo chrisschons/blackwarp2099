@@ -3344,3 +3344,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **All controls.** With "Triggers set facing" on, the trigger for the way you already face bursts at once; the other one turns you first and bursts after its 0.15 s hold (`trigger_boost_hold`).
 - **Numbers:** `boost_burst`, `boost_burst_time`, `boost_burst_cooldown` in `game/tune.gd` (live: Remote → Tune).
 - **Try:** dodge shots with it. Far enough? Does the 0.15 s get in the way when you turn and dodge?
+
+## Cannoneers keep to the sides (2026-12-30)
+
+- They stay out by the left and right edges of the screen, however wide the view is (`edge`: 160 px in from it). Two take a side each; one that has to cross goes over or under you.
+- Each follows your height loosely: its own delay, and up to 95 px above or below you, another spot every 1 to 2.4 s. The beam is still level.
+- **Numbers:** `content/enemies/cannoneer.tres` ("Following"). **Try:** `tools/enemy_test/enemy_test.tscn`, F6, G to the Cannoneers. Do they miss too often if you stay still (lower `off_by`)?

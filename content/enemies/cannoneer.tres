@@ -5,9 +5,9 @@
 
 [sub_resource type="Resource" id="Brain"]
 script = ExtResource("1_brain")
-speed = 270.0
+speed = 420.0
 sight = 1500.0
-keep = 290.0
+keep = 300.0
 every = 3.0
 wind_up = 1.3
 

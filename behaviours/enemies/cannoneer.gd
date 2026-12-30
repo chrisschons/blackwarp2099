@@ -1,11 +1,23 @@
 @tool
 class_name CannoneerBrain
 extends SoldierBrain
-## A soldier on a hoverboard with a beam cannon over its shoulder, bigger than it is. It keeps close, and level with you.
-## Two lines show where, then
-## a very wide laser goes straight across the screen (the Forge's), dead level, and as much energy again blows out of the back
-## of the thing: don't stand behind it either.
+## A soldier on a hoverboard with a beam cannon over its shoulder, bigger than it is. It stays out by the edge of the
+## screen, and follows you up and down loosely, each in its own way; two of them take a side each. Two lines show
+## where, then a very wide laser goes straight across the screen (the Forge's), dead level, and as much energy
+## again blows out of the back of the thing: don't stand behind it either.
 
+@export_group("Following")
+## This far in from the edge of the screen (but never nearer you than `keep`).
+@export_range(0, 1000, 10, "suffix:px") var edge: float = 160.0
+## It aims for this much above or below you, another spot every so often.
+@export_range(0, 500, 5, "suffix:px") var off_by: float = 95.0
+@export_range(0, 20, 0.1, "suffix:s") var off_every_min: float = 1.0
+@export_range(0, 20, 0.1, "suffix:s") var off_every_max: float = 2.4
+## How quickly it notices you've moved up or down; each has its own.
+@export_range(0.1, 20, 0.1, "suffix:/s") var notices_min: float = 1.3
+@export_range(0.1, 20, 0.1, "suffix:/s") var notices_max: float = 3.0
+## Crossing to its own side, it goes this far over or under you.
+@export_range(0, 1000, 10, "suffix:px") var passes_by: float = 190.0
 @export_group("Beam")
 @export_range(0, 5, 0.05, "suffix:s") var fires: float = 1.5
 @export_range(0, 5000, 50, "suffix:px") var reach: float = 2600.0
@@ -29,6 +41,44 @@ func _shoulder(e: Enemy) -> Vector2:
 	return FoeKit.carried(e, Vector2(-0.12, -0.62) * e.def.radius)
 
 
+## The height it rides at (its shoulder): where it thinks you are, and a bit off. It holds that as it winds up.
+func _follow(e: Enemy, combat: Combat, delta: float) -> float:
+	var y: float = combat.player.position.y
+	if not e.state.has("notices"):
+		e.state.notices = randf_range(notices_min, notices_max)
+		e.state.thinks = y
+		e.state.off = randf_range(-off_by, off_by)
+		e.state.off_for = randf_range(off_every_min, off_every_max)
+	e.state.thinks = lerpf(e.state.thinks, y, 1.0 - exp(-float(e.state.notices) * delta))
+	if e.tell <= 0.0:
+		e.state.off_for -= delta
+		if e.state.off_for <= 0.0:
+			e.state.off_for = randf_range(off_every_min, off_every_max)
+			e.state.off = randf_range(-off_by, off_by)
+	return float(e.state.thinks) + float(e.state.off)
+
+
+## How far from you its place is: out by the edge of the screen on its side.
+func _out(e: Enemy, combat: Combat) -> float:
+	var room: Area = Area.current(e)
+	if room == null:
+		return keep
+	var view: Rect2 = room.view_rect()
+	var x: float = combat.player.position.x
+	return maxf(keep, (x - view.position.x if float(e.state.post) > 0.0 else view.end.x - x) - edge)
+
+
+## Which side of you is its own: the one it's on, unless another of its kind that came first has that.
+func _post(e: Enemy, combat: Combat) -> float:
+	var x: float = combat.player.position.x
+	for o: Enemy in combat.enemies:
+		if o == e:
+			break
+		if is_instance_valid(o) and o.def == e.def and o.alive():
+			return -float(o.state.get("post", signf(x - o.position.x)))
+	return 1.0 if e.position.x < x else -1.0
+
+
 func think(e: Enemy, combat: Combat, delta: float) -> void:
 	if not e.state.has("flames"):
 		var f: FoeFlames = FoeFlames.new(FoeFlames.ENERGY)
@@ -40,7 +90,15 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	flames.hurt(combat)
 	var left: float = e.state.get("left", 0.0)
 	var committed: bool = left > 0.0 or e.tell >= commits
-	ride(e, combat, committed, _shoulder(e).y, drifts if committed else 1.0, delta)
+	var level: float = _follow(e, combat, delta)
+	var across: float = combat.player.position.x - e.position.x
+	if not committed:
+		e.state.post = _post(e, combat)
+		e.state.out = _out(e, combat)
+		if across * float(e.state.post) < keep * 0.5 and absf(across) < keep:  # in your way: round you, not through you
+			var over: float = e.position.y - combat.player.position.y
+			level = combat.player.position.y + (passes_by if over > 0.0 else -passes_by)
+	ride(e, combat, committed, combat.player.position.y - level + _shoulder(e).y, drifts if committed else 1.0, delta)
 	if left > 0.0:
 		e.state.left = left - delta
 		_burn(e, combat, delta)

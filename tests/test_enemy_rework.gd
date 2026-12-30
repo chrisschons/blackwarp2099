@@ -352,3 +352,26 @@ func test_the_cannons_back_blast_burns() -> void:
 	Combat.current.player.hurt = 0.0
 	Combat.current.player.position = e.position + Vector2(e.def.radius * 1.75 + 60.0, 0) + (e.def.brain as CannoneerBrain)._shoulder(e)
 	assert_bool(_until(e, func() -> bool: return Combat.current.player.hurt > 0.0, 0.8)).is_true()
+
+
+func test_cannoneers_keep_out_to_the_sides_and_follow_loosely() -> void:
+	var a: Enemy = _face("cannoneer", Vector2(-300, 0))
+	var b: Enemy = a.duplicate() as Enemy
+	b.def = a.def
+	b.position = a.position + Vector2(-150, 120)  # both on the same side at first
+	a.get_parent().add_child(b)
+	if not Combat.current.enemies.has(b):
+		Combat.current.enemies.append(b)
+	var p: Vector2 = Combat.current.player.position
+	var apart: float = 0.0
+	var near: float = INF
+	for i: int in 120 * 8:
+		a._physics_process(1.0 / 120.0)
+		b._physics_process(1.0 / 120.0)
+		apart = maxf(apart, absf(float(a.state.off) - float(b.state.off)))
+		if i > 120 * 5:
+			near = minf(near, minf(absf(a.position.x - p.x), absf(b.position.x - p.x)))
+	assert_float(signf(a.position.x - p.x) * signf(b.position.x - p.x)).is_equal(-1.0)
+	assert_float(near).is_greater(250.0)
+	assert_float(apart).is_greater(1.0)
+	assert_float(CannoneerBrain.pointing(a, 0.0).y).is_equal_approx(0.0, 0.05)
