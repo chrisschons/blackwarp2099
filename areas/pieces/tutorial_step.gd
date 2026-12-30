@@ -19,7 +19,7 @@ const TEAL: Color = Color("#35e0c0")
 
 @export var goal: Goal = Goal.KILL
 @export var title: String = ""
-## Actions in braces become what to press: "{primary}", "{move}" (InputNames.all).
+## Actions in braces become what to press: "{primary}", "{move}" (InputNames.all), "{turn}" (Tutorial.worded).
 @export_multiline var text: String = ""
 @export var count: int = 1
 @export var offers: Array[WeaponDef] = []

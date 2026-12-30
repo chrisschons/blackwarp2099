@@ -163,11 +163,18 @@ func _label(box: VBoxContainer, size: int, color: Color) -> Label:
 	return l
 
 
-## A lesson's text with what to press filled in, picked out in gold.
+static func _gold(text: String) -> String:
+	return "[color=%s]%s[/color]" % [KEY, text]
+
+
+## A lesson's text with what to press filled in, picked out in gold. "{turn}" says how to face the other way.
 static func worded(text: String, pad: bool) -> String:
 	var names: Dictionary = InputNames.all(pad)
 	for k: String in names:
-		names[k] = "[color=%s]%s[/color]" % [KEY, names[k]]
+		names[k] = _gold(names[k])
+	names["turn"] = "%s turns you round" % names["flip"]
+	if pad and TriggerFacing.on:
+		names["turn"] = "%s faces left, %s faces right" % [_gold(InputNames.short(&"face_left", true)), _gold(InputNames.short(&"face_right", true))]
 	return text.format(names)
 
 

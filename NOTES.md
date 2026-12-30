@@ -3310,3 +3310,8 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Measured** on one dummy inside the loop: about 62 damage a second at 7 charges, one loop each time (Bomb 107). It should gain on that against groups, which it pulls together.
 - **Dungeons offer it** like the others. No super of its own yet: it shares the Ripper's type (`plans/super-attacks.md`).
 - **Try:** P, pick Quill, then hold and circle a group. Is drawing a loop at charging speed (half speed) too slow? Is the warp big enough at three charges?
+
+## Triggers set facing is the default (2026-12-30)
+
+- **On from the start** for everyone who hasn't turned it off. The old controls (LT boosts, RT flips) are still there: P, untick "Triggers set facing".
+- **The tutorial** says "LT faces left, RT faces right" on a pad while it's on.

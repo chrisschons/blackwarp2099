@@ -2,13 +2,13 @@ class_name TriggerFacing
 extends RefCounted
 ## A controller scheme (P menu, "Triggers set facing"): the left trigger faces left, the right one
 ## faces right. A tap turns; holding also boosts, a moment after turning (Tune.trigger_boost_hold),
-## or at once if you already face that way. Off: left boosts, right flips. Keys and mouse are the same
+## or at once if you already face that way. The default. Off: left boosts, right flips. Keys and mouse are the same
 ## either way. The choice is kept in `user://settings.cfg`, beside the volumes.
 
 ## The actions whose trigger is taken off them while this is on.
 const REPLACES: Array[StringName] = [&"boost", &"flip"]
 
-static var on: bool = false
+static var on: bool = false  ## (load_settings turns it on, with the input map)
 static var settings_path: String = "user://settings.cfg"
 static var _taken: Dictionary[StringName, InputEvent] = {}  ## action → the trigger taken off it
 
@@ -68,4 +68,4 @@ static func choose(value: bool) -> void:
 static func load_settings() -> void:
 	var c: ConfigFile = ConfigFile.new()
 	c.load(settings_path)
-	apply(bool(c.get_value("controls", "trigger_facing", false)))
+	apply(bool(c.get_value("controls", "trigger_facing", true)))
