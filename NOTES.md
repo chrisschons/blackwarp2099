@@ -3291,3 +3291,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Enemy test scene only for now:** The Maw, the two soldiers, the Six-Handed Idol and the two turrets are not in dungeons yet.
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn. Can you outfly the Maw's pull? Is it clear that the spikes are for the fists?
 - **Next:** sort the enemies into types and factions, before art.
+
+## Ripper is a horizontal shot (2026-12-30)
+
+- **One claw of a shot, straight ahead.** Where it hits an enemy the air tears open and rips on the same way, cutting what it reaches; the tear stays and hurts whatever touches it. A miss leaves nothing, and terrain stops the tear. The claws at the nearest enemies are gone.
+- **Charge:** from a tap to 7 charges the tear goes from 130 to 520 px long, 22 to 72 wide, 2 to 12 damage a second, open 2.5 to 4 s. The shot grows too.
+- **Measured** on one dummy that stands still: 13 damage a second on a tap (Bomb 19), 40 at three charges (Bomb 37), 78 at seven (Bomb 98). With three in reach, about the same as the Bomb.
+- **Numbers:** `content/weapons/ripper.tres` (its Behaviour), the shot in `content/projectiles/ripper.tres`.
+- **Try:** P, pick Ripper, line up a few enemies and let go. Is a full-charge tear too big, or not big enough?
