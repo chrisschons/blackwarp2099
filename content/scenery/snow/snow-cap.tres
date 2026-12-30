@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Snow cap"
+note = "A fat pillow of snow draped over a ledge, drips of ice along its lower edge."
+size = Vector2(170, 44)
+every = 210.0
+sink = 0.0
+lean = 3.0
+behind = 0.0
+shape = 22
+color = Color(0.9569, 0.9725, 1, 1)
+color_2 = Color(0.6235, 0.7647, 0.9176, 1)
+count = 4
+curl = 0.0
+extra = 0

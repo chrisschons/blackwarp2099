@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Gas pods"
+note = "Swollen pods that glow sickly yellow from inside."
+size = Vector2(90, 120)
+every = 330.0
+behind = 0.3
+sway = 0.4
+shape = 14
+color = Color(0.7882, 0.7686, 0.2353, 1)
+color_2 = Color(0.4157, 0.4196, 0.1725, 1)
+count = 3
+curl = 0.4
+extra = 3

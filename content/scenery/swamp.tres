@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/drowned-tree.tres" id="drowned-tree"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/stump.tres" id="stump"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/knee-roots.tres" id="knee-roots"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/horsetails.tres" id="horsetails"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/reeds.tres" id="reeds"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/cattails.tres" id="cattails"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/moss-veil.tres" id="moss-veil"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/lily-pads.tres" id="lily-pads"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/gas-pods.tres" id="gas-pods"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/pale-caps.tres" id="pale-caps"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/slime-drip.tres" id="slime-drip"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/sunk-idol.tres" id="sunk-idol"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/egg-clutch.tres" id="egg-clutch"]
+[ext_resource type="Resource" path="res://content/scenery/swamp/snag.tres" id="snag"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Long Fog"
+note = "Swamp: heavy mist in layers, black water, dead trees, and big slow shapes behind it all."
+bits = Array[ExtResource("2_d")]([ExtResource("drowned-tree"), ExtResource("stump"), ExtResource("knee-roots"), ExtResource("horsetails"), ExtResource("reeds"), ExtResource("cattails"), ExtResource("moss-veil"), ExtResource("lily-pads"), ExtResource("gas-pods"), ExtResource("pale-caps"), ExtResource("slime-drip"), ExtResource("sunk-idol"), ExtResource("egg-clutch"), ExtResource("snag")])
+crust = 18.0
+crust_color = Color(0.3725, 0.4784, 0.2353, 1)

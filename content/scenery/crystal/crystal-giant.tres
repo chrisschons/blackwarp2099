@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Giant crystal"
+note = "One leaning beam of crystal, big enough to stand on. Flat faces, one bright."
+size = Vector2(170, 360)
+on_ceiling = true
+every = 620.0
+sink = 0.1
+lean = 32.0
+behind = 0.9
+shape = 8
+color = Color(0.2235, 0.8353, 0.8157, 1)
+color_2 = Color(0.7059, 1, 0.9569, 1)
+count = 1
+curl = 0.0
+extra = 0

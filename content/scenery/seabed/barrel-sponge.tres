@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Barrel sponge"
+note = "One huge ribbed barrel you could hide in."
+size = Vector2(150, 150)
+scale_max = 1.4
+grows = 1
+every = 640.0
+behind = 0.4
+shape = 17
+color = Color(0.6588, 0.2824, 0.5608, 1)
+color_2 = Color(0.4784, 0.1843, 0.4706, 1)
+count = 1
+curl = 0.0
+extra = 0

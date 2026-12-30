@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Ice spikes"
+note = "Ice growing up out of the snow, clear blue."
+size = Vector2(100, 110)
+on_wall = true
+every = 340.0
+sink = 0.1
+behind = 0.5
+shape = 8
+color = Color(0.7686, 0.9255, 1, 1)
+color_2 = Color(0.4863, 0.7373, 0.902, 1)
+count = 5
+curl = 0.0
+extra = 0

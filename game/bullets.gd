@@ -100,6 +100,15 @@ func count() -> int:
 	return _pos.size()
 
 
+## The shots inside `r` now (snow they fly through).
+func inside(r: Rect2) -> PackedVector2Array:
+	var out: PackedVector2Array = []
+	for p: Vector2 in _pos:
+		if r.has_point(p):
+			out.append(p)
+	return out
+
+
 ## Fire one projectile. vel already includes speed and direction.
 ## side: the weave's and curl's sign (flips across a group fired together). charges: the release's
 ## charges it carries. over: per-shot "radius", "damage", "knock", "bore_time", "bore_grind" in place

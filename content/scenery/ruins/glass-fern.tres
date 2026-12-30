@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Glass fern"
+note = "A plant that grew from the wreck: clear teal fronds, wires for veins."
+size = Vector2(120, 130)
+on_wall = true
+every = 320.0
+behind = 0.4
+sway = 0.4
+shape = 1
+color = Color(0.3098, 0.8471, 0.7529, 1)
+color_2 = Color(0.1686, 0.5608, 0.5412, 1)
+count = 5
+curl = 0.2
+extra = 0

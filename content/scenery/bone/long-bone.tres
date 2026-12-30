@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Long bone"
+note = "A thigh bone stuck in the ground at an angle."
+size = Vector2(60, 170)
+every = 300.0
+sink = 0.15
+lean = 34.0
+behind = 0.5
+shape = 10
+color = Color(0.9373, 0.8627, 0.7529, 1)
+color_2 = Color(0.702, 0.5804, 0.4314, 1)
+count = 1
+curl = 0.3
+extra = 1

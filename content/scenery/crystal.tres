@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/stalactite.tres" id="stalactite"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/stalactites-small.tres" id="stalactites-small"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/stalagmite.tres" id="stalagmite"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/stalagmites-small.tres" id="stalagmites-small"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/column.tres" id="column"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/crystal-giant.tres" id="crystal-giant"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/crystal-cluster.tres" id="crystal-cluster"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/crystal-sprig.tres" id="crystal-sprig"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/geode.tres" id="geode"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/cave-pearls.tres" id="cave-pearls"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/flowstone.tres" id="flowstone"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/cave-coral.tres" id="cave-coral"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/glow-fungus.tres" id="glow-fungus"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/blind-eye.tres" id="blind-eye"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/hanging-roots.tres" id="hanging-roots"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Hum"
+note = "Crystal cavern: dark violet stone, bright crystal, dripstone from floor and roof."
+bits = Array[ExtResource("2_d")]([ExtResource("stalactite"), ExtResource("stalactites-small"), ExtResource("stalagmite"), ExtResource("stalagmites-small"), ExtResource("column"), ExtResource("crystal-giant"), ExtResource("crystal-cluster"), ExtResource("crystal-sprig"), ExtResource("geode"), ExtResource("cave-pearls"), ExtResource("flowstone"), ExtResource("cave-coral"), ExtResource("glow-fungus"), ExtResource("blind-eye"), ExtResource("hanging-roots")])
+crust = 0.0
+crust_color = Color(0.2902, 0.2314, 0.4392, 1)

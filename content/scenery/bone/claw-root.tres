@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Claw root"
+note = "A root that ends in finger bones, gripping the edge."
+size = Vector2(120, 130)
+on_wall = true
+on_ceiling = true
+every = 360.0
+behind = 0.3
+shape = 5
+color = Color(0.4784, 0.2314, 0.3059, 1)
+color_2 = Color(0.302, 0.1412, 0.2039, 1)
+count = 5
+curl = 0.6
+extra = 0

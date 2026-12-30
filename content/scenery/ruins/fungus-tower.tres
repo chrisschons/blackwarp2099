@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Fungus tower"
+note = "A giant smooth column of fungus, taller than any tree of its day (this one was real)."
+size = Vector2(120, 420)
+grows = 1
+every = 820.0
+lean = 4.0
+behind = 1.0
+shape = 18
+color = Color(0.7882, 0.5608, 0.3608, 1)
+color_2 = Color(0.5412, 0.3529, 0.251, 1)
+count = 1
+curl = 0.15
+extra = 2

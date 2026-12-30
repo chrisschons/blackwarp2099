@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Ghost grass"
+note = "White, hair-fine grass between the bones."
+size = Vector2(50, 64)
+every = 100.0
+clump = 3
+behind = 0.4
+in_front = 0.1
+sway = 1.0
+shape = 0
+color = Color(0.949, 0.8863, 0.8, 1)
+color_2 = Color(0.7882, 0.6902, 0.5882, 1)
+count = 9
+curl = 0.4
+extra = 0

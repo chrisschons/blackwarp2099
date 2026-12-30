@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Reef rock"
+note = "A lumpy rock with weed on top."
+size = Vector2(170, 110)
+every = 360.0
+sink = 0.15
+behind = 0.5
+shape = 7
+color = Color(0.3098, 0.498, 0.5412, 1)
+color_2 = Color(0.1843, 0.3529, 0.4314, 1)
+count = 1
+curl = 0.0
+extra = 2

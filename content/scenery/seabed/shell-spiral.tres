@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great shell"
+note = "A coiled shell as big as you, half buried."
+size = Vector2(140, 130)
+every = 620.0
+sink = 0.2
+lean = 25.0
+behind = 0.2
+shape = 20
+color = Color(0.9412, 0.8627, 0.7529, 1)
+color_2 = Color(0.8196, 0.4784, 0.3529, 1)
+count = 2
+curl = 0.0
+extra = 0

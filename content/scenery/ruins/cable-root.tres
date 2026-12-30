@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Cable roots"
+note = "Cables that have crept over the ground like roots."
+size = Vector2(170, 80)
+on_wall = true
+every = 290.0
+behind = 0.2
+shape = 5
+color = Color(0.3412, 0.3373, 0.4157, 1)
+color_2 = Color(1, 0.6039, 0.2353, 1)
+count = 3
+curl = 0.5
+extra = 0

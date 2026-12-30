@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Tooth row"
+note = "A bit of jaw: six big teeth in a line, growing like plants."
+size = Vector2(130, 60)
+every = 380.0
+sink = 0.1
+behind = 0.4
+shape = 9
+color = Color(1, 0.9412, 0.8392, 1)
+color_2 = Color(1, 1, 1, 1)
+count = 6
+curl = 0.0
+extra = 1

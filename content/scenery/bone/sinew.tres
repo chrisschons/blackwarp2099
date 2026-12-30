@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Sinew strings"
+note = "Red strands stretched and hanging, with a drip."
+size = Vector2(80, 170)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 220.0
+lean = 0.0
+behind = 0.4
+sway = 0.6
+shape = 24
+color = Color(0.7608, 0.1843, 0.3216, 1)
+color_2 = Color(0.4902, 0.1216, 0.2353, 1)
+count = 7
+curl = 0.3
+extra = 0

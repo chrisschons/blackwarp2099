@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Watcher in the rock"
+note = "A smooth stone eye set in the wall. Is it looking at you?"
+size = Vector2(80, 84)
+on_wall = true
+every = 800.0
+sink = 0.45
+lean = 0.0
+behind = 0.0
+shape = 25
+color = Color(0.2471, 0.1961, 0.3804, 1)
+color_2 = Color(0.2235, 0.8353, 0.8157, 1)
+count = 1
+curl = 0.0
+extra = 1

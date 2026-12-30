@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Crystal cluster"
+note = "Five or six points fanning from one root."
+size = Vector2(150, 140)
+on_wall = true
+on_ceiling = true
+every = 330.0
+sink = 0.08
+behind = 0.5
+shape = 8
+color = Color(1, 0.3725, 0.6588, 1)
+color_2 = Color(1, 0.7529, 0.8627, 1)
+count = 6
+curl = 0.2
+extra = 0

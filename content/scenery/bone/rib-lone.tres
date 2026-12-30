@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Lone rib"
+note = "One broken rib leaning out of the ground."
+size = Vector2(110, 240)
+every = 420.0
+lean = 14.0
+behind = 0.7
+shape = 11
+color = Color(0.8627, 0.7686, 0.6353, 1)
+color_2 = Color(1, 0.2471, 0.4784, 1)
+count = 1
+curl = 0.6
+extra = 0

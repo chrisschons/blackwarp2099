@@ -1,0 +1,148 @@
+extends GdUnitTestSuite
+## Scenery bits along terrain edges (areas/scenery/, SceneryEdge), snow drifts and the swamp's wanderers.
+
+const SCENE: String = "res://tools/scenery_test/scenery_test.tscn"
+## A block 400 × 200: floor on top, walls, ceiling underneath.
+const BLOCK: PackedVector2Array = [Vector2(0, 0), Vector2(400, 0), Vector2(400, 200), Vector2(0, 200)]
+
+
+func _bit(name: String, every: float = 40.0) -> SceneryBitDef:
+	var d: SceneryBitDef = SceneryBitDef.new()
+	d.name = name
+	d.every = every
+	return d
+
+
+func _kits() -> Array[SceneryKit]:
+	var out: Array[SceneryKit] = []
+	for id: String in SceneryTest.KITS:
+		out.append(load(SceneryBitDef.CONTENT + id + ".tres"))
+	return out
+
+
+func test_facing() -> void:
+	assert_int(SceneryPlan.facing(Vector2.UP)).is_equal(SceneryPlan.Facing.FLOOR)
+	assert_int(SceneryPlan.facing(Vector2.DOWN)).is_equal(SceneryPlan.Facing.CEILING)
+	assert_int(SceneryPlan.facing(Vector2.LEFT)).is_equal(SceneryPlan.Facing.WALL)
+
+
+func test_bits_grow_only_where_they_may_whichever_way_the_outline_goes() -> void:
+	var back: PackedVector2Array = BLOCK.duplicate()
+	back.reverse()
+	var hang: SceneryBitDef = _bit("hang")
+	hang.on_floor = false
+	hang.on_ceiling = true
+	for line: PackedVector2Array in [BLOCK, back]:
+		var up: Array[Dictionary] = SceneryPlan.grow(line, true, [_bit("a")], 3)
+		assert_int(up.size()).is_greater(4)
+		for g: Dictionary in up:
+			assert_float((g.at as Vector2).y).is_equal_approx(0.0, 0.01)
+			assert_float((g.normal as Vector2).y).is_less(-0.6)
+		for g: Dictionary in SceneryPlan.grow(line, true, [hang], 3):
+			assert_float((g.at as Vector2).y).is_equal_approx(200.0, 0.01)
+
+
+func test_the_same_seed_grows_the_same_and_a_new_kind_moves_no_other() -> void:
+	var a: SceneryBitDef = _bit("a")
+	var spots: Callable = func(list: Array[Dictionary]) -> Array:
+		return list.filter(func(g: Dictionary) -> bool: return g.def == a).map(func(g: Dictionary) -> Vector2: return g.at)
+	var one: Array = spots.call(SceneryPlan.grow(BLOCK, true, [a], 5))
+	assert_array(spots.call(SceneryPlan.grow(BLOCK, true, [a, _bit("b")], 5))).is_equal(one)
+	assert_array(spots.call(SceneryPlan.grow(BLOCK, true, [a], 6))).is_not_equal(one)
+
+
+func test_nothing_grows_into_other_terrain() -> void:
+	var free: Callable = func(p: Vector2) -> bool: return p.x < 200.0
+	for g: Dictionary in SceneryPlan.grow(BLOCK, true, [_bit("a", 20.0)], 1, 1.0, free):
+		assert_float((g.at as Vector2).x).is_less(200.0)
+
+
+func test_floors_run_left_to_right() -> void:
+	var runs: Array[PackedVector2Array] = SceneryPlan.floors(BLOCK, true)
+	assert_int(runs.size()).is_equal(1)
+	assert_float(runs[0][0].x).is_less(runs[0][-1].x)
+
+
+func test_which_row() -> void:
+	var d: SceneryBitDef = _bit("a")
+	d.behind = 0.5
+	d.in_front = 0.2
+	assert_int(SceneryPlan.row_for(d, 0.1)).is_equal(SceneryPlan.Row.FRONT)
+	assert_int(SceneryPlan.row_for(d, 0.5)).is_equal(SceneryPlan.Row.BEHIND)
+	assert_int(SceneryPlan.row_for(d, 0.9)).is_equal(SceneryPlan.Row.ON)
+
+
+func test_a_picture_stands_on_its_root_or_hangs_from_it() -> void:
+	var up: Rect2 = SceneryBit.picture_rect(Vector2(200, 400), 100.0, false)
+	assert_vector(up.position).is_equal(Vector2(-25, -100))
+	assert_vector(up.size).is_equal(Vector2(50, 100))
+	assert_vector(SceneryBit.picture_rect(Vector2(200, 400), 100.0, true).position).is_equal(Vector2(-25, 0))
+
+
+func test_no_picture_yet_means_none_found() -> void:
+	assert_array(SceneryBitDef.find_art("nowhere/nothing")).is_empty()
+
+
+func test_every_kit_has_its_bits() -> void:
+	assert_int(_kits().size()).is_equal(7)
+	for k: SceneryKit in _kits():
+		assert_int(k.bits.size()).is_between(10, 20)
+		for d: SceneryBitDef in k.bits:
+			assert_object(d).is_not_null()
+			assert_str(d.name).is_not_empty()
+			assert_str(d.note).is_not_empty()
+			assert_bool(d.on_floor or d.on_wall or d.on_ceiling).is_true()
+			assert_int(d.placeholder(0).get_surface_count()).override_failure_message(d.id() + " draws nothing").is_equal(1)
+
+
+func test_snow_is_cut_down_to_the_hole_and_no_deeper() -> void:
+	var under: PackedFloat32Array = []
+	var deep: PackedFloat32Array = []
+	for i: int in 41:
+		under.append(0.0)
+		deep.append(50.0)
+	var out: float = SnowDrift.cut(under, deep, Vector2(120, -40), 24.0)  # (its bottom is 16 above the ground)
+	assert_float(deep[20]).is_equal_approx(16.0, 0.01)
+	assert_float(deep[2]).is_equal(50.0)
+	assert_float(out).is_greater(0.0)
+	assert_float(SnowDrift.cut(under, deep, Vector2(120, -200), 24.0)).is_equal(0.0)
+
+
+func test_steep_snow_slides_without_getting_lost() -> void:
+	var under: PackedFloat32Array = []
+	var deep: PackedFloat32Array = []
+	for i: int in 41:
+		under.append(0.0)
+		deep.append(60.0 if i > 15 and i < 25 else 0.0)
+	for i: int in 600:
+		if not SnowDrift.slide(under, deep, 1.0):
+			break
+	var sum: float = 0.0
+	for i: int in 41:
+		sum += deep[i]
+		if i > 0:
+			assert_float(absf(deep[i] - deep[i - 1])).is_less(SnowDrift.STEP + 0.2)
+	assert_float(sum).is_equal_approx(540.0, 0.5)
+
+
+func test_wanderers_turn_at_the_ends() -> void:
+	assert_vector(Wanderers.wander(2.0, -1.0, 5.0, 100.0)).is_equal(Vector2(3, 1))
+	assert_vector(Wanderers.wander(98.0, 1.0, 5.0, 100.0)).is_equal(Vector2(97, -1))
+
+
+func test_the_scene_grows_and_a_blast_digs_the_snow_and_whips_the_bits() -> void:
+	var scene: Area = auto_free((load(SCENE) as PackedScene).instantiate())
+	add_child(scene)
+	assert_int(SceneryTest.biome_at(1300.0)).is_equal(1)
+	assert_vector(scene.size).is_equal(Vector2(8960, 720))
+	var edges: Array[Node] = scene.find_children("*", "SceneryEdge")
+	assert_int(edges.size()).is_greater(20)
+	for e: SceneryEdge in edges:
+		assert_int(e.bits.size()).override_failure_message("%s grew nothing" % e.get_path()).is_greater(0)
+	var drift: SnowDrift = scene.find_child("Drift 1", true, false)
+	var before: float = drift.snow[25]
+	var at: Vector2 = drift.to_global(Vector2(150, drift.top(25)))
+	Combat.current.explode(at, 60.0, 0.0, Color.WHITE)
+	assert_float(drift.snow[25]).is_less(before)
+	var ground: SceneryEdge = scene.get_node("Layers/0 play/Snow ground/Edge")
+	assert_bool(ground.bits.any(func(b: SceneryBit) -> bool: return absf(b._speed) > 0.5)).is_true()

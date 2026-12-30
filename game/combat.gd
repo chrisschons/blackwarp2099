@@ -6,6 +6,9 @@ extends Node
 
 static var current: Combat
 
+## A blast went off (explode): scenery and snow give way.
+signal blasted(at: Vector2, radius: float)
+
 @export var player: Player
 @export var bullets: Bullets
 @export var fx: Fx
@@ -358,6 +361,7 @@ func explode(p: Vector2, radius: float, dmg: float, color: Color, source: HitSou
 	var w: Water = room.water_at(p.x) if room != null else null
 	if w != null:  # at or near a water surface: a big push and a big splash
 		w.blast(p, radius)
+	blasted.emit(p, radius)
 	if Tune.blast_shake:
 		add_shake(radius / 16.0)
 

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/hull-rib.tres" id="hull-rib"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/gate-ring.tres" id="gate-ring"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/obelisk.tres" id="obelisk"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/slab-pile.tres" id="slab-pile"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/rubble.tres" id="rubble"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/cables.tres" id="cables"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/cable-root.tres" id="cable-root"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/machine-eye.tres" id="machine-eye"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/pylon.tres" id="pylon"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/vents.tres" id="vents"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/amber-lichen.tres" id="amber-lichen"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/lichen-trumpets.tres" id="lichen-trumpets"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/glass-fern.tres" id="glass-fern"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/fungus-tower.tres" id="fungus-tower"]
+[ext_resource type="Resource" path="res://content/scenery/ruins/pilot.tres" id="pilot"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Landing"
+note = "Ancient alien ruins: something came down here long before anything had legs. Dull metal and green stone, lights that still work, plants moving in."
+bits = Array[ExtResource("2_d")]([ExtResource("hull-rib"), ExtResource("gate-ring"), ExtResource("obelisk"), ExtResource("slab-pile"), ExtResource("rubble"), ExtResource("cables"), ExtResource("cable-root"), ExtResource("machine-eye"), ExtResource("pylon"), ExtResource("vents"), ExtResource("amber-lichen"), ExtResource("lichen-trumpets"), ExtResource("glass-fern"), ExtResource("fungus-tower"), ExtResource("pilot")])
+crust = 16.0
+crust_color = Color(0.8471, 0.5686, 0.2353, 1)

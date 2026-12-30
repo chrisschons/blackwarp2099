@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Eye stalk"
+note = "A thin stalk with an eye on it. It watches."
+size = Vector2(60, 120)
+every = 420.0
+behind = 0.4
+sway = 0.5
+shape = 14
+color = Color(1, 0.5608, 0.651, 1)
+color_2 = Color(0.1686, 0.749, 0.6471, 1)
+count = 1
+curl = 0.4
+extra = 1

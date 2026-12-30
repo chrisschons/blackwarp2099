@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Curl shoots"
+note = "Young ferns still rolled up tight, in a row."
+size = Vector2(70, 80)
+every = 220.0
+clump = 2
+behind = 0.3
+sway = 0.6
+shape = 0
+color = Color(0.4824, 0.8784, 0.2902, 1)
+color_2 = Color(0.1843, 0.6196, 0.3098, 1)
+count = 5
+curl = 1.0
+extra = 1

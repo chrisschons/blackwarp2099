@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Egg clutch"
+note = "Wet translucent eggs in a heap; something curls inside each."
+size = Vector2(90, 50)
+every = 420.0
+behind = 0.1
+shape = 3
+color = Color(0.7176, 0.7882, 0.5412, 1)
+color_2 = Color(0.4784, 0.5608, 0.3529, 1)
+count = 6
+curl = 0.0
+extra = 1

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great icicle"
+note = "One huge icicle, cracked, with something dark inside."
+size = Vector2(70, 260)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 420.0
+sink = 0.04
+lean = 0.0
+behind = 0.5
+shape = 9
+color = Color(0.651, 0.8471, 0.9686, 1)
+color_2 = Color(1, 1, 1, 1)
+count = 1
+curl = 0.0
+extra = 1

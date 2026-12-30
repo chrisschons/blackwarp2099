@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Scree"
+note = "Three or four small stones together."
+size = Vector2(80, 30)
+on_wall = true
+every = 150.0
+sink = 0.15
+behind = 0.2
+in_front = 0.1
+shape = 7
+color = Color(0.4902, 0.549, 0.6706, 1)
+color_2 = Color(0.2941, 0.3451, 0.4706, 1)
+count = 4
+curl = 0.0
+extra = 0

@@ -3402,3 +3402,23 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **Not done:** the numbers (health, damage, timing) are first guesses, checked by running and by pictures, not by playing.
 
 **Next:** Chris picks which to keep; then tune those and give them a place in the dungeons.
+
+## Scenery kits: a terrain-edge test scene (2026-12-30)
+
+`tools/scenery_test/scenery_test.tscn`, F6. Seven biomes side by side, one screen each: snowy mountain, crystal cavern, bone forest, weird jungle, fog swamp, alien ruins, seabed. N next, B back, L names each bit, G grows it all again. You can't die in it.
+
+**What changed**
+
+- **A bit** (`SceneryBitDef`, `content/scenery/<biome>/<bit>.tres`): one small drawing and its rules: size, how much the size varies, floor / wall / ceiling, how often, in clumps or alone, in front or behind, how much it sways. Until it's drawn it shows a placeholder shape.
+- **To replace a placeholder**, save the drawing as `img/scenery/<biome>/<bit>.png` (or svg, webp). Same name as the `.tres`; `fern-2`, `fern-3`… are variants. Nothing else to set.
+- **A kit** (`SceneryKit`, `content/scenery/<biome>.tres`): the biome's 14 to 16 bits and the crust along the edge. Also in the Workshop's Library.
+- **To dress any terrain:** add a `SceneryEdge` under an AreaShape, Polygon2D or Path2D and pick a kit. Buttons: Reroll, Regrow, Turn into loose bits (to move them by hand).
+- Bits bend when you fly past.
+- **Snow drifts** (`SnowDrift`): fly through and you plough them, shots kick up puffs, blasts leave craters; the snow slides and slowly fills back in.
+- **Fog** (`FogBank`) and **Wanderers**: big shapes that walk about in the mist, and stop to look at you.
+- Shared code: `Combat.blasted` (a signal when something blows up) and `Bullets.inside(rect)`.
+- **Checked:** `tests/test_scenery.gd`, pictures of all seven, and a scripted flight through the snow and grass. The full run has the same 8 failures as before (FS2). Not played by hand.
+
+**What to try:** plough, shoot and bomb the snow. Is the edge too busy or too bare in any biome? Do you see the wanderers in the swamp?
+
+**Next:** Chris draws bits (list: https://claude.ai/artifact/5dgP3djf3EP56MDtzqD5Yk); then use the kits in real areas.

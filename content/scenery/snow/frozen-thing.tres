@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Something in the ice"
+note = "A block of ice with a shape in it, one eye open."
+size = Vector2(150, 150)
+every = 1100.0
+sink = 0.15
+behind = 0.6
+shape = 7
+color = Color(0.749, 0.902, 0.9804, 1)
+color_2 = Color(0.549, 0.7686, 0.9098, 1)
+count = 1
+curl = 0.0
+extra = 3

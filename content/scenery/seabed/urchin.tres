@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Urchin"
+note = "A black ball of spines, one blue eye spot."
+size = Vector2(60, 60)
+on_wall = true
+every = 300.0
+sink = 0.05
+behind = 0.1
+shape = 25
+color = Color(0.2275, 0.1843, 0.3608, 1)
+color_2 = Color(0.3098, 0.7216, 1, 1)
+count = 9
+curl = 0.0
+extra = 3

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Snow-bent scale tree"
+note = "A bare, bowed trunk with diamond bark, snow along its upper side."
+size = Vector2(150, 330)
+grows = 1
+every = 760.0
+lean = 6.0
+behind = 1.0
+sway = 0.08
+shape = 18
+color = Color(0.2941, 0.2706, 0.3765, 1)
+color_2 = Color(0.8745, 0.9176, 1, 1)
+count = 4
+curl = 0.5
+extra = 1

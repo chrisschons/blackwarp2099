@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/bone/rib-arch.tres" id="rib-arch"]
+[ext_resource type="Resource" path="res://content/scenery/bone/rib-lone.tres" id="rib-lone"]
+[ext_resource type="Resource" path="res://content/scenery/bone/spine-tree.tres" id="spine-tree"]
+[ext_resource type="Resource" path="res://content/scenery/bone/spine-hang.tres" id="spine-hang"]
+[ext_resource type="Resource" path="res://content/scenery/bone/skull-long.tres" id="skull-long"]
+[ext_resource type="Resource" path="res://content/scenery/bone/skull-horned.tres" id="skull-horned"]
+[ext_resource type="Resource" path="res://content/scenery/bone/long-bone.tres" id="long-bone"]
+[ext_resource type="Resource" path="res://content/scenery/bone/bone-chips.tres" id="bone-chips"]
+[ext_resource type="Resource" path="res://content/scenery/bone/marrow-fungus.tres" id="marrow-fungus"]
+[ext_resource type="Resource" path="res://content/scenery/bone/red-moss.tres" id="red-moss"]
+[ext_resource type="Resource" path="res://content/scenery/bone/tooth-row.tres" id="tooth-row"]
+[ext_resource type="Resource" path="res://content/scenery/bone/claw-root.tres" id="claw-root"]
+[ext_resource type="Resource" path="res://content/scenery/bone/sinew.tres" id="sinew"]
+[ext_resource type="Resource" path="res://content/scenery/bone/eye-stalk.tres" id="eye-stalk"]
+[ext_resource type="Resource" path="res://content/scenery/bone/ghost-grass.tres" id="ghost-grass"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Boneyard Wood"
+note = "Bone forest: a wood where the trees are skeletons, with fungus and red moss feeding on them. Shares its smaller plants with the jungle."
+bits = Array[ExtResource("2_d")]([ExtResource("rib-arch"), ExtResource("rib-lone"), ExtResource("spine-tree"), ExtResource("spine-hang"), ExtResource("skull-long"), ExtResource("skull-horned"), ExtResource("long-bone"), ExtResource("bone-chips"), ExtResource("marrow-fungus"), ExtResource("red-moss"), ExtResource("tooth-row"), ExtResource("claw-root"), ExtResource("sinew"), ExtResource("eye-stalk"), ExtResource("ghost-grass")])
+crust = 22.0
+crust_color = Color(0.7216, 0.1961, 0.3098, 1)

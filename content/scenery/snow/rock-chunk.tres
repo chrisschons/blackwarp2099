@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Rock chunk"
+note = "A broken block, snow on top. Reads at a glance as solid stone."
+size = Vector2(110, 90)
+every = 300.0
+sink = 0.15
+behind = 0.5
+shape = 7
+color = Color(0.4196, 0.4863, 0.6196, 1)
+color_2 = Color(0.2549, 0.302, 0.4314, 1)
+count = 1
+curl = 0.0
+extra = 1

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Spotted caps"
+note = "A family of mushrooms, wrong colours."
+size = Vector2(90, 90)
+every = 340.0
+behind = 0.3
+sway = 0.12
+shape = 6
+color = Color(0.4784, 0.2314, 0.8196, 1)
+color_2 = Color(0.9098, 0.8392, 1, 1)
+count = 4
+curl = 0.4
+extra = 1

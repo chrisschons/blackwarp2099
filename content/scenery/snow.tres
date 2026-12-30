@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/snow/snow-cap.tres" id="snow-cap"]
+[ext_resource type="Resource" path="res://content/scenery/snow/snow-lump.tres" id="snow-lump"]
+[ext_resource type="Resource" path="res://content/scenery/snow/rock-tooth.tres" id="rock-tooth"]
+[ext_resource type="Resource" path="res://content/scenery/snow/rock-chunk.tres" id="rock-chunk"]
+[ext_resource type="Resource" path="res://content/scenery/snow/scree.tres" id="scree"]
+[ext_resource type="Resource" path="res://content/scenery/snow/icicles.tres" id="icicles"]
+[ext_resource type="Resource" path="res://content/scenery/snow/icicle-big.tres" id="icicle-big"]
+[ext_resource type="Resource" path="res://content/scenery/snow/ice-spikes.tres" id="ice-spikes"]
+[ext_resource type="Resource" path="res://content/scenery/snow/frost-fern.tres" id="frost-fern"]
+[ext_resource type="Resource" path="res://content/scenery/snow/dead-pine.tres" id="dead-pine"]
+[ext_resource type="Resource" path="res://content/scenery/snow/dry-grass.tres" id="dry-grass"]
+[ext_resource type="Resource" path="res://content/scenery/snow/snow-berries.tres" id="snow-berries"]
+[ext_resource type="Resource" path="res://content/scenery/snow/frozen-tusk.tres" id="frozen-tusk"]
+[ext_resource type="Resource" path="res://content/scenery/snow/frozen-thing.tres" id="frozen-thing"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The White Shelf"
+note = "Snowy mountain: deep snow, blue shadow, rock teeth and old ice, with things frozen in it."
+bits = Array[ExtResource("2_d")]([ExtResource("snow-cap"), ExtResource("snow-lump"), ExtResource("rock-tooth"), ExtResource("rock-chunk"), ExtResource("scree"), ExtResource("icicles"), ExtResource("icicle-big"), ExtResource("ice-spikes"), ExtResource("frost-fern"), ExtResource("dead-pine"), ExtResource("dry-grass"), ExtResource("snow-berries"), ExtResource("frozen-tusk"), ExtResource("frozen-thing")])
+crust = 34.0
+crust_color = Color(0.9569, 0.9725, 1, 1)

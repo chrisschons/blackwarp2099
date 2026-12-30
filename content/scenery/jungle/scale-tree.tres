@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Scale tree"
+note = "A trunk with diamond bark and a crown of spikes: the real giant of 300 million years ago."
+size = Vector2(200, 440)
+grows = 1
+every = 980.0
+lean = 4.0
+behind = 1.0
+shape = 18
+color = Color(0.4784, 0.3529, 0.2431, 1)
+color_2 = Color(0.1216, 0.6824, 0.4, 1)
+count = 5
+curl = 0.2
+extra = 1

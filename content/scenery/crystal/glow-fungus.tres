@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Glow fungus"
+note = "A few pale caps, lit from inside."
+size = Vector2(56, 60)
+on_wall = true
+every = 250.0
+behind = 0.3
+sway = 0.15
+shape = 6
+color = Color(0.4902, 1, 0.8078, 1)
+color_2 = Color(0.8118, 0.9333, 0.8784, 1)
+count = 4
+curl = 0.3
+extra = 1

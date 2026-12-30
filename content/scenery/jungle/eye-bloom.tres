@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Eye bloom"
+note = "A flower with an eye where the middle should be."
+size = Vector2(130, 150)
+every = 560.0
+behind = 0.4
+sway = 0.5
+shape = 14
+color = Color(1, 0.6902, 0.1804, 1)
+color_2 = Color(0.4784, 0.2314, 0.8196, 1)
+count = 3
+curl = 0.5
+extra = 1

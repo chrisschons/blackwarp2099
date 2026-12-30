@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Geode"
+note = "A cracked round stone, its hollow full of teeth."
+size = Vector2(110, 120)
+every = 560.0
+sink = 0.2
+behind = 0.2
+shape = 25
+color = Color(0.3294, 0.2667, 0.4549, 1)
+color_2 = Color(1, 0.5608, 0.7686, 1)
+count = 1
+curl = 0.0
+extra = 2

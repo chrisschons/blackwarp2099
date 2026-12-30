@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hanging spine"
+note = "A length of backbone hanging, swaying a little."
+size = Vector2(80, 230)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 420.0
+lean = 0.0
+behind = 0.5
+sway = 0.3
+shape = 13
+color = Color(0.8627, 0.7686, 0.6353, 1)
+color_2 = Color(0.702, 0.5804, 0.4314, 1)
+count = 7
+curl = 0.2
+extra = 0

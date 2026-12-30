@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/fern.tres" id="fern"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/fern-giant.tres" id="fern-giant"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/leaf-paddle.tres" id="leaf-paddle"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/leaf-cluster.tres" id="leaf-cluster"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/bush.tres" id="bush"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/vine.tres" id="vine"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/vine-bulb.tres" id="vine-bulb"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/moss-beard.tres" id="moss-beard"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/root-tangle.tres" id="root-tangle"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/mouth-pod.tres" id="mouth-pod"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/eye-bloom.tres" id="eye-bloom"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/fungus-shelf.tres" id="fungus-shelf"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/curl-shoots.tres" id="curl-shoots"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/grass-tall.tres" id="grass-tall"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/scale-tree.tres" id="scale-tree"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/spotted-caps.tres" id="spotted-caps"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Loud Green"
+note = "Weird jungle: everything is too big, too bright, and slightly alive."
+bits = Array[ExtResource("2_d")]([ExtResource("fern"), ExtResource("fern-giant"), ExtResource("leaf-paddle"), ExtResource("leaf-cluster"), ExtResource("bush"), ExtResource("vine"), ExtResource("vine-bulb"), ExtResource("moss-beard"), ExtResource("root-tangle"), ExtResource("mouth-pod"), ExtResource("eye-bloom"), ExtResource("fungus-shelf"), ExtResource("curl-shoots"), ExtResource("grass-tall"), ExtResource("scale-tree"), ExtResource("spotted-caps")])
+crust = 30.0
+crust_color = Color(0.09804, 0.8118, 0.4157, 1)

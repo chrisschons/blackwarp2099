@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Reeds"
+note = "Thin reeds, a few bent over."
+size = Vector2(70, 130)
+every = 90.0
+clump = 3
+behind = 0.5
+in_front = 0.12
+sway = 0.9
+shape = 0
+color = Color(0.5412, 0.6039, 0.3216, 1)
+color_2 = Color(0.3608, 0.4549, 0.2745, 1)
+count = 8
+curl = 0.25
+extra = 0

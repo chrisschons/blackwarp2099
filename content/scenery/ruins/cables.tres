@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hanging cables"
+note = "Thick ribbed cables torn out of the ceiling, plugs swinging."
+size = Vector2(110, 230)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 200.0
+sink = 0.02
+lean = 0.0
+behind = 0.3
+sway = 0.45
+shape = 21
+color = Color(0.2941, 0.2902, 0.3608, 1)
+color_2 = Color(1, 0.6039, 0.2353, 1)
+count = 4
+curl = 0.4
+extra = 0

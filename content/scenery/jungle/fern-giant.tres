@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Tree fern"
+note = "A fern as tall as a tree, fronds drooping."
+size = Vector2(330, 390)
+grows = 1
+every = 720.0
+behind = 1.0
+sway = 0.25
+shape = 1
+color = Color(0.07059, 0.5608, 0.3608, 1)
+color_2 = Color(0.04314, 0.3725, 0.3333, 1)
+count = 7
+curl = 0.35
+extra = 0

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Crystal sprig"
+note = "A small pair, for scattering."
+size = Vector2(44, 50)
+on_wall = true
+on_ceiling = true
+every = 110.0
+sink = 0.1
+behind = 0.3
+in_front = 0.05
+shape = 8
+color = Color(0.2235, 0.8353, 0.8157, 1)
+color_2 = Color(0.7059, 1, 0.9569, 1)
+count = 3
+curl = 0.3
+extra = 0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/kelp-tall.tres" id="kelp-tall"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/kelp-ribbon.tres" id="kelp-ribbon"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/sea-lily.tres" id="sea-lily"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/tube-sponge.tres" id="tube-sponge"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/barrel-sponge.tres" id="barrel-sponge"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/fan-coral.tres" id="fan-coral"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/branch-coral.tres" id="branch-coral"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/brain-coral.tres" id="brain-coral"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/anemone.tres" id="anemone"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/urchin.tres" id="urchin"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/sea-grass.tres" id="sea-grass"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/shell-spiral.tres" id="shell-spiral"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/sea-rock.tres" id="sea-rock"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/egg-string.tres" id="egg-string"]
+[ext_resource type="Resource" path="res://content/scenery/seabed/vent-chimney.tres" id="vent-chimney"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Drowned Garden"
+note = "Seabed: kelp to the surface, sponges, sea lilies and things that could be either plant or animal."
+bits = Array[ExtResource("2_d")]([ExtResource("kelp-tall"), ExtResource("kelp-ribbon"), ExtResource("sea-lily"), ExtResource("tube-sponge"), ExtResource("barrel-sponge"), ExtResource("fan-coral"), ExtResource("branch-coral"), ExtResource("brain-coral"), ExtResource("anemone"), ExtResource("urchin"), ExtResource("sea-grass"), ExtResource("shell-spiral"), ExtResource("sea-rock"), ExtResource("egg-string"), ExtResource("vent-chimney")])
+crust = 22.0
+crust_color = Color(0.8784, 0.7686, 0.5412, 1)

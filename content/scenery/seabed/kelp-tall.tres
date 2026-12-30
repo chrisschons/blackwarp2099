@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Tall kelp"
+note = "Ribbons of kelp with floats, reaching for the surface."
+size = Vector2(110, 320)
+grows = 1
+every = 230.0
+lean = 3.0
+behind = 0.8
+in_front = 0.06
+sway = 0.9
+shape = 15
+color = Color(0.5608, 0.6588, 0.2353, 1)
+color_2 = Color(0.3725, 0.5412, 0.2353, 1)
+count = 2
+curl = 0.0
+extra = 1

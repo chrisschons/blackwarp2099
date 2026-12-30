@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Drowned tree"
+note = "A dead tree on its own roots, bare arms out."
+size = Vector2(240, 430)
+grows = 1
+every = 560.0
+lean = 8.0
+behind = 1.0
+sway = 0.05
+shape = 18
+color = Color(0.2471, 0.2902, 0.2588, 1)
+color_2 = Color(0.1686, 0.2, 0.1843, 1)
+count = 5
+curl = 0.4
+extra = 0

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Vine"
+note = "A hanging vine with paired leaves."
+size = Vector2(60, 240)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 110.0
+sink = 0.02
+lean = 0.0
+behind = 0.4
+sway = 0.8
+shape = 4
+color = Color(0.1216, 0.749, 0.3843, 1)
+color_2 = Color(0.04314, 0.3725, 0.3333, 1)
+count = 9
+curl = 0.4
+extra = 0

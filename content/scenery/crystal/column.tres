@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Dripstone column"
+note = "Where the two met: a waisted pillar with folds like cloth."
+size = Vector2(130, 400)
+grows = 1
+every = 1000.0
+lean = 2.0
+behind = 1.0
+shape = 18
+color = Color(0.3647, 0.298, 0.5412, 1)
+color_2 = Color(0.5608, 0.4863, 0.7529, 1)
+count = 1
+curl = 0.1
+extra = 2

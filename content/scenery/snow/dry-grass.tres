@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Frozen grass"
+note = "Stiff yellow blades poking through the snow."
+size = Vector2(44, 46)
+every = 130.0
+clump = 3
+behind = 0.4
+sway = 0.8
+shape = 0
+color = Color(0.7882, 0.7255, 0.5412, 1)
+color_2 = Color(0.5529, 0.5176, 0.4078, 1)
+count = 7
+curl = 0.3
+extra = 0

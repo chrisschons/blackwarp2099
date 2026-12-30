@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "The pilot"
+note = "A long-armed skeleton in a cracked shell, sitting."
+size = Vector2(150, 150)
+every = 1200.0
+sink = 0.05
+lean = 5.0
+behind = 0.1
+shape = 12
+color = Color(0.7882, 0.8392, 0.7843, 1)
+color_2 = Color(0.3608, 0.4784, 0.4706, 1)
+count = 1
+curl = 0.0
+extra = 1

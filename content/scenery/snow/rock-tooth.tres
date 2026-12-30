@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Rock tooth"
+note = "A tall black-blue shard of mountain with snow on its shoulder."
+size = Vector2(170, 300)
+grows = 1
+every = 620.0
+sink = 0.12
+lean = 10.0
+behind = 0.9
+shape = 7
+color = Color(0.3529, 0.4157, 0.549, 1)
+color_2 = Color(0.2118, 0.251, 0.3686, 1)
+count = 1
+curl = 0.0
+extra = 1
