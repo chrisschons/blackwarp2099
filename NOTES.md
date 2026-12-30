@@ -3357,7 +3357,8 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 
 - **Stray shots:** the shots share one pool, and the engine smoothed each draw slot from its last place, which could be another shot's. We now place each shot between its own last two ticks (`Bullets.shown_at`). Drawn frames with a dot where no shot was, 30 enemy shots about: 42 of 310 before, 0 of 310 now.
 - **Phantoms, burrowers, reapers and anything else that jumps:** a move of over 40 px in one tick (`Enemy.JUMP`) isn't smoothed, so nothing shows for a frame between the two places.
-- **Warp Wyrm:** every shot turned all of it white, a third of all frames while you held Fast. Now a shot lights only the part it hits and a little of the ones next to it, and a blast lights all of it faintly (`WarpWyrmBrain.lit_of`). Its body, holes and dashed path no longer shake against the terrain.
+- **Warp Wyrm:** every shot turned all of it white, a third of all frames while you held Fast. Now a shot lights only the part it hits and a little of the ones next to it, and a blast lights all of it faintly (`FoeKit.lit_of`). Its body, holes and dashed path no longer shake against the terrain.
+- **The other wyrms too** (Wyrm, Wyrmling, Jumbo Wyrm, Warp Wyrmling), at Chris's ask.
 - Tests: `tests/test_flicker.gd`. The full run has the same 8 failures as before (FS2).
-- **Try:** `tools/enemy_test/enemy_test.tscn`, F6: the Phantoms, then the Warp Wyrm, holding Fast. Can you still tell when you're hitting the wyrm? The other long ones (Wyrm, Jumbo Wyrm) still flash all over: want the same there?
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6: the Phantoms, then the Warp Wyrm, holding Fast. Can you still tell when you're hitting the wyrm?
 - **Next:** FS2, the failing tests.

@@ -148,10 +148,10 @@ func draw_reach() -> float:
 	return 900.0
 
 
-func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
+func draw(e: Enemy, _col: Color, _ink: Color, t: float) -> bool:
 	var r: float = e.def.radius
+	var col: Color = e._tinted(e.def.color)  # (not white all over when it's hit: lit_of)
 	var dark: Color = col.darkened(0.35)
-	var hurt: bool = e.flash > 0.0
 	var before: Vector2 = e.position
 	var dirs: PackedVector2Array = []
 	for q: Vector2 in e.parts:
@@ -167,13 +167,13 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 			for s: float in [-1.0, 1.0]:
 				e.draw_colored_polygon([q + side * s * qr * 0.6 + d * qr * 0.5, q + side * s * out - d * qr * 0.6,
 					q + side * s * qr * 0.6 - d * qr * 0.4], FoeKit.INK)
-		FoeKit.disc(e, q, qr, Color.WHITE if hurt else (col if i % 2 == 0 else dark), 3.0)
+		FoeKit.disc(e, q, qr, (col if i % 2 == 0 else dark).lerp(Color.WHITE, FoeKit.lit_of(e, i)), 3.0)
 		if breaks_into != null:  # a plate down its back
 			e.draw_circle(q, qr * 0.45, Color(FoeKit.INK, 0.5))
 	var h: float = e.state.get("heading", 0.0)
 	var jaw: float = 0.5 if e.state.get("mode", &"") == &"dash" else 0.12 + e.tell * 0.3
 	var shake: Vector2 = Vector2(sin(t * 70.0), cos(t * 63.0)) * e.tell * r * 0.12
-	var face: Color = FoeKit.blink(col, e.tell)
+	var face: Color = FoeKit.blink(col.lerp(Color.WHITE, FoeKit.lit_of(e, -1)), e.tell)
 	for s: float in [-1.0, 1.0]:  # two jaws, opening
 		e.draw_set_transform(shake, h + s * jaw)
 		FoeKit.poly(e, [Vector2(-r, 0), Vector2(-r * 0.7, s * r), Vector2(r * 0.6, s * r * 0.75), Vector2(r * 1.7, 0)], face, 3.0)

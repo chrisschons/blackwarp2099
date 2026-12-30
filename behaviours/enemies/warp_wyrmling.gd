@@ -20,6 +20,7 @@ extends EnemyBrain
 @export_range(0, 20, 0.1, "suffix:s") var lasts: float = 1.9
 
 const VIOLET: Color = Color("#8a4dff")
+const SHELL: Color = Color("#191022")
 const PALE: Color = Color("#e6d4ff")
 
 
@@ -100,24 +101,29 @@ func died(e: Enemy, combat: Combat) -> void:
 		combat.fx.sparks(p, VIOLET, 4, 1.0)
 
 
-func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
+func draw(e: Enemy, _col: Color, _ink: Color, t: float) -> bool:
 	if not e.state.has("heading"):
 		return true
 	var r: float = e.def.radius
 	var tearing: bool = float(e.state.get("left", 0.0)) > 0.0
-	var hot: Color = FoeKit.blink(col, e.tell)
-	var shell: Color = Color("#191022") if e.flash <= 0.0 else Color.WHITE
+	var plain: Color = FoeKit.blink(e._tinted(e.def.color), e.tell)  # (not white all over when it's hit: lit_of)
 	var before: PackedVector2Array = [e.position]
 	before.append_array(e.parts)
 	for i: int in range(e.parts.size() - 1, -1, -1):
 		var q: Vector2 = e.parts[i] - e.position
 		var br: float = e.part_radius[i]
+		var part_lit: float = FoeKit.lit_of(e, i)
+		var hot: Color = plain.lerp(Color.WHITE, part_lit)
+		var shell: Color = SHELL.lerp(Color.WHITE, part_lit)
 		e.draw_set_transform(q, (before[i] - e.parts[i]).angle())
 		for s: float in [-1.0, 1.0]:  # little fins
 			FoeKit.poly(e, [Vector2(br * 0.4, s * br * 0.7), Vector2(-br * 0.9, s * br * (1.6 + 0.2 * sin(t * 12.0 + i))), Vector2(-br * 0.3, s * br * 0.7)], hot.darkened(0.25), 2.0)
 		FoeKit.disc(e, Vector2.ZERO, br, hot, 3.0)
 		e.draw_circle(Vector2(-br * 0.1, 0), br * 0.72, shell)
 		e.draw_line(Vector2(-br * 0.7, 0), Vector2(br * 0.6, 0), hot, 3.0)
+	var lit: float = FoeKit.lit_of(e, -1)
+	var hot: Color = plain.lerp(Color.WHITE, lit)
+	var shell: Color = SHELL.lerp(Color.WHITE, lit)
 	e.draw_set_transform(Vector2.ZERO, e.state.heading)
 	if tearing:  # the point of it that cuts
 		FoeKit.poly(e, [Vector2(r * 0.7, -r * 0.7), Vector2(r * 2.1, 0), Vector2(r * 0.7, r * 0.7)], PALE, 3.0)

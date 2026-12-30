@@ -60,17 +60,17 @@ func test_the_warp_wyrm_is_shown_between_its_own_ticks() -> void:
 	assert_array(Array(WarpWyrmBrain.shown(e, 0.5))).is_equal([Vector2(100, 0), Vector2(50, 0)])
 
 
-func test_a_shot_lights_the_wyrm_only_where_it_hits() -> void:
+func test_a_shot_lights_a_wyrm_only_where_it_hits() -> void:
 	var e: Enemy = auto_free(Enemy.new())
 	e.parts = PackedVector2Array([Vector2(100, 0), Vector2(200, 0), Vector2(300, 0)])
 	e.part_radius = PackedFloat32Array([40, 40, 40])
 	e.flash = 0.07
-	assert_float(WarpWyrmBrain.lit_of(e, 2)).is_between(0.1, 0.5)  # a blast: all of it, faintly
+	assert_float(FoeKit.lit_of(e, 2)).is_between(0.1, 0.5)  # a blast: all of it, faintly
 	e.flash_at(Vector2(205, 30))
 	assert_int(e.flash_part).is_equal(1)
-	assert_float(WarpWyrmBrain.lit_of(e, 1)).is_equal(1.0)
-	assert_float(WarpWyrmBrain.lit_of(e, -1)).is_equal(0.0)
+	assert_float(FoeKit.lit_of(e, 1)).is_equal(1.0)
+	assert_float(FoeKit.lit_of(e, -1)).is_equal(0.0)
 	e.flash_at(Vector2(5, 0))
 	assert_int(e.flash_part).is_equal(-1)
 	e.flash = 0.0
-	assert_float(WarpWyrmBrain.lit_of(e, -1)).is_equal(0.0)
+	assert_float(FoeKit.lit_of(e, -1)).is_equal(0.0)

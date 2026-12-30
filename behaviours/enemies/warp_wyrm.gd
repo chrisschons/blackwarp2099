@@ -429,24 +429,14 @@ func draw(e: Enemy, _col: Color, _ink: Color, t: float) -> bool:
 				var q: Vector2 = body[i + 1] - e.position
 				var before: Vector2 = body[i] - e.position
 				var a: float = (before - q).angle() if before.distance_to(q) > 1.0 else 0.0
-				var lit: float = lit_of(e, i)
+				var lit: float = FoeKit.lit_of(e, i)
 				_ring_of_it(e, q, a, size_of(e, i) * k, i, plain.lerp(Color.WHITE, lit), SHELL.lerp(Color.WHITE, lit), t)
 		if e.state.k > 0.05:
-			var lit: float = lit_of(e, -1)
+			var lit: float = FoeKit.lit_of(e, -1)
 			_head(e, head, plain.lerp(Color.WHITE, lit), SHELL.lerp(Color.WHITE, lit), t, e.state.k)
 		e.draw_set_transform(Vector2.ZERO)
 	(e.state.flames as FoeFlames).draw(e)
 	return true
-
-
-## How white part i is from a hit (-1: its head). It fills the screen, so a shot lights up only where it hit, and
-## anything else all of it but faintly: the whole of it going white at every shot flickered.
-static func lit_of(e: Enemy, i: int) -> float:
-	if e.flash <= 0.0:
-		return 0.0
-	if e.flash_part == Enemy.FLASH_ALL:
-		return 0.3
-	return [1.0, 0.5][absi(e.flash_part - i)] if absi(e.flash_part - i) < 2 else 0.0
 
 
 ## The way ahead of it, from `from` px along its path.

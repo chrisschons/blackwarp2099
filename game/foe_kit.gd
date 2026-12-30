@@ -332,3 +332,14 @@ static func beam(e: Enemy, a: Vector2, b: Vector2, width: float, color: Color, t
 ## White on its blinks while it's winding up (k: 0 → 1, blinking faster).
 static func blink(col: Color, k: float) -> Color:
 	return Color.WHITE if k > 0.0 and fmod(k * k * 9.0, 1.0) > 0.5 else col
+
+
+## How white part i of a long body is from a hit (-1: its head). A shot lights up only where it hit, anything else
+## all of it but faintly: a whole wyrm going white at every shot flickered.
+static func lit_of(e: Enemy, i: int) -> float:
+	if e.flash <= 0.0:
+		return 0.0
+	if e.flash_part == Enemy.FLASH_ALL:
+		return 0.3
+	var off: int = absi(e.flash_part - i)
+	return 1.0 if off == 0 else (0.5 if off == 1 else 0.0)
