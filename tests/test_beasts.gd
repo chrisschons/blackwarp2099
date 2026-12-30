@@ -13,12 +13,12 @@ func test_punch_numbers() -> void:
 	var h: BeastDef = load(PUNCH)
 	var b: PunchBehaviour = h.behaviour
 	assert_object(b).is_not_null()
-	assert_float(h.cooldown).is_equal(0.18)
+	assert_float(h.cooldown).is_equal(0.14)
 	assert_float(h.damage).is_equal(3.0)
 	assert_float(h.knock).is_equal(200.0)
 	assert_float(h.shake).is_equal(2.0)
 	assert_float(h.hitstop).is_equal(0.02)
-	assert_float(b.anim).is_equal(0.14)
+	assert_float(b.anim).is_equal(0.12)
 	assert_float(b.lunge).is_equal(8.0)
 	assert_float(b.reach).is_equal(120.0)
 	assert_float(b.half_height).is_equal(55.0)
@@ -185,6 +185,15 @@ func test_combo_builds_in_damage() -> void:
 		assert_float(m.damage).is_greater_equal(last)
 		assert_object(m.behaviour).is_not_null()
 		last = m.damage
+
+
+func test_the_whole_combo_is_quick() -> void:
+	var all: Array[BeastDef] = (load(PUNCH) as BeastDef).moves(ALL)
+	var before_last: float = 0.0
+	for m: BeastDef in all.slice(0, -1):
+		before_last += m.cooldown
+	assert_float(before_last).is_less_equal(0.85)  # first punch to Shockwave, tapping fast
+	assert_float(all[-1].cooldown).is_less_equal(0.35)
 
 
 func test_strikes_walk_the_combo_and_a_gap_starts_it_over() -> void:

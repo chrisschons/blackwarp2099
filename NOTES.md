@@ -3327,3 +3327,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Idol hands and Maw tentacles** can be shot off and stay gone; the boss feels the damage too. An Idol with no hands bellows shots; a Maw with no tentacles bites and spits.
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn. Is 9 presses right? Do the hands and tentacles break too soon (`hand_health`, `tentacle_health`)?
 - **Next:** sort the enemies into types and factions, before art.
+
+## Punch combos, faster (2026-12-30)
+
+- **The whole combo is about a third shorter.** First punch to Shockwave: 0.8 s of cooldowns, was 1.22 s. Through to the next punch: 1.12 s, was 1.77 s. (Hitstop on hits adds a little, as before.)
+- **Cooldowns:** Punch 0.14 s (was 0.18), Swipe 0.16 (0.26), Uppercut 0.18 (0.3), Long swipe 0.18 (0.3), Shockwave 0.32 (0.55). The drawn strikes are shorter to match, and the Shockwave's ring grows in 0.2 s (was 0.3).
+- **Unchanged:** damage per hit, so tapping flat out does more damage a second; the 0.4 s you have to carry the combo on once a strike is ready.
+- **Numbers:** `cooldown` in `content/beasts/punch.tres` and `content/combos/*.tres`.
+- **Try:** tap L flat out with all four found. Is it quick enough? Is it now too strong?

@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_strike"]
 script = ExtResource("1_behaviour")
+anim = 0.14
 reach = 280.0
 half_height = 75.0
 
@@ -13,7 +14,7 @@ script = ExtResource("2_def")
 name = "Long swipe"
 color = Color(1, 0.7019608, 0.8117647, 1)
 behaviour = SubResource("Resource_strike")
-cooldown = 0.3
+cooldown = 0.18
 damage = 8.0
 knock = 320.0
 shake = 4.0

@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="Resource_strike"]
 script = ExtResource("1_behaviour")
+anim = 0.15
 hop_up = 360.0
 reach = 140.0
 up = 210.0
@@ -15,7 +16,7 @@ script = ExtResource("2_def")
 name = "Uppercut"
 color = Color(0.62352943, 0.9098039, 0.4392157, 1)
 behaviour = SubResource("Resource_strike")
-cooldown = 0.3
+cooldown = 0.18
 damage = 6.5
 knock = 520.0
 shake = 4.0
