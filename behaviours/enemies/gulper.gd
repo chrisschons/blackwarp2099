@@ -2,8 +2,9 @@
 class_name GulperBrain
 extends EnemyBrain
 ## All mouth. It breathes in, dragging you toward its teeth and swallowing the shots you fire into it,
-## then spits out a spread: the more it swallowed, the bigger. Dragged in close, you get its tongue: it lashes
-## across in front of it. Shoot it from the side, or punch it while its mouth is open and it chokes.
+## then spits out a spread: the more it swallowed, the bigger. Drawn near enough, you get its tongue: it shoots
+## out, and if it gets you it reels you in and chews on you till you mash your way out (PlayerGrip). Shoot it from
+## the side, or punch it while its mouth is open and it chokes.
 
 @export var shot: ProjectileDef
 @export_range(0, 1000, 10, "suffix:px") var keep: float = 340.0
@@ -21,13 +22,18 @@ extends EnemyBrain
 @export_range(0, 10, 0.1, "suffix:s") var choke: float = 2.0
 @export_group("Tongue")
 ## Out it comes once you're this near (while it breathes in).
-@export_range(0, 1000, 10, "suffix:px") var lick_from: float = 215.0
-@export_range(0, 3, 0.05, "suffix:s") var lick_tell: float = 0.3
-@export_range(10, 1000, 10, "suffix:px") var tongue: float = 310.0
-## How long one bit of it takes to swing across, and how far behind its root its tip is.
-@export_range(0.05, 3, 0.01, "suffix:s") var lash: float = 0.26
-@export_range(0, 3, 0.01, "suffix:s") var lag: float = 0.16
-@export_range(0.05, 3, 0.05, "suffix:s") var pulls_back: float = 0.3
+@export_range(0, 1000, 10, "suffix:px") var lick_from: float = 330.0
+@export_range(0, 3, 0.05, "suffix:s") var lick_tell: float = 0.35
+@export_range(10, 1000, 10, "suffix:px") var tongue: float = 430.0
+## Shoots out this fast, and is back in after this long.
+@export_range(10, 5000, 10, "suffix:px/s") var tongue_speed: float = 1500.0
+@export_range(0.05, 3, 0.05, "suffix:s") var pulls_back: float = 0.35
+## With you on it, it reels in this fast.
+@export_range(10, 5000, 10, "suffix:px/s") var reels: float = 620.0
+## Presses to get out, or this long; it chews this often meanwhile.
+@export_range(1, 60, 1) var presses: int = 9
+@export_range(0, 20, 0.1, "suffix:s") var holds: float = 4.5
+@export_range(0.05, 10, 0.05, "suffix:s") var chews_every: float = 1.1
 @export_group("Spitting")
 @export_range(0, 5, 0.05, "suffix:s") var chew: float = 0.5
 @export_range(1, 40, 1) var shots: int = 5
@@ -61,7 +67,9 @@ func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, status: bool) ->
 		return dmg
 	if source != null and source.breaks_shields:
 		e.state["in"] = 0.0
-		e.state.erase("lick")
+		if e.state.has("lick"):
+			_end_lick(e)
+			e.state.chew = 0.0
 		e.state.stun = choke
 		e.state.fed = 0
 		Combat.current.fx.sparks(e.position + Vector2.from_angle(e.state.face) * e.def.radius, FoeKit.CREAM, 12, 1.3)
@@ -78,6 +86,8 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var inhaling: float = e.state.get("in", 0.0)
 	var wide: float = 1.0 if inhaling > 0.0 or e.state.has("lick") or float(e.state.get("stun", 0.0)) > 0.0 else 0.75 * e.tell
 	e.state.open = move_toward(float(e.state.get("open", 0.0)), wide, delta * 5.0)
+	if e.confused() and e.state.has("lick"):
+		_end_lick(e)
 	if FoeKit.stunned(e, delta):
 		Motions.brake(e, 6.0, delta)
 		e.tell = 0.0
@@ -141,40 +151,89 @@ func _drag(e: Enemy, combat: Combat, delta: float) -> void:
 	p.move_and_collide(-to.normalized() * v * delta)  # (stops at terrain)
 
 
-## How far out its tongue is `t` after it came out, 0 to 1: it shoots out, swings, and is sucked back in.
-func out_at(t: float) -> float:
-	var end: float = lash + lag
-	return ease(clampf(t / 0.14, 0.0, 1.0), 0.4) * (1.0 - smoothstep(0.0, 1.0, (t - end) / pulls_back))
+func _tongue_root(e: Enemy) -> Vector2:
+	return e.position + Vector2.from_angle(e.state.face) * e.def.radius * 0.2
 
 
+## `lick`: seconds into it. `out`: how far its tip is out. `has`: it's got you.
 func _lick(e: Enemy, combat: Combat, delta: float) -> void:
 	Motions.brake(e, 5.0, delta)
+	var p: Player = combat.player
 	var was: float = e.state.lick
 	e.state.lick = was + delta
-	var t: float = e.state.lick - lick_tell
-	var to: Vector2 = combat.player.position - e.position
-	if t < 0.0:
-		e.state.face = rotate_toward(e.state.face, to.angle(), turn * 2.5 * delta)
+	var to: Vector2 = p.position - e.position
+	if e.state.lick < lick_tell:
+		e.state.face = rotate_toward(e.state.face, to.angle(), 4.0 * delta)
 		e.tell = clampf(e.state.lick / lick_tell, 0.001, 1.0)
 		return
 	e.tell = 0.0
-	var dir: Vector2 = Vector2.from_angle(e.state.face)
-	var root: Vector2 = e.position + dir * e.def.radius * 0.2
 	if was < lick_tell:
-		e.state.way = 1.0 if randf() < 0.5 else -1.0
-		var arm: FoeArm = FoeArm.new(root, dir.rotated(-e.state.way * 0.75), tongue, 11, 13.0, 9.0)
-		arm.start_whip(dir, e.state.way)
-		e.state.tongue = arm
+		e.state.out = 0.0
+		e.state.has = false
+		e.state.back = false
 		Sfx.play(&"release", e.position)
-	var arm: FoeArm = e.state.tongue
-	arm.length = maxf(1.0, tongue * out_at(t))
-	arm.whip(root, t, dir, 0.7, e.state.way, lash, lag)
-	if t < lash + lag + pulls_back * 0.4 and FoeArm.on_line(arm.pts, arm.r0, arm.r1, combat.player.position, combat.player.radius() * 0.7):
-		combat.hurt_player(dir.rotated(e.state.way * 0.6))
-	if t >= lash + lag + pulls_back:
-		e.state.erase("lick")
-		e.state.erase("tongue")
-		e.state.chew = chew
+	if e.state.has:
+		_hold(e, combat, delta)
+		return
+	var dir: Vector2 = Vector2.from_angle(e.state.face)
+	var root: Vector2 = _tongue_root(e)
+	if e.state.back:
+		e.state.out -= tongue / pulls_back * delta
+		if e.state.out <= 0.0:
+			_end_lick(e)
+		return
+	e.state.out += tongue_speed * delta
+	var far: float = FoeKit.beam_length(FoeKit.solids_of(e), root, dir, tongue)  # (it stops at terrain)
+	var tip: Vector2 = root + dir * minf(e.state.out, far)
+	if not p.dead and not p.fixed and Geometry2D.get_closest_point_to_segment(p.position, root, tip).distance_to(p.position) < p.radius() + 15.0:
+		e.state.out = root.distance_to(p.position)
+		if p.grip.grab(e, presses, holds):
+			e.state.has = true
+			e.state.bites = 0.0
+			combat.add_shake(4.0)
+			Sfx.play(&"enemy_tell", p.position)
+			return
+		e.state.back = true
+	elif e.state.out >= far:
+		e.state.out = far
+		e.state.back = true
+
+
+## You're on its tongue: in you go, and it chews on you till you're loose. Then you pop out, and it gags.
+func _hold(e: Enemy, combat: Combat, delta: float) -> void:
+	var p: Player = combat.player
+	var dir: Vector2 = Vector2.from_angle(e.state.face)
+	if not p.grip.held_by(e):
+		_spit_out(e, combat)
+		e.state.stun = choke * 0.6
+		return
+	var root: Vector2 = _tongue_root(e)
+	var inside: float = e.def.radius * 0.7
+	e.state.out = move_toward(e.state.out, inside, reels * delta)
+	p.position = root + dir * e.state.out + (Vector2(sin(e.clock * 37.0), cos(e.clock * 31.0)) * 3.0 if e.state.out <= inside else Vector2.ZERO)
+	p.velocity = Vector2.ZERO
+	if e.state.out <= inside:
+		e.state.bites -= delta
+		if e.state.bites <= 0.0:
+			e.state.bites = chews_every
+			combat.hurt_player(dir)
+
+
+func _spit_out(e: Enemy, combat: Combat) -> void:
+	var p: Player = combat.player
+	var dir: Vector2 = Vector2.from_angle(e.state.face)
+	for i: int in 6:
+		p.move_and_collide(dir * 26.0)
+	combat.fx.ring(e.position + dir * e.def.radius, 60.0, TONGUE)
+	_end_lick(e)
+
+
+func _end_lick(e: Enemy) -> void:
+	if e.state.get("has", false) and Combat.current.player.grip.held_by(e):
+		Combat.current.player.grip.let_go()
+	for key: String in ["lick", "out", "has", "back"]:
+		e.state.erase(key)
+	e.state.chew = chew
 
 
 func _spit(e: Enemy, combat: Combat) -> void:
@@ -205,7 +264,7 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 			var a: float = arc * 0.92 * (2.0 * fmod(i * 0.73, 1.0) - 1.0)
 			var from: float = lerpf(r, reach, u)
 			e.draw_line(Vector2.from_angle(a) * from, Vector2.from_angle(a) * minf(reach, from + 26.0 + 50.0 * u), Color(FoeKit.CREAM, minf(1.0, (1.0 - u) * 3.0) * 0.8), 4.0)
-	var licking: bool = e.state.has("lick") and e.state.has("tongue")
+	var licking: bool = e.state.has("lick") and e.state.has("out")
 	var jaw: float = 0.1 + open * 0.62 + (0.12 * absf(sin(t * 28.0)) if chewing > 0.0 else 0.0)
 	var swell: float = 1.0 + 0.22 * full + 0.06 * sin(t * 24.0) * chewing
 	for i: int in 3:  # fins at the back
@@ -218,14 +277,15 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 		back.append(Vector2.from_angle(a) * r * (swell if i > 0 and i < 16 else 1.05))
 	e.draw_circle(Vector2.ZERO, r * 0.8, Color("#5a1230"))  # its throat
 	if licking:
-		var arm: FoeArm = e.state.tongue
-		if arm.length > 20.0:
-			e.draw_set_transform(Vector2.ZERO)
-			var line: PackedVector2Array = arm.shape(e)
-			FoeKit.limb(e, line, arm.r0, arm.r1, TONGUE, 4.0)
-			FoeKit.disc(e, line[-1], arm.r1 * 1.7, TONGUE.lightened(0.15), 4.0)
+		var out: float = e.state.out
+		if out > 8.0:
+			var line: PackedVector2Array = []
+			var slack: float = 0.0 if e.state.has else 1.0
+			for i: int in 13:  # (it ripples as it flies, and is taut with you on it)
+				var u: float = i / 12.0
+				line.append(Vector2(r * 0.2 + out * u, sin(u * 9.0 - t * 34.0) * 9.0 * slack * sin(u * PI)))
+			FoeKit.limb(e, line, 13.0, 9.0, TONGUE, 4.0)
 			e.draw_polyline(line, TONGUE.darkened(0.3), 3.0)
-			e.draw_set_transform(Vector2.ZERO, face)
 	FoeKit.poly(e, back, FoeKit.blink(col, maxf(e.tell, 1.0 - chewing if chewing > 0.0 else 0.0)), 4.0)
 	for s: float in [-1.0, 1.0]:
 		var lip: Vector2 = Vector2.from_angle(s * jaw)

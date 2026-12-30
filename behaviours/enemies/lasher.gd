@@ -2,7 +2,7 @@
 class_name LasherBrain
 extends EnemyBrain
 ## A floating shell with one long tentacle. It comes close, curls the tentacle back, then whips it
-## round through a wide arc in front of it, past the end of it and back a little, and then the other way. The tentacle hurts to touch at any time;
+## back and forth through a wide arc in front of it, in one flowing motion. The tentacle hurts to touch at any time;
 ## hitting it hurts the Lasher.
 
 @export_range(0, 2000, 10, "suffix:px") var keep: float = 260.0
@@ -13,14 +13,13 @@ extends EnemyBrain
 ## Starts within this.
 @export_range(0, 1000, 10, "suffix:px") var near: float = 370.0
 ## Half the arc.
-@export_range(0, 3.1, 0.05, "suffix:rad") var arc: float = 1.25
-## One link's swing; the tip starts `lag` after the root.
-@export_range(0.05, 3, 0.01, "suffix:s") var lash: float = 0.34
-@export_range(0, 1, 0.01, "suffix:s") var lag: float = 0.15
-## Lashes in a row, back and forth, this long apart.
-@export_range(1, 6, 1) var lashes: int = 2
-@export_range(0, 3, 0.05, "suffix:s") var pause: float = 0.42
-const LINKS: int = 14
+@export_range(0, 3.1, 0.05, "suffix:rad") var arc: float = 1.5
+## One swing across, at its root; the tip is `lag` behind.
+@export_range(0.05, 3, 0.01, "suffix:s") var lash: float = 0.5
+@export_range(0, 0.75, 0.01, "suffix:s") var lag: float = 0.24
+## Swings in a row, back and forth, without a stop.
+@export_range(1, 6, 1) var lashes: int = 3
+const LINKS: int = 18
 
 
 func draw_reach() -> float:
@@ -35,54 +34,54 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		arm = FoeArm.new(e.position, Vector2.DOWN, length, LINKS, e.def.radius * 0.5, 6.0)
 		e.state.arm = arm
 		e.state.way = 1.0 if randf() < 0.5 else -1.0
+		e.state.curl = 0.6
 		e.aim = to.normalized()
 	var way: float = e.state.way
 	FoeKit.turn_to(e, e.aim.x, delta)
-	var left: int = e.state.get("left", 0)
-	if left > 0:  # whipping
+	var whipping: bool = float(e.state.get("left", 0.0)) > 0.0
+	e.state.curl = move_toward(e.state.curl, 0.1 if whipping or e.tell > 0.0 else 0.6, delta * 1.6)
+	if whipping:
 		e.tell = 0.0
-		e.state.k = float(e.state.k) + delta
-		arm.whip(e.position, e.state.k, e.aim, arc, way, lash, lag)
+		e.state.left -= delta
+		arm.turn_now(FoeArm.swing(lash * lashes - float(e.state.left), e.state.at, arc, way, lash), delta)
 		Motions.brake(e, 4.0, delta)
-		if e.state.k >= lash + pause:
-			e.state.left = left - 1
+		if e.state.left <= 0.0:  # (it swings on, slower, from there)
+			e.fire = every
 			e.state.way = -way
-			e.state.k = 0.0
-			if left > 1:
-				arm.start_whip(e.aim, -way)
-				Sfx.play(&"enemy_shot", e.position)
-			else:
-				e.fire = every
 	else:
 		e.fire -= delta if close or e.tell > 0.0 else 0.0
 		if e.fire < wind_up and (e.tell > 0.0 or to.length() < near and close):
 			if e.tell <= 0.0:
 				e.fire = wind_up
+				e.state.at = arm.near(to.angle())
+				# It winds back whichever way is shorter.
+				way = 1.0 if arm.angle < e.state.at else -1.0
+				e.state.way = way
 			e.tell = clampf(1.0 - e.fire / wind_up, 0.001, 1.0)
 			if e.tell < 0.7:  # (then it's committed)
 				e.aim = to.normalized()
+				e.state.at += angle_difference(e.state.at, to.angle())
 			Motions.brake(e, 4.0, delta)
-			var back: Vector2 = e.aim.rotated(-way * (arc + 0.5))
-			arm.reach(e.position, back, e.position + back.rotated(-way * 0.9) * length * 0.55, 7.0, delta)
+			arm.ease_to(float(e.state.at) - way * arc, 9.0, delta)
 			if e.fire <= 0.0:
 				e.tell = 0.0
-				e.state.left = lashes
-				e.state.k = 0.0
-				arm.start_whip(e.aim, way)
+				# From just where it has got to, so nothing jumps.
+				e.state.at = arm.angle + way * arc
+				e.state.left = lash * lashes
 				Sfx.play(&"release", e.position)
 		else:
 			e.fire = maxf(e.fire, wind_up * 0.9)
 			e.tell = 0.0
 			e.aim = e.aim.slerp(to.normalized(), 1.0 - exp(-4.0 * delta)) if to.length() > 1.0 else e.aim
-			var trail: Vector2 = (Vector2.DOWN * 90.0 - e.vel).normalized()
-			var sway: Vector2 = trail.orthogonal() * sin(e.clock * 2.6) * length * 0.35
-			arm.reach(e.position, trail, e.position + trail * length * 0.75 + sway, 4.0, delta)
+			var trail: Vector2 = Vector2.DOWN * 90.0 - e.vel
+			arm.ease_to(arm.near(trail.angle()) + 0.45 * sin(e.clock * 2.2), 3.2, delta)
 			if close:
 				Motions.keep_distance(e, to, keep, speed, 3.0, 0.8, delta)
 			else:
 				Motions.go_home(e, speed, 2.0, delta)
 			Motions.separate(e, combat.enemies, length * 0.6, 700.0, delta)
 			Motions.cap(e, speed, 1.0)
+	arm.flow(e.position, lag, e.state.curl, e.clock, delta)
 	var parts: PackedVector2Array = []
 	var radii: PackedFloat32Array = []
 	arm.add_parts(parts, radii, 1)

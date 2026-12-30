@@ -103,3 +103,36 @@ static func open_point(e: Enemy, p: Vector2, r: float) -> Vector2:
 ## `a` toward `b`, the same whatever the frame rate.
 static func toward(a: Vector2, b: Vector2, rate: float, delta: float) -> Vector2:
 	return a.lerp(b, 1.0 - exp(-rate * delta))
+
+
+# ---------------- pieces that can be shot off (EnemyPart) ----------------
+
+## The whole feels a hit on one of its pieces as much. (A blast over several counts once.) For EnemyPart.make.
+static func feel(part: EnemyPart, dmg: float, n: Vector2, source: HitSource, _status: bool = false) -> float:
+	var e: Enemy = part.whole
+	var tick: int = Engine.get_physics_frames()
+	if tick != int(e.state.get("piece_tick", -1)) or e.state.piece_hit == part:
+		e.state.piece_tick = tick
+		e.state.piece_hit = part
+		Combat.current.damage_enemy(e, dmg, n, 0.0, 0.0, 0.0, true, source, true)
+	return dmg
+
+
+static func burst_piece(part: EnemyPart) -> void:
+	var combat: Combat = Combat.current
+	combat.fx.sparks(part.position, part.def.color, 14, 1.5)
+	combat.fx.ring(part.position, part.def.radius * 2.0, part.def.color)
+	combat.add_shake(4.0)
+	Sfx.play(&"ice_shatter", part.position)
+
+
+## Is this piece still there?
+static func piece_whole(part: Variant) -> bool:
+	return is_instance_valid(part) and (part as EnemyPart).dead <= 0.0
+
+
+## A piece hurts whoever it touches.
+static func piece_touch(e: Enemy, combat: Combat, part: EnemyPart) -> void:
+	if not e.confused() and part.touches(combat.player.position, combat.player.radius() + 2.0):
+		var to: Vector2 = combat.player.position - part.position
+		combat.hurt_player(to.normalized() if to.length() > 0.5 else Vector2.UP, e.def.touch_damage)

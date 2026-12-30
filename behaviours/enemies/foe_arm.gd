@@ -10,13 +10,20 @@ var r0: float = 14.0
 var r1: float = 5.0
 ## The most one joint can turn from the last.
 var bend: float = 0.6
-var _from: PackedFloat32Array = []  ## each link's angle off the aim as a lash began
+var angle: float = 0.0
+var turning: float = 0.0
+const TICK: float = 1.0 / 120.0
+const PAST: int = 96  ## how many ticks back it remembers
+var _past: PackedFloat32Array = []  ## which way the root pointed, going round
+var _at: int = 0
+var _left: float = 0.0
 
 
 func _init(root: Vector2, dir: Vector2, length_: float, links: int, r0_: float, r1_: float) -> void:
 	length = length_
 	r0 = r0_
 	r1 = r1_
+	angle = dir.angle()
 	for i: int in links + 1:
 		pts.append(root + dir * length * i / links)
 
@@ -34,34 +41,60 @@ func reach(root: Vector2, dir: Vector2, goal: Vector2, eager: float, delta: floa
 		length / (pts.size() - 1), 2, bend)
 
 
-## A lash is starting toward `way` round `aim`: from however it's lying now.
-func start_whip(aim: Vector2, way: float) -> void:
-	_from = []
-	for i: int in pts.size() - 1:
-		var a: float = angle_difference(aim.angle(), (pts[i + 1] - pts[i]).angle())
-		_from.append(a - TAU * way if a * way > 1.8 else a)  # (wound back past straight behind)
+## Which way its root points, as a plain number of radians: it isn't wrapped, so a big swing goes the way it's
+## meant to. And how fast that's turning.
+func set_angle(a: float) -> void:
+	angle = a
+	turning = 0.0
+	_past = PackedFloat32Array()
 
 
-## How far through its arc a link is, x of the way through its own lash: it gathers speed, goes past the
-## end, slows and comes back a little.
-static func whip_curve(x: float) -> float:
-	if x <= 0.0:
-		return 0.0
-	if x < 1.0:
-		return 1.18 * smoothstep(0.0, 1.0, x)
-	return lerpf(1.18, 0.88, smoothstep(0.0, 0.8, x - 1.0))
+## `a` as the turn nearest the way it points now.
+func near(a: float) -> float:
+	return angle + angle_difference(angle, a)
 
 
-## `t` s into the lash: the root leads and each link follows a little after the one before it, so it cracks
-## like a whip. `half`: the arc each side of `aim`; `lash`: how long one link takes; `lag`: root to tip.
-func whip(root: Vector2, t: float, aim: Vector2, half: float, way: float, lash: float, lag: float) -> void:
+## Its root turns toward `goal` (radians, unwrapped: see near()) like a weight on a spring, so it eases in and out
+## whatever it was doing. `stiff`: how quickly.
+func ease_to(goal: float, stiff: float, delta: float) -> void:
+	turning += ((goal - angle) * stiff * stiff - turning * 2.0 * stiff) * delta
+	angle += turning * delta
+
+
+## Its root exactly there now.
+func turn_now(a: float, delta: float) -> void:
+	if delta > 0.0:
+		turning = (a - angle) / delta
+	angle = a
+
+
+## Swinging from one side of `aim` to the other and back, `t` s in, `each` s a swing: it never stands still, and
+## only slows as it turns round. `half`: how far each side. It starts on the side away from `way`.
+static func swing(t: float, aim: float, half: float, way: float, each: float) -> float:
+	return aim - way * half * cos(PI * t / each)
+
+
+## Lays it out from `root`: each link does what the root did a moment ago, the tip `lag` s behind, so a swing
+## runs down it like a whip. `curl`: it also waves about this much (radians), at `clock`.
+func flow(root: Vector2, lag: float, curl: float, clock: float, delta: float) -> void:
+	if _past.is_empty():
+		_past.resize(PAST)
+		_past.fill(angle)
+	_left += delta
+	while _left >= TICK:
+		_left -= TICK
+		_at = (_at + 1) % PAST
+		_past[_at] = angle
 	var n: int = pts.size() - 1
-	if _from.size() != n:
-		start_whip(aim, way)
 	pts[0] = root
 	for i: int in n:
-		var x: float = (t - lag * i / maxf(1.0, n - 1)) / lash
-		pts[i + 1] = pts[i] + Vector2.from_angle(aim.angle() + lerpf(_from[i], way * half, whip_curve(x))) * length / n
+		var u: float = float(i) / maxf(1.0, n - 1)
+		var back: float = maxf(0.0, lag * u - _left) / TICK
+		var k: int = mini(int(back), PAST - 2)
+		var a: float = lerpf(_past[posmod(_at - k, PAST)], _past[posmod(_at - k - 1, PAST)], clampf(back - k, 0.0, 1.0))
+		if lag * u < _left:
+			a = lerpf(angle, _past[_at], lag * u / maxf(_left, 0.0001))
+		pts[i + 1] = pts[i] + Vector2.from_angle(a + curl * u * sin(clock * 2.6 - u * 3.4)) * length / n
 
 
 ## Adds its joints (every `step`-th, tip first) to an enemy's parts.

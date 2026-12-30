@@ -83,11 +83,44 @@ func test_turning_is_instant_and_what_it_carries_follows() -> void:
 	assert_float(FoeKit.trailing(e, 1.0)).is_equal_approx(-1.0, 0.03)
 
 
-func test_a_whip_goes_past_its_end_and_comes_back() -> void:
-	assert_float(FoeArm.whip_curve(0.0)).is_equal(0.0)
-	assert_float(FoeArm.whip_curve(1.0)).is_greater(1.1)
-	assert_float(FoeArm.whip_curve(2.0)).is_less(1.0)
-	assert_float(FoeArm.whip_curve(0.05)).is_less(0.02)  # (it eases in)
+func test_a_lashers_whip_never_stops_or_jumps() -> void:
+	var e: Enemy = _face("lasher", Vector2(-250, 0))
+	assert_bool(_until(e, func() -> bool: return e.tell > 0.0)).is_true()
+	var arm: FoeArm = e.state.arm
+	var was: Vector2 = arm.tip()
+	var fast: Vector2 = Vector2.ZERO
+	var still: int = 0
+	var jerk: float = 0.0
+	var b: LasherBrain = e.def.brain
+	assert_bool(_until(e, func() -> bool: return float(e.state.get("left", 0.0)) > 0.0)).is_true()
+	was = arm.tip()
+	for i: int in int(b.lash * b.lashes * 120.0) - 2:
+		e._physics_process(1.0 / 120.0)
+		var v: Vector2 = (arm.tip() - was) * 120.0
+		was = arm.tip()
+		if i > 0:
+			jerk = maxf(jerk, v.distance_to(fast))
+		still = still + 1 if v.length() < 150.0 else 0
+		assert_int(still).is_less(12)
+		fast = v
+	assert_bool(Combat.current.player.hurt > 0.0).is_true()  # (it hit you on the way, and swung on)
+	assert_float(jerk).is_less(190.0)  # (px/s from one step to the next: a smooth swing needs 155)
+
+
+func test_you_mash_out_of_a_grip() -> void:
+	var by: Enemy = _face("gulper", Vector2(-900, 0))
+	var g: PlayerGrip = Combat.current.player.grip
+	assert_bool(g.grab(by, 3, 5.0)).is_true()
+	assert_bool(g.grab(by, 3, 5.0)).is_false()
+	for i: int in 3:
+		assert_bool(g.held_by(by)).is_true()
+		g.struggle()
+	assert_bool(g.held()).is_false()
+	assert_bool(g.grab(by, 3, 5.0)).is_false()  # (only just loose)
+	g.step(PlayerGrip.LOOSE + 0.1)
+	assert_bool(g.grab(by, 3, 0.5)).is_true()
+	g.step(0.6)
+	assert_bool(g.held()).is_false()  # (or in time by itself)
 
 
 # ---------------- regular ones ----------------
@@ -154,17 +187,63 @@ func test_the_new_turrets_fire_bursts() -> void:
 	for id: String in ["turret-gun", "turret-heavy"]:
 		var b: TurretBrain = (load(DIR + id + ".tres") as EnemyDef).brain
 		assert_int(b.burst).is_greater(2)
-	assert_int(((load(DIR + "turret-gun.tres") as EnemyDef).brain as TurretBrain).burst).is_greater(
-		((load(DIR + "turret-heavy.tres") as EnemyDef).brain as TurretBrain).burst * 2)
+		assert_float(b.gap).is_less(0.15)
 
 
-func test_a_gulpers_tongue_lashes_who_it_has_drawn_close() -> void:
-	var e: Enemy = _face("gulper", Vector2(-180, 0))
-	assert_bool(_until(e, func() -> bool: return e.state.has("lick"))).is_true()
+func test_a_gulpers_tongue_reels_you_in_till_you_mash_out() -> void:
+	var e: Enemy = _face("gulper", Vector2(-300, 0))
 	var b: GulperBrain = e.def.brain
-	assert_float(b.out_at(0.0)).is_equal(0.0)
-	assert_bool(_until(e, func() -> bool: return Combat.current.player.hurt > 0.0, 2.0)).is_true()
-	assert_bool(_until(e, func() -> bool: return not e.state.has("lick"), 4.0)).is_true()
+	var p: Player = Combat.current.player
+	assert_bool(_until(e, func() -> bool: return p.grip.held_by(e))).is_true()
+	assert_bool(_until(e, func() -> bool: return p.position.distance_to(e.position) < e.def.radius * 1.1, 1.5)).is_true()
+	assert_bool(_until(e, func() -> bool: return p.hurt > 0.0, 0.5)).is_true()
+	for i: int in b.presses:
+		p.grip.struggle()
+	_run(e, 0.1)
+	assert_bool(p.grip.held()).is_false()
+	assert_float(p.position.distance_to(e.position)).is_greater(e.def.radius * 1.2)
+	assert_bool(e.state.has("lick")).is_false()
+
+
+func test_a_gunners_shield_covers_its_front_till_a_beast_attack() -> void:
+	var e: Enemy = _face("gunner", Vector2(-420, 0))
+	_run(e, 0.2)
+	var hit: Callable = func(n: Vector2, beast: bool) -> float:
+		var was: float = e.hp
+		var src: HitSource = HitSource.new()
+		src.breaks_shields = beast
+		Combat.current.damage_enemy(e, 5.0, n, 0.0, 0.0, 0.0, true, src)
+		return was - e.hp
+	assert_float(hit.call(Vector2.RIGHT, false)).is_equal(0.0)
+	assert_float(hit.call(Vector2.LEFT, false)).is_greater(0.0)  # from behind
+	assert_float(hit.call(Vector2.DOWN, false)).is_greater(0.0)  # from above
+	assert_float(hit.call(Vector2.RIGHT, true)).is_greater(0.0)
+	assert_float(hit.call(Vector2.RIGHT, false)).is_greater(0.0)
+
+
+func test_a_wyrmling_leaves_a_tear_that_opens_hurts_and_closes() -> void:
+	var e: Enemy = _face("warp-wyrmling", Vector2(-350, 0))
+	assert_bool(_until(e, func() -> bool: return e.state.get("tear") != null)).is_true()
+	var tear: WarpTear = e.state.tear
+	assert_bool(_until(e, func() -> bool: return not e.state.has("tear"))).is_true()
+	assert_int(tear._pts.size()).is_greater(20)
+	assert_float(tear.open_at(0.0)).is_equal(0.0)
+	assert_float(tear.open_at(tear.opens + 0.1)).is_equal(1.0)
+	assert_float(tear.open_at(tear.opens + tear.lasts + tear.closes)).is_equal(0.0)
+	await get_tree().process_frame
+	tear.set_physics_process(false)
+	var p: Player = Combat.current.player
+	p.position = tear._pts[10]
+	p.hurt = 0.0
+	tear._physics_process(0.1)
+	assert_float(p.hurt).is_equal(0.0)
+	tear._physics_process(tear.opens)
+	assert_float(p.hurt).is_greater(0.0)
+
+
+func test_cannoneers_come_one_each_side_and_fire_level() -> void:
+	assert_float(SoldierBrain.pointing(_face("cannoneer", Vector2(400, 0)), 0.0).y).is_equal_approx(0.0, 0.05)
+	assert_bool(EnemyTest.EACH_SIDE.has("cannoneer")).is_true()
 
 
 func test_a_conductors_helpers_fence_you_in() -> void:

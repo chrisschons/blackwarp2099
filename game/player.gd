@@ -45,6 +45,8 @@ const BUBBLES_FROM: float = 0.75
 var afterimage: Afterimage
 ## Webs on it, slowing it (game/player_webs.gd).
 var webs: PlayerWebs = PlayerWebs.new()
+## What has hold of it, till it mashes out (game/player_grip.gd).
+var grip: PlayerGrip = PlayerGrip.new()
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
@@ -71,6 +73,7 @@ func _ready() -> void:
 			rider.rig_color = rider_color
 			seat.add_child(rider)
 	add_child(webs)
+	add_child(grip)
 	max_hp = Progress.max_hp_for(Progress.level)
 	hp = max_hp
 	Progress.leveled.connect(_on_leveled)
@@ -107,6 +110,7 @@ func take_damage(amount: int) -> bool:
 		dead = true
 		visual.visible = false
 		webs.clear()
+		grip.let_go()
 		afterimage.emitting = false
 		_water_look(0.0)
 		Events.player_died.emit()
@@ -132,6 +136,7 @@ func _physics_process(delta: float) -> void:
 		return
 	hurt = maxf(0.0, hurt - delta)
 	webs.step(delta)
+	grip.step(delta)
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var was_boosting: bool = boosting
@@ -168,7 +173,7 @@ func _physics_process(delta: float) -> void:
 	if _dash > 0.0:  # a dash overrides movement while it lasts
 		_dash -= delta
 		velocity = _dash_velocity
-	if webs.stuck():
+	if webs.stuck() or grip.held():
 		velocity = Vector2.ZERO
 		_dash = 0.0
 
@@ -214,7 +219,7 @@ func _water_look(wet: float) -> void:
 ## Moves the player at `vel` for `time` seconds, overriding movement (Beast attacks: the ram, the
 ## uppercut's hop). Nothing while `fixed`; walls and the room's bounds still stop it.
 func dash(time: float, vel: Vector2) -> void:
-	if fixed or webs.stuck():
+	if fixed or webs.stuck() or grip.held():
 		return
 	_dash = time
 	_dash_velocity = vel

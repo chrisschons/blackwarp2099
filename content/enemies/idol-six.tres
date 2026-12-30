@@ -19,6 +19,7 @@ slams = 3
 slams_angry = 6
 clap_tell = 1.15
 clap_shots = 20
+hand_health = 0.07
 volleys = 9
 volley_every = 0.32
 sight = 3000.0

@@ -3,7 +3,8 @@ class_name GunnerBrain
 extends SoldierBrain
 ## A soldier on a hoverboard with a rotary gun as big as it is, fed from the ammo tank on its back. The barrels
 ## spin up, then it pours out bullets, all dead level, some higher and some lower. It drifts up and down after
-## you as it fires: get over or under the stream, or round behind it while it turns.
+## you as it fires: get over or under the stream. A shield on the gun takes whatever hits it from the front: shoot
+## it from above, below or behind (the shield comes round after it as it turns), or smash it with a Beast attack.
 
 @export var shot: ProjectileDef
 @export_group("Stream")
@@ -15,7 +16,16 @@ extends SoldierBrain
 ## How fast it follows you up and down as it fires, as a share of its speed.
 @export_range(0, 1, 0.05) var drifts: float = 0.3
 
+@export_group("Shield")
+## Covers this much either side of straight ahead.
+@export_range(0, 3.2, 0.05, "suffix:rad") var arc: float = 0.9
+@export_range(0, 5, 0.1, "suffix:s") var stun: float = 1.6
+
 const LONG: float = 2.35  ## from its hip to its muzzle, in radii
+
+
+func guard(e: Enemy, dmg: float, n: Vector2, source: HitSource, _status: bool) -> float:
+	return FoeKit.shielded(e, dmg, n, source, stun, pointing(e, 0.0), arc)
 
 
 func _hip(e: Enemy) -> Vector2:
@@ -24,6 +34,13 @@ func _hip(e: Enemy) -> Vector2:
 
 ## The gun's middle is level with you, not its own.
 func think(e: Enemy, combat: Combat, delta: float) -> void:
+	if FoeKit.stunned(e, delta):
+		Motions.brake(e, 5.0, delta)
+		FoeKit.turn_to(e, e.state.get("side", 1.0), delta)
+		e.tell = 0.0
+		e.state.left = 0.0
+		e.fire = wind_up + 0.4
+		return
 	var left: float = e.state.get("left", 0.0)
 	var busy: bool = left > 0.0 or e.tell > 0.0
 	ride(e, combat, false, _hip(e).y, drifts if busy else 1.0, delta)
@@ -35,7 +52,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		if e.state.left <= 0.0:
 			e.fire = every
 		if ready(e):
-			_pour(e, combat, delta)
+			_pour(e, delta)
 		return
 	if e.tell <= 0.0 and ((combat.player.position - e.position).length() > sight or e.confused()):
 		return
@@ -49,7 +66,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 		e.state.next = 0.0
 
 
-func _pour(e: Enemy, combat: Combat, delta: float) -> void:
+func _pour(e: Enemy, delta: float) -> void:
 	var s: float = e.state.side
 	e.state.next = float(e.state.get("next", 0.0)) - delta
 	while e.state.next <= 0.0:
@@ -58,7 +75,6 @@ func _pour(e: Enemy, combat: Combat, delta: float) -> void:
 		e.vel.x -= s * 14.0
 		e.state.hop = 1.0
 	e.state.hop = maxf(0.0, float(e.state.get("hop", 0.0)) - delta * 14.0)
-	combat.add_shake(0.5)
 
 
 ## The ammo tank.
@@ -112,8 +128,30 @@ func _draw_weapon(e: Enemy, col: Color, t: float) -> void:
 		var star: PackedVector2Array = [Vector2(LONG * r, -0.42 * r), Vector2(LONG * r + far * 0.5, -0.2 * r), Vector2(LONG * r + far * 1.5, 0), Vector2(LONG * r + far * 0.5, 0.2 * r), Vector2(LONG * r, 0.42 * r)]
 		FoeKit.poly(e, star, Color("#ffd977"), 4.0)
 		e.draw_colored_polygon([Vector2(LONG * r, -0.2 * r), Vector2(LONG * r + far, 0), Vector2(LONG * r, 0.2 * r)], Color.WHITE)
+	_draw_shield(e)
 	e.draw_set_transform(Vector2.ZERO)
+	FoeKit.dizzy(e, r * 1.5, t)
 	for grip: Vector2 in [Vector2(0.08, -0.72 * over), Vector2(-0.55, 0.1 * over)]:  # both hands on it
 		var hand: Vector2 = at + grip.rotated(dir.angle()) * r
 		FoeKit.limb(e, [Vector2(0.15 * s, -0.4) * r, (hand + Vector2(-0.35 * s, -0.1) * r) * 0.6, hand], r * 0.19, r * 0.16, col.darkened(0.2))
 		FoeKit.disc(e, hand, r * 0.19, col, 3.0)
+
+
+## On the gun, in the gun's own place: a tall plate it fires through.
+func _draw_shield(e: Enemy) -> void:
+	var r: float = e.def.radius
+	var steel: Color = Color("#8d98a8").lerp(Color.WHITE, clampf(float(e.state.get("block", 0.0)) / 0.12, 0.0, 1.0))
+	if e.state.get("broken", false):
+		FoeKit.poly(e, [Vector2(1.45, -0.62) * r, Vector2(1.72, -0.5) * r, Vector2(1.6, -0.2) * r, Vector2(1.45, -0.3) * r], steel.darkened(0.2), 4.0)
+		return
+	var plate: PackedVector2Array = []
+	for i: int in 9:
+		var y: float = lerpf(-1.75, 1.95, i / 8.0)
+		plate.append(Vector2(1.86 - 0.17 * y * y, y) * r)
+	for i: int in 9:
+		var y: float = lerpf(1.95, -1.75, i / 8.0)
+		plate.append(Vector2(1.46 - 0.17 * y * y, y) * r)
+	FoeKit.poly(e, plate, steel, 5.0)
+	for y: float in [-1.05, 1.15]:
+		e.draw_line(Vector2(1.44 - 0.17 * y * y, y) * r, Vector2(1.84 - 0.17 * y * y, y) * r, FoeKit.INK, 4.0)
+	FoeKit.poly(e, [Vector2(1.5, -0.42) * r, Vector2(1.95, -0.42) * r, Vector2(1.95, 0.42) * r, Vector2(1.5, 0.42) * r], e.def.color.darkened(0.3), 4.0)

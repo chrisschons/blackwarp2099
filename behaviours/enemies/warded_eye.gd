@@ -7,7 +7,7 @@ extends BossBrain
 
 @export_group("Wards")
 ## Each one's health, as a share of the eye's.
-@export_range(0, 1, 0.005) var ward_health: float = 0.035
+@export_range(0, 1, 0.005) var ward_health: float = 0.02
 @export_range(1, 200, 1, "suffix:px") var ward_radius: float = 36.0
 @export var ward_color: Color = Color("#f2b632")
 @export_range(1, 20, 1) var wards: int = 6

@@ -9,12 +9,13 @@ script = ExtResource("1_brain")
 range_ = 1000.0
 every = 2.6
 tell = 0.8
-shot_speed = 430.0
+shot_speed = 560.0
 shot = ExtResource("shot")
-burst = 4
-gap = 0.3
+burst = 9
+gap = 0.11
+spread = 0.05
 turn = 2.5
-turn_firing = 1.6
+turn_firing = 1.1
 barrels = 1
 
 [resource]

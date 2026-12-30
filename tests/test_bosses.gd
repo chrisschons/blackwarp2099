@@ -104,12 +104,17 @@ func test_the_wyrm_comes_out_of_terrain_and_goes_back_into_it() -> void:
 	e._physics_process(STEP)
 	assert_bool(_hurts(e)).is_false()
 	assert_bool(_until(e, func() -> bool: return e.state.mode == &"leap")).is_true()
+	assert_bool(_until(e, func() -> bool: return e.state.head_out)).is_true()
+	assert_bool(_hurts(e)).is_true()
+	var far: Array[float] = [0.0]  # off the screen and back
+	assert_bool(_until(e, func() -> bool:
+		far[0] = maxf(far[0], e.position.distance_to(Combat.current.player.position))
+		return e.state.has("to"))).is_true()
+	assert_float(far[0]).is_greater(700.0)
 	var solids: Solids = FoeKit.solids_of(e)
 	for on: Dictionary in [e.state.from, e.state.to]:
 		assert_bool(solids.has_point((on.at as Vector2) - (on.n as Vector2) * 3.0)).is_true()
 		assert_bool(solids.has_point((on.at as Vector2) + (on.n as Vector2) * 24.0)).is_false()
-	assert_bool(_until(e, func() -> bool: return e.state.head_out)).is_true()
-	assert_bool(_hurts(e)).is_true()
 	assert_bool(_until(e, func() -> bool: return e.state.mode == &"rest")).is_true()
 	assert_bool(_hurts(e)).is_false()
 	assert_int(e.parts.size()).is_equal(0)
@@ -125,12 +130,49 @@ func test_the_wyrms_body_follows_its_path() -> void:
 	assert_float(WarpWyrmBrain.through(510.0, 500.0, 50.0)).is_equal(0.0)
 
 
-func test_the_wyrms_leap_goes_over_you() -> void:
-	var path: PackedVector2Array = WarpWyrmBrain.arc_over(Vector2(-400, 300), Vector2.UP, Vector2.ZERO, Vector2(400, 300), Vector2.UP)
-	var near: float = INF
-	for p: Vector2 in path:
-		near = minf(near, p.length())
-	assert_float(near).is_less(40.0)
+func test_the_wyrms_sweep_goes_through_you_and_on_without_a_kink() -> void:
+	for ad: Vector2 in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		var path: PackedVector2Array = [Vector2(-400, 300)]
+		path.append_array(WarpWyrmBrain.sweep(path[0], ad, Vector2.ZERO, 1000.0, 1.5))
+		path.append_array(WarpWyrmBrain.sweep(path[-1], WarpWyrmBrain.heading(path), Vector2(80, 0), 1000.0, -1.5))
+		var near: float = INF
+		for i: int in range(1, path.size() - 1):
+			near = minf(near, path[i].length())
+			assert_float(absf(angle_difference((path[i] - path[i - 1]).angle(), (path[i + 1] - path[i]).angle()))).is_less(0.8)
+		assert_float(near).is_less(40.0)
+		assert_float(path[-1].length()).is_greater(700.0)
+
+
+func test_an_idols_hands_come_off_one_by_one() -> void:
+	for id: String in ["idol", "idol-six"]:
+		var e: Enemy = _face(id)
+		var b: IdolBrain = e.def.brain
+		e._physics_process(STEP)
+		await get_tree().process_frame
+		var was: float = e.hp
+		for i: int in b.hands():
+			Combat.current.damage_enemy(e.state.pieces[i], (e.state.pieces[i] as Enemy).max_hp + 1.0, Vector2.RIGHT, 0.0)
+			e.hp = was  # (the idol feels it as well)
+			assert_int(b.hands_left(e).size()).is_equal(b.hands() - 1 - i)
+			for k: int in 240:
+				e._physics_process(STEP)
+		assert_bool(_until(e, func() -> bool: return e.state.mode == &"bellow")).override_failure_message(id).is_true()
+		e.get_parent().free()
+
+
+func test_the_maws_tentacles_come_off_and_it_goes_on() -> void:
+	var e: Enemy = _face("maw")
+	var b: MawBrain = e.def.brain
+	e._physics_process(STEP)
+	await get_tree().process_frame
+	var was: float = e.hp
+	Combat.current.damage_enemy(e.state.arms[0].piece, 10.0, Vector2.RIGHT, 0.0)
+	assert_float(was - e.hp).is_equal_approx(10.0, 0.01)
+	for a: Dictionary in e.state.arms:
+		Combat.current.damage_enemy(a.piece, (a.piece as Enemy).max_hp + 1.0, Vector2.RIGHT, 0.0)
+		e.hp = was
+	assert_int(b.arms_left(e).size()).is_equal(0)
+	assert_bool(_until(e, func() -> bool: return int(e.state.turn) > b.attacks().size() + 1, 60.0)).is_true()
 
 
 func test_a_fist_on_a_spike_is_stuck_and_the_idol_stunned() -> void:

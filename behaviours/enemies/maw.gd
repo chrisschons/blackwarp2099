@@ -4,7 +4,7 @@ extends BossBrain
 ## A mouth the size of a house, ring in ring of teeth, with tentacles all round it. It breathes in, and wherever
 ## you are on the screen it drags you toward those teeth, while its tentacles whip at whoever comes near; the
 ## throat is wide open then, and hurts more. If it gets you it bites and spits you out. Between, it comes at you
-## lashing, one tentacle after another, and spits teeth.
+## lashing, one tentacle after another, and spits teeth. The tentacles can be shot off, one by one.
 
 @export var tooth: ProjectileDef
 @export_range(0, 2000, 10, "suffix:px") var keep: float = 430.0
@@ -21,12 +21,14 @@ extends BossBrain
 @export_range(0.05, 10, 0.05, "suffix:s") var whips_every: float = 1.15
 @export_group("Tentacles")
 @export_range(0, 12, 1) var tentacles: int = 5
+## Each one's health, as a share of its own.
+@export_range(0.001, 1, 0.005) var tentacle_health: float = 0.075
 @export_range(10, 2000, 10, "suffix:px") var long: float = 440.0
 @export_range(0, 5, 0.05, "suffix:s") var whip_tell: float = 0.5
-## The arc each side of where it aims, how long one bit of it takes, and how far its tip is behind its root.
+## The arc each side of where it aims, how long the swing takes, and how far its tip is behind its root.
 @export_range(0, 3, 0.05, "suffix:rad") var whip_arc: float = 1.05
-@export_range(0.05, 3, 0.01, "suffix:s") var whip_time: float = 0.3
-@export_range(0, 3, 0.01, "suffix:s") var whip_lag: float = 0.26
+@export_range(0.05, 3, 0.01, "suffix:s") var whip_time: float = 0.46
+@export_range(0, 3, 0.01, "suffix:s") var whip_lag: float = 0.24
 @export_range(1, 20, 1) var lashes: int = 5
 @export_range(0.05, 5, 0.05, "suffix:s") var lash_every: float = 0.55
 @export_group("Teeth")
@@ -57,11 +59,25 @@ func start(e: Enemy, combat: Combat) -> void:
 	var arms: Array = []
 	for i: int in tentacles:
 		var a: float = TAU * i / tentacles
-		arms.append({ "arm": FoeArm.new(e.position, Vector2.from_angle(a), long, LINKS, 23.0, 7.0), "mode": &"sway", "t": 0.0, "way": 1.0, "aim": Vector2.RIGHT })
+		arms.append({ "arm": FoeArm.new(e.position, Vector2.from_angle(a), long, LINKS, 23.0, 7.0), "mode": &"sway", "t": 0.0, "way": 1.0, "at": 0.0, "curl": 0.7,
+			"piece": EnemyPart.make(e, 9.0, e.max_hp * tentacle_health, feel, _torn_off) })
 	e.state.arms = arms
 
 
+func _torn_off(part: EnemyPart) -> void:
+	burst_piece(part)
+	for p: Vector2 in part.parts:
+		Combat.current.fx.ink(p, Vector2.UP, part.def.color, 4, 1.0)
+
+
+## The tentacles it still has.
+static func arms_left(e: Enemy) -> Array:
+	return (e.state.get("arms", []) as Array).filter(func(a: Dictionary) -> bool: return piece_whole(a.piece))
+
+
 func begin(e: Enemy, _combat: Combat, attack: StringName) -> void:
+	if attack == &"lash" and arms_left(e).is_empty():
+		attack = &"spit"
 	match attack:
 		&"vacuum":
 			go(e, &"draw_breath", draws_breath)
@@ -112,7 +128,7 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 		&"lash":
 			glide(e, p - to.normalized() * long * 0.72, delta, 0.8)
 			if t <= 0.0:
-				if e.state.n <= 0:
+				if e.state.n <= 0 or arms_left(e).is_empty():
 					rest(e)
 				elif to.length() > long * 1.5:  # (too far: it comes on)
 					e.state.t = 0.1
@@ -147,15 +163,16 @@ func _whip(e: Enemy, to: Vector2) -> bool:
 	for i: int in tentacles:
 		var a: Dictionary = e.state.arms[i]
 		var off: float = absf(angle_difference(_root_angle(e, i), to.angle()))
-		if a.mode == &"sway" and off < least:
+		if a.mode == &"sway" and off < least and piece_whole(a.piece):
 			least = off
 			best = a
 	if best.is_empty():
 		return false
 	best.mode = &"back"
 	best.t = whip_tell
-	best.way = 1.0 if randf() < 0.5 else -1.0
-	best.aim = to.normalized()
+	var arm: FoeArm = best.arm
+	best.at = arm.near(to.angle())
+	best.way = 1.0 if arm.angle < best.at else -1.0  # it winds back the shorter way
 	Sfx.play(&"enemy_tell", e.position)
 	return true
 
@@ -181,44 +198,48 @@ func always(e: Enemy, combat: Combat, delta: float) -> void:
 	e.state.face = lerp_angle(e.state.face, to.angle(), 1.0 - exp(-3.0 * delta))
 	var want: float = { &"vacuum": 1.0, &"draw_breath": 0.3 + 0.6 * e.tell, &"spit": 0.35 + 0.5 * e.tell }.get(mode, 0.32 + 0.05 * sin(e.clock * 2.0))
 	e.state.open = lerpf(e.state.open, want, 1.0 - exp(-(6.0 if mode != &"shut" else 0.0) * delta))
-	var parts: PackedVector2Array = []
-	var radii: PackedFloat32Array = []
 	for i: int in tentacles:
 		var a: Dictionary = e.state.arms[i]
+		if not piece_whole(a.piece):
+			continue
 		var arm: FoeArm = a.arm
-		var out: Vector2 = Vector2.from_angle(_root_angle(e, i))
-		var root: Vector2 = e.position + out * e.def.radius * 0.8
+		var out: float = _root_angle(e, i)
 		a.t -= delta
 		match a.mode:
 			&"sway":
-				var goal: Vector2 = root + out.rotated(sin(e.clock * 1.5 + i * 1.9) * 0.7) * long * (0.72 + 0.12 * sin(e.clock * 2.1 + i))
+				var goal: float = arm.near(out) + 0.55 * sin(e.clock * 1.5 + i * 1.9)
 				if mode == &"vacuum":  # reaching for you as you come
-					goal = root + out.slerp(to.normalized(), 0.55) * long * 0.8 + Vector2.from_angle(e.clock * 5.0 + i) * 30.0
-				arm.reach(root, out, goal, 5.0, delta)
+					goal = arm.near(out + 0.6 * angle_difference(out, to.angle())) + 0.3 * sin(e.clock * 4.0 + i)
+				arm.ease_to(goal, 3.0, delta)
 			&"back":
-				var k: float = 1.0 - maxf(0.0, a.t) / whip_tell
-				if k < 0.6:
-					a.aim = to.normalized()
-				var dir: Vector2 = (a.aim as Vector2).rotated(-a.way * (whip_arc + 0.5))
-				arm.reach(root, out.slerp(dir, 0.7 * k), root + dir * long * 0.7, 9.0, delta)
+				if a.t > whip_tell * 0.4:
+					a.at += angle_difference(a.at, to.angle())
+				arm.ease_to(float(a.at) - a.way * whip_arc * 1.3, 10.0, delta)
 				if a.t <= 0.0:
 					a.mode = &"whip"
-					a.t = 0.0
-					arm.start_whip(a.aim, a.way)
+					a.at = arm.angle + a.way * whip_arc * 1.3  # (from just where it has got to)
 					Sfx.play(&"release", e.position)
-			&"whip":  # (t counts down from 0 here)
-				arm.whip(root, -a.t, a.aim, whip_arc, a.way, whip_time, whip_lag)
-				if -a.t > whip_time * 2.0 + whip_lag:
+					a.t = whip_time * 2.0
+			&"whip":  # across, and back
+				arm.turn_now(FoeArm.swing(whip_time * 2.0 - maxf(0.0, a.t), a.at, whip_arc * 1.3, a.way, whip_time), delta)
+				if a.t <= 0.0:
 					a.mode = &"sway"
-					a.t = 0.0
+		a.curl = move_toward(a.curl, 0.7 if a.mode == &"sway" else 0.1, delta * 2.0)
+		arm.flow(e.position + Vector2.from_angle(out) * e.def.radius * 0.8, whip_lag, a.curl, e.clock + i, delta)
+		var piece: EnemyPart = a.piece
+		var parts: PackedVector2Array = []
+		var radii: PackedFloat32Array = []
 		arm.add_parts(parts, radii, 2)
-	e.parts = parts
-	e.part_radius = radii
+		piece.position = parts[0]
+		piece.parts = parts
+		piece.part_radius = radii
+		piece_touch(e, combat, piece)
 
 
 func died(e: Enemy, combat: Combat) -> void:
-	for p: Vector2 in e.parts:
-		combat.fx.sparks(p, e.def.color, 3, 1.2)
+	for a: Dictionary in arms_left(e):
+		for p: Vector2 in (a.arm as FoeArm).pts:
+			combat.fx.sparks(p, e.def.color, 2, 1.2)
 	combat.fx.ring(e.position, e.def.radius * 2.0, e.def.color)
 
 
@@ -233,7 +254,14 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	for i: int in tentacles:
 		var a: Dictionary = e.state.arms[i]
 		var arm: FoeArm = a.arm
+		if not piece_whole(a.piece):  # a stump
+			var d: Vector2 = Vector2.from_angle(_root_angle(e, i))
+			FoeKit.limb(e, [d * r * 0.8, d * r * (1.32 + 0.04 * sin(t * 4.0 + i))], arm.r0, arm.r0 * 0.8, col.darkened(0.25))
+			FoeKit.disc(e, d * r * 1.34, arm.r0 * 0.7, FLESH, 4.0)
+			continue
 		var hot: Color = FoeKit.blink(col, 1.0 - a.t / whip_tell) if a.mode == &"back" else col
+		if (a.piece as Enemy).flash > 0.0:
+			hot = Color.WHITE
 		FoeArm.draw(e, arm.shape(e), arm.r0, arm.r1, hot.darkened(0.12), a.way)
 	var shake: Vector2 = Vector2(sin(t * 71.0), cos(t * 63.0)) * r * (0.02 if mode == &"vacuum" else 0.04 * e.tell)
 	e.draw_set_transform(shake, 0.0)

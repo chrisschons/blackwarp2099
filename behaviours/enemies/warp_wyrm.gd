@@ -2,11 +2,12 @@
 class_name WarpWyrmBrain
 extends BossBrain
 ## A huge black wyrm that swims through the warp. Any solid terrain will do for a way out, however thin: a hole
-## tears open in it, the wyrm comes through, over you, and goes in at another hole; or it only rears up out of
-## one, spits at you and sinks again. Only what's between the holes is there to hit, or to touch. Purple fire
-## burns at them a while after.
+## tears open in it and the wyrm comes through, sweeps past you, on off the screen, round and back at you again,
+## and in the end goes in at another hole; or it only rears up out of one, spits at you and sinks again. A dashed
+## line shows the sweep that's coming. Only what's between the holes is there to hit, or to touch. In the open it
+## goes behind terrain. Purple fire burns at the holes a while after.
 
-@export_range(1, 60, 1) var segments: int = 22
+@export_range(1, 90, 1) var segments: int = 40
 ## Between parts, as a share of its radius.
 @export_range(0.2, 3, 0.05) var spacing: float = 0.95
 @export_range(0, 5, 0.05, "suffix:s") var warn: float = 1.15
@@ -19,7 +20,13 @@ extends BossBrain
 @export_range(0, 3000, 10, "suffix:px") var apart_min: float = 420.0
 @export_range(0, 20, 0.1, "suffix:s") var burn_time: float = 2.6
 @export_group("Leap")
-@export_range(0, 4000, 10, "suffix:px/s") var leap_speed: float = 1050.0
+@export_range(0, 4000, 10, "suffix:px/s") var leap_speed: float = 1150.0
+## Times it sweeps past you before it goes in again; and below half health.
+@export_range(1, 10, 1) var sweeps: int = 3
+@export_range(1, 10, 1) var sweeps_angry: int = 4
+## How far on it goes past you before it turns back.
+@export_range(0, 4000, 10, "suffix:px") var beyond_min: float = 850.0
+@export_range(0, 4000, 10, "suffix:px") var beyond_max: float = 1250.0
 ## Warp shots thrown up as it breaks through, and dripped on the way.
 @export_range(0, 40, 1) var spray: int = 9
 @export_range(0.02, 5, 0.01, "suffix:s") var drip_every: float = 0.22
@@ -38,7 +45,7 @@ func attacks() -> Array[StringName]:
 
 
 func draw_reach() -> float:
-	return 3200.0
+	return 5000.0
 
 
 func guard(e: Enemy, dmg: float, _n: Vector2, _source: HitSource, _status: bool) -> float:
@@ -78,15 +85,13 @@ func begin(e: Enemy, combat: Combat, attack: StringName) -> void:
 	var room: Area = Area.current(e)
 	var p: Vector2 = combat.player.position
 	var from: Dictionary = way_in(room, p, near_min, near_max, Vector2.INF, 0.0) if room != null else {}
-	var to: Dictionary = way_in(room, p, near_min, near_max * 1.3, from.at, apart_min) if not from.is_empty() and attack == &"leap" else {}
 	if from.is_empty():
 		go(e, &"rest", 0.4)
 		return
-	if to.is_empty():  # nowhere to come down: it only looks out
-		attack = &"rear"
 	e.state.next = attack
+	e.state.bend = 1.0 if randf() < 0.5 else -1.0
+	e.state.reach_on = randf_range(beyond_min, beyond_max)
 	e.state.from = from
-	e.state.to = to
 	e.state.path = PackedVector2Array()
 	var full: float = warn * (rage if angry(e) else 1.0)
 	_hole(e, from, full + 0.5)
@@ -120,20 +125,31 @@ func _hole(e: Enemy, on: Dictionary, secs: float) -> void:
 	(e.state.holes as Array).append({ "at": on.at, "n": on.n, "t": secs, "age": 0.0 })
 
 
-## Out of `a`, over `over`, into `b`: a smooth way there, as points.
-static func arc_over(a: Vector2, an: Vector2, over: Vector2, b: Vector2, bn: Vector2, steps: int = 48) -> PackedVector2Array:
-	var h: float = maxf(260.0, a.distance_to(b) * 0.45)
-	var p1: Vector2 = a + an * h
-	var p2: Vector2 = b + bn * h
-	var by: Vector2 = ((over * 8.0 - a - b - (p1 + p2) * 3.0) / 6.0).limit_length(700.0)
-	for n: Vector2 in [an, bn]:  # (never back through the terrain it came out of)
-		var into: float = by.dot(n) + h * 0.7
-		if into < 0.0:
-			by -= n * into
+## A smooth way from `a`, leaving along `ad`, to `b`, arriving along `bd`. The first point isn't in it.
+static func curve(a: Vector2, ad: Vector2, b: Vector2, bd: Vector2, ha: float, hb: float) -> PackedVector2Array:
 	var out_: PackedVector2Array = []
-	for i: int in steps + 1:
-		out_.append(a.bezier_interpolate(p1 + by, p2 + by, b, float(i) / steps))
+	var steps: int = clampi(ceili((a.distance_to(b) + ha + hb) / 45.0), 12, 90)
+	for i: int in range(1, steps + 1):
+		out_.append(a.bezier_interpolate(a + ad * ha, b - bd * hb, b, float(i) / steps))
 	return out_
+
+
+## One sweep: from `a` (going along `ad`) round through `p`, then on past it and off the screen, curling `bend`
+## radians as it goes. `far`: how far on.
+static func sweep(a: Vector2, ad: Vector2, p: Vector2, far: float, bend: float) -> PackedVector2Array:
+	var d: float = a.distance_to(p)
+	# It comes at you from where its curve has swung to by then, not straight from where it is.
+	var at_you: Vector2 = (p - (a + ad * d * 0.6)).normalized() if p.distance_to(a + ad * d * 0.6) > 60.0 else ad
+	var out_: PackedVector2Array = curve(a, ad, p, at_you, maxf(300.0, d * 0.75), maxf(200.0, d * 0.4))
+	var end: Vector2 = p + at_you.rotated(bend * 0.5) * far
+	out_.append_array(curve(p, at_you, end, at_you.rotated(bend), far * 0.4, far * 0.4))
+	return out_
+
+
+## Which way it's going at the end of a path.
+static func heading(path: PackedVector2Array) -> Vector2:
+	var n: int = path.size()
+	return (path[n - 1] - path[n - 2]).normalized() if n > 1 else Vector2.UP
 
 
 static func length_of(path: PackedVector2Array) -> float:
@@ -170,8 +186,8 @@ func act(e: Enemy, combat: Combat, delta: float, mode: StringName) -> void:
 			e.tell = clampf(1.0 - e.state.t / full, 0.001, 1.0)
 			var from: Dictionary = e.state.from
 			if e.tell < 0.75 and e.state.next == &"leap":
-				var to: Dictionary = e.state.to
-				e.state.path = arc_over(from.at, from.n, combat.player.position, to.at, to.n)
+				e.state.path = PackedVector2Array([from.at])
+				_plan_sweep(e, combat)
 			if randf() < delta * 26.0:
 				_puff(e, from, 1, 0.6)
 			if e.state.t <= 0.0:
@@ -192,9 +208,10 @@ func _break_out(e: Enemy, combat: Combat) -> void:
 	radii.resize(segments)
 	e.part_radius = radii
 	if e.state.next == &"leap":
-		e.state.long = length_of(e.state.path)
-		_hole(e, e.state.to, float(e.state.long) / leap_speed + 0.5)
-		go(e, &"leap", 30.0)
+		e.state.long = INF  # (it has no way in yet)
+		e.state.planned = length_of(e.state.path)
+		e.state.sweeps = (sweeps_angry if angry(e) else sweeps) - 1
+		go(e, &"leap", 60.0)
 		_place(e, e.state.path, e.state.long)
 	else:
 		e.state.spit = 0.9
@@ -257,10 +274,47 @@ func _place(e: Enemy, path: PackedVector2Array, long: float) -> bool:
 	return any
 
 
+## Adds a sweep past where you are to its path.
+func _plan_sweep(e: Enemy, combat: Combat) -> void:
+	var path: PackedVector2Array = e.state.path
+	var ad: Vector2 = (e.state.from as Dictionary).n if path.size() < 2 else heading(path)
+	path.append_array(sweep(path[-1], ad, combat.player.position, e.state.reach_on, e.state.bend * 1.5))
+	e.state.path = path
+
+
+## The end of its path is near: another sweep, or the way in.
+func _plan(e: Enemy, combat: Combat) -> void:
+	if e.state.sweeps > 0:
+		e.state.sweeps -= 1
+		e.state.bend = -e.state.bend if randf() < 0.6 else e.state.bend
+		e.state.reach_on = randf_range(beyond_min, beyond_max)
+		_plan_sweep(e, combat)
+	else:
+		var to: Dictionary = way_in(Area.current(e), combat.player.position, near_min, near_max * 1.3, (e.state.from as Dictionary).at, apart_min)
+		if to.is_empty():
+			to = e.state.from
+		e.state.to = to
+		var path: PackedVector2Array = e.state.path
+		var d: float = path[-1].distance_to(to.at)
+		path.append_array(curve(path[-1], heading(path), to.at, -(to.n as Vector2), maxf(300.0, d * 0.6), maxf(320.0, d * 0.45)))
+		e.state.path = path
+		e.state.long = length_of(path)
+		_hole(e, to, 2.0)
+	e.state.planned = length_of(e.state.path)
+
+
 func _leap(e: Enemy, combat: Combat, delta: float) -> void:
-	var long: float = e.state.long
 	var gap: float = e.def.radius * spacing
 	e.state.head = float(e.state.head) + leap_speed * (1.15 if angry(e) else 1.0) * delta
+	if is_inf(e.state.long) and e.state.head > float(e.state.planned) - 500.0:
+		_plan(e, combat)
+	var long: float = e.state.long
+	var solids: Solids = FoeKit.solids_of(e)
+	var inside: bool = solids != null and solids.has_point_fast(e.position)
+	if inside != e.state.get("inside", inside) and e.state.head > 200.0 and e.state.head < long - 200.0:  # through some terrain
+		FoeKit.dirt(combat, e.position, Vector2.from_angle(e.state.look) * (-1.0 if inside else 1.0), 12, 1.4)
+		combat.fx.sparks(e.position, VIOLET, 8, 1.3)
+	e.state.inside = inside
 	var any: bool = _place(e, e.state.path, long)
 	e.state.drip -= delta
 	if e.state.drip <= 0.0:
@@ -339,8 +393,9 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 		_draw_hole(e, h, t)
 	if e.state.mode == &"warn":  # the way it'll come
 		var path: PackedVector2Array = e.state.path
-		for i: int in path.size() / 2:
-			e.draw_line(path[i * 2] - e.position, path[mini(i * 2 + 1, path.size() - 1)] - e.position, Color(VIOLET, 0.6 * e.tell), 6.0)
+		_dashes(e, path, 0.0, 0.6 * e.tell)
+	elif e.state.mode == &"leap":
+		_dashes(e, e.state.path, float(e.state.head) + e.def.radius, 0.45)
 	if e.state.has("ks") and not e.parts.is_empty():
 		var hurt: bool = e.flash > 0.0
 		var shell: Color = Color.WHITE if hurt else Color("#191022")
@@ -357,6 +412,15 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 		e.draw_set_transform(Vector2.ZERO)
 	(e.state.flames as FoeFlames).draw(e)
 	return true
+
+
+## The way ahead of it, from `from` px along its path.
+func _dashes(e: Enemy, path: PackedVector2Array, from: float, alpha: float) -> void:
+	var s: float = 0.0
+	for i: int in range(1, path.size()):
+		s += path[i].distance_to(path[i - 1])
+		if s > from and i % 2 == 1:
+			e.draw_line(path[i - 1] - e.position, path[i] - e.position, Color(VIOLET, alpha), 6.0)
 
 
 ## A tear in the terrain, seen side on.

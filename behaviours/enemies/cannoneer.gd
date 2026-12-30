@@ -1,20 +1,19 @@
 @tool
 class_name CannoneerBrain
 extends SoldierBrain
-## A soldier on a hoverboard with a beam cannon over its shoulder, bigger than it is. Two lines show where, then
-## a very wide laser goes right across the screen (the Forge's), and as much energy again blows out of the back
+## A soldier on a hoverboard with a beam cannon over its shoulder, bigger than it is. It keeps close, and level with you.
+## Two lines show where, then
+## a very wide laser goes straight across the screen (the Forge's), dead level, and as much energy again blows out of the back
 ## of the thing: don't stand behind it either.
 
 @export_group("Beam")
 @export_range(0, 5, 0.05, "suffix:s") var fires: float = 1.5
 @export_range(0, 5000, 50, "suffix:px") var reach: float = 2600.0
 @export_range(10, 600, 5, "suffix:px") var width: float = 130.0
-## How fast it aims while it winds up, till this far through it, and while it fires.
-@export_range(0, 10, 0.05, "suffix:rad/s") var wind_up_turn: float = 1.3
-@export_range(0, 1, 0.05) var commits: float = 0.6
-@export_range(0, 5, 0.01, "suffix:rad/s") var turn: float = 0.12
-## The most it can aim up or down.
-@export_range(0, 1.5, 0.05, "suffix:rad") var tilts: float = 1.0
+## It follows you up and down as it winds up, till this far through it.
+@export_range(0, 1, 0.05) var commits: float = 0.65
+## And as it fires, at this share of its speed.
+@export_range(0, 1, 0.01) var drifts: float = 0.1
 @export_group("Back blast")
 @export_range(0, 1000, 10, "suffix:px") var blast: float = 210.0
 
@@ -30,36 +29,25 @@ func _shoulder(e: Enemy) -> Vector2:
 	return FoeKit.carried(e, Vector2(-0.12, -0.62) * e.def.radius)
 
 
-## Down of level, from the shoulder to you.
-func _toward(e: Enemy, combat: Combat) -> float:
-	var to: Vector2 = combat.player.position - e.position - _shoulder(e)
-	return clampf(atan2(to.y, absf(to.x)), -tilts, tilts)
-
-
 func think(e: Enemy, combat: Combat, delta: float) -> void:
 	if not e.state.has("flames"):
 		var f: FoeFlames = FoeFlames.new(FoeFlames.ENERGY)
 		f.rise = 60.0
 		f.drag = 4.5
 		e.state.flames = f
-		e.state.el = 0.0
 	var flames: FoeFlames = e.state.flames
 	flames.step(delta, FoeKit.solids_of(e))
 	flames.hurt(combat)
 	var left: float = e.state.get("left", 0.0)
 	var committed: bool = left > 0.0 or e.tell >= commits
-	ride(e, combat, committed, 0.0, 0.12 if left > 0.0 or e.tell > 0.0 else 1.0, delta)
-	var el: float = e.state.el
-	var want: float = _toward(e, combat)
+	ride(e, combat, committed, _shoulder(e).y, drifts if committed else 1.0, delta)
 	if left > 0.0:
 		e.state.left = left - delta
-		e.state.el = move_toward(el, want, turn * delta)
 		_burn(e, combat, delta)
 		if e.state.left <= 0.0:
 			e.fire = every
 		return
 	if e.tell <= 0.0:
-		e.state.el = move_toward(el, want, 2.2 * delta)
 		if (combat.player.position - e.position).length() > sight or e.confused():
 			return
 	e.fire -= delta
@@ -68,9 +56,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 			e.fire = maxf(e.fire, wind_up)
 		return
 	e.tell = clampf(1.0 - e.fire / wind_up, 0.001, 1.0)
-	if e.tell < commits:
-		e.state.el = move_toward(el, want, wind_up_turn * delta)
-	var back: Vector2 = -pointing(e, e.state.el)
+	var back: Vector2 = -pointing(e, 0.0)
 	if randf() < e.tell * 30.0 * delta:  # it's leaking out already
 		flames.puff(e.position + _shoulder(e) + back * e.def.radius * BACK, back * 160.0, 9.0, 0.35)
 	if e.fire <= 0.0:
@@ -82,7 +68,7 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 
 
 func _burn(e: Enemy, combat: Combat, delta: float) -> void:
-	var dir: Vector2 = pointing(e, e.state.el)
+	var dir: Vector2 = pointing(e, 0.0)
 	var gone: float = fires - float(e.state.left)
 	combat.add_shake(1.5)
 	var far: PackedFloat32Array = [reach, reach]
@@ -105,7 +91,7 @@ func _draw_pack(e: Enemy, _col: Color, _t: float) -> void:
 func _draw_weapon(e: Enemy, col: Color, t: float) -> void:
 	var r: float = e.def.radius
 	var at: Vector2 = _shoulder(e)
-	var dir: Vector2 = pointing(e, e.state.get("el", 0.0))
+	var dir: Vector2 = pointing(e, 0.0)
 	var over: float = -1.0 if FoeKit.trailing(e) < 0.0 else 1.0
 	var left: float = e.state.get("left", 0.0)
 	var kick: float = -r * 0.25 * clampf(left / fires, 0.0, 1.0)

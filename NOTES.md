@@ -3291,3 +3291,15 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Enemy test scene only for now:** The Maw, the two soldiers, the Six-Handed Idol and the two turrets are not in dungeons yet.
 - **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn. Can you outfly the Maw's pull? Is it clear that the spikes are for the fists?
 - **Next:** sort the enemies into types and factions, before art.
+
+## Enemy pass 3: Chris's second notes (2026-12-30)
+
+- **Lasher:** the whip is one continuous motion, three swings back and forth without a stop (`FoeArm.swing` and `flow`: each link does what the root did a moment ago). It isn't thrown back any more when it hits you.
+- **Gulper:** the tongue shoots straight out from further away and stops at terrain. If it gets you, it reels you in and chews (`game/player_grip.gd`): press any buttons 9 times to get out, or wait 4.5 s.
+- **Heavy Turret:** long shots in quick bursts of 9. **Gunner:** no screen shake; a shield on its gun stops hits from the front, and a Beast attack breaks it. **Cannoneer:** always fires level, stays closer and follows you up and down until it commits. The test scene brings two, one each side.
+- **Warded Eye:** helpers have about 40% less health.
+- **Warp Wyrm:** 40 segments. It sweeps past you, off the screen and back, three times (four when angry) before it goes in again.
+- **Warp Wyrmling** (new, `warp-wyrmling.tres`): darts past you and leaves a tear (`WarpTear`) that opens, hurts for about 2 s and closes. Enemy test scene only for now.
+- **Idol hands and Maw tentacles** can be shot off and stay gone; the boss feels the damage too. An Idol with no hands bellows shots; a Maw with no tentacles bites and spits.
+- **Try:** `tools/enemy_test/enemy_test.tscn`, F6, then G for each changed one in turn. Is 9 presses right? Do the hands and tentacles break too soon (`hand_health`, `tentacle_health`)?
+- **Next:** sort the enemies into types and factions, before art.

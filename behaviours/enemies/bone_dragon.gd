@@ -63,35 +63,16 @@ func start(e: Enemy, combat: Combat) -> void:
 	e.part_radius = none
 	var bones: Array = []
 	for i: int in segments:
-		var b: EnemyPart = EnemyPart.make(e, e.state.sizes[i], e.max_hp * bone_health, _on_bone_hit, _on_bone_broken)
+		var b: EnemyPart = EnemyPart.make(e, e.state.sizes[i], e.max_hp * bone_health, feel, burst_piece)
 		b.position = e.parts[i]
 		bones.append(b)
 	e.state.bones = bones
 
 
-## The dragon feels what its bones do. (A blast over several counts once.)
-func _on_bone_hit(part: EnemyPart, dmg: float, n: Vector2, source: HitSource, _status: bool) -> float:
-	var e: Enemy = part.whole
-	var tick: int = Engine.get_physics_frames()
-	if tick != int(e.state.get("bone_tick", -1)) or e.state.bone_hit == part:
-		e.state.bone_tick = tick
-		e.state.bone_hit = part
-		Combat.current.damage_enemy(e, dmg, n, 0.0, 0.0, 0.0, true, source, true)
-	return dmg
-
-
-func _on_bone_broken(part: EnemyPart) -> void:
-	var combat: Combat = Combat.current
-	combat.fx.sparks(part.position, part.def.color, 14, 1.5)
-	combat.fx.ring(part.position, part.def.radius * 2.0, part.def.color)
-	combat.add_shake(4.0)
-	Sfx.play(&"ice_shatter", part.position)
-
-
 ## Is bone i still whole?
 static func whole(e: Enemy, i: int) -> bool:
 	var bones: Array = e.state.get("bones", [])
-	return i < bones.size() and is_instance_valid(bones[i]) and (bones[i] as EnemyPart).dead <= 0.0
+	return i < bones.size() and piece_whole(bones[i])
 
 
 ## The bones still whole.
@@ -108,9 +89,7 @@ func _place_bones(e: Enemy, combat: Combat) -> void:
 	for i: int in bones_left(e):
 		var b: EnemyPart = e.state.bones[i]
 		b.position = e.parts[i]
-		var to: Vector2 = combat.player.position - b.position
-		if to.length() < b.def.radius + combat.player.radius() + 2.0 and not e.confused():
-			combat.hurt_player(to.normalized() if to.length() > 0.5 else Vector2.UP, e.def.touch_damage)
+		piece_touch(e, combat, b)
 
 func begin(e: Enemy, combat: Combat, attack: StringName) -> void:
 	if attack == &"spread" and bones_left(e).size() < bones_min:

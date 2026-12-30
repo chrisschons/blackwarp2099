@@ -12,12 +12,12 @@ const ENEMIES: String = "res://content/enemies/"
 ## Targets that do nothing.
 const SKIP: Array[String] = ["dummy", "bigdummy"]
 ## What G goes through: the kinds to look at now. Change it as new ones come.
-const NEWEST: Array[String] = ["splitter", "turret-gun", "turret-heavy", "tumbler", "lasher", "firewheel", "gemini",
-	"weaver", "mortar", "torcher", "hive", "strider", "calliope",
-	"gulper", "conductor", "scribe", "forge", "jumbo-wyrm", "reaper", "cannoneer", "gunner",
-	"bone-dragon", "warp-wyrm", "idol", "idol-six", "moth-queen", "maw"]
+const NEWEST: Array[String] = ["lasher", "gulper", "turret-heavy", "gunner", "cannoneer", "warp-wyrmling",
+	"warded-eye", "warp-wyrm", "idol", "idol-six", "maw"]
 ## Kinds that do nothing alone come with these, close by, one of it at a time.
 const COMPANY: Dictionary[String, Array] = { "warden": ["bulwark", "orbiter", "orbiter", "chaser", "chaser", "chaser"] }
+## These come two at a time, one each side of you.
+const EACH_SIDE: Array[String] = ["cannoneer"]
 ## Those not in content/dungeon.tres that stand on terrain (the rest start in the air).
 const PLACED: Dictionary[String, DungeonFoe.Where] = { "turret-gun": DungeonFoe.Where.SURFACE, "turret-heavy": DungeonFoe.Where.SURFACE }
 ## Next batch this long after the last one dies (and pieces of ones that broke have come out).
@@ -116,7 +116,13 @@ static func all_kinds() -> Array[DungeonFoe]:
 
 ## How many of this kind come at once.
 func batch_size(foe: DungeonFoe) -> int:
+	if each_side(foe):
+		return 2
 	return 1 if foe.enemy.boss_bar or not company(foe).is_empty() else clampi(roundi(float(budget) / foe.cost), 1, lots_max) * foe.pack
+
+
+static func each_side(foe: DungeonFoe) -> bool:
+	return EACH_SIDE.has(foe.enemy.resource_path.get_file().get_basename())
 
 
 ## Who comes along with one of this kind.
@@ -162,7 +168,7 @@ func go(i: int) -> void:
 	combat.bullets.cut_enemy_shots(func(_p: Vector2, _r: float) -> bool: return true, CREAM)
 	var foe: DungeonFoe = kinds[at]
 	var n: int = batch_size(foe)
-	var turn: float = randf() * TAU
+	var turn: float = 0.0 if each_side(foe) else randf() * TAU
 	for k: int in n:
 		_bring(foe, _spot(foe, turn + TAU * k / n))
 	var first: Vector2 = _waiting[0].position
