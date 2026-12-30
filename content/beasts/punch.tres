@@ -24,6 +24,7 @@ shake = 2.0
 hitstop = 0.02
 proc = 1.0
 chain = Array[ExtResource("2_dc2hd")]([ExtResource("swipe"), ExtResource("uppercut"), ExtResource("long_swipe"), ExtResource("shockwave")])
+chain_window = 0.3
 block_after = 0.22
 block_slow = 0.5
 block_reach = 46.0

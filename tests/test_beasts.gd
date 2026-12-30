@@ -14,6 +14,7 @@ func test_punch_numbers() -> void:
 	var b: PunchBehaviour = h.behaviour
 	assert_object(b).is_not_null()
 	assert_float(h.cooldown).is_equal(0.14)
+	assert_float(h.chain_window).is_equal(0.3)
 	assert_float(h.damage).is_equal(3.0)
 	assert_float(h.knock).is_equal(200.0)
 	assert_float(h.shake).is_equal(2.0)
