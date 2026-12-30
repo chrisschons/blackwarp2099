@@ -37,6 +37,7 @@ extends BossBrain
 @export_range(1, 20, 1) var spit: int = 5
 
 const VIOLET: Color = Color("#8a4dff")
+const SHELL: Color = Color("#191022")
 const PALE: Color = Color("#e6d4ff")
 
 
@@ -58,6 +59,9 @@ static func out(e: Enemy) -> bool:
 
 
 func start(e: Enemy, _combat: Combat) -> void:
+	# Its holes, path and body are drawn where they are in the world, so its node isn't smoothed: draw() places
+	# its body between ticks itself.
+	e.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var f: FoeFlames = FoeFlames.new(FoeFlames.WARP)
 	f.rise = 120.0
 	e.state.flames = f
@@ -73,6 +77,7 @@ func _leave(e: Enemy) -> void:
 	e.vel = Vector2.ZERO
 	e.parts = []
 	e.part_radius = []
+	e.state.was = PackedVector2Array()
 	e.state.head_out = false
 
 
@@ -259,6 +264,7 @@ func _place(e: Enemy, path: PackedVector2Array, long: float) -> bool:
 	e.state.head_out = e.state.k > 0.3
 	if ahead[0].distance_to(pts[0]) > 1.0:
 		e.state.look = (ahead[0] - pts[0]).angle()
+	e.state.was = body_of(e) if e.parts.size() == segments else pts  # (just out: nothing to come from)
 	e.position = pts[0]
 	e.parts = pts.slice(1)
 	var ks: PackedFloat32Array = []
@@ -272,6 +278,23 @@ func _place(e: Enemy, path: PackedVector2Array, long: float) -> bool:
 	e.part_radius = radii
 	e.state.ks = ks
 	return any
+
+
+## Its head, then its parts.
+static func body_of(e: Enemy) -> PackedVector2Array:
+	var out_: PackedVector2Array = [e.position]
+	out_.append_array(e.parts)
+	return out_
+
+
+## Its body `f` of the way (0 to 1) from where it was a tick ago to where it is.
+static func shown(e: Enemy, f: float) -> PackedVector2Array:
+	var out_: PackedVector2Array = body_of(e)
+	var was: PackedVector2Array = e.state.get("was", PackedVector2Array())
+	if was.size() == out_.size():
+		for i: int in out_.size():
+			out_[i] = was[i].lerp(out_[i], f)
+	return out_
 
 
 ## Adds a sweep past where you are to its path.
@@ -386,7 +409,7 @@ func died(e: Enemy, combat: Combat) -> void:
 			combat.fx.sparks(e.parts[i], PALE, 6, 1.4)
 
 
-func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
+func draw(e: Enemy, _col: Color, _ink: Color, t: float) -> bool:
 	if not e.state.has("flames"):
 		return true
 	for h: Dictionary in e.state.holes:
@@ -397,21 +420,33 @@ func draw(e: Enemy, col: Color, _ink: Color, t: float) -> bool:
 	elif e.state.mode == &"leap":
 		_dashes(e, e.state.path, float(e.state.head) + e.def.radius, 0.45)
 	if e.state.has("ks") and not e.parts.is_empty():
-		var hurt: bool = e.flash > 0.0
-		var shell: Color = Color.WHITE if hurt else Color("#191022")
-		var hot: Color = Color.WHITE if hurt else col
+		var plain: Color = e._tinted(e.def.color)
+		var body: PackedVector2Array = shown(e, Engine.get_physics_interpolation_fraction())
+		var head: Vector2 = body[0] - e.position
 		for i: int in range(e.parts.size() - 1, -1, -1):
 			var k: float = e.state.ks[i]
 			if k > 0.05:
-				var q: Vector2 = e.parts[i] - e.position
-				var before: Vector2 = e.parts[i - 1] - e.position if i > 0 else Vector2.ZERO
+				var q: Vector2 = body[i + 1] - e.position
+				var before: Vector2 = body[i] - e.position
 				var a: float = (before - q).angle() if before.distance_to(q) > 1.0 else 0.0
-				_ring_of_it(e, q, a, size_of(e, i) * k, i, hot, shell, t)
+				var lit: float = lit_of(e, i)
+				_ring_of_it(e, q, a, size_of(e, i) * k, i, plain.lerp(Color.WHITE, lit), SHELL.lerp(Color.WHITE, lit), t)
 		if e.state.k > 0.05:
-			_head(e, hot, shell, t, e.state.k)
+			var lit: float = lit_of(e, -1)
+			_head(e, head, plain.lerp(Color.WHITE, lit), SHELL.lerp(Color.WHITE, lit), t, e.state.k)
 		e.draw_set_transform(Vector2.ZERO)
 	(e.state.flames as FoeFlames).draw(e)
 	return true
+
+
+## How white part i is from a hit (-1: its head). It fills the screen, so a shot lights up only where it hit, and
+## anything else all of it but faintly: the whole of it going white at every shot flickered.
+static func lit_of(e: Enemy, i: int) -> float:
+	if e.flash <= 0.0:
+		return 0.0
+	if e.flash_part == Enemy.FLASH_ALL:
+		return 0.3
+	return [1.0, 0.5][absi(e.flash_part - i)] if absi(e.flash_part - i) < 2 else 0.0
 
 
 ## The way ahead of it, from `from` px along its path.
@@ -451,11 +486,11 @@ func _ring_of_it(e: Enemy, q: Vector2, a: float, br: float, i: int, hot: Color, 
 			Vector2(-br * 0.7, s * br * 0.7), Vector2(-br * 0.5, s * br * 0.12), Vector2(0, s * br * 0.22)], shell, 3.0)
 
 
-func _head(e: Enemy, hot: Color, shell: Color, t: float, k: float) -> void:
+func _head(e: Enemy, at: Vector2, hot: Color, shell: Color, t: float, k: float) -> void:
 	var r: float = e.def.radius * k
 	var a: float = e.state.get("look", 0.0)
 	var open: float = 0.35 + 0.35 * e.tell + 0.06 * sin(t * 12.0)
-	e.draw_set_transform(Vector2.ZERO, a)
+	e.draw_set_transform(at, a)
 	for s: float in [-1.0, 1.0]:  # horns swept back
 		FoeKit.poly(e, [Vector2(r * 0.1, s * r * 0.8), Vector2(-r * 0.9, s * r * 1.25), Vector2(-r * 1.9, s * r * 1.3), Vector2(-r * 0.6, s * r * 0.6)], shell, 4.0)
 	FoeKit.disc(e, Vector2.ZERO, r * 1.05, hot, 5.0)
@@ -465,6 +500,6 @@ func _head(e: Enemy, hot: Color, shell: Color, t: float, k: float) -> void:
 		FoeKit.poly(e, [Vector2(r * 0.55, s * r * 0.55), Vector2(r * 0.1, s * r * 1.05), Vector2(-r * 0.8, s * r * 0.8), Vector2(-r * 0.7, s * r * 0.12), Vector2(-r * 0.1, s * r * 0.3)], shell, 4.0)
 		e.draw_circle(Vector2(-r * 0.05, s * r * 0.62), r * 0.16, PALE)
 		e.draw_circle(Vector2(0, s * r * 0.62), r * 0.07, FoeKit.INK)
-		e.draw_set_transform(Vector2(r * 0.45, s * r * 0.75).rotated(a), a + s * open)
+		e.draw_set_transform(at + Vector2(r * 0.45, s * r * 0.75).rotated(a), a + s * open)
 		FoeKit.poly(e, [Vector2(-r * 0.2, -s * r * 0.15), Vector2(r * 0.6, s * r * 0.15), Vector2(r * 1.25, -s * r * 0.35), Vector2(r * 0.5, -s * r * 0.2)], PALE, 4.0)
-		e.draw_set_transform(Vector2.ZERO, a)
+		e.draw_set_transform(at, a)

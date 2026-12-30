@@ -20,6 +20,9 @@ var max_hp: float = 1.0
 var health: float = 1.0
 var vel: Vector2 = Vector2.ZERO
 var flash: float = 0.0
+## Which of its parts the last hit was on (-1: its head), if a shot made it: a long body can flash there only.
+var flash_part: int = FLASH_ALL
+const FLASH_ALL: int = -2
 var wobble: float = 0.0
 ## Seconds until it comes back; > 0 while dead.
 var dead: float = 0.0
@@ -64,6 +67,9 @@ const HUNT_SPEED: float = 260.0
 var ward: float = 0.0
 const WARD_TAKES: float = 0.2
 const WARD_COLOR: Color = Color("#7fe3ff")
+## Moving further than this in one tick (4800 px/s) is a jump: it isn't smoothed, or it would be drawn
+## for a frame somewhere between the two places.
+const JUMP: float = 40.0
 ## Enemies this far outside the view aren't redrawn.
 const OFF_VIEW: float = 160.0
 static var _view: Rect2
@@ -318,6 +324,8 @@ func _spawn() -> void:
 	max_hp = def.hp * health * DungeonRun.enemy_health()
 	hp = max_hp
 	position = home
+	if is_inside_tree():
+		reset_physics_interpolation()
 	vel = Vector2.ZERO
 	flash = 0.0
 	wobble = 0.0
@@ -389,9 +397,26 @@ func _physics_process(delta: float) -> void:
 		if room != null:
 			position = room.solids.push_out(position, def.radius)
 	_in_water(before)
+	if jumped(before, position):
+		reset_physics_interpolation()
 	ward = maxf(0.0, ward - delta)
 	if _in_view():
 		Redraw.once(self)
+
+
+## A shot hit it at p: the flash is on the part nearest there.
+func flash_at(p: Vector2) -> void:
+	flash_part = -1
+	var best: float = p.distance_to(position) - (def.radius if def != null else 0.0)
+	for i: int in parts.size():
+		var d: float = p.distance_to(parts[i]) - part_radius[i]
+		if d < best:
+			best = d
+			flash_part = i
+
+
+static func jumped(from: Vector2, to: Vector2) -> bool:
+	return from.distance_squared_to(to) > JUMP * JUMP
 
 
 ## Water (plans/complete/water.md SW3): non-swimmers move only `Tune.water_drag` as far under the surface

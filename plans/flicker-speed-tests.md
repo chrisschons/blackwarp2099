@@ -1,6 +1,6 @@
 # Plan: flicker, speed and failing tests
 
-Status: **planned 2026-12-30, nothing changed yet.** Starts when Chris says go. Order: FS1 → FS4, one commit each, stop for review after each.
+Status: **FS1 done 2026-12-30, to review.** Order: FS1 → FS3, one commit each, stop for review after each. FS4 is off (Chris, 2026-12-30: a steady 60).
 
 **Before you start:** read `AGENTS.md` and this file. `plans/performance.md` holds the older 120 FPS notes; FS3 replaces its "The work" list.
 
@@ -17,7 +17,7 @@ Real drawn frames, everything but the shots hidden; "stray" = a dot over 45 px f
 
 **Flickering enemies.** The same blending, on enemies that jump. A phantom's new place is blended with its old one, so for a frame it is drawn solid somewhere in between. In 12 s with a batch of phantoms: 3 frames with 9 misplaced phantoms (over 60 px off), none with interpolation off.
 
-**Warp wyrm.** It jumps up to 2,184 px in one tick between going in and coming out, while its holes and flames are still drawn. Its holes, body and dashed path are also drawn relative to a head that is being blended, so they can shake by up to about 10 px a frame during a sweep (1,150 px/s at 120 ticks). This comes from the code and the measured jumps; it was not captured on screen.
+**Warp wyrm.** Its flicker was the hit flash: every shot turned all of it white, and it fills the screen. Holding Fast, that was 70 flashes and 281 mostly white frames of 791 in 14 s. (The first draft of this plan blamed its jumps. They aren't smoothed any more either, but a capture of the old code showed nothing misplaced.)
 
 **Other enemies that jump over 40 px in a tick** (every kind in the enemy test, 14 s each, so rare jumps may be missing): burrower (1,106), reaper (693) and its guardian (724), gemini (214), darter eye (119), swarmer eye (108), bone dragon pieces (79), idol hands (76), conductor (42).
 
@@ -68,8 +68,8 @@ The full run is 883 tests, 8 failing.
 | Test | Why | Fix |
 |---|---|---|
 | `test_world`: area loads | **Real bug.** `particle_land.tscn` has the id `untitled-area-1`, so anything saved for it goes under the wrong name | Set the id to `particle-land` |
-| `test_world`: way back | `planet-core` and `planet-core-2` lead to skyway, but skyway only leads to `planet-core-arena` | Chris decides (below) |
-| `test_light`: town night | The inn's rest spot (`Rest_inn`) left `town.tscn` on 2026-11-26 | Chris decides (below) |
+| `test_world`: way back | `planet-core` and `planet-core-2` lead to skyway, but skyway only leads to `planet-core-arena`, on purpose | Allow these one-way exits |
+| `test_light`: town night | The inn's rest spot (`Rest_inn`) left `town.tscn` on 2026-11-26, on purpose | Update the test |
 | `test_demo_bench`: Spread kills the row | One 30 hp dummy takes 8.5 s, the test allows 4 | Give the test longer; note Spread for the balance pass |
 | `test_waves`: starter wave | The wave is now endless and starts after 5 s; the test has the old settings | Update the test |
 | `test_terrain_piece`: float rock | Its collision shape now sits under `Base` | Update the test |
@@ -91,8 +91,8 @@ Then the whole suite passes, and any new failure is news.
 
 Needs a 120 Hz screen. The heaviest fight would have to drop from about 10.8 ms to under 8.3, and rail would have to double. Leave the cap at 60 until then.
 
-## For Chris
+## Decided (Chris, 2026-12-30)
 
-1. Does a 120 Hz screen matter to you now? Recommended: no, aim for a steady 60 first and skip FS4.
-2. Was the town inn's rest spot removed on purpose? Recommended: put it back.
-3. Should skyway lead to planet core again, or only to the arena? Recommended: only the arena, with the test allowing those one-way exits.
+1. A steady 60 FPS is the goal; FS4 is off.
+2. The town inn's rest spot was removed on purpose: `test_light` stops asking for it.
+3. Skyway leads only to the planet core arena: `test_world` allows the two older areas' one-way exits.

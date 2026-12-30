@@ -24,7 +24,7 @@ One file per piece of work in `plans/`; finished ones move to `plans/complete/`.
 | 18 | `plans/eyeballs.md`: eyeballs for creatures, decor and a boss (EY1 the eye: white, coloured iris art, contracting pupil, highlight, looks at you; EY2 patterns on the white; EY3 watcher enemy and decor eyes; EY4 death: X, shake, dissolve; EY5 boss eye with several blob retinas lost at damage thresholds) | EY1–EY5 done, to review (workshop area: `areas/death_valley.tscn`) |
 | 19 | `plans/dungeons.md`: dungeon runs (generated layouts, map, enemies, hazards, guardian; chained, with offers, stacks and the replace screen; harder each time) | DG1–DG5 built, DG5 to play |
 | 20 | `plans/super-attacks.md`: super attacks made from the summons you hold, replacing Surge (SA1 bombs and drills, shared charge level; SA2 the hunt, with the dungeon runs; SA3 Surge out; SA4 the other four types and size 3) | SA1 played; SA3 built, to review |
-| 21 | `plans/flicker-speed-tests.md`: stray shots and flickering enemies, the failing tests, then speed (FS1 shots and flicker, FS2 failing tests, FS3 a steady 60 FPS, FS4 120 FPS only if wanted) | planned, waiting for go |
+| 21 | `plans/flicker-speed-tests.md`: stray shots and flickering enemies, the failing tests, then speed (FS1 shots and flicker, FS2 failing tests, FS3 a steady 60 FPS, FS4 120 FPS: off) | FS1 to review |
 | later | `plans/performance.md`: a steady 120 FPS (fullscreen jitters at 120 because the game runs 105–112; Max FPS capped at 60 until then) | later |
 
 Still open in this file: W2–W4 (wave room), MW (music-based weapon sounds), L (legendary weapons). These move to `plans/` when they're picked up next.

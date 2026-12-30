@@ -270,6 +270,7 @@ func damage_enemy(e: Enemy, dmg: float, n: Vector2, knock: float, hit_shake: flo
 	dmg *= e.damage_taken()
 	e.hp -= dmg
 	e.flash = 0.07
+	e.flash_part = Enemy.FLASH_ALL
 	_knock(e, n, knock)
 	if not quiet:
 		fx.ink(e.position - n * e.def.radius * 0.5, n, e.def.color, 3 + mini(roundi(dmg), 20))  # (a 400-damage hit was 403 drops)

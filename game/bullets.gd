@@ -20,6 +20,7 @@ const REFLECT_LIFE: float = 1.2
 const REFLECT_KNOCK: float = 120.0
 
 var _pos: PackedVector2Array = []
+var _was: PackedVector2Array = []  ## where it was a tick ago (drawn between the two: shown_at)
 var _vel: PackedVector2Array = []
 var _life: PackedFloat32Array = []
 var _damage: PackedFloat32Array = []
@@ -89,6 +90,9 @@ func _ready() -> void:
 	_mm.custom_aabb = AABB(Vector3(-100000, -100000, 0), Vector3(200000, 200000, 0))
 	var mmi: MultiMeshInstance2D = MultiMeshInstance2D.new()
 	mmi.multimesh = _mm
+	# The engine would smooth each draw slot from its last place, but a slot is another shot's once one
+	# is gone: dots showed up between the two. We place the shots between ticks ourselves.
+	mmi.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(mmi)
 
 
@@ -104,6 +108,7 @@ func add(def: ProjectileDef, at: Vector2, vel: Vector2, split: FullChargeDef = n
 		source: HitSource = null, enemy: bool = false, side: float = 1.0, charges: int = 0,
 		over: Dictionary = {}) -> void:
 	_pos.append(at)
+	_was.append(at)
 	_vel.append(vel)
 	_life.append(def.life + randf() * def.life_random if def.life > 0.0 else MAX_LIFE)
 	_screen.append(0 if def.life > 0.0 else 1)
@@ -160,6 +165,7 @@ func clear() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if Combat.frozen():
+		_was = _pos.duplicate()  # (held still)
 		return
 	var t0: int = Time.get_ticks_usec()
 	_step(get_physics_process_delta_time())
@@ -172,6 +178,7 @@ func _process(_delta: float) -> void:
 
 
 func _step(delta: float) -> void:
+	_was = _pos.duplicate()
 	var combat: Combat = Combat.current
 	var view: Rect2 = _view_rect().grow(OFFSCREEN)
 	var solids: Solids = _room.solids if _room != null else null
@@ -336,6 +343,7 @@ func _step_stuck(i: int, delta: float, combat: Combat) -> bool:
 			s.tick = 0.1
 			var n: Vector2 = -(s.off as Vector2).normalized()
 			combat.damage_enemy(e, def.stick_grind * Combat.damage_scale(), n, 20.0, 0.0, 0.0, true, _src[i])
+			e.flash_at(_pos[i])
 			combat.fx.sparks(_pos[i], _color[i], 2, 0.4)
 	if s.t <= 0.0:
 		_end(i, combat, false)
@@ -357,6 +365,7 @@ func _bore_step(i: int, delta: float, combat: Combat) -> float:
 	if b.tick <= 0.0 and e.touches(_pos[i], _radius[i]):
 		b.tick = 0.1
 		combat.damage_enemy(e, _grind[i], _vel[i].normalized(), 20.0, 0.0, 0.0, true, _src[i])
+		e.flash_at(_pos[i])
 		combat.fx.sparks(_pos[i], _color[i], 2, 0.4)
 	return _def[i].bore_slow
 
@@ -617,6 +626,7 @@ func _hit_enemies(i: int, p: Vector2, near: Array, combat: Combat) -> bool:
 			continue
 		if _damage[i] > 0.0:  # (a blast shot with no damage just blows on contact)
 			combat.damage_enemy(e, _damage[i], _vel[i].normalized(), _knock[i], def.shake, def.hitstop, false, _src[i])
+			e.flash_at(p)
 		elif def.blast_radius <= 0.0:  # harmless (the Scythe's icicles): a push and a sparkle
 			combat.push_enemy(e, _vel[i].normalized(), _knock[i], _color[i])
 		if def.hop > 0.0:  # bounces up off it (the teeth)
@@ -650,7 +660,7 @@ func _hit_things(i: int, p: Vector2, combat: Combat) -> bool:
 
 func _remove(i: int) -> void:
 	var last: int = _pos.size() - 1
-	_pos[i] = _pos[last]; _vel[i] = _vel[last]; _life[i] = _life[last]; _damage[i] = _damage[last]
+	_pos[i] = _pos[last]; _was[i] = _was[last]; _vel[i] = _vel[last]; _life[i] = _life[last]; _damage[i] = _damage[last]
 	_radius[i] = _radius[last]; _gravity[i] = _gravity[last]; _pierce[i] = _pierce[last]
 	_bounces[i] = _bounces[last]; _age[i] = _age[last]
 	_screen[i] = _screen[last]; _def[i] = _def[last]; _hit[i] = _hit[last]; _split[i] = _split[last]
@@ -666,7 +676,7 @@ func _remove(i: int) -> void:
 
 ## (Packed arrays are values: each one has to be resized by name.)
 func _resize(n: int) -> void:
-	_pos.resize(n); _vel.resize(n); _life.resize(n); _damage.resize(n); _radius.resize(n)
+	_pos.resize(n); _was.resize(n); _vel.resize(n); _life.resize(n); _damage.resize(n); _radius.resize(n)
 	_gravity.resize(n); _pierce.resize(n); _bounces.resize(n); _age.resize(n)
 	_screen.resize(n); _def.resize(n); _hit.resize(n); _split.resize(n); _src.resize(n)
 	_enemy.resize(n); _color.resize(n); _knock.resize(n); _wave.resize(n); _back.resize(n); _returned.resize(n)
@@ -679,6 +689,7 @@ func _resize(n: int) -> void:
 func loop_shift(step: Vector2) -> void:
 	for i: int in _pos.size():
 		_pos[i] += step
+		_was[i] += step
 		if _trail[i] != null:
 			var tr: PackedVector2Array = _trail[i]
 			for k: int in tr.size():
@@ -691,12 +702,18 @@ func _view_rect() -> Rect2:
 	return vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()
 
 
+## Where shot i is drawn: `f` of the way (0 to 1) from its last tick's place to this one's.
+func shown_at(i: int, f: float) -> Vector2:
+	return _was[i].lerp(_pos[i], f)
+
+
 ## Plain shots: a dot stretched along its speed (the JS default shot), one MultiMesh instance each.
 func _fill_multimesh() -> void:
 	var n: int = _pos.size()
 	if _mm.instance_count < n * 3:  # (up to three each: an enemy's has a dark edge and maybe an outline under it)
 		_mm.instance_count = maxi(maxi(n * 3, _mm.instance_count * 2), 256)
 		_buf.resize(_mm.instance_count * FLOATS)
+	var f: float = Engine.get_physics_interpolation_fraction()
 	var k: int = 0
 	_custom = 0
 	_tails = 0
@@ -716,7 +733,7 @@ func _fill_multimesh() -> void:
 			s = v.y / speed
 		var r: float = _radius[i]
 		var stretch: float = minf(18.0, speed * 0.018)
-		var at: Vector2 = _pos[i] - Vector2(c, s) * stretch * 0.5
+		var at: Vector2 = _was[i].lerp(_pos[i], f) - Vector2(c, s) * stretch * 0.5
 		if _enemy[i] == 1:
 			var rim: float = r + def.outline + FOE_RIM
 			_put_dot(k, at, c, s, rim + stretch * 0.5, rim, Fx.INK)
@@ -744,11 +761,13 @@ func _draw() -> void:
 	if _custom == 0 and _tails == 0:
 		draw_usec = 0
 		return
+	var f: float = Engine.get_physics_interpolation_fraction()
 	for i: int in _pos.size():  # tails first, under the shots
 		var tr: Variant = _trail[i]
 		if tr == null or (tr as PackedVector2Array).size() < 2:
 			continue
 		var pts: PackedVector2Array = tr
+		pts[-1] = shown_at(i, f)  # (a copy)
 		var col: Color = (_def[i] as ProjectileDef).tail_color
 		var r: float = _radius[i]
 		for k: int in range(1, pts.size()):
@@ -756,16 +775,17 @@ func _draw() -> void:
 			draw_line(pts[k - 1], pts[k], Color(col, t * 0.7), maxf(1.0, r * 1.4 * t))
 	for i: int in _pos.size():
 		var def: ProjectileDef = _def[i]
+		var at: Vector2 = shown_at(i, f)
 		if def.ring > 0.0:  # a ring: ink edge under, its colour over, breathing a little
 			draw_set_transform(Vector2.ZERO)
 			var rr: float = _radius[i] * (1.0 + 0.06 * sin(_age[i] * 14.0)) - def.ring * 0.5
-			draw_arc(_pos[i], rr, 0.0, TAU, 40, Fx.INK, def.ring + (FOE_RIM * 2.0 if _enemy[i] == 1 else 4.0), true)
-			draw_arc(_pos[i], rr, 0.0, TAU, 40, _color[i], def.ring, true)
+			draw_arc(at, rr, 0.0, TAU, 40, Fx.INK, def.ring + (FOE_RIM * 2.0 if _enemy[i] == 1 else 4.0), true)
+			draw_arc(at, rr, 0.0, TAU, 40, _color[i], def.ring, true)
 		elif not def.look.is_empty():
 			var rot: float = _age[i] * def.spin if def.spin != 0.0 else _vel[i].angle()
 			if _stick[i] != null:
 				rot = _stick[i].ang
-			draw_set_transform(_pos[i], rot, Vector2(_scale[i], _scale[i]))
+			draw_set_transform(at, rot, Vector2(_scale[i], _scale[i]))
 			if _enemy[i] == 1:
 				var edge: PackedVector2Array = def.look.duplicate()
 				edge.append_array([def.look[0], def.look[1]])  # (closes the last corner too)
@@ -774,10 +794,10 @@ func _draw() -> void:
 		elif def.blast_radius > 0.0:  # a blast shot with no look of its own (the Bomb's): its colour, with a blinking core
 			draw_set_transform(Vector2.ZERO)
 			if _enemy[i] == 1:
-				draw_circle(_pos[i], def.radius + FOE_RIM, Fx.INK)
-			draw_circle(_pos[i], def.radius, _color[i])
+				draw_circle(at, def.radius + FOE_RIM, Fx.INK)
+			draw_circle(at, def.radius, _color[i])
 			var core: Color = Color("#ff3f7f") if int(_age[i] * 10.0) % 2 == 1 else Fx.INK
-			draw_circle(_pos[i], def.radius * 0.4, core)
+			draw_circle(at, def.radius * 0.4, core)
 	draw_set_transform(Vector2.ZERO)
 	draw_usec = Time.get_ticks_usec() - t0
 
