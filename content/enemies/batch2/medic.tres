@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/medic.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 290.0
+keep = 460.0
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Medic"
+color = Color(0.949, 0.9255, 0.8784, 1)
+hp = 20.0
+radius = 20.0
+mass = 0.9
+respawn = 4.0
+touch_damage = 0.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

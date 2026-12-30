@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/dandelion.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 110.0
+keep = 360.0
+every = 4.6
+wind_up = 0.8
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Dandelion"
+color = Color(0.5608, 0.7216, 0.2902, 1)
+hp = 24.0
+radius = 24.0
+mass = 0.9
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

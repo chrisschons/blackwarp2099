@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/trooper.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_grenade.tres" id="r1"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+kit = 1
+burst = 3
+speed = 210.0
+keep = 440.0
+every = 2.8
+wind_up = 0.6
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Grenadier"
+color = Color(0.6902, 0.4392, 0.2353, 1)
+hp = 22.0
+radius = 22.0
+mass = 1.1
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

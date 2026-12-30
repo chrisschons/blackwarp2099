@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/roadie.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 240.0
+keep = 420.0
+every = 1.6
+wind_up = 0.5
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Roadie"
+color = Color(0.5412, 0.6039, 0.3529, 1)
+hp = 38.0
+radius = 26.0
+mass = 1.6
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

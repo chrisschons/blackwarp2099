@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/kite.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 560.0
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Kite"
+color = Color(1, 0.4353, 0.5686, 1)
+hp = 26.0
+radius = 22.0
+mass = 0.8
+respawn = 4.0
+touch_damage = 0.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

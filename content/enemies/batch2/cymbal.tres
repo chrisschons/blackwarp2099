@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/cymbal.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+speed = 190.0
+keep = 420.0
+every = 2.4
+wind_up = 0.75
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Crash"
+color = Color(0.949, 0.7608, 0.2431, 1)
+hp = 22.0
+radius = 26.0
+mass = 1.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

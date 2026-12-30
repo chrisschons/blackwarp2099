@@ -65,7 +65,10 @@ func struggle() -> void:
 ## One step (the player calls it).
 func step(delta: float) -> void:
 	_loose = maxf(0.0, _loose - delta)
-	if _by == null:
+	if _by == null:  # (a freed holder counts as null too: take the MASH down)
+		if _needs > 0:
+			_needs = 0
+			queue_redraw()
 		return
 	_t += delta
 	_pulse = maxf(0.0, _pulse - delta * 7.0)

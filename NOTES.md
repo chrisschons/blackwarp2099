@@ -3382,3 +3382,23 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - For FS2: `test_demo_bench.gd` leaves the Chaser's radius at 9, which fails `test_foes.gd` when it runs after it.
 - **Try:** which ways of breaking the shields are fun? Is the gravity strong enough to feel, or a nuisance? Is 14 s right?
 - **Next:** pick the keepers; then one at the end of a dungeon run.
+
+## Second enemy test batch (2026-12-30)
+
+**What changed**
+
+- `tools/enemy_test_2/enemy_test_2.tscn`: 65 new kinds, the same way as the first test scene (which has 61). 45 small ones in five factions (the Loud, the Overgrowth, the Cold, the Fleet, the Odd), 10 mid-size, 10 bosses. Brains in `behaviours/enemies/batch2/`, resources in `content/enemies/batch2/`; none of them are in the dungeons, and the first scene doesn't pick them up.
+- Most bodies stay upright and only face left or right.
+- Shared pieces: `SonicWave` (sound you can see, with quiet parts), `HeldLook` (ice block, vines, bubble, claw over the grab and mash), `BossZoom` (a boss moves the camera in or out through a `ZoomZone`), `FoeHazard` (mines, clouds, ice, thorns), `FoeArt`, `CycleBrain`.
+- The first test scene got a few functions the second one overrides. A MASH label no longer stays up when whoever held you is removed.
+
+**What to try**
+
+1. Open `enemy_test_2.tscn`, F6. N / B next and back, H next mid-size, G next boss, P weapons.
+2. The Dreadnought and the Skywhale pull the view out. Old Knucklehead: break the shell, the view goes in, punch the heart ten times with your Beast.
+3. The Gunship Platform: guns along the bottom, five troopers and two captains on the deck.
+4. Grabs: Cryomancer, Hoarfrost and Old Winter (ice), Snapper, Three Mouths, Leech, Grappler, Bubbler, the Claw, Mawrose, the Puppeteer.
+
+**Not done:** the numbers (health, damage, timing) are first guesses, checked by running and by pictures, not by playing.
+
+**Next:** Chris picks which to keep; then tune those and give them a place in the dungeons.

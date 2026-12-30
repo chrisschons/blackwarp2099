@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/puppeteer.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_spit.tres" id="r1"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+speed = 380.0
+every = 1.1
+sight = 4000.0
+
+[resource]
+script = ExtResource("2_def")
+name = "The Puppeteer"
+color = Color(0.949, 0.9255, 0.8784, 1)
+hp = 1200.0
+radius = 90.0
+mass = 0.0
+boss_bar = true
+respawn = 4.0
+touch_damage = 1.0
+ink = 1
+scrap = 30
+brain = SubResource("Brain")

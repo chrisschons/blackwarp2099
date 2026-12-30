@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/gate.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+stays = false
+speed = 260.0
+keep = 560.0
+every = 1.6
+wind_up = 1.0
+sight = 2200.0
+
+[resource]
+script = ExtResource("2_def")
+name = "The Gate"
+color = Color(0.4784, 0.4157, 0.6039, 1)
+hp = 80.0
+radius = 34.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 0.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

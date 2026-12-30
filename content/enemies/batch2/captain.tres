@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/captain.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_tracer.tres" id="r1"]
+[ext_resource type="Resource" path="res://content/enemies/batch2/torpedo.tres" id="r2"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+missile = ExtResource("r2")
+speed = 300.0
+every = 1.1
+sight = 2200.0
+
+[resource]
+script = ExtResource("2_def")
+name = "The Captain"
+color = Color(0.3529, 0.4784, 0.2275, 1)
+hp = 150.0
+radius = 46.0
+mass = 3.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 12
+scrap = 8
+brain = SubResource("Brain")

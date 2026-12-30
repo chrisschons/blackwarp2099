@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/hydra_trap.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+every = 0.7
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Three Mouths"
+color = Color(0.5608, 0.8784, 0.4157, 1)
+hp = 330.0
+radius = 60.0
+mass = 0.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 16
+scrap = 8
+brain = SubResource("Brain")

@@ -64,7 +64,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	kinds = all_kinds()
+	kinds = find_kinds()
 	_area = room.instantiate()
 	var start: Entrance = Entrance.new()  # (before the Area places the player)
 	start.id = &"enemy-test"
@@ -81,7 +81,41 @@ func _ready() -> void:
 	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.draw.connect(_draw_hud)
 	layer.add_child(_hud)
-	go(_last)
+	go(recall())
+
+
+# What another scene like this one changes (tools/enemy_test_2): its kinds, who comes with them, how far off they
+# start, where it was, and the lines on the screen.
+
+func find_kinds() -> Array[DungeonFoe]:
+	return all_kinds()
+
+
+func friends(foe: DungeonFoe) -> Array[EnemyDef]:
+	var out: Array[EnemyDef] = []
+	out.assign(company(foe).map(func(id: String) -> EnemyDef: return load(ENEMIES + id + ".tres")))
+	return out
+
+
+func distances(_foe: DungeonFoe) -> Vector2:
+	return Vector2(NEAR, FAR)
+
+
+func recall() -> int:
+	return _last
+
+
+func remember(i: int) -> void:
+	_last = i
+
+
+## Before the count under its name.
+func group(_i: int) -> String:
+	return ""
+
+
+func hint() -> String:
+	return "N  next    B  back    H  next mid-size    G  next new one    P  weapons"
 
 
 ## Every kind, in the order they come.
@@ -159,11 +193,12 @@ func next_mid_size() -> int:
 ## Bring in this kind, in place of what's here.
 func go(i: int) -> void:
 	at = posmod(i, kinds.size())
-	_last = at
+	remember(at)
 	_rest = 0.0
 	_waiting.clear()
 	var combat: Combat = Combat.current
 	for e: Enemy in combat.enemies.duplicate():
+		e.set_physics_process(false)  # (or one could let another out as it goes)
 		e.queue_free()
 	combat.bullets.cut_enemy_shots(func(_p: Vector2, _r: float) -> bool: return true, CREAM)
 	var foe: DungeonFoe = kinds[at]
@@ -172,9 +207,9 @@ func go(i: int) -> void:
 	for k: int in n:
 		_bring(foe, _spot(foe, turn + TAU * k / n))
 	var first: Vector2 = _waiting[0].position
-	for id: String in company(foe):
+	for def: EnemyDef in friends(foe):
 		var other: DungeonFoe = DungeonFoe.new()
-		other.enemy = load(ENEMIES + id + ".tres")
+		other.enemy = def
 		_bring(other, _spot(other, (first - combat.player.position).angle() + randf_range(-0.35, 0.35)))
 	Sfx.play(&"tear", combat.player.position)
 	_wait = WAIT
@@ -201,15 +236,16 @@ func _spot(foe: DungeonFoe, angle: float) -> Vector2:
 	var player: Vector2 = Combat.current.player.position
 	var r: float = foe.enemy.radius
 	var inside: Rect2 = Rect2(Vector2.ZERO, _area.size).grow(-r)
+	var far: Vector2 = distances(foe)
 	var p: Vector2 = player
 	for i: int in 40:
-		var from: Vector2 = player + Vector2.from_angle(angle + randf_range(-0.05, 0.05) * i) * randf_range(NEAR, FAR)
+		var from: Vector2 = player + Vector2.from_angle(angle + randf_range(-0.05, 0.05) * i) * randf_range(far.x, far.y)
 		if not inside.has_point(from) or _area.solids.has_point(from):
 			continue
 		p = DungeonRoom.place(_area.solids, foe, from, 0)
-		if inside.has_point(p) and not _area.solids.has_point(p) and p.distance_to(player) > NEAR * 0.6:
+		if inside.has_point(p) and not _area.solids.has_point(p) and p.distance_to(player) > far.x * 0.6:
 			return p
-	return _area.solids.push_out(player + Vector2(0.0, NEAR), r)
+	return _area.solids.push_out(player + Vector2(0.0, far.x), r)
 
 
 ## What's left of the batch: pieces of ones that broke and what a hive let out count too.
@@ -264,8 +300,8 @@ func _draw_hud() -> void:
 	var mid: float = _hud.size.x / 2.0
 	DungeonRoom.label(_hud, title(at), Vector2(mid, 44.0), 32, CREAM)
 	var state: String = "%d left" % left.size() if not left.is_empty() else "Next: " + title((at + 1) % kinds.size())
-	DungeonRoom.label(_hud, "%d / %d   ·   %s" % [at + 1, kinds.size(), state], Vector2(mid, 72.0), 18, CREAM)
-	DungeonRoom.label(_hud, "N  next    B  back    H  next mid-size    G  next new one    P  weapons", Vector2(mid, _hud.size.y - 24.0), 16, Color(CREAM, 0.7))
+	DungeonRoom.label(_hud, "%s%d / %d   ·   %s" % [group(at), at + 1, kinds.size(), state], Vector2(mid, 72.0), 18, CREAM)
+	DungeonRoom.label(_hud, hint(), Vector2(mid, _hud.size.y - 24.0), 16, Color(CREAM, 0.7))
 	if left.size() <= POINT_AT:
 		for e: Enemy in left:
 			DungeonRoom.point_at(_hud, e.global_position, e.def.color)

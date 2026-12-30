@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/hoarfrost.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_icicle.tres" id="r1"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+speed = 210.0
+every = 1.1
+sight = 2200.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Hoarfrost"
+color = Color(0.6235, 0.8157, 0.9176, 1)
+hp = 340.0
+radius = 74.0
+mass = 6.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 16
+scrap = 8
+brain = SubResource("Brain")

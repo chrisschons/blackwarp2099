@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/bubbler.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_spit.tres" id="r1"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+speed = 130.0
+keep = 440.0
+every = 2.8
+wind_up = 0.7
+shot_speed = 340.0
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Bubbler"
+color = Color(0.3098, 0.7216, 0.6588, 1)
+hp = 40.0
+radius = 32.0
+mass = 1.4
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

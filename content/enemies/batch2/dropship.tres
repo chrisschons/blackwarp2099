@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/dropship.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_tracer.tres" id="r1"]
+[ext_resource type="Resource" path="res://content/enemies/batch2/trooper.tres" id="r2"]
+[ext_resource type="Resource" path="res://content/enemies/batch2/grenadier.tres" id="r3"]
+[ext_resource type="Resource" path="res://content/enemies/batch2/medic.tres" id="r4"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+squad = Array[ExtResource("2_def")]([ExtResource("r2"), ExtResource("r3"), ExtResource("r2"), ExtResource("r4")])
+speed = 260.0
+every = 1.4
+sight = 2600.0
+
+[resource]
+script = ExtResource("2_def")
+name = "The Dropship"
+color = Color(0.4157, 0.498, 0.3529, 1)
+hp = 300.0
+radius = 80.0
+mass = 6.0
+respawn = 4.0
+touch_damage = 1.0
+ink = 16
+scrap = 12
+brain = SubResource("Brain")

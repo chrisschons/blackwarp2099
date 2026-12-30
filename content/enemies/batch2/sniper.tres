@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/trooper.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+kit = 2
+speed = 190.0
+keep = 760.0
+every = 2.8
+wind_up = 1.25
+sight = 2000.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Sniper"
+color = Color(0.2471, 0.3529, 0.4314, 1)
+hp = 18.0
+radius = 20.0
+mass = 0.9
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")

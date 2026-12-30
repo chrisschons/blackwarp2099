@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://behaviours/enemies/batch2/trooper.gd" id="1_brain"]
+[ext_resource type="Script" path="res://defs/enemy_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://content/projectiles/foe_tracer.tres" id="r1"]
+
+[sub_resource type="Resource" id="Brain"]
+script = ExtResource("1_brain")
+shot = ExtResource("r1")
+speed = 250.0
+keep = 420.0
+every = 2.0
+wind_up = 0.5
+shot_speed = 560.0
+sight = 1500.0
+
+[resource]
+script = ExtResource("2_def")
+name = "Trooper"
+color = Color(0.4784, 0.5412, 0.2902, 1)
+hp = 16.0
+radius = 20.0
+mass = 0.9
+respawn = 4.0
+touch_damage = 1.0
+ink = 3
+scrap = 2
+brain = SubResource("Brain")
