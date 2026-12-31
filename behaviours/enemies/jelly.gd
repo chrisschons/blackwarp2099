@@ -4,6 +4,8 @@ extends EnemyBrain
 ## A big jellyfish: swims in pulses toward you, its tentacles trailing behind (they hurt too), and
 ## every so often lights up, swells and shocks everything in a circle round it.
 
+const MOST_BEND: float = 0.9
+
 @export_range(1, 8, 1) var tentacles: int = 4
 @export_range(1, 8, 1) var joints: int = 4
 @export_range(0, 5, 0.05, "suffix:s") var pulse: float = 1.1
@@ -46,10 +48,13 @@ func think(e: Enemy, combat: Combat, delta: float) -> void:
 	var pts: PackedVector2Array = e.parts
 	for k: int in tentacles:  # each hangs from the bell's rim and drags behind
 		var before: Vector2 = e.position + Vector2((k - (tentacles - 1) * 0.5) * r * 0.5, r * 0.35)
+		var way: Vector2 = Vector2.DOWN
 		for j: int in joints:
 			var i: int = k * joints + j
 			pts[i] += Vector2(sin(e.clock * 3.0 + k + j) * 22.0, 95.0) * delta
-			pts[i] = before + (pts[i] - before).normalized() * r * 0.55
+			# (no joint turns more than MOST_BEND from the last, so a sudden swim can't fold them up)
+			way = way.rotated(clampf(way.angle_to(pts[i] - before), -MOST_BEND, MOST_BEND))
+			pts[i] = before + way * r * 0.55
 			before = pts[i]
 	e.parts = pts
 

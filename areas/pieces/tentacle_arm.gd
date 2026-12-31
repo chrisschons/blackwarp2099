@@ -5,10 +5,10 @@ extends Node2D
 ## root), its tip going after something. Unlike InkTendril (a mesh built once, swayed by a shader),
 ## every joint is worked out each frame, so it can reach, coil, lunge and be shot.
 ##
-## The steps follow Smitner Studio's Tentacle Arm showcase (MIT, see tools/tentacle_demo/): FABRIK
-## toward the target, joint lengths, a travelling wave, lengths again. Added here: a bend limit, the
-## joints' momentum, a wave laid over the pose (the showcase fed it back in, so it changed with the
-## frame rate), the moods, and drawing in one batch at any size.
+## After Smitner Studio's Tentacle Arm showcase (MIT, see tools/tentacle_demo/), but solved by how much
+## each joint turns instead of where it is: the turns are evened out along the arm and it reaches by
+## bending a little everywhere, so it can't fold or kink. The solver runs at a fixed rate and the
+## drawing eases between its steps, so it moves the same at any frame rate. The wave is laid over that.
 ##
 ## Everything in it is in the arm's own space. Eyes are the game's own (game/eye.gd).
 
@@ -22,6 +22,23 @@ const SHADER: Shader = preload("res://fx/tentacle.gdshader")
 const STRIDE: int = 16
 ## The bend limit at the root, as a share of max_bend (all of it from 45% along).
 const ROOT_STIFF: float = 0.3
+## Seconds per step of the solver, and the most steps one frame may take (a hitch slows it instead).
+const TICK: float = 1.0 / 60.0
+const MAX_TICKS: int = 3
+## How much of the way to its neighbours' average each joint's turn goes, twice a solve.
+const EVEN_OUT: float = 0.5
+## The share of its bend an arm keeps each solve: it always wants to be straighter, so curls undo.
+const KEEP_BEND: float = 0.94
+## The most one pass may turn a joint, as a share of its limit: a big change is spread over steps.
+const PASS_TURN: float = 0.35
+## It straightens faster the further its tip is left behind (share of the length): an arm wound up in
+## a loop opens instead of holding until it snaps. KEEP_LEAST: the most that can take off in a solve.
+## (Much stronger, and it fights the reaching: the arm shakes.)
+const UNCOIL: float = 0.2
+const KEEP_LEAST: float = 0.9
+## The furthest any joint may go in one solve, as a share of the length: a coil unrolls, never flicks
+## open. (A lunge's top speed is under it.)
+const MOST_STEP: float = 0.08
 const GROW_TIME: float = 1.5
 const SHRINK_TIME: float = 0.35
 
@@ -60,7 +77,10 @@ var mood: Mood = Mood.IDLE
 var cost_usec: int = 0
 
 var _pose: PackedVector2Array = PackedVector2Array()  ## the solved joints
-var _was: PackedVector2Array = PackedVector2Array()  ## last frame's, for momentum
+var _was: PackedVector2Array = PackedVector2Array()  ## last step's, for momentum and the drawing
+var _left: float = 0.0  ## time not stepped yet
+var _side: float = 1.0  ## the side its tip rears back or curls up on (1: +Y): the way it already bends
+var _wave_k: float = 1.0  ## the wave's size in this mood, eased
 var _shown: PackedVector2Array = PackedVector2Array()  ## the pose with the wave on
 var _tip: Vector2 = Vector2.ZERO
 var _tip_vel: Vector2 = Vector2.ZERO
@@ -126,40 +146,99 @@ static func dir_to(a: Vector2, b: Vector2, fallback: Vector2) -> Vector2:
 	return d / l if l > 0.0001 else fallback
 
 
-## FABRIK: from the tip (on `goal`) back to the root, then from the root (at the origin, leaving
-## along +X) out again, `iterations` times. On the way out no joint turns more than max_bend
-## (radians, less by the root, so it stands up out of its hole) from the last, and every link is `link` long, so the result always holds together.
+## The joints bent so the tip goes to `goal`, the root at the origin leaving along +X. First every
+## joint's turn evens out with its neighbours' and eases a little straighter, then `iterations` + 1
+## passes each add the smallest set of turns that brings the tip there (damped least squares). No joint
+## turns more than max_bend (radians, less by the root, so it stands up out of its hole), and every link
+## is `link` long. It may take a few calls to get there: it carries on from the last pose.
 static func solve(joints: PackedVector2Array, goal: Vector2, link: float, iterations: int,
 		max_bend: float) -> PackedVector2Array:
 	var j: PackedVector2Array = joints.duplicate()
 	var n: int = j.size() - 1
-	for _k: int in iterations:
-		j[n] = goal
-		for i: int in range(n - 1, 0, -1):
-			j[i] = j[i + 1] + dir_to(j[i + 1], j[i], Vector2.LEFT) * link
-		j[0] = Vector2.ZERO
-		var d: Vector2 = Vector2.RIGHT
+	goal = goal.limit_length(link * n * 0.995)
+	var turns: PackedFloat32Array = PackedFloat32Array()
+	var most: PackedFloat32Array = PackedFloat32Array()
+	turns.resize(n)
+	most.resize(n)
+	var d: Vector2 = Vector2.RIGHT
+	for i: int in n:
+		most[i] = max_bend * lerpf(ROOT_STIFF, 1.0, smoothstep(0.0, 0.45, float(i + 1) / n))
+		var to: Vector2 = dir_to(j[i], j[i + 1], d)
+		turns[i] = clampf(d.angle_to(to), -most[i], most[i])
+		d = to
+	for _k: int in 2:
+		var before: float = turns[0]
+		for i: int in n:
+			var here: float = turns[i]
+			var next: float = turns[i + 1] if i + 1 < n else here
+			turns[i] = lerpf(here, (before + next) * 0.5, EVEN_OUT)
+			before = here
+	var began: PackedFloat32Array = turns.duplicate()
+	var keep: float = maxf(KEEP_LEAST, KEEP_BEND - UNCOIL * goal.distance_to(j[n]) / (link * n))
+	for i: int in n:
+		turns[i] = clampf(turns[i] * keep, -most[i], most[i])
+	_lay_out(j, turns, link)
+	for _k: int in iterations + 1:
+		# Turning joint i moves the tip at right angles to the line between them. The turns wanted are
+		# weights × those moves × one vector for the whole arm, so they change smoothly along it.
+		var tip: Vector2 = j[n]
+		var xx: float = link * link
+		var yy: float = xx
+		var xy: float = 0.0
+		for i: int in n:
+			var m: Vector2 = tip - j[i]
+			var give: float = most[i] / max_bend
+			xx += give * m.y * m.y
+			yy += give * m.x * m.x
+			xy -= give * m.x * m.y
+		var err: Vector2 = goal - tip
+		var det: float = xx * yy - xy * xy
+		var pull: Vector2 = Vector2(yy * err.x - xy * err.y, xx * err.y - xy * err.x) / det
+		var worst: float = 1.0
+		for i: int in n:
+			var m: Vector2 = tip - j[i]
+			worst = maxf(worst, absf(pull.y * m.x - pull.x * m.y) / (max_bend * PASS_TURN))
+		for i: int in n:
+			var m: Vector2 = tip - j[i]
+			turns[i] = clampf(turns[i] + (pull.y * m.x - pull.x * m.y) * most[i] / max_bend / worst, -most[i], most[i])
+		_lay_out(j, turns, link)
+	for _k: int in 3:  # (turning back a share of the way is only roughly that share of the distance)
+		var furthest: float = 0.0
 		for i: int in range(1, n + 1):
-			var want: Vector2 = dir_to(j[i - 1], j[i], d)
-			var most: float = max_bend * lerpf(ROOT_STIFF, 1.0, smoothstep(0.0, 0.45, float(i) / n))
-			d = d.rotated(clampf(d.angle_to(want), -most, most))
-			j[i] = j[i - 1] + d * link
+			furthest = maxf(furthest, j[i].distance_to(joints[i]))
+		var share: float = link * n * MOST_STEP / maxf(furthest, 0.001)
+		if share >= 1.0:
+			break
+		for i: int in n:
+			turns[i] = lerpf(began[i], turns[i], share)
+		_lay_out(j, turns, link)
 	return j
 
 
-## The joints with a travelling wave laid across them: none at the root or the tip (so the tip still
-## lands on its target), most in the middle. Then the links' lengths again, from the root out.
+## The joints from their turns, out from the root.
+static func _lay_out(j: PackedVector2Array, turns: PackedFloat32Array, link: float) -> void:
+	j[0] = Vector2.ZERO
+	var a: float = 0.0
+	for i: int in turns.size():
+		a += turns[i]
+		j[i + 1] = j[i] + Vector2.from_angle(a) * link
+
+
+## The joints with a travelling wave laid across them: none at the root or the tip, most in the
+## middle. Each link leans by the wave's slope there, so the lengths hold and a tight bend can't fold.
 static func waved(joints: PackedVector2Array, size: float, count: float, phase: float, link: float) -> PackedVector2Array:
 	if size <= 0.0:
 		return joints
 	var n: int = joints.size() - 1
 	var moved: PackedVector2Array = joints.duplicate()
-	for i: int in range(1, n):
-		var u: float = float(i) / n
-		var across: Vector2 = dir_to(joints[i - 1], joints[i + 1], Vector2.RIGHT).orthogonal()
-		moved[i] += across * sin(u * count * TAU - phase) * size * sin(PI * u)
+	var before: float = 0.0
+	var d: Vector2 = Vector2.RIGHT
 	for i: int in range(1, n + 1):
-		moved[i] = moved[i - 1] + dir_to(moved[i - 1], moved[i], Vector2.RIGHT) * link
+		var u: float = float(i) / n
+		var off: float = sin(u * count * TAU - phase) * size * sin(PI * u)
+		d = dir_to(joints[i - 1], joints[i], d)
+		moved[i] = moved[i - 1] + d.rotated(-atan2(off - before, link)) * link
+		before = off
 	return moved
 
 
@@ -205,46 +284,60 @@ func _process(delta: float) -> void:
 	if not Engine.is_editor_hint() and Combat.frozen():
 		return
 	var t0: int = Time.get_ticks_usec()
-	step(minf(delta, 1.0 / 30.0))
+	step(delta)
 	_place_eyes()
 	_fill()
 	_feed_target()
 	cost_usec = Time.get_ticks_usec() - t0
 
 
-## One step of everything that moves.
+## Everything that moves, `delta` on: the solver in fixed steps, then the pose between its last two.
 func step(delta: float) -> void:
-	_t += delta
-	_mood_t += delta
-	var link: float = def.length * maxf(_grow, 0.02) / def.joints
-	if _pose.size() != def.joints + 1:
-		_pose = straight(def.joints, link)
-		_was = _pose.duplicate()
-		_tip = _pose[def.joints]
+	delta = minf(delta, TICK * MAX_TICKS)
 	_take_hits(delta)
 	_seen = _find_target()  # (once a frame: asking for the mouse isn't free)
-	var seen: Variant = _seen
-	_think(delta, seen)
-	var goal: Vector2 = _goal(seen)
-	# The tip: a spring with a little overshoot.
-	var w: float = _speed(seen)
-	_tip_vel += ((goal - _tip) * w * w - _tip_vel * 1.6 * w) * delta
-	_tip += _tip_vel * delta
-	# Momentum, then the solver.
-	var carry: float = def.momentum
-	for i: int in range(1, _pose.size()):
-		var p: Vector2 = _pose[i]
-		_pose[i] = p + (p - _was[i]) * carry
-		_was[i] = p
-	_pose = solve(_pose, _tip, link, def.iterations, deg_to_rad(def.max_bend))
+	_left += delta
+	if _pose.size() != def.joints + 1:
+		_pose = straight(def.joints, _link())
+		_was = _pose.duplicate()
+		_tip = _pose[def.joints]
+	while _left >= TICK:
+		_left -= TICK
+		_tick(_seen)
 	var k: float = 1.0
 	match mood:
 		Mood.STRIKE:
 			k = 0.25
 		Mood.RECOIL:
 			k = 1.6
+	_wave_k = lerpf(_wave_k, k, 1.0 - exp(-12.0 * delta))
 	_wave_t += delta * def.wave_speed * (2.5 if mood == Mood.RECOIL else 1.0)
-	_shown = waved(_pose, def.wave_size * k * _grow, def.wave_count, _wave_t, link)
+	var between: PackedVector2Array = _was.duplicate()
+	for i: int in between.size():
+		between[i] = _was[i].lerp(_pose[i], _left / TICK)
+	_shown = waved(between, def.wave_size * _wave_k * _grow, def.wave_count, _wave_t, _link())
+
+
+func _link() -> float:
+	return def.length * maxf(_grow, 0.02) / def.joints
+
+
+## One fixed step.
+func _tick(seen: Variant) -> void:
+	_t += TICK
+	_mood_t += TICK
+	_think(TICK, seen)
+	var goal: Vector2 = _goal(seen)
+	# The tip: a spring with a little overshoot.
+	var w: float = _speed(seen)
+	_tip_vel += ((goal - _tip) * w * w - _tip_vel * 1.6 * w) * TICK
+	_tip += _tip_vel * TICK
+	# Momentum, then the solver.
+	for i: int in range(1, _pose.size()):
+		var p: Vector2 = _pose[i]
+		_pose[i] = p + (p - _was[i]) * def.momentum
+		_was[i] = p
+	_pose = solve(_pose, _tip, _link(), def.iterations, deg_to_rad(def.max_bend))
 
 
 ## Where its target is (own space), or null.
@@ -272,6 +365,14 @@ func _hunting() -> bool:
 
 
 func _set_mood(m: Mood) -> void:
+	if (m == Mood.WIND_UP or m == Mood.RECOIL) and _pose.size() > 2:
+		# The way it already bends, so it never turns inside out; if it's straight, its own way.
+		var tip: Vector2 = _pose[_pose.size() - 1]
+		var bow: float = tip.cross(_pose[_pose.size() / 2])
+		if absf(bow) > def.length * def.length * 0.01:
+			_side = -signf(bow)
+		else:
+			_side = 1.0 if seed % 2 == 0 else -1.0
 	mood = m
 	_mood_t = 0.0
 
@@ -335,16 +436,17 @@ func _goal(seen: Variant) -> Vector2:
 	var at: Vector2 = seen
 	match mood:
 		Mood.REACH:
-			var back: Vector2 = dir_to(at, Vector2.ZERO, Vector2.LEFT)
-			return (at + back * def.standoff + about * 40.0).limit_length(reach * 0.96)
+			# (you can be nearer than its standoff: it holds off in front of its root, not behind it)
+			var out: float = maxf(at.length() - def.standoff, reach * 0.3)
+			return (dir_to(Vector2.ZERO, at, Vector2.RIGHT) * out + about * 40.0).limit_length(reach * 0.96)
 		Mood.WIND_UP:  # rears back off to one side, like a snake
 			var k: float = smoothstep(0.0, 0.7, _mood_t / def.wind_up)
-			var side: Vector2 = at.normalized().orthogonal() * (1.0 if seed % 2 == 0 else -1.0)
+			var side: Vector2 = at.normalized().orthogonal() * -_side
 			return (at * lerpf(0.75, 0.42, k) + side * reach * 0.24 * k).limit_length(reach * 0.96)
 		Mood.STRIKE:
 			return (_strike_at + _strike_at.normalized() * 50.0).limit_length(reach)
 		Mood.RECOIL:  # curled up by its root
-			return Vector2(reach * 0.26, (1.0 if seed % 2 == 0 else -1.0) * reach * 0.2)
+			return Vector2(reach * 0.26, _side * reach * 0.2)
 	if _hunting():
 		return rest
 	return at.limit_length(reach)  # the mouse, or a node

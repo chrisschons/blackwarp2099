@@ -3510,3 +3510,20 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** title screen → Biomes 4, N / B to move between biomes. Is the goop too slow or too kind? Do the live tentacles belong in the castle, or should they only be scenery?
 
 **Next:** Chris says which of the seven to keep, and starts drawing.
+
+## Smoother tentacles (2026-12-31)
+
+**What changed**
+
+- **`TentacleArm.solve`** works with how much each joint turns, not where it is. The turns are evened out along the arm, and it reaches by bending a little everywhere (damped least squares), so it can't fold. FABRIK's bend limit used to flip joints from side to side.
+- The solver runs at a fixed 60 steps a second and the drawing eases between them, so an arm moves the same at any frame rate.
+- The wave leans each link instead of pushing the joints, so it can't fold a tight curl. Its size eases when the mood changes (it used to jump at a lunge).
+- A wound-up arm unrolls over a few frames. It rears back and curls up on the side it already bends to. When you're nearer than its `standoff`, it no longer aims behind its own root.
+- The Delver uses the same solver. The Jelly's tentacles have a bend limit too (`MOST_BEND`).
+- Not touched: the look, the `TentacleDef` numbers, the Maw, the Lasher, the Tentacles Heavy and the planet core's tendrils (those follow set curves, no solver).
+
+**Measured** (40 s each of nine scripted situations, three kinds of arm): the sharpest difference between neighbouring joints went from 357° to 33°, and joints snapping in one frame from hundreds or thousands to 0 (2 at the worst). About 0.065 ms an arm at 60 fps (was 0.04).
+
+**What to try:** title screen → Biomes 4, N to The Held Castle; and `tools/tentacle_demo/tentacle_demo.tscn` (F6), T to make them follow the mouse. Too calm now? `momentum` and `wave_size` in the def bring back the wildness; in `tentacle_arm.gd`, `EVEN_OUT` and `KEEP_BEND` set how smooth and how straight.
+
+**Next:** Chris plays it.
