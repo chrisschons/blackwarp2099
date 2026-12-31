@@ -55,3 +55,20 @@ func test_every_batch_arrives_dies_and_brings_the_next() -> void:
 		await get_tree().process_frame
 		t.queue_free()
 		await get_tree().process_frame
+
+
+func test_firing_has_no_drums() -> void:
+	var t: EnemyRush = _open("Enemy Rush")
+	await get_tree().physics_frame
+	var slot: PrimarySlot = Combat.current.player.find_children("*", "PrimarySlot", true, false)[0]
+	slot.auto_fire = true
+	Sfx._last.clear()
+	for i: int in 60:
+		await get_tree().physics_frame
+	slot.auto_fire = false
+	assert_int(slot.shots).is_greater(0)
+	assert_str(String(Sfx.weapons.primary_playing())).is_equal("")
+	assert_bool(Sfx._last.has(&"mw_tap")).is_false()
+	assert_bool(Sfx._last.keys().any(func(id: StringName) -> bool: return String(id).begins_with("fire"))).is_true()
+	t.queue_free()
+	await get_tree().process_frame

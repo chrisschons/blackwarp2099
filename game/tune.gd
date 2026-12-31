@@ -164,6 +164,9 @@ const DEFAULT_PARALLAX: float = 6.0
 ## The player's weapons play the music-based sounds (MW): one primary loop, one special charge and
 ## release, one Beast hit. Off: each weapon's own fire_*, charge, release and beast_* sounds.
 @export var music_weapons: bool = true
+## The Fast attack plays the guitar and drum loop while it fires (with music_weapons on). Off: each weapon's own
+## fire_* sound, a shot at a time.
+@export var music_primary: bool = false
 ## The fire-rate multiplier (Combat.fire_rate()) at which the primary loop steps up: step 1 from
 ## the first, step 2 from the second, step 3 from the third (16ths, 16th triplets, 32nds).
 @export var music_primary_steps: Array[float] = [1.0, 1.5, 2.2]

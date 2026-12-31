@@ -3470,3 +3470,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** each rush from the title screen. Is anything in the wrong rush?
 
 **Next:** send the build to friends.
+
+## No drums when you shoot (2026-12-30)
+
+- The guitar and drum loop that played while you hold Fast is off (`Tune.music_primary`, Sound group), and so is its tap on each press. Each weapon plays its own shot sound again (`content/sounds/fire_*.tres`), as before MW2. The music no longer dips while you shoot.
+- Heavy's charge and release and the Beast's hit still use the music-based sounds.
+- **What to try:** a few Fast weapons. Are any of the shot sounds too loud or too quiet?

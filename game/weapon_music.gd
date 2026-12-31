@@ -4,7 +4,7 @@ extends Node
 ## sounds whatever the loadout: ONE primary loop, ONE special charge-and-release, the Beast hit (the
 ## last is just `Sfx.play(&"mw_beast")`). All D minor, 120 BPM; one bar = 2 s.
 ##
-## Primary: the slots call `primary()` every physics step; while any of them fires, one loop plays.
+## Primary (off since 2026-12-30: `Tune.music_primary`): the slots call `primary()` every physics step; while any of them fires, one loop plays.
 ## Its step follows the fire-rate multiplier (`Tune.music_primary_steps`), Surge plays the Surge loop.
 ## When the music is in the game key (`MusicDef.in_game_key`) the loop starts and steps in phase with
 ## the music's bar: it starts at once, at the music's position within its bar. Otherwise it keeps its

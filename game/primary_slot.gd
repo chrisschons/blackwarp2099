@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	var calm: bool = Area.peaceful(player)  # a peaceful room: weapons stowed
 	var held: bool = (auto_fire or Input.is_action_pressed("primary")) and not calm
 	var ws: Array[WeaponDef] = list()
-	if Tune.music_weapons:  # one loop however many primaries (legendaries keep their own sounds)
+	if Tune.music_weapons and Tune.music_primary:  # one loop however many primaries (legendaries keep their own sounds)
 		Sfx.weapons.primary(get_instance_id(), held and uses_loop(ws, Tune.primaries_max), Combat.fire_rate(),
 			Run.surging)
 	for i: int in mini(ws.size(), Tune.primaries_max):
@@ -91,7 +91,7 @@ func fire(w: WeaponDef, extra_jitter: float = 0.0, pitch: float = 1.0) -> void:
 	if w.limit > 0 and combat.bullets.count_from(source) >= w.limit + maxi(0, Run.copies(w) - 1):
 		return
 	shots += 1
-	if not Tune.music_weapons or w.legendary:  # with music weapons, the loop is the sound
+	if not (Tune.music_weapons and Tune.music_primary) or w.legendary:  # with music weapons, the loop is the sound
 		Sfx.play(Sfx.id_for("fire", w, &"fire"), player.position, pitch)
 	var face: float = player.face
 	var at: Vector2 = player.position + Vector2(w.from.x * face, w.from.y)
