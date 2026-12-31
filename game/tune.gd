@@ -28,7 +28,8 @@ const DEFAULT_PARALLAX: float = 6.0
 ## 0 = instant. Higher eases into speed (per second).
 @export_range(0, 40, 0.5) var accel: float = 0.0
 @export_range(0, 1, 0.01, "suffix:s") var flip_cooldown: float = 0.33
-## Triggers set facing (TriggerFacing): how long one that turned you is held before it also boosts.
+## Triggers set facing (TriggerFacing): how long one that turned you while still is held before it also
+## boosts (moving, it boosts at once). Let go sooner than this, the burst stops: it was only a turn.
 @export_range(0, 0.5, 0.01, "suffix:s") var trigger_boost_hold: float = 0.15
 ## Face the mouse even when playing with keys.
 @export var always_face_mouse: bool = false

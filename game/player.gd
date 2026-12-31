@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 	visual.visible = hurt <= 0.0 or int(hurt * 20.0) % 2 == 0
 	var move: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var was_boosting: bool = boosting
-	var turn: int = _step_triggers(delta)
+	var turn: int = _step_triggers(delta, move != Vector2.ZERO)
 	boosting = Input.is_action_pressed("boost") or _triggers.boosting
 	if boosting and not was_boosting:
 		Events.boost_start.emit()
@@ -240,6 +240,9 @@ func dash(time: float, vel: Vector2) -> void:
 func _step_burst(delta: float, started: bool, moving: bool) -> void:
 	_burst = maxf(0.0, _burst - delta)
 	_burst_wait = maxf(0.0, _burst_wait - delta)
+	if _triggers.tapped and _burst > 0.0:  # only a turn: the rest of the burst, and of its cooldown, is given back
+		_burst_wait = maxf(0.0, _burst_wait - Tune.boost_burst_cooldown * _burst / Tune.boost_burst_time)
+		_burst = 0.0
 	if started:
 		_burst_ready = _burst_wait == 0.0
 	_burst_ready = _burst_ready and boosting
@@ -266,12 +269,13 @@ func dashing() -> bool:
 
 
 ## The triggers, while they set the facing (TriggerFacing.on): the way to turn now, or 0.
-func _step_triggers(delta: float) -> int:
+func _step_triggers(delta: float, moving: bool) -> int:
 	var left: bool = TriggerFacing.on and Input.is_action_pressed("face_left")
 	var right: bool = TriggerFacing.on and Input.is_action_pressed("face_right")
 	if left or right:
 		device = Device.KEYS
-	return _triggers.step(left, right, face, delta, Tune.trigger_boost_hold)
+	return _triggers.step(left, right, face, delta, 0.0 if moving else Tune.trigger_boost_hold,
+			Tune.trigger_boost_hold)
 
 
 ## `turn`: the way a trigger just turned you (-1 or 1; no cooldown, as with the mouse), or 0.

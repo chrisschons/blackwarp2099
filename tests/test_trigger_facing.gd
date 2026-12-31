@@ -108,7 +108,7 @@ func test_the_player_backs_away_facing_the_enemy() -> void:
 	Input.action_press(&"face_left")
 	p._physics_process(0.01)
 	assert_int(p.face).is_equal(-1)
-	assert_bool(p.boosting).is_false()
+	assert_bool(p.boosting).is_true()  # (at once: it's moving)
 	for i: int in 20:
 		p._physics_process(0.01)
 	Input.action_release(&"move_right")

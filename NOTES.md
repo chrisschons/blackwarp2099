@@ -3533,3 +3533,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - A second, tighter ripple that grows toward the tip, so the end keeps changing direction (`TentacleArm.wiggled`). It eases off during a lunge.
 - Two new numbers in `TentacleDef`, Wave group: `tip_wiggle` (how far it leans at the tip, 55°; 0 is off) and `tip_waves` (how many fit, 2.3). Every live arm gets them; the short sprig uses 30°.
 - **What to try:** title screen → Biomes 4, N to The Held Castle. Or `tools/tentacle_demo/tentacle_demo.tscn` (F6), with sliders for both.
+
+## No pause when you flip and boost dodge (2026-12-31)
+
+- **The pause** was the 0.15 s a trigger waited after turning you, to tell a tap (only turn) from a hold (boost). While you're moving there's no wait now: the turn and the burst start together.
+- **A tap still mostly turns:** let go within 0.15 s and the burst stops there, with the unused part of its cooldown given back. Standing still, a tap only turns, as before.
+- **Try:** flip and dodge both ways. Is the small nudge from a turning tap in flight fine?

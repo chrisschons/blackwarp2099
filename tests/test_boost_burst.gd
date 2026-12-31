@@ -84,14 +84,38 @@ func test_boosting_while_still_saves_it_for_moving() -> void:
 	assert_float(_speed()).is_equal_approx(Tune.boost_burst, 0.01)
 
 
-func test_triggers_burst_at_once_unless_they_turn_you() -> void:
+func test_triggers_burst_at_once_even_when_they_turn_you() -> void:
 	TriggerFacing.apply(true)
 	Input.action_press(&"move_right")
 	Input.action_press(&"face_right")
 	assert_float(_speed()).is_equal_approx(Tune.boost_burst, 0.01)
 	Input.action_release(&"face_right")
 	_steps(Tune.boost_burst_cooldown + 0.02)
-	Input.action_press(&"face_left")  # turns, then bursts after the hold
+	Input.action_press(&"face_left")
+	assert_float(_speed()).is_equal_approx(Tune.boost_burst, 0.01)  # no pause for the turn
+	assert_int(_p.face).is_equal(-1)
+	_steps(Tune.trigger_boost_hold + 0.02)
+	Input.action_release(&"face_left")  # held past a tap: the burst runs its course
+	assert_float(_speed()).is_greater(1.2)
+
+
+func test_a_tap_that_turns_you_cuts_the_burst() -> void:
+	TriggerFacing.apply(true)
+	Input.action_press(&"move_right")
+	Input.action_press(&"face_left")
+	_steps(0.05)
+	Input.action_release(&"face_left")
 	assert_float(_speed()).is_equal_approx(1.0, 0.01)
-	_steps(Tune.trigger_boost_hold + 0.01)
-	assert_float(_speed()).is_greater(Tune.boost)
+	assert_int(_p.face).is_equal(-1)
+	_steps(Tune.boost_burst_cooldown * 0.3)  # most of the cooldown was given back
+	Input.action_press(&"face_right")
+	assert_float(_speed()).is_equal_approx(Tune.boost_burst, 0.01)
+
+
+func test_turning_while_still_waits_until_you_move() -> void:
+	TriggerFacing.apply(true)
+	Input.action_press(&"face_left")
+	_steps(0.05)
+	assert_bool(_p.boosting).is_false()
+	Input.action_press(&"move_right")
+	assert_float(_speed()).is_equal_approx(Tune.boost_burst, 0.01)

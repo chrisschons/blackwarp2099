@@ -1,8 +1,9 @@
 class_name TriggerFacing
 extends RefCounted
 ## A controller scheme (P menu, "Triggers set facing"): the left trigger faces left, the right one
-## faces right. A tap turns; holding also boosts, a moment after turning (Tune.trigger_boost_hold),
-## or at once if you already face that way. The default. Off: left boosts, right flips. Keys and mouse are the same
+## faces right. A tap turns; holding also boosts: at once if you're moving or already face that way, else
+## a moment after turning (Tune.trigger_boost_hold). A tap that turned you while moving cuts its burst short
+## (`tapped`), so it stays mostly a turn. The default. Off: left boosts, right flips. Keys and mouse are the same
 ## either way. The choice is kept in `user://settings.cfg`, beside the volumes.
 
 ## The actions whose trigger is taken off them while this is on.
@@ -17,10 +18,13 @@ var _left: bool = false
 var _right: bool = false
 var _side: int = 0  ## the trigger that counts: the last one pressed that's still held (-1, 1; 0 none)
 var _wait: float = 0.0  ## seconds left before it boosts
+var tapped: bool = false  ## this step let go of a trigger that turned you, within the tap time
+var _tap_left: float = 0.0  ## seconds left in which letting go counts as a tap
 
 
-## One step with the triggers held or not. Returns the way to face (-1 or 1) when that changes, else 0.
-func step(left: bool, right: bool, face: int, delta: float, hold: float) -> int:
+## One step with the triggers held or not. `hold`: how long a turn waits before it boosts
+## (0 while moving); `tap`: letting go of a turn sooner than this is a tap. Returns the way to face (-1 or 1) when that changes, else 0.
+func step(left: bool, right: bool, face: int, delta: float, hold: float, tap: float = 0.0) -> int:
 	var was: int = _side
 	if left and not _left:
 		_side = -1
@@ -30,12 +34,17 @@ func step(left: bool, right: bool, face: int, delta: float, hold: float) -> int:
 		_side = -1 if left else (1 if right else 0)
 	_left = left
 	_right = right
+	_tap_left = maxf(0.0, _tap_left - delta)
+	tapped = false
 	if _side == 0:
+		tapped = boosting and _tap_left > 0.0
+		_tap_left = 0.0
 		boosting = false
 		return 0
-	_wait = maxf(0.0, _wait - delta)
+	_wait = minf(maxf(0.0, _wait - delta), hold)  # (starting to move ends the wait)
 	if _side != was and not boosting:  # (changing sides mid-boost keeps the boost)
 		_wait = 0.0 if _side == face else hold
+		_tap_left = 0.0 if _side == face else tap
 	boosting = boosting or _wait == 0.0
 	return _side if _side != was else 0
 
