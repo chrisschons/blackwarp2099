@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Spike lawn"
+note = "Low spikes in a row, all leaning the same way."
+size = Vector2(330, 90)
+on_wall = true
+on_ceiling = true
+every = 460.0
+sink = 0.12
+lean = 0.0
+behind = 0.2
+shape = 69
+color = Color(0.5412, 0.2471, 1, 1)
+color_2 = Color(1, 0.4784, 0.8157, 1)
+count = 11
+curl = 0.0
+extra = 1

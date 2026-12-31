@@ -3489,3 +3489,24 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** title screen → Biomes 1, 2, 3 and Dungeon Biomes. Still too busy or too bare somewhere: change `density` on that terrain's Edge.
 
 **Next:** Chris says which biomes still need thinning.
+
+## Scenery scene 5: castles, slime, redwoods, ferrofluid, sky pillars, glass beach (2026-12-31)
+
+**What changed**
+
+- `tools/scenery_test/scenery_test_5.tscn` (title screen → **Biomes 4**): seven biomes seen from as far out as the dungeon hearts (`view` 1480), two of those wider screens each (5260 × 1480). About 34 bits per screen.
+  1. **The Count's House**: Dracula's castle. Ramparts under the moon, then a vaulted hall with chandeliers.
+  2. **The Held Castle**: the same castle with our magenta tentacles through it. Five are live `TentacleArm`s that come after you.
+  3. **The Drip**: pink slime, with long strands of goop you can fly through, slowly.
+  4. **The Tall Red**: redwoods running off the top of the screen. The shelves of fungus on them are the terrain; you fly in front of the trunks, except one that has snapped, with a gap to go through.
+  5. **The Magnet Sea**: ferrofluid in every colour. The big drops raise their spikes toward you.
+  6. **The Standing Mountains**: stone pillars after Zhangjiajie. No ground, only mist.
+  7. **The Glass Bay**: white sand and warm water, the karsts are cut glass.
+- **103 bits to draw** in seven new kits (`content/scenery/castle`, `keep`, `slime`, `redwood`, `ferro`, `pillars`, `beach`), and 18 new placeholder shapes.
+- **New pieces** (`areas/pieces/`), for any area: `GoopStrand` (`slow` is your speed inside it, 0.35), `FerroBlob` (scenery, no damage) and `TerrainFill` (a child of a terrain shape that draws blocks, rock layers, bark, cut glass or a wet shine inside it).
+- `Player.mire(share)`: something sticky slows you this frame; it wears off in about a quarter of a second.
+- `SceneryTest.slice` is set per scene now.
+
+**What to try:** title screen → Biomes 4, N / B to move between biomes. Is the goop too slow or too kind? Do the live tentacles belong in the castle, or should they only be scenery?
+
+**Next:** Chris says which of the seven to keep, and starts drawing.

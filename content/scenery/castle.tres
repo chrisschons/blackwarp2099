@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/castle/castle-tower.tres" id="castle-tower"]
+[ext_resource type="Resource" path="res://content/scenery/castle/lone-tower.tres" id="lone-tower"]
+[ext_resource type="Resource" path="res://content/scenery/castle/hall-pillar.tres" id="hall-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/castle/hall-window.tres" id="hall-window"]
+[ext_resource type="Resource" path="res://content/scenery/castle/candle-stand.tres" id="candle-stand"]
+[ext_resource type="Resource" path="res://content/scenery/castle/floor-candles.tres" id="floor-candles"]
+[ext_resource type="Resource" path="res://content/scenery/castle/gargoyle.tres" id="gargoyle"]
+[ext_resource type="Resource" path="res://content/scenery/castle/chandelier.tres" id="chandelier"]
+[ext_resource type="Resource" path="res://content/scenery/castle/red-banner.tres" id="red-banner"]
+[ext_resource type="Resource" path="res://content/scenery/castle/coffin.tres" id="coffin"]
+[ext_resource type="Resource" path="res://content/scenery/castle/open-coffin.tres" id="open-coffin"]
+[ext_resource type="Resource" path="res://content/scenery/castle/empty-armour.tres" id="empty-armour"]
+[ext_resource type="Resource" path="res://content/scenery/castle/gravestones.tres" id="gravestones"]
+[ext_resource type="Resource" path="res://content/scenery/castle/black-tree.tres" id="black-tree"]
+[ext_resource type="Resource" path="res://content/scenery/castle/iron-fence.tres" id="iron-fence"]
+[ext_resource type="Resource" path="res://content/scenery/castle/wall-roses.tres" id="wall-roses"]
+[ext_resource type="Resource" path="res://content/scenery/castle/bat-row.tres" id="bat-row"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Count's House"
+note = "The castle at midnight: towers, a drawbridge, and a great hall where every candle is lit and nobody lit them."
+bits = Array[ExtResource("2_d")]([ExtResource("castle-tower"), ExtResource("lone-tower"), ExtResource("hall-pillar"), ExtResource("hall-window"), ExtResource("candle-stand"), ExtResource("floor-candles"), ExtResource("gargoyle"), ExtResource("chandelier"), ExtResource("red-banner"), ExtResource("coffin"), ExtResource("open-coffin"), ExtResource("empty-armour"), ExtResource("gravestones"), ExtResource("black-tree"), ExtResource("iron-fence"), ExtResource("wall-roses"), ExtResource("bat-row")])
+crust = 0.0
+crust_color = Color(0.5412, 0.5255, 0.7216, 1)

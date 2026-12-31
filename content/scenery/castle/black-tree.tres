@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Black tree"
+note = "A bare tree with grabbing branches."
+size = Vector2(420, 640)
+grows = 1
+every = 1700.0
+behind = 0.9
+shape = 16
+color = Color(0.1725, 0.1529, 0.2824, 1)
+color_2 = Color(0.1216, 0.102, 0.2196, 1)
+count = 7
+curl = 0.4
+extra = 0

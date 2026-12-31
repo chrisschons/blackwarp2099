@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Glass urchin"
+note = "Do not step on it."
+size = Vector2(150, 110)
+on_wall = true
+every = 760.0
+behind = 0.2
+shape = 69
+color = Color(0.4784, 0.3098, 0.8471, 1)
+color_2 = Color(1, 0.6039, 0.8784, 1)
+count = 9
+curl = 0.0
+extra = 0

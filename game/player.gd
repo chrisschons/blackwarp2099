@@ -8,6 +8,8 @@ extends CharacterBody2D
 enum Device { KEYS, MOUSE }
 
 const FLIP_QUEUE: float = 0.25
+## How fast you get your speed back out of something sticky (all of it per second).
+const MIRE_EASE: float = 2.5
 
 ## Stays where it is (the playground): no flying, and facing only flips with F.
 @export var fixed: bool = false
@@ -50,6 +52,8 @@ var afterimage: Afterimage
 var webs: PlayerWebs = PlayerWebs.new()
 ## What has hold of it, till it mashes out (game/player_grip.gd).
 var grip: PlayerGrip = PlayerGrip.new()
+## Your speed (a share) in something sticky you're passing through (mire): it eases off once you're out.
+var _mired: float = 1.0
 
 @onready var visual: Node2D = $Visual
 @onready var flame: Polygon2D = $Visual/Flame
@@ -163,7 +167,8 @@ func _physics_process(delta: float) -> void:
 	_step_burst(delta, boosting and not was_boosting, move != Vector2.ZERO)
 	var boost_k: float = Water.water_boost(burst_speed(Tune.boost if boosting else 1.0, Tune.boost_burst,
 			_burst, Tune.boost_burst_time), Tune.water_boost, wet)
-	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * boost_k * slow * webs.speed()
+	var target: Vector2 = move * Tune.speed * (1.0 + Run.stat(&"move_speed")) * boost_k * slow * webs.speed() * _mired
+	_mired = move_toward(_mired, 1.0, delta * MIRE_EASE)
 	if wet > 0.0:  # in water: slower, lifted toward the surface, floatier
 		target = Water.water_target(target, wet, Tune.water_drag, Tune.water_lift)
 
@@ -249,6 +254,11 @@ static func burst_speed(base: float, peak: float, left: float, time: float) -> f
 	if left <= 0.0 or time <= 0.0:
 		return base
 	return lerpf(base, maxf(base, peak), minf(1.0, left / time))
+
+
+## You're in something sticky (goop) this frame: no faster than this share of your speed.
+func mire(share: float) -> void:
+	_mired = minf(_mired, clampf(share, 0.05, 1.0))
 
 
 func dashing() -> bool:

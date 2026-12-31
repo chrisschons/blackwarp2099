@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/spike-crown.tres" id="spike-crown"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/blue-crown.tres" id="blue-crown"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/spike-lawn.tres" id="spike-lawn"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/one-spike.tres" id="one-spike"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/hang-spikes.tres" id="hang-spikes"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/bead-string.tres" id="bead-string"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/bead-heap.tres" id="bead-heap"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/flow-tree.tres" id="flow-tree"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/field-ring.tres" id="field-ring"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/field-loop.tres" id="field-loop"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/ripple-mound.tres" id="ripple-mound"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/twist-drop.tres" id="twist-drop"]
+[ext_resource type="Resource" path="res://content/scenery/ferro/pull-eye.tres" id="pull-eye"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Magnet Sea"
+note = "Liquid metal in every colour, standing up in spikes wherever it feels a pull. The big drops feel you."
+bits = Array[ExtResource("2_d")]([ExtResource("spike-crown"), ExtResource("blue-crown"), ExtResource("spike-lawn"), ExtResource("one-spike"), ExtResource("hang-spikes"), ExtResource("bead-string"), ExtResource("bead-heap"), ExtResource("flow-tree"), ExtResource("field-ring"), ExtResource("field-loop"), ExtResource("ripple-mound"), ExtResource("twist-drop"), ExtResource("pull-eye")])
+crust = 0.0
+crust_color = Color(1, 1, 1, 1)

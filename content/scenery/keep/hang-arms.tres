@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hanging arms"
+note = "Arms let down from the roof, curled at the ends."
+size = Vector2(260, 460)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 800.0
+behind = 0.5
+sway = 0.25
+shape = 33
+color = Color(0.9412, 0.1882, 0.6039, 1)
+color_2 = Color(1, 0.6902, 0.8627, 1)
+count = 3
+curl = 0.22
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Ruined towers"
+note = "Towers far off, still lit."
+size = Vector2(560, 980)
+grows = 1
+every = 900.0
+lean = 0.0
+behind = 1.0
+shape = 64
+color = Color(0.1843, 0.3765, 0.4078, 1)
+color_2 = Color(0.1216, 0.251, 0.2824, 1)
+count = 3
+curl = 0.0
+extra = 0

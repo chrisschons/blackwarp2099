@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great spike"
+note = "One spike pulled as high as it goes."
+size = Vector2(210, 620)
+grows = 1
+every = 980.0
+lean = 3.0
+behind = 0.6
+shape = 69
+color = Color(1, 0.4157, 0.1843, 1)
+color_2 = Color(1, 0.8784, 0.2902, 1)
+count = 1
+curl = 0.0
+extra = 0

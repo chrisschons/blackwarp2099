@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Blue crown"
+note = "The same in electric blue."
+size = Vector2(260, 190)
+on_wall = true
+on_ceiling = true
+every = 640.0
+sink = 0.12
+lean = 4.0
+behind = 0.3
+shape = 69
+color = Color(0.1843, 0.4353, 1, 1)
+color_2 = Color(0.3529, 1, 0.8784, 1)
+count = 7
+curl = 0.0
+extra = 0

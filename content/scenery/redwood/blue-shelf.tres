@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Blue shelf"
+note = "A rarer one, blue with a white rim."
+size = Vector2(190, 150)
+grows = 1
+on_floor = false
+on_wall = true
+every = 760.0
+lean = 6.0
+behind = 0.0
+shape = 68
+color = Color(0.2471, 0.6235, 0.8471, 1)
+color_2 = Color(0.8784, 0.9725, 1, 1)
+count = 2
+curl = 0.0
+extra = 0

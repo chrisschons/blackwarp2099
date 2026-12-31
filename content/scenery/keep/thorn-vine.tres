@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Thorn vine"
+note = "A black vine with magenta buds."
+size = Vector2(110, 360)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 520.0
+behind = 0.4
+sway = 0.35
+shape = 4
+color = Color(1, 0.3098, 0.6824, 1)
+color_2 = Color(0.1216, 0.2902, 0.2902, 1)
+count = 9
+curl = 0.4
+extra = 1

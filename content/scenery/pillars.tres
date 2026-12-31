@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/cliff-pine.tres" id="cliff-pine"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/wall-pine.tres" id="wall-pine"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/cloud-pine.tres" id="cloud-pine"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/ledge-bush.tres" id="ledge-bush"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/cliff-fern.tres" id="cliff-fern"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/long-vine.tres" id="long-vine"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/flame-vine.tres" id="flame-vine"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/moss-skirt.tres" id="moss-skirt"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/thread-fall.tres" id="thread-fall"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/mist-orchid.tres" id="mist-orchid"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/gate-stone.tres" id="gate-stone"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/sky-ring.tres" id="sky-ring"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/nest-egg.tres" id="nest-egg"]
+[ext_resource type="Resource" path="res://content/scenery/pillars/stone-chips.tres" id="stone-chips"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Standing Mountains"
+note = "Stone pillars a mile high with a forest on top of each. There is no ground, only mist."
+bits = Array[ExtResource("2_d")]([ExtResource("cliff-pine"), ExtResource("wall-pine"), ExtResource("cloud-pine"), ExtResource("ledge-bush"), ExtResource("cliff-fern"), ExtResource("long-vine"), ExtResource("flame-vine"), ExtResource("moss-skirt"), ExtResource("thread-fall"), ExtResource("mist-orchid"), ExtResource("gate-stone"), ExtResource("sky-ring"), ExtResource("nest-egg"), ExtResource("stone-chips")])
+crust = 30.0
+crust_color = Color(0.3725, 0.6824, 0.2902, 1)

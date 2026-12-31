@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goop-fringe.tres" id="goop-fringe"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goop-drop.tres" id="goop-drop"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goop-eyes.tres" id="goop-eyes"]
+[ext_resource type="Resource" path="res://content/scenery/slime/bubble-heap.tres" id="bubble-heap"]
+[ext_resource type="Resource" path="res://content/scenery/slime/bubble-stalk.tres" id="bubble-stalk"]
+[ext_resource type="Resource" path="res://content/scenery/slime/slime-mound.tres" id="slime-mound"]
+[ext_resource type="Resource" path="res://content/scenery/slime/gum-spire.tres" id="gum-spire"]
+[ext_resource type="Resource" path="res://content/scenery/slime/slime-jelly.tres" id="slime-jelly"]
+[ext_resource type="Resource" path="res://content/scenery/slime/taffy-coil.tres" id="taffy-coil"]
+[ext_resource type="Resource" path="res://content/scenery/slime/sweet-crystal.tres" id="sweet-crystal"]
+[ext_resource type="Resource" path="res://content/scenery/slime/stuck-skull.tres" id="stuck-skull"]
+[ext_resource type="Resource" path="res://content/scenery/slime/gum-flower.tres" id="gum-flower"]
+[ext_resource type="Resource" path="res://content/scenery/slime/slime-fingers.tres" id="slime-fingers"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goo-string.tres" id="goo-string"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Drip"
+note = "Pink goop from roof to floor. The long strands let you through, slowly."
+bits = Array[ExtResource("2_d")]([ExtResource("goop-fringe"), ExtResource("goop-drop"), ExtResource("goop-eyes"), ExtResource("bubble-heap"), ExtResource("bubble-stalk"), ExtResource("slime-mound"), ExtResource("gum-spire"), ExtResource("slime-jelly"), ExtResource("taffy-coil"), ExtResource("sweet-crystal"), ExtResource("stuck-skull"), ExtResource("gum-flower"), ExtResource("slime-fingers"), ExtResource("goo-string")])
+crust = 34.0
+crust_color = Color(1, 0.6235, 0.8314, 1)

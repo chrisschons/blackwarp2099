@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Old man lichen"
+note = "Pale strings swinging from the shelves."
+size = Vector2(120, 340)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 420.0
+behind = 0.5
+sway = 0.6
+shape = 4
+color = Color(0.8471, 0.9412, 0.6902, 1)
+color_2 = Color(0.6588, 0.7843, 0.4784, 1)
+count = 6
+curl = 0.2
+extra = 2

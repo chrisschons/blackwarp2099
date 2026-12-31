@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/keep/great-arm.tres" id="great-arm"]
+[ext_resource type="Resource" path="res://content/scenery/keep/arm-clump.tres" id="arm-clump"]
+[ext_resource type="Resource" path="res://content/scenery/keep/hang-arms.tres" id="hang-arms"]
+[ext_resource type="Resource" path="res://content/scenery/keep/arm-tips.tres" id="arm-tips"]
+[ext_resource type="Resource" path="res://content/scenery/keep/held-eye.tres" id="held-eye"]
+[ext_resource type="Resource" path="res://content/scenery/keep/broken-pillar.tres" id="broken-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/keep/twisted-pillar.tres" id="twisted-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/keep/great-clock.tres" id="great-clock"]
+[ext_resource type="Resource" path="res://content/scenery/keep/clock-gear.tres" id="clock-gear"]
+[ext_resource type="Resource" path="res://content/scenery/keep/torn-banner.tres" id="torn-banner"]
+[ext_resource type="Resource" path="res://content/scenery/keep/cold-candles.tres" id="cold-candles"]
+[ext_resource type="Resource" path="res://content/scenery/keep/dragon-skull.tres" id="dragon-skull"]
+[ext_resource type="Resource" path="res://content/scenery/keep/rubble.tres" id="rubble"]
+[ext_resource type="Resource" path="res://content/scenery/keep/ruin-tower.tres" id="ruin-tower"]
+[ext_resource type="Resource" path="res://content/scenery/keep/thorn-vine.tres" id="thorn-vine"]
+[ext_resource type="Resource" path="res://content/scenery/keep/slab-door.tres" id="slab-door"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Held Castle"
+note = "The same castle, years on. Something magenta came up through the floor and has hold of all of it. The clock still runs."
+bits = Array[ExtResource("2_d")]([ExtResource("great-arm"), ExtResource("arm-clump"), ExtResource("hang-arms"), ExtResource("arm-tips"), ExtResource("held-eye"), ExtResource("broken-pillar"), ExtResource("twisted-pillar"), ExtResource("great-clock"), ExtResource("clock-gear"), ExtResource("torn-banner"), ExtResource("cold-candles"), ExtResource("dragon-skull"), ExtResource("rubble"), ExtResource("ruin-tower"), ExtResource("thorn-vine"), ExtResource("slab-door")])
+crust = 0.0
+crust_color = Color(0.3098, 0.5608, 0.5333, 1)

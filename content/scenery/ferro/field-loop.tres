@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Field loops"
+note = "Arcs from one pole to the other."
+size = Vector2(420, 320)
+grows = 1
+every = 1100.0
+behind = 0.6
+shape = 33
+color = Color(0.4784, 0.3098, 1, 1)
+color_2 = Color(1, 0.8157, 0.9725, 1)
+count = 4
+curl = 0.35
+extra = 0

@@ -21,6 +21,7 @@ const TESTS: Dictionary[String, String] = {
 	"Biomes 1": "res://tools/scenery_test/scenery_test.tscn",
 	"Biomes 2": "res://tools/scenery_test/scenery_test_2.tscn",
 	"Biomes 3": "res://tools/scenery_test/scenery_test_3.tscn",
+	"Biomes 4": "res://tools/scenery_test/scenery_test_5.tscn",
 	"Dungeon Biomes": "res://tools/scenery_test/scenery_test_4.tscn",
 	"Dungeon Hearts": "res://tools/heart_test/heart_test.tscn",
 }

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Open coffin"
+note = "Somebody in there is awake."
+size = Vector2(170, 340)
+grows = 1
+every = 2200.0
+lean = 2.0
+behind = 0.4
+shape = 62
+color = Color(0.4784, 0.2471, 0.2275, 1)
+color_2 = Color(1, 0.7843, 0.2902, 1)
+count = 1
+curl = 0.0
+extra = 1

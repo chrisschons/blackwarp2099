@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Fan shell"
+note = "A pink shell you could sit in."
+size = Vector2(190, 150)
+every = 700.0
+lean = 14.0
+behind = 0.2
+shape = 73
+color = Color(1, 0.6902, 0.6275, 1)
+color_2 = Color(1, 0.4353, 0.5412, 1)
+count = 6
+curl = 0.0
+extra = 0

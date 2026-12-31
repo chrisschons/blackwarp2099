@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Cliff pine"
+note = "A bent pine with flat shelves of needles."
+size = Vector2(380, 420)
+grows = 1
+every = 420.0
+lean = 4.0
+behind = 0.5
+sway = 0.06
+shape = 70
+color = Color(0.1843, 0.5412, 0.3529, 1)
+color_2 = Color(0.5412, 0.3529, 0.2471, 1)
+count = 6
+curl = 0.5
+extra = 0

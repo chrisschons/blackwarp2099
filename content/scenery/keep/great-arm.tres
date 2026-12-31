@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great arm"
+note = "A huge magenta tentacle coming up through the floor."
+size = Vector2(420, 900)
+grows = 1
+every = 1500.0
+behind = 0.8
+sway = 0.1
+shape = 33
+color = Color(1, 0.1843, 0.6196, 1)
+color_2 = Color(1, 0.6902, 0.8627, 1)
+count = 1
+curl = 0.3
+extra = 0

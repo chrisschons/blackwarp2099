@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Glass island"
+note = "A whole mountain of glass out in the bay."
+size = Vector2(620, 860)
+grows = 1
+every = 800.0
+lean = 0.0
+behind = 1.0
+shape = 8
+color = Color(0.3098, 0.8157, 0.8471, 1)
+color_2 = Color(0.8157, 1, 0.9569, 1)
+count = 5
+curl = 0.1
+extra = 0

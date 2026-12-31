@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Moth cocoon"
+note = "Something with wings is nearly done."
+size = Vector2(120, 240)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 520.0
+behind = 0.1
+sway = 0.3
+shape = 39
+color = Color(0.9098, 0.7843, 0.5647, 1)
+color_2 = Color(1, 0.5412, 0.2902, 1)
+count = 1
+curl = 0.0
+extra = 1

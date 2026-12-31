@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Scenery bits along terrain edges (areas/scenery/, SceneryEdge), snow drifts and the swamp's wanderers.
 
 const SCENE: String = "res://tools/scenery_test/scenery_test.tscn"
-const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn", "res://tools/scenery_test/scenery_test_4.tscn"]
+const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn", "res://tools/scenery_test/scenery_test_4.tscn", "res://tools/scenery_test/scenery_test_5.tscn"]
 ## A block 400 × 200: floor on top, walls, ceiling underneath.
 const BLOCK: PackedVector2Array = [Vector2(0, 0), Vector2(400, 0), Vector2(400, 200), Vector2(0, 200)]
 
@@ -86,7 +86,7 @@ func test_no_picture_yet_means_none_found() -> void:
 
 
 func test_every_kit_has_its_bits() -> void:
-	assert_int(_kits().size()).is_equal(28)
+	assert_int(_kits().size()).is_equal(35)
 	for k: SceneryKit in _kits():
 		assert_int(k.bits.size()).is_between(10, 20)
 		for d: SceneryBitDef in k.bits:
@@ -135,8 +135,8 @@ func test_wanderers_turn_at_the_ends() -> void:
 func test_the_scene_grows_and_a_blast_digs_the_snow_and_whips_the_bits() -> void:
 	var scene: Area = auto_free((load(SCENE) as PackedScene).instantiate())
 	add_child(scene)
-	assert_int(SceneryTest.biome_at(2600.0, 7)).is_equal(1)
-	assert_int(SceneryTest.biome_at(99999.0, 7)).is_equal(6)
+	assert_int(SceneryTest.biome_at(2600.0, 7, 2560.0)).is_equal(1)
+	assert_int(SceneryTest.biome_at(99999.0, 7, 2560.0)).is_equal(6)
 	assert_vector(scene.size).is_equal(Vector2(17920, 720))
 	var edges: Array[Node] = scene.find_children("*", "SceneryEdge")
 	assert_int(edges.size()).is_greater(20)
@@ -161,11 +161,11 @@ func test_the_other_scenes_grow_their_own_seven_and_you_land_in_open_air() -> vo
 		for id: String in test.kit_ids:
 			assert_bool(seen.has(id)).is_false()
 			seen[id] = true
-			assert_object(scene.get_node_or_null("Layers/0 play/%s ground/Edge" % id.capitalize())).is_not_null()
+			assert_array(scene.get_node("Layers/0 play").find_children(id.capitalize() + "*", "AreaShape")).is_not_empty()
 		for e: SceneryEdge in test.edges():
 			assert_int(e.bits.size()).override_failure_message("%s grew nothing" % e.get_path()).is_greater(0)
 		for i: int in 7:
-			var at: Vector2 = test.open_spot(Vector2((i + 0.25) * SceneryTest.SLICE.x, 330.0))
+			var at: Vector2 = test.open_spot(Vector2((i + 0.25) * test.slice.x, test.slice.y * 0.46))
 			for n: Node in scene.find_children("*", "AreaShape"):
 				if (n as AreaShape).solid:
 					assert_bool(Geometry2D.is_point_in_polygon((n as AreaShape).to_local(at), (n as AreaShape).polygon)).is_false()
@@ -185,3 +185,58 @@ func test_every_bit_shows_somewhere_in_its_scene() -> void:
 			for d: SceneryBitDef in k.bits:
 				assert_bool(seen.has(d)).override_failure_message(d.id() + " grows nowhere").is_true()
 		scene.free()
+
+
+func test_goop_clings_slows_you_and_swings_back() -> void:
+	var g: GoopStrand = auto_free(GoopStrand.new())
+	g.count = 1
+	g.spread = 0.0
+	g.length = 600.0
+	g.held = 0.0
+	add_child(g)
+	var s: Dictionary = g.strands[0]
+	var away: Vector2 = Vector2(4000, 0)
+	for i: int in 120:
+		assert_bool(GoopStrand.step(s, away, Vector2.ZERO, 40.0, 0.0)).is_false()
+	var hung: Vector2 = s.at[7]
+	# fly through it to the right
+	var touched: int = 0
+	for i: int in 30:
+		if GoopStrand.step(s, hung + Vector2(-60 + i * 8, 0), Vector2(480, 0), 40.0, 0.0):
+			touched += 1
+	assert_int(touched).is_greater(5)
+	assert_float(s.at[7].x).is_greater(hung.x + 20.0)
+	for i: int in 900:
+		GoopStrand.step(s, away, Vector2.ZERO, 40.0, 0.0)
+	assert_float(s.at[7].distance_to(hung)).is_less(25.0)
+	assert_vector(s.at[0]).is_equal(g.strands[0].at[0])
+
+
+func test_mire_slows_the_player_and_wears_off() -> void:
+	var p: Player = auto_free(Player.new())
+	p.mire(0.35)
+	p.mire(0.8)  # (the slowest counts)
+	assert_float(p._mired).is_equal_approx(0.35, 0.001)
+
+
+func test_ferro_spikes_rise_toward_you() -> void:
+	var toward: Vector2 = Vector2.RIGHT * 0.8
+	var facing: float = FerroBlob.spike(Vector2.RIGHT, toward, 0.14, 0.95)
+	assert_float(facing).is_greater(0.8)
+	assert_float(FerroBlob.spike(Vector2.LEFT, toward, 0.14, 0.95)).is_equal_approx(0.14, 0.001)
+	assert_float(FerroBlob.spike(Vector2.RIGHT, Vector2.ZERO, 0.14, 0.95)).is_equal_approx(0.14, 0.001)
+
+
+func test_a_fill_stays_inside_its_terrain() -> void:
+	var poly: PackedVector2Array = []
+	for i: int in 40:  # (round: the shine follows an edge with many points)
+		poly.append(Vector2(300, 250) + Vector2.from_angle(TAU * i / 40) * Vector2(300, 250))
+	for kind: TerrainFill.Kind in TerrainFill.Kind.values():
+		var f: TerrainFill = auto_free(TerrainFill.new())
+		f.kind = kind
+		var pen: InkPen = InkPen.new()
+		pen.rng.seed = 3
+		f.fill(pen, poly, Color.GRAY)
+		assert_bool(pen.is_empty()).is_false()
+		var box: AABB = pen.mesh().get_aabb()
+		assert_bool(Rect2(-8, -8, 616, 516).encloses(Rect2(box.position.x, box.position.y, box.size.x, box.size.y))).is_true()

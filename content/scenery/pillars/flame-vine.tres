@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Flame vine"
+note = "The same with orange trumpets at the end."
+size = Vector2(110, 420)
+grows = 2
+on_floor = false
+on_wall = true
+on_ceiling = true
+every = 900.0
+behind = 0.2
+sway = 0.4
+shape = 4
+color = Color(1, 0.5412, 0.2353, 1)
+color_2 = Color(0.2471, 0.4353, 0.2471, 1)
+count = 9
+curl = 0.4
+extra = 1

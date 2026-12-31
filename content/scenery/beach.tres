@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/beach/glass-karst.tres" id="glass-karst"]
+[ext_resource type="Resource" path="res://content/scenery/beach/bay-palm.tres" id="bay-palm"]
+[ext_resource type="Resource" path="res://content/scenery/beach/young-palm.tres" id="young-palm"]
+[ext_resource type="Resource" path="res://content/scenery/beach/glass-shards.tres" id="glass-shards"]
+[ext_resource type="Resource" path="res://content/scenery/beach/hang-glass.tres" id="hang-glass"]
+[ext_resource type="Resource" path="res://content/scenery/beach/island-green.tres" id="island-green"]
+[ext_resource type="Resource" path="res://content/scenery/beach/island-vine.tres" id="island-vine"]
+[ext_resource type="Resource" path="res://content/scenery/beach/fan-shell.tres" id="fan-shell"]
+[ext_resource type="Resource" path="res://content/scenery/beach/cone-shell.tres" id="cone-shell"]
+[ext_resource type="Resource" path="res://content/scenery/beach/sand-star.tres" id="sand-star"]
+[ext_resource type="Resource" path="res://content/scenery/beach/long-boat.tres" id="long-boat"]
+[ext_resource type="Resource" path="res://content/scenery/beach/beach-grass.tres" id="beach-grass"]
+[ext_resource type="Resource" path="res://content/scenery/beach/glass-coral.tres" id="glass-coral"]
+[ext_resource type="Resource" path="res://content/scenery/beach/drift-root.tres" id="drift-root"]
+[ext_resource type="Resource" path="res://content/scenery/beach/glass-urchin.tres" id="glass-urchin"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Glass Bay"
+note = "White sand, warm green water, and islands of cut glass standing in it."
+bits = Array[ExtResource("2_d")]([ExtResource("glass-karst"), ExtResource("bay-palm"), ExtResource("young-palm"), ExtResource("glass-shards"), ExtResource("hang-glass"), ExtResource("island-green"), ExtResource("island-vine"), ExtResource("fan-shell"), ExtResource("cone-shell"), ExtResource("sand-star"), ExtResource("long-boat"), ExtResource("beach-grass"), ExtResource("glass-coral"), ExtResource("drift-root"), ExtResource("glass-urchin")])
+crust = 22.0
+crust_color = Color(1, 0.9569, 0.8157, 1)

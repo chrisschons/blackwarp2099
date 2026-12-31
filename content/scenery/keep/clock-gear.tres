@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Clock gear"
+note = "A gear fallen out of the tower."
+size = Vector2(260, 260)
+every = 900.0
+sink = 0.25
+behind = 0.6
+shape = 41
+color = Color(0.8471, 0.6275, 0.2353, 1)
+color_2 = Color(0.2471, 0.5608, 0.5333, 1)
+count = 12
+curl = 0.0
+extra = 0

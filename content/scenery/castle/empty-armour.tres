@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Empty armour"
+note = "A suit of armour with a spear and a red plume. It is empty."
+size = Vector2(190, 380)
+grows = 1
+every = 1000.0
+lean = 0.0
+behind = 0.3
+shape = 63
+color = Color(0.6235, 0.6902, 0.8, 1)
+color_2 = Color(0.3725, 0.4353, 0.5804, 1)
+count = 1
+curl = 0.0
+extra = 1

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/shelf-fungus.tres" id="shelf-fungus"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/blue-shelf.tres" id="blue-shelf"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/shelf-beard.tres" id="shelf-beard"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/gill-fringe.tres" id="gill-fringe"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/sword-fern.tres" id="sword-fern"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/red-caps.tres" id="red-caps"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/tall-cap.tres" id="tall-cap"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/teal-bells.tres" id="teal-bells"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/puffballs.tres" id="puffballs"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/root-knee.tres" id="root-knee"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/young-redwood.tres" id="young-redwood"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/hanging-lichen.tres" id="hanging-lichen"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/clover.tres" id="clover"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/moth-cocoon.tres" id="moth-cocoon"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Tall Red"
+note = "Trees so big you never see the top. The shelves of fungus on them are the ground."
+bits = Array[ExtResource("2_d")]([ExtResource("shelf-fungus"), ExtResource("blue-shelf"), ExtResource("shelf-beard"), ExtResource("gill-fringe"), ExtResource("sword-fern"), ExtResource("red-caps"), ExtResource("tall-cap"), ExtResource("teal-bells"), ExtResource("puffballs"), ExtResource("root-knee"), ExtResource("young-redwood"), ExtResource("hanging-lichen"), ExtResource("clover"), ExtResource("moth-cocoon")])
+crust = 26.0
+crust_color = Color(0.498, 0.6824, 0.2471, 1)

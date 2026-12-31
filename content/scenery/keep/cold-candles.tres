@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Green candles"
+note = "Candles burning on their own, wax everywhere."
+size = Vector2(170, 110)
+grows = 1
+every = 520.0
+lean = 0.0
+behind = 0.2
+shape = 58
+color = Color(0.8471, 0.9412, 0.8157, 1)
+color_2 = Color(0.3725, 0.5608, 0.4784, 1)
+count = 6
+curl = 0.0
+extra = 0

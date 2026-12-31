@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Slime mound"
+note = "A soft heap with a shine on it."
+size = Vector2(340, 150)
+every = 420.0
+lean = 0.0
+behind = 0.3
+shape = 22
+color = Color(1, 0.3725, 0.6824, 1)
+color_2 = Color(1, 0.7529, 0.8941, 1)
+count = 5
+curl = 0.0
+extra = 1

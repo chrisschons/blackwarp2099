@@ -89,7 +89,7 @@ func test_the_tutorial_is_offered_and_keeps_the_saved_run() -> void:
 func test_the_scenes_to_try_are_on_the_right_and_exist() -> void:
 	var t: TitleScreen = _title()
 	var names: Array = t._test_menu.get_children().map(func(b: Button) -> String: return b.text)
-	assert_array(names).is_equal(["Enemy Rush", "Midboss Rush", "Boss Rush", "Biomes 1", "Biomes 2", "Biomes 3", "Dungeon Biomes", "Dungeon Hearts"])
+	assert_array(names).is_equal(["Enemy Rush", "Midboss Rush", "Boss Rush", "Biomes 1", "Biomes 2", "Biomes 3", "Biomes 4", "Dungeon Biomes", "Dungeon Hearts"])
 	for path: String in TitleScreen.TESTS.values():
 		assert_bool(ResourceLoader.exists(path)).override_failure_message(path).is_true()
 	await get_tree().process_frame  # (the lists find their places)

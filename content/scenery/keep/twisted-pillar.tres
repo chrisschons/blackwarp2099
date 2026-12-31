@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Twisted pillar"
+note = "A column wrung like a cloth."
+size = Vector2(190, 760)
+grows = 1
+every = 1100.0
+lean = 0.0
+behind = 1.0
+shape = 57
+color = Color(0.3373, 0.5412, 0.5647, 1)
+color_2 = Color(0.5608, 0.7529, 0.7373, 1)
+count = 1
+curl = 0.0
+extra = 2

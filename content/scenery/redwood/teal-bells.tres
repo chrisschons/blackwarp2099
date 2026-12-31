@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Teal bells"
+note = "Small glowing bells in a bunch."
+size = Vector2(130, 130)
+on_wall = true
+every = 460.0
+behind = 0.2
+shape = 6
+color = Color(0.2471, 0.8471, 0.7529, 1)
+color_2 = Color(0.8471, 1, 0.9412, 1)
+count = 6
+curl = 0.3
+extra = 2

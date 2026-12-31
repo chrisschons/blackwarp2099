@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Shelf fungus"
+note = "Shelves one over another, banded."
+size = Vector2(250, 300)
+grows = 1
+on_floor = false
+on_wall = true
+every = 380.0
+lean = 6.0
+behind = 0.0
+shape = 68
+color = Color(1, 0.6039, 0.2353, 1)
+color_2 = Color(1, 0.8784, 0.6275, 1)
+count = 4
+curl = 0.0
+extra = 0

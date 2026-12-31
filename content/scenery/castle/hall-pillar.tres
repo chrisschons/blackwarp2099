@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hall pillar"
+note = "A stone column with grooves, as tall as the hall."
+size = Vector2(190, 760)
+grows = 1
+every = 800.0
+lean = 0.0
+behind = 1.0
+shape = 57
+color = Color(0.4902, 0.4706, 0.6588, 1)
+color_2 = Color(0.6588, 0.6353, 0.8, 1)
+count = 1
+curl = 0.0
+extra = 0

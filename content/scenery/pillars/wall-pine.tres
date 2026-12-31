@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Wall pine"
+note = "A small pine growing sideways out of a crack."
+size = Vector2(240, 250)
+grows = 1
+on_floor = false
+on_wall = true
+every = 520.0
+lean = 14.0
+behind = 0.3
+shape = 70
+color = Color(0.2471, 0.6039, 0.3843, 1)
+color_2 = Color(0.5412, 0.3529, 0.2471, 1)
+count = 4
+curl = 0.6
+extra = 0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Root knee"
+note = "A root thick enough to walk through."
+size = Vector2(460, 260)
+grows = 1
+every = 900.0
+behind = 0.5
+shape = 5
+color = Color(0.6039, 0.2902, 0.1882, 1)
+color_2 = Color(0.4157, 0.1843, 0.1569, 1)
+count = 5
+curl = 0.4
+extra = 0

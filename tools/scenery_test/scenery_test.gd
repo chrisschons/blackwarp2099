@@ -1,16 +1,18 @@
 class_name SceneryTest
 extends Node
 ## Seven biomes side by side, two screens each, to try out terrain edges built from small scenery bits.
-## Open scenery_test.tscn, or _2, _3 or _4 (dungeon interiors), and press F6. You can't die.
+## Open scenery_test.tscn, or _2, _3, _4 (dungeon interiors) or _5 (from further out), and press F6. You can't die.
 ## N / B: the next or last biome. L: names on every bit (its file name). G: grow them all another way.
 
 const CREAM: Color = Color("#ece4d0")
-const SLICE: Vector2 = Vector2(2560, 720)
 ## The names stay up this long after you come into a biome.
 const TITLE_TIME: float = 4.0
 
 ## The kits (content/scenery/), left to right. (Not a PackedStringArray: exported builds lose those from a scene.)
 @export var kit_ids: Array[String] = ["snow", "crystal", "bone", "jungle", "swamp", "ruins", "seabed"]
+
+## One biome's size: two screens wide.
+@export var slice: Vector2 = Vector2(2560, 720)
 
 var kits: Array[SceneryKit] = []
 var names: bool = false
@@ -42,13 +44,13 @@ func _ready() -> void:
 	layer.add_child(_hud)
 
 
-## The biome at `x`, of `n`.
-static func biome_at(x: float, n: int) -> int:
-	return clampi(floori(x / SLICE.x), 0, n - 1)
+## The biome at `x`, of `n`, each `wide`.
+static func biome_at(x: float, n: int, wide: float) -> int:
+	return clampi(floori(x / wide), 0, n - 1)
 
 
 func _process(delta: float) -> void:
-	var now: int = biome_at(Combat.current.player.position.x, kit_ids.size())
+	var now: int = biome_at(Combat.current.player.position.x, kit_ids.size(), slice.x)
 	_since = 0.0 if now != at else _since + delta
 	at = now
 	_hud.queue_redraw()
@@ -57,7 +59,7 @@ func _process(delta: float) -> void:
 ## To the first of biome `i`'s two screens.
 func go(i: int) -> void:
 	var p: Player = Combat.current.player
-	p.position = open_spot(Vector2((posmod(i, kit_ids.size()) + 0.25) * SLICE.x, 330.0))
+	p.position = open_spot(Vector2((posmod(i, kit_ids.size()) + 0.25) * slice.x, slice.y * 0.46))
 	p.reset_physics_interpolation()
 	get_viewport().get_camera_2d().call(&"snap")
 
@@ -68,7 +70,7 @@ func open_spot(from: Vector2) -> Vector2:
 	for n: Node in get_parent().find_children("*", "AreaShape"):
 		if (n as AreaShape).solid:
 			walls.append((n as AreaShape).global_transform * (n as AreaShape).polygon)
-	for step: int in 10:
+	for step: int in 24:
 		for way: float in [-1.0, 1.0]:
 			var p: Vector2 = from + Vector2(0, way * step * 25.0)
 			var room: PackedVector2Array = [p + Vector2(-60, -50), p + Vector2(60, -50), p + Vector2(60, 50), p + Vector2(-60, 50)]
