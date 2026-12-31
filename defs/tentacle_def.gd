@@ -58,6 +58,11 @@ enum Look { RINGS, FLESH, PRINTED, BLACK }
 @export_range(0, 6, 0.05) var wave_count: float = 1.6
 @export_range(0, 20, 0.1) var wave_speed: float = 2.4
 
+## A second, tighter ripple that grows toward the tip, so the end snakes from side to side: how far it
+## leans at the very tip (0: none), and how many waves fit from root to tip.
+@export_range(0, 90, 1, "suffix:°") var tip_wiggle: float = 55.0
+@export_range(0, 5, 0.05) var tip_waves: float = 2.3
+
 @export_group("Manner")
 ## How fast the tip goes after what it wants (higher: quicker).
 @export_range(0.5, 40, 0.1) var eagerness: float = 4.0

@@ -28,6 +28,8 @@ const SLIDERS: Array[Array] = [
 	["Wave size", &"wave_size", 0.0, 80.0, 0.5],
 	["Waves", &"wave_count", 0.0, 5.0, 0.05],
 	["Wave speed", &"wave_speed", 0.0, 12.0, 0.1],
+	["Tip wiggle", &"tip_wiggle", 0.0, 90.0, 1.0],
+	["Tip waves", &"tip_waves", 0.0, 5.0, 0.05],
 	["Strike every", &"strike_every", 0.0, 8.0, 0.1],
 ]
 

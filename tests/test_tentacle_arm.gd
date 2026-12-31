@@ -114,6 +114,23 @@ func test_wave_keeps_the_root_and_the_lengths() -> void:
 	assert_array(Array(TentacleArm.waved(j, 0.0, 1.5, 0.7, 10.0))).is_equal(Array(j))
 
 
+func test_the_tip_wiggle_changes_direction_and_keeps_the_lengths() -> void:
+	var j: PackedVector2Array = TentacleArm.straight(24, 10.0)
+	var w: PackedVector2Array = TentacleArm.wiggled(j, deg_to_rad(55.0), 2.3, 0.7)
+	assert_vector(w[0]).is_equal(Vector2.ZERO)
+	_lengths_hold(w, 10.0)
+	assert_float(_worst_kink(w)).is_less(deg_to_rad(20.0))
+	var turns: int = 0
+	var way: float = 0.0
+	for i: int in range(13, 24):  # (the outer half)
+		var turn: float = (w[i] - w[i - 1]).cross(w[i + 1] - w[i])
+		if turn * way < 0.0:
+			turns += 1
+		way = turn
+	assert_int(turns).is_greater_equal(2)
+	assert_array(Array(TentacleArm.wiggled(j, 0.0, 2.3, 0.7))).is_equal(Array(j))
+
+
 func test_radius_runs_from_root_to_tip() -> void:
 	var d: TentacleDef = TentacleDef.new()
 	assert_float(TentacleArm.radius_at(0.0, d)).is_equal_approx(d.radius_root, EPS)

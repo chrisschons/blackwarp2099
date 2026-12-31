@@ -242,6 +242,20 @@ static func waved(joints: PackedVector2Array, size: float, count: float, phase: 
 	return moved
 
 
+## The joints with the tip's own ripple on: each link leans up to `most` (radians) at the tip, less and
+## less toward the root, so the end keeps changing direction.
+static func wiggled(joints: PackedVector2Array, most: float, count: float, phase: float) -> PackedVector2Array:
+	if most <= 0.0:
+		return joints
+	var n: int = joints.size() - 1
+	var moved: PackedVector2Array = joints.duplicate()
+	for i: int in range(1, n + 1):
+		var u: float = float(i) / n
+		var lean: float = most * pow(u, 1.3) * sin(u * count * TAU - phase)
+		moved[i] = moved[i - 1] + (joints[i] - joints[i - 1]).rotated(lean)
+	return moved
+
+
 ## The radius at u (0 root, 1 tip): the taper, and over it the arm's own swells and pinches.
 static func radius_at(u: float, d: TentacleDef, arm_seed: int = 0) -> float:
 	u = clampf(u, 0.0, 1.0)
@@ -316,6 +330,8 @@ func step(delta: float) -> void:
 	for i: int in between.size():
 		between[i] = _was[i].lerp(_pose[i], _left / TICK)
 	_shown = waved(between, def.wave_size * _wave_k * _grow, def.wave_count, _wave_t, _link())
+	# (a lunge goes straight, so the wiggle eases off with the wave)
+	_shown = wiggled(_shown, deg_to_rad(def.tip_wiggle) * minf(_wave_k, 1.0) * _grow, def.tip_waves, _wave_t * 1.3)
 
 
 func _link() -> float:

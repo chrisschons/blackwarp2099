@@ -3527,3 +3527,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** title screen → Biomes 4, N to The Held Castle; and `tools/tentacle_demo/tentacle_demo.tscn` (F6), T to make them follow the mouse. Too calm now? `momentum` and `wave_size` in the def bring back the wildness; in `tentacle_arm.gd`, `EVEN_OUT` and `KEEP_BEND` set how smooth and how straight.
 
 **Next:** Chris plays it.
+
+## Tentacles: more wiggle at the end (2026-12-31)
+
+- A second, tighter ripple that grows toward the tip, so the end keeps changing direction (`TentacleArm.wiggled`). It eases off during a lunge.
+- Two new numbers in `TentacleDef`, Wave group: `tip_wiggle` (how far it leans at the tip, 55°; 0 is off) and `tip_waves` (how many fit, 2.3). Every live arm gets them; the short sprig uses 30°.
+- **What to try:** title screen → Biomes 4, N to The Held Castle. Or `tools/tentacle_demo/tentacle_demo.tscn` (F6), with sliders for both.
