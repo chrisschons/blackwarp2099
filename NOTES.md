@@ -3552,3 +3552,10 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Smooth lines:** the path is rounded off (`path_smooth`, 44 px) and the line gets a point every 5 px along it, not one per shape. The front half starts round over the blob instead of cut square. Solids follow the rounded path, so the anchors sit a little differently than before; two are somewhere else.
 - The original planet core is unchanged (`path_smooth` is 0 there).
 - **Try:** `planet-core-2` in F8. The numbers are in `content/core/ink_tendril_lines.tres`, Path and Lines groups. **Next:** Chris plays it.
+
+## Stars scroll like the -1000 layer (2026-12-31)
+
+- **The backdrop's stars** were fixed to the screen. Now they move with the camera like things on the `-1000` layer, up and down too, and zoom with it.
+- **`star_depth`** (the `-1000 sky` node, Sky > Stars) sets the depth. Further back is slower: at view 850, -1000 moves at 72% of the play layer's speed, -5000 at 34%, -20000 at 12%.
+- Every area with an open sky gets it: `salt_flats` and `biome_ocean`. The sun, moons and shooting stars stay put. The editor shows the stars still.
+- **Try:** `salt-flats` at night.

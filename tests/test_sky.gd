@@ -238,6 +238,24 @@ func test_stars_fade_in_from_the_top() -> void:
 	assert_float(SkyBody.star_at(0.3, 0.2, 0.75)).is_equal(0.0)
 
 
+func test_stars_scroll_with_the_layer_at_their_depth() -> void:
+	var layer: DepthLayer = auto_free(DepthLayer.new())
+	for d: float in [-1000.0, -5000.0]:
+		layer.name = "%d" % int(d)
+		for view: float in [850.0, 600.0]:  # at the area's view, and zoomed in
+			var on_screen: Array[Vector2] = []
+			for cam: Vector2 in [Vector2(900, 700), Vector2(4300, 500)]:
+				var sc: Vector3 = Backdrop.star_scroll(cam, view, view, 850.0, d, Tune.parallax)
+				# Where a star at field point (4, 1) shows, from the screen's middle in screen heights.
+				var star: Vector2 = (Vector2(4, 1) - Vector2(0.5, 0.5) - Vector2(sc.x, sc.y)) / sc.z
+				layer.place(cam, view)
+				on_screen.append(star - (layer.transform * Vector2(2000, 800) - cam) / view)
+			# The star and a thing on the layer keep the same distance on screen.
+			assert_vector(on_screen[0]).is_equal_approx(on_screen[1], Vector2(EPS, EPS))
+	var rest: Vector3 = Backdrop.star_scroll(Vector2.ZERO, 850.0, 850.0, 850.0, -1000.0, 6.0)
+	assert_vector(rest).is_equal_approx(Vector3(0, 0, 1), Vector3(EPS, EPS, EPS))
+
+
 func test_moon_thins_the_stars() -> void:
 	assert_float(SkyBody.moon_thin(1.0, 1.0)).is_less(SkyBody.moon_thin(8.0, 1.0))
 	assert_float(SkyBody.moon_thin(1.0, 0.0)).is_equal(1.0)

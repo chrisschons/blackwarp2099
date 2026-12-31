@@ -1,6 +1,6 @@
 // The backdrop's sky pass (plans/sky.md SK3, SK5, SK6; areas/pieces/backdrop.gd): drawn over the
-// sky gradient and under the backdrop's picture, screen-fixed (at infinity), so clouds in the depth
-// layers pass in front of it. Not tinted by the area (the light and haze are for things in the air).
+// sky gradient and under the backdrop's picture, screen-fixed (at infinity) but for the stars, which
+// scroll like a depth layer (Backdrop.star_depth). Clouds in the depth layers pass in front of it. Not tinted by the area (the light and haze are for things in the air).
 // In order: the low glow, the stars, shooting stars, then the sun and moons (opaque discs cover the
 // stars). Nothing below `horizon` (the backdrop's horizon, e.g. the water level; 1 without one).
 shader_type canvas_item;
@@ -19,6 +19,8 @@ uniform float glow_height = 0.12;
 uniform float stars = 0.0;
 uniform float star_fade = 0.75;
 uniform float star_density = 38.0;
+uniform vec2 star_offset = vec2(0.0); // the scroll, screen heights (Backdrop.star_scroll)
+uniform float star_zoom = 1.0; // how much of the field shows (1: at the area's own view)
 uniform bool star_halftone = false;
 uniform float star_band = 0.0; // a faint band of denser stars (0: off)
 uniform vec3 star_cool : source_color = vec3(0.86, 0.9, 1.0);
@@ -283,14 +285,19 @@ void fragment() {
 					most = max(most, lit);
 				}
 			}
-			vec2 sp = vec2(uv.x * aspect, uv.y);
+			vec2 mid = vec2(aspect * 0.5, 0.5);
+			vec2 sp = (vec2(uv.x * aspect, uv.y) - mid) * star_zoom + mid + star_offset;
 			float band = 0.0;
 			if (star_band > 0.0) {
 				float bd = abs(dot(vec2(uv.x * aspect, uv.y) - vec2(aspect * 0.5, 0.35), normalize(vec2(0.45, 1.0))));
 				band = (1.0 - smoothstep(0.02, 0.16, bd)) * (0.6 + 0.4 * fbm(sp * 6.0)) * star_band;
 				o = over(o, vec4(star_cool * 0.5, band * 0.08 * s));
 			}
-			vec4 st = sky_stars(sp, star_density * (1.0 + band * 1.5), s * thin, star_cool, star_warm, star_pink, star_halftone);
+			vec4 st = sky_stars(sp, star_density, s * thin, star_cool, star_warm, star_pink, star_halftone);
+			if (band > 0.0) { // more, smaller stars in the band (its own field: a varying density would smear as it scrolls)
+				vec4 more = sky_stars(sp + 31.7, star_density * 2.5, s * thin * band, star_cool, star_warm, star_pink, star_halftone);
+				st = more.a > st.a ? more : st;
+			}
 			st.a *= 1.0 - 0.25 * most;
 			o = over(o, st);
 		}

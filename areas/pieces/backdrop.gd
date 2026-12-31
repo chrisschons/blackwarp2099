@@ -7,8 +7,8 @@ extends CanvasLayer
 ## Named by depth like a layer (`-1000 sky`, `-700 sky`); without a number it counts as -1000. The
 ## area's atmosphere tints the sky colour and the picture alike, as for any layer at that depth.
 ## The sky pass (plans/sky.md SK3, SK5, SK6; fx/sky.gdshader) draws between the two, untinted, over
-## the whole screen: the sun and moons (`bodies`), the stars (the look's `stars`), the low glow and
-## shooting stars. With a horizon (`horizon_on`, at `horizon_y` in the area, e.g. the water level;
+## the whole screen: the sun and moons (`bodies`), the stars (the look's `stars`; they scroll like a
+## layer at `star_depth`), the low glow and shooting stars. With a horizon (`horizon_on`, at `horizon_y` in the area, e.g. the water level;
 ## or riding a node, `horizon_anchor`, so it stays on water in a parallaxing layer) the bodies set
 ## onto it and nothing is drawn below it (underwater is the area's own art); without
 ## one the sky covers the screen and the bodies go down past its bottom edge.
@@ -75,6 +75,10 @@ const DEFAULT_DEPTH: float = -1000.0
 ## Slow procedural cloud banks with flat fills and interrupted ink edges.
 @export var cloud_bands: bool = false
 @export_subgroup("Stars")
+## The stars scroll with the camera like a layer at this depth (-1000: with the `-1000` layer).
+## Further back is slower: at view 850, -1000 moves at 72% of the play layer's speed, -5000 at 34%,
+## -20000 at 12%.
+@export_range(-50000, 0, 100, "or_less") var star_depth: float = -1000.0
 ## Stars per screen height on the nearest layer (deeper layers have more, smaller ones).
 @export_range(4, 120, 1) var star_density: float = 38.0
 ## The faintest layer as halftone dots on a grid.
@@ -101,6 +105,8 @@ var _air: AtmosphereDef  ## the look the sky shows (stars, glow)
 var _meteors: Dictionary = { "events": [], "next": -1.0, "n": 0, "seed": 1 }
 var _meteor_clock: float = 0.0
 var _glint: Dictionary = {}  ## SkyBody.glint this frame (FarSea's reflection)
+
+var _loop_shift: Vector2 = Vector2.ZERO  ## looping area: how far the wraps have moved the camera (the stars ignore it)
 
 const SKY_SHADER: Shader = preload("res://fx/sky.gdshader")
 
@@ -192,6 +198,9 @@ func _ready() -> void:
 	process_priority = 1001  # after the area has placed its layers this frame (the horizon's anchor)
 	_build()
 	tint(_mat)
+	var room: Area = get_parent() as Area
+	if room != null and not Engine.is_editor_hint():
+		room.looped.connect(func(step: Vector2) -> void: _loop_shift += step)
 
 
 ## Draws the sky colour and the picture with `m` (null: as drawn).
@@ -368,6 +377,9 @@ func _sky_pass(delta: float) -> void:
 		m.set_shader_parameter(&"star_fade", a.star_fade)
 		m.set_shader_parameter(&"glow_color", a.sky_glow if open_sky else Color(0, 0, 0, 0))
 		m.set_shader_parameter(&"glow_height", a.sky_glow_height)
+	var sc: Vector3 = _star_scroll_now()
+	m.set_shader_parameter(&"star_offset", Vector2(sc.x, sc.y))
+	m.set_shader_parameter(&"star_zoom", sc.z)
 	m.set_shader_parameter(&"star_density", star_density)
 	m.set_shader_parameter(&"star_halftone", star_halftone)
 	m.set_shader_parameter(&"star_band", star_band)
@@ -394,10 +406,32 @@ func _sky_pass(delta: float) -> void:
 		m.set_shader_parameter(StringName(k), mu[k])
 
 
+## How the stars sit for a camera centred on `center`, as a layer at `at_depth` would (its scale
+## about the camera, DepthLayer.depth_scale with `parallax`): (offset x, y in screen heights, zoom:
+## how much more of the field shows than at the area's own view, `rest`). `shown`: the world height on
+## screen; `view`: the camera's view, which the layers scale by.
+static func star_scroll(center: Vector2, shown: float, view: float, rest: float, at_depth: float, parallax: float) -> Vector3:
+	var z: float = DepthLayer.z_of(at_depth) * parallax
+	var tall: float = shown / DepthLayer.depth_scale(z, view / DepthLayer.VIEW_PER_Z)  # the layer's height on screen, px
+	var tall_rest: float = maxf(rest / DepthLayer.depth_scale(z, rest / DepthLayer.VIEW_PER_Z), 1.0)
+	return Vector3(center.x / tall_rest, center.y / tall_rest, tall / tall_rest)
+
+
+## star_scroll for the camera now (still in the editor and outside an area).
+func _star_scroll_now() -> Vector3:
+	var room: Area = get_parent() as Area
+	if room == null or Engine.is_editor_hint() or not room.is_inside_tree():
+		return Vector3(0.0, 0.0, 1.0)
+	var r: Rect2 = room.view_rect()
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var v: float = float(cam.get(&"view")) if cam != null and cam.get(&"view") != null else r.size.y
+	return star_scroll(r.get_center() - _loop_shift, r.size.y, v, room.view, star_depth, Tune.parallax)
+
+
 func _validate_property(property: Dictionary) -> void:
 	if not open_sky and property.name in [&"Stars", &"Shooting stars"]:
 		property.usage = PROPERTY_USAGE_NONE
 	elif (not horizon_on and property.name in [&"horizon_y", &"horizon_anchor"]) \
-			or (not open_sky and property.name in [&"star_density", &"star_halftone", &"star_band",
+			or (not open_sky and property.name in [&"star_depth", &"star_density", &"star_halftone", &"star_band",
 				&"meteor_rate", &"fireball_chance", &"meteor_angle_range"]):
 		property.usage &= ~PROPERTY_USAGE_EDITOR
