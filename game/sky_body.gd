@@ -211,6 +211,12 @@ static func star_at(y: float, s: float, fade: float) -> float:
 	return s * clampf((line - y) / maxf(0.35 * fade, 0.001), 0.0, 1.0)
 
 
+## Screen height `y` on a sky one screen tall that ends at `horizon` (1, the screen's bottom, without
+## one), as the colour gradient does: what star_at takes, so the stars' fade rides the horizon.
+static func sky_y(y: float, horizon: float) -> float:
+	return y - horizon + 1.0
+
+
 ## Where the stars stop at strength `s`: the fade line.
 static func star_line(s: float, fade: float) -> float:
 	return fade * clampf(s, 0.0, 1.0)

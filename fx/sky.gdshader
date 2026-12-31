@@ -63,6 +63,12 @@ float star_at(float y, float s, float fade) {
 	return s * clamp((line - y) / max(0.35 * fade, 0.001), 0.0, 1.0);
 }
 
+// Screen height y on a sky one screen tall that ends at the horizon (as the colour gradient does), so
+// the stars' fade rides the horizon. GDScript twin: SkyBody.sky_y.
+float sky_y(float y, float hor) {
+	return y - hor + 1.0;
+}
+
 // Fewer stars near a lit moon: d in moon widths. GDScript twin: Sky.moon_thin.
 float moon_thin(float d, float lit) {
 	return 1.0 - lit * 0.85 * (1.0 - smoothstep(1.5, 5.0, d));
@@ -271,7 +277,7 @@ void fragment() {
 			o = vec4(glow_color.rgb, g * g * glow_color.a);
 		}
 		// Stars, thinned near lit moons.
-		float s = star_at(uv.y, stars, star_fade);
+		float s = star_at(sky_y(uv.y, horizon), stars, star_fade);
 		if (s > 0.0) {
 			float thin = 1.0;
 			float most = 0.0;

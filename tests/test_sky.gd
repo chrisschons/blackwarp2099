@@ -256,6 +256,14 @@ func test_stars_scroll_with_the_layer_at_their_depth() -> void:
 	assert_vector(rest).is_equal_approx(Vector3(0, 0, 1), Vector3(EPS, EPS, EPS))
 
 
+func test_star_fade_rides_the_horizon() -> void:
+	for h: float in [0.5, 0.8, 1.3]:  # the camera low to high: the horizon moves on screen
+		assert_float(SkyBody.star_at(SkyBody.sky_y(h - 0.15, h), 1.0, 0.8)).is_equal(0.0)
+		assert_float(SkyBody.star_at(SkyBody.sky_y(h - 0.3, h), 1.0, 0.8)).is_equal_approx(0.1 / 0.28, EPS)
+		assert_float(SkyBody.star_at(SkyBody.sky_y(h - 0.5, h), 1.0, 0.8)).is_equal(1.0)
+	assert_float(SkyBody.sky_y(0.3, 1.0)).is_equal_approx(0.3, EPS)  # no horizon: from the screen's top, as before
+
+
 func test_moon_thins_the_stars() -> void:
 	assert_float(SkyBody.moon_thin(1.0, 1.0)).is_less(SkyBody.moon_thin(8.0, 1.0))
 	assert_float(SkyBody.moon_thin(1.0, 0.0)).is_equal(1.0)

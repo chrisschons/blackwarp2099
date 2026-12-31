@@ -187,7 +187,8 @@ const CLOUD_SHADER: String = "res://fx/cloud.gdshader"
 	set(v):
 		stars = v
 		emit_changed()
-## How far down the sky the stars reach at full strength (share of the screen height from the top).
+## How far down the sky the stars reach at full strength: a share of a sky one screen tall that ends at
+## the backdrop's horizon (the screen's bottom without one). 0.8: they stop 0.2 screens above it.
 @export_range(0, 1, 0.01) var star_fade: float = 0.75:
 	set(v):
 		star_fade = v

@@ -54,6 +54,9 @@ layer = -10
 script = ExtResource("3_u851i")
 color = Color(0.101960786, 0.09019608, 0.14901961, 1)
 open_sky = true
+horizon_on = true
+horizon_y = -337.0
+horizon_anchor = NodePath("../Layers/-600/GroundBackground2")
 
 [node name="Layers" type="Node2D" parent="." unique_id=1719074437]
 
@@ -105,6 +108,11 @@ script = ExtResource("4_2tdvg")
 
 [node name="GroundBackground" type="Sprite2D" parent="Layers/-600" unique_id=900478811]
 position = Vector2(6590.9995, 1345)
+scale = Vector2(0.7345828, 0.7345828)
+texture = ExtResource("6_bo6be")
+
+[node name="GroundBackground4" type="Sprite2D" parent="Layers/-600"]
+position = Vector2(9410.9995, 1345)
 scale = Vector2(0.7345828, 0.7345828)
 texture = ExtResource("6_bo6be")
 

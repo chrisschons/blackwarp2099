@@ -3559,3 +3559,10 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **`star_depth`** (the `-1000 sky` node, Sky > Stars) sets the depth. Further back is slower: at view 850, -1000 moves at 72% of the play layer's speed, -5000 at 34%, -20000 at 12%.
 - Every area with an open sky gets it: `salt_flats` and `biome_ocean`. The sun, moons and shooting stars stay put. The editor shows the stars still.
 - **Try:** `salt-flats` at night.
+
+## The sky's fade follows the horizon (2026-12-31)
+
+- **The stars' fade** is measured up from the backdrop's horizon, not down from the top of the screen, as the sky's colours already were. `star_fade` 0.8 (night) stops the stars 0.2 screens above the horizon. Without a horizon nothing changes.
+- **`salt_flats` has a horizon now**, on the edge of the far ground (`GroundBackground2`), so its sky colours, low glow and stars all ride it. The sky isn't drawn below a horizon, so the far ground got one more piece at the right end (`GroundBackground4`), where a gap would have shown.
+- `biome_ocean` changes too: with the camera low, its stars stop higher up the screen, and at dusk the first few can be above the picture.
+- **Try:** `salt-flats` at night, fly up and down.
