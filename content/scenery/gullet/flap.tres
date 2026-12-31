@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Wet flaps"
+note = "Sheets of tissue hanging in rows."
+size = Vector2(160, 120)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 190.0
+sink = 0.04
+lean = 0.0
+behind = 0.2
+sway = 0.3
+shape = 24
+color = Color(1, 0.3098, 0.4784, 1)
+color_2 = Color(0.8471, 0.1843, 0.4157, 1)
+count = 7
+curl = 0.1
+extra = 0

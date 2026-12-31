@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Drum cap"
+note = "A wide flat cap. Thunder makes it boom."
+size = Vector2(170, 120)
+grows = 1
+every = 430.0
+behind = 0.3
+shape = 6
+color = Color(1, 0.3098, 0.5412, 1)
+color_2 = Color(1, 0.8157, 0.8784, 1)
+count = 1
+curl = 0.0
+extra = 0

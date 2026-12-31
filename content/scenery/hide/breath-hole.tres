@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Breath hole"
+note = "A soft hole that opens and closes. Warm air."
+size = Vector2(130, 70)
+every = 540.0
+sink = 0.2
+lean = 3.0
+behind = 0.0
+shape = 32
+color = Color(0.8471, 0.3137, 0.4157, 1)
+color_2 = Color(0.4157, 0.1216, 0.2902, 1)
+count = 1
+curl = 0.0
+extra = 0

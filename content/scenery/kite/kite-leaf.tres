@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Kite leaf"
+note = "One big leaf held flat to the wind on a stem."
+size = Vector2(160, 240)
+every = 330.0
+behind = 0.6
+sway = 0.7
+shape = 2
+color = Color(0.3098, 0.8157, 1, 1)
+color_2 = Color(0.1843, 0.498, 0.7843, 1)
+count = 1
+curl = 0.5
+extra = 0

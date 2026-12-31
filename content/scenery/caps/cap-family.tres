@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Cap family"
+note = "Four of different heights from one root."
+size = Vector2(150, 140)
+every = 240.0
+behind = 0.5
+sway = 0.15
+shape = 6
+color = Color(1, 0.6039, 0.1804, 1)
+color_2 = Color(1, 0.9412, 0.8235, 1)
+count = 4
+curl = 0.4
+extra = 1

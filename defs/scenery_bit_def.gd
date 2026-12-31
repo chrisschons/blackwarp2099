@@ -14,7 +14,8 @@ extends Resource
 enum Grows { OUT, UP, DOWN }
 ## The placeholder's shape (SceneryShapes).
 enum Shape { TUFT, FERN, LEAF, BUSH, VINE, ROOT, MUSHROOM, ROCK, CRYSTAL, SPIKE, BONE, RIBS, SKULL, SPINE,
-	POD, KELP, CORAL, TUBES, TRUNK, SLAB, RING, CABLE, MOUND, FAN, CURTAIN, ORB }
+	POD, KELP, CORAL, TUBES, TRUNK, SLAB, RING, CABLE, MOUND, FAN, CURTAIN, ORB,
+	COMB, JELLY, BLOOM, FEATHER, WEB, COIL, CLAM, TENTACLE, FLAME, TERRACE, BOLT, CACTUS, HOODOO, COCOON }
 
 const CONTENT: String = "res://content/scenery/"
 const ART: String = "res://img/scenery/"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Quills"
+note = "Banded quills. Best not lean on them."
+size = Vector2(160, 240)
+every = 360.0
+lean = 10.0
+behind = 0.6
+shape = 29
+color = Color(0.2471, 0.7216, 0.7843, 1)
+color_2 = Color(1, 0.9412, 0.8235, 1)
+count = 6
+curl = 0.15
+extra = 2

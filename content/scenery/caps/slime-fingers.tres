@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Slime fingers"
+note = "Jelly fingers, clear green, feeling about."
+size = Vector2(100, 90)
+on_wall = true
+every = 260.0
+behind = 0.3
+sway = 0.6
+shape = 0
+color = Color(0.4824, 0.9098, 0.4157, 1)
+color_2 = Color(0.8471, 1, 0.5412, 1)
+count = 7
+curl = 0.6
+extra = 1

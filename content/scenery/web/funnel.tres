@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Funnel nest"
+note = "A tunnel of silk going back into the dark."
+size = Vector2(140, 130)
+on_wall = true
+every = 480.0
+sink = 0.1
+behind = 0.1
+shape = 20
+color = Color(0.9098, 0.8627, 1, 1)
+color_2 = Color(0.4784, 0.3529, 0.7843, 1)
+count = 2
+curl = 0.0
+extra = 0

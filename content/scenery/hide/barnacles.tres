@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Barnacles"
+note = "From the last time it went for a swim."
+size = Vector2(110, 60)
+on_wall = true
+every = 280.0
+sink = 0.05
+behind = 0.1
+shape = 35
+color = Color(0.9098, 0.8627, 0.7843, 1)
+color_2 = Color(0.3529, 0.2902, 0.4784, 1)
+count = 2
+curl = 0.0
+extra = 0

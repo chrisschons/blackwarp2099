@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Wrapped tree"
+note = "A dead red tree, silk stretched from arm to arm."
+size = Vector2(260, 430)
+grows = 1
+every = 480.0
+lean = 6.0
+behind = 1.0
+shape = 18
+color = Color(0.6902, 0.2275, 0.3529, 1)
+color_2 = Color(0.4784, 0.1412, 0.2824, 1)
+count = 5
+curl = 0.4
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Steam fern"
+note = "A fern that's always wet, blue-green."
+size = Vector2(150, 140)
+every = 240.0
+behind = 0.5
+in_front = 0.08
+sway = 0.6
+shape = 1
+color = Color(0.1216, 0.7216, 0.6275, 1)
+color_2 = Color(0.07059, 0.5412, 0.5608, 1)
+count = 5
+curl = 0.4
+extra = 0

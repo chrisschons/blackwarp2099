@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Passenger tree"
+note = "A little tree that took root up here and is seeing the world."
+size = Vector2(190, 260)
+grows = 1
+every = 520.0
+lean = 8.0
+behind = 0.6
+sway = 0.1
+shape = 18
+color = Color(0.4784, 0.3529, 0.2902, 1)
+color_2 = Color(0.2471, 0.7843, 0.4157, 1)
+count = 5
+curl = 0.3
+extra = 1

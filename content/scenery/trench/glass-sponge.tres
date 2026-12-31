@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Glass sponge"
+note = "A vase knitted out of glass."
+size = Vector2(100, 190)
+grows = 1
+every = 420.0
+behind = 0.5
+shape = 31
+color = Color(0.6588, 0.9725, 1, 1)
+color_2 = Color(1, 1, 1, 1)
+count = 7
+curl = 0.05
+extra = 0

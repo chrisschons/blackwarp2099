@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Shelf stack"
+note = "Plates climbing a wall, striped blue and pink."
+size = Vector2(130, 150)
+on_floor = false
+on_wall = true
+every = 210.0
+behind = 0.1
+shape = 23
+color = Color(0.2471, 0.4824, 1, 1)
+color_2 = Color(1, 0.6275, 0.8157, 1)
+count = 4
+curl = 0.0
+extra = 1

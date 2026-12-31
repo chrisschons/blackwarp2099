@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/trench/lamp-kelp.tres" id="lamp-kelp"]
+[ext_resource type="Resource" path="res://content/scenery/trench/plume-worms.tres" id="plume-worms"]
+[ext_resource type="Resource" path="res://content/scenery/trench/tube-stand.tres" id="tube-stand"]
+[ext_resource type="Resource" path="res://content/scenery/trench/neon-fan.tres" id="neon-fan"]
+[ext_resource type="Resource" path="res://content/scenery/trench/lure.tres" id="lure"]
+[ext_resource type="Resource" path="res://content/scenery/trench/jaw-trap.tres" id="jaw-trap"]
+[ext_resource type="Resource" path="res://content/scenery/trench/arm-nest.tres" id="arm-nest"]
+[ext_resource type="Resource" path="res://content/scenery/trench/bell-lamp.tres" id="bell-lamp"]
+[ext_resource type="Resource" path="res://content/scenery/trench/hang-lamp.tres" id="hang-lamp"]
+[ext_resource type="Resource" path="res://content/scenery/trench/glass-sponge.tres" id="glass-sponge"]
+[ext_resource type="Resource" path="res://content/scenery/trench/spark-coral.tres" id="spark-coral"]
+[ext_resource type="Resource" path="res://content/scenery/trench/light-dots.tres" id="light-dots"]
+[ext_resource type="Resource" path="res://content/scenery/trench/whale-ribs.tres" id="whale-ribs"]
+[ext_resource type="Resource" path="res://content/scenery/trench/brine-chimney.tres" id="brine-chimney"]
+[ext_resource type="Resource" path="res://content/scenery/trench/stare-pearl.tres" id="stare-pearl"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Lamp Trench"
+note = "The bottom of the sea, no sun: everything that lives here makes its own light, and some of it is fishing."
+bits = Array[ExtResource("2_d")]([ExtResource("lamp-kelp"), ExtResource("plume-worms"), ExtResource("tube-stand"), ExtResource("neon-fan"), ExtResource("lure"), ExtResource("jaw-trap"), ExtResource("arm-nest"), ExtResource("bell-lamp"), ExtResource("hang-lamp"), ExtResource("glass-sponge"), ExtResource("spark-coral"), ExtResource("light-dots"), ExtResource("whale-ribs"), ExtResource("brine-chimney"), ExtResource("stare-pearl")])
+crust = 12.0
+crust_color = Color(0.2902, 0.2471, 0.6588, 1)

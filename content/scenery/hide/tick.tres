@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Fat tick"
+note = "As big as you, purple, dug in and very happy."
+size = Vector2(120, 110)
+on_wall = true
+every = 420.0
+sink = 0.05
+behind = 0.1
+shape = 25
+color = Color(0.5412, 0.3098, 0.8471, 1)
+color_2 = Color(1, 0.3529, 0.3529, 1)
+count = 7
+curl = 0.0
+extra = 3

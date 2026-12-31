@@ -1,14 +1,16 @@
 class_name SceneryTest
 extends Node
 ## Seven biomes side by side, one screen each, to try out terrain edges built from small scenery bits.
-## Open scenery_test.tscn and press F6. You can't die.
+## Open scenery_test.tscn, scenery_test_2.tscn or scenery_test_3.tscn and press F6. You can't die.
 ## N / B: the next or last biome. L: names on every bit (its file name). G: grow them all another way.
 
 const CREAM: Color = Color("#ece4d0")
-const KITS: Array[String] = ["snow", "crystal", "bone", "jungle", "swamp", "ruins", "seabed"]
 const SLICE: Vector2 = Vector2(1280, 720)
 ## The names stay up this long after you come into a biome.
 const TITLE_TIME: float = 4.0
+
+## The kits (content/scenery/), left to right.
+@export var kit_ids: PackedStringArray = ["snow", "crystal", "bone", "jungle", "swamp", "ruins", "seabed"]
 
 var kits: Array[SceneryKit] = []
 var names: bool = false
@@ -28,7 +30,7 @@ func _exit_tree() -> void:
 
 
 func _ready() -> void:
-	for id: String in KITS:
+	for id: String in kit_ids:
 		kits.append(load(SceneryBitDef.CONTENT + id + ".tres"))
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = 4  # with the HUD
@@ -40,13 +42,13 @@ func _ready() -> void:
 	layer.add_child(_hud)
 
 
-## The biome at `x`.
-static func biome_at(x: float) -> int:
-	return clampi(floori(x / SLICE.x), 0, KITS.size() - 1)
+## The biome at `x`, of `n`.
+static func biome_at(x: float, n: int) -> int:
+	return clampi(floori(x / SLICE.x), 0, n - 1)
 
 
 func _process(delta: float) -> void:
-	var now: int = biome_at(Combat.current.player.position.x)
+	var now: int = biome_at(Combat.current.player.position.x, kit_ids.size())
 	_since = 0.0 if now != at else _since + delta
 	at = now
 	_hud.queue_redraw()
@@ -54,9 +56,24 @@ func _process(delta: float) -> void:
 
 func go(i: int) -> void:
 	var p: Player = Combat.current.player
-	p.position = Vector2((posmod(i, KITS.size()) + 0.5) * SLICE.x, 330.0)
+	p.position = open_spot(Vector2((posmod(i, kit_ids.size()) + 0.5) * SLICE.x, 330.0))
 	p.reset_physics_interpolation()
 	get_viewport().get_camera_2d().call(&"snap")
+
+
+## The nearest open air straight above or below `from`.
+func open_spot(from: Vector2) -> Vector2:
+	var walls: Array[PackedVector2Array] = []
+	for n: Node in get_parent().find_children("*", "AreaShape"):
+		if (n as AreaShape).solid:
+			walls.append((n as AreaShape).global_transform * (n as AreaShape).polygon)
+	for step: int in 10:
+		for way: float in [-1.0, 1.0]:
+			var p: Vector2 = from + Vector2(0, way * step * 25.0)
+			var room: PackedVector2Array = [p + Vector2(-60, -50), p + Vector2(60, -50), p + Vector2(60, 50), p + Vector2(-60, 50)]
+			if not walls.any(func(w: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(w, room).is_empty()):
+				return p
+	return from
 
 
 func edges() -> Array[SceneryEdge]:
@@ -87,7 +104,7 @@ func _draw_hud() -> void:
 	var show: float = 1.0 if names else clampf(TITLE_TIME - _since, 0.0, 1.0)
 	if show > 0.0:
 		DungeonRoom.label(_hud, kits[at].name, Vector2(mid, 52.0), 32, Color(CREAM, show))
-	DungeonRoom.label(_hud, "%d / %d    N  next    B  back    L  names    G  grow them another way" % [at + 1, KITS.size()], Vector2(mid, _hud.size.y - 18.0), 15, Color(CREAM, 0.75))
+	DungeonRoom.label(_hud, "%d / %d    N  next    B  back    L  names    G  grow them another way" % [at + 1, kit_ids.size()], Vector2(mid, _hud.size.y - 18.0), 15, Color(CREAM, 0.75))
 	if not names:
 		return
 	var view: Rect2 = Rect2(Vector2.ZERO, _hud.size)

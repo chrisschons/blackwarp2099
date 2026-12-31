@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Ring of muscle"
+note = "A great fold of the wall, like a ribbed arch."
+size = Vector2(330, 420)
+grows = 1
+every = 560.0
+sink = 0.08
+lean = 2.0
+behind = 1.0
+shape = 11
+color = Color(0.8471, 0.2471, 0.4784, 1)
+color_2 = Color(1, 0.6039, 0.7529, 1)
+count = 4
+curl = 0.7
+extra = 0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Magnet stones"
+note = "Dark stones stacked in ways stones don't stack."
+size = Vector2(110, 190)
+grows = 1
+every = 400.0
+behind = 0.5
+shape = 38
+color = Color(0.3294, 0.2824, 0.5412, 1)
+color_2 = Color(0.5412, 0.4784, 0.7843, 1)
+count = 6
+curl = 0.6
+extra = 1

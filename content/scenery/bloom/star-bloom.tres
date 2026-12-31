@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Star bloom"
+note = "Five long petals, blue, a light in the middle."
+size = Vector2(160, 230)
+grows = 1
+every = 290.0
+behind = 0.6
+sway = 0.4
+shape = 28
+color = Color(0.2471, 0.4824, 1, 1)
+color_2 = Color(1, 0.9412, 0.4784, 1)
+count = 5
+curl = 0.4
+extra = 3

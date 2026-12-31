@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Kettle pods"
+note = "Round things that sit in the hot water with their mouths open."
+size = Vector2(90, 80)
+every = 460.0
+behind = 0.2
+sway = 0.2
+shape = 14
+color = Color(0.4784, 0.3725, 0.8784, 1)
+color_2 = Color(0.2471, 0.7843, 0.4784, 1)
+count = 2
+curl = 0.2
+extra = 2

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Ash fern"
+note = "Grey-violet and already burnt; one touch and it falls apart."
+size = Vector2(110, 110)
+every = 250.0
+behind = 0.5
+sway = 0.4
+shape = 1
+color = Color(0.6588, 0.5647, 0.7216, 1)
+color_2 = Color(0.4784, 0.3765, 0.5647, 1)
+count = 5
+curl = 0.3
+extra = 0

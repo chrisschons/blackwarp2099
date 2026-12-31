@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Static grass"
+note = "Every blade straight up and out."
+size = Vector2(80, 80)
+every = 110.0
+clump = 3
+behind = 0.4
+in_front = 0.1
+sway = 0.5
+shape = 0
+color = Color(1, 0.8784, 0.2353, 1)
+color_2 = Color(0.6902, 0.6275, 0.1804, 1)
+count = 11
+curl = -0.1
+extra = 0

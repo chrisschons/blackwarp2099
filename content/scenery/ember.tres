@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/ember/glass-spire.tres" id="glass-spire"]
+[ext_resource type="Resource" path="res://content/scenery/ember/glass-shards.tres" id="glass-shards"]
+[ext_resource type="Resource" path="res://content/scenery/ember/basalt-columns.tres" id="basalt-columns"]
+[ext_resource type="Resource" path="res://content/scenery/ember/lava-tongue.tres" id="lava-tongue"]
+[ext_resource type="Resource" path="res://content/scenery/ember/fire-flower.tres" id="fire-flower"]
+[ext_resource type="Resource" path="res://content/scenery/ember/flame-weed.tres" id="flame-weed"]
+[ext_resource type="Resource" path="res://content/scenery/ember/burnt-tree.tres" id="burnt-tree"]
+[ext_resource type="Resource" path="res://content/scenery/ember/smoke-stack.tres" id="smoke-stack"]
+[ext_resource type="Resource" path="res://content/scenery/ember/slag.tres" id="slag"]
+[ext_resource type="Resource" path="res://content/scenery/ember/rope-lava.tres" id="rope-lava"]
+[ext_resource type="Resource" path="res://content/scenery/ember/lava-teeth.tres" id="lava-teeth"]
+[ext_resource type="Resource" path="res://content/scenery/ember/ash-fern.tres" id="ash-fern"]
+[ext_resource type="Resource" path="res://content/scenery/ember/salamander-eggs.tres" id="salamander-eggs"]
+[ext_resource type="Resource" path="res://content/scenery/ember/sulphur-crust.tres" id="sulphur-crust"]
+[ext_resource type="Resource" path="res://content/scenery/ember/heat-worms.tres" id="heat-worms"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Red Bellows"
+note = "Volcano country: black glass, lava in the cracks, and plants that only open when it's on fire."
+bits = Array[ExtResource("2_d")]([ExtResource("glass-spire"), ExtResource("glass-shards"), ExtResource("basalt-columns"), ExtResource("lava-tongue"), ExtResource("fire-flower"), ExtResource("flame-weed"), ExtResource("burnt-tree"), ExtResource("smoke-stack"), ExtResource("slag"), ExtResource("rope-lava"), ExtResource("lava-teeth"), ExtResource("ash-fern"), ExtResource("salamander-eggs"), ExtResource("sulphur-crust"), ExtResource("heat-worms")])
+crust = 14.0
+crust_color = Color(1, 0.3529, 0.1176, 1)

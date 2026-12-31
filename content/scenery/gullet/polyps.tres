@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Polyps"
+note = "A crowd of orange polyps, each with a hole."
+size = Vector2(110, 90)
+on_wall = true
+on_ceiling = true
+every = 290.0
+behind = 0.2
+sway = 0.2
+shape = 17
+color = Color(1, 0.6039, 0.2902, 1)
+color_2 = Color(1, 0.8118, 0.4784, 1)
+count = 5
+curl = 0.2
+extra = 0

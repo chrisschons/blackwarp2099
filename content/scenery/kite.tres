@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/kite/balloon-tree.tres" id="balloon-tree"]
+[ext_resource type="Resource" path="res://content/scenery/kite/kite-leaf.tres" id="kite-leaf"]
+[ext_resource type="Resource" path="res://content/scenery/kite/pinwheel.tres" id="pinwheel"]
+[ext_resource type="Resource" path="res://content/scenery/kite/seed-parasols.tres" id="seed-parasols"]
+[ext_resource type="Resource" path="res://content/scenery/kite/cloud-moss.tres" id="cloud-moss"]
+[ext_resource type="Resource" path="res://content/scenery/kite/air-roots.tres" id="air-roots"]
+[ext_resource type="Resource" path="res://content/scenery/kite/bell-vine.tres" id="bell-vine"]
+[ext_resource type="Resource" path="res://content/scenery/kite/ribbon-grass.tres" id="ribbon-grass"]
+[ext_resource type="Resource" path="res://content/scenery/kite/spring-shoot.tres" id="spring-shoot"]
+[ext_resource type="Resource" path="res://content/scenery/kite/feather-fern.tres" id="feather-fern"]
+[ext_resource type="Resource" path="res://content/scenery/kite/island-rock.tres" id="island-rock"]
+[ext_resource type="Resource" path="res://content/scenery/kite/hang-rock.tres" id="hang-rock"]
+[ext_resource type="Resource" path="res://content/scenery/kite/sun-poppies.tres" id="sun-poppies"]
+[ext_resource type="Resource" path="res://content/scenery/kite/egg-basket.tres" id="egg-basket"]
+[ext_resource type="Resource" path="res://content/scenery/kite/tether.tres" id="tether"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Kite Gardens"
+note = "Gardens on floating rock, high up: plants that fly, roots in the open air, everything tied down with string."
+bits = Array[ExtResource("2_d")]([ExtResource("balloon-tree"), ExtResource("kite-leaf"), ExtResource("pinwheel"), ExtResource("seed-parasols"), ExtResource("cloud-moss"), ExtResource("air-roots"), ExtResource("bell-vine"), ExtResource("ribbon-grass"), ExtResource("spring-shoot"), ExtResource("feather-fern"), ExtResource("island-rock"), ExtResource("hang-rock"), ExtResource("sun-poppies"), ExtResource("egg-basket"), ExtResource("tether")])
+crust = 26.0
+crust_color = Color(0.5412, 0.9412, 0.4157, 1)

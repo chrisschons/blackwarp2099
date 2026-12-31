@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/great-bell.tres" id="great-bell"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/bell-small.tres" id="bell-small"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/bell-hanging.tres" id="bell-hanging"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/bubble-coral.tres" id="bubble-coral"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/chain-jelly.tres" id="chain-jelly"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/giant-clam.tres" id="giant-clam"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/clam-row.tres" id="clam-row"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/plate-coral.tres" id="plate-coral"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/star-flower.tres" id="star-flower"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/curl-arms.tres" id="curl-arms"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/glass-tubes.tres" id="glass-tubes"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/sea-feather.tres" id="sea-feather"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/foam-sand.tres" id="foam-sand"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/sting-strings.tres" id="sting-strings"]
+[ext_resource type="Resource" path="res://content/scenery/jelly/pink-weed.tres" id="pink-weed"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Soap Sea"
+note = "A warm pink sea where everything is clear, round and wobbles. Pretty. Stings."
+bits = Array[ExtResource("2_d")]([ExtResource("great-bell"), ExtResource("bell-small"), ExtResource("bell-hanging"), ExtResource("bubble-coral"), ExtResource("chain-jelly"), ExtResource("giant-clam"), ExtResource("clam-row"), ExtResource("plate-coral"), ExtResource("star-flower"), ExtResource("curl-arms"), ExtResource("glass-tubes"), ExtResource("sea-feather"), ExtResource("foam-sand"), ExtResource("sting-strings"), ExtResource("pink-weed")])
+crust = 18.0
+crust_color = Color(1, 0.8157, 0.9569, 1)

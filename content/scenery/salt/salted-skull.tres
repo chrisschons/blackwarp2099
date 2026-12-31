@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Salted skull"
+note = "A small skull, pink crystals growing from the eye."
+size = Vector2(110, 84)
+every = 760.0
+sink = 0.12
+lean = 12.0
+behind = 0.1
+shape = 12
+color = Color(1, 0.9569, 0.9804, 1)
+color_2 = Color(1, 0.5608, 0.7529, 1)
+count = 1
+curl = 0.0
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Burning scale tree"
+note = "A charred trunk, its bark still glowing in the cracks."
+size = Vector2(170, 390)
+grows = 1
+every = 640.0
+lean = 6.0
+behind = 0.9
+shape = 18
+color = Color(0.2, 0.1412, 0.2353, 1)
+color_2 = Color(1, 0.4784, 0.1176, 1)
+count = 4
+curl = 0.4
+extra = 1

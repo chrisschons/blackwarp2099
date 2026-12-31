@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salt-tree.tres" id="salt-tree"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salt-tower.tres" id="salt-tower"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salt-cubes.tres" id="salt-cubes"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salt-needles.tres" id="salt-needles"]
+[ext_resource type="Resource" path="res://content/scenery/salt/brine-pans.tres" id="brine-pans"]
+[ext_resource type="Resource" path="res://content/scenery/salt/pink-reeds.tres" id="pink-reeds"]
+[ext_resource type="Resource" path="res://content/scenery/salt/mint-pads.tres" id="mint-pads"]
+[ext_resource type="Resource" path="res://content/scenery/salt/plume-bird.tres" id="plume-bird"]
+[ext_resource type="Resource" path="res://content/scenery/salt/wader-nest.tres" id="wader-nest"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salt-crust-curl.tres" id="salt-crust-curl"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salt-icicles.tres" id="salt-icicles"]
+[ext_resource type="Resource" path="res://content/scenery/salt/brine-flies.tres" id="brine-flies"]
+[ext_resource type="Resource" path="res://content/scenery/salt/mint-rock.tres" id="mint-rock"]
+[ext_resource type="Resource" path="res://content/scenery/salt/salted-skull.tres" id="salted-skull"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Pink Mirror"
+note = "A pink salt lake under a mint sky: white crust, salt growing in cubes and trees, and tall pink things wading far off."
+bits = Array[ExtResource("2_d")]([ExtResource("salt-tree"), ExtResource("salt-tower"), ExtResource("salt-cubes"), ExtResource("salt-needles"), ExtResource("brine-pans"), ExtResource("pink-reeds"), ExtResource("mint-pads"), ExtResource("plume-bird"), ExtResource("wader-nest"), ExtResource("salt-crust-curl"), ExtResource("salt-icicles"), ExtResource("brine-flies"), ExtResource("mint-rock"), ExtResource("salted-skull")])
+crust = 20.0
+crust_color = Color(1, 0.9647, 0.9843, 1)

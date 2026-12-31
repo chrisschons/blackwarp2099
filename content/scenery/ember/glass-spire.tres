@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Black glass spire"
+note = "A leaning blade of obsidian, one edge lit red."
+size = Vector2(150, 370)
+grows = 1
+every = 480.0
+sink = 0.08
+lean = 10.0
+behind = 1.0
+shape = 8
+color = Color(0.2275, 0.1647, 0.2824, 1)
+color_2 = Color(1, 0.3529, 0.2353, 1)
+count = 1
+curl = 0.2
+extra = 0

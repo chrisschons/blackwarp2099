@@ -3422,3 +3422,21 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** plough, shoot and bomb the snow. Is the edge too busy or too bare in any biome? Do you see the wanderers in the swamp?
 
 **Next:** Chris draws bits (list: https://claude.ai/artifact/5dgP3djf3EP56MDtzqD5Yk); then use the kits in real areas.
+
+## Two more scenery scenes: 14 new biomes (2026-12-30)
+
+`tools/scenery_test/scenery_test_2.tscn` and `scenery_test_3.tscn`, F6. The same keys as the first: N next, B back, L names, G grow again.
+
+**What changed**
+
+- **Scene 2:** mushroom country, painted canyon, pink salt lake, hive (cave), volcano, sky gardens on floating rock, deep sea trench (underwater).
+- **Scene 3:** hot springs, storm flats, giant flowers, spider wood, the back of a sleeping beast, its gullet (cave), jelly sea (underwater).
+- 206 new bits (14 or 15 a biome) in `content/scenery/`, drawings go in `img/scenery/<biome>/`. The list to draw has a tab per scene.
+- 14 new placeholder shapes: comb, jelly, bloom, feather, web, coil, clam, tentacle, flame, terrace, bolt, cactus, hoodoo, cocoon. Three old ones got a new variant (vine: bare strings; tubes: round ends; kelp: a chain of bells).
+- All three scenes use `scenery_test.gd` (`kit_ids` says which biomes). N and B now put you in open air, not inside a ledge.
+- For clear water that keeps colours bright: a pale `surface_color`, and `clear` / `clear_deep` above 0.85. The colour of the water tints what's behind it.
+- **Checked:** `tests/test_scenery.gd`, and pictures of all 14. The full run has the same 8 failures as before (FS2). Not played by hand. The lava and acid are only coloured water: they don't hurt.
+
+**What to try:** which biomes are keepers? Any too busy to fly through (the hive and the gullet are the fullest)?
+
+**Next:** Chris picks biomes and draws; then snow-drift-style interactions for the keepers.

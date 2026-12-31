@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Wax pillar"
+note = "Wax run down from roof to floor and set, in folds."
+size = Vector2(130, 380)
+grows = 1
+every = 820.0
+lean = 2.0
+behind = 1.0
+shape = 18
+color = Color(1, 0.7216, 0.2902, 1)
+color_2 = Color(0.7843, 0.4, 0.1176, 1)
+count = 1
+curl = 0.1
+extra = 2

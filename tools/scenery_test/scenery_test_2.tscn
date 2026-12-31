@@ -1,0 +1,843 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://areas/depth_layer.gd" id="e1"]
+[ext_resource type="Script" path="res://areas/area_shape.gd" id="e2"]
+[ext_resource type="Script" path="res://areas/pieces/scenery_edge.gd" id="e3"]
+[ext_resource type="Resource" path="res://content/scenery/caps.tres" id="e4"]
+[ext_resource type="Resource" path="res://content/scenery/canyon.tres" id="e5"]
+[ext_resource type="Resource" path="res://content/scenery/salt.tres" id="e6"]
+[ext_resource type="Resource" path="res://content/scenery/hive.tres" id="e7"]
+[ext_resource type="Resource" path="res://content/scenery/ember.tres" id="e8"]
+[ext_resource type="Resource" path="res://content/scenery/kite.tres" id="e9"]
+[ext_resource type="Resource" path="res://content/scenery/trench.tres" id="e10"]
+[ext_resource type="Script" path="res://areas/pieces/wanderers.gd" id="e11"]
+[ext_resource type="Script" path="res://areas/pieces/fog_bank.gd" id="e12"]
+[ext_resource type="Script" path="res://areas/pieces/water.gd" id="e13"]
+[ext_resource type="Resource" path="res://content/effects/motes.tres" id="e14"]
+[ext_resource type="Script" path="res://areas/pieces/ambient_effect.gd" id="e15"]
+[ext_resource type="Resource" path="res://content/effects/embers.tres" id="e16"]
+[ext_resource type="Resource" path="res://content/effects/bubbles-rising.tres" id="e17"]
+[ext_resource type="Script" path="res://areas/pieces/entrance.gd" id="e18"]
+[ext_resource type="Script" path="res://defs/atmosphere_def.gd" id="e19"]
+[ext_resource type="Script" path="res://areas/pieces/zoom_zone.gd" id="e20"]
+[ext_resource type="Script" path="res://areas/area.gd" id="e21"]
+[ext_resource type="Script" path="res://areas/pieces/backdrop.gd" id="e22"]
+[ext_resource type="Script" path="res://tools/scenery_test/sky_strip.gd" id="e23"]
+[ext_resource type="PackedScene" path="res://game/play.tscn" id="e24"]
+[ext_resource type="Script" path="res://tools/scenery_test/scenery_test.gd" id="e25"]
+
+[sub_resource type="Resource" id="air_caps"]
+script = ExtResource("e19")
+background = Color(0.9098, 0.5412, 0.6902, 1)
+background_strength = 58
+foreground = Color(0.1216, 0.05882, 0.2, 1)
+foreground_strength = 80
+
+[sub_resource type="Resource" id="air_canyon"]
+script = ExtResource("e19")
+background = Color(1, 0.698, 0.4784, 1)
+background_strength = 52
+foreground = Color(0.2902, 0.08235, 0.1882, 1)
+foreground_strength = 80
+
+[sub_resource type="Resource" id="air_salt"]
+script = ExtResource("e19")
+background = Color(1, 0.8157, 0.8863, 1)
+background_strength = 60
+foreground = Color(0.4784, 0.2078, 0.3765, 1)
+foreground_strength = 80
+
+[sub_resource type="Resource" id="air_hive"]
+script = ExtResource("e19")
+background = Color(0.9098, 0.5412, 0.1647, 1)
+background_strength = 46
+foreground = Color(0.1647, 0.05098, 0.03137, 1)
+foreground_strength = 80
+
+[sub_resource type="Resource" id="air_ember"]
+script = ExtResource("e19")
+background = Color(0.8784, 0.3137, 0.1804, 1)
+background_strength = 50
+foreground = Color(0.102, 0.03922, 0.1098, 1)
+foreground_strength = 80
+
+[sub_resource type="Resource" id="air_kite"]
+script = ExtResource("e19")
+background = Color(0.8471, 0.9255, 1, 1)
+background_strength = 50
+foreground = Color(0.2275, 0.2902, 0.5412, 1)
+foreground_strength = 80
+
+[sub_resource type="Resource" id="air_trench"]
+script = ExtResource("e19")
+background = Color(0.1216, 0.2471, 0.6039, 1)
+background_strength = 56
+foreground = Color(0.01961, 0.01961, 0.102, 1)
+foreground_strength = 80
+
+[node name="SceneryTest2" type="Node2D"]
+editor_description = "Seven biomes side by side, one screen (1280 x 720) each: caps, canyon, salt, hive, ember, kite, trench.
+Terrain is the AreaShapes in Layers/0 play; each has an Edge child that grows its kit (content/scenery/) along it. Reshape a polygon, then press Regrow on its Edge."
+script = ExtResource("e21")
+id = &"scenery-test-2"
+title = "Scenery test 2"
+size = Vector2(8960, 720)
+view = 720.0
+atmosphere = SubResource("air_caps")
+time = 2
+wind_strength = 70.0
+gust_strength = 0.7
+rain_exposure = 0.0
+weather_override = 2
+
+[node name="-1000 sky" type="CanvasLayer" parent="."]
+layer = -10
+script = ExtResource("e22")
+color = Color(0.102, 0.0902, 0.149, 1)
+
+[node name="Skies" type="Node2D" parent="."]
+z_index = -400
+script = ExtResource("e23")
+tops = PackedColorArray(0.2471, 0.1647, 0.549, 1, 0.1216, 0.6235, 0.7216, 1, 0.2471, 0.8471, 0.7529, 1, 0.2275, 0.07059, 0.03137, 1, 0.2902, 0.05882, 0.2275, 1, 0.2471, 0.6235, 1, 1, 0.07843, 0.102, 0.2902, 1)
+bottoms = PackedColorArray(1, 0.6039, 0.5412, 1, 1, 0.8784, 0.5412, 1, 1, 0.8157, 0.8941, 1, 0.7843, 0.3529, 0.07843, 1, 1, 0.4784, 0.1647, 1, 1, 0.9412, 0.7843, 1, 0.03922, 0.05882, 0.1843, 1)
+
+[node name="Layers" type="Node2D" parent="."]
+
+[node name="-1000 backdrop" type="Node2D" parent="Layers"]
+z_index = -200
+script = ExtResource("e1")
+
+[node name="Caps far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.7137, 0.4157, 0.5882, 1)
+polygon = PackedVector2Array(-400, 492.1, 0, 492.1, 21, 489.8, 51.8, 486.5, 87.7, 487.6, 125.9, 483.8, 164.9, 473.9, 209.4, 467.8, 252.4, 468.8, 290.3, 479.8, 322.9, 476.6, 366.9, 470.3, 397.8, 464.8, 442.8, 460.8, 478, 461.1, 517.6, 471.7, 553.2, 466.5, 591.4, 480.5, 623.5, 466.8, 666, 487.3, 699.7, 485.8, 729.2, 482.7, 764.4, 492.1, 795.7, 498.8, 841.1, 485.6, 882, 494.6, 922.4, 492.8, 959.3, 490.3, 993, 488.6, 1018.7, 478.6, 1047.3, 481.1, 1099.3, 463.7, 1131.6, 454.4, 1155.2, 479.8, 1188.6, 522, 1211.6, 559.6, 1233.9, 581.1, 1258.2, 617.3, 1280, 650, 1310, 880, -400, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Caps far"]
+script = ExtResource("e3")
+kit = ExtResource("e4")
+only = Array[StringName]([&"house-cap", &"tall-cap"])
+seed = 3
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="Canyon far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.9059, 0.5451, 0.3608, 1)
+polygon = PackedVector2Array(1280, 650, 1302, 631.4, 1327.3, 574.8, 1350.9, 542.3, 1375.5, 496.5, 1398.4, 462.9, 1427.2, 436.8, 1463.4, 431.2, 1532.1, 451.2, 1559.7, 456.5, 1593.1, 440.2, 1636.1, 447.2, 1676.2, 444.2, 1721.9, 436.2, 1762, 435.2, 1800.7, 442.4, 1832.9, 435.2, 1869.7, 454.7, 1906.5, 457.8, 1942.7, 461.8, 1973.5, 473.8, 2015, 479.2, 2042.5, 483.3, 2075.4, 489.7, 2119.5, 499.7, 2156.9, 486, 2196, 477.7, 2239.1, 474.7, 2269.4, 458.2, 2306.3, 464.3, 2333.3, 452, 2381.1, 470, 2410.9, 490.1, 2433.7, 514.3, 2459.6, 533.5, 2485.2, 571.8, 2518.5, 606.3, 2545.3, 637.1, 2560, 650, 2590, 880, 1250, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Canyon far"]
+script = ExtResource("e3")
+kit = ExtResource("e5")
+only = Array[StringName]([&"hoodoo"])
+seed = 4
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="Salt far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.9137, 0.6431, 0.7569, 1)
+polygon = PackedVector2Array(2560, 650, 2578.2, 622.6, 2598.6, 596.7, 2627.1, 555.7, 2654.2, 527.9, 2686.4, 488.8, 2714.9, 480.9, 2733, 474.5, 2759.9, 518.8, 2811, 542.2, 2844.3, 540.1, 2874.8, 529.4, 2908.5, 543.6, 2956.4, 541.3, 2997.8, 537.9, 3040.8, 541.1, 3076.1, 532.8, 3112.8, 540.5, 3153.8, 530.7, 3181.4, 532.7, 3219.4, 545.3, 3255.9, 546.7, 3289.9, 543.2, 3323.2, 545.4, 3360.1, 548.1, 3403.3, 536.7, 3434.3, 538.1, 3482.6, 520.4, 3516.2, 520.5, 3549.4, 498.4, 3585.4, 499.4, 3611.9, 497.2, 3660.7, 479.4, 3687.3, 481.9, 3715.7, 507.1, 3746.5, 541.1, 3770.1, 566.4, 3797.9, 596.5, 3825.2, 631.8, 3840, 650, 3870, 880, 2530, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Salt far"]
+script = ExtResource("e3")
+kit = ExtResource("e6")
+only = Array[StringName]([&"salt-tower"])
+seed = 5
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="Hive far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.7373, 0.4235, 0.1412, 1)
+polygon = PackedVector2Array(3840, 650, 3871.8, 618.5, 3911.2, 603.6, 3951.5, 568.3, 3991.3, 540.9, 4028.4, 523.7, 4091.8, 526.6, 4117.4, 520.2, 4156.8, 520, 4197.9, 529.2, 4238, 510.3, 4272.9, 512.6, 4318, 518.7, 4363.3, 512.9, 4396.1, 509.3, 4425.3, 503.5, 4462.7, 495.7, 4496.3, 494.7, 4540.9, 477.4, 4572.7, 471.8, 4604.9, 471, 4643.6, 480.6, 4682.7, 471.4, 4720.8, 484.9, 4758.3, 494.7, 4797.6, 487.9, 4834, 496.9, 4860.6, 502.4, 4885.5, 498.4, 4941.2, 453.5, 4971.5, 429.6, 4998.5, 457.6, 5019.4, 512.3, 5045.6, 537.1, 5076.7, 578.1, 5102.5, 622, 5120, 650, 5150, 880, 3810, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Hive far"]
+script = ExtResource("e3")
+kit = ExtResource("e7")
+only = Array[StringName]([&"comb-wall", &"wax-pillar"])
+seed = 6
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="Ember far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.6235, 0.2588, 0.2235, 1)
+polygon = PackedVector2Array(5120, 650, 5136.9, 628.2, 5167, 588.4, 5187.3, 553.1, 5211.4, 520.8, 5238, 499, 5274.9, 478.8, 5306.9, 457.1, 5371.9, 456.6, 5391.3, 470.7, 5426.5, 462.6, 5454.1, 470.3, 5498.3, 479.3, 5531.8, 505, 5563.2, 500.5, 5604.4, 516.1, 5636.9, 504.6, 5672.2, 497.9, 5711.7, 507, 5744.9, 482.7, 5783.4, 486.8, 5818.3, 468.9, 5855.2, 466.5, 5887.3, 458.8, 5917.3, 455.2, 5961.7, 462.9, 5997, 473.2, 6041.6, 468, 6072.9, 483.2, 6107, 505.2, 6144.9, 510.7, 6174.9, 513.3, 6217.6, 507.3, 6248.4, 521.7, 6278.1, 523.6, 6303.4, 548.4, 6331.2, 574.9, 6366.8, 623.3, 6400, 650, 6430, 880, 5090, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Ember far"]
+script = ExtResource("e3")
+kit = ExtResource("e8")
+only = Array[StringName]([&"glass-spire", &"basalt-columns"])
+seed = 7
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="Kite far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.7255, 0.7294, 0.8745, 1)
+polygon = PackedVector2Array(6400, 650, 6427.4, 642.3, 6466.6, 638.7, 6505.4, 623, 6554.3, 612.6, 6592.8, 622.2, 6650.5, 623.3, 6680.4, 616.8, 6719.4, 615.7, 6758.1, 622.2, 6789.9, 607.5, 6836.9, 615.9, 6876.2, 609.6, 6918.7, 611.2, 6959, 609.9, 6986.9, 609.5, 7025, 611, 7061, 612.5, 7101.6, 610.9, 7135.1, 610.5, 7167.3, 597, 7204.9, 601.4, 7233.9, 597.7, 7277.7, 588.2, 7322.8, 580.8, 7360.4, 584.3, 7388.6, 576.3, 7423, 569.6, 7452.6, 581.5, 7494.1, 603.5, 7512.5, 635.5, 7534.3, 649.7, 7571, 652.3, 7613.1, 656.9, 7653.3, 656.1, 7680, 650, 7710, 880, 6370, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Kite far"]
+script = ExtResource("e3")
+kit = ExtResource("e9")
+only = Array[StringName]([&"balloon-tree", &"pinwheel"])
+seed = 8
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="Trench far" type="Polygon2D" parent="Layers/-1000 backdrop"]
+color = Color(0.1373, 0.2, 0.5098, 1)
+polygon = PackedVector2Array(7680, 650, 7698.6, 617.8, 7724.8, 595.1, 7745.4, 547.7, 7773.7, 505.9, 7805.3, 480.9, 7833, 445.7, 7859.3, 441.4, 7883.2, 464.9, 7925.7, 475.4, 7954.3, 469.6, 7981.3, 471.2, 8014.7, 452.6, 8057.4, 451.5, 8091.7, 453.1, 8130.4, 450.8, 8161.2, 436.8, 8196.3, 439.7, 8232, 430, 8267.5, 439.7, 8305.4, 443.5, 8342.1, 441.2, 8378.5, 439.3, 8410.9, 442.1, 8443.4, 458.7, 8481.1, 454.3, 8518.7, 455.6, 8558, 471.1, 8588.3, 485.5, 8625.7, 495.9, 8657.2, 509.7, 8699.4, 499.4, 8730.2, 499.9, 8767.7, 500.1, 8812.4, 506.5, 8860.5, 487, 8903.3, 469.3, 8935.1, 467, 8960, 455.9, 9360, 455.9, 9360, 880, 7650, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-1000 backdrop/Trench far"]
+script = ExtResource("e3")
+kit = ExtResource("e10")
+only = Array[StringName]([&"lamp-kelp"])
+seed = 9
+density = 1.6
+bit_scale = 1.15
+crust = false
+
+[node name="-600" type="Node2D" parent="Layers"]
+z_index = -199
+script = ExtResource("e1")
+
+[node name="-300" type="Node2D" parent="Layers"]
+z_index = -198
+script = ExtResource("e1")
+
+[node name="Caps mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.5647, 0.3216, 0.5098, 1)
+polygon = PackedVector2Array(-400, 537.6, 0, 537.6, 25.4, 539.8, 52.5, 522.1, 83.6, 522.4, 128, 516.6, 168.6, 510.3, 208.8, 506.9, 252.3, 498.5, 283.1, 507.5, 312.8, 512.1, 352.4, 515.9, 386.2, 534.9, 420.6, 538.4, 447.3, 556.9, 488.7, 556.3, 515.9, 554, 556.1, 553.9, 594.5, 554.1, 622.6, 547, 659.9, 542.8, 700.9, 524.5, 733.3, 519.3, 769.4, 518.4, 795.3, 503.2, 839.8, 503.5, 879.5, 504.4, 922, 520.8, 952.5, 532.3, 990, 531.4, 1023.3, 536.9, 1047.1, 555.2, 1102.6, 528, 1132.8, 520.2, 1169, 563.1, 1211.2, 586.1, 1248.8, 621.5, 1280, 650, 1310, 880, -400, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Caps mid"]
+script = ExtResource("e3")
+kit = ExtResource("e4")
+only = Array[StringName]([&"tall-cap", &"house-cap", &"cap-family"])
+seed = 3
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Canyon mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.8314, 0.4275, 0.2745, 1)
+polygon = PackedVector2Array(1280, 650, 1307.6, 632.3, 1351.8, 608, 1385, 569.3, 1426.5, 546.6, 1470.5, 532.3, 1530.3, 526.9, 1557.5, 529.3, 1597.8, 530.9, 1628.4, 522.5, 1671.1, 533.1, 1720.3, 531, 1762.7, 529.8, 1804.5, 531.8, 1832.3, 535.1, 1869.9, 536.7, 1906.2, 534.5, 1939.9, 539.3, 1974.9, 537.7, 2015.1, 555.6, 2051.2, 556.7, 2080.5, 559.8, 2115.1, 558.9, 2158, 548.3, 2195.2, 553.8, 2233.9, 550.4, 2272.9, 546.5, 2299.8, 545.6, 2327.4, 537.7, 2377.6, 522.1, 2405.7, 519.4, 2441.6, 529.6, 2466.3, 566.2, 2485.4, 576, 2533.1, 627.5, 2560, 650, 2590, 880, 1250, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Canyon mid"]
+script = ExtResource("e3")
+kit = ExtResource("e5")
+only = Array[StringName]([&"hoodoo", &"column-plant"])
+seed = 4
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Salt mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.8471, 0.5137, 0.6588, 1)
+polygon = PackedVector2Array(2560, 650, 2581.8, 634, 2606, 610.1, 2627.6, 576.5, 2659.2, 552.5, 2682.2, 509.7, 2709.1, 507.5, 2744.2, 497.7, 2814.5, 511.8, 2836.6, 508.1, 2878.5, 505.7, 2912.6, 507.9, 2957.7, 501.6, 2993, 500.4, 3034.8, 489.7, 3076.9, 503.1, 3112.6, 507.2, 3146.6, 502.7, 3180.8, 523, 3224.8, 522.6, 3254.1, 527.6, 3293.3, 541.3, 3322.7, 554.2, 3361, 553.2, 3395.3, 556, 3439.1, 547.3, 3474.8, 550.2, 3520, 537.5, 3556.8, 527.7, 3581.9, 512.5, 3611.1, 517.7, 3660, 533.4, 3693.4, 533.5, 3734.5, 556.5, 3771.5, 591.9, 3812.3, 635.2, 3840, 650, 3870, 880, 2530, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Salt mid"]
+script = ExtResource("e3")
+kit = ExtResource("e6")
+only = Array[StringName]([&"salt-tree", &"salt-tower"])
+seed = 5
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Salt wanderers" type="Node2D" parent="Layers/-300"]
+position = Vector2(2640, 640)
+script = ExtResource("e11")
+width = 1120.0
+kinds = Array[int]([0, 2])
+count = 3
+seed = 3
+height = 330.0
+speed = 12.0
+color = Color(1, 0.5608, 0.7373, 1)
+
+[node name="Hive mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.6078, 0.3373, 0.1216, 1)
+polygon = PackedVector2Array(3840, 650, 3871.5, 628, 3914.6, 584.4, 3943.8, 559.6, 3988.3, 528.5, 4018.7, 538.9, 4047.4, 572.9, 4085.7, 602.2, 4120.3, 588.6, 4157.8, 603.5, 4195.7, 600.6, 4239.6, 586.3, 4281.9, 597.3, 4316.9, 595.4, 4358.4, 596, 4396.8, 594.4, 4426, 593.5, 4463.6, 602.8, 4505.6, 605.5, 4537.1, 595.1, 4574, 598, 4611.3, 596, 4644.7, 591.1, 4681.6, 593.2, 4719.3, 587.6, 4756.2, 579.6, 4799.5, 568.9, 4830.4, 568.9, 4860.2, 553, 4890.2, 551, 4937.3, 548.1, 4969.9, 539.5, 5009, 561, 5048.4, 591.1, 5087.5, 628.7, 5120, 650, 5150, 880, 3810, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Hive mid"]
+script = ExtResource("e3")
+kit = ExtResource("e7")
+only = Array[StringName]([&"wax-pillar", &"comb-wall"])
+seed = 6
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Ember mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.4314, 0.2157, 0.2588, 1)
+polygon = PackedVector2Array(5120, 650, 5150.3, 641.6, 5193.4, 634.7, 5231.9, 612.2, 5274.5, 602, 5306.2, 585.3, 5370.1, 577.7, 5397.3, 584.9, 5437.2, 586.2, 5469.2, 571, 5512.2, 579.5, 5560.6, 582.8, 5603.8, 576.4, 5641.4, 567.4, 5672.9, 562, 5710.4, 565.1, 5746.3, 555.2, 5780.5, 546.5, 5819.9, 547.7, 5854.4, 547.6, 5884.2, 530.2, 5917.8, 544.2, 5961.7, 535.2, 6001.3, 537.8, 6041.8, 538.2, 6078.7, 561.9, 6111, 556.5, 6139.8, 555.6, 6167.3, 555.4, 6216.3, 521.4, 6246, 498.3, 6276.1, 507.6, 6308.5, 539.7, 6330.3, 581.8, 6359.3, 611.4, 6383.3, 637.7, 6400, 650, 6430, 880, 5090, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Ember mid"]
+script = ExtResource("e3")
+kit = ExtResource("e8")
+only = Array[StringName]([&"glass-spire", &"burnt-tree", &"basalt-columns"])
+seed = 7
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Kite mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.6314, 0.5804, 0.7765, 1)
+polygon = PackedVector2Array(6400, 650, 6428.8, 643.5, 6466.7, 655.8, 6508.9, 650.8, 6550.5, 642.6, 6590.4, 635.8, 6652.8, 633.3, 6678.9, 632.7, 6701.9, 633.3, 6740.6, 641.8, 6775.3, 659.6, 6806.1, 671.3, 6843.1, 680.2, 6888, 672.1, 6922.3, 684.1, 6951, 680.3, 6986.2, 678.9, 7027.5, 671.6, 7056.8, 648.4, 7098, 644.5, 7128.7, 641.6, 7169.8, 624.1, 7196.5, 629.4, 7237.8, 632.5, 7278.5, 634.7, 7313.4, 639.8, 7355.9, 663.3, 7391.1, 675.1, 7423.9, 687.4, 7451.6, 682.6, 7497, 681.7, 7525.4, 692.2, 7574.4, 682.3, 7606.1, 670.7, 7646.3, 665.4, 7680, 650, 7710, 880, 6370, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Kite mid"]
+script = ExtResource("e3")
+kit = ExtResource("e9")
+only = Array[StringName]([&"balloon-tree", &"kite-leaf", &"feather-fern"])
+seed = 8
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Trench mid" type="Polygon2D" parent="Layers/-300"]
+color = Color(0.1451, 0.1686, 0.4392, 1)
+polygon = PackedVector2Array(7680, 650, 7710.5, 624, 7752.1, 603.4, 7792.5, 576.8, 7832.6, 557.9, 7872.8, 573.4, 7926.1, 573.7, 7956.7, 569.8, 7998, 560.7, 8030.5, 556.6, 8070.3, 562.3, 8113.8, 552.2, 8161.4, 553.1, 8198.4, 552.3, 8238.1, 550.1, 8271.5, 563, 8306.3, 549.9, 8337.6, 557.4, 8373.5, 552.4, 8415, 559.8, 8444.1, 550.8, 8477.9, 548, 8517.4, 541.4, 8550.3, 537.1, 8588.6, 539.3, 8624, 531.9, 8663.6, 534.8, 8694.8, 535, 8725, 530.2, 8767.8, 532.2, 8803.2, 538.5, 8844.7, 548.8, 8879.2, 571.8, 8914.9, 588.2, 8936, 583, 8960, 596.8, 9360, 596.8, 9360, 880, 7650, 880)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/-300/Trench mid"]
+script = ExtResource("e3")
+kit = ExtResource("e10")
+only = Array[StringName]([&"lamp-kelp", &"glass-sponge", &"neon-fan", &"lure"])
+seed = 9
+density = 1.1
+bit_scale = 1.1
+crust = false
+
+[node name="Trench wanderers" type="Node2D" parent="Layers/-300"]
+position = Vector2(7760, 640)
+script = ExtResource("e11")
+width = 1120.0
+kinds = Array[int]([3, 1])
+count = 3
+seed = 3
+height = 300.0
+speed = 12.0
+color = Color(0.102, 0.1647, 0.4706, 1)
+eyes = Color(0.3529, 1, 0.8784, 1)
+
+[node name="-100" type="Node2D" parent="Layers"]
+z_index = -197
+script = ExtResource("e1")
+
+[node name="Kite clouds" type="Node2D" parent="Layers/-100"]
+position = Vector2(6340, 470)
+script = ExtResource("e12")
+size = Vector2(1400, 300)
+color = Color(1, 1, 1, 1)
+amount = 0.95
+wisps = 520.0
+drift = Vector2(18, 0)
+fade = Vector4(200, 160, 170, 1)
+
+[node name="0 play" type="Node2D" parent="Layers"]
+z_index = -60
+script = ExtResource("e1")
+true_depth = true
+
+[node name="Caps ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.4157, 0.2275, 0.4314, 1)
+polygon = PackedVector2Array(0, 600, 25.1, 597, 57.1, 591.8, 92.6, 581.2, 135.3, 577, 170.4, 566.7, 203.4, 575.3, 235.5, 571.2, 273.5, 576.9, 303.9, 581.4, 342, 588.4, 374, 600.2, 409.9, 610.2, 441.1, 622.9, 477.7, 628.7, 518.5, 641.9, 550.7, 645, 584.6, 641.3, 619.9, 648.2, 660.7, 643.3, 693.5, 640.2, 729.6, 641.1, 758.2, 641.5, 799, 631.7, 831.3, 622.1, 865.6, 607.4, 895.4, 601.2, 931.8, 591.9, 966.3, 588.8, 996.7, 585.4, 1031.8, 592.6, 1065, 601.3, 1101.7, 596.1, 1140.2, 598.7, 1180.7, 606.4, 1221.6, 617.5, 1255.5, 619.7, 1280, 620, 1266.8, 652, 1282.7, 684, 1276.7, 716, 1293.3, 748, 1280, 780, -60, 780, -60, 600)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Caps ground"]
+script = ExtResource("e3")
+kit = ExtResource("e4")
+seed = 13
+density = 0.8
+
+[node name="Caps cap" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.8471, 0.2039, 0.3725, 1)
+polygon = PackedVector2Array(500, 360, 512.3, 338.1, 532.9, 312.1, 558.3, 289.2, 586.7, 276.5, 615.4, 256.5, 646.6, 243.4, 678.7, 231.8, 707.3, 232.7, 740.1, 227.6, 771.2, 220.4, 800, 223.8, 830.9, 227.8, 866.6, 228.3, 899.8, 243.2, 931.5, 252.4, 959.9, 266.7, 996.6, 299.1, 1024.3, 324.7, 1041.6, 350.6, 1001.5, 374.8, 979.3, 373.5, 953.5, 375.7, 921.5, 376.6, 891.3, 376.3, 854, 382.6, 821, 383.2, 789.3, 382.8, 762, 382.6, 722.4, 383.5, 685.7, 384.8, 648.2, 388.8, 614.1, 387, 586.4, 382.5, 558.2, 381.8, 518.6, 372.9)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Caps cap"]
+script = ExtResource("e3")
+kit = ExtResource("e4")
+only = Array[StringName]([&"cap-drips", &"spore-threads", &"button-caps", &"gill-moss", &"thread-grass", &"slime-fingers", &"cap-family", &"peeper-cap"])
+seed = 5
+bit_scale = 0.85
+
+[node name="Caps low cap" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.4784, 0.2706, 0.8157, 1)
+polygon = PackedVector2Array(110, 300, 134.9, 275.7, 171.2, 248.5, 198.7, 237.5, 227, 226.8, 261.8, 226.2, 293.1, 226, 322.8, 236.1, 350.2, 250.6, 383.1, 273.2, 399.1, 303.3, 378.6, 309.3, 331.2, 315.1, 304.3, 316.8, 269.9, 324, 236.9, 319.3, 208.1, 324.2, 179.2, 323.7, 135.8, 311.5)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Caps low cap"]
+script = ExtResource("e3")
+kit = ExtResource("e4")
+only = Array[StringName]([&"cap-drips", &"spore-threads", &"thread-grass", &"button-caps"])
+seed = 6
+bit_scale = 0.7
+
+[node name="Canyon ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.7608, 0.3137, 0.1843, 1)
+polygon = PackedVector2Array(1280, 620, 1303.9, 612.5, 1343.2, 597.3, 1381.7, 583.6, 1421.5, 560.1, 1452.1, 529.1, 1480.6, 495.9, 1513, 459.7, 1541.5, 437.3, 1586.8, 412, 1632.5, 427.4, 1649.1, 451.1, 1659.5, 486.1, 1678, 524.2, 1702.3, 558.7, 1726.9, 584.4, 1760, 601.5, 1798.9, 610.1, 1839.2, 619.8, 1875.2, 622.7, 1919.4, 630.6, 1961.4, 634.6, 2003.9, 643.8, 2041.3, 642.6, 2082.7, 638.3, 2119.4, 627.9, 2161.2, 615.7, 2202.1, 613.9, 2234.3, 601.9, 2270.3, 594.5, 2309.5, 587.3, 2341.3, 578.7, 2381.1, 584.9, 2418.9, 581, 2460.9, 587.8, 2499.6, 592.1, 2535.8, 597.7, 2560, 600, 2560.3, 636, 2563.1, 672, 2553.7, 708, 2573.8, 744, 2560, 780, 1280, 780, 1293.3, 748, 1276.7, 716, 1282.7, 684, 1266.8, 652)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Canyon ground"]
+script = ExtResource("e3")
+kit = ExtResource("e5")
+seed = 14
+density = 0.8
+
+[node name="Canyon arch" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.8471, 0.3843, 0.2275, 1)
+polygon = PackedVector2Array(1920, 300, 1939.3, 280.1, 1969, 256.3, 2001.9, 233.2, 2041.7, 217.4, 2072, 202.9, 2105, 195.8, 2139, 189.3, 2174.7, 193.3, 2211.3, 192.5, 2245, 190.6, 2277.3, 199.9, 2312.4, 210.1, 2344.2, 214.5, 2370.4, 231.4, 2400.7, 247.9, 2428, 272.7, 2450.7, 303.8, 2460.2, 318.4, 2411.6, 345.6, 2385.6, 334.4, 2353.7, 308.6, 2320.4, 289.4, 2291, 278.3, 2263.8, 267.5, 2229.6, 265.8, 2199.1, 262.3, 2167.2, 262, 2135.1, 265.6, 2099.6, 273.1, 2070.5, 283.2, 2035.3, 308.1, 2005.6, 331.9, 1981.6, 341.8, 1942.6, 324.1)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Canyon arch"]
+script = ExtResource("e3")
+kit = ExtResource("e5")
+only = Array[StringName]([&"ledge-roots", &"mud-pots", &"sun-grass", &"barrel-plant", &"pebbles", &"stone-rose", &"sword-leaves", &"trumpet-flowers", &"hoodoo-small"])
+seed = 5
+density = 1.1
+bit_scale = 0.85
+
+[node name="Salt ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.7843, 0.3843, 0.5608, 1)
+polygon = PackedVector2Array(2560, 600, 2588.6, 594.1, 2622, 599.4, 2663.7, 587.5, 2700.8, 588.5, 2751.3, 589.2, 2792.3, 598.2, 2830, 621.8, 2860.9, 644.2, 2879, 685.5, 2910.3, 697.7, 2949.2, 698, 2998, 704.8, 3042.2, 708.7, 3082.9, 708.1, 3122.4, 708.9, 3160.2, 711.8, 3199.1, 708.8, 3241.5, 706.4, 3277, 706.9, 3314.7, 697.4, 3337.7, 694.3, 3357.7, 640.3, 3385.2, 622.3, 3418.8, 612.4, 3462.1, 598.1, 3496.1, 591.8, 3537.7, 582.8, 3581.6, 573.5, 3620.9, 570.3, 3661.6, 576.6, 3702.2, 577.7, 3739.5, 589.3, 3799.8, 593.6, 3840, 600, 3825.7, 636, 3826.8, 672, 3837, 708, 3827.4, 744, 3840, 780, 2560, 780, 2573.8, 744, 2553.7, 708, 2563.1, 672, 2560.3, 636)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Salt ground"]
+script = ExtResource("e3")
+kit = ExtResource("e6")
+seed = 15
+density = 0.8
+
+[node name="Salt slab" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.9098, 0.6275, 0.7373, 1)
+polygon = PackedVector2Array(2980, 350, 3002.7, 338.9, 3037.1, 327.9, 3075.8, 318, 3121.7, 312.4, 3151.6, 303.9, 3184.6, 301.2, 3218.7, 297.5, 3254.4, 302.7, 3290.8, 301.5, 3321.2, 297.5, 3362.7, 305.5, 3405.9, 314.7, 3440.6, 317.6, 3460.4, 331.4, 3420, 367.4, 3395.9, 371.5, 3367.3, 381.2, 3331.4, 379.3, 3296.8, 383.6, 3261.5, 387.8, 3230.3, 386.2, 3198.9, 388.5, 3164.9, 389.4, 3136.1, 388.4, 3103.8, 392.9, 3079.1, 390.3, 3036.9, 377.3, 3005, 359.6)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Salt slab"]
+script = ExtResource("e3")
+kit = ExtResource("e6")
+only = Array[StringName]([&"salt-icicles", &"salt-crust-curl", &"salt-needles", &"brine-flies", &"mint-pads", &"pink-reeds", &"salt-cubes", &"plume-bird"])
+seed = 5
+density = 1.1
+bit_scale = 0.85
+
+[node name="Salt pool" type="Node2D" parent="Layers/0 play"]
+position = Vector2(2863, 646)
+z_index = 122
+script = ExtResource("e13")
+right = 494.0
+depth = 70.0
+surface_color = Color(1, 0.6039, 0.7843, 1)
+deep_color = Color(0.8471, 0.2471, 0.5412, 1)
+deep_at = 56.0
+clear = 0.3
+clear_deep = 0.15
+
+[node name="Hive ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.4784, 0.2471, 0.102, 1)
+polygon = PackedVector2Array(3840, 600, 3869.6, 600.3, 3908.5, 585.2, 3952.3, 581.8, 3998.2, 573.5, 4038.5, 574.4, 4076.2, 576.1, 4112, 576.5, 4151.5, 585.7, 4185.7, 595.6, 4219.3, 595.6, 4266.2, 609.5, 4311, 619.4, 4352.9, 627.3, 4381.3, 638.7, 4396.4, 695.6, 4421.9, 695.9, 4459.5, 705.2, 4501, 703.4, 4540.7, 700.8, 4578.6, 702.3, 4624.6, 700.2, 4659.9, 696.3, 4687.7, 691.8, 4706.4, 639.2, 4728.3, 617.9, 4759.8, 601.8, 4801.4, 590.5, 4834.2, 576, 4877.3, 572.3, 4920.1, 560.3, 4960.2, 564.2, 5004.2, 568.4, 5048.3, 577.9, 5089, 582.4, 5120, 590, 5134.7, 628, 5121.5, 666, 5109.7, 704, 5134.9, 742, 5120, 780, 3840, 780, 3827.4, 744, 3837, 708, 3826.8, 672, 3825.7, 636)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Hive ground"]
+script = ExtResource("e3")
+kit = ExtResource("e7")
+seed = 16
+density = 0.6
+
+[node name="Hive roof" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.3765, 0.1922, 0.102, 1)
+polygon = PackedVector2Array(3840, -60, 3844.5, -34.2, 3854.2, 0.8, 3862.1, 40.6, 3877.8, 70.2, 3908.4, 96.3, 3939.7, 107.6, 3978.4, 127.7, 4021.4, 123.6, 4062.4, 132.1, 4101.1, 113.8, 4138.5, 92.2, 4180.2, 88.8, 4213.8, 102.9, 4246.7, 127, 4283.6, 153.2, 4320.1, 162, 4358.1, 158.7, 4397.2, 140.6, 4441.6, 137.4, 4482.4, 127.9, 4514.1, 126.8, 4551, 136.3, 4591.8, 154.3, 4628.7, 164.9, 4663.2, 174.9, 4694.1, 156.4, 4734.7, 141.1, 4768.6, 120.4, 4797, 111.8, 4839.2, 108.3, 4872.7, 118.3, 4916.9, 133.1, 4947.3, 126.4, 4983.2, 113.8, 5024, 99.2, 5054.7, 82.4, 5077.8, 63.2, 5098.9, 21.3, 5110.3, -28.1, 5120, -60)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Hive roof"]
+script = ExtResource("e3")
+kit = ExtResource("e7")
+seed = 8
+density = 0.55
+
+[node name="Hive comb" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.6588, 0.3373, 0.1098, 1)
+polygon = PackedVector2Array(4440, 360, 4460, 348.3, 4490.8, 336.3, 4524, 326.3, 4561.7, 322.4, 4595.1, 317, 4630.1, 320.4, 4664.6, 324.7, 4698.9, 338.4, 4737.4, 346.5, 4775, 352.9, 4803.8, 368.7, 4820.9, 382.8, 4812.6, 394.5, 4780.4, 417.5, 4740, 427.4, 4712.1, 431.8, 4680.6, 441.2, 4643.7, 438.5, 4611.1, 441.1, 4581.5, 442.8, 4540, 436.3, 4507.1, 430.2, 4478.6, 418.4, 4455, 385.1)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Hive comb"]
+script = ExtResource("e3")
+kit = ExtResource("e7")
+only = Array[StringName]([&"comb-lump", &"brood-comb", &"honey-drip", &"honey-curtain", &"wax-hairs", &"blue-mould", &"cocoon-row", &"nectar-pods", &"wax-stalagmites"])
+seed = 5
+density = 0.8
+bit_scale = 0.8
+
+[node name="Hive pool" type="Node2D" parent="Layers/0 play"]
+position = Vector2(4386, 648)
+z_index = 122
+script = ExtResource("e13")
+right = 318.0
+depth = 60.0
+surface_color = Color(1, 0.8471, 0.2353, 1)
+deep_color = Color(0.9098, 0.4706, 0.0549, 1)
+deep_at = 56.0
+clear = 0.3
+clear_deep = 0.15
+
+[node name="Ember ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.2392, 0.1725, 0.2902, 1)
+polygon = PackedVector2Array(5120, 590, 5150.3, 588.2, 5189.7, 582.5, 5236.1, 570.6, 5278, 562.6, 5315.1, 550.2, 5353.6, 536.4, 5386.6, 526.2, 5422.4, 516.2, 5453.9, 533.6, 5488.9, 545.6, 5516.8, 572.2, 5537.9, 592.6, 5550.8, 621.5, 5545.7, 661.4, 5556.2, 690.7, 5590.7, 708.4, 5632.6, 710.5, 5677.8, 702, 5717.6, 709.7, 5758.3, 711.7, 5795.1, 701, 5821.2, 698.2, 5827, 649.9, 5834.3, 596.4, 5858.9, 583.4, 5892.6, 561.7, 5925.4, 556.4, 5961.3, 540.3, 5992.6, 531.9, 6027.8, 524.6, 6065.4, 518.1, 6101.5, 519, 6134.4, 530.7, 6167.5, 536.9, 6204, 554.5, 6241.9, 567.5, 6272.6, 577.9, 6310, 594.3, 6346.3, 612.5, 6375.6, 626.6, 6400, 630, 6412.8, 660, 6391.1, 690, 6409.9, 720, 6393.6, 750, 6400, 780, 5120, 780, 5134.9, 742, 5109.7, 704, 5121.5, 666, 5134.7, 628)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Ember ground"]
+script = ExtResource("e3")
+kit = ExtResource("e8")
+seed = 17
+density = 0.8
+
+[node name="Ember bridge" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.2902, 0.2039, 0.3451, 1)
+polygon = PackedVector2Array(5500, 300, 5523.2, 287.8, 5558.3, 275.1, 5597.2, 263.7, 5641.7, 257.4, 5669, 249.3, 5697.9, 247.5, 5727.4, 245, 5758.9, 251.4, 5792, 251.1, 5821.2, 247.5, 5855.4, 253.8, 5895, 259.7, 5931.4, 258.8, 5960.3, 269.6, 5980, 272.4, 5959.9, 316.7, 5938.7, 324, 5906.3, 317.2, 5872.4, 315.4, 5835.8, 314.1, 5800, 309.3, 5767.4, 310.8, 5731.8, 312.6, 5700.9, 314.1, 5666.3, 322.6, 5639.1, 325.3, 5599.9, 330.8, 5568.7, 336.6, 5539.7, 337.6)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Ember bridge"]
+script = ExtResource("e3")
+kit = ExtResource("e8")
+only = Array[StringName]([&"lava-teeth", &"lava-tongue", &"glass-shards", &"slag", &"flame-weed", &"sulphur-crust", &"heat-worms", &"rope-lava", &"ash-fern"])
+seed = 5
+density = 1.1
+bit_scale = 0.85
+
+[node name="Ember pool" type="Node2D" parent="Layers/0 play"]
+position = Vector2(5547, 636)
+z_index = 122
+script = ExtResource("e13")
+right = 284.0
+depth = 72.0
+surface_color = Color(1, 0.8235, 0.2353, 1)
+deep_color = Color(1, 0.2471, 0.07059, 1)
+deep_at = 56.0
+clear = 0.3
+clear_deep = 0.15
+
+[node name="Kite ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.5412, 0.4353, 0.6824, 1)
+polygon = PackedVector2Array(6400, 630, 6439.4, 636.1, 6491.7, 637.1, 6533.7, 663.1, 6567.7, 694.5, 6586.9, 721.7, 6629.6, 752.9, 6655.4, 757.9, 6692.6, 758.6, 6730.9, 761, 6772.8, 756.9, 6813.8, 759.7, 6856, 764.6, 6900.7, 756, 6936.8, 759.5, 6972.5, 757.2, 7012.3, 756.4, 7051.6, 760.8, 7088, 764.1, 7125.5, 756.6, 7166.3, 756.3, 7199.6, 758.6, 7239.6, 756.9, 7280.3, 756.2, 7317.9, 758.9, 7357, 749.8, 7392.7, 754.7, 7424.8, 746.6, 7449.9, 737.2, 7487.3, 715.7, 7501.2, 681.6, 7518, 641.8, 7533.8, 612.3, 7542.7, 570.2, 7558.5, 533.1, 7566.5, 494.8, 7580.1, 455.6, 7589.8, 418, 7601.4, 380.6, 7612.8, 342.6, 7621, 312.5, 7629, 278.7, 7639.6, 253.1, 7664.2, 210, 7680, 190, 7682.3, 308, 7682.5, 426, 7678.6, 544, 7684.6, 662, 7680, 780, 6400, 780, 6393.6, 750, 6409.9, 720, 6391.1, 690, 6412.8, 660)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Kite ground"]
+script = ExtResource("e3")
+kit = ExtResource("e9")
+seed = 18
+density = 0.8
+
+[node name="Kite isle 1" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.6039, 0.4784, 0.7216, 1)
+polygon = PackedVector2Array(6520, 430, 6550.8, 410, 6599.6, 392.2, 6627.5, 389.1, 6664.2, 388.7, 6698.1, 382.2, 6730.1, 383.2, 6762.7, 384.8, 6798.2, 396.5, 6831.4, 402.9, 6851.2, 407.5, 6851.7, 439.5, 6830.9, 472.8, 6809.3, 485.2, 6779.3, 507.3, 6750, 517.4, 6709.9, 533, 6671.7, 542.9, 6643.2, 527.3, 6617.6, 510.6, 6591.5, 492.8, 6563.4, 467.8, 6538.2, 445.4)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Kite isle 1"]
+script = ExtResource("e3")
+kit = ExtResource("e9")
+seed = 5
+bit_scale = 0.85
+
+[node name="Kite isle 2" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.5412, 0.4353, 0.6824, 1)
+polygon = PackedVector2Array(6960, 560, 6984.9, 551.7, 7021.2, 539.3, 7061, 528.4, 7090.5, 520.5, 7129.9, 519.6, 7166.4, 515, 7199.9, 518, 7237.1, 524.9, 7273.7, 528.7, 7308.1, 542.9, 7331.1, 547.3, 7330.6, 575.5, 7300.5, 607, 7269.1, 633.5, 7233.3, 648.3, 7201.9, 668, 7159.2, 677.8, 7120.2, 671.4, 7085.5, 661.3, 7051.9, 643.2, 7021.6, 618.4, 6983.2, 584.2)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Kite isle 2"]
+script = ExtResource("e3")
+kit = ExtResource("e9")
+seed = 6
+bit_scale = 0.9
+
+[node name="Kite isle 3" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.6431, 0.5255, 0.7529, 1)
+polygon = PackedVector2Array(7040, 250, 7065.6, 243.9, 7099.9, 227.4, 7138, 221.3, 7173, 218.4, 7209.5, 216.2, 7246, 216, 7280.9, 214.3, 7321.3, 221.6, 7356.5, 229.1, 7381.2, 238.1, 7351.2, 291.5, 7325.5, 305.5, 7289.9, 325.6, 7261.2, 334.6, 7218.4, 340.4, 7180.5, 338.3, 7151.1, 331.1, 7116.2, 317, 7089.4, 303.5, 7061, 272.6)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Kite isle 3"]
+script = ExtResource("e3")
+kit = ExtResource("e9")
+seed = 7
+bit_scale = 0.75
+
+[node name="Kite low cloud" type="Node2D" parent="Layers/0 play"]
+position = Vector2(6480, 610)
+z_index = 125
+script = ExtResource("e12")
+size = Vector2(1080, 160)
+color = Color(1, 1, 1, 1)
+amount = 0.85
+wisps = 360.0
+drift = Vector2(-22, 0)
+fade = Vector4(200, 160, 90, 1)
+
+[node name="Trench ground" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.1569, 0.1333, 0.3686, 1)
+polygon = PackedVector2Array(7680, 190, 7741.2, 205, 7748.7, 248, 7751.8, 302.8, 7758, 335.6, 7759.8, 384.5, 7764.7, 434.5, 7771.6, 465.7, 7776.8, 508.5, 7786.8, 537.1, 7802.2, 567.2, 7829.7, 593.6, 7874.1, 608.6, 7919.3, 613.3, 7950.5, 615.1, 7988.6, 607.6, 8026.1, 598.2, 8063.1, 600.6, 8100.3, 603.2, 8138.6, 606.9, 8171.7, 617, 8205, 629.8, 8242.2, 638.8, 8274, 642.1, 8309.8, 637.5, 8350.6, 641.8, 8384.9, 634.7, 8419.3, 632.8, 8466.2, 609.4, 8501, 588.1, 8541.4, 579.4, 8574.6, 568, 8606.5, 557.5, 8643.2, 554.8, 8678.2, 564.6, 8714.2, 571.4, 8751.3, 582.4, 8787.1, 594.2, 8819.2, 599.7, 8857.7, 596.1, 8896.5, 598.2, 8935, 597.7, 8960, 590, 9020, 590, 9020, 780, 7680, 780, 7684.6, 662, 7678.6, 544, 7682.5, 426, 7682.3, 308)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Trench ground"]
+script = ExtResource("e3")
+kit = ExtResource("e10")
+seed = 19
+density = 0.65
+
+[node name="Trench ledge" type="Polygon2D" parent="Layers/0 play"]
+color = Color(0.2275, 0.2039, 0.502, 1)
+polygon = PackedVector2Array(8200, 400, 8219.6, 386.9, 8249.6, 372.9, 8282.6, 360.1, 8321.7, 352.4, 8350.8, 342.5, 8382.2, 339.2, 8414.2, 335.7, 8447.5, 341.9, 8481.3, 342.5, 8520.4, 342.9, 8558, 355.1, 8594.8, 367.3, 8621.5, 371.7, 8640.4, 421.4, 8618.1, 421.5, 8584.3, 421.7, 8547.8, 427.6, 8510.2, 423.4, 8478.7, 426.4, 8445.3, 429, 8411.1, 426.7, 8380.4, 429.4, 8339, 438.3, 8304.2, 448.2, 8268.2, 456, 8227.2, 429.3)
+script = ExtResource("e2")
+solid = true
+outlined = true
+
+[node name="Edge" type="Node2D" parent="Layers/0 play/Trench ledge"]
+script = ExtResource("e3")
+kit = ExtResource("e10")
+only = Array[StringName]([&"hang-lamp", &"spark-coral", &"neon-fan", &"arm-nest", &"plume-worms", &"light-dots", &"lure", &"jaw-trap", &"stare-pearl"])
+seed = 5
+density = 0.9
+bit_scale = 0.85
+
+[node name="Trench sea" type="Node2D" parent="Layers/0 play"]
+position = Vector2(7750, 150)
+z_index = 122
+script = ExtResource("e13")
+right = 1270.0
+depth = 650.0
+surface_color = Color(0.6039, 0.7216, 1, 1)
+deep_color = Color(0.4157, 0.3843, 0.9098, 1)
+deep_at = 620.0
+clear = 0.96
+clear_deep = 0.94
+
+[node name="200" type="Node2D" parent="Layers"]
+z_index = 200
+script = ExtResource("e1")
+
+[node name="Caps front" type="Polygon2D" parent="Layers/200"]
+color = Color(0.2392, 0.1255, 0.2941, 1)
+polygon = PackedVector2Array(1110, 760, 1133.7, 747, 1163.6, 720.5, 1200.1, 705, 1240.1, 694, 1281.2, 691.5, 1328, 694, 1363, 709.1, 1406.5, 723.8, 1445.8, 751.1, 1470, 760, 1290, 810)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/200/Caps front"]
+script = ExtResource("e3")
+kit = ExtResource("e4")
+only = Array[StringName]([&"cap-family", &"thread-grass", &"button-caps"])
+seed = 2
+density = 1.3
+bit_scale = 1.2
+crust = false
+
+[node name="Canyon front" type="Polygon2D" parent="Layers/200"]
+color = Color(0.4784, 0.1765, 0.1882, 1)
+polygon = PackedVector2Array(2390, 760, 2410.2, 747.9, 2445.3, 720.4, 2480, 705.5, 2519.4, 698.9, 2559.3, 686, 2607.7, 693.3, 2645.4, 701.6, 2685.6, 728.5, 2722.3, 750.8, 2750, 760, 2570, 810)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/200/Canyon front"]
+script = ExtResource("e3")
+kit = ExtResource("e5")
+only = Array[StringName]([&"sun-grass", &"pebbles", &"sword-leaves"])
+seed = 3
+density = 1.3
+bit_scale = 1.2
+crust = false
+
+[node name="Salt front" type="Polygon2D" parent="Layers/200"]
+color = Color(0.6, 0.2784, 0.451, 1)
+polygon = PackedVector2Array(3670, 760, 3694.3, 748.9, 3721.8, 718.7, 3761.7, 708.4, 3799.5, 694.1, 3841.9, 691.7, 3886.4, 690.6, 3923.8, 705.5, 3967, 731.2, 4006, 746.8, 4030, 760, 3850, 810)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/200/Salt front"]
+script = ExtResource("e3")
+kit = ExtResource("e6")
+only = Array[StringName]([&"pink-reeds", &"salt-needles", &"mint-pads"])
+seed = 4
+density = 1.3
+bit_scale = 1.2
+crust = false
+
+[node name="Hive front" type="Polygon2D" parent="Layers/200"]
+color = Color(0.2902, 0.1294, 0.05882, 1)
+polygon = PackedVector2Array(4950, 760, 4970.7, 744.9, 5003.3, 723.9, 5040.6, 701.7, 5076.2, 699.4, 5120.1, 688, 5168.5, 693.7, 5205.8, 706.3, 5246.6, 722.8, 5284.4, 750, 5310, 760, 5130, 810)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/200/Hive front"]
+script = ExtResource("e3")
+kit = ExtResource("e7")
+only = Array[StringName]([&"wax-stalagmites", &"comb-lump", &"wax-hairs"])
+seed = 5
+density = 1.3
+bit_scale = 1.2
+crust = false
+
+[node name="Ember front" type="Polygon2D" parent="Layers/200"]
+color = Color(0.1569, 0.09412, 0.1804, 1)
+polygon = PackedVector2Array(6230, 760, 6250.7, 740.5, 6283.5, 719.4, 6317.8, 705, 6360.8, 699, 6402.7, 687.9, 6446.2, 691.8, 6482.5, 702.6, 6524.4, 730.5, 6565.3, 749.4, 6590, 760, 6410, 810)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/200/Ember front"]
+script = ExtResource("e3")
+kit = ExtResource("e8")
+only = Array[StringName]([&"glass-shards", &"flame-weed", &"ash-fern"])
+seed = 6
+density = 1.3
+bit_scale = 1.2
+crust = false
+
+[node name="Trench front" type="Polygon2D" parent="Layers/200"]
+color = Color(0.07451, 0.06667, 0.2078, 1)
+polygon = PackedVector2Array(8840, 760, 8872.4, 737, 8914.9, 703.6, 8944.7, 697.6, 8982.6, 693.3, 9019.4, 696.7, 9050.6, 709.6, 9087.7, 725.4, 9118.3, 748.1, 9140, 760, 8990, 810)
+script = ExtResource("e2")
+
+[node name="Edge" type="Node2D" parent="Layers/200/Trench front"]
+script = ExtResource("e3")
+kit = ExtResource("e10")
+only = Array[StringName]([&"tube-stand", &"spark-coral"])
+seed = 8
+density = 1.3
+bit_scale = 1.2
+crust = false
+
+[node name="600" type="Node2D" parent="Layers"]
+z_index = 201
+script = ExtResource("e1")
+
+[node name="Pieces" type="Node2D" parent="."]
+
+[node name="Caps spores" type="Node2D" parent="Pieces"]
+script = ExtResource("e15")
+effect = ExtResource("e14")
+hit_solids = false
+
+[node name="From" type="Polygon2D" parent="Pieces/Caps spores"]
+color = Color(1, 1, 1, 0.1)
+polygon = PackedVector2Array(80, 300, 1200, 300, 1200, 600, 80, 600)
+
+[node name="Hive dust" type="Node2D" parent="Pieces"]
+script = ExtResource("e15")
+effect = ExtResource("e14")
+hit_solids = false
+
+[node name="From" type="Polygon2D" parent="Pieces/Hive dust"]
+color = Color(1, 1, 1, 0.1)
+polygon = PackedVector2Array(3940, 200, 5040, 200, 5040, 560, 3940, 560)
+
+[node name="Ember embers" type="Node2D" parent="Pieces"]
+script = ExtResource("e15")
+effect = ExtResource("e16")
+hit_solids = false
+
+[node name="From" type="Polygon2D" parent="Pieces/Ember embers"]
+color = Color(1, 1, 1, 0.1)
+polygon = PackedVector2Array(5220, 600, 6320, 600, 6320, 690, 5220, 690)
+
+[node name="Trench bubbles" type="Node2D" parent="Pieces"]
+script = ExtResource("e15")
+effect = ExtResource("e17")
+hit_solids = false
+
+[node name="From" type="Polygon2D" parent="Pieces/Trench bubbles"]
+color = Color(1, 1, 1, 0.1)
+polygon = PackedVector2Array(7880, 560, 8880, 560, 8880, 600, 7880, 600)
+
+[node name="Entrance_start" type="Node2D" parent="Pieces"]
+position = Vector2(640, 460)
+script = ExtResource("e18")
+
+[node name="Caps air" type="Node2D" parent="Pieces"]
+position = Vector2(0, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_caps")
+
+[node name="Canyon air" type="Node2D" parent="Pieces"]
+position = Vector2(1280, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_canyon")
+
+[node name="Salt air" type="Node2D" parent="Pieces"]
+position = Vector2(2560, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_salt")
+
+[node name="Hive air" type="Node2D" parent="Pieces"]
+position = Vector2(3840, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_hive")
+
+[node name="Ember air" type="Node2D" parent="Pieces"]
+position = Vector2(5120, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_ember")
+
+[node name="Kite air" type="Node2D" parent="Pieces"]
+position = Vector2(6400, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_kite")
+
+[node name="Trench air" type="Node2D" parent="Pieces"]
+position = Vector2(7680, 0)
+script = ExtResource("e20")
+size = Vector2(1280, 720)
+atmosphere = SubResource("air_trench")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Play" parent="." instance=ExtResource("e24")]
+
+[node name="Test" type="Node" parent="."]
+script = ExtResource("e25")
+kit_ids = PackedStringArray("caps", "canyon", "salt", "hive", "ember", "kite", "trench")

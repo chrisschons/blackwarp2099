@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/hive/comb-wall.tres" id="comb-wall"]
+[ext_resource type="Resource" path="res://content/scenery/hive/comb-lump.tres" id="comb-lump"]
+[ext_resource type="Resource" path="res://content/scenery/hive/brood-comb.tres" id="brood-comb"]
+[ext_resource type="Resource" path="res://content/scenery/hive/wax-pillar.tres" id="wax-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/hive/honey-drip.tres" id="honey-drip"]
+[ext_resource type="Resource" path="res://content/scenery/hive/honey-curtain.tres" id="honey-curtain"]
+[ext_resource type="Resource" path="res://content/scenery/hive/wax-stalagmites.tres" id="wax-stalagmites"]
+[ext_resource type="Resource" path="res://content/scenery/hive/honey-pool.tres" id="honey-pool"]
+[ext_resource type="Resource" path="res://content/scenery/hive/cocoon.tres" id="cocoon"]
+[ext_resource type="Resource" path="res://content/scenery/hive/cocoon-row.tres" id="cocoon-row"]
+[ext_resource type="Resource" path="res://content/scenery/hive/blue-mould.tres" id="blue-mould"]
+[ext_resource type="Resource" path="res://content/scenery/hive/nectar-pods.tres" id="nectar-pods"]
+[ext_resource type="Resource" path="res://content/scenery/hive/shed-wings.tres" id="shed-wings"]
+[ext_resource type="Resource" path="res://content/scenery/hive/guard-eye.tres" id="guard-eye"]
+[ext_resource type="Resource" path="res://content/scenery/hive/wax-hairs.tres" id="wax-hairs"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Honey Dark"
+note = "A cave that is somebody's hive: walls of wax, honey that glows, and young ones asleep in their cells. Try not to wake them."
+bits = Array[ExtResource("2_d")]([ExtResource("comb-wall"), ExtResource("comb-lump"), ExtResource("brood-comb"), ExtResource("wax-pillar"), ExtResource("honey-drip"), ExtResource("honey-curtain"), ExtResource("wax-stalagmites"), ExtResource("honey-pool"), ExtResource("cocoon"), ExtResource("cocoon-row"), ExtResource("blue-mould"), ExtResource("nectar-pods"), ExtResource("shed-wings"), ExtResource("guard-eye"), ExtResource("wax-hairs")])
+crust = 20.0
+crust_color = Color(1, 0.7098, 0.1804, 1)

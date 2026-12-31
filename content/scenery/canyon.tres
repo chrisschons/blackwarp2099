@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/hoodoo.tres" id="hoodoo"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/hoodoo-small.tres" id="hoodoo-small"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/column-plant.tres" id="column-plant"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/barrel-plant.tres" id="barrel-plant"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/sword-leaves.tres" id="sword-leaves"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/opal-log.tres" id="opal-log"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/stone-rose.tres" id="stone-rose"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/red-chunk.tres" id="red-chunk"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/pebbles.tres" id="pebbles"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/ledge-roots.tres" id="ledge-roots"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/mud-pots.tres" id="mud-pots"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/sail-back.tres" id="sail-back"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/trumpet-flowers.tres" id="trumpet-flowers"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/sun-grass.tres" id="sun-grass"]
+[ext_resource type="Resource" path="res://content/scenery/canyon/shed-shell.tres" id="shed-shell"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Painted Canyon"
+note = "Desert of striped stone: hoodoos, ribbed succulents and trees turned to opal, in the hottest colours on the map."
+bits = Array[ExtResource("2_d")]([ExtResource("hoodoo"), ExtResource("hoodoo-small"), ExtResource("column-plant"), ExtResource("barrel-plant"), ExtResource("sword-leaves"), ExtResource("opal-log"), ExtResource("stone-rose"), ExtResource("red-chunk"), ExtResource("pebbles"), ExtResource("ledge-roots"), ExtResource("mud-pots"), ExtResource("sail-back"), ExtResource("trumpet-flowers"), ExtResource("sun-grass"), ExtResource("shed-shell")])
+crust = 16.0
+crust_color = Color(1, 0.7569, 0.3529, 1)

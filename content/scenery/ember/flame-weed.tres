@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Flame weed"
+note = "Looks like fire, is a plant. Mostly."
+size = Vector2(80, 100)
+every = 190.0
+behind = 0.3
+in_front = 0.06
+sway = 0.8
+shape = 34
+color = Color(1, 0.4157, 0.1176, 1)
+color_2 = Color(1, 0.8471, 0.2902, 1)
+count = 5
+curl = 0.6
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Bubble coral"
+note = "A heap of clear bubbles, each with a rainbow."
+size = Vector2(160, 110)
+on_wall = true
+on_ceiling = true
+every = 260.0
+behind = 0.3
+shape = 3
+color = Color(0.5412, 0.9412, 0.8784, 1)
+color_2 = Color(0.7843, 0.6588, 1, 1)
+count = 7
+curl = 0.0
+extra = 1

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Salt tower"
+note = "A leaning pillar of salt, ringed where the water used to be."
+size = Vector2(120, 300)
+grows = 1
+every = 520.0
+lean = 5.0
+behind = 0.8
+shape = 38
+color = Color(1, 1, 1, 1)
+color_2 = Color(1, 0.5608, 0.7529, 1)
+count = 10
+curl = 0.4
+extra = 0

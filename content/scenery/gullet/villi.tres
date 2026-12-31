@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Fingers"
+note = "Soft pink fingers, waving you further in."
+size = Vector2(120, 110)
+on_wall = true
+on_ceiling = true
+every = 150.0
+behind = 0.4
+in_front = 0.06
+sway = 0.8
+shape = 17
+color = Color(1, 0.4784, 0.6588, 1)
+color_2 = Color(1, 0.6902, 0.7843, 1)
+count = 6
+curl = 0.5
+extra = 2

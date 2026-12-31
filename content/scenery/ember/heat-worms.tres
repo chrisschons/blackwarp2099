@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Vent worms"
+note = "Teal worms that live in the steam: the only cool colour here."
+size = Vector2(90, 110)
+on_wall = true
+every = 400.0
+behind = 0.4
+sway = 0.4
+shape = 33
+color = Color(0.1843, 0.8471, 0.7529, 1)
+color_2 = Color(0.7843, 1, 0.9412, 1)
+count = 4
+curl = 0.25
+extra = 1

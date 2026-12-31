@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/storm/bolt-tree.tres" id="bolt-tree"]
+[ext_resource type="Resource" path="res://content/scenery/storm/bolt-sprig.tres" id="bolt-sprig"]
+[ext_resource type="Resource" path="res://content/scenery/storm/copper-tree.tres" id="copper-tree"]
+[ext_resource type="Resource" path="res://content/scenery/storm/coil-plant.tres" id="coil-plant"]
+[ext_resource type="Resource" path="res://content/scenery/storm/static-grass.tres" id="static-grass"]
+[ext_resource type="Resource" path="res://content/scenery/storm/spark-pods.tres" id="spark-pods"]
+[ext_resource type="Resource" path="res://content/scenery/storm/glass-puddle.tres" id="glass-puddle"]
+[ext_resource type="Resource" path="res://content/scenery/storm/split-rock.tres" id="split-rock"]
+[ext_resource type="Resource" path="res://content/scenery/storm/thunder-drum.tres" id="thunder-drum"]
+[ext_resource type="Resource" path="res://content/scenery/storm/magnet-stones.tres" id="magnet-stones"]
+[ext_resource type="Resource" path="res://content/scenery/storm/filings.tres" id="filings"]
+[ext_resource type="Resource" path="res://content/scenery/storm/hanging-sparks.tres" id="hanging-sparks"]
+[ext_resource type="Resource" path="res://content/scenery/storm/storm-plume.tres" id="storm-plume"]
+[ext_resource type="Resource" path="res://content/scenery/storm/mast.tres" id="mast"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Storm Comb"
+note = "Flats where the lightning never stops: glass where it struck, copper trees that call it down, hair standing on end."
+bits = Array[ExtResource("2_d")]([ExtResource("bolt-tree"), ExtResource("bolt-sprig"), ExtResource("copper-tree"), ExtResource("coil-plant"), ExtResource("static-grass"), ExtResource("spark-pods"), ExtResource("glass-puddle"), ExtResource("split-rock"), ExtResource("thunder-drum"), ExtResource("magnet-stones"), ExtResource("filings"), ExtResource("hanging-sparks"), ExtResource("storm-plume"), ExtResource("mast")])
+crust = 14.0
+crust_color = Color(0.3725, 0.3098, 0.8471, 1)

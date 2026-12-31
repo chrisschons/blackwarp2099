@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hanging sparks"
+note = "Strings with a light creeping down each one."
+size = Vector2(80, 180)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 170.0
+sink = 0.02
+lean = 0.0
+behind = 0.3
+sway = 0.6
+shape = 4
+color = Color(0.5412, 0.9412, 1, 1)
+color_2 = Color(0.4157, 0.3098, 0.9098, 1)
+count = 4
+curl = 0.3
+extra = 2

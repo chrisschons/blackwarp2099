@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Dry roots"
+note = "Bleached roots hanging from a ledge."
+size = Vector2(110, 130)
+grows = 2
+on_floor = false
+on_wall = true
+on_ceiling = true
+every = 260.0
+lean = 2.0
+behind = 0.4
+sway = 0.15
+shape = 5
+color = Color(0.9098, 0.7686, 0.6039, 1)
+color_2 = Color(0.6588, 0.4392, 0.2902, 1)
+count = 5
+curl = 0.3
+extra = 0

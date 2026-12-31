@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Trumpet flowers"
+note = "Purple trumpets that open all at once after rain."
+size = Vector2(90, 90)
+every = 300.0
+behind = 0.3
+sway = 0.3
+shape = 17
+color = Color(0.6902, 0.3098, 0.8784, 1)
+color_2 = Color(1, 0.4784, 0.8157, 1)
+count = 5
+curl = 0.4
+extra = 0

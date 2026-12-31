@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/giant-bloom.tres" id="giant-bloom"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/star-bloom.tres" id="star-bloom"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/biter.tres" id="biter"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/daisy-clump.tres" id="daisy-clump"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/tongue-lily.tres" id="tongue-lily"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/bell-tower.tres" id="bell-tower"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/broad-leaves.tres" id="broad-leaves"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/petal-drift.tres" id="petal-drift"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/hang-blossom.tres" id="hang-blossom"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/upside-bloom.tres" id="upside-bloom"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/pollen-pods.tres" id="pollen-pods"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/hedge.tres" id="hedge"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/curl-tendrils.tres" id="curl-tendrils"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/peacock-plant.tres" id="peacock-plant"]
+[ext_resource type="Resource" path="res://content/scenery/bloom/riot-grass.tres" id="riot-grass"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Riot"
+note = "No flowers for another 170 million years, officially. Here they started early, got enormous, and grew teeth."
+bits = Array[ExtResource("2_d")]([ExtResource("giant-bloom"), ExtResource("star-bloom"), ExtResource("biter"), ExtResource("daisy-clump"), ExtResource("tongue-lily"), ExtResource("bell-tower"), ExtResource("broad-leaves"), ExtResource("petal-drift"), ExtResource("hang-blossom"), ExtResource("upside-bloom"), ExtResource("pollen-pods"), ExtResource("hedge"), ExtResource("curl-tendrils"), ExtResource("peacock-plant"), ExtResource("riot-grass")])
+crust = 28.0
+crust_color = Color(0.3098, 0.8784, 0.4157, 1)

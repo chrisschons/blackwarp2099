@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Skin fold"
+note = "Loose hide hanging in folds under an edge."
+size = Vector2(170, 100)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 190.0
+sink = 0.05
+lean = 0.0
+behind = 0.2
+sway = 0.1
+shape = 24
+color = Color(0.9098, 0.4392, 0.3529, 1)
+color_2 = Color(0.7216, 0.2824, 0.4157, 1)
+count = 7
+curl = 0.1
+extra = 0

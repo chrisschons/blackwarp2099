@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Tongue lily"
+note = "A lily with a long pink tongue hanging out."
+size = Vector2(110, 170)
+on_wall = true
+every = 330.0
+behind = 0.3
+sway = 0.5
+shape = 33
+color = Color(1, 0.4784, 0.7843, 1)
+color_2 = Color(1, 0.8784, 0.9412, 1)
+count = 2
+curl = 0.3
+extra = 0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Fire eggs"
+note = "A clutch of eggs with embers inside."
+size = Vector2(100, 60)
+every = 440.0
+behind = 0.1
+shape = 3
+color = Color(1, 0.5412, 0.1804, 1)
+color_2 = Color(0.7843, 0.2353, 0.1804, 1)
+count = 5
+curl = 0.0
+extra = 1

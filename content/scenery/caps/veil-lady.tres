@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Net skirt"
+note = "A stalk in a lace skirt that hangs to the ground."
+size = Vector2(120, 180)
+grows = 1
+every = 480.0
+behind = 0.4
+sway = 0.2
+shape = 27
+color = Color(1, 0.4353, 0.7098, 1)
+color_2 = Color(1, 0.8784, 0.5412, 1)
+count = 7
+curl = 0.0
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Wart"
+note = "A knobbly wart with three hairs."
+size = Vector2(110, 80)
+on_wall = true
+every = 330.0
+sink = 0.15
+behind = 0.1
+shape = 3
+color = Color(0.8784, 0.3765, 0.4784, 1)
+color_2 = Color(0.6588, 0.2471, 0.4157, 1)
+count = 3
+curl = 0.0
+extra = 1

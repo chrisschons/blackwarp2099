@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Steam reeds"
+note = "Hollow reeds that whistle when it blows."
+size = Vector2(100, 190)
+grows = 1
+every = 260.0
+behind = 0.6
+sway = 0.4
+shape = 17
+color = Color(0.2471, 0.7843, 0.4784, 1)
+color_2 = Color(0.5412, 0.8784, 0.3529, 1)
+count = 6
+curl = 0.2
+extra = 0

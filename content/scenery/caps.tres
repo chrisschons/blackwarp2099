@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/caps/house-cap.tres" id="house-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/tall-cap.tres" id="tall-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/cap-family.tres" id="cap-family"]
+[ext_resource type="Resource" path="res://content/scenery/caps/button-caps.tres" id="button-caps"]
+[ext_resource type="Resource" path="res://content/scenery/caps/shelf-stack.tres" id="shelf-stack"]
+[ext_resource type="Resource" path="res://content/scenery/caps/coral-fungus.tres" id="coral-fungus"]
+[ext_resource type="Resource" path="res://content/scenery/caps/puffballs.tres" id="puffballs"]
+[ext_resource type="Resource" path="res://content/scenery/caps/veil-lady.tres" id="veil-lady"]
+[ext_resource type="Resource" path="res://content/scenery/caps/ink-cap.tres" id="ink-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/slime-fingers.tres" id="slime-fingers"]
+[ext_resource type="Resource" path="res://content/scenery/caps/gill-moss.tres" id="gill-moss"]
+[ext_resource type="Resource" path="res://content/scenery/caps/spore-threads.tres" id="spore-threads"]
+[ext_resource type="Resource" path="res://content/scenery/caps/cap-drips.tres" id="cap-drips"]
+[ext_resource type="Resource" path="res://content/scenery/caps/peeper-cap.tres" id="peeper-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/thread-grass.tres" id="thread-grass"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Cap Country"
+note = "Mushroom country at dusk: caps as big as houses in every wrong colour, spores in the air, and rings where something danced."
+bits = Array[ExtResource("2_d")]([ExtResource("house-cap"), ExtResource("tall-cap"), ExtResource("cap-family"), ExtResource("button-caps"), ExtResource("shelf-stack"), ExtResource("coral-fungus"), ExtResource("puffballs"), ExtResource("veil-lady"), ExtResource("ink-cap"), ExtResource("slime-fingers"), ExtResource("gill-moss"), ExtResource("spore-threads"), ExtResource("cap-drips"), ExtResource("peeper-cap"), ExtResource("thread-grass")])
+crust = 24.0
+crust_color = Color(1, 0.5608, 0.3529, 1)

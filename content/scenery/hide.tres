@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/hide/back-spike.tres" id="back-spike"]
+[ext_resource type="Resource" path="res://content/scenery/hide/long-hair.tres" id="long-hair"]
+[ext_resource type="Resource" path="res://content/scenery/hide/short-fur.tres" id="short-fur"]
+[ext_resource type="Resource" path="res://content/scenery/hide/quills.tres" id="quills"]
+[ext_resource type="Resource" path="res://content/scenery/hide/scale-patch.tres" id="scale-patch"]
+[ext_resource type="Resource" path="res://content/scenery/hide/wart.tres" id="wart"]
+[ext_resource type="Resource" path="res://content/scenery/hide/tick.tres" id="tick"]
+[ext_resource type="Resource" path="res://content/scenery/hide/barnacles.tres" id="barnacles"]
+[ext_resource type="Resource" path="res://content/scenery/hide/back-eye.tres" id="back-eye"]
+[ext_resource type="Resource" path="res://content/scenery/hide/skin-fold.tres" id="skin-fold"]
+[ext_resource type="Resource" path="res://content/scenery/hide/belly-hair.tres" id="belly-hair"]
+[ext_resource type="Resource" path="res://content/scenery/hide/horn.tres" id="horn"]
+[ext_resource type="Resource" path="res://content/scenery/hide/breath-hole.tres" id="breath-hole"]
+[ext_resource type="Resource" path="res://content/scenery/hide/passenger-tree.tres" id="passenger-tree"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Sleeper's Back"
+note = "This hill is breathing. Fur, scales, warts and the gardens that grow on something too big to notice you."
+bits = Array[ExtResource("2_d")]([ExtResource("back-spike"), ExtResource("long-hair"), ExtResource("short-fur"), ExtResource("quills"), ExtResource("scale-patch"), ExtResource("wart"), ExtResource("tick"), ExtResource("barnacles"), ExtResource("back-eye"), ExtResource("skin-fold"), ExtResource("belly-hair"), ExtResource("horn"), ExtResource("breath-hole"), ExtResource("passenger-tree")])
+crust = 30.0
+crust_color = Color(1, 0.6039, 0.3529, 1)

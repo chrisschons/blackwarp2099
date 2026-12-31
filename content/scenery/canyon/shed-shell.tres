@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Scorpion husk"
+note = "The empty shell of something with too many legs, tail up."
+size = Vector2(150, 130)
+every = 820.0
+sink = 0.05
+behind = 0.2
+shape = 33
+color = Color(0.7843, 0.251, 0.5412, 1)
+color_2 = Color(1, 0.8157, 0.5412, 1)
+count = 1
+curl = 0.45
+extra = 0

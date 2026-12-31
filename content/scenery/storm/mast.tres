@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Old mast"
+note = "A post somebody put up to catch it. Alien, by the marks."
+size = Vector2(90, 360)
+grows = 1
+every = 820.0
+behind = 0.8
+shape = 19
+color = Color(0.4157, 0.3725, 0.6275, 1)
+color_2 = Color(0.3529, 1, 0.8784, 1)
+count = 1
+curl = 0.1
+extra = 3

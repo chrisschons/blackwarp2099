@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Iron fur"
+note = "Iron dust standing up in spikes."
+size = Vector2(70, 50)
+on_wall = true
+on_ceiling = true
+every = 150.0
+sink = 0.05
+behind = 0.2
+shape = 0
+color = Color(0.251, 0.2196, 0.4157, 1)
+color_2 = Color(0.4157, 0.3765, 0.6275, 1)
+count = 12
+curl = 0.1
+extra = 0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Glow mat"
+note = "A skin of small lights on the mud."
+size = Vector2(140, 24)
+every = 210.0
+sink = 0.0
+behind = 0.0
+shape = 22
+color = Color(0.1647, 0.2471, 0.6039, 1)
+color_2 = Color(0.3529, 1, 0.8784, 1)
+count = 12
+curl = 0.0
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Sea pen"
+note = "A feather growing out of the sand, violet and gold."
+size = Vector2(130, 240)
+grows = 1
+every = 310.0
+behind = 0.5
+sway = 0.7
+shape = 29
+color = Color(0.5412, 0.3529, 1, 1)
+color_2 = Color(1, 0.8471, 0.2902, 1)
+count = 3
+curl = 0.3
+extra = 1

@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Scenery bits along terrain edges (areas/scenery/, SceneryEdge), snow drifts and the swamp's wanderers.
 
 const SCENE: String = "res://tools/scenery_test/scenery_test.tscn"
+const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn"]
 ## A block 400 × 200: floor on top, walls, ceiling underneath.
 const BLOCK: PackedVector2Array = [Vector2(0, 0), Vector2(400, 0), Vector2(400, 200), Vector2(0, 200)]
 
@@ -15,8 +16,9 @@ func _bit(name: String, every: float = 40.0) -> SceneryBitDef:
 
 func _kits() -> Array[SceneryKit]:
 	var out: Array[SceneryKit] = []
-	for id: String in SceneryTest.KITS:
-		out.append(load(SceneryBitDef.CONTENT + id + ".tres"))
+	for f: String in DirAccess.get_files_at(SceneryBitDef.CONTENT):
+		if f.ends_with(".tres"):
+			out.append(load(SceneryBitDef.CONTENT + f))
 	return out
 
 
@@ -84,7 +86,7 @@ func test_no_picture_yet_means_none_found() -> void:
 
 
 func test_every_kit_has_its_bits() -> void:
-	assert_int(_kits().size()).is_equal(7)
+	assert_int(_kits().size()).is_equal(21)
 	for k: SceneryKit in _kits():
 		assert_int(k.bits.size()).is_between(10, 20)
 		for d: SceneryBitDef in k.bits:
@@ -133,7 +135,8 @@ func test_wanderers_turn_at_the_ends() -> void:
 func test_the_scene_grows_and_a_blast_digs_the_snow_and_whips_the_bits() -> void:
 	var scene: Area = auto_free((load(SCENE) as PackedScene).instantiate())
 	add_child(scene)
-	assert_int(SceneryTest.biome_at(1300.0)).is_equal(1)
+	assert_int(SceneryTest.biome_at(1300.0, 7)).is_equal(1)
+	assert_int(SceneryTest.biome_at(99999.0, 7)).is_equal(6)
 	assert_vector(scene.size).is_equal(Vector2(8960, 720))
 	var edges: Array[Node] = scene.find_children("*", "SceneryEdge")
 	assert_int(edges.size()).is_greater(20)
@@ -146,3 +149,24 @@ func test_the_scene_grows_and_a_blast_digs_the_snow_and_whips_the_bits() -> void
 	assert_float(drift.snow[25]).is_less(before)
 	var ground: SceneryEdge = scene.get_node("Layers/0 play/Snow ground/Edge")
 	assert_bool(ground.bits.any(func(b: SceneryBit) -> bool: return absf(b._speed) > 0.5)).is_true()
+
+
+func test_the_other_two_scenes_grow_their_own_seven_and_you_land_in_open_air() -> void:
+	var seen: Dictionary = {}
+	for path: String in MORE:
+		var scene: Area = (load(path) as PackedScene).instantiate()
+		add_child(scene)
+		var test: SceneryTest = scene.get_node("Test")
+		assert_int(test.kits.size()).is_equal(7)
+		for id: String in test.kit_ids:
+			assert_bool(seen.has(id)).is_false()
+			seen[id] = true
+			assert_object(scene.get_node_or_null("Layers/0 play/%s ground/Edge" % id.capitalize())).is_not_null()
+		for e: SceneryEdge in test.edges():
+			assert_int(e.bits.size()).override_failure_message("%s grew nothing" % e.get_path()).is_greater(0)
+		for i: int in 7:
+			var at: Vector2 = test.open_spot(Vector2((i + 0.5) * SceneryTest.SLICE.x, 330.0))
+			for n: Node in scene.find_children("*", "AreaShape"):
+				if (n as AreaShape).solid:
+					assert_bool(Geometry2D.is_point_in_polygon((n as AreaShape).to_local(at), (n as AreaShape).polygon)).is_false()
+		scene.free()

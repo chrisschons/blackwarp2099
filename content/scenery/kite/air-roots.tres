@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Air roots"
+note = "Long roots under the island, feeling for a ground that isn't there."
+size = Vector2(150, 260)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 260.0
+lean = 3.0
+behind = 0.5
+sway = 0.4
+shape = 5
+color = Color(0.7216, 0.5412, 0.4157, 1)
+color_2 = Color(0.5412, 0.3529, 0.3529, 1)
+count = 6
+curl = 0.3
+extra = 0

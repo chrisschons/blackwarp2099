@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Mud nest"
+note = "A tall mud nest with a single huge egg."
+size = Vector2(110, 120)
+grows = 1
+every = 560.0
+behind = 0.3
+shape = 38
+color = Color(0.7882, 0.5412, 0.6588, 1)
+color_2 = Color(1, 0.9647, 0.9176, 1)
+count = 4
+curl = 0.0
+extra = 1

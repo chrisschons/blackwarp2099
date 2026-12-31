@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great comb"
+note = "A slab of honeycomb taller than you, some cells full and glowing."
+size = Vector2(240, 300)
+on_ceiling = true
+every = 420.0
+sink = 0.06
+lean = 5.0
+behind = 0.9
+shape = 26
+color = Color(0.9098, 0.5412, 0.1176, 1)
+color_2 = Color(1, 0.8471, 0.2902, 1)
+count = 30
+curl = 0.0
+extra = 1

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Sulphur crust"
+note = "Yellow crystals round a vent."
+size = Vector2(90, 60)
+on_wall = true
+every = 280.0
+behind = 0.2
+shape = 16
+color = Color(1, 0.9098, 0.2353, 1)
+color_2 = Color(1, 0.9804, 0.7529, 1)
+count = 4
+curl = 0.4
+extra = 1

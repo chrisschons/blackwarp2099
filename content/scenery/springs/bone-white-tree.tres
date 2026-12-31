@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Bleached tree"
+note = "A tree that stood too near and turned to white stone."
+size = Vector2(200, 340)
+grows = 1
+every = 640.0
+lean = 6.0
+behind = 1.0
+shape = 18
+color = Color(1, 0.9569, 0.902, 1)
+color_2 = Color(0.8471, 0.6588, 0.5647, 1)
+count = 5
+curl = 0.4
+extra = 0

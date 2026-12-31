@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Jaw trap"
+note = "Somebody's mouth, open, in the mud, being patient."
+size = Vector2(170, 110)
+every = 620.0
+sink = 0.15
+lean = 4.0
+behind = 0.1
+shape = 32
+color = Color(0.3529, 0.2471, 0.7216, 1)
+color_2 = Color(1, 0.3098, 0.5412, 1)
+count = 1
+curl = 0.0
+extra = 2

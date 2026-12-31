@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Opal log"
+note = "A tree turned to stone, its broken end full of colour."
+size = Vector2(160, 130)
+every = 560.0
+sink = 0.25
+lean = 20.0
+behind = 0.2
+shape = 25
+color = Color(0.6902, 0.3451, 0.2353, 1)
+color_2 = Color(0.3529, 1, 0.8784, 1)
+count = 1
+curl = 0.0
+extra = 2

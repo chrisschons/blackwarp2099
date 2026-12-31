@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Curling crust"
+note = "Plates of crust curling up at the edges as they dry."
+size = Vector2(130, 40)
+every = 200.0
+sink = 0.0
+behind = 0.0
+shape = 22
+color = Color(1, 1, 1, 1)
+color_2 = Color(1, 0.7608, 0.8627, 1)
+count = 5
+curl = 0.0
+extra = 0

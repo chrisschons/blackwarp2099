@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Row of teeth"
+note = "Teeth, this far down. Why?"
+size = Vector2(170, 110)
+on_ceiling = true
+every = 300.0
+sink = 0.12
+lean = 3.0
+behind = 0.4
+shape = 9
+color = Color(1, 0.9569, 0.8784, 1)
+color_2 = Color(1, 1, 1, 1)
+count = 5
+curl = 0.0
+extra = 1

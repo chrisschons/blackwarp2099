@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Spore threads"
+note = "Threads hanging under a cap, a bead of spores on each."
+size = Vector2(80, 170)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 170.0
+sink = 0.02
+lean = 0.0
+behind = 0.4
+sway = 0.7
+shape = 4
+color = Color(1, 0.7529, 0.2902, 1)
+color_2 = Color(0.6275, 0.2745, 0.4784, 1)
+count = 6
+curl = 0.2
+extra = 2

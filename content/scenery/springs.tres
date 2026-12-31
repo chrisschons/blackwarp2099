@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/springs/great-terrace.tres" id="great-terrace"]
+[ext_resource type="Resource" path="res://content/scenery/springs/small-terrace.tres" id="small-terrace"]
+[ext_resource type="Resource" path="res://content/scenery/springs/geyser-cone.tres" id="geyser-cone"]
+[ext_resource type="Resource" path="res://content/scenery/springs/rainbow-mat.tres" id="rainbow-mat"]
+[ext_resource type="Resource" path="res://content/scenery/springs/mud-bubbles.tres" id="mud-bubbles"]
+[ext_resource type="Resource" path="res://content/scenery/springs/sulphur-spikes.tres" id="sulphur-spikes"]
+[ext_resource type="Resource" path="res://content/scenery/springs/steam-reeds.tres" id="steam-reeds"]
+[ext_resource type="Resource" path="res://content/scenery/springs/boil-lily.tres" id="boil-lily"]
+[ext_resource type="Resource" path="res://content/scenery/springs/mineral-drips.tres" id="mineral-drips"]
+[ext_resource type="Resource" path="res://content/scenery/springs/slime-curtain.tres" id="slime-curtain"]
+[ext_resource type="Resource" path="res://content/scenery/springs/steam-fern.tres" id="steam-fern"]
+[ext_resource type="Resource" path="res://content/scenery/springs/bone-white-tree.tres" id="bone-white-tree"]
+[ext_resource type="Resource" path="res://content/scenery/springs/kettle-frogs.tres" id="kettle-frogs"]
+[ext_resource type="Resource" path="res://content/scenery/springs/ring-stones.tres" id="ring-stones"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Rainbow Boil"
+note = "Hot springs: terraces in rings of colour, mud that pops, and steam. The colours are alive, and they like it hot."
+bits = Array[ExtResource("2_d")]([ExtResource("great-terrace"), ExtResource("small-terrace"), ExtResource("geyser-cone"), ExtResource("rainbow-mat"), ExtResource("mud-bubbles"), ExtResource("sulphur-spikes"), ExtResource("steam-reeds"), ExtResource("boil-lily"), ExtResource("mineral-drips"), ExtResource("slime-curtain"), ExtResource("steam-fern"), ExtResource("bone-white-tree"), ExtResource("kettle-frogs"), ExtResource("ring-stones")])
+crust = 18.0
+crust_color = Color(1, 0.6039, 0.1804, 1)

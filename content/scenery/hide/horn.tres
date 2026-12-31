@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Horn"
+note = "One of many, ridged and curled."
+size = Vector2(140, 220)
+every = 480.0
+sink = 0.08
+behind = 0.6
+shape = 33
+color = Color(1, 0.8784, 0.6902, 1)
+color_2 = Color(0.7843, 0.6039, 0.4157, 1)
+count = 1
+curl = 0.22
+extra = 0

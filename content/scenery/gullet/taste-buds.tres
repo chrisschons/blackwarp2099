@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Taste buds"
+note = "Round purple bumps, close together."
+size = Vector2(130, 40)
+every = 220.0
+sink = 0.0
+behind = 0.0
+shape = 22
+color = Color(0.6902, 0.3098, 0.8157, 1)
+color_2 = Color(1, 0.6275, 0.9412, 1)
+count = 12
+curl = 0.0
+extra = 0

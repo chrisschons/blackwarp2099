@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Column plant"
+note = "A tall ribbed succulent with arms and a flower on each."
+size = Vector2(190, 330)
+grows = 1
+every = 480.0
+lean = 4.0
+behind = 0.7
+sway = 0.05
+shape = 37
+color = Color(0.1216, 0.6588, 0.5412, 1)
+color_2 = Color(0.6588, 0.9412, 0.7529, 1)
+count = 4
+curl = 0.2
+extra = 1

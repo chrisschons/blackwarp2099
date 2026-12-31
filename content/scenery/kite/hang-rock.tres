@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Loose stones"
+note = "Stones that hang under the island and don't fall."
+size = Vector2(90, 110)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 260.0
+lean = 6.0
+behind = 0.3
+shape = 7
+color = Color(0.8157, 0.7529, 0.8784, 1)
+color_2 = Color(0.5608, 0.502, 0.6902, 1)
+count = 2
+curl = 0.0
+extra = 0

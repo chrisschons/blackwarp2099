@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Acid dishes"
+note = "Folds with acid standing in them."
+size = Vector2(190, 90)
+grows = 1
+every = 400.0
+lean = 0.0
+behind = 0.2
+shape = 35
+color = Color(0.9098, 0.3137, 0.5412, 1)
+color_2 = Color(0.7216, 0.9412, 0.2353, 1)
+count = 3
+curl = 0.0
+extra = 0

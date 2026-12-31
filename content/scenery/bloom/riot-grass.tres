@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Bright grass"
+note = "Two greens, thick."
+size = Vector2(66, 70)
+every = 100.0
+clump = 3
+behind = 0.4
+in_front = 0.12
+sway = 1.0
+shape = 0
+color = Color(0.3529, 0.9412, 0.4784, 1)
+color_2 = Color(0.1843, 0.7216, 0.4157, 1)
+count = 7
+curl = 0.5
+extra = 0

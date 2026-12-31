@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/villi.tres" id="villi"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/uvula.tres" id="uvula"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/teeth-row.tres" id="teeth-row"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/fold-arch.tres" id="fold-arch"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/acid-blister.tres" id="acid-blister"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/acid-dish.tres" id="acid-dish"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/mucus.tres" id="mucus"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/vein-tree.tres" id="vein-tree"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/polyps.tres" id="polyps"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/flap.tres" id="flap"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/worms.tres" id="worms"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/swallowed-skull.tres" id="swallowed-skull"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/swallowed-hull.tres" id="swallowed-hull"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/taste-buds.tres" id="taste-buds"]
+[ext_resource type="Resource" path="res://content/scenery/gullet/inner-eye.tres" id="inner-eye"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Gullet"
+note = "A cave with a pulse. The walls are wet, the floor swallows, and lunch from last century is still here."
+bits = Array[ExtResource("2_d")]([ExtResource("villi"), ExtResource("uvula"), ExtResource("teeth-row"), ExtResource("fold-arch"), ExtResource("acid-blister"), ExtResource("acid-dish"), ExtResource("mucus"), ExtResource("vein-tree"), ExtResource("polyps"), ExtResource("flap"), ExtResource("worms"), ExtResource("swallowed-skull"), ExtResource("swallowed-hull"), ExtResource("taste-buds"), ExtResource("inner-eye")])
+crust = 22.0
+crust_color = Color(1, 0.4353, 0.6039, 1)

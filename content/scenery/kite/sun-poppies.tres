@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Sun poppies"
+note = "Small, red, thousands of them."
+size = Vector2(60, 70)
+every = 140.0
+clump = 3
+behind = 0.3
+in_front = 0.08
+sway = 0.9
+shape = 28
+color = Color(1, 0.3098, 0.2902, 1)
+color_2 = Color(1, 0.8784, 0.5412, 1)
+count = 5
+curl = 0.2
+extra = 0
