@@ -127,6 +127,22 @@ func test_steep_snow_slides_without_getting_lost() -> void:
 	assert_float(sum).is_equal_approx(540.0, 0.5)
 
 
+func test_ploughing_and_blasts_pile_snow_only_a_little_above_the_drift() -> void:
+	for way: float in [1.0, -1.0, 0.0]:
+		var drift: SnowDrift = auto_free(SnowDrift.new())
+		drift.depth = 90.0
+		add_child(drift)
+		for k: int in 40:
+			var x: float = 200.0 + way * k * 4.0
+			var out: float = SnowDrift.cut(drift.ground, drift.snow, Vector2(x, -40), 26.0)
+			drift.heap(x, 32.0, way, out * drift.pile)
+			SnowDrift.slide(drift.ground, drift.snow, drift.steepest)
+		var over: float = 0.0
+		for i: int in drift.snow.size():
+			over = maxf(over, drift.snow[i] - drift.rest[i])
+		assert_float(over).is_between(1.0, 90.0 * drift.pile_high + 6.0)
+
+
 func test_wanderers_turn_at_the_ends() -> void:
 	assert_vector(Wanderers.wander(2.0, -1.0, 5.0, 100.0)).is_equal(Vector2(3, 1))
 	assert_vector(Wanderers.wander(98.0, 1.0, 5.0, 100.0)).is_equal(Vector2(97, -1))

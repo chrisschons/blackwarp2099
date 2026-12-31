@@ -10,6 +10,8 @@ extends Node2D
 ## Room between its columns (px).
 const STEP: float = 6.0
 const TICK: float = 1.0 / 60.0
+## How many columns wide a bank of pushed snow is.
+const BANK: int = 12
 
 @export_range(40, 4000, 10, "suffix:px") var width: float = 400.0:
 	set(v):
@@ -29,6 +31,8 @@ const TICK: float = 1.0 / 60.0
 @export_range(0.1, 3, 0.05) var steepest: float = 0.95
 ## How much of what you push aside piles up next to the trench (the rest flies off).
 @export_range(0, 1, 0.05) var pile: float = 0.55
+## How far above its own shape it can pile up (share of `depth`); what doesn't fit flies off.
+@export_range(0, 1, 0.01) var pile_high: float = 0.12
 ## How fast it fills up again (px per second), and how long after the last hit that starts.
 @export_range(0, 60, 0.5, "suffix:px/s") var refill: float = 9.0
 @export_range(0, 60, 0.5, "suffix:s") var refill_after: float = 3.5
@@ -115,15 +119,16 @@ static func cut(under: PackedFloat32Array, deep: PackedFloat32Array, c: Vector2,
 	return out
 
 
-## Piles `amount` up beside `x`, `way` (-1, 1) of it, or both sides (0).
+## Piles `amount` up beside `x`, `way` (-1, 1) of it, or both sides (0): a low, wide bank, thinner further out.
 func heap(x: float, reach: float, way: float, amount: float) -> void:
 	var sides: Array = [signf(way)] if way != 0.0 else [-1.0, 1.0]
 	for s: float in sides:
 		var at: int = roundi((x + s * reach) / STEP)
-		for j: int in 5:
+		for j: int in BANK:
 			var i: int = at + int(s) * j
 			if i > 0 and i < snow.size() - 1:
-				snow[i] = minf(snow[i] + amount / sides.size() / 5.0, rest[i] + depth * 0.7)
+				var more: float = amount / sides.size() * 2.0 * (BANK - j) / (BANK * (BANK + 1))
+				snow[i] = maxf(snow[i], minf(snow[i] + more, rest[i] + depth * pile_high))
 
 
 ## One pass of sliding: neighbours steeper than `steep` even out. Returns whether anything moved.

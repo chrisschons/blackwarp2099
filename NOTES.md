@@ -3566,3 +3566,9 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **`salt_flats` has a horizon now**, on the edge of the far ground (`GroundBackground2`), so its sky colours, low glow and stars all ride it. The sky isn't drawn below a horizon, so the far ground got one more piece at the right end (`GroundBackground4`), where a gap would have shown.
 - `biome_ocean` changes too: with the camera low, its stars stop higher up the screen, and at dusk the first few can be above the picture.
 - **Try:** `salt-flats` at night, fly up and down.
+
+## Snow drifts pile up lower (2026-12-31)
+
+- **Pushed snow** now makes a low, wide bank instead of a tall narrow peak. On the 92 px deep drift it rises 11 px above the drift's own shape, down from 47 when you plough through and 29 after a blast. What doesn't fit flies off.
+- **`pile_high`** on a `SnowDrift` (Feel) sets the limit, as a share of its depth (0.12). The trench, craters, spray, sliding and refilling are as before.
+- **Try:** Biomes 1, the snowy mountain.
