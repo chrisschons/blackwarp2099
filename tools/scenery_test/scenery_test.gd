@@ -1,11 +1,11 @@
 class_name SceneryTest
 extends Node
-## Seven biomes side by side, one screen each, to try out terrain edges built from small scenery bits.
-## Open scenery_test.tscn, scenery_test_2.tscn or scenery_test_3.tscn and press F6. You can't die.
+## Seven biomes side by side, two screens each, to try out terrain edges built from small scenery bits.
+## Open scenery_test.tscn, or _2, _3 or _4 (dungeon interiors), and press F6. You can't die.
 ## N / B: the next or last biome. L: names on every bit (its file name). G: grow them all another way.
 
 const CREAM: Color = Color("#ece4d0")
-const SLICE: Vector2 = Vector2(1280, 720)
+const SLICE: Vector2 = Vector2(2560, 720)
 ## The names stay up this long after you come into a biome.
 const TITLE_TIME: float = 4.0
 
@@ -54,9 +54,10 @@ func _process(delta: float) -> void:
 	_hud.queue_redraw()
 
 
+## To the first of biome `i`'s two screens.
 func go(i: int) -> void:
 	var p: Player = Combat.current.player
-	p.position = open_spot(Vector2((posmod(i, kit_ids.size()) + 0.5) * SLICE.x, 330.0))
+	p.position = open_spot(Vector2((posmod(i, kit_ids.size()) + 0.25) * SLICE.x, 330.0))
 	p.reset_physics_interpolation()
 	get_viewport().get_camera_2d().call(&"snap")
 

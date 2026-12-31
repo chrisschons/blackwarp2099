@@ -3476,3 +3476,16 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - The guitar and drum loop that played while you hold Fast is off (`Tune.music_primary`, Sound group), and so is its tap on each press. Each weapon plays its own shot sound again (`content/sounds/fire_*.tres`), as before MW2. The music no longer dips while you shoot.
 - Heavy's charge and release and the Beast's hit still use the music-based sounds.
 - **What to try:** a few Fast weapons. Are any of the shot sounds too loud or too quiet?
+
+## Scenery scenes: two screens per biome, less clutter (2026-12-31)
+
+**What changed**
+
+- All four scenery scenes (`tools/scenery_test/`): each biome is two screens wide (2560 × 720, was one), so a scene is 17920 wide. The ground, roofs, pools, skies, fog and air are stretched to fit; ledges keep about their size, so most biomes have one screen with a ledge and one more open.
+- About 60% fewer bits per screen: roughly 50, 41, 44 and 33 in scenes 1 to 4 (were 122, 113, 129 and 86). It's the `density` on each Edge, lowest in the biomes that were busiest.
+- Every bit of every kit now shows somewhere in its scene (four never did), and a test checks it.
+- N / B land you on the first of a biome's two screens.
+
+**What to try:** title screen → Biomes 1, 2, 3 and Dungeon Biomes. Still too busy or too bare somewhere: change `density` on that terrain's Edge.
+
+**Next:** Chris says which biomes still need thinning.

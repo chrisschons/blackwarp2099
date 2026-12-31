@@ -135,9 +135,9 @@ func test_wanderers_turn_at_the_ends() -> void:
 func test_the_scene_grows_and_a_blast_digs_the_snow_and_whips_the_bits() -> void:
 	var scene: Area = auto_free((load(SCENE) as PackedScene).instantiate())
 	add_child(scene)
-	assert_int(SceneryTest.biome_at(1300.0, 7)).is_equal(1)
+	assert_int(SceneryTest.biome_at(2600.0, 7)).is_equal(1)
 	assert_int(SceneryTest.biome_at(99999.0, 7)).is_equal(6)
-	assert_vector(scene.size).is_equal(Vector2(8960, 720))
+	assert_vector(scene.size).is_equal(Vector2(17920, 720))
 	var edges: Array[Node] = scene.find_children("*", "SceneryEdge")
 	assert_int(edges.size()).is_greater(20)
 	for e: SceneryEdge in edges:
@@ -165,8 +165,23 @@ func test_the_other_scenes_grow_their_own_seven_and_you_land_in_open_air() -> vo
 		for e: SceneryEdge in test.edges():
 			assert_int(e.bits.size()).override_failure_message("%s grew nothing" % e.get_path()).is_greater(0)
 		for i: int in 7:
-			var at: Vector2 = test.open_spot(Vector2((i + 0.5) * SceneryTest.SLICE.x, 330.0))
+			var at: Vector2 = test.open_spot(Vector2((i + 0.25) * SceneryTest.SLICE.x, 330.0))
 			for n: Node in scene.find_children("*", "AreaShape"):
 				if (n as AreaShape).solid:
 					assert_bool(Geometry2D.is_point_in_polygon((n as AreaShape).to_local(at), (n as AreaShape).polygon)).is_false()
+		scene.free()
+
+
+func test_every_bit_shows_somewhere_in_its_scene() -> void:
+	for path: String in [SCENE] + MORE:
+		var scene: Area = (load(path) as PackedScene).instantiate()
+		add_child(scene)
+		var test: SceneryTest = scene.get_node("Test")
+		var seen: Dictionary = {}
+		for e: SceneryEdge in test.edges():
+			for b: SceneryBit in e.bits:
+				seen[b.def] = true
+		for k: SceneryKit in test.kits:
+			for d: SceneryBitDef in k.bits:
+				assert_bool(seen.has(d)).override_failure_message(d.id() + " grows nowhere").is_true()
 		scene.free()
