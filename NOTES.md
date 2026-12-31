@@ -3544,3 +3544,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 
 - **Go to:** the same buttons as on the right of the title screen, from the same list (`TitleScreen.TESTS`), so a new one there shows up here too. You keep your weapons and relics. A dungeon run stays saved from the start of its dungeon, as when you leave by the title screen, and there you get the starting weapons.
 - **Try:** P, then right to the last column. The friends' builds weren't exported again.
+
+## Planet core 2: smoother tendrils with a broken-up end (2026-12-31)
+
+- **Broken-up end:** the last fifth of each tendril is drawn with the original core's scattered shapes, and the line thins away under them. The End group in the def sets it, as for the original; `line_end_taper` sets how fast the line goes.
+- **Calmer to the connection point:** from the start to the pink blob the billowing is 30% of what it was (`line_back_variation`). Past the blob it eases back to full.
+- **Smooth lines:** the path is rounded off (`path_smooth`, 44 px) and the line gets a point every 5 px along it, not one per shape. The front half starts round over the blob instead of cut square. Solids follow the rounded path, so the anchors sit a little differently than before; two are somewhere else.
+- The original planet core is unchanged (`path_smooth` is 0 there).
+- **Try:** `planet-core-2` in F8. The numbers are in `content/core/ink_tendril_lines.tres`, Path and Lines groups. **Next:** Chris plays it.

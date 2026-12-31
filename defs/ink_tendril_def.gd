@@ -18,6 +18,9 @@ extends Resource
 @export_range(0, 1.6, 0.01) var start_spread: float = 0.3
 ## Passes of a [1, 2, 1] / 4 average over the points (fluid, no corners).
 @export_range(0, 12) var smooth_passes: int = 4
+## Then the whole path rounded off over about this many px (0: not), so bends stay wide enough for
+## the thickness and never kink. The shapes, solids and lines all follow the rounded path.
+@export_range(0, 200, 1, "suffix:px") var path_smooth: float = 0.0
 ## Soft walls (the bench's frame only): keep this far off the top and bottom.
 @export_range(0, 400, 1) var wall_margin: float = 90.0
 
@@ -208,9 +211,15 @@ extends Resource
 @export_range(20, 3000, 10, "suffix:px") var line_wave: float = 420.0
 @export_range(0, 2000, 5, "suffix:px/s") var line_speed: float = 140.0
 @export_range(0, 1, 0.01) var line_lobes: float = 0.35
+## × the billowing before the plane (where the tendril connects to the play layer), easing to all of
+## it over the 0.1 of the length after: calmer and more even from the start to there.
+@export_range(0, 1, 0.01) var line_back_variation: float = 0.3
+## The end breaks up as the stacked shapes do (the End group): from scatter_from on the shapes
+## themselves are drawn, and the line thins away under them over this share of the length.
+@export_range(0.01, 0.3, 0.01) var line_end_taper: float = 0.05
 ## × the shapes' radii (1: the same size as the stacked shapes).
 @export_range(0.2, 3, 0.01) var line_size: float = 1.0
-## Px between the line's points (the shapes are 5–18 px apart; fewer points is cheaper).
-@export_range(2, 80, 1, "suffix:px") var line_step: float = 10.0
+## Px between the line's points along the path (longer shows as straight facets on the bends).
+@export_range(2, 80, 1, "suffix:px") var line_step: float = 5.0
 ## Near the plane the billowing eases off (as the sway does), so the drawing matches the solid.
 @export_range(0, 1, 0.01) var line_plane_hold: float = 0.7

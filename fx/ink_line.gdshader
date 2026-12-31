@@ -21,6 +21,8 @@ uniform float wave = 420.0;
 uniform float wave_speed = 140.0;
 uniform float lobes = 0.35;
 uniform float plane_hold = 0.7;
+uniform float back_variation = 0.3;  // × the billowing before the plane
+uniform float end_from = 1.0;        // the end breaks up from here (1: it does not)
 uniform float phase = 0.0;
 uniform float half_most = 60.0;
 
@@ -91,6 +93,10 @@ float billow(float s, float u, float t) {
 	float lb = 0.5 + 0.5 * sin(w * 2.0 + 0.6);
 	lb = lb * sqrt(lb);
 	float hold = mix(1.0 - plane_hold, 1.0, smoothstep(sway_hold, sway_hold * 4.0, abs(u - plane)));
+	hold *= mix(back_variation, 1.0, smoothstep(plane, plane + 0.1, u));
+	if (end_from < 1.0) {
+		hold *= 1.0 - smoothstep(end_from - 0.08, end_from, u);
+	}
 	return max(1.0 + (variation * sw + lobes * (lb - 0.3)) * hold, 0.15);
 }
 

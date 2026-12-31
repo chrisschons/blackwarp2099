@@ -27,8 +27,8 @@ func test_sections_join_and_cover_the_tendril() -> void:
 	# (the back half ends on the plane shape, where the front half starts)
 	assert_vector(pa[pa.size() - 1]).is_equal((s.pos as PackedVector2Array)[half])
 	assert_vector(pb[0]).is_equal((s.pos as PackedVector2Array)[half])
-	assert_float((a.u as PackedFloat32Array)[0]).is_equal(us[0])
-	assert_float((b.u as PackedFloat32Array)[(b.u as PackedFloat32Array).size() - 1]).is_equal(us[us.size() - 1])
+	assert_float((a.u as PackedFloat32Array)[0]).is_equal_approx(us[0], EPS)
+	assert_float((b.u as PackedFloat32Array)[(b.u as PackedFloat32Array).size() - 1]).is_equal_approx(us[us.size() - 1], EPS)
 
 
 func test_section_points_are_spaced_and_u_rises() -> void:
@@ -37,7 +37,7 @@ func test_section_points_are_spaced_and_u_rises() -> void:
 	var pts: PackedVector2Array = sec.points
 	var uu: PackedFloat32Array = sec.u
 	for i: int in range(1, pts.size() - 1):
-		assert_float(pts[i].distance_to(pts[i - 1])).is_greater_equal(def.line_step - EPS)
+		assert_float(pts[i].distance_to(pts[i - 1])).is_less_equal(def.line_step + EPS)
 		assert_float(uu[i]).is_greater(uu[i - 1])
 
 
@@ -53,6 +53,45 @@ func test_the_line_is_as_wide_as_the_shapes() -> void:
 	assert_float(line.width_curve.sample(0.0) * line.width / 2.0).is_equal_approx(ws[0], 0.01)
 	assert_float(line.width_curve.sample(1.0) * line.width / 2.0).is_equal_approx(ws[ws.size() - 1], 0.01)
 	line.free()
+
+
+func test_the_line_thins_away_where_the_end_breaks_up() -> void:
+	var def: InkTendrilDef = _def()
+	assert_float(InkLine.end_taper(def.scatter_from, def)).is_equal(1.0)
+	assert_float(InkLine.end_taper(def.scatter_from + def.line_end_taper, def)).is_equal(0.0)
+	def.scatter_from = 1.0  # (no broken-up end)
+	assert_float(InkLine.end_taper(1.0, def)).is_equal(1.0)
+
+
+func test_a_round_start_reaches_back_a_radius() -> void:
+	var def: InkTendrilDef = _def()
+	var s: Dictionary = _shape(def)
+	var half: int = CoreInk.half_index(s.u, def.plane)
+	var sec: Dictionary = InkLine.section(s, def, half, -1, true)
+	var r: float = (s.r as PackedFloat32Array)[half]
+	assert_float((sec.widths as PackedFloat32Array)[0]).is_equal_approx(0.0, 0.01)
+	assert_float(((s.u as PackedFloat32Array)[half] - (sec.u as PackedFloat32Array)[0]) * 1700.0).is_equal_approx(r, r * 0.05)
+
+
+func test_a_rounded_corner_bends_gently_and_keeps_its_ends() -> void:
+	# (along, then a right-angle corner, then down)
+	var path: PackedVector2Array = PackedVector2Array()
+	for i: int in 81:
+		path.append(Vector2(minf(i, 40) * 4.0, maxf(i - 40, 0) * 4.0))
+	var out: PackedVector2Array = InkTendril.rounded(path, 11.0)
+	assert_vector(out[0]).is_equal(path[0])
+	assert_vector(out[80]).is_equal(path[80])
+	var most: float = 0.0
+	for i: int in range(1, 80):
+		most = maxf(most, absf((out[i] - out[i - 1]).angle_to(out[i + 1] - out[i])))
+	assert_float(most).is_less(0.1)  # (was PI / 2 in one step)
+	assert_array(InkTendril.rounded(path, 0.0)).is_equal(path)
+
+
+func test_billow_is_calmer_before_the_plane() -> void:
+	var def: InkTendrilDef = _def()
+	def.line_back_variation = 0.0
+	assert_float(InkLine.billow(123.0, def.plane * 0.5, 2.0, 0.0, def)).is_equal_approx(1.0, EPS)
 
 
 func test_normals_are_across_the_line() -> void:

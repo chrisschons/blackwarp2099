@@ -723,15 +723,23 @@ func _ink_drawer(mesh: ArrayMesh, mat: ShaderMaterial, label: String) -> Node2D:
 
 
 ## The line drawing (Drawing.LINES): a Line2D each for the faded start, the back half and the front
-## half (each sharing a shape with the next, so they join), and the end's tear shapes as a small
-## mesh with the shapes' material (the tear look), outlines off but the tear's rim.
+## half (each sharing a shape with the next, so they join), and the end (the broken-up stretch and the
+## tear) as a small mesh of the shapes with their material, outlines off but the tear's rim.
 func _make_lines(t: Dictionary, cut: int, half: int) -> void:
 	var m: int = (t.s.u as PackedFloat32Array).size()
 	var tip_from: int = maxi(m - (tendrils.tear_before + 1), half + 1) if tendrils.show_tear else m
+	var line_to: int = mini(tip_from + 1, m)
+	if tendrils.scatter_from < 1.0:
+		# (the broken-up end: the scattered shapes, over the line as it thins away)
+		tip_from = mini(tip_from, maxi(CoreInk.half_index(t.s.u, tendrils.scatter_from), half + 1))
+		line_to = mini(line_to, CoreInk.half_index(t.s.u, tendrils.scatter_from + tendrils.line_end_taper) + 1)
 	t.phase = fposmod(float(t.seed) * 0.6180339, 1.0) * TAU
-	t.root = _line_drawer(InkLine.section(t.s, tendrils, 0, cut + 1), t, "LineRoot")
+	# (the start runs on a little under the back half: cut square at a bend, the two left a slit)
+	t.root = _line_drawer(InkLine.section(t.s, tendrils, 0, mini(cut + 5, half + 1)), t, "LineRoot")
 	t.back = _line_drawer(InkLine.section(t.s, tendrils, cut, half + 1), t, "LineBack")
-	t.front = _line_drawer(InkLine.section(t.s, tendrils, half, mini(tip_from + 1, m)), t, "LineFront")
+	t.front = _line_drawer(InkLine.section(t.s, tendrils, half, line_to, true), t, "LineFront")
+	# (its round start reaches back past the plane: full ink there too)
+	((t.front as Line2D).material as ShaderMaterial).set_shader_parameter(&"faded_ink", tendrils.fill)
 	if tip_from < m:
 		t.tip = _ink_drawer(InkTendril.mesh_of(t.s, _tip_def(), true, tip_from, m), t.mat, "InkTip")
 

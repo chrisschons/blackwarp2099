@@ -8,35 +8,61 @@ extends RefCounted
 ## nothing is rebuilt as it moves. All static so it can be tested.
 
 const SHADER: Shader = preload("res://fx/ink_line.gdshader")
+## Points in a round start (section).
+const CAP_POINTS: int = 12
 
 
 ## The line's points for shapes `from` to `to` (exclusive; -1: to the end) of tendril shape `s`:
-## { points (from the start, every def.line_step px or so), widths (the shapes' radii there),
-## u (each point's u), length (px) }. Missing (scattered) shapes are left out.
-static func section(s: Dictionary, def: InkTendrilDef, from: int, to: int = -1) -> Dictionary:
-	var pos: PackedVector2Array = s.pos
+## { points (along the path itself every def.line_step px, so bends stay round however far apart the
+## shapes are, and no scattered shape bends it), widths (the shapes' radii there, thinned away over
+## the broken-up end), u (each point's u), length (px) }. round_start: it begins with a round cap,
+## reaching a radius back from the first shape as that shape does (else cut straight across).
+static func section(s: Dictionary, def: InkTendrilDef, from: int, to: int = -1, round_start: bool = false) -> Dictionary:
 	var us: PackedFloat32Array = s.u
 	var rs: PackedFloat32Array = s.r
-	var skips: PackedByteArray = s.get("skip", PackedByteArray())
+	var path: PackedVector2Array = s.path
 	var stop: int = us.size() if to < 0 else mini(to, us.size())
+	var first: int = maxi(from, 0)
 	var pts: PackedVector2Array = PackedVector2Array()
 	var ws: PackedFloat32Array = PackedFloat32Array()
 	var uu: PackedFloat32Array = PackedFloat32Array()
-	var length: float = 0.0
-	var last: int = -1
-	for i: int in range(maxi(from, 0), stop):
-		var end: bool = i == stop - 1
-		if not end and skips.size() > i and skips[i] != 0:
-			continue
-		if last >= 0 and not end and pos[i].distance_to(pts[pts.size() - 1]) < def.line_step:
-			continue
-		if last >= 0:
-			length += pos[i].distance_to(pts[pts.size() - 1])
-		pts.append(pos[i])
-		ws.append(rs[i])
-		uu.append(us[i])
-		last = i
-	return { "points": pts, "widths": ws, "u": uu, "length": length }
+	if stop - first < 1 or path.size() < 2:
+		return { "points": pts, "widths": ws, "u": uu, "length": 0.0 }
+	var along: PackedFloat32Array = distances(path)
+	var total: float = along[along.size() - 1]
+	var a: float = us[first] * total
+	var b: float = us[stop - 1] * total
+	var ats: PackedFloat32Array = PackedFloat32Array()
+	var cap: float = minf(rs[first], a) if round_start else 0.0
+	if cap > 0.0:
+		for k: int in CAP_POINTS:  # (closer together where the cap is steepest)
+			ats.append(a - cap * cos(PI * 0.5 * k / CAP_POINTS))
+	var n: int = maxi(ceili((b - a) / maxf(def.line_step, 1.0)), 1)
+	for k: int in n + 1:
+		ats.append(lerpf(a, b, float(k) / n))
+	var j: int = 0
+	var i: int = first
+	for at: float in ats:
+		while j < along.size() - 2 and along[j + 1] < at:
+			j += 1
+		pts.append(path[j].lerp(path[j + 1], clampf((at - along[j]) / maxf(along[j + 1] - along[j], 1e-6), 0.0, 1.0)))
+		var u: float = at / total
+		uu.append(u)
+		while i < stop - 2 and us[i + 1] < u:
+			i += 1
+		var i1: int = mini(i + 1, stop - 1)
+		var r: float = lerpf(rs[i], rs[i1], clampf((u - us[i]) / maxf(us[i1] - us[i], 1e-9), 0.0, 1.0))
+		if at < a:
+			r = rs[first] * sqrt(maxf(1.0 - pow((a - at) / cap, 2.0), 0.0))
+		ws.append(r * end_taper(u, def))
+	return { "points": pts, "widths": ws, "u": uu, "length": b - ats[0] }
+
+
+## The line's width × this: 1 up to where the end breaks up (scatter_from), 0 line_end_taper on.
+static func end_taper(u: float, def: InkTendrilDef) -> float:
+	if def.scatter_from >= 1.0:
+		return 1.0
+	return 1.0 - smoothstep(def.scatter_from, def.scatter_from + def.line_end_taper, u)
 
 
 ## The width billowing (× the shapes' radii) at s px along the tendril, at time t, for a point at u
@@ -46,6 +72,9 @@ static func billow(s: float, u: float, t: float, phase: float, def: InkTendrilDe
 	var sw: float = 0.6 * sin(w) + 0.28 * sin(w * 1.73 + 0.8) + 0.12 * sin(w * 3.1 + 2.3)
 	var lb: float = pow(0.5 + 0.5 * sin(w * 2.0 + 0.6), 1.5)  # (the shader: lb × sqrt(lb))
 	var hold: float = lerpf(1.0 - def.line_plane_hold, 1.0, smoothstep(def.sway_hold, def.sway_hold * 4.0, absf(u - def.plane)))
+	hold *= lerpf(def.line_back_variation, 1.0, smoothstep(def.plane, def.plane + 0.1, u))
+	if def.scatter_from < 1.0:  # (the shapes' own width where they take over)
+		hold *= 1.0 - smoothstep(def.scatter_from - 0.08, def.scatter_from, u)
 	return maxf(1.0 + (def.line_variation * sw + def.line_lobes * (lb - 0.3)) * hold, 0.15)
 
 
@@ -138,6 +167,8 @@ static func set_look(mat: ShaderMaterial, def: InkTendrilDef, pulse: PulseDef) -
 	mat.set_shader_parameter(&"wave_speed", def.line_speed)
 	mat.set_shader_parameter(&"lobes", def.line_lobes)
 	mat.set_shader_parameter(&"plane_hold", def.line_plane_hold)
+	mat.set_shader_parameter(&"back_variation", def.line_back_variation)
+	mat.set_shader_parameter(&"end_from", def.scatter_from)
 	mat.set_shader_parameter(&"swell_ease", def.swell_ease)
 	mat.set_shader_parameter(&"plane", def.plane)
 	mat.set_shader_parameter(&"front_parallax", def.front_parallax)

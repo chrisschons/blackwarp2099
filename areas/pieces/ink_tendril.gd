@@ -162,7 +162,7 @@ static func sprawl(rng: RandomNumberGenerator, def: InkTendrilDef, from: Vector2
 		pts.append(p)
 		if has_walls and (p.x > walls.end.x + 260.0 or p.y < walls.position.y - 400.0 or p.y > walls.end.y + 400.0):
 			break
-	return smoothed(pts, def.smooth_passes)
+	return rounded(smoothed(pts, def.smooth_passes), def.path_smooth / maxf(def.step, 0.01))
 
 
 ## A new burst: { kind (0 curl, 1 zigzag, 2 hook), n steps, i, side, rate, flip }.
@@ -201,6 +201,28 @@ static func smoothed(pts: PackedVector2Array, passes: int) -> PackedVector2Array
 		var b: PackedVector2Array = a.duplicate()
 		for i: int in range(1, a.size() - 1):
 			b[i] = (a[i - 1] + a[i] * 2.0 + a[i + 1]) * 0.25
+		a = b
+	return a
+
+
+## The path rounded off over about `spread` points (a Gaussian's sigma, as three running averages,
+## so a wide one costs no more). Near the ends the window narrows, so they stay put.
+static func rounded(pts: PackedVector2Array, spread: float) -> PackedVector2Array:
+	var w: int = roundi(spread)  # (three averages of 2w + 1 points: sigma ≈ w)
+	var n: int = pts.size()
+	if w < 1 or n < 3:
+		return pts
+	var a: PackedVector2Array = pts
+	for _k: int in 3:
+		# (summed from the first point, to keep the sums small)
+		var sum: PackedVector2Array = PackedVector2Array([Vector2.ZERO])
+		sum.resize(n + 1)
+		for i: int in n:
+			sum[i + 1] = sum[i] + (a[i] - pts[0])
+		var b: PackedVector2Array = a.duplicate()
+		for i: int in range(1, n - 1):
+			var h: int = mini(w, mini(i, n - 1 - i))
+			b[i] = pts[0] + (sum[i + h + 1] - sum[i - h]) / float(2 * h + 1)
 		a = b
 	return a
 
