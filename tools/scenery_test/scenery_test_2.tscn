@@ -840,4 +840,4 @@ atmosphere = SubResource("air_trench")
 
 [node name="Test" type="Node" parent="."]
 script = ExtResource("e25")
-kit_ids = PackedStringArray("caps", "canyon", "salt", "hive", "ember", "kite", "trench")
+kit_ids = Array[String](["caps", "canyon", "salt", "hive", "ember", "kite", "trench"])

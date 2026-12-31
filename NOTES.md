@@ -3456,3 +3456,17 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** which interiors should be dungeons? Are the hull and the computer room too busy to fight in?
 
 **Next:** Chris picks interiors; then use a kit in a real dungeon room (`areas/dungeon/`), and moving gears and pistons.
+
+## Title screen: scenes to try, for friends (2026-12-30)
+
+**What changed**
+
+- The title screen has a second list on the right: Enemy Rush, Midboss Rush, Boss Rush, Biomes 1 to 3, Dungeon Biomes, Dungeon Hearts (`TESTS` in `ui/title_screen.gd`). Right / D goes to it, left / A back.
+- **Three rushes** in `tools/rush/`, from both enemy tests: 80 enemies, 28 midbosses, 18 bosses. Bosses have a boss's health bar; midbosses are the mid-size ones, and those of the first batch with 90 health or more (`EnemyRush.part_of`). N next, B back, P weapons and the way back. You can't die. The two old enemy test scenes are still there for F6, with their H and G keys.
+- **Exports:** a macOS preset next to the web one. The Mac app is signed ad hoc, not notarized. Builds go to `../Godot-exports/friends/`.
+- **Export bug:** a `PackedStringArray` set in a scene or resource can be lost in an exported build (Biomes 2 to 4 had Biomes 1's names). `kit_ids` is an `Array[String]` now. Every scene and resource was compared with the export: the only other one lost is `lines` in `content/things/test-npc.tres`, a test character.
+- **Checked:** all eight open from the title screen in the project, the Mac build's files and a browser. The full test run has only failures in places this didn't touch (town, world exits, rocks, effects, waves, afterimage). Not played by hand.
+
+**What to try:** each rush from the title screen. Is anything in the wrong rush?
+
+**Next:** send the build to friends.

@@ -150,6 +150,10 @@ static func all_kinds() -> Array[DungeonFoe]:
 
 ## How many of this kind come at once.
 func batch_size(foe: DungeonFoe) -> int:
+	return size_by_cost(foe)
+
+
+func size_by_cost(foe: DungeonFoe) -> int:
 	if each_side(foe):
 		return 2
 	return 1 if foe.enemy.boss_bar or not company(foe).is_empty() else clampi(roundi(float(budget) / foe.cost), 1, lots_max) * foe.pack

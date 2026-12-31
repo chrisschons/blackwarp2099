@@ -9,8 +9,8 @@ const SLICE: Vector2 = Vector2(1280, 720)
 ## The names stay up this long after you come into a biome.
 const TITLE_TIME: float = 4.0
 
-## The kits (content/scenery/), left to right.
-@export var kit_ids: PackedStringArray = ["snow", "crystal", "bone", "jungle", "swamp", "ruins", "seabed"]
+## The kits (content/scenery/), left to right. (Not a PackedStringArray: exported builds lose those from a scene.)
+@export var kit_ids: Array[String] = ["snow", "crystal", "bone", "jungle", "swamp", "ruins", "seabed"]
 
 var kits: Array[SceneryKit] = []
 var names: bool = false

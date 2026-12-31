@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tools/rush/enemy_rush.gd" id="1_rush"]
+
+[node name="BossRush" type="Node2D"]
+script = ExtResource("1_rush")
+part = 2
