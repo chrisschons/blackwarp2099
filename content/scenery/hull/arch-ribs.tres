@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Arch ribs"
+note = "Big curved ribs that hold the hall open."
+size = Vector2(330, 390)
+grows = 1
+every = 900.0
+lean = 0.0
+behind = 1.0
+shape = 11
+color = Color(0.7216, 0.7529, 0.6275, 1)
+color_2 = Color(0.3725, 0.4353, 0.3765, 1)
+count = 5
+curl = 0.6
+extra = 0

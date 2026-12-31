@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Jar shelf"
+note = "Three jars, all different, nobody wrote on the labels."
+size = Vector2(200, 120)
+grows = 1
+every = 380.0
+lean = 0.0
+behind = 0.3
+shape = 46
+color = Color(0.6588, 0.9412, 0.8157, 1)
+color_2 = Color(1, 0.7216, 0.2902, 1)
+count = 3
+curl = 0.0
+extra = 0

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Small window"
+note = "A slimmer one with cooler colours."
+size = Vector2(110, 260)
+grows = 1
+every = 360.0
+lean = 0.0
+behind = 0.9
+shape = 47
+color = Color(0.8471, 0.6275, 0.2275, 1)
+color_2 = Color(0.2471, 0.6235, 1, 1)
+count = 6
+curl = 0.0
+extra = 0

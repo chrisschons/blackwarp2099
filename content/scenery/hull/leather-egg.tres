@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Leather egg"
+note = "A leathery egg with its top folded open and a light inside."
+size = Vector2(90, 120)
+grows = 1
+every = 300.0
+lean = 6.0
+behind = 0.2
+shape = 53
+color = Color(0.3725, 0.4784, 0.2902, 1)
+color_2 = Color(0.8471, 1, 0.3529, 1)
+count = 1
+curl = 0.0
+extra = 1

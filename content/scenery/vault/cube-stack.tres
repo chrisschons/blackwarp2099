@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Cube stack"
+note = "Cubes in a perfect pile, each side its own colour."
+size = Vector2(220, 220)
+grows = 1
+every = 420.0
+lean = 0.0
+behind = 0.5
+shape = 44
+color = Color(1, 0.3098, 0.5608, 1)
+color_2 = Color(0.2471, 0.9412, 1, 1)
+count = 10
+curl = 0.0
+extra = 0

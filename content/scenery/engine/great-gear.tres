@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great gear"
+note = "A brass gear bigger than a door, on its post."
+size = Vector2(300, 360)
+grows = 1
+every = 640.0
+lean = 0.0
+behind = 1.0
+shape = 41
+color = Color(0.9098, 0.6039, 0.1804, 1)
+color_2 = Color(0.2471, 0.5608, 0.5961, 1)
+count = 18
+curl = 0.0
+extra = 1

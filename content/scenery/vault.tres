@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/vault/cube-stack.tres" id="cube-stack"]
+[ext_resource type="Resource" path="res://content/scenery/vault/great-cubes.tres" id="great-cubes"]
+[ext_resource type="Resource" path="res://content/scenery/vault/watch-cube.tres" id="watch-cube"]
+[ext_resource type="Resource" path="res://content/scenery/vault/floating-gem.tres" id="floating-gem"]
+[ext_resource type="Resource" path="res://content/scenery/vault/ringed-ball.tres" id="ringed-ball"]
+[ext_resource type="Resource" path="res://content/scenery/vault/eye-pyramid.tres" id="eye-pyramid"]
+[ext_resource type="Resource" path="res://content/scenery/vault/star-solid.tres" id="star-solid"]
+[ext_resource type="Resource" path="res://content/scenery/vault/needle-tower.tres" id="needle-tower"]
+[ext_resource type="Resource" path="res://content/scenery/vault/glyph-slab.tres" id="glyph-slab"]
+[ext_resource type="Resource" path="res://content/scenery/vault/stair-blocks.tres" id="stair-blocks"]
+[ext_resource type="Resource" path="res://content/scenery/vault/hang-prisms.tres" id="hang-prisms"]
+[ext_resource type="Resource" path="res://content/scenery/vault/hang-cubes.tres" id="hang-cubes"]
+[ext_resource type="Resource" path="res://content/scenery/vault/orbit-rings.tres" id="orbit-rings"]
+[ext_resource type="Resource" path="res://content/scenery/vault/hex-tiles.tres" id="hex-tiles"]
+[ext_resource type="Resource" path="res://content/scenery/vault/point-grass.tres" id="point-grass"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Perfect Room"
+note = "A ship made by something that liked maths more than life: cubes, points and floating solids, in colours that never touch."
+bits = Array[ExtResource("2_d")]([ExtResource("cube-stack"), ExtResource("great-cubes"), ExtResource("watch-cube"), ExtResource("floating-gem"), ExtResource("ringed-ball"), ExtResource("eye-pyramid"), ExtResource("star-solid"), ExtResource("needle-tower"), ExtResource("glyph-slab"), ExtResource("stair-blocks"), ExtResource("hang-prisms"), ExtResource("hang-cubes"), ExtResource("orbit-rings"), ExtResource("hex-tiles"), ExtResource("point-grass")])
+crust = 12.0
+crust_color = Color(0.2471, 0.9412, 1, 1)

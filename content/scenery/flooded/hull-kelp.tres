@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Deck kelp"
+note = "Long gold kelp, up through the floor plates."
+size = Vector2(120, 340)
+grows = 1
+every = 260.0
+behind = 0.7
+sway = 1.0
+shape = 15
+color = Color(1, 0.7216, 0.2353, 1)
+color_2 = Color(0.8471, 0.4706, 0.1804, 1)
+count = 4
+curl = 0.4
+extra = 0

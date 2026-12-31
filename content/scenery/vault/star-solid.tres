@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Star solid"
+note = "A star with too many points."
+size = Vector2(130, 210)
+grows = 1
+every = 620.0
+lean = 0.0
+behind = 0.3
+shape = 45
+color = Color(1, 0.9412, 0.4157, 1)
+color_2 = Color(1, 0.3725, 0.6588, 1)
+count = 1
+curl = 0.0
+extra = 3

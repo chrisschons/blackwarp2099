@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Trace tree"
+note = "Lines of light that climb like a tree, a dot on every end."
+size = Vector2(230, 330)
+grows = 1
+every = 420.0
+lean = 0.0
+behind = 0.8
+shape = 49
+color = Color(1, 0.3098, 0.7843, 1)
+color_2 = Color(0.3098, 0.9412, 1, 1)
+count = 11
+curl = 0.0
+extra = 0

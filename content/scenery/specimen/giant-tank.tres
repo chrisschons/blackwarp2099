@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Giant tank"
+note = "A tank from floor to roof with something curled up in it."
+size = Vector2(180, 400)
+grows = 1
+every = 520.0
+lean = 0.0
+behind = 0.9
+shape = 46
+color = Color(0.3725, 0.9098, 0.7529, 1)
+color_2 = Color(1, 0.4784, 0.6902, 1)
+count = 1
+curl = 0.0
+extra = 2

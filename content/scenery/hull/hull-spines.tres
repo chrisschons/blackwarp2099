@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Dorsal spines"
+note = "Swept-back black blades."
+size = Vector2(90, 100)
+on_wall = true
+every = 170.0
+behind = 0.5
+shape = 9
+color = Color(0.1843, 0.251, 0.2824, 1)
+color_2 = Color(0.5608, 0.7843, 0.7216, 1)
+count = 5
+curl = 0.6
+extra = 0

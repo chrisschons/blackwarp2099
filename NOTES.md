@@ -3440,3 +3440,19 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 **What to try:** which biomes are keepers? Any too busy to fly through (the hive and the gullet are the fullest)?
 
 **Next:** Chris picks biomes and draws; then snow-drift-style interactions for the keepers.
+
+## Dungeon interiors: a fourth scenery scene (2026-12-30)
+
+`tools/scenery_test/scenery_test_4.tscn`, F6. The same keys: N next, B back, L names, G grow again.
+
+**What changed**
+
+- Seven insides of ships, one screen each, each with a floor, a roof and ledges: the Living Hull (organic, Giger-like), the Perfect Room (geometric), the Engine Heart (mechanical), the Specimen Hall (laboratory), the Star Chapel (ceremonial), the Thinking Room (computer), the Drowned Deck (underwater).
+- 105 new bits, 15 each, in `content/scenery/`; drawings go in `img/scenery/<interior>/`. The list to draw has a tab for it.
+- 17 new placeholder shapes: panel, gear, piston, pipe, cube, solid, jar, window, lamp, circuit, console, biopipe, mask, egg, turbine, chain, girder.
+- The five built ships have straight, square terrain; the hull and the drowned deck stay wavy.
+- **Checked:** `tests/test_scenery.gd` and `tests/test_workshop.gd` pass, and pictures of all seven. The full test run wasn't repeated. Not played by hand. Gears, pistons and fans don't move yet, and nothing hurts.
+
+**What to try:** which interiors should be dungeons? Are the hull and the computer room too busy to fight in?
+
+**Next:** Chris picks interiors; then use a kit in a real dungeon room (`areas/dungeon/`), and moving gears and pistons.

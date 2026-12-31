@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Gauge piston"
+note = "One fat piston with a gauge, the needle in the red."
+size = Vector2(100, 200)
+grows = 1
+every = 420.0
+lean = 0.0
+behind = 0.3
+shape = 42
+color = Color(0.2471, 0.5608, 0.6588, 1)
+color_2 = Color(1, 0.6902, 0.2353, 1)
+count = 1
+curl = 0.0
+extra = 1

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/great-window.tres" id="great-window"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/small-window.tres" id="small-window"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/gold-mask.tres" id="gold-mask"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/kneeling-mask.tres" id="kneeling-mask"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/chapel-pillar.tres" id="chapel-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/star-altar.tres" id="star-altar"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/sun-ring.tres" id="sun-ring"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/hang-lantern.tres" id="hang-lantern"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/blue-globe.tres" id="blue-globe"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/candle-stubs.tres" id="candle-stubs"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/torn-banner.tres" id="torn-banner"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/prayer-slab.tres" id="prayer-slab"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/offering-bowls.tres" id="offering-bowls"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/saint-bones.tres" id="saint-bones"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/gold-chains.tres" id="gold-chains"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Star Chapel"
+note = "They prayed on the way here. Coloured glass with no sun behind it, gold masks, and lamps nobody has put out."
+bits = Array[ExtResource("2_d")]([ExtResource("great-window"), ExtResource("small-window"), ExtResource("gold-mask"), ExtResource("kneeling-mask"), ExtResource("chapel-pillar"), ExtResource("star-altar"), ExtResource("sun-ring"), ExtResource("hang-lantern"), ExtResource("blue-globe"), ExtResource("candle-stubs"), ExtResource("torn-banner"), ExtResource("prayer-slab"), ExtResource("offering-bowls"), ExtResource("saint-bones"), ExtResource("gold-chains")])
+crust = 18.0
+crust_color = Color(1, 0.8235, 0.2902, 1)

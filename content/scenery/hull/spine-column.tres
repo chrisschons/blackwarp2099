@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Spine column"
+note = "A backbone from floor to roof with tubes grown round it."
+size = Vector2(170, 420)
+grows = 1
+every = 620.0
+lean = 0.0
+behind = 0.9
+shape = 51
+color = Color(0.3098, 0.4353, 0.4706, 1)
+color_2 = Color(0.9098, 0.8784, 0.7529, 1)
+count = 4
+curl = 0.25
+extra = 1

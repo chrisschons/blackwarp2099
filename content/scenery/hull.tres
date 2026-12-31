@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/hull/rib-pipes.tres" id="rib-pipes"]
+[ext_resource type="Resource" path="res://content/scenery/hull/spine-column.tres" id="spine-column"]
+[ext_resource type="Resource" path="res://content/scenery/hull/wall-face.tres" id="wall-face"]
+[ext_resource type="Resource" path="res://content/scenery/hull/lit-face.tres" id="lit-face"]
+[ext_resource type="Resource" path="res://content/scenery/hull/leather-egg.tres" id="leather-egg"]
+[ext_resource type="Resource" path="res://content/scenery/hull/egg-clutch.tres" id="egg-clutch"]
+[ext_resource type="Resource" path="res://content/scenery/hull/arch-ribs.tres" id="arch-ribs"]
+[ext_resource type="Resource" path="res://content/scenery/hull/hose-roots.tres" id="hose-roots"]
+[ext_resource type="Resource" path="res://content/scenery/hull/drool.tres" id="drool"]
+[ext_resource type="Resource" path="res://content/scenery/hull/vertebrae.tres" id="vertebrae"]
+[ext_resource type="Resource" path="res://content/scenery/hull/finger-vents.tres" id="finger-vents"]
+[ext_resource type="Resource" path="res://content/scenery/hull/membrane.tres" id="membrane"]
+[ext_resource type="Resource" path="res://content/scenery/hull/hull-tail.tres" id="hull-tail"]
+[ext_resource type="Resource" path="res://content/scenery/hull/hull-spines.tres" id="hull-spines"]
+[ext_resource type="Resource" path="res://content/scenery/hull/hull-eye.tres" id="hull-eye"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Living Hull"
+note = "The ship was grown, not built. Ribs hold the roof up, the pipes are bones, and the faces in the walls are breathing."
+bits = Array[ExtResource("2_d")]([ExtResource("rib-pipes"), ExtResource("spine-column"), ExtResource("wall-face"), ExtResource("lit-face"), ExtResource("leather-egg"), ExtResource("egg-clutch"), ExtResource("arch-ribs"), ExtResource("hose-roots"), ExtResource("drool"), ExtResource("vertebrae"), ExtResource("finger-vents"), ExtResource("membrane"), ExtResource("hull-tail"), ExtResource("hull-spines"), ExtResource("hull-eye")])
+crust = 20.0
+crust_color = Color(0.5608, 0.6588, 0.6039, 1)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/engine/great-gear.tres" id="great-gear"]
+[ext_resource type="Resource" path="res://content/scenery/engine/small-gear.tres" id="small-gear"]
+[ext_resource type="Resource" path="res://content/scenery/engine/piston-row.tres" id="piston-row"]
+[ext_resource type="Resource" path="res://content/scenery/engine/steam-piston.tres" id="steam-piston"]
+[ext_resource type="Resource" path="res://content/scenery/engine/pipe-knot.tres" id="pipe-knot"]
+[ext_resource type="Resource" path="res://content/scenery/engine/valve-pipe.tres" id="valve-pipe"]
+[ext_resource type="Resource" path="res://content/scenery/engine/leaky-pipe.tres" id="leaky-pipe"]
+[ext_resource type="Resource" path="res://content/scenery/engine/turbine.tres" id="turbine"]
+[ext_resource type="Resource" path="res://content/scenery/engine/wall-fan.tres" id="wall-fan"]
+[ext_resource type="Resource" path="res://content/scenery/engine/iron-girder.tres" id="iron-girder"]
+[ext_resource type="Resource" path="res://content/scenery/engine/hook-chains.tres" id="hook-chains"]
+[ext_resource type="Resource" path="res://content/scenery/engine/warning-plate.tres" id="warning-plate"]
+[ext_resource type="Resource" path="res://content/scenery/engine/floor-vent.tres" id="floor-vent"]
+[ext_resource type="Resource" path="res://content/scenery/engine/loose-springs.tres" id="loose-springs"]
+[ext_resource type="Resource" path="res://content/scenery/engine/cage-lamp.tres" id="cage-lamp"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Engine Heart"
+note = "Where the ship is loud. Brass gears, red pistons, pipes that go nowhere twice, and steam in everything."
+bits = Array[ExtResource("2_d")]([ExtResource("great-gear"), ExtResource("small-gear"), ExtResource("piston-row"), ExtResource("steam-piston"), ExtResource("pipe-knot"), ExtResource("valve-pipe"), ExtResource("leaky-pipe"), ExtResource("turbine"), ExtResource("wall-fan"), ExtResource("iron-girder"), ExtResource("hook-chains"), ExtResource("warning-plate"), ExtResource("floor-vent"), ExtResource("loose-springs"), ExtResource("cage-lamp")])
+crust = 16.0
+crust_color = Color(1, 0.6902, 0.2353, 1)

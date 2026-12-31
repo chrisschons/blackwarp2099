@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Blue globe"
+note = "A round blue lamp, lower than the others."
+size = Vector2(60, 250)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 360.0
+lean = 0.0
+behind = 0.2
+sway = 0.25
+shape = 48
+color = Color(0.7843, 0.5882, 0.2275, 1)
+color_2 = Color(0.3529, 0.7843, 1, 1)
+count = 1
+curl = 0.0
+extra = 1

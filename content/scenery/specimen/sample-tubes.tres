@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Sample tubes"
+note = "A rack of glass tubes in six colours."
+size = Vector2(130, 100)
+grows = 1
+every = 300.0
+lean = 0.0
+behind = 0.2
+shape = 17
+color = Color(1, 0.6039, 0.8157, 1)
+color_2 = Color(0.4157, 0.9098, 1, 1)
+count = 6
+curl = 0.0
+extra = 0

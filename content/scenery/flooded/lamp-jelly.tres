@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Lamp jelly"
+note = "A jelly that moved into a lamp fitting."
+size = Vector2(100, 190)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 300.0
+lean = 0.0
+behind = 0.2
+sway = 0.4
+shape = 27
+color = Color(1, 0.5412, 0.9098, 1)
+color_2 = Color(1, 0.9412, 0.5412, 1)
+count = 6
+curl = 0.0
+extra = 1

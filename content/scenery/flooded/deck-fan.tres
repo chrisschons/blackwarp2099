@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Deck fan"
+note = "A wide sea fan, violet."
+size = Vector2(180, 190)
+on_wall = true
+every = 420.0
+behind = 0.5
+sway = 0.35
+shape = 23
+color = Color(0.6588, 0.3529, 1, 1)
+color_2 = Color(1, 0.6039, 0.8784, 1)
+count = 5
+curl = 0.0
+extra = 0

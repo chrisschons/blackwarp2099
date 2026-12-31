@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Scenery bits along terrain edges (areas/scenery/, SceneryEdge), snow drifts and the swamp's wanderers.
 
 const SCENE: String = "res://tools/scenery_test/scenery_test.tscn"
-const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn"]
+const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn", "res://tools/scenery_test/scenery_test_4.tscn"]
 ## A block 400 × 200: floor on top, walls, ceiling underneath.
 const BLOCK: PackedVector2Array = [Vector2(0, 0), Vector2(400, 0), Vector2(400, 200), Vector2(0, 200)]
 
@@ -86,7 +86,7 @@ func test_no_picture_yet_means_none_found() -> void:
 
 
 func test_every_kit_has_its_bits() -> void:
-	assert_int(_kits().size()).is_equal(21)
+	assert_int(_kits().size()).is_equal(28)
 	for k: SceneryKit in _kits():
 		assert_int(k.bits.size()).is_between(10, 20)
 		for d: SceneryBitDef in k.bits:
@@ -151,7 +151,7 @@ func test_the_scene_grows_and_a_blast_digs_the_snow_and_whips_the_bits() -> void
 	assert_bool(ground.bits.any(func(b: SceneryBit) -> bool: return absf(b._speed) > 0.5)).is_true()
 
 
-func test_the_other_two_scenes_grow_their_own_seven_and_you_land_in_open_air() -> void:
+func test_the_other_scenes_grow_their_own_seven_and_you_land_in_open_air() -> void:
 	var seen: Dictionary = {}
 	for path: String in MORE:
 		var scene: Area = (load(path) as PackedScene).instantiate()

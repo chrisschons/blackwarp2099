@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Small gear"
+note = "A gear come off its pin and stuck in the floor."
+size = Vector2(110, 110)
+on_wall = true
+every = 300.0
+sink = 0.25
+behind = 0.5
+shape = 41
+color = Color(0.2471, 0.7216, 0.6902, 1)
+color_2 = Color(1, 0.8235, 0.2902, 1)
+count = 10
+curl = 0.0
+extra = 0

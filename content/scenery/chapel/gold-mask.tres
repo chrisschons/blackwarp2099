@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Gold mask"
+note = "A tall gold face. The crew, or their god."
+size = Vector2(170, 280)
+grows = 1
+every = 720.0
+lean = 0.0
+behind = 0.5
+shape = 52
+color = Color(1, 0.7608, 0.2275, 1)
+color_2 = Color(0.4157, 0.9098, 1, 1)
+count = 1
+curl = 0.0
+extra = 1

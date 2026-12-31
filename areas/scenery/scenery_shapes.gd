@@ -12,7 +12,8 @@ static func build(d: SceneryBitDef, version: int) -> ArrayMesh:
 		pen.flip = Vector2(1, -1)
 	var fn: Callable = [_tuft, _fern, _leaf_big, _bush, _vine, _root, _mushroom, _rock, _crystal, _spike, _bone, _ribs,
 		_skull, _spine, _pod, _kelp, _coral, _tubes, _trunk, _slab, _ring, _cable, _mound, _fan, _curtain, _orb,
-		_comb, _jelly, _bloom, _feather, _web, _coil, _clam, _tentacle, _flame, _terrace, _bolt, _cactus, _hoodoo, _cocoon][d.shape]
+		_comb, _jelly, _bloom, _feather, _web, _coil, _clam, _tentacle, _flame, _terrace, _bolt, _cactus, _hoodoo, _cocoon,
+		_panel, _gear, _piston, _pipe, _cube, _solid, _jar, _window, _lamp, _circuit, _console, _biopipe, _mask, _egg, _turbine, _chain, _girder][d.shape]
 	fn.call(pen, d, d.size.x, d.size.y)
 	return pen.mesh()
 
@@ -963,3 +964,441 @@ static func _cocoon(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
 		if d.extra == 1:
 			pen.shape(blob(pen, mid[7], Vector2(broad * 0.2, broad * 0.15), 0.04), Color("#ffcf4a"), false)
 			pen.dot(mid[7], broad * 0.07, InkPen.INK, 8)
+
+
+# ---------------- inside ships ----------------
+
+static func box(x0: float, y0: float, x1: float, y1: float, cut: float = 0.0) -> PackedVector2Array:
+	if cut <= 0.0:
+		return [Vector2(x0, y1), Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1)]
+	return [Vector2(x0, y1), Vector2(x0, y0 + cut), Vector2(x0 + cut, y0), Vector2(x1 - cut, y0), Vector2(x1, y0 + cut), Vector2(x1, y1)]
+
+
+static func disc(c: Vector2, r: float, n: int = 20) -> PackedVector2Array:
+	var out: PackedVector2Array = []
+	for i: int in n:
+		out.append(c + Vector2.from_angle(TAU * i / n) * r)
+	return out
+
+
+## A wall panel with `count` lights. extra 1: vent slats, 2: warning stripes, 3: a round hatch.
+static func _panel(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var half: float = w * 0.5
+	var cut: float = minf(w, h) * 0.18
+	pen.shape(box(-half, -h, half, 0.0, cut), d.color)
+	var m: float = minf(w, h) * 0.12
+	pen.line(box(-half + m, -h + m, half - m, -m, cut * 0.7), InkPen.INK, pen.line_w * 0.7, -1.0, true)
+	match d.extra:
+		0, 1:
+			for i: int in 5 if d.extra == 1 else 0:
+				var y: float = lerpf(-h * 0.72, -h * 0.25, i / 4.0)
+				pen.line([Vector2(-half * 0.6, y), Vector2(half * 0.6, y)], InkPen.INK, h * 0.05)
+		2:
+			for i: int in 5:
+				var x: float = lerpf(-half * 0.72, half * 0.42, i / 4.0)
+				pen.fill([Vector2(x, -h * 0.2), Vector2(x + w * 0.09, -h * 0.55), Vector2(x + w * 0.17, -h * 0.55), Vector2(x + w * 0.08, -h * 0.2)], d.color_2)
+		3:
+			var r: float = minf(w, h) * 0.3
+			pen.shape(disc(Vector2(0, -h * 0.5), r), d.color.darkened(0.3))
+			pen.line(disc(Vector2(0, -h * 0.5), r * 0.66), d.color_2, pen.line_w * 1.6, -1.0, true)
+			pen.line([Vector2(-r * 0.5, -h * 0.5), Vector2(r * 0.5, -h * 0.5)], InkPen.INK, pen.line_w * 2.0)
+	for i: int in d.count:
+		var p: Vector2 = Vector2(spread(i, d.count) * half * 0.6, -h + m * 1.7)
+		pen.dot(p, m * 0.34 + 1.5, InkPen.INK)
+		pen.dot(p, m * 0.34, d.color_2 if i % 3 else d.color_2.lightened(0.5))
+
+
+## A cogwheel with `count` teeth, on a post when it's taller than wide. extra 1: spokes.
+static func _gear(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var r: float = w * 0.5
+	var c: Vector2 = Vector2(0, -h + r)
+	if h > w * 1.1:
+		pen.shape(box(-w * 0.09, c.y, w * 0.09, 0.0), d.color_2.darkened(0.3))
+	var o: PackedVector2Array = []
+	for i: int in d.count:
+		for k: Vector2 in [Vector2(0.0, 0.8), Vector2(0.18, 1.0), Vector2(0.5, 1.0), Vector2(0.68, 0.8)]:
+			o.append(c + Vector2.from_angle(TAU * (i + k.x) / d.count) * r * k.y)
+	pen.shape(o, d.color)
+	if d.extra == 1:
+		for i: int in 5:
+			var a: float = TAU * i / 5.0
+			pen.shape([c + Vector2.from_angle(a + 0.2) * r * 0.32, c + Vector2.from_angle(a + 0.16) * r * 0.64, c + Vector2.from_angle(a + 0.62) * r * 0.68, c + Vector2.from_angle(a + 1.1) * r * 0.64, c + Vector2.from_angle(a + 1.06) * r * 0.32], d.color.darkened(0.7), false, pen.line_w * 0.7)
+	else:
+		pen.line(disc(c, r * 0.62), InkPen.INK, pen.line_w * 0.8, -1.0, true)
+	pen.shape(disc(c, r * 0.24, 14), d.color_2, false)
+	pen.dot(c, r * 0.09, InkPen.INK)
+
+
+## Cylinders with rods pushed out to different lengths. extra 1: steam caps.
+static func _piston(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	for i: int in d.count:
+		var x: float = spread(i, d.count) * w * 0.34
+		var half: float = w * (0.34 if d.count == 1 else 0.42 / d.count)
+		var out: float = pen.rng.randf_range(0.7, 1.0) * h
+		pen.shape(box(x - half * 0.36, -out, x + half * 0.36, -h * 0.4), Color("#e4e8ee"))
+		pen.shape(box(x - half * 0.95, -out, x + half * 0.95, -out + h * 0.12, half * 0.3), d.color_2)
+		pen.shape(box(x - half, -h * 0.52, x + half, 0.0, half * 0.25), d.color)
+		for y: float in [0.42, 0.14]:
+			pen.fill(box(x - half * 0.96, -h * y, x + half * 0.96, -h * (y - 0.05)), d.color_2)
+		if d.extra == 1:
+			pen.shape(disc(Vector2(x, -h * 0.28), half * 0.4, 12), Color("#f4ecd8"), false)
+			pen.line([Vector2(x, -h * 0.28), Vector2(x + half * 0.2, -h * 0.28 - half * 0.25)], Color("#e8304a"), pen.line_w)
+
+
+## Pipes that turn square corners, with collars. extra 1: a valve wheel, 2: a leak.
+static func _pipe(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var limbs: Array = []
+	var fat: float = w * (0.26 if d.count == 1 else 0.6 / d.count)
+	for i: int in d.count:
+		var x: float = spread(i, d.count) * w * 0.32
+		var way: float = 1.0 if (x > 0.0 or (d.count == 1 and d.curl >= 0.0)) else -1.0
+		var tall: float = h * (1.0 - 0.28 * (i % 3)) - fat * 0.5
+		var line: PackedVector2Array = [Vector2(x, 0), Vector2(x, -tall + fat * 0.7), Vector2(x + way * fat * 0.2, -tall + fat * 0.2), Vector2(x + way * fat * 0.7, -tall), Vector2(x + way * w * 0.3, -tall)]
+		limbs.append([line, fat, fat])
+	for i: int in limbs.size():
+		merged(pen, [limbs[i]], d.color if i % 2 == 0 else d.color.lerp(d.color_2, 0.55))
+		var l: PackedVector2Array = limbs[i][0]
+		for y: float in [0.12, 0.72]:
+			var p: Vector2 = l[0].lerp(l[1], y)
+			pen.shape(box(p.x - fat * 0.68, p.y - fat * 0.16, p.x + fat * 0.68, p.y + fat * 0.16), d.color_2, false, pen.line_w * 0.8)
+		var e: Vector2 = l[-1]
+		pen.shape(box(e.x - fat * 0.14, e.y - fat * 0.68, e.x + fat * 0.14, e.y + fat * 0.68), d.color_2, false, pen.line_w * 0.8)
+	if d.extra == 1:
+		var c: Vector2 = Vector2(spread(0, d.count) * w * 0.32, -h * 0.42)
+		for k: int in 2:
+			pen.line(disc(c, fat * 0.9), InkPen.INK if k == 0 else Color("#ff4a3c"), fat * (0.42 if k == 0 else 0.2), -1.0, true)
+		for k: int in 3:
+			var u: Vector2 = Vector2.from_angle(TAU * k / 6.0 + 0.3) * fat * 0.8
+			pen.line([c - u, c + u], InkPen.INK, pen.line_w * 1.4)
+	elif d.extra == 2:
+		var e: Vector2 = (limbs[0][0] as PackedVector2Array)[-1]
+		pen.shape(leaf(e, -PI / 2 if d.hangs() else PI / 2, h * 0.4, fat * 0.6, 0.0), Color("#8af03c"), false, pen.line_w * 0.8)
+
+
+## Cubes seen from a corner, stacked. extra 1: glowing edges, 2: one has an eye.
+static func _cube(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var rows: int = 1
+	while rows * (rows + 1) / 2 < d.count:
+		rows += 1
+	var r: float = minf(w / (rows * 1.74), h / (rows * 1.5 + 0.5))
+	var left: int = d.count
+	for row: int in rows:
+		var n: int = mini(rows - row, left)
+		for i: int in n:
+			var c: Vector2 = Vector2((i - (n - 1) * 0.5) * r * 1.74, -r - row * r * 1.5)
+			var q: PackedVector2Array = []
+			for k: int in 6:
+				q.append(c + Vector2.from_angle(TAU * k / 6.0 - PI / 2) * r)
+			pen.fill([c, q[5], q[0], q[1]], d.color.lightened(0.45))
+			pen.fill([c, q[1], q[2], q[3]], d.color.darkened(0.45))
+			pen.fill([c, q[3], q[4], q[5]], d.color)
+			pen.shade([c, q[3], q[4], q[5]], InkPen.INK, Vector2(0.4, 1), 0.4)
+			for k: int in [1, 3, 5]:
+				pen.line([c, q[k]], d.color_2 if d.extra == 1 else InkPen.INK, pen.line_w * (1.5 if d.extra == 1 else 0.9))
+			pen.line(q, InkPen.INK, pen.line_w * 1.1, -1.0, true)
+			if d.extra == 2 and row == rows - 1:
+				pen.shape(blob(pen, c + Vector2(-r * 0.43, r * 0.25), Vector2(r * 0.28, r * 0.2), 0.02), Color("#f4ecd8"), false)
+				pen.dot(c + Vector2(-r * 0.4, r * 0.25), r * 0.11, d.color_2)
+		left -= n
+
+
+## A perfect solid hanging over a beam of light. extra 0: a cut gem, 1: a ringed ball, 2: a pyramid with an eye, 3: a star.
+static func _solid(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var r: float = minf(w * 0.5, h * 0.38)
+	var c: Vector2 = Vector2(0, -h + r)
+	pen.shape(box(-w * 0.2, -h * 0.07, w * 0.2, 0.0, h * 0.03), d.color.darkened(0.4), false)
+	for i: int in 5:  # the beam, in dashes
+		var y: float = lerpf(-h * 0.1, c.y + r * 1.15, i / 5.0)
+		if y > c.y + r:
+			pen.line([Vector2(-w * 0.13 * (1.0 - i * 0.14), y), Vector2(w * 0.13 * (1.0 - i * 0.14), y)], d.color_2, pen.line_w * 1.2)
+	match d.extra:
+		0:
+			var q: PackedVector2Array = [c + Vector2(0, -r), c + Vector2(r * 0.72, 0), c + Vector2(0, r), c + Vector2(-r * 0.72, 0)]
+			pen.fill(q, d.color)
+			pen.fill([q[0], c + Vector2(-r * 0.2, r * 0.14), q[3]], d.color.lightened(0.45))
+			pen.fill([q[2], q[1], c + Vector2(-r * 0.2, r * 0.14)], d.color.darkened(0.4))
+			pen.line([q[3], c + Vector2(-r * 0.2, r * 0.14), q[1]], InkPen.INK, pen.line_w * 0.8)
+			pen.line([q[0], c + Vector2(-r * 0.2, r * 0.14), q[2]], InkPen.INK, pen.line_w * 0.8)
+			pen.line(q, InkPen.INK, pen.line_w * 1.2, -1.0, true)
+		1:
+			var ring: PackedVector2Array = []
+			for i: int in 25:
+				ring.append(c + (Vector2.from_angle(PI + TAU * i / 24.0) * Vector2(r * 1.05, r * 0.3)).rotated(-0.3))
+			pen.line(ring.slice(0, 13), InkPen.INK, pen.line_w * 4.0)
+			pen.line(ring.slice(0, 13), d.color_2, pen.line_w * 2.0)
+			pen.shape(disc(c, r * 0.68, 24), d.color)
+			pen.line(ring.slice(12, 25), InkPen.INK, pen.line_w * 4.0)
+			pen.line(ring.slice(12, 25), d.color_2, pen.line_w * 2.0)
+		2:
+			pen.fill([c + Vector2(0, -r), c + Vector2(r * 0.95, r * 0.7), c + Vector2(-r * 0.95, r * 0.7)], d.color)
+			pen.fill([c + Vector2(0, -r), c + Vector2(r * 0.95, r * 0.7), c + Vector2(r * 0.35, r * 0.95)], d.color.darkened(0.4))
+			pen.fill([c + Vector2(-r * 0.95, r * 0.7), c + Vector2(r * 0.35, r * 0.95), c + Vector2(r * 0.35, r * 0.6)], d.color)
+			pen.line([c + Vector2(0, -r), c + Vector2(r * 0.95, r * 0.7), c + Vector2(r * 0.35, r * 0.95), c + Vector2(-r * 0.95, r * 0.7)], InkPen.INK, pen.line_w * 1.2, -1.0, true)
+			pen.line([c + Vector2(0, -r), c + Vector2(r * 0.35, r * 0.95)], InkPen.INK, pen.line_w)
+			pen.shape(blob(pen, c + Vector2(-r * 0.12, r * 0.25), Vector2(r * 0.26, r * 0.17), 0.02), Color("#f4ecd8"), false)
+			pen.dot(c + Vector2(-r * 0.1, r * 0.25), r * 0.1, d.color_2)
+		3:
+			var o: PackedVector2Array = []
+			for i: int in 16:
+				o.append(c + Vector2.from_angle(TAU * i / 16 - PI / 2) * r * (1.0 if i % 4 == 0 else (0.72 if i % 2 == 0 else 0.36)))
+			pen.shape(o, d.color)
+			for i: int in 8:
+				pen.line([c, o[i * 2]], InkPen.INK, pen.line_w * 0.7)
+			pen.dot(c, r * 0.2, d.color_2, 12)
+
+
+## Glass with something in it. extra 0: a brain, 1: an eye, 2: a curled thing, 3: a plant.
+static func _jar(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	for i: int in d.count:
+		var x: float = spread(i, d.count) * w * 0.34
+		var half: float = w * (0.44 if d.count == 1 else 0.42 / d.count)
+		var tall: float = h * (1.0 if d.count == 1 else pen.rng.randf_range(0.65, 1.0))
+		var base: float = tall * 0.14
+		var glass: PackedVector2Array = [Vector2(x - half * 0.86, -base)]
+		for j: int in 9:
+			glass.append(Vector2(x, -tall + half * 0.7) + Vector2.from_angle(PI + PI * j / 8.0) * Vector2(half * 0.86, half * 0.7))
+		glass.append(Vector2(x + half * 0.86, -base))
+		pen.shape(glass, d.color, false)
+		var c: Vector2 = Vector2(x, -base - (tall - base) * 0.47)
+		var r: float = minf(half * 0.56, tall * 0.26)
+		match (d.extra + (i if d.count > 1 else 0)) % 4:
+			0:
+				pen.shape(blob(pen, c, Vector2(r, r * 0.8), 0.14), d.color_2)
+				pen.line([c + Vector2(0, -r * 0.7), c + Vector2(r * 0.1, -r * 0.2), c + Vector2(-r * 0.1, r * 0.2), c + Vector2(0, r * 0.7)], InkPen.INK, pen.line_w)
+				pen.line([c + Vector2(0, r * 0.8), c + Vector2(r * 0.2, r * 1.4)], d.color_2, pen.line_w * 1.6, 1.0)
+			1:
+				pen.shape(disc(c, r * 0.9), Color("#f4ecd8"))
+				pen.dot(c + Vector2(r * 0.15, 0), r * 0.46, d.color_2, 14)
+				pen.dot(c + Vector2(r * 0.15, 0), r * 0.24, InkPen.INK, 12)
+			2:
+				pen.shape(limb(arc(c + Vector2(-r * 0.7, r * 1.1), -PI / 2, r * 4.4, 5.6, 20), r * 0.62, r * 0.1), d.color_2)
+				pen.shape(disc(c + Vector2(-r * 0.6, r * 0.9), r * 0.42, 12), d.color_2)
+				pen.dot(c + Vector2(-r * 0.7, r * 0.85), r * 0.12, InkPen.INK)
+			3:
+				for s: float in [-1.0, 0.0, 1.0]:
+					pen.shape(leaf(Vector2(x, -base), -PI / 2 + s * 0.45, tall * (0.62 if s == 0.0 else 0.48), half * 0.42, s * 0.6), d.color_2, false, pen.line_w * 0.8)
+		pen.line([Vector2(x - half * 0.62, -base - tall * 0.08), Vector2(x - half * 0.62, -tall + half * 0.75), Vector2(x - half * 0.4, -tall + half * 0.36)], Color.WHITE, pen.line_w * 1.6)
+		for j: int in 4:
+			pen.dot(Vector2(x + half * pen.rng.randf_range(0.2, 0.6), -pen.rng.randf_range(0.25, 0.85) * tall), half * 0.06, Color.WHITE, 6)
+		pen.shape(box(x - half, -base, x + half, 0.0, base * 0.3), d.color.darkened(0.55))
+		pen.dot(Vector2(x, -base * 0.5), base * 0.16, d.color_2)
+
+
+## A pointed window of coloured glass, `count` rows. extra 1: an eye at the top.
+static func _window(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var frame: Callable = func(k: float) -> PackedVector2Array:
+		var half: float = w * 0.5 * k
+		var top: float = -h * (0.5 + 0.5 * k)
+		var o: PackedVector2Array = [Vector2(-half, -h * (1.0 - k) * 0.5), Vector2(-half, -h * 0.58)]
+		for i: int in range(1, 6):
+			o.append(Vector2(lerpf(-half, 0.0, 1.0 - cos(i / 6.0 * PI / 2)), lerpf(-h * 0.58, top, sin(i / 6.0 * PI / 2))))
+		o.append(Vector2(0, top))
+		for i: int in range(5, 0, -1):
+			o.append(Vector2(-o[i + 1].x, o[i + 1].y))
+		o.append_array(PackedVector2Array([Vector2(half, -h * 0.58), Vector2(half, -h * (1.0 - k) * 0.5)]))
+		return o
+	pen.shape(frame.call(1.0), d.color)
+	var glass: PackedVector2Array = frame.call(0.82)
+	for row: int in d.count:
+		for x: int in 3:
+			var a: Vector2 = Vector2(lerpf(-0.41, 0.41, x / 3.0) * w, lerpf(-h * 0.09, -h * 0.92, float(row) / d.count))
+			var b: Vector2 = Vector2(lerpf(-0.41, 0.41, (x + 1) / 3.0) * w, lerpf(-h * 0.09, -h * 0.92, float(row + 1) / d.count))
+			var c: Color = Color.from_hsv(fposmod(d.color_2.h + 0.17 * ((row * 2 + x + pen.rng.randi() % 2) % 5), 1.0), d.color_2.s, d.color_2.v)
+			for part: PackedVector2Array in Geometry2D.intersect_polygons(glass, [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y)]):
+				pen.shape(part, c, false, pen.line_w * 0.9)
+	pen.line(glass, InkPen.INK, pen.line_w, -1.0, true)
+	if d.extra == 1:
+		pen.shape(disc(Vector2(0, -h * 0.68), w * 0.2), Color("#f4ecd8"), false)
+		pen.dot(Vector2(0, -h * 0.68), w * 0.11, d.color_2, 14)
+		pen.dot(Vector2(0, -h * 0.68), w * 0.055, InkPen.INK, 10)
+
+
+## A lamp on a chain (hanging) or a post. extra 0: a cage, 1: a globe, 2: a cone of light.
+static func _lamp(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var r: float = minf(w * 0.42, h * 0.24)
+	var c: Vector2 = Vector2(0, -h + r * 1.15)
+	pen.line([Vector2.ZERO, c + Vector2(0, r)], InkPen.INK, pen.line_w * 3.2)
+	pen.line([Vector2.ZERO, c + Vector2(0, r)], d.color, pen.line_w * 1.3)
+	if d.extra == 1:
+		pen.shape(disc(c, r), d.color_2, false)
+		pen.dot(c, r * 0.62, d.color_2.lightened(0.6), 16)
+	else:
+		pen.shape([c + Vector2(-r * 0.55, r * 0.8), c + Vector2(-r * 0.8, -r * 0.5), c + Vector2(0, -r * 1.1), c + Vector2(r * 0.8, -r * 0.5), c + Vector2(r * 0.55, r * 0.8)], d.color_2, false)
+		pen.dot(c + Vector2(0, -r * 0.1), r * 0.36, d.color_2.lightened(0.7), 12)
+		for x: float in [-0.35, 0.35]:
+			pen.line([c + Vector2(r * x * 0.8, r * 0.8), c + Vector2(r * x, -r * 0.8)], InkPen.INK, pen.line_w)
+	pen.shape(box(c.x - r * 0.7, c.y + r * 0.72, c.x + r * 0.7, c.y + r * 1.0), d.color)
+
+
+## Traces with a pad at each end, branching up from the root. extra 1: chips.
+static func _circuit(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var lines: Array[PackedVector2Array] = []
+	for i: int in d.count:
+		var s: float = spread(i, d.count)
+		var tall: float = h * (1.0 - 0.45 * absf(s)) * pen.rng.randf_range(0.8, 1.0)
+		var x0: float = s * w * 0.2
+		var x1: float = s * w * 0.46
+		var y: float = -tall * pen.rng.randf_range(0.25, 0.5)
+		lines.append(PackedVector2Array([Vector2(x0, 0), Vector2(x0, y), Vector2(x1, y - absf(x1 - x0)), Vector2(x1, minf(-tall, y - absf(x1 - x0) - 6.0))]))
+	for ink: bool in [true, false]:
+		for i: int in lines.size():
+			pen.line(lines[i], InkPen.INK if ink else (d.color if i % 2 else d.color_2), pen.line_w * (3.4 if ink else 1.5))
+	for i: int in lines.size():
+		var e: Vector2 = lines[i][-1]
+		var r: float = w * 0.045 + 2.0
+		if d.extra == 1 and i % 2 == 0:
+			pen.shape(box(e.x - r * 2.0, e.y - r * 1.6, e.x + r * 2.0, e.y + r * 1.6), d.color.darkened(0.6), false)
+			pen.dot(e, r * 0.8, d.color_2.lightened(0.4))
+		else:
+			pen.dot(e, r + pen.line_w, InkPen.INK, 10)
+			pen.dot(e, r, (d.color if i % 2 else d.color_2).lightened(0.4), 10)
+
+
+## A desk with a screen. extra 1: an eye on it, 2: cracked, 3: a face of numbers.
+static func _console(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	pen.shape([Vector2(-w * 0.4, 0), Vector2(-w * 0.5, -h * 0.36), Vector2(w * 0.5, -h * 0.36), Vector2(w * 0.4, 0)], d.color)
+	pen.shape(box(-w * 0.44, -h, w * 0.44, -h * 0.4, h * 0.08), d.color.darkened(0.25))
+	var s: PackedVector2Array = box(-w * 0.36, -h * 0.93, w * 0.36, -h * 0.48, h * 0.05)
+	pen.shape(s, d.color_2.darkened(0.75), false)
+	match d.extra:
+		0, 2:
+			var wave: PackedVector2Array = []
+			for i: int in 13:
+				wave.append(Vector2(lerpf(-0.32, 0.32, i / 12.0) * w, -h * 0.7 + sin(i * 1.7) * h * 0.13 * pen.rng.randf_range(0.3, 1.0)))
+			pen.line(wave, d.color_2, pen.line_w * 1.5)
+			if d.extra == 2:
+				for a: float in [0.3, 1.5, 2.8, 4.1, 5.3]:
+					pen.line([Vector2(w * 0.1, -h * 0.72), Vector2(w * 0.1, -h * 0.72) + Vector2.from_angle(a) * h * 0.2], Color.WHITE, pen.line_w * 0.8, 0.5)
+		1:
+			pen.fill(leaf(Vector2(-w * 0.26, -h * 0.7), 0.0, w * 0.52, h * 0.44, 0.0, 12), d.color_2)
+			pen.dot(Vector2(0, -h * 0.7), h * 0.11, InkPen.INK, 12)
+			pen.dot(Vector2(h * 0.03, -h * 0.73), h * 0.03, Color.WHITE)
+		3:
+			for y: int in 4:
+				var x: float = -w * 0.3
+				while x < w * 0.26:
+					var long: float = w * pen.rng.randf_range(0.03, 0.13)
+					pen.line([Vector2(x, -h * (0.55 + y * 0.1)), Vector2(minf(x + long, w * 0.31), -h * (0.55 + y * 0.1))], d.color_2, pen.line_w * 1.2)
+					x += long + w * 0.05
+	for i: int in d.count:
+		pen.dot(Vector2(spread(i, d.count) * w * 0.34, -h * 0.2), h * 0.035 + 1.0, [d.color_2, Color("#ff4a5a"), Color("#ffd23f")][i % 3])
+
+
+## Tubes that are also bones: ribbed all the way up, bowed. extra 1: a spine down the middle.
+static func _biopipe(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var order: Array = range(d.count)
+	order.sort_custom(func(a: int, b: int) -> bool: return absf(spread(a, d.count)) > absf(spread(b, d.count)))
+	for i: int in order:
+		var s: float = spread(i, d.count)
+		var fat: float = w * (0.5 if d.count == 1 else 0.72 / d.count)
+		var side: float = s if d.count > 1 else 1.0
+		var mid: PackedVector2Array = []
+		for j: int in 21:
+			var k: float = j / 20.0
+			mid.append(Vector2(s * w * 0.36 + side * d.curl * w * 0.5 * sin(PI * k), -h * k))
+		var c: Color = d.color if i % 2 == 0 else d.color.darkened(0.2)
+		pen.shape(around(mid, func(k: float) -> float: return fat * 0.5 * (0.8 + 0.34 * pow(absf(k - 0.5) * 2.0, 2.0) + (0.07 if int(k * 20.0) % 2 else -0.07))), c)
+		for j: int in range(1, 20):
+			var t: Vector2 = (mid[j + 1] - mid[j - 1]).normalized().orthogonal() * fat * 0.4
+			pen.line([mid[j] - t, mid[j] + Vector2(0, fat * 0.12), mid[j] + t], InkPen.INK, pen.line_w * 0.8)
+			if j % 2 == 0:
+				pen.line([mid[j] - t * 0.7 + Vector2(0, -fat * 0.1), mid[j] - t * 0.1 + Vector2(0, -fat * 0.02)], d.color_2, pen.line_w * 1.2)
+	if d.extra == 1:
+		for j: int in 9:
+			var y: float = -h * (j + 0.5) / 9.0
+			pen.shape([Vector2(-w * 0.13, y - h * 0.02), Vector2(0, y - h * 0.045), Vector2(w * 0.13, y - h * 0.02), Vector2(w * 0.06, y + h * 0.04), Vector2(-w * 0.06, y + h * 0.04)], d.color_2, false, pen.line_w * 0.8)
+
+
+## A long smooth face, asleep in the wall, tubes at its mouth. extra 1: the eyes are lit.
+static func _mask(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	for s: float in [-1.0, -0.4, 0.4, 1.0]:  # tubes
+		var t: PackedVector2Array = arc(Vector2(s * w * 0.12, -h * 0.24), PI / 2 - s * 0.5, h * 0.3, s * 0.7, 8)
+		pen.line(t, InkPen.INK, w * 0.09 + pen.line_w * 2.0)
+		pen.line(t, d.color_2, w * 0.09)
+	var o: PackedVector2Array = [Vector2(-w * 0.14, -h * 0.14), Vector2(-w * 0.34, -h * 0.34), Vector2(-w * 0.42, -h * 0.6), Vector2(-w * 0.36, -h * 0.86), Vector2(-w * 0.14, -h),
+		Vector2(w * 0.14, -h), Vector2(w * 0.36, -h * 0.86), Vector2(w * 0.42, -h * 0.6), Vector2(w * 0.34, -h * 0.34), Vector2(w * 0.14, -h * 0.14)]
+	pen.shape(smooth(o), d.color)
+	for s: float in [-1.0, 1.0]:
+		pen.shape(leaf(Vector2(s * w * 0.07, -h * 0.5), -PI / 2 + s * 1.15, w * 0.28, w * 0.15, -s * 0.2, 8), d.color_2.lightened(0.4) if d.extra == 1 else InkPen.INK, false)
+		pen.line(arc(Vector2(s * w * 0.24, -h * 0.3), -PI / 2 + s * 0.2, h * 0.16, s * 0.5, 6), InkPen.INK, pen.line_w)
+	pen.line([Vector2(-w * 0.02, -h * 0.52), Vector2(-w * 0.05, -h * 0.36), Vector2(w * 0.04, -h * 0.35)], InkPen.INK, pen.line_w)
+	pen.line([Vector2(-w * 0.12, -h * 0.25), Vector2(0, -h * 0.27), Vector2(w * 0.12, -h * 0.25)], InkPen.INK, pen.line_w * 1.8)
+	for j: int in 4:  # ridges over the brow
+		pen.line(arc(Vector2(-w * (0.3 - j * 0.045), -h * (0.68 + j * 0.07)), -0.55, w * (0.62 - j * 0.09), 1.1, 9), InkPen.INK, pen.line_w * 0.8)
+
+
+## Leathery eggs, open at the top. extra 1: lit inside, 2: something looks out.
+static func _egg(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	for i: int in d.count:
+		var s: float = spread(i, d.count)
+		var k: float = 1.0 - 0.25 * absf(s) - (0.0 if d.count == 1 else pen.rng.randf_range(0.0, 0.15))
+		var half: float = w * (0.42 if d.count == 1 else 0.55 / d.count) * k
+		var tall: float = h * k
+		var x: float = s * w * 0.33
+		for a: float in [-0.5, 0.5]:  # the far petals
+			pen.shape(leaf(Vector2(x, -tall * 0.6), -PI / 2 + a * 0.6, tall * 0.38, half * 0.7, a), d.color.darkened(0.35), false)
+		if d.extra > 0:
+			pen.dot(Vector2(x, -tall * 0.74), half * 0.5, d.color_2, 12)
+			pen.dot(Vector2(x, -tall * 0.74), half * 0.26, d.color_2.lightened(0.7), 10)
+		if d.extra == 2:
+			pen.fill([Vector2(x - half * 0.08, -tall * 0.74), Vector2(x, -tall * 0.86), Vector2(x + half * 0.08, -tall * 0.74), Vector2(x, -tall * 0.62)], InkPen.INK)
+		var o: PackedVector2Array = [Vector2(x - half * 0.6, 0), Vector2(x - half, -tall * 0.3), Vector2(x - half * 0.86, -tall * 0.6), Vector2(x - half * 0.55, -tall * 0.78), Vector2(x - half * 0.2, -tall * 0.6),
+			Vector2(x + half * 0.05, -tall * 0.54), Vector2(x + half * 0.3, -tall * 0.62), Vector2(x + half * 0.6, -tall * 0.8), Vector2(x + half * 0.88, -tall * 0.58), Vector2(x + half, -tall * 0.3), Vector2(x + half * 0.6, 0)]
+		pen.shape(smooth(o), d.color)
+		for v: float in [-0.5, 0.0, 0.5]:
+			pen.line(arc(Vector2(x + v * half, -tall * 0.05), -PI / 2 + v * 0.5, tall * 0.45, -v * 1.2, 6), d.color_2 if d.extra == 0 else InkPen.INK, pen.line_w * 1.1, 0.8)
+
+
+## A ring with blades in it. extra 1: lit from behind.
+static func _turbine(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var r: float = w * 0.5
+	var c: Vector2 = Vector2(0, -h + r)
+	pen.shape(box(-w * 0.32, -h * 0.2, w * 0.32, 0.0, w * 0.05), d.color.darkened(0.25))
+	pen.shape(disc(c, r, 28), d.color)
+	pen.shape(disc(c, r * 0.8, 24), d.color_2.lightened(0.2) if d.extra == 1 else InkPen.INK.lightened(0.1), false)
+	for i: int in d.count:
+		pen.shape(leaf(c, TAU * i / d.count + 0.2, r * 0.78, r * 2.6 / d.count, 0.7, 7), d.color_2 if d.extra == 0 else d.color.darkened(0.45), false, pen.line_w * 0.8)
+	pen.shape(disc(c, r * 0.2, 12), d.color)
+	for i: int in 8:
+		pen.dot(c + Vector2.from_angle(TAU * i / 8 + 0.2) * r * 0.9, r * 0.035 + 1.0, InkPen.INK, 6)
+
+
+## `count` chains side by side. extra 1: hooks at the ends.
+static func _chain(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	for i: int in d.count:
+		var x: float = spread(i, d.count) * w * 0.36
+		var long: float = h * (1.0 if d.count == 1 else pen.rng.randf_range(0.6, 1.0))
+		var r: float = minf(w * 0.12, w * 0.3 / d.count)
+		var y: float = -r
+		var j: int = 0
+		while y > -long + r * 3.0:
+			var link: PackedVector2Array = []
+			for k: int in 12:
+				link.append(Vector2(x, y) + Vector2.from_angle(TAU * k / 12) * Vector2(r * (1.0 if j % 2 == 0 else 0.35), r * 1.25))
+			pen.line(link, InkPen.INK, r * 0.55 + pen.line_w * 1.4, -1.0, true)
+			pen.line(link, d.color if j % 2 == 0 else d.color_2, r * 0.45, -1.0, true)
+			y -= r * 1.75
+			j += 1
+		if d.extra == 1:
+			var hook: PackedVector2Array = arc(Vector2(x, y + r), -PI / 2 - 0.2, r * 6.0, 4.4, 12)
+			pen.shape(limb(hook, r * 0.9, r * 0.2), d.color_2)
+
+
+## A braced beam. extra 1: lights along it.
+static func _girder(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var half: float = w * 0.42
+	var rail: float = w * 0.16
+	var step: float = h / d.count
+	for i: int in d.count:
+		var y: float = -step * i
+		for s: float in [-1.0, 1.0]:
+			var l: PackedVector2Array = [Vector2(-half * s, y), Vector2(half * s, y - step)]
+			pen.line(l, InkPen.INK, rail * 0.6 + pen.line_w * 1.8)
+			pen.line(l, d.color.darkened(0.25), rail * 0.6)
+	for s: float in [-1.0, 1.0]:
+		pen.shape(box(s * half - rail * 0.5, -h, s * half + rail * 0.5, 0.0), d.color)
+	for i: int in d.count + 1:
+		var y: float = clampf(-step * i, -h + rail * 0.3, -rail * 0.3)
+		pen.shape(box(-half - rail * 0.6, y - rail * 0.3, half + rail * 0.6, y + rail * 0.3), d.color.lightened(0.15), false)
+		for s: float in [-1.0, 1.0]:
+			pen.dot(Vector2(s * half, y), rail * 0.2, d.color_2 if d.extra == 1 else InkPen.INK, 8)

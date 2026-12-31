@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hanging cubes"
+note = "A pile of cubes that forgot which way is down."
+size = Vector2(130, 130)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 300.0
+lean = 0.0
+behind = 0.4
+shape = 44
+color = Color(0.2471, 0.5608, 1, 1)
+color_2 = Color(1, 0.9412, 0.4157, 1)
+count = 6
+curl = 0.0
+extra = 1

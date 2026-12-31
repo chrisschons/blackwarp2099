@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Goo lumps"
+note = "The same goo, on the floor, thinking."
+size = Vector2(110, 60)
+every = 340.0
+behind = 0.1
+shape = 22
+color = Color(1, 0.4353, 0.7216, 1)
+color_2 = Color(1, 0.9098, 0.9725, 1)
+count = 4
+curl = 0.0
+extra = 1

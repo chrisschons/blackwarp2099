@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/giant-tank.tres" id="giant-tank"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/eye-tank.tres" id="eye-tank"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/brain-jar.tres" id="brain-jar"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/jar-shelf.tres" id="jar-shelf"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/plant-tank.tres" id="plant-tank"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/hang-pods.tres" id="hang-pods"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/sample-tubes.tres" id="sample-tubes"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/lab-console.tres" id="lab-console"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/white-panel.tres" id="white-panel"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/bone-model.tres" id="bone-model"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/kept-skull.tres" id="kept-skull"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/escaped-goo.tres" id="escaped-goo"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/goo-lumps.tres" id="goo-lumps"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/escaped-vine.tres" id="escaped-vine"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/lab-lamp.tres" id="lab-lamp"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Specimen Hall"
+note = "The crew collected one of everything. Rows of glass, green light, and a few of the jars are empty and wet."
+bits = Array[ExtResource("2_d")]([ExtResource("giant-tank"), ExtResource("eye-tank"), ExtResource("brain-jar"), ExtResource("jar-shelf"), ExtResource("plant-tank"), ExtResource("hang-pods"), ExtResource("sample-tubes"), ExtResource("lab-console"), ExtResource("white-panel"), ExtResource("bone-model"), ExtResource("kept-skull"), ExtResource("escaped-goo"), ExtResource("goo-lumps"), ExtResource("escaped-vine"), ExtResource("lab-lamp")])
+crust = 14.0
+crust_color = Color(0.8471, 1, 0.9412, 1)

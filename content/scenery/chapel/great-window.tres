@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great window"
+note = "A pointed window three times your height, glass in every colour."
+size = Vector2(210, 430)
+grows = 1
+every = 480.0
+lean = 0.0
+behind = 1.0
+shape = 47
+color = Color(0.3529, 0.1843, 0.4157, 1)
+color_2 = Color(1, 0.3098, 0.4784, 1)
+count = 8
+curl = 0.0
+extra = 1

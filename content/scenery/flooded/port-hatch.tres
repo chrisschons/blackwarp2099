@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hatch"
+note = "A round hatch. It's holding something out."
+size = Vector2(150, 170)
+grows = 1
+every = 480.0
+lean = 3.0
+behind = 0.7
+shape = 40
+color = Color(0.2471, 0.4353, 0.6588, 1)
+color_2 = Color(0.4784, 1, 0.8471, 1)
+count = 3
+curl = 0.0
+extra = 3

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Great cubes"
+note = "The same pile, taller than you, with glowing edges."
+size = Vector2(330, 330)
+grows = 1
+every = 720.0
+lean = 0.0
+behind = 1.0
+shape = 44
+color = Color(0.3529, 0.2471, 0.8471, 1)
+color_2 = Color(0.2471, 0.9412, 1, 1)
+count = 15
+curl = 0.0
+extra = 1

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hex tiles"
+note = "Six-sided tiles come loose from the floor."
+size = Vector2(120, 70)
+on_wall = true
+every = 260.0
+lean = 0.0
+behind = 0.2
+shape = 26
+color = Color(0.1843, 0.6235, 0.8471, 1)
+color_2 = Color(0.6588, 1, 1, 1)
+count = 7
+curl = 0.0
+extra = 0

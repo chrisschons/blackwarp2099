@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Core brain"
+note = "The part that is still meat, in a tank."
+size = Vector2(200, 320)
+grows = 1
+every = 860.0
+lean = 0.0
+behind = 0.5
+shape = 46
+color = Color(0.5608, 0.4784, 1, 1)
+color_2 = Color(1, 0.4784, 0.7843, 1)
+count = 1
+curl = 0.0
+extra = 0

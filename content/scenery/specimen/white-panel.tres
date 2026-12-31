@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "White panel"
+note = "A clean wall panel with a round hatch."
+size = Vector2(170, 200)
+grows = 1
+every = 420.0
+lean = 0.0
+behind = 1.0
+shape = 40
+color = Color(0.8118, 0.8941, 0.8627, 1)
+color_2 = Color(1, 0.3529, 0.4784, 1)
+count = 3
+curl = 0.0
+extra = 3

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Cage lamp"
+note = "An orange lamp in a cage, on a chain."
+size = Vector2(60, 150)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 300.0
+lean = 0.0
+behind = 0.1
+sway = 0.2
+shape = 48
+color = Color(0.4157, 0.3529, 0.3529, 1)
+color_2 = Color(1, 0.6275, 0.1804, 1)
+count = 1
+curl = 0.0
+extra = 0

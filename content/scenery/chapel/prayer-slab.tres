@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Prayer slab"
+note = "A stone covered in small bright writing."
+size = Vector2(90, 120)
+grows = 1
+every = 380.0
+lean = 3.0
+behind = 0.3
+shape = 19
+color = Color(0.2902, 0.1843, 0.4784, 1)
+color_2 = Color(1, 0.8471, 0.4157, 1)
+count = 1
+curl = 0.0
+extra = 1

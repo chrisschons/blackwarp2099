@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/mind/data-tower.tres" id="data-tower"]
+[ext_resource type="Resource" path="res://content/scenery/mind/trace-tree.tres" id="trace-tree"]
+[ext_resource type="Resource" path="res://content/scenery/mind/chip-bush.tres" id="chip-bush"]
+[ext_resource type="Resource" path="res://content/scenery/mind/eye-screen.tres" id="eye-screen"]
+[ext_resource type="Resource" path="res://content/scenery/mind/code-screen.tres" id="code-screen"]
+[ext_resource type="Resource" path="res://content/scenery/mind/broken-screen.tres" id="broken-screen"]
+[ext_resource type="Resource" path="res://content/scenery/mind/core-brain.tres" id="core-brain"]
+[ext_resource type="Resource" path="res://content/scenery/mind/signal-dish.tres" id="signal-dish"]
+[ext_resource type="Resource" path="res://content/scenery/mind/data-cables.tres" id="data-cables"]
+[ext_resource type="Resource" path="res://content/scenery/mind/light-strings.tres" id="light-strings"]
+[ext_resource type="Resource" path="res://content/scenery/mind/hang-traces.tres" id="hang-traces"]
+[ext_resource type="Resource" path="res://content/scenery/mind/spark-coil.tres" id="spark-coil"]
+[ext_resource type="Resource" path="res://content/scenery/mind/data-bolt.tres" id="data-bolt"]
+[ext_resource type="Resource" path="res://content/scenery/mind/memory-cubes.tres" id="memory-cubes"]
+[ext_resource type="Resource" path="res://content/scenery/mind/fibre-grass.tres" id="fibre-grass"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Thinking Room"
+note = "The ship's mind. It runs on light, it has been alone for a very long time, and every screen just turned to face you."
+bits = Array[ExtResource("2_d")]([ExtResource("data-tower"), ExtResource("trace-tree"), ExtResource("chip-bush"), ExtResource("eye-screen"), ExtResource("code-screen"), ExtResource("broken-screen"), ExtResource("core-brain"), ExtResource("signal-dish"), ExtResource("data-cables"), ExtResource("light-strings"), ExtResource("hang-traces"), ExtResource("spark-coil"), ExtResource("data-bolt"), ExtResource("memory-cubes"), ExtResource("fibre-grass")])
+crust = 10.0
+crust_color = Color(0.3098, 1, 0.5412, 1)

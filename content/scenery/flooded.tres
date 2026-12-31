@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/rust-girder.tres" id="rust-girder"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/coral-turbine.tres" id="coral-turbine"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/hull-kelp.tres" id="hull-kelp"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/coral-pipes.tres" id="coral-pipes"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/port-hatch.tres" id="port-hatch"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/sea-console.tres" id="sea-console"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/deck-fan.tres" id="deck-fan"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/bolt-coral.tres" id="bolt-coral"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/lamp-jelly.tres" id="lamp-jelly"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/anchor-chain.tres" id="anchor-chain"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/hang-weed.tres" id="hang-weed"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/hatch-arms.tres" id="hatch-arms"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/deck-clam.tres" id="deck-clam"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/air-bubbles.tres" id="air-bubbles"]
+[ext_resource type="Resource" path="res://content/scenery/flooded/deck-grass.tres" id="deck-grass"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Drowned Deck"
+note = "This deck has been under the sea so long that the sea moved in. Kelp in the corridors, coral on the engines, and the lights still on."
+bits = Array[ExtResource("2_d")]([ExtResource("rust-girder"), ExtResource("coral-turbine"), ExtResource("hull-kelp"), ExtResource("coral-pipes"), ExtResource("port-hatch"), ExtResource("sea-console"), ExtResource("deck-fan"), ExtResource("bolt-coral"), ExtResource("lamp-jelly"), ExtResource("anchor-chain"), ExtResource("hang-weed"), ExtResource("hatch-arms"), ExtResource("deck-clam"), ExtResource("air-bubbles"), ExtResource("deck-grass")])
+crust = 14.0
+crust_color = Color(0.4157, 0.9412, 0.7529, 1)

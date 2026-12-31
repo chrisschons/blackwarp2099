@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Drowned girder"
+note = "A braced beam gone teal, lamps still lit along it."
+size = Vector2(100, 420)
+grows = 1
+every = 480.0
+lean = 5.0
+behind = 0.9
+shape = 56
+color = Color(0.1843, 0.5608, 0.5961, 1)
+color_2 = Color(1, 0.8784, 0.4157, 1)
+count = 5
+curl = 0.0
+extra = 1

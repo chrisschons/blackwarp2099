@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Turbine"
+note = "A ring of blades with fire behind it."
+size = Vector2(240, 260)
+grows = 1
+every = 640.0
+lean = 0.0
+behind = 0.7
+shape = 54
+color = Color(0.3725, 0.4353, 0.5333, 1)
+color_2 = Color(1, 0.4784, 0.1804, 1)
+count = 9
+curl = 0.0
+extra = 1
