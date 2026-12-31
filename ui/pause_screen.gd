@@ -2,7 +2,8 @@ extends CanvasLayer
 ## The P screen (autoload `Pause`; replaces the JS debug panel's loadout and relic sections):
 ## P pauses and shows it, P or Resume closes it. From here: pick the primaries and specials you
 ## carry (up to Tune.primaries_max / specials_max kinds, copies stacking), the Beast attack, how many of each relic, your level
-## and health, god mode; respawn, save, or start a new game. Changes apply at once.
+## and health, god mode; respawn, save, or start a new game. Changes apply at once. The last column goes
+## straight to what the title screen has on its right (TitleScreen.TESTS).
 
 const WEAPONS_DIR: String = "res://content/weapons"
 const RELICS_DIR: String = "res://content/relics"
@@ -28,6 +29,7 @@ var _mute: CheckBox
 var _trigger_facing: CheckBox
 var _new_game_armed: bool = false
 var _new_game: Button
+var _links: Array[Button] = []  ## one per TitleScreen.TESTS
 
 
 func _ready() -> void:
@@ -201,6 +203,20 @@ func _title_screen() -> void:
 	get_tree().change_scene_to_file(TitleScreen.SCENE)
 
 
+## Straight to one of the title screen's scenes to try, with the weapons you carry.
+func _go_to_link(path: String) -> void:
+	close()
+	Progress.save_file()
+	Areas.go_scene(load(path) as PackedScene, _put_run_aside)
+
+
+## A dungeon run stays saved from the start of its dungeon, as when you leave by the title screen.
+func _put_run_aside() -> void:
+	if DungeonRun.active():
+		DungeonRun.set_aside()
+		Run.end()
+
+
 # ---------------- building it ----------------
 
 func _build() -> void:
@@ -244,6 +260,7 @@ func _build() -> void:
 	_build_loadout(_column(cols, "Loadout"))
 	_build_relics(_column(cols, "Relics"))
 	_build_you(_column(cols, "You"))
+	_build_links(_column(cols, "Go to"))
 	_click_sounds(_root)
 
 
@@ -452,6 +469,15 @@ func _build_you(box: VBoxContainer) -> void:
 	keys.modulate = DIM
 	keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(keys)
+
+
+func _build_links(box: VBoxContainer) -> void:
+	for text: String in TitleScreen.TESTS:
+		var b: Button = Button.new()
+		b.text = text
+		b.pressed.connect(_go_to_link.bind(TitleScreen.TESTS[text]))
+		box.add_child(b)
+		_links.append(b)
 
 
 func _small(text: String, fn: Callable) -> Button:

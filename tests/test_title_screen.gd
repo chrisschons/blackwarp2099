@@ -98,3 +98,19 @@ func test_the_scenes_to_try_are_on_the_right_and_exist() -> void:
 	var right: Control = t._explore.find_valid_focus_neighbor(SIDE_RIGHT)
 	assert_object(right.get_parent()).is_same(t._test_menu)
 	assert_bool(t._menu.is_ancestor_of(right.find_valid_focus_neighbor(SIDE_LEFT))).is_true()
+
+
+func test_the_pause_screen_has_the_same_list() -> void:
+	assert_array(Pause._links.map(func(b: Button) -> String: return b.text)).is_equal(TitleScreen.TESTS.keys())
+
+
+func test_leaving_a_run_from_the_pause_screen_keeps_it_saved_and_otherwise_you_keep_your_weapons() -> void:
+	_save_run(2)
+	assert_bool(DungeonRun.resume()).is_true()
+	Pause._put_run_aside()
+	assert_bool(DungeonRun.active()).is_false()
+	assert_bool(Run.active).is_false()
+	assert_int(DungeonRun.saved()).is_equal(2)
+	Run.begin([load("res://content/weapons/crystals.tres")] as Array[WeaponDef], [] as Array[WeaponDef])
+	Pause._put_run_aside()
+	assert_int(Run.primaries.size()).is_equal(1)

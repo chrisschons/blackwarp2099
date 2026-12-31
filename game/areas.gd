@@ -111,10 +111,10 @@ func go(to: StringName, at: StringName = &"") -> void:
 
 
 ## Go to a scene that isn't one of the world's areas (a dungeon room): the same fade, and your health
-## comes along, but your place in the world stays what it was.
-func go_scene(scene: PackedScene) -> void:
+## comes along, but your place in the world stays what it was. `changed` runs once this one is left.
+func go_scene(scene: PackedScene, changed: Callable = Callable()) -> void:
 	if not _going:
-		_travel(func() -> Error: return get_tree().change_scene_to_packed(scene), Callable())
+		_travel(func() -> Error: return get_tree().change_scene_to_packed(scene), changed)
 
 
 ## Between two areas now.

@@ -3539,3 +3539,8 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **The pause** was the 0.15 s a trigger waited after turning you, to tell a tap (only turn) from a hold (boost). While you're moving there's no wait now: the turn and the burst start together.
 - **A tap still mostly turns:** let go within 0.15 s and the burst stops there, with the unused part of its cooldown given back. Standing still, a tap only turns, as before.
 - **Try:** flip and dodge both ways. Is the small nudge from a turning tap in flight fine?
+
+## Pause screen: a fourth column with the title screen's list (2026-12-31)
+
+- **Go to:** the same buttons as on the right of the title screen, from the same list (`TitleScreen.TESTS`), so a new one there shows up here too. You keep your weapons and relics. A dungeon run stays saved from the start of its dungeon, as when you leave by the title screen, and there you get the starting weapons.
+- **Try:** P, then right to the last column. The friends' builds weren't exported again.
