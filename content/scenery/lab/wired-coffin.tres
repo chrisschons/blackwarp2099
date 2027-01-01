@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Wired coffin"
+note = "A coffin on a stand with a light in it. It is being charged."
+size = Vector2(240, 440)
+grows = 1
+every = 1100.0
+lean = 2.0
+behind = 0.4
+shape = 62
+color = Color(0.2471, 0.4353, 0.4706, 1)
+color_2 = Color(0.3529, 1, 0.7843, 1)
+count = 1
+curl = 0.0
+extra = 1

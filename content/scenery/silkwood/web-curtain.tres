@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Web curtain"
+note = "Old silk hanging off a shelf in rags."
+size = Vector2(340, 300)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 360.0
+lean = 0.0
+behind = 0.4
+sway = 0.35
+shape = 24
+color = Color(0.9569, 0.9255, 1, 1)
+color_2 = Color(0.7843, 0.6039, 0.9412, 1)
+count = 9
+curl = 0.2
+extra = 0

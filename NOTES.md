@@ -3572,3 +3572,11 @@ The `dungeons` branch and the chained runs with super attacks are now one game. 
 - **Pushed snow** now makes a low, wide bank instead of a tall narrow peak. On the 92 px deep drift it rises 11 px above the drift's own shape, down from 47 when you plough through and 29 after a blast. What doesn't fit flies off.
 - **`pile_high`** on a `SnowDrift` (Feel) sets the limit, as a share of its depth (0.12). The trench, craters, spray, sliding and refilling are as before.
 - **Try:** Biomes 1, the snowy mountain.
+
+## Scenery scene 6: six blends and the salt flats, three screens tall (2026-12-31)
+
+- **`tools/scenery_test/scenery_test_6.tscn`** (title screen: **Biomes 5**): seven biomes, each two screens wide and three tall (5260 × 4440 at view 1480). Each blend is one place, not two side by side: The Green Hull (living hull + loud green), The Count's Laboratory (held castle + specimen hall), The Lightning Church (star chapel + thinking room + storm comb), The Silk Giants (redwood + silk wood), The Singing Forge (the hum + red bellows), The Dripping Caps (cap country + the drip), and The Salt Flats.
+- **The blends reuse the bits of the biomes they come from**, so a bit you draw shows up in both. `SceneryKit.sizes` makes a borrowed bit bigger (the older kits were made for a nearer camera). 34 new crosses, 15 new salt bits; new shapes SALT and PLATES.
+- **The Salt Flats** use the pictures, plumes and starry sky of `salt_flats`: crust in the middle, shelves and columns above, a brine cave below.
+- **New pieces:** `SilkSpan` (webs between the trunks; they bend, and slow you to 65%), `StormBolt` (lightning on the spires, only to look at), `content/falls/lava.tres` (a lava look for `Waterfall`). `SkyStrip` can have a middle colour.
+- **Try:** N and B go from biome to biome; fly up. About 37 bits a screen.

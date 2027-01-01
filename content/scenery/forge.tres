@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/forge/fire-crystal.tres" id="fire-crystal"]
+[ext_resource type="Resource" path="res://content/scenery/forge/organ-crystal.tres" id="organ-crystal"]
+[ext_resource type="Resource" path="res://content/scenery/forge/hot-drips.tres" id="hot-drips"]
+[ext_resource type="Resource" path="res://content/scenery/forge/bellows.tres" id="bellows"]
+[ext_resource type="Resource" path="res://content/scenery/forge/glow-geode.tres" id="glow-geode"]
+[ext_resource type="Resource" path="res://content/scenery/forge/ember-sprig.tres" id="ember-sprig"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/crystal-giant.tres" id="crystal-giant"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/crystal-cluster.tres" id="crystal-cluster"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/stalactite.tres" id="stalactite"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/geode.tres" id="geode"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/column.tres" id="column"]
+[ext_resource type="Resource" path="res://content/scenery/crystal/blind-eye.tres" id="blind-eye"]
+[ext_resource type="Resource" path="res://content/scenery/ember/basalt-columns.tres" id="basalt-columns"]
+[ext_resource type="Resource" path="res://content/scenery/ember/lava-tongue.tres" id="lava-tongue"]
+[ext_resource type="Resource" path="res://content/scenery/ember/fire-flower.tres" id="fire-flower"]
+[ext_resource type="Resource" path="res://content/scenery/ember/flame-weed.tres" id="flame-weed"]
+[ext_resource type="Resource" path="res://content/scenery/ember/smoke-stack.tres" id="smoke-stack"]
+[ext_resource type="Resource" path="res://content/scenery/ember/heat-worms.tres" id="heat-worms"]
+[ext_resource type="Resource" path="res://content/scenery/ember/burnt-tree.tres" id="burnt-tree"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Singing Forge"
+note = "Crystals growing straight up out of the fire. They hum in the heat, and the whole cave breathes in time."
+bits = Array[ExtResource("2_d")]([ExtResource("fire-crystal"), ExtResource("organ-crystal"), ExtResource("hot-drips"), ExtResource("bellows"), ExtResource("glow-geode"), ExtResource("ember-sprig"), ExtResource("crystal-giant"), ExtResource("crystal-cluster"), ExtResource("stalactite"), ExtResource("geode"), ExtResource("column"), ExtResource("blind-eye"), ExtResource("basalt-columns"), ExtResource("lava-tongue"), ExtResource("fire-flower"), ExtResource("flame-weed"), ExtResource("smoke-stack"), ExtResource("heat-worms"), ExtResource("burnt-tree")])
+crust = 16.0
+crust_color = Color(1, 0.4157, 0.1647, 1)
+sizes = Dictionary[StringName, float]({&"crystal-giant": 1.9, &"crystal-cluster": 1.9, &"stalactite": 1.9, &"geode": 1.9, &"column": 1.9, &"blind-eye": 1.9, &"basalt-columns": 1.9, &"lava-tongue": 1.9, &"fire-flower": 1.9, &"flame-weed": 1.9, &"smoke-stack": 1.9, &"heat-worms": 1.9, &"burnt-tree": 1.9})

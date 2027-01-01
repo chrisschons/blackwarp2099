@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Goop cap"
+note = "A spotted mushroom with a coat of goop, still dripping."
+size = Vector2(420, 560)
+grows = 1
+every = 820.0
+behind = 0.6
+shape = 6
+color = Color(1, 0.3529, 0.6588, 1)
+color_2 = Color(1, 0.9412, 0.7843, 1)
+count = 1
+curl = 0.15
+extra = 1

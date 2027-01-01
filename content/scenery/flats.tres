@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salt-heap.tres" id="salt-heap"]
+[ext_resource type="Resource" path="res://content/scenery/flats/teal-salt.tres" id="teal-salt"]
+[ext_resource type="Resource" path="res://content/scenery/flats/holed-salt.tres" id="holed-salt"]
+[ext_resource type="Resource" path="res://content/scenery/flats/crust-plates.tres" id="crust-plates"]
+[ext_resource type="Resource" path="res://content/scenery/flats/crust-teeth.tres" id="crust-teeth"]
+[ext_resource type="Resource" path="res://content/scenery/flats/brine-crystal.tres" id="brine-crystal"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salt-cubes.tres" id="salt-cubes"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salt-teeth.tres" id="salt-teeth"]
+[ext_resource type="Resource" path="res://content/scenery/flats/brine-drip.tres" id="brine-drip"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salted-tree.tres" id="salted-tree"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salted-ribs.tres" id="salted-ribs"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salted-skull.tres" id="salted-skull"]
+[ext_resource type="Resource" path="res://content/scenery/flats/brine-worms.tres" id="brine-worms"]
+[ext_resource type="Resource" path="res://content/scenery/flats/salt-pillar.tres" id="salt-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/flats/pink-fans.tres" id="pink-fans"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Salt Flats"
+note = "Pink crust to the horizon, columns of salt as tall as weather, and teal brine moving about underneath. Nothing rots here."
+bits = Array[ExtResource("2_d")]([ExtResource("salt-heap"), ExtResource("teal-salt"), ExtResource("holed-salt"), ExtResource("crust-plates"), ExtResource("crust-teeth"), ExtResource("brine-crystal"), ExtResource("salt-cubes"), ExtResource("salt-teeth"), ExtResource("brine-drip"), ExtResource("salted-tree"), ExtResource("salted-ribs"), ExtResource("salted-skull"), ExtResource("brine-worms"), ExtResource("salt-pillar"), ExtResource("pink-fans")])
+crust = 18.0
+crust_color = Color(1, 0.8745, 0.8941, 1)

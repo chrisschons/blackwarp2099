@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/overgrown/fern-face.tres" id="fern-face"]
+[ext_resource type="Resource" path="res://content/scenery/overgrown/egg-orchid.tres" id="egg-orchid"]
+[ext_resource type="Resource" path="res://content/scenery/overgrown/pipe-vine.tres" id="pipe-vine"]
+[ext_resource type="Resource" path="res://content/scenery/overgrown/rib-tree.tres" id="rib-tree"]
+[ext_resource type="Resource" path="res://content/scenery/overgrown/spine-fern.tres" id="spine-fern"]
+[ext_resource type="Resource" path="res://content/scenery/overgrown/moss-membrane.tres" id="moss-membrane"]
+[ext_resource type="Resource" path="res://content/scenery/hull/arch-ribs.tres" id="arch-ribs"]
+[ext_resource type="Resource" path="res://content/scenery/hull/spine-column.tres" id="spine-column"]
+[ext_resource type="Resource" path="res://content/scenery/hull/wall-face.tres" id="wall-face"]
+[ext_resource type="Resource" path="res://content/scenery/hull/egg-clutch.tres" id="egg-clutch"]
+[ext_resource type="Resource" path="res://content/scenery/hull/hose-roots.tres" id="hose-roots"]
+[ext_resource type="Resource" path="res://content/scenery/hull/finger-vents.tres" id="finger-vents"]
+[ext_resource type="Resource" path="res://content/scenery/hull/hull-tail.tres" id="hull-tail"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/fern-giant.tres" id="fern-giant"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/leaf-paddle.tres" id="leaf-paddle"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/vine.tres" id="vine"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/eye-bloom.tres" id="eye-bloom"]
+[ext_resource type="Resource" path="res://content/scenery/jungle/mouth-pod.tres" id="mouth-pod"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Green Hull"
+note = "The grown ship came down in the jungle, and the two of them liked each other. Every rib has leaves, and the faces in the walls have ferns for hair."
+bits = Array[ExtResource("2_d")]([ExtResource("fern-face"), ExtResource("egg-orchid"), ExtResource("pipe-vine"), ExtResource("rib-tree"), ExtResource("spine-fern"), ExtResource("moss-membrane"), ExtResource("arch-ribs"), ExtResource("spine-column"), ExtResource("wall-face"), ExtResource("egg-clutch"), ExtResource("hose-roots"), ExtResource("finger-vents"), ExtResource("hull-tail"), ExtResource("fern-giant"), ExtResource("leaf-paddle"), ExtResource("vine"), ExtResource("eye-bloom"), ExtResource("mouth-pod")])
+crust = 32.0
+crust_color = Color(0.09804, 0.8118, 0.4157, 1)
+sizes = Dictionary[StringName, float]({&"arch-ribs": 1.9, &"spine-column": 1.9, &"wall-face": 1.9, &"egg-clutch": 1.9, &"hose-roots": 1.9, &"finger-vents": 1.9, &"hull-tail": 1.9, &"fern-giant": 1.9, &"leaf-paddle": 1.9, &"vine": 1.9, &"eye-bloom": 1.9, &"mouth-pod": 1.9})

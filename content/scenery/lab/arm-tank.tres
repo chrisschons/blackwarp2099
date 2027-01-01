@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Arm tank"
+note = "A magenta arm in a tank as tall as a door, pressed up against the glass."
+size = Vector2(330, 700)
+grows = 1
+every = 700.0
+lean = 0.0
+behind = 0.5
+shape = 46
+color = Color(0.5608, 0.9412, 0.8471, 1)
+color_2 = Color(1, 0.1843, 0.6196, 1)
+count = 1
+curl = 0.0
+extra = 2

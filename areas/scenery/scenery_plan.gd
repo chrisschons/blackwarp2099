@@ -50,9 +50,10 @@ static func normal(line: PackedVector2Array, sums: PackedFloat32Array, s: float,
 
 ## The bits along `line` (an outline when `closed`): Array of { def, at, normal, angle, size, version, row,
 ## flip }, the biggest first. The same seed gives the same bits. `density` × how many. `free(p)`: whether a
-## point just out of the surface is open (not inside other terrain or off the area).
+## point just out of the surface is open (not inside other terrain or off the area). `sizes`: × how big, by
+## file name (SceneryKit.sizes).
 static func grow(line: PackedVector2Array, closed: bool, defs: Array[SceneryBitDef], seed: int,
-		density: float = 1.0, free: Callable = Callable()) -> Array[Dictionary]:
+		density: float = 1.0, free: Callable = Callable(), sizes: Dictionary = {}) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if line.size() < 2 or density <= 0.0:
 		return out
@@ -66,14 +67,15 @@ static func grow(line: PackedVector2Array, closed: bool, defs: Array[SceneryBitD
 			continue
 		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 		rng.seed = hash([seed, d.id() if d.resource_path != "" else d.name])  # (each its own: adding a kind moves no other)
-		var gap: float = maxf(4.0, d.every / density)
+		var big: float = sizes.get(StringName(d.resource_path.get_file().get_basename()), 1.0) if not sizes.is_empty() else 1.0
+		var gap: float = maxf(4.0, d.every * big / density)
 		var s: float = rng.randf() * gap
 		while s < sums[-1]:
 			var many: int = rng.randi_range(1, d.clump)
 			for i: int in many:
-				var here: float = s + i * d.size.x * 0.55 * rng.randf_range(0.7, 1.2)
+				var here: float = s + i * d.size.x * big * 0.55 * rng.randf_range(0.7, 1.2)
 				# (all the rolls first, so a spot that's taken doesn't change the ones after it)
-				var k: float = rng.randf_range(d.scale_min, maxf(d.scale_min, d.scale_max)) * (1.0 if i == 0 else 0.75)
+				var k: float = rng.randf_range(d.scale_min, maxf(d.scale_min, d.scale_max)) * (1.0 if i == 0 else 0.75) * big
 				var lean: float = deg_to_rad(rng.randf_range(-d.lean, d.lean))
 				var version: int = rng.randi() % 1000
 				var roll: float = rng.randf()

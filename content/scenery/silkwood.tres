@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/silkwood/silk-shelf.tres" id="silk-shelf"]
+[ext_resource type="Resource" path="res://content/scenery/silkwood/wrapped-fern.tres" id="wrapped-fern"]
+[ext_resource type="Resource" path="res://content/scenery/silkwood/moth-lantern.tres" id="moth-lantern"]
+[ext_resource type="Resource" path="res://content/scenery/silkwood/web-curtain.tres" id="web-curtain"]
+[ext_resource type="Resource" path="res://content/scenery/silkwood/spinner-cap.tres" id="spinner-cap"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/shelf-fungus.tres" id="shelf-fungus"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/sword-fern.tres" id="sword-fern"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/root-knee.tres" id="root-knee"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/teal-bells.tres" id="teal-bells"]
+[ext_resource type="Resource" path="res://content/scenery/redwood/young-redwood.tres" id="young-redwood"]
+[ext_resource type="Resource" path="res://content/scenery/web/great-web.tres" id="great-web"]
+[ext_resource type="Resource" path="res://content/scenery/web/weaver.tres" id="weaver"]
+[ext_resource type="Resource" path="res://content/scenery/web/bundle.tres" id="bundle"]
+[ext_resource type="Resource" path="res://content/scenery/web/egg-sacs.tres" id="egg-sacs"]
+[ext_resource type="Resource" path="res://content/scenery/web/silk-strings.tres" id="silk-strings"]
+[ext_resource type="Resource" path="res://content/scenery/web/leg-husk.tres" id="leg-husk"]
+[ext_resource type="Resource" path="res://content/scenery/web/red-leaves.tres" id="red-leaves"]
+[ext_resource type="Resource" path="res://content/scenery/web/silk-moss.tres" id="silk-moss"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Silk Giants"
+note = "The same giant trees, with something else living in them. It has hung silk from every trunk, and wrapped up most of what flew into it."
+bits = Array[ExtResource("2_d")]([ExtResource("silk-shelf"), ExtResource("wrapped-fern"), ExtResource("moth-lantern"), ExtResource("web-curtain"), ExtResource("spinner-cap"), ExtResource("shelf-fungus"), ExtResource("sword-fern"), ExtResource("root-knee"), ExtResource("teal-bells"), ExtResource("young-redwood"), ExtResource("great-web"), ExtResource("weaver"), ExtResource("bundle"), ExtResource("egg-sacs"), ExtResource("silk-strings"), ExtResource("leg-husk"), ExtResource("red-leaves"), ExtResource("silk-moss")])
+crust = 26.0
+crust_color = Color(0.8471, 0.7216, 1, 1)
+sizes = Dictionary[StringName, float]({&"great-web": 1.9, &"weaver": 1.9, &"bundle": 1.9, &"egg-sacs": 1.9, &"silk-strings": 1.9, &"leg-husk": 1.9, &"red-leaves": 1.9, &"silk-moss": 1.9})

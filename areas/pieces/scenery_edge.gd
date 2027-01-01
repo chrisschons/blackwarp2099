@@ -142,7 +142,7 @@ func grow() -> void:
 	if crust and kit != null and kit.crust > 0.0:
 		_make_crust(pts, l[1], free)
 	_box = InkPen.bounds(pts)
-	for g: Dictionary in SceneryPlan.grow(pts, l[1], defs(), seed, density / bit_scale, free):
+	for g: Dictionary in SceneryPlan.grow(pts, l[1], defs(), seed, density / bit_scale, free, kit.sizes if kit != null else {}):
 		var b: SceneryBit = SceneryBit.new()
 		var d: SceneryBitDef = g.def
 		var k: float = float(g.size) * bit_scale

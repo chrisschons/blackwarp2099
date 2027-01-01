@@ -14,7 +14,8 @@ static func build(d: SceneryBitDef, version: int) -> ArrayMesh:
 		_skull, _spine, _pod, _kelp, _coral, _tubes, _trunk, _slab, _ring, _cable, _mound, _fan, _curtain, _orb,
 		_comb, _jelly, _bloom, _feather, _web, _coil, _clam, _tentacle, _flame, _terrace, _bolt, _cactus, _hoodoo, _cocoon,
 		_panel, _gear, _piston, _pipe, _cube, _solid, _jar, _window, _lamp, _circuit, _console, _biopipe, _mask, _egg, _turbine, _chain, _girder,
-		_pillar, _candles, _gargoyle, _chandelier, _banner, _coffin, _armour, _tower, _clock, _goop, _bubbles, _bracket, _ferro, _pine, _stream, _palm, _shell, _boat][d.shape]
+		_pillar, _candles, _gargoyle, _chandelier, _banner, _coffin, _armour, _tower, _clock, _goop, _bubbles, _bracket, _ferro, _pine, _stream, _palm, _shell, _boat,
+		_salt, _plates][d.shape]
 	fn.call(pen, d, d.size.x, d.size.y)
 	return pen.mesh()
 
@@ -1805,3 +1806,42 @@ static func _boat(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
 	pen.shape([Vector2(-w * 0.33, -h * 0.68), Vector2(-w * 0.1, -h * 0.8), Vector2(w * 0.13, -h * 0.68)], d.color_2)
 	for i: int in 3:
 		pen.shape(leaf(Vector2(w * 0.455, -h * 0.72), PI * 0.5 + 0.35 - i * 0.35, h * 0.34, w * 0.025, 0.2, 6), [Color("#ff4f8f"), Color("#ffd23c"), Color("#3fd8c8")][i], false, pen.line_w * 0.7)
+
+
+# ---------------- the salt flats ----------------
+
+## A heap of salt, grown in lumps like a cauliflower. count: how many rows. extra 1: with holes in it.
+static func _salt(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	var r: float = h / (d.count + 0.9) * 0.72
+	for row: int in range(d.count - 1, -1, -1):  # the top first, the lower rows over it
+		var k: float = (row + 0.5) / d.count
+		var half: float = (w * 0.5 - r) * sqrt(1.0 - k * k * 0.92)
+		var many: int = maxi(1, int(half * 2.0 / (r * 1.25)) + 1)
+		for i: int in many:
+			var at: Vector2 = Vector2(spread(i, many) * half + pen.rng.randf_range(-0.2, 0.2) * r, -r * 0.8 - (h - r * 2.0) * (float(row) / maxi(1, d.count - 1)))
+			var lump: PackedVector2Array = blob(pen, at, Vector2.ONE * r * pen.rng.randf_range(0.85, 1.25), 0.14, 9)
+			pen.shape(lump, d.color if pen.rng.randf() < 0.72 else d.color_2, i == many - 1, pen.line_w * 0.8)
+			pen.line(arc(at + Vector2(-r * 0.5, -r * 0.1), -PI * 0.42, r * 0.7, 1.0, 5), Color(1, 1, 1, 0.75), r * 0.14, 1.0)
+	if d.extra == 1:
+		for i: int in 2:
+			var c: Vector2 = Vector2(spread(i, 2) * w * 0.2, -h * pen.rng.randf_range(0.25, 0.5))
+			pen.shape(blob(pen, c, Vector2(r * 0.7, r * 0.95), 0.12), d.color_2.darkened(0.5), false)
+			pen.fill(blob(pen, c + Vector2(r * 0.12, r * 0.1), Vector2(r * 0.5, r * 0.72), 0.1), InkPen.INK)
+
+
+## Plates of crust pushed up against each other, broken edges out. count: how many.
+static func _plates(pen: InkPen, d: SceneryBitDef, w: float, h: float) -> void:
+	for i: int in d.count:
+		var x: float = spread(i, d.count) * w * 0.34
+		var wide: float = w / d.count * pen.rng.randf_range(0.9, 1.3)
+		var up: float = h * pen.rng.randf_range(0.55, 1.0) * (1.0 - 0.35 * absf(spread(i, d.count)))
+		var tilt: float = pen.rng.randf_range(-0.35, 0.35) * wide
+		var top: PackedVector2Array = [Vector2(x - wide * 0.5 + tilt, -up), Vector2(x - wide * 0.1 + tilt, -up * 0.9), Vector2(x + wide * 0.2 + tilt, -up * 1.0), Vector2(x + wide * 0.5 + tilt, -up * 0.72)]
+		var face: PackedVector2Array = top.duplicate()
+		face.append_array([Vector2(x + wide * 0.55, 0), Vector2(x - wide * 0.5, 0)])
+		pen.shape(face, d.color_2)
+		var lid: PackedVector2Array = top.duplicate()
+		for j: int in range(top.size() - 1, -1, -1):
+			lid.append(top[j] + Vector2(pen.rng.randf_range(-0.04, 0.04) * wide, up * pen.rng.randf_range(0.2, 0.34)))
+		pen.shape(lid, d.color, false)
+		pen.line([top[1].lerp(top[2], 0.5) + Vector2(0, up * 0.3), Vector2(x + tilt * 0.3, -up * 0.3), Vector2(x - wide * 0.1, -up * 0.05)], InkPen.INK, pen.line_w * 0.7, 1.0)

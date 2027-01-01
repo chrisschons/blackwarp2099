@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Rib tree"
+note = "A scale tree with ribs where the bark should be."
+size = Vector2(460, 860)
+grows = 1
+every = 1300.0
+lean = 2.0
+behind = 0.9
+shape = 18
+color = Color(0.2471, 0.498, 0.4157, 1)
+color_2 = Color(0.4784, 0.8784, 0.3529, 1)
+count = 6
+curl = 0.0
+extra = 0

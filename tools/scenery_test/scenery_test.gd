@@ -1,7 +1,8 @@
 class_name SceneryTest
 extends Node
-## Seven biomes side by side, two screens each, to try out terrain edges built from small scenery bits.
-## Open scenery_test.tscn, or _2, _3, _4 (dungeon interiors) or _5 (from further out), and press F6. You can't die.
+## Seven biomes side by side, two screens wide each, to try out terrain edges built from small scenery bits.
+## Open scenery_test.tscn, or _2, _3, _4 (dungeon interiors), _5 (from further out) or _6 (blends, three
+## screens tall), and press F6. You can't die.
 ## N / B: the next or last biome. L: names on every bit (its file name). G: grow them all another way.
 
 const CREAM: Color = Color("#ece4d0")
@@ -11,7 +12,7 @@ const TITLE_TIME: float = 4.0
 ## The kits (content/scenery/), left to right. (Not a PackedStringArray: exported builds lose those from a scene.)
 @export var kit_ids: Array[String] = ["snow", "crystal", "bone", "jungle", "swamp", "ruins", "seabed"]
 
-## One biome's size: two screens wide.
+## One biome's size: two screens wide (and three tall in _6).
 @export var slice: Vector2 = Vector2(2560, 720)
 
 var kits: Array[SceneryKit] = []

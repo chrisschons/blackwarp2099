@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Ember sprig"
+note = "Small crystals in every crack, hot orange."
+size = Vector2(130, 120)
+on_wall = true
+on_ceiling = true
+every = 380.0
+behind = 0.3
+shape = 8
+color = Color(1, 0.6039, 0.2353, 1)
+color_2 = Color(1, 0.9647, 0.7843, 1)
+count = 4
+curl = 0.4
+extra = 0

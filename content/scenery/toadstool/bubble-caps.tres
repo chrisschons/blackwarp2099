@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Bubble caps"
+note = "A family of small caps, each one a bubble."
+size = Vector2(260, 220)
+grows = 1
+every = 560.0
+behind = 0.3
+shape = 67
+color = Color(0.4784, 0.9098, 0.9412, 1)
+color_2 = Color(1, 0.5608, 0.8, 1)
+count = 7
+curl = 0.0
+extra = 0

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/toadstool/goop-cap.tres" id="goop-cap"]
+[ext_resource type="Resource" path="res://content/scenery/toadstool/gum-gills.tres" id="gum-gills"]
+[ext_resource type="Resource" path="res://content/scenery/toadstool/jelly-veil.tres" id="jelly-veil"]
+[ext_resource type="Resource" path="res://content/scenery/toadstool/bubble-caps.tres" id="bubble-caps"]
+[ext_resource type="Resource" path="res://content/scenery/toadstool/taffy-stalk.tres" id="taffy-stalk"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goop-fringe.tres" id="goop-fringe"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goop-drop.tres" id="goop-drop"]
+[ext_resource type="Resource" path="res://content/scenery/slime/goop-eyes.tres" id="goop-eyes"]
+[ext_resource type="Resource" path="res://content/scenery/slime/bubble-heap.tres" id="bubble-heap"]
+[ext_resource type="Resource" path="res://content/scenery/slime/slime-mound.tres" id="slime-mound"]
+[ext_resource type="Resource" path="res://content/scenery/slime/gum-flower.tres" id="gum-flower"]
+[ext_resource type="Resource" path="res://content/scenery/slime/sweet-crystal.tres" id="sweet-crystal"]
+[ext_resource type="Resource" path="res://content/scenery/caps/house-cap.tres" id="house-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/tall-cap.tres" id="tall-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/shelf-stack.tres" id="shelf-stack"]
+[ext_resource type="Resource" path="res://content/scenery/caps/coral-fungus.tres" id="coral-fungus"]
+[ext_resource type="Resource" path="res://content/scenery/caps/peeper-cap.tres" id="peeper-cap"]
+[ext_resource type="Resource" path="res://content/scenery/caps/spore-threads.tres" id="spore-threads"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Dripping Caps"
+note = "Mushrooms as big as hills, and the goop has found them. It runs off every cap and does not stop at the edge."
+bits = Array[ExtResource("2_d")]([ExtResource("goop-cap"), ExtResource("gum-gills"), ExtResource("jelly-veil"), ExtResource("bubble-caps"), ExtResource("taffy-stalk"), ExtResource("goop-fringe"), ExtResource("goop-drop"), ExtResource("goop-eyes"), ExtResource("bubble-heap"), ExtResource("slime-mound"), ExtResource("gum-flower"), ExtResource("sweet-crystal"), ExtResource("house-cap"), ExtResource("tall-cap"), ExtResource("shelf-stack"), ExtResource("coral-fungus"), ExtResource("peeper-cap"), ExtResource("spore-threads")])
+crust = 34.0
+crust_color = Color(1, 0.6235, 0.8314, 1)
+sizes = Dictionary[StringName, float]({&"house-cap": 1.9, &"tall-cap": 1.9, &"shelf-stack": 1.9, &"coral-fungus": 1.9, &"peeper-cap": 1.9, &"spore-threads": 1.9})

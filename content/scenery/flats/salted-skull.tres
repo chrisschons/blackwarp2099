@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Salted skull"
+note = "As clean as the day it was eaten."
+size = Vector2(330, 240)
+grows = 1
+every = 1700.0
+lean = 4.0
+behind = 0.2
+shape = 12
+color = Color(1, 0.9569, 0.9255, 1)
+color_2 = Color(0.2471, 0.7216, 0.7686, 1)
+count = 1
+curl = 0.0
+extra = 1

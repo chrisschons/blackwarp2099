@@ -7,6 +7,9 @@ extends Resource
 @export var name: String = ""
 @export_multiline var note: String = ""
 @export var bits: Array[SceneryBitDef] = []
+## × how big some of them are here, by file name (`{ &"arch-ribs": 1.9 }`): for bits borrowed from a kit that's
+## seen from nearer. Their spacing grows with them.
+@export var sizes: Dictionary[StringName, float] = {}
 ## The lip along the top of the terrain (snow, moss, sand): how thick, and its colours. 0: none.
 @export_range(0, 80, 1, "suffix:px") var crust: float = 0.0
 @export var crust_color: Color = Color("#2fae66")

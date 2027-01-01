@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/lab/arm-tank.tres" id="arm-tank"]
+[ext_resource type="Resource" path="res://content/scenery/lab/wired-coffin.tres" id="wired-coffin"]
+[ext_resource type="Resource" path="res://content/scenery/lab/jar-candles.tres" id="jar-candles"]
+[ext_resource type="Resource" path="res://content/scenery/lab/cage-lamp.tres" id="cage-lamp"]
+[ext_resource type="Resource" path="res://content/scenery/lab/stone-pipes.tres" id="stone-pipes"]
+[ext_resource type="Resource" path="res://content/scenery/lab/kept-gargoyle.tres" id="kept-gargoyle"]
+[ext_resource type="Resource" path="res://content/scenery/keep/arm-clump.tres" id="arm-clump"]
+[ext_resource type="Resource" path="res://content/scenery/keep/hang-arms.tres" id="hang-arms"]
+[ext_resource type="Resource" path="res://content/scenery/keep/arm-tips.tres" id="arm-tips"]
+[ext_resource type="Resource" path="res://content/scenery/keep/broken-pillar.tres" id="broken-pillar"]
+[ext_resource type="Resource" path="res://content/scenery/keep/torn-banner.tres" id="torn-banner"]
+[ext_resource type="Resource" path="res://content/scenery/keep/cold-candles.tres" id="cold-candles"]
+[ext_resource type="Resource" path="res://content/scenery/keep/great-clock.tres" id="great-clock"]
+[ext_resource type="Resource" path="res://content/scenery/castle/hall-window.tres" id="hall-window"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/giant-tank.tres" id="giant-tank"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/eye-tank.tres" id="eye-tank"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/jar-shelf.tres" id="jar-shelf"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/lab-console.tres" id="lab-console"]
+[ext_resource type="Resource" path="res://content/scenery/specimen/hang-pods.tres" id="hang-pods"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Count's Laboratory"
+note = "Under the castle somebody kept one of the magenta arms in a jar. Then a second one. Most of the jars are open now."
+bits = Array[ExtResource("2_d")]([ExtResource("arm-tank"), ExtResource("wired-coffin"), ExtResource("jar-candles"), ExtResource("cage-lamp"), ExtResource("stone-pipes"), ExtResource("kept-gargoyle"), ExtResource("arm-clump"), ExtResource("hang-arms"), ExtResource("arm-tips"), ExtResource("broken-pillar"), ExtResource("torn-banner"), ExtResource("cold-candles"), ExtResource("great-clock"), ExtResource("hall-window"), ExtResource("giant-tank"), ExtResource("eye-tank"), ExtResource("jar-shelf"), ExtResource("lab-console"), ExtResource("hang-pods")])
+crust = 0.0
+crust_color = Color(0.3098, 0.5608, 0.5333, 1)
+sizes = Dictionary[StringName, float]({&"giant-tank": 1.9, &"eye-tank": 1.9, &"jar-shelf": 1.9, &"lab-console": 1.9, &"hang-pods": 1.9})

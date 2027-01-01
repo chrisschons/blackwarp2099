@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Scenery bits along terrain edges (areas/scenery/, SceneryEdge), snow drifts and the swamp's wanderers.
 
 const SCENE: String = "res://tools/scenery_test/scenery_test.tscn"
-const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn", "res://tools/scenery_test/scenery_test_4.tscn", "res://tools/scenery_test/scenery_test_5.tscn"]
+const MORE: Array[String] = ["res://tools/scenery_test/scenery_test_2.tscn", "res://tools/scenery_test/scenery_test_3.tscn", "res://tools/scenery_test/scenery_test_4.tscn", "res://tools/scenery_test/scenery_test_5.tscn", "res://tools/scenery_test/scenery_test_6.tscn"]
 ## A block 400 × 200: floor on top, walls, ceiling underneath.
 const BLOCK: PackedVector2Array = [Vector2(0, 0), Vector2(400, 0), Vector2(400, 200), Vector2(0, 200)]
 
@@ -86,7 +86,7 @@ func test_no_picture_yet_means_none_found() -> void:
 
 
 func test_every_kit_has_its_bits() -> void:
-	assert_int(_kits().size()).is_equal(35)
+	assert_int(_kits().size()).is_equal(42)
 	for k: SceneryKit in _kits():
 		assert_int(k.bits.size()).is_between(10, 20)
 		for d: SceneryBitDef in k.bits:
@@ -256,3 +256,35 @@ func test_a_fill_stays_inside_its_terrain() -> void:
 		assert_bool(pen.is_empty()).is_false()
 		var box: AABB = pen.mesh().get_aabb()
 		assert_bool(Rect2(-8, -8, 616, 516).encloses(Rect2(box.position.x, box.position.y, box.size.x, box.size.y))).is_true()
+
+
+func test_a_kit_makes_a_borrowed_bit_bigger_and_spaces_it_out() -> void:
+	var d: SceneryBitDef = load("res://content/scenery/hull/egg-clutch.tres")
+	var line: PackedVector2Array = [Vector2.ZERO, Vector2(40000, 0)]
+	var defs: Array[SceneryBitDef] = [d]
+	var plain: Array[Dictionary] = SceneryPlan.grow(line, false, defs, 3)
+	var big: Array[Dictionary] = SceneryPlan.grow(line, false, defs, 3, 1.0, Callable(), { &"egg-clutch": 2.0 })
+	assert_float(float(big.size()) / plain.size()).is_between(0.4, 0.6)
+	assert_float(big[0].size).is_greater(d.scale_max)
+	assert_float(big[-1].size).is_greater_equal(d.scale_min * 2.0 * 0.74)
+
+
+func test_silk_hangs_between_its_ends_and_bends_round_you() -> void:
+	var end: Vector2 = Vector2(800, 60)
+	assert_vector(SilkSpan.point(end, 300.0, 100.0, 0.0, 0.5)).is_equal(Vector2.ZERO)
+	assert_vector(SilkSpan.point(end, 300.0, 100.0, 1.0, 0.5)).is_equal_approx(end, Vector2(0.01, 0.01))
+	assert_float(SilkSpan.point(end, 300.0, 100.0, 0.5, 0.5).y).is_equal_approx(130.0, 0.1)
+	assert_bool(SilkSpan.inside(end, 300.0, 100.0, Vector2(400, 130))).is_true()
+	assert_bool(SilkSpan.inside(end, 300.0, 100.0, Vector2(400, 400))).is_false()
+	assert_bool(SilkSpan.inside(end, 300.0, 100.0, Vector2(-50, 0))).is_false()
+	assert_vector(SilkSpan.bent(Vector2(10, 10), Vector2(10, 10), Vector2(50, 0))).is_equal(Vector2(60, 10))
+	assert_float(SilkSpan.bent(Vector2(900, 0), Vector2.ZERO, Vector2(50, 0)).x).is_equal_approx(900.0, 0.1)
+
+
+func test_a_bolt_starts_and_lands_where_it_should() -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 5
+	var p: PackedVector2Array = StormBolt.path(Vector2(40, 900), 0.13, rng)
+	assert_int(p.size()).is_equal(33)
+	assert_vector(p[0]).is_equal(Vector2.ZERO)
+	assert_vector(p[-1]).is_equal(Vector2(40, 900))

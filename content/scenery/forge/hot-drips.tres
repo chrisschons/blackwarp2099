@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Hot glass drips"
+note = "Glass that melted, hung down and set, teal at the root and red at the tip."
+size = Vector2(320, 400)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 460.0
+lean = 0.0
+behind = 0.4
+shape = 8
+color = Color(0.2471, 0.8157, 0.7843, 1)
+color_2 = Color(1, 0.5412, 0.2353, 1)
+count = 6
+curl = 0.2
+extra = 0

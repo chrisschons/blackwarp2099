@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Salted ribs"
+note = "Something big lay down here. The salt kept it."
+size = Vector2(480, 440)
+grows = 1
+every = 1700.0
+lean = 0.0
+behind = 0.6
+shape = 11
+color = Color(1, 0.9569, 0.9255, 1)
+color_2 = Color(0.9098, 0.6588, 0.6588, 1)
+count = 6
+curl = 0.3
+extra = 0

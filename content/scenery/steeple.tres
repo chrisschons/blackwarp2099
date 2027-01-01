@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="SceneryKit" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_kit.gd" id="1_k"]
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="2_d"]
+[ext_resource type="Resource" path="res://content/scenery/steeple/thinking-window.tres" id="thinking-window"]
+[ext_resource type="Resource" path="res://content/scenery/steeple/bolt-steeple.tres" id="bolt-steeple"]
+[ext_resource type="Resource" path="res://content/scenery/steeple/chip-candles.tres" id="chip-candles"]
+[ext_resource type="Resource" path="res://content/scenery/steeple/circuit-rose.tres" id="circuit-rose"]
+[ext_resource type="Resource" path="res://content/scenery/steeple/saint-screen.tres" id="saint-screen"]
+[ext_resource type="Resource" path="res://content/scenery/steeple/gold-wires.tres" id="gold-wires"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/great-window.tres" id="great-window"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/gold-mask.tres" id="gold-mask"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/star-altar.tres" id="star-altar"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/blue-globe.tres" id="blue-globe"]
+[ext_resource type="Resource" path="res://content/scenery/chapel/candle-stubs.tres" id="candle-stubs"]
+[ext_resource type="Resource" path="res://content/scenery/mind/trace-tree.tres" id="trace-tree"]
+[ext_resource type="Resource" path="res://content/scenery/mind/eye-screen.tres" id="eye-screen"]
+[ext_resource type="Resource" path="res://content/scenery/mind/core-brain.tres" id="core-brain"]
+[ext_resource type="Resource" path="res://content/scenery/mind/data-cables.tres" id="data-cables"]
+[ext_resource type="Resource" path="res://content/scenery/mind/light-strings.tres" id="light-strings"]
+[ext_resource type="Resource" path="res://content/scenery/storm/bolt-tree.tres" id="bolt-tree"]
+[ext_resource type="Resource" path="res://content/scenery/storm/mast.tres" id="mast"]
+[ext_resource type="Resource" path="res://content/scenery/storm/hanging-sparks.tres" id="hanging-sparks"]
+[ext_resource type="Resource" path="res://content/scenery/storm/storm-plume.tres" id="storm-plume"]
+
+[resource]
+script = ExtResource("1_k")
+name = "The Lightning Church"
+note = "A church that caught lightning, and the lightning learned to think. The windows are screens now. The masts on the roof still pray."
+bits = Array[ExtResource("2_d")]([ExtResource("thinking-window"), ExtResource("bolt-steeple"), ExtResource("chip-candles"), ExtResource("circuit-rose"), ExtResource("saint-screen"), ExtResource("gold-wires"), ExtResource("great-window"), ExtResource("gold-mask"), ExtResource("star-altar"), ExtResource("blue-globe"), ExtResource("candle-stubs"), ExtResource("trace-tree"), ExtResource("eye-screen"), ExtResource("core-brain"), ExtResource("data-cables"), ExtResource("light-strings"), ExtResource("bolt-tree"), ExtResource("mast"), ExtResource("hanging-sparks"), ExtResource("storm-plume")])
+crust = 0.0
+crust_color = Color(0.5412, 0.4784, 0.8471, 1)
+sizes = Dictionary[StringName, float]({&"great-window": 1.9, &"gold-mask": 1.9, &"star-altar": 1.9, &"blue-globe": 1.9, &"candle-stubs": 1.9, &"trace-tree": 1.9, &"eye-screen": 1.9, &"core-brain": 1.9, &"data-cables": 1.9, &"light-strings": 1.9, &"bolt-tree": 1.9, &"mast": 1.9, &"hanging-sparks": 1.9, &"storm-plume": 1.9})

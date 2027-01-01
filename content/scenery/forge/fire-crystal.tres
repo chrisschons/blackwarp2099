@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Fire crystal"
+note = "A crystal with a flame shut in it."
+size = Vector2(300, 560)
+grows = 1
+every = 620.0
+lean = 6.0
+behind = 0.7
+shape = 8
+color = Color(1, 0.4157, 0.1647, 1)
+color_2 = Color(1, 0.9412, 0.6275, 1)
+count = 4
+curl = 0.15
+extra = 0

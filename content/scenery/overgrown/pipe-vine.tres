@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Pipe vine"
+note = "A ship pipe that learned to grow leaves and trumpets."
+size = Vector2(150, 460)
+grows = 2
+on_floor = false
+on_ceiling = true
+every = 360.0
+behind = 0.4
+sway = 0.35
+shape = 4
+color = Color(1, 0.5412, 0.2353, 1)
+color_2 = Color(0.1843, 0.4784, 0.3529, 1)
+count = 9
+curl = 0.4
+extra = 1

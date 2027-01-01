@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SceneryBitDef" format=3]
+
+[ext_resource type="Script" path="res://defs/scenery_bit_def.gd" id="1_d"]
+
+[resource]
+script = ExtResource("1_d")
+name = "Salted tree"
+note = "A dead tree, salt on every twig."
+size = Vector2(440, 560)
+grows = 1
+every = 1300.0
+behind = 0.8
+shape = 16
+color = Color(1, 0.9098, 0.9255, 1)
+color_2 = Color(0.9098, 0.6039, 0.6588, 1)
+count = 6
+curl = 0.4
+extra = 0
